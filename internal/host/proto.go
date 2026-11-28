@@ -35,6 +35,7 @@ const (
 	opStuff      = "stuff"
 	opReadDialog = "read_dialog"
 	opSendChoice = "send_choice"
+	opStart      = "start" // added after protocol 1 was released; older servers do not know it
 )
 
 type request struct {
@@ -49,6 +50,8 @@ type request struct {
 	N           int    `json:"n,omitempty"`
 	Label       string `json:"label,omitempty"`
 	Fingerprint string `json:"fingerprint,omitempty"`
+	Dir         string `json:"dir,omitempty"`
+	Command     string `json:"command,omitempty"`
 }
 
 type response struct {
@@ -148,6 +151,12 @@ func handle(h Host, req request) response {
 		}
 	case opSendChoice:
 		err = h.SendChoice(req.Session, req.Window, req.N, req.Label, req.Fingerprint)
+	case opStart:
+		var s screen.Session
+		s, err = h.Start(req.Dir, req.Command)
+		if err == nil {
+			resp.Session = &s
+		}
 	default:
 		err = fmt.Errorf("unknown operation %q", req.Op)
 	}

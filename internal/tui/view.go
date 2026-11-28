@@ -267,6 +267,14 @@ func (m Model) footer() string {
 		hint := styleDim.Render("  enter send · esc cancel")
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
+	case modeStart:
+		prefix := "New agent in "
+		if m.startHost != "" {
+			prefix = "New agent on " + m.startHost + " in "
+		}
+		hint := styleDim.Render("  enter start · esc cancel")
+		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
+		return fit(prefix+m.input.View()+hint, m.width)
 	case modeAnswer:
 		if !m.answerReady {
 			return fit("Reading the dialog of "+m.answerTarget.Key()+" …", m.width)
@@ -283,7 +291,7 @@ func (m Model) footer() string {
 		return fit(m.status, m.width)
 	}
 	keys := [][2]string{
-		{"enter", "attach"}, {"s", "send"}, {"/", "filter"}, {"a", "agents"}, {"r", "refresh"}, {"q", "quit"},
+		{"enter", "attach"}, {"s", "send"}, {"n", "new"}, {"/", "filter"}, {"a", "agents"}, {"q", "quit"},
 	}
 	if s, ok := m.current(); ok {
 		if n := min(len(choices(s)), 9); n > 0 {

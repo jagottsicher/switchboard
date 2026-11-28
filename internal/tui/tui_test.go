@@ -356,8 +356,8 @@ func TestSessionViewScrolls(t *testing.T) {
 	}
 
 	// While scrolled, new screens do not move the view.
-	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peekSeq, lines: []string{"new"}})
-	if strings.Contains(m.View(), "new") {
+	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peekSeq, lines: []string{"fresh screen line"}})
+	if strings.Contains(m.View(), "fresh screen line") {
 		t.Error("a new screen replaced the scrolled view")
 	}
 
@@ -520,5 +520,63 @@ func TestBellRingsWhenAnAgentStartsWaiting(t *testing.T) {
 	refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
 	if rings != 2 {
 		t.Errorf("rang %d times in all, want 2", rings)
+	}
+}
+
+func TestStartAgentFromTheOverview(t *testing.T) {
+	setup(t)
+	var started []string
+	orig := startAgent
+	t.Cleanup(func() { startAgent = orig })
+	startAgent = func(hostName, dir, command string) (screen.Session, error) {
+		started = append(started, hostName+"|"+dir+"|"+command)
+		if dir == "/missing" {
+			return screen.Session{}, errors.New("stat /missing: no such file or directory")
+		}
+		return screen.Session{ID: "99.api", Name: "api"}, nil
+	}
+	remote := agent("5.web", state.StatusIdle, "")
+	remote.Host = "box"
+	remote.Agent.Cwd = "/srv/src/web"
+	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 100, Height: 20})
+	m.startCommand = "agent --resume"
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
+
+	m, _ = update(t, m, key("n"))
+	if m.mode != modeStart || m.input.Value() != "/srv/src/" || m.startHost != "box" {
+		t.Fatalf("mode %v, input %q, host %q", m.mode, m.input.Value(), m.startHost)
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent on box in /srv/src/") {
+		t.Errorf("footer:\n%s", v)
+	}
+	m = typeText(t, m, "api")
+	m, cmd := update(t, m, key("enter"))
+	if m.mode != modeList || cmd == nil {
+		t.Fatalf("enter: mode %v, cmd %v", m.mode, cmd)
+	}
+	m, _ = update(t, m, cmd())
+	if len(started) != 1 || started[0] != "box|/srv/src/api|agent --resume" || m.status != "Started box:99.api in /srv/src/api." {
+		t.Fatalf("started %v, status %q", started, m.status)
+	}
+	// The new session is selected as soon as it is listed.
+	fresh := agent("99.api", state.StatusUnknown, "")
+	fresh.Host = "box"
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote, fresh}})
+	if m.selected != "box:99.api" {
+		t.Errorf("selected %q after the new session appeared", m.selected)
+	}
+
+	// Errors go to the status line; esc starts nothing.
+	m, _ = update(t, m, key("n"))
+	m.input.SetValue("/missing")
+	m, cmd = update(t, m, key("enter"))
+	m, _ = update(t, m, cmd())
+	if !m.statusErr || !strings.Contains(m.status, "no such file") {
+		t.Errorf("status %q", m.status)
+	}
+	m, _ = update(t, m, key("n"))
+	m, cmd = update(t, m, key("esc"))
+	if m.mode != modeList || cmd != nil || len(started) != 2 {
+		t.Errorf("esc: mode %v, started %v", m.mode, started)
 	}
 }
