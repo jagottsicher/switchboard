@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -120,5 +121,49 @@ func TestUniquePath(t *testing.T) {
 	os.WriteFile(p+"-2", nil, 0o600)
 	if got := uniquePath(p); got != p+"-3" {
 		t.Errorf("taken path: %q", got)
+	}
+}
+
+func TestHooksCommandMustRunSwitchboard(t *testing.T) {
+	isolate(t)
+	for _, c := range []string{"/opt/sb hook", "/opt/switchboard hook 2>/dev/null", "/usr/bin/env switchboard hook"} {
+		if _, err := run(t, "", "hooks", "print", "--command", c); err == nil || !strings.Contains(err.Error(), "must run switchboard") {
+			t.Errorf("--command %q: %v", c, err)
+		}
+	}
+	if _, err := run(t, "", "hooks", "print", "--command", "'/opt/my tools/swb' hook"); err != nil {
+		t.Errorf("quoted swb path refused: %v", err)
+	}
+}
+
+// changingReader changes the settings file while the question is open, as an agent might.
+type changingReader struct {
+	path string
+	done bool
+}
+
+func (r *changingReader) Read(p []byte) (int, error) {
+	if r.done {
+		return 0, io.EOF
+	}
+	r.done = true
+	os.WriteFile(r.path, []byte(`{"model":"changed meanwhile"}`), 0o600)
+	return copy(p, "y\n"), nil
+}
+
+func TestHooksInstallDoesNotOverwriteChangesMadeMeanwhile(t *testing.T) {
+	dir := isolate(t)
+	settings := filepath.Join(dir, "settings.json")
+	os.WriteFile(settings, []byte(`{"model":"opus"}`), 0o600)
+	cmd := newRootCmd()
+	cmd.SetOut(io.Discard)
+	cmd.SetErr(io.Discard)
+	cmd.SetIn(&changingReader{path: settings})
+	cmd.SetArgs([]string{"hooks", "install", "--settings", settings, "--command", "/opt/switchboard hook"})
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "changed in the meantime") {
+		t.Errorf("install: %v", err)
+	}
+	if data, _ := os.ReadFile(settings); string(data) != `{"model":"changed meanwhile"}` {
+		t.Errorf("settings were overwritten: %s", data)
 	}
 }
