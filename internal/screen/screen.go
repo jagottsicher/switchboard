@@ -129,7 +129,7 @@ func parseLine(line string) (Session, bool) {
 		return Session{}, false
 	}
 	pid, err := strconv.Atoi(pidStr)
-	if err != nil {
+	if err != nil || pid <= 0 || strings.Trim(pidStr, "0123456789") != "" {
 		return Session{}, false
 	}
 	last := strings.TrimSpace(fields[len(fields)-1])
