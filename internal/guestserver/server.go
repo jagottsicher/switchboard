@@ -586,12 +586,13 @@ func (g *guestSession) writePresence() {
 	}
 }
 
-// resize applies a new window size of the guest. The terminal takes it at once, which tells an
-// attached screen -x through its controlling terminal. The overview learns it from a goroutine
-// of its own, because it cannot take messages while a guest is attached, and the requests of
-// the channel must keep flowing then: the guest's keys travel on the same connection.
+// resize applies a new window size of the guest. The terminal and an attached screen -x take it
+// at once. The overview learns it from a goroutine of its own, because it cannot take messages
+// while a guest is attached, and the requests of the channel must keep flowing then: the guest's
+// keys travel on the same connection.
 func (g *guestSession) resize(size winsize) {
 	pty.Setsize(g.ptmx, &pty.Winsize{Cols: uint16(size.cols), Rows: uint16(size.rows)})
+	g.host.Resized()
 	g.mu.Lock()
 	g.size = size
 	g.mu.Unlock()
