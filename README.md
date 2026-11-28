@@ -17,10 +17,12 @@ answers their dialogs, and attaches with `screen -x` when you need full interact
 ![A historic power plant control room with curved switchboard desks](docs/images/bergadder-power-plant-344231_1920.jpg)
 
 switchboard builds on GNU screen. It is not a terminal multiplexer of its own, it does not need a
-daemon, and it works with the screen sessions you already have.
+daemon, and it works with the screen sessions you already have. If you want to, it also lets
+other people in: guests reach the sessions you share with them through a small SSH server of its
+own.
 
 ```
-switchboard · 8 sessions · 2 waiting (tab)
+switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
   SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
 › 41207.billing-api          waiting  4s    detached  Do you want to proceed?
   agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
@@ -46,7 +48,9 @@ switchboard · 8 sessions · 2 waiting (tab)
 ```
 
 The list shows all sessions, with the agents that wait for you first, then those that are working
-or idle, and plain screen sessions last. Sessions with the `agents:` prefix run on another machine.
+or idle, and plain screen sessions last. Sessions with the `agents:` prefix run on another machine,
+and `guests: anna (payment-gateway)` in the title says that a guest is connected and looking at
+that session.
 Below the list, switchboard shows the screen of the selected session. Its title line has the usage
 limits of the agent's account (`5h 84%` turns orange from 80 % and red from 90 %) and, when the
 screen holds more than fits, the hint that `pgup` scrolls back.
@@ -68,8 +72,8 @@ look at the history with `h`, and start a new agent with `n`.
 - [Agent status](#agent-status)
 - [Notifications](#notifications)
 - [Several hosts](#several-hosts)
+- [Guests](#guests)
 - [Known limitations](#known-limitations)
-- [Roadmap](#roadmap)
 - [Security](#security)
 - [License](#license)
 
@@ -98,6 +102,9 @@ look at the history with `h`, and start a new agent with `n`.
   directory you type, on any host. `switchboard new` does the same on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
+- **Let others in.** Share sessions with colleagues, who connect with any ssh client and see
+  only what you shared: to watch, to send input and answer dialogs, or to attach. Everything they
+  do is logged, and taking a share back applies at once.
 - **Work with several agents.** Claude Code, Codex and Gemini CLI report their status through
   hooks, aider through its notification command, and any script or other agent with
   `switchboard notify`.
@@ -355,6 +362,10 @@ switchboard notifications test                  # send a test alert to the confi
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
+switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
+switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
 ```
 
 `SESSION` is the full screen ID (`12345.name`), the PID, or a unique session name. For a session
@@ -552,10 +563,134 @@ together; `list --all` does the same on the command line, and `list --host NAME`
 switchboard runs the system `ssh` with only the host alias, so your `~/.ssh/config` applies with
 its user, port, keys and jump hosts. One ssh connection per host stays open while the overview
 runs; switchboard starts `switchboard serve --stdio` there and exchanges JSON over it. It does
-not listen on a network port. Attaching to a remote session runs `ssh -t HOST screen -x SESSION`
+not listen on a network port; only the [SSH server for guests](#guests) does, if you start it. Attaching to a remote session runs `ssh -t HOST screen -x SESSION`
 and shares that connection, which ssh keeps open for ten minutes after the last use. A host that
 cannot be reached is marked offline and tried again after 30 seconds; the other hosts are not
 held up by it.
+
+## Guests
+
+Guests are other people who may see and use the sessions you choose, for instance a colleague who
+reviews what an agent does, answers its questions while you are away, or takes over for a while.
+They connect with any ssh client to a small SSH server that switchboard runs on its own port, and
+land directly in the overview, which shows them nothing but the sessions you shared with them.
+They get no shell, and the system sshd is not involved.
+
+```sh
+switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
+switchboard share payments-api anna --allow send    # what Anna may see and do
+switchboard serve --ssh                             # the server, on port 2222
+```
+
+Anna then connects with `ssh -p 2222 your-machine`. The user name does not matter. On the first
+connection, ssh shows the fingerprint of the server's host key; `serve --ssh` and
+`switchboard guests` show it too, so tell it to Anna on another channel to compare.
+
+```
+switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
+  SESSION             STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+› 52310.payments-api  waiting  6s    detached  Do you want to proceed?
+── 52310.payments-api · window 0 · h history ───────────────────────────────────────────────────
+⏺ The refund handler now rejects negative amounts. Running the tests.
+
+ Bash command
+
+   go test ./internal/refund/...
+   Run the refund tests
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for go test commands in ~/src/payments-api
+   3. No
+
+1-3 answer  s send  / filter  a agents  q quit
+```
+
+### What a share allows
+
+A share names sessions by their screen name without the PID, or by a pattern such as `'api-*'`,
+so it also covers sessions you start later under that name. Sharing again changes the access.
+
+| Access | The guest can |
+|---|---|
+| `view` | see the session in the overview, its screen and its history |
+| `send` | also send text and answer its dialogs |
+| `attach` | also attach to it with `screen -x` and detach with `Ctrl-a d` |
+
+The overview of a guest only offers the keys the share allows, and the server checks every request
+again, so a guest cannot do more by other means. Guests see only sessions of this machine, not
+those of your other hosts, and cannot start agents.
+
+Changes apply at once, also to guests who are connected: `switchboard unshare` hides the session
+from them, a guest who loses the right to attach is detached (the session keeps running), and
+`switchboard guests remove` disconnects the guest. Your overview shows in its title who is
+connected and which session they look at; `switchboard guests` lists the guests, their shares and
+their connections.
+
+### Reaching the server
+
+A guest is known by a public key alone. The user name and the address a connection comes from
+play no part, so it does not matter how guests reach the server:
+
+- In the same network or VPN, such as Tailscale or WireGuard: `ssh -p 2222 your-machine`.
+- Behind a router: forward a port of the router to port 2222 of your machine.
+- Through a jump host the guest may use: `ssh -J jump.example.org -p 2222 your-machine`.
+- If your machine cannot be reached at all, open a tunnel from it to a server both of you can
+  reach, `ssh -N -R 2222:localhost:2222 server.example.org`, and the guest connects with
+  `ssh -J server.example.org -p 2222 localhost`.
+
+A guest can put this into `~/.ssh/config` once:
+
+```
+Host jens-agents
+    HostName your-machine.example.org
+    Port 2222
+    # ProxyJump jump.example.org
+```
+
+The server listens on all interfaces at port 2222. To use another port, or only one interface,
+such as the Tailscale address, set it in `config.toml` or with `--listen`:
+
+```toml
+[guests]
+listen = "100.64.0.1:2222"
+```
+
+### Running the server permanently
+
+With the deb or rpm package, the server comes as a systemd user service:
+
+```sh
+systemctl --user enable --now switchboard-guests
+loginctl enable-linger    # keep it running while you are logged out
+```
+
+With Homebrew, `brew services start switchboard` does the same. For other installations, copy
+[`packaging/systemd/switchboard-guests.service`](packaging/systemd/switchboard-guests.service) to
+`~/.config/systemd/user/` and adjust the path in `ExecStart`. A service does not read your shell
+profile: if you set `SCREENDIR` or an `XDG_*` directory there, set it in the service as well
+(`systemctl --user edit switchboard-guests`, then `Environment=…`), or the server sees other
+sessions and other guests than you do. The server must run as the user
+whose sessions it shares, and refuses to run as root. Its host key is created on first start as
+`~/.config/switchboard/ssh_host_ed25519_key`; the guests and shares are kept in
+`~/.config/switchboard/guests.toml`, which the commands maintain and which the server reads again
+whenever it changes.
+
+### What is logged and refused
+
+`switchboard guests log` shows what guests did: connections, every text sent, every answer, every
+attach and detach, and attempts that were refused, including connections with unknown keys. The
+log is `guests.jsonl` in the state directory.
+
+The server only offers what the overview needs. It accepts public keys only, no passwords, and
+refuses commands (`ssh host ls`), sftp and scp, port forwarding in both directions, agent
+forwarding and connections without a terminal. A guest who stops answering is disconnected.
+
+Mind what a share means: `send` and `attach` let a guest run commands as you. An agent does what it
+is told, and `Ctrl-a c` in an attached session opens a shell. While a guest is attached, screen
+may also fit the session's window to the guest's terminal, as it does for any second display.
+Share `send` and `attach` only with people you would let use your account; see
+[SECURITY.md](SECURITY.md).
 
 ## Known limitations
 
@@ -580,16 +715,16 @@ held up by it.
   a file name, is shown only from that line on. The choices are not affected.
 - The age of a status is computed with the clock of the machine that shows it, so clocks that
   differ between hosts shift the ages of remote sessions.
-
-## Roadmap
-
-1. Controlled access for other developers to shared sessions.
+- Guests see the sessions of the machine whose SSH server they connect to; sessions of your other
+  hosts can only be shared by running the server there as well.
+- When guests come through a jump host or a tunnel, the guest log shows the address of the jump
+  host or the tunnel, not that of the guest.
 
 ## Security
 
 Access to an agent's terminal means running code as that agent's user. Anyone who can send input
-to a session can do whatever that user can do. See [SECURITY.md](SECURITY.md) for details and for
-how to report a vulnerability.
+to a session can do whatever that user can do, and that includes guests with `send` or `attach`.
+See [SECURITY.md](SECURITY.md) for details and for how to report a vulnerability.
 
 ## License
 

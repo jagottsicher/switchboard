@@ -12,6 +12,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -38,17 +39,18 @@ type fakes struct {
 func setup(t *testing.T) *fakes {
 	t.Helper()
 	f := &fakes{}
-	oc, oh, os_, oa := collect, hardcopy, stuff, attachCmd
-	t.Cleanup(func() { collect, hardcopy, stuff, attachCmd = oc, oh, os_, oa })
-	collect = func(string) ([]sessions.Info, error, error) { return nil, nil, nil }
-	hardcopy = func(hostName, id string, window int) ([]string, error) {
+	oc, oh, os_, oa, og := collect, hardcopy, stuff, attachCmd, onlineGuests
+	t.Cleanup(func() { collect, hardcopy, stuff, attachCmd, onlineGuests = oc, oh, os_, oa, og })
+	onlineGuests = func() []guests.Presence { return nil }
+	collect = func(registry, string) ([]sessions.Info, error, error) { return nil, nil, nil }
+	hardcopy = func(_ registry, hostName, id string, window int) ([]string, error) {
 		return []string{"screen of " + id}, nil
 	}
-	stuff = func(hostName, id string, window int, text string, enter bool) error {
+	stuff = func(_ registry, hostName, id string, window int, text string, enter bool) error {
 		f.sent = append(f.sent, id+":"+text)
 		return nil
 	}
-	attachCmd = func(hostName, id string) *exec.Cmd { return exec.Command("true") }
+	attachCmd = func(_ registry, hostName, id string) *exec.Cmd { return exec.Command("true") }
 	return f
 }
 
@@ -134,7 +136,10 @@ func TestStalePeekIsDropped(t *testing.T) {
 func TestPeekReadsTheAgentWindow(t *testing.T) {
 	setup(t)
 	var gotWindow = -1
-	hardcopy = func(hostName, id string, window int) ([]string, error) { gotWindow = window; return nil, nil }
+	hardcopy = func(_ registry, hostName, id string, window int) ([]string, error) {
+		gotWindow = window
+		return nil, nil
+	}
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
 	cmd := m.startPeek()
 	cmd()
@@ -528,7 +533,7 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	var started []string
 	orig := startAgent
 	t.Cleanup(func() { startAgent = orig })
-	startAgent = func(hostName, dir, command string) (screen.Session, error) {
+	startAgent = func(_ registry, hostName, dir, command string) (screen.Session, error) {
 		started = append(started, hostName+"|"+dir+"|"+command)
 		if dir == "/missing" {
 			return screen.Session{}, errors.New("stat /missing: no such file or directory")
@@ -587,7 +592,7 @@ func TestHistoryView(t *testing.T) {
 	origNow, origHist := now, historyOf
 	t.Cleanup(func() { now, historyOf = origNow, origHist })
 	now = func() time.Time { return ts.Add(10 * time.Minute) }
-	historyOf = func(hostName, id string) ([]state.Event, error) {
+	historyOf = func(_ registry, hostName, id string) ([]state.Event, error) {
 		if id == "2.b" {
 			return nil, nil
 		}

@@ -9,6 +9,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -21,6 +22,7 @@ var (
 	styleSelected = lipgloss.NewStyle().Bold(true)
 	styleError    = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	styleKey      = lipgloss.NewStyle().Bold(true)
+	styleGuests   = lipgloss.NewStyle().Foreground(lipgloss.Color("39"))
 
 	styleLimitWarning  = lipgloss.NewStyle().Foreground(lipgloss.Color("208"))
 	styleLimitCritical = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("1"))
@@ -83,6 +85,13 @@ func (m Model) View() string {
 
 func (m Model) titleLine() string {
 	parts := []string{styleTitle.Render("switchboard")}
+	if m.guest != nil {
+		where := "guest " + m.guest.Name
+		if m.guest.Server != "" {
+			where += " on " + m.guest.Server
+		}
+		parts = append(parts, where)
+	}
 	waiting := 0
 	for _, s := range m.all {
 		if s.IsAgent() && s.Status == state.StatusWaiting {
@@ -103,6 +112,9 @@ func (m Model) titleLine() string {
 		if h != "" && m.hostErr[h] != nil {
 			parts = append(parts, styleError.Render(h+" offline"))
 		}
+	}
+	if summary := guests.Summary(m.online); summary != "" {
+		parts = append(parts, styleGuests.Render("guests: "+summary))
 	}
 	return fit(strings.Join(parts, styleDim.Render(" · ")), m.width)
 }
@@ -141,8 +153,11 @@ func (m Model) listView(rows int) string {
 		lines++
 	case len(m.visible) == 0:
 		msg := "  No screen sessions found."
-		if len(m.all) > 0 {
+		switch {
+		case len(m.all) > 0:
 			msg = "  No session matches."
+		case m.guest != nil:
+			msg = "  No session is shared with you at the moment."
 		}
 		b.WriteString(styleDim.Render(msg) + "\n")
 		lines++
@@ -310,22 +325,39 @@ func (m Model) footer() string {
 		}
 		return fit(m.status, m.width)
 	}
-	keys := [][2]string{
-		{"enter", "attach"}, {"s", "send"}, {"n", "new"}, {"/", "filter"}, {"a", "agents"}, {"q", "quit"},
+	access := guests.Attach
+	s, ok := m.current()
+	if ok {
+		access = m.access(s)
+	} else if m.guest != nil {
+		access = guests.None
 	}
-	if s, ok := m.current(); ok {
+	var keys [][2]string
+	if ok && access >= guests.Send {
 		if n := min(len(choices(s)), 9); n > 0 {
-			keys = append([][2]string{{fmt.Sprintf("1-%d", n), "answer"}}, keys...)
+			keys = append(keys, [2]string{fmt.Sprintf("1-%d", n), "answer"})
 		}
 	}
+	if access >= guests.Attach {
+		keys = append(keys, [2]string{"enter", "attach"})
+	}
+	if access >= guests.Send {
+		keys = append(keys, [2]string{"s", "send"})
+	}
+	if m.guest == nil {
+		keys = append(keys, [2]string{"n", "new"})
+	}
+	keys = append(keys, [2]string{"/", "filter"}, [2]string{"a", "agents"}, [2]string{"q", "quit"})
 	var parts []string
 	for _, k := range keys {
 		parts = append(parts, styleKey.Render(k[0])+" "+styleDim.Render(k[1]))
 	}
 	help := strings.Join(parts, "  ")
-	if m.self != "" {
+	switch {
+	case access < guests.Attach:
+	case m.self != "":
 		help += styleDim.Render("  (back: Ctrl-a a d)")
-	} else {
+	default:
 		help += styleDim.Render("  (back: Ctrl-a d)")
 	}
 	return fit(help, m.width)

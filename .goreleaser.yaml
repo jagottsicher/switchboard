@@ -119,6 +119,11 @@ nfpms:
         dst: /usr/share/doc/switchboard/SECURITY.md
         file_info:
           mode: 0o644
+      # The SSH server for guests as a user service; it is not enabled unless you enable it.
+      - src: packaging/systemd/switchboard-guests.service
+        dst: /usr/lib/systemd/user/switchboard-guests.service
+        file_info:
+          mode: 0o644
 
 # Homebrew tap for macOS and Linux, in its own repository as GitHub recommends. GITHUB_TOKEN cannot
 # write to another repository, so the release workflow passes HOMEBREW_TAP_GITHUB_TOKEN, a token
@@ -143,6 +148,12 @@ brews:
     install: |
       bin.install "switchboard"
       bin.install_symlink bin/"switchboard" => "swb"
+    # The SSH server for guests, started only with: brew services start switchboard
+    service: |
+      run [opt_bin/"switchboard", "serve", "--ssh"]
+      keep_alive true
+      log_path var/"log/switchboard-guests.log"
+      error_log_path var/"log/switchboard-guests.log"
     test: |
       system "#{bin}/switchboard", "--version"
 
