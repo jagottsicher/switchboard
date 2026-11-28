@@ -396,6 +396,7 @@ func (s *Server) session(ctx context.Context, c *conn, ch ssh.Channel, reqs <-ch
 		size    winsize
 		hasPty  bool
 		running *guestSession
+		exited  = make(chan struct{})
 	)
 	finish := func(msg string, status uint32) {
 		if msg != "" {
@@ -452,6 +453,7 @@ func (s *Server) session(ctx context.Context, c *conn, ch ssh.Channel, reqs <-ch
 			}
 			running = gs
 			go func() {
+				defer close(exited)
 				msg, status, gone := gs.wait(ctx)
 				finish(msg, status)
 				if gone {
@@ -477,8 +479,15 @@ func (s *Server) session(ctx context.Context, c *conn, ch ssh.Channel, reqs <-ch
 			}
 		}
 	}
+	// The channel is gone. The overview ends too, and the server waits for that, so that no guest
+	// session outlives the server.
 	if running != nil {
 		running.stop()
+		select {
+		case <-exited:
+		case <-time.After(10 * time.Second):
+			s.opts.Log.Printf("%s: the overview did not end", c.guest)
+		}
 	}
 }
 
@@ -510,10 +519,13 @@ type guestSession struct {
 	host   *guests.Host
 	file   string // presence file
 	done   chan struct{}
+	// sized is signalled when the guest's window changed; size holds the latest size.
+	sized chan struct{}
 
 	mu       sync.Mutex
 	presence guests.Presence
 	stopped  bool
+	size     winsize
 }
 
 // start runs the overview for a guest in a new pseudo terminal connected to the channel.
@@ -531,19 +543,32 @@ func (s *Server) start(c *conn, ch ssh.Channel, term string, size winsize) (*gue
 	s.mu.Unlock()
 	gs := &guestSession{
 		server: s, conn: c, ch: ch, ptmx: ptmx, tty: tty, host: h,
-		file: guests.PresenceFile(s.opts.StateDir, os.Getpid(), n),
-		done: make(chan struct{}),
+		file:  guests.PresenceFile(s.opts.StateDir, os.Getpid(), n),
+		done:  make(chan struct{}),
+		sized: make(chan struct{}, 1),
+		size:  size,
 		presence: guests.Presence{
 			PID: os.Getpid(), Guest: c.guest, Addr: c.addr, Since: time.Now(),
 		},
 	}
 	model := tui.NewGuest(tui.Guest{Name: c.guest, Server: s.opts.Name, Host: h, Report: gs.report})
+	guestTTY := ttyFile{File: tty, fd: tty.Fd()}
 	gs.prog = tea.NewProgram(model,
-		tea.WithInput(tty), tea.WithOutput(tty), tea.WithAltScreen(), tea.WithoutSignalHandler(),
+		tea.WithInput(guestTTY), tea.WithOutput(guestTTY), tea.WithAltScreen(), tea.WithoutSignalHandler(),
 		tea.WithEnvironment([]string{"TERM=" + term}))
 	gs.writePresence()
 	return gs, nil
 }
+
+// ttyFile is the guest's end of the pseudo terminal as the overview uses it. Fd returns the
+// descriptor taken once at the start: os.File.Fd must not run while the file is being closed, and
+// Bubble Tea calls it from goroutines of its own that may still run when the program has ended.
+type ttyFile struct {
+	*os.File
+	fd uintptr
+}
+
+func (t ttyFile) Fd() uintptr { return t.fd }
 
 // report is called by the overview when the guest selects a session or attaches to one.
 func (g *guestSession) report(session string, attached bool) {
@@ -561,9 +586,36 @@ func (g *guestSession) writePresence() {
 	}
 }
 
+// resize applies a new window size of the guest. The terminal takes it at once, which tells an
+// attached screen -x through its controlling terminal. The overview learns it from a goroutine
+// of its own, because it cannot take messages while a guest is attached, and the requests of
+// the channel must keep flowing then: the guest's keys travel on the same connection.
 func (g *guestSession) resize(size winsize) {
 	pty.Setsize(g.ptmx, &pty.Winsize{Cols: uint16(size.cols), Rows: uint16(size.rows)})
-	g.prog.Send(tea.WindowSizeMsg{Width: size.cols, Height: size.rows})
+	g.mu.Lock()
+	g.size = size
+	g.mu.Unlock()
+	select {
+	case g.sized <- struct{}{}:
+	default:
+	}
+}
+
+// forwardSizes tells the overview the latest window size whenever it changed, dropping sizes in
+// between that it had no time for.
+func (g *guestSession) forwardSizes() {
+	for {
+		select {
+		case <-g.done:
+			return
+		case <-g.sized:
+			g.mu.Lock()
+			size := g.size
+			g.mu.Unlock()
+			// Send returns when the overview has stopped, so this cannot hang.
+			g.prog.Send(tea.WindowSizeMsg{Width: size.cols, Height: size.rows})
+		}
+	}
 }
 
 // wait runs the overview and connects it to the channel until the guest quits, the guest's
@@ -581,8 +633,10 @@ func (g *guestSession) wait(ctx context.Context) (msg string, status uint32, gon
 		g.stop()
 	}()
 	var mu sync.Mutex
+	go g.forwardSizes()
+	every := enforceEvery
 	go func() {
-		enforce := time.NewTicker(enforceEvery)
+		enforce := time.NewTicker(every)
 		heartbeat := time.NewTicker(guests.HeartbeatEvery)
 		defer enforce.Stop()
 		defer heartbeat.Stop()
@@ -611,17 +665,21 @@ func (g *guestSession) wait(ctx context.Context) (msg string, status uint32, gon
 	}()
 	_, err := g.prog.Run()
 	close(g.done)
+	// A guest whose connection ended while attached is detached now.
+	g.host.Close()
 	if err != nil && !g.isStopped() {
 		g.server.opts.Log.Printf("%s: overview: %v", g.conn.guest, err)
 	}
 	// Let the last output, which restores the guest's terminal, reach the guest before the
-	// terminal is closed.
+	// terminal is closed. Once the last user of the terminal's other end is gone, reading this end
+	// fails, which ends the copy.
 	g.tty.Close()
 	select {
 	case <-output:
 	case <-time.After(time.Second):
 	}
 	g.stop()
+	g.ptmx.Close()
 	mu.Lock()
 	defer mu.Unlock()
 	return msg, status, gone
@@ -644,15 +702,16 @@ func (g *guestSession) stop() {
 	g.stopped = true
 	g.mu.Unlock()
 	os.Remove(g.file)
-	// Closing the terminal first ends a screen -x of an attached guest, which the overview waits
-	// for. Then the overview is asked to quit, which lets it finish reading its input; only if it
-	// does not, it is killed.
-	g.ptmx.Close()
+	// An attached guest is detached first, because the overview waits for screen -x. Then the
+	// overview is asked to quit, which lets it finish reading its input; only if it does not, it is
+	// killed. The pseudo terminal is closed once the overview has ended.
+	g.host.EndAttach()
 	go g.prog.Quit()
 	go func() {
 		select {
 		case <-g.done:
 		case <-time.After(2 * time.Second):
+			g.host.EndAttach()
 			g.prog.Kill()
 		}
 	}()

@@ -313,19 +313,10 @@ func (h *Host) Detached(id string) {
 func (h *Host) Enforce() error {
 	err := h.Check()
 	h.mu.Lock()
-	id, pid := h.attachID, h.attachPID
+	id := h.attachID
 	h.mu.Unlock()
-	if id != "" && pid > 0 && (err != nil || h.Access(id) < Attach) {
-		// screen -x runs in a session and process group of its own. It detaches when it is hung
-		// up; the session itself keeps running.
-		if syscall.Kill(-pid, syscall.SIGHUP) == nil {
-			h.record(EventRevoked, SessionName(id), "attach ended")
-		}
-		h.mu.Lock()
-		if h.attachPID == pid {
-			h.attachPID = 0
-		}
-		h.mu.Unlock()
+	if id != "" && (err != nil || h.Access(id) < Attach) && h.EndAttach() {
+		h.record(EventRevoked, SessionName(id), "attach ended")
 	}
 	if err != nil {
 		h.record(EventRevoked, "", err.Error())
@@ -333,6 +324,27 @@ func (h *Host) Enforce() error {
 	return err
 }
 
-func (h *Host) Close() error { return nil }
+// EndAttach ends a running attach of the guest and reports whether there was one. screen -x runs
+// in a session and process group of its own; it detaches when it is hung up, and the session
+// itself keeps running.
+func (h *Host) EndAttach() bool {
+	h.mu.Lock()
+	pid := h.attachPID
+	h.attachPID = 0
+	h.mu.Unlock()
+	return pid > 0 && syscall.Kill(-pid, syscall.SIGHUP) == nil
+}
+
+// Close records the end of an attach that was still running when the guest's overview ended,
+// for instance because the guest's connection broke.
+func (h *Host) Close() error {
+	h.mu.Lock()
+	id := h.attachID
+	h.mu.Unlock()
+	if id != "" {
+		h.Detached(id)
+	}
+	return nil
+}
 
 var _ host.Host = (*Host)(nil)

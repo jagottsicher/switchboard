@@ -667,7 +667,10 @@ loginctl enable-linger    # keep it running while you are logged out
 
 With Homebrew, `brew services start switchboard` does the same. For other installations, copy
 [`packaging/systemd/switchboard-guests.service`](packaging/systemd/switchboard-guests.service) to
-`~/.config/systemd/user/` and adjust the path in `ExecStart`. The server must run as the user
+`~/.config/systemd/user/` and adjust the path in `ExecStart`. A service does not read your shell
+profile: if you set `SCREENDIR` or an `XDG_*` directory there, set it in the service as well
+(`systemctl --user edit switchboard-guests`, then `Environment=…`), or the server sees other
+sessions and other guests than you do. The server must run as the user
 whose sessions it shares, and refuses to run as root. Its host key is created on first start as
 `~/.config/switchboard/ssh_host_ed25519_key`; the guests and shares are kept in
 `~/.config/switchboard/guests.toml`, which the commands maintain and which the server reads again
