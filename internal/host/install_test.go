@@ -63,7 +63,12 @@ func TestInstallCopiesThisBinaryToTheSamePlatform(t *testing.T) {
 // switchboard binary.
 func release(t *testing.T, corrupt bool) {
 	t.Helper()
-	script := []byte("#!/bin/sh\necho downloaded \"$@\"\n")
+	releaseScript(t, corrupt, []byte("#!/bin/sh\necho downloaded \"$@\"\n"))
+}
+
+// releaseScript serves a release whose switchboard binary is script.
+func releaseScript(t *testing.T, corrupt bool, script []byte) {
+	t.Helper()
 	var buf bytes.Buffer
 	gz := gzip.NewWriter(&buf)
 	tw := tar.NewWriter(gz)
@@ -139,5 +144,36 @@ func TestInstallRefusesWhatItCannotVerify(t *testing.T) {
 	}
 	if _, err := os.Stat(target); err == nil {
 		t.Error("something was installed")
+	}
+}
+
+// TestInstallKeepsTheOldBinaryWhenTheNewOneFails covers an upload that breaks off and a binary
+// that does not run on the host: the working switchboard there must stay.
+func TestInstallKeepsTheOldBinaryWhenTheNewOneFails(t *testing.T) {
+	fakeSSH(t, "cli")
+	target := filepath.Join(t.TempDir(), "switchboard")
+	old := []byte("#!/bin/sh\necho old\n")
+	os.WriteFile(target, old, 0o755)
+
+	releaseScript(t, false, []byte("#!/bin/sh\nexit 127\n"))
+	var out bytes.Buffer
+	err := NewRemote("box", "", "").Install(target, InstallOptions{Version: "0.1.1", Stdout: &out, Stderr: &out})
+	if err == nil || !strings.Contains(err.Error(), "does not run there") {
+		t.Errorf("binary that does not run: %v", err)
+	}
+	if data, _ := os.ReadFile(target); !bytes.Equal(data, old) {
+		t.Errorf("the old binary was replaced: %q", data)
+	}
+
+	release(t, false)
+	err = NewRemote("trunc", "", "").Install(target, InstallOptions{Version: "0.1.1", Stdout: &out, Stderr: &out})
+	if err == nil || !strings.Contains(err.Error(), "incomplete") {
+		t.Errorf("broken upload: %v", err)
+	}
+	if data, _ := os.ReadFile(target); !bytes.Equal(data, old) {
+		t.Errorf("the old binary was replaced: %q", data)
+	}
+	if _, err := os.Stat(target + ".new"); err == nil {
+		t.Error("the incomplete upload was left behind")
 	}
 }

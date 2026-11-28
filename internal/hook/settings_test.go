@@ -264,3 +264,43 @@ func TestAgentPaths(t *testing.T) {
 		t.Errorf("gemini path %s", p)
 	}
 }
+
+func TestCommandKeepsTheLinkOfAPackageManager(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("TMPDIR", "/nonexistent-tmp") // dir must not count as a temporary build
+	cellar := filepath.Join(dir, "Cellar", "switchboard", "0.2.1", "bin", "switchboard")
+	os.MkdirAll(filepath.Dir(cellar), 0o755)
+	os.WriteFile(cellar, []byte("#!/bin/sh\n"), 0o755)
+	link := filepath.Join(dir, "bin", "switchboard")
+	os.MkdirAll(filepath.Dir(link), 0o755)
+	os.Symlink("../Cellar/switchboard/0.2.1/bin/switchboard", link)
+
+	origLook := lookPath
+	t.Cleanup(func() { lookPath = origLook })
+	lookPath = func(string) (string, error) { return link, nil }
+	got, err := Command()
+	if err != nil || got != link+" hook" {
+		t.Errorf("Command() = %q, %v; want the stable link %s", got, err, link)
+	}
+}
+
+func TestMergeKeepsTheTextOfOtherCommands(t *testing.T) {
+	old := []byte(`{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"a && b > /tmp/x <y>"}]}]},` +
+		`"statusLine":{"type":"command","command":"cd ~ && foo <x>"}}`)
+	out, _, err := ClaudeCode.Merge(old, "/usr/bin/switchboard hook", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"a && b > /tmp/x <y>"`, `cd ~ && foo <x>`} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("install changed %q:\n%s", want, out)
+		}
+	}
+	back, _, err := ClaudeCode.Merge(out, "", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(back), `"a && b > /tmp/x <y>"`) || !strings.Contains(string(back), `"cd ~ && foo <x>"`) {
+		t.Errorf("uninstall changed the user's commands:\n%s", back)
+	}
+}

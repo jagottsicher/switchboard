@@ -61,6 +61,12 @@ func (h *Host) record(event, session, detail string) {
 	}
 }
 
+// Denied records that the overview refused the guest something the shares do not allow, such
+// as sending to a session shared for viewing.
+func (h *Host) Denied(id string, need Access) {
+	h.record(EventDenied, SessionName(id), need.String())
+}
+
 // Check returns ErrGone when the guest or the key the guest connected with has been removed,
 // or the error that keeps guests.toml from being read. The server closes the connection then.
 func (h *Host) Check() error {
@@ -122,10 +128,10 @@ func (h *Host) session(id string, need Access) (sessions.Info, error) {
 		return sessions.Info{}, err
 	}
 	if got := h.Access(id); got < need {
+		h.record(EventDenied, SessionName(id), need.String())
 		if got == None {
 			return sessions.Info{}, ErrNotShared
 		}
-		h.record(EventDenied, SessionName(id), need.String())
 		return sessions.Info{}, fmt.Errorf("%w: %s is shared with you to %s only", ErrNotAllowed, SessionName(id), got)
 	}
 	find := func() (sessions.Info, bool) {
@@ -315,9 +321,9 @@ func (h *Host) Detached(id string) {
 func (h *Host) Enforce() error {
 	err := h.Check()
 	h.mu.Lock()
-	id := h.attachID
+	id, pid := h.attachID, h.attachPID
 	h.mu.Unlock()
-	if id != "" && (err != nil || h.Access(id) < Attach) && h.EndAttach() {
+	if id != "" && pid > 0 && (err != nil || h.Access(id) < Attach) && h.endAttach(id, pid) {
 		h.record(EventRevoked, SessionName(id), "attach ended")
 	}
 	if err != nil {
@@ -342,10 +348,21 @@ func (h *Host) Resized() {
 // itself keeps running.
 func (h *Host) EndAttach() bool {
 	h.mu.Lock()
-	pid := h.attachPID
-	h.attachPID = 0
+	id, pid := h.attachID, h.attachPID
 	h.mu.Unlock()
-	return pid > 0 && syscall.Kill(-pid, syscall.SIGHUP) == nil
+	return h.endAttach(id, pid)
+}
+
+// endAttach ends the attach to id with the process pid, if that is still the running attach, so
+// that a decision about one attach never ends another one the guest started in the meantime.
+func (h *Host) endAttach(id string, pid int) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if pid <= 0 || h.attachID != id || h.attachPID != pid {
+		return false
+	}
+	h.attachPID = 0
+	return syscall.Kill(-pid, syscall.SIGHUP) == nil
 }
 
 // Close records the end of an attach that was still running when the guest's overview ended,

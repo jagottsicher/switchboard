@@ -1,9 +1,11 @@
 package screen
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // maxChunk is the maximum length of an escaped stuff argument in bytes. Measured with screen 4.09:
@@ -22,6 +24,13 @@ var sleep = time.Sleep
 // after a short pause. Long text is sent in several parts.
 func Stuff(id string, window int, text string, enter bool) error {
 	win := strconv.Itoa(window)
+	// screen accepts stuff for a window that does not exist and drops the text without an error,
+	// so the window is checked first. Only that answer stops the text; a screen that cannot
+	// answer the question at all still gets it.
+	if err := run("", "-S", id, "-p", win, "-Q", "number"); err != nil &&
+		strings.Contains(err.Error(), "Could not find pre-select window") {
+		return fmt.Errorf("%s has no window %d; nothing was typed", id, window)
+	}
 	for _, chunk := range chunks(text, maxChunk) {
 		if err := run("", "-S", id, "-p", win, "-X", "stuff", chunk); err != nil {
 			return err
@@ -47,27 +56,69 @@ func escapeRune(r rune) string {
 	return string(r)
 }
 
-// escape escapes a whole text for stuff.
-func escape(text string) string {
+// units splits text into the pieces that must stay together in one stuff argument, each escaped:
+// a character, a terminal escape sequence such as ESC [ A (split, the agent would see a lone Esc,
+// which interrupts it), or a byte that is not valid UTF-8, which is passed on unchanged.
+func units(text string) []string {
+	var out []string
+	for i := 0; i < len(text); {
+		if text[i] == 0x1b {
+			j := i + 1
+			if j < len(text) && text[j] == '[' {
+				j++
+				for j < len(text) && j-i < 32 && !(text[j] >= 0x40 && text[j] <= 0x7e) {
+					j++
+				}
+				if j < len(text) && j-i < 32 {
+					j++
+				}
+			} else if j < len(text) {
+				_, size := utf8.DecodeRuneInString(text[j:])
+				j += size
+			}
+			out = append(out, escape(text[i+1:j], "\x1b"))
+			i = j
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(text[i:])
+		if r == utf8.RuneError && size == 1 {
+			out = append(out, text[i:i+1])
+		} else {
+			out = append(out, escapeRune(r))
+		}
+		i += size
+	}
+	return out
+}
+
+// escape escapes text for stuff, after prefix, which is taken as it is.
+func escape(text, prefix string) string {
 	var b strings.Builder
-	for _, r := range text {
-		b.WriteString(escapeRune(r))
+	b.WriteString(prefix)
+	for i := 0; i < len(text); {
+		r, size := utf8.DecodeRuneInString(text[i:])
+		if r == utf8.RuneError && size == 1 {
+			b.WriteByte(text[i])
+		} else {
+			b.WriteString(escapeRune(r))
+		}
+		i += size
 	}
 	return b.String()
 }
 
 // chunks escapes text and splits it into parts of at most limit bytes. It splits only between
-// characters, never inside a UTF-8 sequence or an escape sequence.
+// the units of the text, never inside a UTF-8 sequence, an escape for screen or a terminal
+// escape sequence.
 func chunks(text string, limit int) []string {
 	var out []string
 	var b strings.Builder
-	for _, r := range text {
-		e := escapeRune(r)
-		if b.Len()+len(e) > limit && b.Len() > 0 {
+	for _, u := range units(text) {
+		if b.Len()+len(u) > limit && b.Len() > 0 {
 			out = append(out, b.String())
 			b.Reset()
 		}
-		b.WriteString(e)
+		b.WriteString(u)
 	}
 	if b.Len() > 0 {
 		out = append(out, b.String())

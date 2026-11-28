@@ -47,12 +47,17 @@ func InsideScreen() bool {
 
 // ValidateName checks a name for a new session. A dot separates PID and name in screen IDs,
 // digits only would be confused with a PID, and whitespace makes addressing awkward.
+// MaxNameLength is the longest session name screen accepts, in bytes.
+const MaxNameLength = 80
+
 func ValidateName(name string) error {
 	switch {
 	case name == "":
 		return fmt.Errorf("the session name must not be empty")
 	case strings.ContainsAny(name, ". \t\n/"):
 		return fmt.Errorf("the session name %q must not contain dots, whitespace or slashes", name)
+	case len(name) > MaxNameLength:
+		return fmt.Errorf("the session name %q is longer than screen allows (%d bytes)", name, MaxNameLength)
 	}
 	if _, err := strconv.Atoi(name); err == nil {
 		return fmt.Errorf("the session name %q must not consist of digits only", name)

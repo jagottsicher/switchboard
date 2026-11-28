@@ -1,6 +1,7 @@
 package state
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -168,6 +169,8 @@ func TestPruneKeepsRecordsNewerThanTheListing(t *testing.T) {
 	if _, err := s.Update("1.old", func(*Record) {}); err != nil {
 		t.Fatal(err)
 	}
+	// The file times follow the real clock; put them where the fixed one is.
+	os.Chtimes(s.recordPath("1.old"), listed.Add(-time.Second), listed.Add(-time.Second))
 	fixedNow(t, listed.Add(time.Second))
 	if _, err := s.Update("2.new", func(*Record) {}); err != nil {
 		t.Fatal(err)
@@ -296,5 +299,53 @@ func TestEventsReadsTheTailAcrossRotation(t *testing.T) {
 	}
 	if events, err := s.Events("2.none", 5); err != nil || len(events) != 0 {
 		t.Errorf("no log: %v, %v", events, err)
+	}
+}
+
+// TestPruneKeepsRecordsWrittenByAnnotate: Annotate does not set UpdatedAt, so a record it created
+// after the listing must be kept by its file time.
+func TestPruneKeepsRecordsWrittenByAnnotate(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed := time.Now().Add(-time.Second)
+	if err := s.Annotate("3.fresh", func(r *Record) bool { r.Agent = true; return true }); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Prune(map[string]bool{}, listed); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := s.Get("3.fresh"); !ok {
+		t.Error("a record written after the listing was pruned")
+	}
+}
+
+// TestConcurrentRotationKeepsTheLog lets many hooks append to a log that is due for rotation at
+// the same time: the rotated log must survive with its content.
+func TestConcurrentRotationKeepsTheLog(t *testing.T) {
+	for round := range 60 {
+		s, err := Open(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		big := bytes.Repeat([]byte("{\"event\":\"x\",\"status\":\"working\"}\n"), maxEventsSize/30+10)
+		os.WriteFile(s.eventsPath("1.a"), big, 0o600)
+		var wg sync.WaitGroup
+		start := make(chan struct{})
+		for range 16 {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				s.AppendEvent("1.a", Event{Event: "Stop", Status: "idle"})
+			}()
+		}
+		close(start)
+		wg.Wait()
+		rotated, _ := os.ReadFile(s.eventsPath("1.a") + ".1")
+		if len(rotated) < len(big) {
+			t.Fatalf("round %d: the rotated log has %d bytes, want at least %d", round, len(rotated), len(big))
+		}
 	}
 }

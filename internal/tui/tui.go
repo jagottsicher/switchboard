@@ -271,6 +271,9 @@ func (m *Model) allowed(s sessions.Info, need guests.Access) bool {
 	if got >= need {
 		return true
 	}
+	if m.guest != nil {
+		m.guest.Host.Denied(s.ID, need)
+	}
 	if got == guests.None {
 		m.setStatus(s.Key()+" is no longer shared with you.", true)
 	} else {
@@ -604,6 +607,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+		m.clampOffset()
 		return m, nil
 
 	case tickMsg:
@@ -1002,7 +1006,12 @@ func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if key == "ctrl+c" {
 		return m, tea.Quit
 	}
-	if !m.answerReady && key != "esc" {
+	if !m.answerReady {
+		// The dialog is still being read: only esc does something, and there is no label yet.
+		if key == "esc" {
+			m.mode = modeList
+			m.setStatus("Nothing sent.", false)
+		}
 		return m, nil
 	}
 	m.mode = modeList

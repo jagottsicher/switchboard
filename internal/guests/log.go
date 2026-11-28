@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -45,6 +46,9 @@ const maxLogSize = 4 << 20
 type Log struct {
 	path string
 	mu   sync.Mutex
+	// OnError, if set, learns about entries that could not be written, so that the server can
+	// report them to its operator.
+	OnError func(error)
 }
 
 // LogPath returns the path of the audit log in the state directory dir.
@@ -55,6 +59,14 @@ func OpenLog(dir string) *Log { return &Log{path: LogPath(dir)} }
 
 // Add appends an entry. The time is set if it is zero.
 func (l *Log) Add(e Entry) error {
+	err := l.add(e)
+	if err != nil && l.OnError != nil {
+		l.OnError(fmt.Errorf("writing the guest log: %w", err))
+	}
+	return err
+}
+
+func (l *Log) add(e Entry) error {
 	if e.Time.IsZero() {
 		e.Time = time.Now()
 	}

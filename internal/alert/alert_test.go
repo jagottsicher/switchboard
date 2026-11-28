@@ -234,3 +234,16 @@ func TestDesktopOnMacOS(t *testing.T) {
 		t.Errorf("sent %q", *sent)
 	}
 }
+
+// TestCommandTimeoutEndsEverything checks that the timeout of a channel also ends the processes a
+// command started, so that a deliver process does not hang around.
+func TestCommandTimeoutEndsEverything(t *testing.T) {
+	start := time.Now()
+	err := runCmd(300*time.Millisecond, nil, "sh", "-c", "sleep 30 & sleep 30")
+	if err == nil {
+		t.Error("the command did not time out")
+	}
+	if d := time.Since(start); d > 5*time.Second {
+		t.Errorf("runCmd returned after %v", d)
+	}
+}

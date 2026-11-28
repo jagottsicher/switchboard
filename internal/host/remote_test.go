@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -49,6 +50,11 @@ func TestMain(m *testing.M) {
 			out, _ := json.Marshal(map[string]any{"id": req.ID, "error": fmt.Sprintf("unknown operation %q", req.Op)})
 			fmt.Println(string(out))
 		}
+		os.Exit(0)
+	case "silent":
+		// A server that says hello and then never answers.
+		fmt.Printf(`{"switchboard":"switchboard","protocol":%d,"version":"test"}`+"\n", ProtocolVersion)
+		io.Copy(io.Discard, os.Stdin)
 		os.Exit(0)
 	case "proto99":
 		fmt.Println(`{"switchboard":"switchboard","protocol":99,"version":"9.9"}`)
@@ -143,6 +149,7 @@ host=$1; shift
 case "$host" in
   down) echo "ssh: connect to host down port 22: Connection refused" >&2; exit 255 ;;
   chatty) echo "Welcome to chatty" ;;
+  trunc) case "$*" in *"cat >"*) head -c 20 | sh -c "$*"; exit $? ;; esac ;;
 esac
 exec sh -c "$*"
 `
@@ -359,5 +366,20 @@ func TestRemoteWithoutTheOperation(t *testing.T) {
 	}
 	if _, err := r.History("42.agent"); err == nil || !strings.Contains(err.Error(), "too old") {
 		t.Errorf("History() on an old server: %v", err)
+	}
+}
+
+// TestRemoteNoAnswerIsNotOffline: a request that times out may still be carried out on the host,
+// so the error must not claim that the host is offline.
+func TestRemoteNoAnswerIsNotOffline(t *testing.T) {
+	fakeSSH(t, "silent")
+	orig := callTimeout
+	callTimeout = 200 * time.Millisecond
+	t.Cleanup(func() { callTimeout = orig })
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	err := r.Stuff("1.a", 0, "hello", true)
+	if !errors.Is(err, ErrNoAnswer) || errors.Is(err, ErrOffline) || !strings.Contains(err.Error(), "may still have been carried out") {
+		t.Errorf("Stuff = %v", err)
 	}
 }

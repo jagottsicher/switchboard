@@ -360,3 +360,48 @@ func TestBrokenGuestsFileKeepsTheServerFromStarting(t *testing.T) {
 		t.Errorf("New = %v", err)
 	}
 }
+
+// TestIdleConnectionsCannotKeepGuestsOut opens more silent connections than may wait for
+// authentication; a guest must still get in.
+func TestIdleConnectionsCannotKeepGuestsOut(t *testing.T) {
+	f := start(t)
+	var idle []net.Conn
+	for range maxPending + 4 {
+		c, err := net.Dial("tcp", f.addr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		idle = append(idle, c)
+	}
+	defer func() {
+		for _, c := range idle {
+			c.Close()
+		}
+	}()
+	time.Sleep(100 * time.Millisecond)
+	c, err := f.dial(t, ssh.PublicKeys(f.anna))
+	if err != nil {
+		t.Fatalf("a guest could not connect past idle connections: %v", err)
+	}
+	c.Close()
+}
+
+// TestRemovedGuestWithoutOverviewIsDisconnected covers a connection that runs no overview, as
+// with ssh -N.
+func TestRemovedGuestWithoutOverviewIsDisconnected(t *testing.T) {
+	f := start(t)
+	c := f.connect(t)
+	file, _ := guests.Load(f.guestsFile)
+	file.Guests, file.Shares = nil, nil
+	guests.Save(f.guestsFile, file)
+	done := make(chan error, 1)
+	go func() { done <- c.Wait() }()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the removed guest without an overview stayed connected")
+	}
+	eventually(t, "the revocation in the log", func() bool {
+		return strings.Contains(f.log(t), "revoked anna you are no longer a guest here")
+	})
+}

@@ -147,13 +147,19 @@ func Command() (string, error) {
 			return "", err
 		}
 	}
+	// The path is written as found, not with links resolved: package managers such as Homebrew
+	// link a stable path to a versioned one that an upgrade removes. Only the check for a
+	// temporary build looks at the real file.
+	real := path
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
-		path = resolved
+		real = resolved
 	}
 	tmp := filepath.Clean(os.TempDir()) + string(filepath.Separator)
-	if strings.Contains(path, "go-build") || strings.HasPrefix(path, tmp) {
-		return "", fmt.Errorf("switchboard runs from a temporary build (%s); install it first, "+
-			"for example with go install, or pass --command", path)
+	for _, p := range []string{path, real} {
+		if strings.Contains(p, "go-build") || strings.HasPrefix(p, tmp) {
+			return "", fmt.Errorf("switchboard runs from a temporary build (%s); install it first, "+
+				"for example with go install, or pass --command", p)
+		}
 	}
 	return shellQuote(path) + " hook", nil
 }
@@ -273,7 +279,7 @@ func Snippet(command string) ([]byte, error) { return ClaudeCode.Snippet(command
 func (a Agent) Snippet(command string) ([]byte, error) {
 	hooks := object{}
 	for _, ev := range a.Events {
-		raw, err := json.Marshal([]matcherGroup{a.ourGroup(ev, command)})
+		raw, err := marshalJSON([]matcherGroup{a.ourGroup(ev, command)})
 		if err != nil {
 			return nil, err
 		}
@@ -286,7 +292,7 @@ func (a Agent) Snippet(command string) ([]byte, error) {
 	if !a.StatusLine {
 		return indent(object{{Key: "hooks", Value: hooksRaw}})
 	}
-	sl, err := json.Marshal(statusLine{Type: "command", Command: StatusLineCommand(command, "")})
+	sl, err := marshalJSON(statusLine{Type: "command", Command: StatusLineCommand(command, "")})
 	if err != nil {
 		return nil, err
 	}
@@ -322,7 +328,7 @@ func mergeStatusLine(root object, hookCommand string, remove bool) (object, erro
 		}
 	}
 	str := func(v string) json.RawMessage {
-		raw, _ := json.Marshal(v)
+		raw, _ := marshalJSON(v)
 		return raw
 	}
 	switch {
@@ -385,12 +391,12 @@ func (a Agent) Merge(settings []byte, command string, remove bool) (out []byte, 
 					return nil, false, fmt.Errorf("hooks.%s: %w", ev.Name, err)
 				}
 			}
-			g, err := json.Marshal(a.ourGroup(ev, command))
+			g, err := marshalJSON(a.ourGroup(ev, command))
 			if err != nil {
 				return nil, false, err
 			}
 			groups = append(groups, g)
-			raw, err := json.Marshal(groups)
+			raw, err := marshalJSON(groups)
 			if err != nil {
 				return nil, false, err
 			}
@@ -461,7 +467,7 @@ func withoutSwitchboard(raw json.RawMessage) (json.RawMessage, error) {
 		if len(keptEntries) == 0 {
 			continue
 		}
-		newHooks, err := json.Marshal(keptEntries)
+		newHooks, err := marshalJSON(keptEntries)
 		if err != nil {
 			return nil, err
 		}
@@ -474,7 +480,7 @@ func withoutSwitchboard(raw json.RawMessage) (json.RawMessage, error) {
 	if len(kept) == 0 {
 		return nil, nil
 	}
-	return json.Marshal(kept)
+	return marshalJSON(kept)
 }
 
 // sameJSON reports whether a and b hold the same JSON value; an empty input counts as {}.
@@ -577,7 +583,7 @@ func (o object) marshal() (json.RawMessage, error) {
 		if i > 0 {
 			b.WriteByte(',')
 		}
-		k, err := json.Marshal(m.Key)
+		k, err := marshalJSON(m.Key)
 		if err != nil {
 			return nil, err
 		}
@@ -587,6 +593,18 @@ func (o object) marshal() (json.RawMessage, error) {
 	}
 	b.WriteByte('}')
 	return b.Bytes(), nil
+}
+
+// marshalJSON is json.Marshal without the escaping of <, > and &, so that the user's own commands
+// keep their text when switchboard rewrites a settings file.
+func marshalJSON(v any) ([]byte, error) {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return bytes.TrimRight(b.Bytes(), "\n"), nil
 }
 
 func indent(o object) ([]byte, error) {

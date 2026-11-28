@@ -161,3 +161,20 @@ func TestPermissionWithUnreadableChoicesIsWaiting(t *testing.T) {
 		t.Errorf("Detect() = %+v, %v, want waiting", got, ok)
 	}
 }
+
+func TestDraftInTheInputLine(t *testing.T) {
+	tests := map[string]string{
+		"idle":              "",
+		"utf8-idle":         "",
+		"denied":            "",
+		"interrupted":       "",
+		"question-declined": "",
+		"idle-draft":        "Create a file named sb-detect-probe.txt that contains the word hi.",
+	}
+	for file, want := range tests {
+		r, ok := Detect(fixture(t, file))
+		if !ok || r.Status != state.StatusIdle || r.Draft != want {
+			t.Errorf("%s: %+v, %v; want draft %q", file, r, ok, want)
+		}
+	}
+}

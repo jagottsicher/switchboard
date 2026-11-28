@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -120,6 +121,12 @@ func uniquePath(p string) string {
 
 func hookCommand(override string) (string, error) {
 	if override != "" {
+		// switchboard finds its own entries again by the program name and the argument hook;
+		// any other command would be added again on every install and kept on uninstall.
+		if !hook.IsSwitchboardCommand(override) {
+			return "", fmt.Errorf("--command %q must run switchboard or swb with the argument hook, "+
+				"such as \"/opt/tools/switchboard hook\"", override)
+		}
 		return override, nil
 	}
 	return hook.Command()
@@ -245,6 +252,11 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 					fmt.Fprintln(w, "Nothing changed.")
 					return nil
 				}
+			}
+			// The agent may have changed its settings while the question was open; writing the
+			// merge of the old content would throw those changes away.
+			if now, err := os.ReadFile(path); (err == nil) != (old != nil) || !bytes.Equal(now, old) {
+				return fmt.Errorf("%s changed in the meantime; nothing was written, run the command again", path)
 			}
 			if err := hook.WriteSettings(path, out, backup); err != nil {
 				return err
