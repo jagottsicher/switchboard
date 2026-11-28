@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -71,6 +72,13 @@ var (
 		}
 		return h.SendChoice(id, window, n, label, fingerprint)
 	}
+	startAgent = func(hostName, dir, command string) (screen.Session, error) {
+		h, err := lookup(hostName)
+		if err != nil {
+			return screen.Session{}, err
+		}
+		return h.Start(dir, command)
+	}
 	attachCmd = func(hostName, id string) *exec.Cmd {
 		h, err := lookup(hostName)
 		if err != nil {
@@ -102,6 +110,7 @@ const (
 	modeFilter
 	modeSend
 	modeAnswer
+	modeStart
 )
 
 type (
@@ -121,6 +130,12 @@ type (
 	sentMsg struct {
 		id  string
 		err error
+	}
+	startedMsg struct {
+		host string
+		dir  string
+		s    screen.Session
+		err  error
 	}
 	attachedMsg struct {
 		id  string
@@ -184,6 +199,10 @@ type Model struct {
 
 	notify config.Notify   // when to ring the bell
 	listed map[string]bool // hosts that have been listed once
+
+	startHost    string // host to start a new agent on
+	startCommand string // command for new agents; empty means the host's default
+	pendingKey   string // session to select once it appears in the list
 }
 
 // New returns the initial model for this machine and the given other hosts. self is the ID of
@@ -234,6 +253,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	}
 	m := New(self, names...)
 	m.notify = cfg.Notify
+	m.startCommand = cfg.Start.Command
 	return m, hosts
 }
 
@@ -465,6 +485,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		before := m.selected
 		m.merge()
+		if m.pendingKey != "" {
+			for _, s := range m.all {
+				if s.Key() == m.pendingKey {
+					m.selected, m.pendingKey = s.Key(), ""
+					break
+				}
+			}
+		}
 		m.applyView()
 		m.clampOffset()
 		if cmd := m.selectionChanged(before); cmd != nil {
@@ -529,6 +557,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd := tea.Batch(m.refreshAll(), m.startPeek())
 		return m, cmd
 
+	case startedMsg:
+		if msg.err != nil {
+			m.setStatus("Starting an agent failed: "+msg.err.Error(), true)
+			return m, nil
+		}
+		key := msg.s.ID
+		if msg.host != "" {
+			key = msg.host + ":" + key
+		}
+		m.pendingKey = key
+		m.setStatus(fmt.Sprintf("Started %s in %s.", key, msg.dir), false)
+		return m, m.refreshAll()
+
 	case attachedMsg:
 		if msg.err != nil {
 			m.setStatus(fmt.Sprintf("Attaching to %s failed: %v", msg.id, msg.err), true)
@@ -563,6 +604,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateSend(msg)
 		case modeAnswer:
 			return m.updateAnswer(msg)
+		case modeStart:
+			return m.updateStart(msg)
 		}
 		return m.updateList(msg)
 	}
@@ -647,6 +690,21 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeSend
 		m.sendTarget = s
 		m.input.SetValue("")
+		cmd := m.input.Focus()
+		return m, cmd
+	case "n":
+		dir := "~/"
+		m.startHost = ""
+		if s, ok := m.current(); ok {
+			m.startHost = s.Host
+			if s.Agent != nil && s.Agent.Cwd != "" {
+				dir = homeShort(filepath.Dir(s.Agent.Cwd)) + "/"
+			}
+		}
+		m.mode = modeStart
+		m.input.SetValue(dir)
+		m.input.CursorEnd()
+		m.setStatus("", false)
 		cmd := m.input.Focus()
 		return m, cmd
 	case "1", "2", "3", "4", "5", "6", "7", "8", "9":
@@ -795,6 +853,37 @@ func (m Model) updateFilter(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	m.applyView()
 	m.clampOffset()
 	cmd = tea.Batch(cmd, m.selectionChanged(before))
+	return m, cmd
+}
+
+// updateStart reads the directory for a new agent. The agent starts on the host of the session
+// that was selected when n was pressed.
+func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "ctrl+c":
+		return m, tea.Quit
+	case "esc":
+		m.mode = modeList
+		m.input.Blur()
+		m.setStatus("Nothing started.", false)
+		return m, nil
+	case "enter":
+		m.mode = modeList
+		m.input.Blur()
+		dir := strings.TrimSpace(m.input.Value())
+		if dir == "" {
+			m.setStatus("Nothing started: no directory given.", true)
+			return m, nil
+		}
+		hostName, command := m.startHost, m.startCommand
+		m.setStatus("Starting an agent in "+dir+" …", false)
+		return m, func() tea.Msg {
+			s, err := startAgent(hostName, dir, command)
+			return startedMsg{host: hostName, dir: dir, s: s, err: err}
+		}
+	}
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
 	return m, cmd
 }
 

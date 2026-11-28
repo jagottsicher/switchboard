@@ -18,6 +18,11 @@
 //	ntfy = "https://ntfy.sh/your-topic" # push message through ntfy
 //	ntfy_token = "tk_..."               # access token for a protected ntfy topic
 //	command = "my-alert"                # any command, run with sh -c
+//
+// And what the overview starts in a new session when you press n:
+//
+//	[start]
+//	command = "claude --resume"         # run through the login shell; defaults to claude
 package config
 
 import (
@@ -45,6 +50,13 @@ type Host struct {
 type Config struct {
 	Hosts  []Host `toml:"host"`
 	Notify Notify `toml:"notify"`
+	Start  Start  `toml:"start"`
+}
+
+// Start says what the overview starts in a new session.
+type Start struct {
+	// Command runs through the login shell of the host; empty means the default command.
+	Command string `toml:"command"`
 }
 
 // Kinds of changes that can alert.

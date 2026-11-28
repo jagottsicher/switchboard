@@ -1,6 +1,7 @@
 package host
 
 import (
+	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,6 +30,20 @@ func TestMain(m *testing.M) {
 	case "old":
 		fmt.Fprintln(os.Stderr, `Error: unknown command "serve" for "switchboard"`)
 		os.Exit(1)
+	case "oldops":
+		// A server of protocol 1 from before an operation was added.
+		fmt.Println(`{"switchboard":"switchboard","protocol":1,"version":"0.1.1"}`)
+		sc := bufio.NewScanner(os.Stdin)
+		for sc.Scan() {
+			var req struct {
+				ID int    `json:"id"`
+				Op string `json:"op"`
+			}
+			json.Unmarshal(sc.Bytes(), &req)
+			out, _ := json.Marshal(map[string]any{"id": req.ID, "error": fmt.Sprintf("unknown operation %q", req.Op)})
+			fmt.Println(string(out))
+		}
+		os.Exit(0)
 	case "proto99":
 		fmt.Println(`{"switchboard":"switchboard","protocol":99,"version":"9.9"}`)
 		time.Sleep(time.Second)
@@ -83,6 +98,12 @@ func (fakeHost) SendChoice(id string, window, n int, label, fp string) error {
 		return answer.ErrChanged
 	}
 	return nil
+}
+func (fakeHost) Start(dir, command string) (screen.Session, error) {
+	if dir == "/missing" {
+		return screen.Session{}, errors.New("stat /missing: no such file or directory")
+	}
+	return screen.Session{ID: "77." + command, PID: 77, Name: command, State: screen.StateDetached}, nil
 }
 func (fakeHost) AttachCmd(string) *exec.Cmd { return nil }
 func (fakeHost) Close() error               { return nil }
@@ -275,5 +296,28 @@ func TestRemoteBacksOffAfterFailure(t *testing.T) {
 	calls, _ = os.ReadFile(log + ".ssh")
 	if n := strings.Count(string(calls), "call"); n != 2 {
 		t.Errorf("after Close, ssh started %d times in total, want 2", n)
+	}
+}
+
+func TestRemoteStart(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	s, err := r.Start("~/src/api", "agent")
+	if err != nil || s.ID != "77.agent" {
+		t.Fatalf("Start() = %+v, %v", s, err)
+	}
+	if _, err := r.Start("/missing", "agent"); err == nil || !strings.Contains(err.Error(), "no such file") {
+		t.Errorf("missing directory: %v", err)
+	}
+}
+
+func TestRemoteWithoutTheOperation(t *testing.T) {
+	fakeSSH(t, "oldops")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	if _, err := r.Start("~/src/api", "agent"); err == nil ||
+		err.Error() != "box: the switchboard there is too old for this; update it" {
+		t.Errorf("Start() on an old server: %v", err)
 	}
 }

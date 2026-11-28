@@ -20,8 +20,7 @@ switchboard builds on GNU screen. It is not a terminal multiplexer of its own, i
 daemon, and it works with the screen sessions you already have.
 
 ```
------
-switchboard · 8 sessions · 2 waiting
+switchboard · 8 sessions · 2 waiting (tab)
   SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
 › 41207.billing-api          waiting  4s    detached  Do you want to proceed?
   agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
@@ -30,7 +29,7 @@ switchboard · 8 sessions · 2 waiting
   agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
   49876.spring-batch         idle     17m   attached  ~/src/spring-batch
   53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
-  40011.notes                -        -     detached  
+  40011.notes                -        -     detached
 ── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll ────────────────────────────────
 ⏺ Line items are rounded before they are summed now, and the new test passes.
 
@@ -43,8 +42,7 @@ switchboard · 8 sessions · 2 waiting
  ❯ 1. Yes
    2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
    3. No
-1-3 answer  enter attach  s send  / filter  a agents  r refresh  q quit  (back: Ctrl-a d)
------
+1-3 answer  enter attach  s send  n new  / filter  a agents  q quit  (back: Ctrl-a d)
 ```
 
 The list shows all sessions, with the agents that wait for you first, then those that are working
@@ -88,8 +86,8 @@ screen holds more than fits, the hint that `pgup` scrolls back.
   in the meantime.
 - **Attach when you need to.** `enter` attaches with `screen -x`; `Ctrl-a d` brings you back to
   the overview.
-- **Start agents.** `switchboard new` starts a command in a new detached session and marks it as
-  an agent.
+- **Start agents.** `n` in the overview starts an agent in a new detached session in the
+  directory you type, on any host. `switchboard new` does the same on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way.
 - **Report from scripts.** Any script or agent can report a status and a message with
@@ -236,10 +234,11 @@ sessions; the rest stays free for the screen. The overview refreshes every two s
 | `enter` | Attach with `screen -x`; detach with `Ctrl-a d` to come back to the overview |
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |
 | `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter |
+| `n` | Start a new agent: type its directory, and it starts on the host of the selected session |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y` |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
 | `a` | Show only agents, or all sessions |
-| `r` | Refresh now |
+| `r` | Refresh now (the key help leaves it out, the overview refreshes by itself) |
 | `q` | Quit |
 
 The key help shows `1-N answer` when the selected session waits in a dialog whose choices could
@@ -247,6 +246,18 @@ be read. After a digit, switchboard reads the dialog again and asks, for example
 `Answer 41207.billing-api with y (other key cancels): 3 "No"`. Only `y` sends the choice. Right before
 sending, the screen is read once more, and if it no longer shows the same dialog, nothing is
 sent.
+
+`n` suggests the parent directory of the selected agent, so that you only add the name of the
+repository. The new session is named after the directory (`~/src/billing.api` becomes
+`billing-api`, and `billing-api-2` if that name is taken), runs the command through the login
+shell of its host, so that the `PATH` is set up as in a terminal, and is selected as soon as it
+appears. `~` stands for the home directory on that host. The command is `claude` unless you set
+another one in the configuration file:
+
+```toml
+[start]
+command = "claude --resume"
+```
 
 Over ssh, start the overview with `ssh -t host switchboard`; without a terminal it exits with an
 error. A command given to ssh runs without your interactive shell setup, so aliases do not apply

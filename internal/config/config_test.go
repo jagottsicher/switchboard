@@ -75,6 +75,9 @@ func TestPathFollowsXDG(t *testing.T) {
 
 func TestLoadNotify(t *testing.T) {
 	c, err := load(write(t, `
+[start]
+command = "agent --resume"
+
 [notify]
 on = ["waiting"]
 delay = "3s"
@@ -83,6 +86,9 @@ ntfy = "https://ntfy.example.org/topic"
 `))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if c.Start.Command != "agent --resume" {
+		t.Errorf("start = %+v", c.Start)
 	}
 	n := c.Notify
 	if !n.Alerts(AlertWaiting) || n.Alerts(AlertDone) || n.DelayDuration() != 3*time.Second || !n.Bell ||

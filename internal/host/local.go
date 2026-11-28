@@ -64,6 +64,10 @@ func (Local) SendChoice(id string, window, n int, label, fingerprint string) err
 	return answer.Send(id, window, n, label, fingerprint)
 }
 
+func (Local) Start(dir, command string) (screen.Session, error) {
+	return startAgent(dir, command)
+}
+
 func (Local) AttachCmd(id string) *exec.Cmd {
 	args := screen.AttachArgs(id)
 	cmd := exec.Command(args[0], args[1:]...)
