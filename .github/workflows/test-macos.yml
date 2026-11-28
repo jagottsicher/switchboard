@@ -1,0 +1,34 @@
+name: CI (macOS)
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+
+# See test-linux.yml. Homebrew installs a current GNU screen, so the integration tests also
+# run against screen 5.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - name: go vet
+        run: go vet ./...
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@2025.1.1 ./...
+      - name: go test
+        run: go test -race -cover -timeout 20m ./...
+      - name: install screen
+        run: brew install screen && screen -v
+      - name: integration tests
+        run: go test -race -tags integration -count=1 -timeout 20m ./...
