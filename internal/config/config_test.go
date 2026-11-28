@@ -114,3 +114,17 @@ ntfy = "https://ntfy.example.org/topic"
 		}
 	}
 }
+
+func TestLoadGuests(t *testing.T) {
+	c, err := load(write(t, "[guests]\nlisten = \"100.64.0.1:2222\"\n"))
+	if err != nil || c.Guests.ListenAddr() != "100.64.0.1:2222" {
+		t.Errorf("guests = %+v, %v", c.Guests, err)
+	}
+	var empty Guests
+	if empty.ListenAddr() != DefaultGuestsListen {
+		t.Errorf("default listen = %q", empty.ListenAddr())
+	}
+	if _, err := load(write(t, "[guests]\nlisten = \"2222\"\n")); err == nil || !strings.Contains(err.Error(), "listen") {
+		t.Errorf("bad listen: %v", err)
+	}
+}

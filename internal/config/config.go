@@ -23,12 +23,18 @@
 //
 //	[start]
 //	command = "claude --resume"         # run through the login shell; defaults to claude
+//
+// And where the SSH server for guests (`switchboard serve --ssh`) listens:
+//
+//	[guests]
+//	listen = ":2222"                    # address and port; this is the default
 package config
 
 import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -51,6 +57,24 @@ type Config struct {
 	Hosts  []Host `toml:"host"`
 	Notify Notify `toml:"notify"`
 	Start  Start  `toml:"start"`
+	Guests Guests `toml:"guests"`
+}
+
+// DefaultGuestsListen is where the SSH server for guests listens unless configured otherwise.
+const DefaultGuestsListen = ":2222"
+
+// Guests configures the SSH server for guests.
+type Guests struct {
+	// Listen is the address of the server, such as ":2222" or "100.64.0.1:2222".
+	Listen string `toml:"listen"`
+}
+
+// ListenAddr returns the address of the SSH server for guests.
+func (g Guests) ListenAddr() string {
+	if g.Listen == "" {
+		return DefaultGuestsListen
+	}
+	return g.Listen
 }
 
 // Start says what the overview starts in a new session.
@@ -173,6 +197,11 @@ func load(path string) (Config, error) {
 	}
 	if err := c.Notify.validate(); err != nil {
 		return Config{}, fmt.Errorf("%s: %w", path, err)
+	}
+	if c.Guests.Listen != "" {
+		if _, _, err := net.SplitHostPort(c.Guests.Listen); err != nil {
+			return Config{}, fmt.Errorf("%s: guests: listen %q is not an address such as \":2222\"", path, c.Guests.Listen)
+		}
 	}
 	return c, nil
 }

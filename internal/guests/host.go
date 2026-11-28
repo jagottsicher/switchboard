@@ -1,0 +1,363 @@
+package guests
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/state"
+)
+
+// Errors of a guest's requests.
+var (
+	ErrNotShared  = errors.New("this session is not shared with you")
+	ErrNotAllowed = errors.New("not allowed")
+	ErrGone       = errors.New("you are no longer a guest here")
+)
+
+// Host is this machine as one guest sees it: only the sessions shared with the guest, and only
+// what the shares allow. It is the one place where the shares are enforced; the overview only
+// hides keys that would be refused anyway. Every request checks the current guests.toml, so a
+// share that is taken back applies at once, also to guests who are connected.
+type Host struct {
+	inner   host.Host
+	watcher *Watcher
+	log     *Log
+	guest   string
+	key     string // fingerprint of the key the guest connected with
+	addr    string
+
+	// TTY and Term are the guest's terminal, for attaching.
+	TTY  *os.File
+	Term string
+
+	mu        sync.Mutex
+	listed    []sessions.Info // shared sessions, as last listed
+	listedAt  time.Time
+	attachID  string // the session the guest is attached to, if any
+	attachPID int    // the screen -x of that attach, once started
+}
+
+// NewHost returns the view of guest, who connected from addr with the key with the given
+// fingerprint, onto inner.
+func NewHost(inner host.Host, w *Watcher, log *Log, guest, key, addr string) *Host {
+	return &Host{inner: inner, watcher: w, log: log, guest: guest, key: key, addr: addr}
+}
+
+// Guest returns the name of the guest.
+func (h *Host) Guest() string { return h.guest }
+
+func (h *Host) record(event, session, detail string) {
+	if h.log != nil {
+		h.log.Add(Entry{Event: event, Guest: h.guest, Key: h.key, Addr: h.addr, Session: session, Detail: detail})
+	}
+}
+
+// Check returns ErrGone when the guest or the key the guest connected with has been removed,
+// or the error that keeps guests.toml from being read. The server closes the connection then.
+func (h *Host) Check() error {
+	f, err := h.watcher.Current()
+	if err != nil {
+		return err
+	}
+	if name, ok := f.GuestForKey(h.key); !ok || name != h.guest {
+		return ErrGone
+	}
+	return nil
+}
+
+// Access returns what the guest may do with the session with the given ID now.
+func (h *Host) Access(id string) Access {
+	if h.Check() != nil {
+		return None
+	}
+	f, err := h.watcher.Current()
+	if err != nil {
+		return None
+	}
+	return f.Access(h.guest, id)
+}
+
+// listTTL is how long the list of shared sessions is used to check requests before it is read
+// again.
+const listTTL = 5 * time.Second
+
+// Name is empty: guests only ever see this machine.
+func (h *Host) Name() string { return "" }
+
+func (h *Host) List() ([]sessions.Info, error, error) {
+	if err := h.Check(); err != nil {
+		return nil, nil, err
+	}
+	infos, _, err := h.inner.List()
+	if err != nil {
+		return nil, nil, err
+	}
+	var shared []sessions.Info
+	for _, s := range infos {
+		if h.Access(s.ID) >= View {
+			shared = append(shared, s)
+		}
+	}
+	h.mu.Lock()
+	h.listed, h.listedAt = shared, time.Now()
+	h.mu.Unlock()
+	// Warnings are about this machine's own bookkeeping, which is none of the guest's business.
+	return shared, nil, nil
+}
+
+// session returns the shared session id if the guest has at least access need to it. Only
+// IDs of listed sessions are accepted: screen resolves names loosely, so a made-up ID might
+// otherwise reach a session that is not shared.
+func (h *Host) session(id string, need Access) (sessions.Info, error) {
+	if err := h.Check(); err != nil {
+		return sessions.Info{}, err
+	}
+	if got := h.Access(id); got < need {
+		if got == None {
+			return sessions.Info{}, ErrNotShared
+		}
+		h.record(EventDenied, SessionName(id), need.String())
+		return sessions.Info{}, fmt.Errorf("%w: %s is shared with you to %s only", ErrNotAllowed, SessionName(id), got)
+	}
+	find := func() (sessions.Info, bool) {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if time.Since(h.listedAt) > listTTL {
+			return sessions.Info{}, false
+		}
+		for _, s := range h.listed {
+			if s.ID == id {
+				return s, true
+			}
+		}
+		return sessions.Info{}, false
+	}
+	if s, ok := find(); ok {
+		return s, nil
+	}
+	if _, _, err := h.List(); err != nil {
+		return sessions.Info{}, err
+	}
+	if s, ok := find(); ok {
+		return s, nil
+	}
+	return sessions.Info{}, ErrNotShared
+}
+
+func (h *Host) Find(query string) (screen.Session, int, error) {
+	infos, _, err := h.List()
+	if err != nil {
+		return screen.Session{}, 0, err
+	}
+	list := make([]screen.Session, len(infos))
+	for i, s := range infos {
+		list[i] = s.Session
+	}
+	s, err := screen.Resolve(list, query)
+	if err != nil {
+		return s, 0, err
+	}
+	for _, info := range infos {
+		if info.ID == s.ID {
+			return s, info.Window(), nil
+		}
+	}
+	return s, 0, nil
+}
+
+func (h *Host) Hardcopy(id string, window int, scrollback bool) ([]string, error) {
+	if _, err := h.session(id, View); err != nil {
+		return nil, err
+	}
+	return h.inner.Hardcopy(id, window, scrollback)
+}
+
+// maxLogged is how much of a text a guest sent goes into the audit log.
+const maxLogged = 2000
+
+func clip(s string) string {
+	if len(s) > maxLogged {
+		return s[:maxLogged] + "…"
+	}
+	return s
+}
+
+func (h *Host) Stuff(id string, window int, text string, enter bool) error {
+	if _, err := h.session(id, Send); err != nil {
+		return err
+	}
+	err := h.inner.Stuff(id, window, text, enter)
+	if err == nil {
+		h.record(EventSend, SessionName(id), clip(text))
+	}
+	return err
+}
+
+func (h *Host) ReadDialog(id string, window int) (answer.Dialog, error) {
+	if _, err := h.session(id, Send); err != nil {
+		return answer.Dialog{}, err
+	}
+	return h.inner.ReadDialog(id, window)
+}
+
+func (h *Host) SendChoice(id string, window, n int, label, fingerprint string) error {
+	if _, err := h.session(id, Send); err != nil {
+		return err
+	}
+	err := h.inner.SendChoice(id, window, n, label, fingerprint)
+	if err == nil {
+		h.record(EventAnswer, SessionName(id), fmt.Sprintf("%d. %s", n, label))
+	}
+	return err
+}
+
+func (h *Host) SendText(id string, window, n int, label, fingerprint, text string) error {
+	if _, err := h.session(id, Send); err != nil {
+		return err
+	}
+	err := h.inner.SendText(id, window, n, label, fingerprint, text)
+	if err == nil {
+		h.record(EventAnswer, SessionName(id), clip(fmt.Sprintf("%d. %s: %s", n, label, text)))
+	}
+	return err
+}
+
+func (h *Host) Start(dir, command string) (screen.Session, error) {
+	h.record(EventDenied, "", "start")
+	return screen.Session{}, fmt.Errorf("%w: guests cannot start agents", ErrNotAllowed)
+}
+
+func (h *Host) History(id string) ([]state.Event, error) {
+	if _, err := h.session(id, View); err != nil {
+		return nil, err
+	}
+	return h.inner.History(id)
+}
+
+// AttachCmd returns screen -x for the session on the guest's terminal, in a process group of its
+// own. The terminal is deliberately not its controlling terminal: on macOS and the BSDs, the
+// end of a session leader takes its controlling terminal away from every process, and the
+// guest's overview must go on using it after the detach. Resized tells screen about a new window
+// size instead. When attaching is not allowed, the command fails to start with the reason.
+func (h *Host) AttachCmd(id string) *exec.Cmd {
+	if _, err := h.session(id, Attach); err != nil {
+		return &exec.Cmd{Path: "screen", Err: err}
+	}
+	if h.TTY == nil {
+		return &exec.Cmd{Path: "screen", Err: errors.New("attaching needs a terminal")}
+	}
+	args := screen.AttachArgs(id)
+	path, err := exec.LookPath(args[0])
+	if err != nil {
+		return &exec.Cmd{Path: args[0], Err: screen.ErrNotInstalled}
+	}
+	cmd := exec.Command(path, args[1:]...)
+	cmd.Env = attachEnv(h.Term)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = h.TTY, h.TTY, h.TTY
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	h.mu.Lock()
+	h.attachID, h.attachPID = id, 0
+	h.mu.Unlock()
+	h.record(EventAttach, SessionName(id), "")
+	return cmd
+}
+
+// Started tells the host the process of the attach it returned last. The overview calls it right
+// after starting the command, so that a revoked share can end the attach.
+func (h *Host) Started(p *os.Process) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.attachID != "" && p != nil {
+		h.attachPID = p.Pid
+	}
+}
+
+// attachEnv is the environment of screen -x for a guest: this process's environment without
+// STY and with the guest's TERM. Nothing else the guest's client sent is passed on.
+func attachEnv(term string) []string {
+	var env []string
+	for _, e := range screen.AttachEnv() {
+		if len(e) >= 5 && e[:5] == "TERM=" {
+			continue
+		}
+		env = append(env, e)
+	}
+	if term == "" {
+		term = "xterm-256color"
+	}
+	return append(env, "TERM="+term)
+}
+
+// Detached records that the guest is back from attaching to id.
+func (h *Host) Detached(id string) {
+	h.mu.Lock()
+	was := h.attachID == id
+	if was {
+		h.attachID, h.attachPID = "", 0
+	}
+	h.mu.Unlock()
+	if was {
+		h.record(EventDetach, SessionName(id), "")
+	}
+}
+
+// Enforce applies changes of guests.toml to a connected guest. It ends a running attach whose
+// share no longer allows attaching, and returns an error when the guest must be disconnected.
+func (h *Host) Enforce() error {
+	err := h.Check()
+	h.mu.Lock()
+	id := h.attachID
+	h.mu.Unlock()
+	if id != "" && (err != nil || h.Access(id) < Attach) && h.EndAttach() {
+		h.record(EventRevoked, SessionName(id), "attach ended")
+	}
+	if err != nil {
+		h.record(EventRevoked, "", err.Error())
+	}
+	return err
+}
+
+// Resized tells a running attach that the guest's window changed size, as the terminal would tell
+// a process it controls.
+func (h *Host) Resized() {
+	h.mu.Lock()
+	pid := h.attachPID
+	h.mu.Unlock()
+	if pid > 0 {
+		syscall.Kill(-pid, syscall.SIGWINCH)
+	}
+}
+
+// EndAttach ends a running attach of the guest and reports whether there was one. screen -x runs
+// in a session and process group of its own; it detaches when it is hung up, and the session
+// itself keeps running.
+func (h *Host) EndAttach() bool {
+	h.mu.Lock()
+	pid := h.attachPID
+	h.attachPID = 0
+	h.mu.Unlock()
+	return pid > 0 && syscall.Kill(-pid, syscall.SIGHUP) == nil
+}
+
+// Close records the end of an attach that was still running when the guest's overview ended,
+// for instance because the guest's connection broke.
+func (h *Host) Close() error {
+	h.mu.Lock()
+	id := h.attachID
+	h.mu.Unlock()
+	if id != "" {
+		h.Detached(id)
+	}
+	return nil
+}
+
+var _ host.Host = (*Host)(nil)
