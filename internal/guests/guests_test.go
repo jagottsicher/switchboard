@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -440,5 +441,23 @@ func TestDeniedIsLogged(t *testing.T) {
 	}
 	if strings.Join(got, ",") != "denied api send,denied secret view" {
 		t.Errorf("log: %q", got)
+	}
+}
+
+// TestLoadAcceptsTheUsersOwnGroup: with a group of its own per user and umask 0002, files and
+// directories are group-writable; that group is the user alone.
+func TestLoadAcceptsTheUsersOwnGroup(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "conf")
+	path := filepath.Join(dir, "guests.toml")
+	Save(path, &File{})
+	info, _ := os.Stat(dir)
+	if st, ok := info.Sys().(*syscall.Stat_t); !ok || int(st.Gid) != os.Getegid() {
+		t.Skip("the temporary directory does not belong to the user's group")
+	}
+	os.Chmod(dir, 0o775)
+	os.Chmod(path, 0o664)
+	t.Cleanup(func() { os.Chmod(dir, 0o700) })
+	if _, err := Load(path); err != nil {
+		t.Errorf("Load with write access for the user's own group: %v", err)
 	}
 }

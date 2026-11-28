@@ -682,7 +682,8 @@ and refuses to run as root. Its host key is created on first start as
 `~/.config/switchboard/ssh_host_ed25519_key`; the guests and shares are kept in
 `~/.config/switchboard/guests.toml`, which the commands maintain and which the server reads again
 whenever it changes. The file must belong to you, and neither it nor its directory may be writable
-by others; otherwise the server refuses it and lets nobody in.
+by other users (write access for your own group is fine); otherwise the server refuses it and lets
+nobody in.
 
 ### What is logged and refused
 

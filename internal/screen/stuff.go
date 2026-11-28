@@ -25,12 +25,11 @@ var sleep = time.Sleep
 func Stuff(id string, window int, text string, enter bool) error {
 	win := strconv.Itoa(window)
 	// screen accepts stuff for a window that does not exist and drops the text without an error,
-	// so the window is checked first.
-	if err := run("", "-S", id, "-p", win, "-Q", "number"); err != nil {
-		if strings.Contains(err.Error(), "Could not find pre-select window") {
-			return fmt.Errorf("%s has no window %d; nothing was typed", id, window)
-		}
-		return err
+	// so the window is checked first. Only that answer stops the text; a screen that cannot
+	// answer the question at all still gets it.
+	if err := run("", "-S", id, "-p", win, "-Q", "number"); err != nil &&
+		strings.Contains(err.Error(), "Could not find pre-select window") {
+		return fmt.Errorf("%s has no window %d; nothing was typed", id, window)
 	}
 	for _, chunk := range chunks(text, maxChunk) {
 		if err := run("", "-S", id, "-p", win, "-X", "stuff", chunk); err != nil {

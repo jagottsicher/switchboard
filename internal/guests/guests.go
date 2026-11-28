@@ -231,6 +231,21 @@ func Path() (string, error) {
 // ErrUnsafe means that others than the owner could change the file, so it is not trusted.
 var ErrUnsafe = errors.New("may be changed by other users; run chmod go-w on it")
 
+// writableByOthers reports whether users other than the owner may write to a file. Write access
+// for the group counts only if it is not the user's own group, as distributions give every user a
+// group of its own and often a umask that lets that group write.
+func writableByOthers(info fs.FileInfo) bool {
+	mode := info.Mode().Perm()
+	if mode&0o002 != 0 {
+		return true
+	}
+	if mode&0o020 == 0 {
+		return false
+	}
+	st, ok := info.Sys().(*syscall.Stat_t)
+	return !ok || int(st.Gid) != os.Getegid()
+}
+
 // Load reads and validates the file at path. A missing file has no guests. A file that other
 // users may write is refused, because it decides who gets in.
 func Load(path string) (*File, error) {
@@ -243,13 +258,13 @@ func Load(path string) (*File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if info.Mode().Perm()&0o022 != 0 {
+	if writableByOthers(info) {
 		return nil, fmt.Errorf("%s %w", path, ErrUnsafe)
 	}
 	if st, ok := info.Sys().(*syscall.Stat_t); ok && int(st.Uid) != os.Geteuid() {
 		return nil, fmt.Errorf("%s belongs to another user; it must belong to you", path)
 	}
-	if dir, err := os.Stat(filepath.Dir(path)); err == nil && dir.Mode().Perm()&0o022 != 0 {
+	if dir, err := os.Stat(filepath.Dir(path)); err == nil && writableByOthers(dir) {
 		return nil, fmt.Errorf("%s: other users may write to its directory %s; run chmod go-w on it",
 			path, filepath.Dir(path))
 	}

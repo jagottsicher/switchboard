@@ -41,10 +41,10 @@ guests reach the sessions you share with them. What it does and does not protect
   whatever is on the screen, including secrets. Real isolation needs separate users or
   containers; share `send` and `attach` only with people you would let use your account.
 - **Guests are known by their public keys.** The server accepts public key authentication only,
-  with the keys in `~/.config/switchboard/guests.toml`. It refuses that file unless it belongs
-  to you and neither it nor its directory is writable by others, and it lets nobody in while the
-  file cannot be read. The user name and
-  the address of a connection play no part.
+  with the keys in `~/.config/switchboard/guests.toml`. It refuses that file unless it belongs to
+  you and neither it nor its directory is writable by other users (your own group is fine), and it
+  lets nobody in while the file cannot be read. The user name and the address of a connection play
+  no part.
 - **The server offers the overview and nothing else.** Commands, subsystems such as sftp, port
   forwarding, agent forwarding, environment variables from the client and connections without a
   terminal are refused. Every request of a guest is checked against the shares at the time it is

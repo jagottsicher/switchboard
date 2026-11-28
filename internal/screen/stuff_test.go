@@ -121,3 +121,19 @@ func TestUnitsKeepEscapeSequencesAndInvalidBytes(t *testing.T) {
 		}
 	}
 }
+
+// TestStuffWhenTheWindowCannotBeChecked: a screen that cannot answer the window question still
+// gets the text.
+func TestStuffWhenTheWindowCannotBeChecked(t *testing.T) {
+	var stuffed bool
+	stubScreen(t, func(_ string, args ...string) ([]byte, []byte, error) {
+		if args[4] == "-Q" {
+			return []byte("Unknown option Q"), nil, errors.New("exit status 1")
+		}
+		stuffed = true
+		return nil, nil, nil
+	})
+	if err := Stuff("1.x", 0, "hello", false); err != nil || !stuffed {
+		t.Errorf("Stuff = %v, stuffed %v", err, stuffed)
+	}
+}
