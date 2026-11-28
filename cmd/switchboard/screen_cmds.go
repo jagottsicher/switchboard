@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -195,7 +196,7 @@ func newSendCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				text = strings.TrimRight(string(data), "\n")
+				text = strings.TrimRight(string(data), "\r\n")
 			}
 			if text == "" && noEnter {
 				return errors.New("nothing to send: no text and --no-enter")
@@ -266,6 +267,12 @@ func newNewCmd() *cobra.Command {
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dir != "" {
+				// The directory is stored for the agent, so it must not depend on where new ran.
+				abs, err := filepath.Abs(dir)
+				if err != nil {
+					return err
+				}
+				dir = abs
 				info, err := os.Stat(dir)
 				if err != nil {
 					return err

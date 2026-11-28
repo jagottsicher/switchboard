@@ -80,6 +80,24 @@ func TestCommandsAgainstRealScreen(t *testing.T) {
 		}
 	}
 
+	if _, err := run(t, "", "send", "clitest", "-w", "7", "lost"); err == nil || !strings.Contains(err.Error(), "no window 7") {
+		t.Errorf("send to a missing window: %v", err)
+	}
+	if _, err := run(t, "from windows\r\n", "send", id, "-"); err != nil {
+		t.Fatal(err)
+	}
+	for end := time.Now().Add(5 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+		out, _ = run(t, "", "peek", "clitest", "-n", "0")
+		if strings.Contains(out, "got: from windows\n") || strings.HasSuffix(strings.TrimSpace(out), "got: from windows") {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatalf("CRLF input: %q", out)
+		}
+	}
+	if strings.Contains(out, "got: \n") {
+		t.Errorf("the CR of CRLF input sent an extra Enter: %q", out)
+	}
 	if _, err := run(t, "", "notify", "--session", id, "--status", "waiting", "Need a decision"); err != nil {
 		t.Fatal(err)
 	}

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 	"testing"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
@@ -70,5 +71,16 @@ func TestStartAgent(t *testing.T) {
 	}
 	if _, err := startAgent(filepath.Join(home, "file"), "x"); err == nil {
 		t.Error("a missing file was accepted")
+	}
+}
+
+// TestSessionNameFitsScreen: screen refuses names over 80 bytes, so long directory names are
+// cut at a character boundary, with room for a number.
+func TestSessionNameFitsScreen(t *testing.T) {
+	for _, dir := range []string{"/src/" + strings.Repeat("a", 120), "/src/" + strings.Repeat("ä", 60)} {
+		name := sessionName(dir)
+		if len(name)+len("-99") > screen.MaxNameLength || !utf8.ValidString(name) || screen.ValidateName(name) != nil {
+			t.Errorf("sessionName(%q) = %q (%d bytes)", dir, name, len(name))
+		}
 	}
 }

@@ -1,6 +1,7 @@
 package screen
 
 import (
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -19,7 +20,7 @@ func TestEscape(t *testing.T) {
 		`"'; #{}%`:    `"'; #{}%`,
 	}
 	for in, want := range tests {
-		if got := escape(in); got != want {
+		if got := escape(in, ""); got != want {
 			t.Errorf("escape(%q) = %q, want %q", in, got, want)
 		}
 	}
@@ -28,7 +29,7 @@ func TestEscape(t *testing.T) {
 func TestChunksRespectLimitAndBoundaries(t *testing.T) {
 	text := strings.Repeat(`ab\c^ü🙂$`, 200)
 	parts := chunks(text, 16)
-	if got := strings.Join(parts, ""); got != escape(text) {
+	if got := strings.Join(parts, ""); got != escape(text, "") {
 		t.Fatal("the parts do not add up to the escaped text")
 	}
 	for _, p := range parts {
@@ -65,6 +66,7 @@ func TestStuffSendsChunksThenEnter(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := [][]string{
+		{"-S", "1.x", "-p", "2", "-Q", "number"},
 		{"-S", "1.x", "-p", "2", "-X", "stuff", `hi\$`},
 		{"-S", "1.x", "-p", "2", "-X", "stuff", "\r"},
 	}
@@ -86,7 +88,36 @@ func TestStuffEnterOnlyDoesNotWait(t *testing.T) {
 	if err := Stuff("1.x", 0, "", true); err != nil {
 		t.Fatal(err)
 	}
-	if calls != 1 {
-		t.Errorf("%d calls, want 1", calls)
+	if calls != 2 {
+		t.Errorf("%d calls, want the window check and Enter", calls)
+	}
+}
+
+func TestStuffRefusesAMissingWindow(t *testing.T) {
+	var stuffed bool
+	stubScreen(t, func(_ string, args ...string) ([]byte, []byte, error) {
+		if args[4] == "-Q" {
+			return []byte("Could not find pre-select window."), nil, errors.New("exit status 1")
+		}
+		stuffed = true
+		return nil, nil, nil
+	})
+	err := Stuff("1.x", 7, "hello", true)
+	if err == nil || !strings.Contains(err.Error(), "no window 7") || stuffed {
+		t.Errorf("Stuff = %v, stuffed %v", err, stuffed)
+	}
+}
+
+func TestUnitsKeepEscapeSequencesAndInvalidBytes(t *testing.T) {
+	text := "a\x1b[1;5Ab\xff$"
+	got := units(text)
+	want := []string{"a", "\x1b[1;5A", "b", "\xff", `\$`}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("units = %q, want %q", got, want)
+	}
+	for _, c := range chunks(strings.Repeat("xx\x1b[200~", 20), 9) {
+		if strings.HasSuffix(c, "\x1b") || strings.HasSuffix(c, "\x1b[") || strings.HasSuffix(c, "[20") {
+			t.Errorf("chunk %q ends inside an escape sequence", c)
+		}
 	}
 }

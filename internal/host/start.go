@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -64,6 +65,12 @@ func sessionName(dir string) string {
 		return r
 	}, base)
 	name = strings.Trim(name, "-")
+	// screen allows at most MaxNameLength bytes; room is left for "agent-" and a number.
+	for len(name) > screen.MaxNameLength-12 {
+		_, size := utf8.DecodeLastRuneInString(name)
+		name = name[:len(name)-size]
+	}
+	name = strings.Trim(name, "-")
 	switch {
 	case name == "":
 		name = "agent"
@@ -115,7 +122,12 @@ func startAgent(dir, command string) (screen.Session, error) {
 	if shell == "" {
 		shell = "/bin/sh"
 	}
-	s, err := newSession(name, dir, []string{shell, "-lc", command})
+	args := []string{shell, "-lc", command}
+	if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
+		// csh and tcsh accept -l only as their only option.
+		args = []string{shell, "-c", command}
+	}
+	s, err := newSession(name, dir, args)
 	if err != nil {
 		return s, err
 	}
