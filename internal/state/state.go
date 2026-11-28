@@ -50,6 +50,8 @@ type Record struct {
 	// Source names what last reported the status, e.g. "hook" or "notify".
 	Source string `json:"source,omitempty"`
 	Status Status `json:"status"`
+	// StatusSince is when Status last changed to its current value.
+	StatusSince time.Time `json:"status_since,omitzero"`
 	// Event is the name of the last hook event.
 	Event string `json:"event,omitempty"`
 	// Message is the last message from the agent, with its time.
@@ -215,12 +217,16 @@ func (s *Store) update(session string, fn func(*Record) bool, report bool) (Reco
 	if !ok {
 		rec = Record{Session: session, Status: StatusUnknown}
 	}
+	prev := rec.Status
 	if !fn(&rec) {
 		return rec, nil
 	}
 	rec.Session = session
 	if report {
 		rec.UpdatedAt = Now()
+		if rec.Status != prev || rec.StatusSince.IsZero() {
+			rec.StatusSince = rec.UpdatedAt
+		}
 	}
 	data, err := json.MarshalIndent(rec, "", "  ")
 	if err != nil {

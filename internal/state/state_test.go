@@ -241,3 +241,30 @@ func TestLimitHelpers(t *testing.T) {
 		t.Error("SameLimits() is wrong")
 	}
 }
+
+func TestStatusSinceFollowsChanges(t *testing.T) {
+	ts := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	fixedNow(t, ts)
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	set := func(at time.Time, st Status) Record {
+		t.Helper()
+		fixedNow(t, at)
+		rec, err := s.Update("1.a", func(r *Record) { r.Status = st })
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rec
+	}
+	if rec := set(ts, StatusWorking); !rec.StatusSince.Equal(ts) {
+		t.Errorf("first status: since %v", rec.StatusSince)
+	}
+	if rec := set(ts.Add(time.Minute), StatusWorking); !rec.StatusSince.Equal(ts) {
+		t.Errorf("same status moved since to %v", rec.StatusSince)
+	}
+	if rec := set(ts.Add(2*time.Minute), StatusWaiting); !rec.StatusSince.Equal(ts.Add(2 * time.Minute)) {
+		t.Errorf("new status: since %v", rec.StatusSince)
+	}
+}

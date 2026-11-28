@@ -63,6 +63,7 @@ screen holds more than fits, the hint that `pgup` scrolls back.
 - [Interactive overview](#interactive-overview)
 - [Commands](#commands)
 - [Agent status](#agent-status)
+- [Notifications](#notifications)
 - [Several hosts](#several-hosts)
 - [Known limitations](#known-limitations)
 - [Roadmap](#roadmap)
@@ -79,6 +80,9 @@ screen holds more than fits, the hint that `pgup` scrolls back.
 - **Type into a session.** Send a line of text, or just Enter, without attaching.
 - **Watch usage limits.** The overview shows how much of the five-hour and the weekly usage limit
   of the selected agent's account is used, in orange from 80 % and in red from 90 %.
+- **Get alerted.** When an agent starts to wait for you or finishes its turn, switchboard can send
+  a push message through ntfy, show a desktop notification, run a command of your own, or ring
+  the bell in the overview.
 - **Answer dialogs.** When an agent asks for permission or offers choices, pick one from the
   overview. switchboard asks you to confirm the label and sends nothing if the dialog has changed
   in the meantime.
@@ -259,6 +263,7 @@ switchboard answer SESSION [CHOICE]             # pick a dialog choice by its la
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
 switchboard notify [--status S] "text"          # report status and message from a session
+switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 ```
@@ -356,6 +361,45 @@ behind; after that, a recognized screen wins. If the screen is not recognized, t
 hooks and `notify` stays. The recognition only uses plain text in the bottom lines and was tested
 with Claude Code 2.1; other versions may need adjustments.
 
+## Notifications
+
+switchboard can alert you when an agent starts to wait for you, or when it has finished its turn.
+Nothing alerts until you set it up in the `[notify]` section of
+`~/.config/switchboard/config.toml`:
+
+```toml
+[notify]
+on = ["waiting", "done"]              # which changes alert; this is the default
+delay = "10s"                         # the default; see below
+ntfy = "https://ntfy.sh/your-topic"   # push message to your phone or browser
+ntfy_token = "tk_..."                 # only for a protected topic
+desktop = true                        # notify-send on Linux, the notification center on macOS
+command = "my-alert"                  # any command, run with sh -c
+bell = true                           # the overview rings the terminal bell
+```
+
+- **Where alerts come from.** ntfy, `desktop` and `command` are sent by the hooks on the machine
+  the agent runs on, so set them up there. They work whether the overview is open or not. `bell`
+  belongs to the overview and rings for agents on all hosts it shows.
+- **The delay.** An alert is only sent if the agent is still waiting or done after the delay. A
+  dialog you answer right away does not alert, and neither does a turn after which you type the
+  next prompt at once. Before sending, switchboard also reads the screen, because pressing Esc in
+  a dialog sends no hook event. The bell rings at once.
+- **When an agent is done.** "done" means that the agent reported the end of its turn, through
+  its hooks or with `switchboard notify --status idle`. `switchboard notify --status waiting` also
+  alerts.
+- **ntfy** is the way to be reached anywhere: pick a topic name nobody can guess, subscribe to it
+  in the ntfy app or web page, and put its URL into `ntfy`. A server of your own works the same.
+- **command** gets the alert in environment variables: `SWITCHBOARD_KIND` (`waiting` or `done`),
+  `SWITCHBOARD_TITLE`, `SWITCHBOARD_MESSAGE`, `SWITCHBOARD_SESSION`, `SWITCHBOARD_HOST` and
+  `SWITCHBOARD_DIR`.
+- `switchboard notifications test` sends a test alert to every channel and reports what failed.
+  Problems with real alerts go to `hook.log` in the state directory.
+
+Under WSL, `desktop` does not work, because there is no notification service; use ntfy there. An
+older switchboard refuses a configuration file with settings it does not know, so update
+switchboard on a machine before you add `[notify]` to its configuration.
+
 ## Several hosts
 
 switchboard can show and control the sessions of other machines that you reach with ssh. List
@@ -413,8 +457,7 @@ held up by it.
 
 ## Roadmap
 
-1. More ways to talk to agents from the overview, such as free-text answers to questions and
-   notifications when an agent starts waiting.
+1. More ways to talk to agents from the overview, such as free-text answers to questions.
 2. Controlled access for other developers to shared sessions.
 
 ## Security
