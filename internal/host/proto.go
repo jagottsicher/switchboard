@@ -10,6 +10,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // ProtocolVersion changes whenever requests or responses change incompatibly. Client and server
@@ -35,6 +36,10 @@ const (
 	opStuff      = "stuff"
 	opReadDialog = "read_dialog"
 	opSendChoice = "send_choice"
+	// Added after protocol 1 was released; older servers do not know them.
+	opStart    = "start"
+	opHistory  = "history"
+	opSendText = "send_text"
 )
 
 type request struct {
@@ -49,6 +54,8 @@ type request struct {
 	N           int    `json:"n,omitempty"`
 	Label       string `json:"label,omitempty"`
 	Fingerprint string `json:"fingerprint,omitempty"`
+	Dir         string `json:"dir,omitempty"`
+	Command     string `json:"command,omitempty"`
 }
 
 type response struct {
@@ -61,6 +68,7 @@ type response struct {
 	Window  int             `json:"window,omitempty"`
 	Lines   []string        `json:"lines,omitempty"`
 	Dialog  *answer.Dialog  `json:"dialog,omitempty"`
+	Events  []state.Event   `json:"events,omitempty"`
 }
 
 // Error codes for errors that the client must be able to tell apart.
@@ -68,6 +76,7 @@ var codes = map[string]error{
 	"no_dialog":  answer.ErrNoDialog,
 	"no_choices": answer.ErrNoChoices,
 	"changed":    answer.ErrChanged,
+	"text":       answer.ErrTextNotSent,
 }
 
 func errorCode(err error) string {
@@ -148,6 +157,16 @@ func handle(h Host, req request) response {
 		}
 	case opSendChoice:
 		err = h.SendChoice(req.Session, req.Window, req.N, req.Label, req.Fingerprint)
+	case opSendText:
+		err = h.SendText(req.Session, req.Window, req.N, req.Label, req.Fingerprint, req.Text)
+	case opHistory:
+		resp.Events, err = h.History(req.Session)
+	case opStart:
+		var s screen.Session
+		s, err = h.Start(req.Dir, req.Command)
+		if err == nil {
+			resp.Session = &s
+		}
 	default:
 		err = fmt.Errorf("unknown operation %q", req.Op)
 	}

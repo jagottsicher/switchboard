@@ -16,25 +16,104 @@ type hookEvent struct {
 	Name string
 	// ToolMatcher marks events whose matcher selects tools; switchboard matches all of them.
 	ToolMatcher bool
+	// Timeout overrides the timeout of the agent for this event, if the agent limits it.
+	Timeout int
 }
 
-// Events lists the hook events switchboard installs, in the order they are written.
+// Agent describes how one agent takes hooks: which events switchboard subscribes to, where its
+// settings live and how the entries look. All of them run the same `switchboard hook` command,
+// which reads the event from stdin.
+type Agent struct {
+	// Name is the name for --agent; Title is how messages call it.
+	Name, Title string
+	Events      []hookEvent
+	// Timeout is the timeout of the hook command in the unit of the agent. The command finishes
+	// in milliseconds; the limit only matters if the disk hangs.
+	Timeout int
+	// StatusLine marks agents that take switchboard's status line command for the usage limits.
+	StatusLine bool
+	// EntryName is set for agents that show hooks by name.
+	EntryName string
+	// Settings returns the path of the file that holds the hooks.
+	Settings func() (string, error)
+}
+
+// Events lists the hook events switchboard installs for Claude Code, in the order they are
+// written.
 var Events = []hookEvent{
-	{"SessionStart", false},
-	{"UserPromptSubmit", false},
-	{"PreToolUse", true},
-	{"PostToolUse", true},
-	{"PostToolUseFailure", true},
-	{"PermissionRequest", true},
-	{"Notification", false},
-	{"Stop", false},
-	{"StopFailure", false},
-	{"SessionEnd", false},
+	{Name: "SessionStart"},
+	{Name: "UserPromptSubmit"},
+	{Name: "PreToolUse", ToolMatcher: true},
+	{Name: "PostToolUse", ToolMatcher: true},
+	{Name: "PostToolUseFailure", ToolMatcher: true},
+	{Name: "PermissionRequest", ToolMatcher: true},
+	{Name: "Notification"},
+	{Name: "Stop"},
+	{Name: "StopFailure"},
+	{Name: "SessionEnd"},
 }
 
-// hookTimeout is the timeout in seconds for the hook command. The command finishes in
-// milliseconds; the limit only matters if the disk hangs.
-const hookTimeout = 10
+// Agents that switchboard can install hooks for. Codex uses the same event names as Claude Code
+// and its own hooks file; Gemini CLI has its own event names, a timeout in milliseconds and the
+// hooks in its settings.json.
+var (
+	ClaudeCode = Agent{Name: "claude", Title: "Claude Code", Events: Events, Timeout: 10, StatusLine: true,
+		Settings: SettingsPath}
+	Codex = Agent{Name: "codex", Title: "Codex", Timeout: 10, Settings: codexPath, Events: []hookEvent{
+		{Name: "SessionStart"},
+		{Name: "UserPromptSubmit"},
+		{Name: "PreToolUse", ToolMatcher: true},
+		{Name: "PermissionRequest", ToolMatcher: true},
+		{Name: "PostToolUse", ToolMatcher: true},
+		{Name: "Stop"},
+		{Name: "Interrupt", Timeout: 3},
+		{Name: "SessionEnd", Timeout: 3},
+	}}
+	Gemini = Agent{Name: "gemini", Title: "Gemini CLI", Timeout: 10000, EntryName: "switchboard",
+		Settings: geminiPath, Events: []hookEvent{
+			{Name: "SessionStart"},
+			{Name: "BeforeAgent"},
+			{Name: "BeforeTool", ToolMatcher: true},
+			{Name: "AfterTool", ToolMatcher: true},
+			{Name: "Notification"},
+			{Name: "AfterAgent"},
+			{Name: "SessionEnd"},
+		}}
+	Agents = []Agent{ClaudeCode, Codex, Gemini}
+)
+
+// AgentNamed returns the agent with the given name for --agent.
+func AgentNamed(name string) (Agent, error) {
+	var names []string
+	for _, a := range Agents {
+		if a.Name == name {
+			return a, nil
+		}
+		names = append(names, a.Name)
+	}
+	return Agent{}, fmt.Errorf("unknown agent %q (known: %s, aider)", name, strings.Join(names, ", "))
+}
+
+// codexPath returns $CODEX_HOME/hooks.json, by default ~/.codex/hooks.json.
+func codexPath() (string, error) {
+	if d := os.Getenv("CODEX_HOME"); d != "" {
+		return filepath.Join(d, "hooks.json"), nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".codex", "hooks.json"), nil
+}
+
+// geminiPath returns ~/.gemini/settings.json.
+func geminiPath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".gemini", "settings.json"), nil
+}
 
 // SettingsPath returns the path of the agent's user settings file:
 // $CLAUDE_CONFIG_DIR/settings.json if that variable is set, otherwise ~/.claude/settings.json.
@@ -162,6 +241,7 @@ func shellUnquote(s string) (string, bool) {
 
 // hookEntry is one command hook in the settings.
 type hookEntry struct {
+	Name    string `json:"name,omitempty"`
 	Type    string `json:"type"`
 	Command string `json:"command"`
 	Timeout int    `json:"timeout,omitempty"`
@@ -173,19 +253,27 @@ type matcherGroup struct {
 	Hooks   []hookEntry `json:"hooks"`
 }
 
-func ourGroup(ev hookEvent, command string) matcherGroup {
-	g := matcherGroup{Hooks: []hookEntry{{Type: "command", Command: command, Timeout: hookTimeout}}}
+func (a Agent) ourGroup(ev hookEvent, command string) matcherGroup {
+	timeout := a.Timeout
+	if ev.Timeout != 0 {
+		timeout = ev.Timeout
+	}
+	g := matcherGroup{Hooks: []hookEntry{{Name: a.EntryName, Type: "command", Command: command, Timeout: timeout}}}
 	if ev.ToolMatcher {
 		g.Matcher = "*"
 	}
 	return g
 }
 
-// Snippet returns the settings fragment with all switchboard hooks, for `hooks print`.
-func Snippet(command string) ([]byte, error) {
+// Snippet returns the settings fragment with all switchboard hooks for Claude Code.
+func Snippet(command string) ([]byte, error) { return ClaudeCode.Snippet(command) }
+
+// Snippet returns the settings fragment with all switchboard hooks for the agent, for
+// `hooks print`.
+func (a Agent) Snippet(command string) ([]byte, error) {
 	hooks := object{}
-	for _, ev := range Events {
-		raw, err := json.Marshal([]matcherGroup{ourGroup(ev, command)})
+	for _, ev := range a.Events {
+		raw, err := json.Marshal([]matcherGroup{a.ourGroup(ev, command)})
 		if err != nil {
 			return nil, err
 		}
@@ -194,6 +282,9 @@ func Snippet(command string) ([]byte, error) {
 	hooksRaw, err := hooks.marshal()
 	if err != nil {
 		return nil, err
+	}
+	if !a.StatusLine {
+		return indent(object{{Key: "hooks", Value: hooksRaw}})
 	}
 	sl, err := json.Marshal(statusLine{Type: "command", Command: StatusLineCommand(command, "")})
 	if err != nil {
@@ -255,6 +346,11 @@ func mergeStatusLine(root object, hookCommand string, remove bool) (object, erro
 // with command. All other content keeps its order and values. changed reports whether the result
 // differs from the input in substance.
 func Merge(settings []byte, command string, remove bool) (out []byte, changed bool, err error) {
+	return ClaudeCode.Merge(settings, command, remove)
+}
+
+// Merge does what the function Merge does, for the agent a.
+func (a Agent) Merge(settings []byte, command string, remove bool) (out []byte, changed bool, err error) {
 	root := object{}
 	if len(bytes.TrimSpace(settings)) > 0 {
 		if root, err = parseObject(settings); err != nil {
@@ -282,14 +378,14 @@ func Merge(settings []byte, command string, remove bool) (out []byte, changed bo
 	hooks = cleaned
 
 	if !remove {
-		for _, ev := range Events {
+		for _, ev := range a.Events {
 			var groups []json.RawMessage
 			if raw, ok := hooks.get(ev.Name); ok {
 				if err := json.Unmarshal(raw, &groups); err != nil {
 					return nil, false, fmt.Errorf("hooks.%s: %w", ev.Name, err)
 				}
 			}
-			g, err := json.Marshal(ourGroup(ev, command))
+			g, err := json.Marshal(a.ourGroup(ev, command))
 			if err != nil {
 				return nil, false, err
 			}
@@ -302,8 +398,10 @@ func Merge(settings []byte, command string, remove bool) (out []byte, changed bo
 		}
 	}
 
-	if root, err = mergeStatusLine(root, command, remove); err != nil {
-		return nil, false, err
+	if a.StatusLine {
+		if root, err = mergeStatusLine(root, command, remove); err != nil {
+			return nil, false, err
+		}
 	}
 	if len(hooks) == 0 {
 		root = root.del("hooks")

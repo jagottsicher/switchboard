@@ -65,7 +65,7 @@ func TestAnswerAfterConfirmation(t *testing.T) {
 		t.Fatal("confirmed before the dialog was read")
 	}
 	m, _ = update(t, m, cmd())
-	if want := `Answer 1.a with y (other key cancels): 4 "No"`; !strings.Contains(footer(m), want) {
+	if want := `Answer 1.a with y, t adds text (other key cancels): 4 "No"`; !strings.Contains(footer(m), want) {
 		t.Fatalf("footer %q, want %q", footer(m), want)
 	}
 	m, cmd = update(t, m, key("y"))
@@ -179,11 +179,72 @@ func TestAnswerHelpOnlyWithChoices(t *testing.T) {
 	}
 }
 
-func TestTypeSomethingPointsToSend(t *testing.T) {
-	setupAnswer(t)
-	m := loaded(t, "", waiting("1.a", "Tea", "Coffee", "Type something."))
-	m, _ = update(t, m, answeredMsg{id: "1.a", n: 3, label: "Type something."})
-	if !strings.Contains(m.status, "with s") {
+func swapSendText(t *testing.T) *[]string {
+	t.Helper()
+	var sent []string
+	orig := sendText
+	t.Cleanup(func() { sendText = orig })
+	sendText = func(hostName, id string, window, n int, label, fingerprint, text string) error {
+		sent = append(sent, strings.Join([]string{id, string(rune('0' + n)), label, fingerprint, text}, "|"))
+		return nil
+	}
+	return &sent
+}
+
+func TestAnswerWithText(t *testing.T) {
+	f := setupAnswer(t)
+	texts := swapSendText(t)
+	m := loaded(t, "", waiting("1.a", bashOptions...))
+	m, cmd := update(t, m, key("4"))
+	m, _ = update(t, m, cmd())
+	m, _ = update(t, m, key("t"))
+	if m.mode != modeAnswerText || !strings.HasPrefix(footer(m), `Text for 4 "No" to 1.a: `) {
+		t.Fatalf("mode %v, footer %q", m.mode, footer(m))
+	}
+	m = typeText(t, m, "run the tests first")
+	m, cmd = update(t, m, key("enter"))
+	m, _ = update(t, m, cmd())
+	if len(f.sent) != 0 || len(*texts) != 1 || (*texts)[0] != "1.a|4|No|fp|run the tests first" {
+		t.Fatalf("choices %v, texts %v", f.sent, *texts)
+	}
+	if m.status != `Answered 1.a: 4. No, with "run the tests first"` {
 		t.Errorf("status %q", m.status)
+	}
+
+	// esc and an empty text send nothing.
+	for _, keys := range [][]string{{"esc"}, {"enter"}} {
+		m, cmd = update(t, m, key("4"))
+		m, _ = update(t, m, cmd())
+		m, _ = update(t, m, key("t"))
+		for _, k := range keys {
+			m, cmd = update(t, m, key(k))
+		}
+		if cmd != nil || m.mode != modeList || len(*texts) != 1 || !strings.HasPrefix(m.status, "Nothing sent") {
+			t.Errorf("%v: mode %v, texts %v, status %q", keys, m.mode, *texts, m.status)
+		}
+	}
+}
+
+func TestTypeSomethingAsksForTheText(t *testing.T) {
+	f := setupAnswer(t)
+	texts := swapSendText(t)
+	readDialog = func(hostName, id string, window int) (answer.Dialog, error) {
+		return answer.Dialog{Question: "Tea or coffee?", Options: []string{"Tea", "Coffee", "Type something."}, Fingerprint: "fq"}, nil
+	}
+	m := loaded(t, "", waiting("1.a", "Tea", "Coffee", "Type something."))
+	m, cmd := update(t, m, key("3"))
+	m, _ = update(t, m, cmd())
+	if !strings.Contains(footer(m), "y types the text") {
+		t.Errorf("footer %q", footer(m))
+	}
+	m, _ = update(t, m, key("y"))
+	if m.mode != modeAnswerText || len(f.sent) != 0 {
+		t.Fatalf("y on a text choice: mode %v, sent %v", m.mode, f.sent)
+	}
+	m = typeText(t, m, "green tea")
+	m, cmd = update(t, m, key("enter"))
+	cmd()
+	if len(*texts) != 1 || (*texts)[0] != "1.a|3|Type something.|fq|green tea" {
+		t.Errorf("texts %v", *texts)
 	}
 }

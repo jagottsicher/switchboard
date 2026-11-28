@@ -12,8 +12,32 @@ import (
 	"io"
 	"strings"
 
+	"github.com/jagottsicher/switchboard/internal/alert"
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
+
+// scheduleAlert starts the alert for a status change that alerts. It reads the configuration
+// only then, so that ordinary hook events stay fast. Swappable for tests.
+var scheduleAlert = func(kind string, rec state.Record) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	return alert.Schedule(cfg.Notify, kind, rec)
+}
+
+// maybeAlert schedules an alert if the change from prev to rec alerts. Problems only go to the
+// log: an alert must never get in the way of recording the status.
+func maybeAlert(store *state.Store, prev state.Status, rec state.Record, event string) {
+	kind := alert.Kind(prev, rec, event)
+	if kind == "" {
+		return
+	}
+	if err := scheduleAlert(kind, rec); err != nil {
+		state.LogError(store.Dir(), "alert: "+err.Error())
+	}
+}
 
 // Payload holds the fields of a hook event that switchboard uses. Everything else in the JSON
 // input is ignored.
@@ -45,6 +69,10 @@ func (p Payload) errorText() string {
 // Apply updates rec according to the hook event in p. Events that switchboard does not know
 // leave the status unchanged, so that for example a finishing subagent does not mark the main
 // agent as idle in the middle of its turn.
+//
+// Claude Code and Codex share their event names. Codex adds Interrupt. Gemini CLI has its own:
+// BeforeAgent, BeforeTool, AfterTool and AfterAgent, and a Notification of type ToolPermission
+// when it asks for approval.
 func Apply(rec *state.Record, p Payload) {
 	now := state.Now()
 	rec.Agent = true
@@ -66,10 +94,10 @@ func Apply(rec *state.Record, p Payload) {
 	switch p.Event {
 	case "SessionStart":
 		rec.Status = state.StatusIdle
-	case "UserPromptSubmit":
+	case "UserPromptSubmit", "BeforeAgent":
 		rec.Status = state.StatusWorking
 		rec.Message, rec.MessageAt = "", now
-	case "PreToolUse", "PostToolUse", "PostToolUseFailure":
+	case "PreToolUse", "PostToolUse", "PostToolUseFailure", "BeforeTool", "AfterTool":
 		// PostToolUse also ends a waiting state after a permission was granted. The message
 		// that belonged to the waiting state no longer applies then.
 		if rec.Status == state.StatusWaiting {
@@ -88,12 +116,12 @@ func Apply(rec *state.Record, p Payload) {
 			setMessage(p.Message)
 		}
 		switch p.NotificationType {
-		case "permission_prompt", "elicitation_dialog", "elicitation_url_dialog":
+		case "permission_prompt", "elicitation_dialog", "elicitation_url_dialog", "ToolPermission":
 			rec.Status = state.StatusWaiting
 		case "idle_prompt":
 			rec.Status = state.StatusIdle
 		}
-	case "Stop":
+	case "Stop", "AfterAgent", "Interrupt":
 		rec.Status = state.StatusIdle
 	case "StopFailure":
 		rec.Status = state.StatusIdle
@@ -105,18 +133,6 @@ func Apply(rec *state.Record, p Payload) {
 			setMessage("Session ended: " + p.Reason)
 		}
 	}
-}
-
-// event is the compact form of a hook event in the event log. It deliberately leaves out tool
-// input and output, which may contain secrets.
-type event struct {
-	Time             string `json:"time"`
-	Event            string `json:"event"`
-	Window           string `json:"window,omitempty"`
-	ToolName         string `json:"tool_name,omitempty"`
-	NotificationType string `json:"notification_type,omitempty"`
-	Message          string `json:"message,omitempty"`
-	Status           string `json:"status"`
 }
 
 // Handle reads one hook event from r and stores it for the screen session in $STY. Outside screen
@@ -136,7 +152,9 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 		return fmt.Errorf("invalid hook payload: %w", err)
 	}
 	window := getenv("WINDOW")
+	var prev state.Status
 	rec, err := store.Update(sty, func(rec *state.Record) {
+		prev = rec.Status
 		if window != "" {
 			rec.Window = window
 		}
@@ -145,8 +163,9 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 	if err != nil {
 		return err
 	}
-	return store.AppendEvent(sty, event{
-		Time:             rec.UpdatedAt.Format("2006-01-02T15:04:05.000Z07:00"),
+	maybeAlert(store, prev, rec, p.Event)
+	return store.AppendEvent(sty, state.Event{
+		Time:             rec.UpdatedAt,
 		Event:            p.Event,
 		Window:           window,
 		ToolName:         p.ToolName,
@@ -177,7 +196,9 @@ func Run(r io.Reader, getenv func(string) string) {
 
 // Notify stores a message, and optionally a status, for session from any agent or script.
 func Notify(store *state.Store, session, window string, status state.Status, text string) (state.Record, error) {
+	var prev state.Status
 	rec, err := store.Update(session, func(rec *state.Record) {
+		prev = rec.Status
 		rec.Agent = true
 		rec.Source = "notify"
 		rec.Event = "notify"
@@ -195,8 +216,9 @@ func Notify(store *state.Store, session, window string, status state.Status, tex
 	if err != nil {
 		return rec, err
 	}
-	return rec, store.AppendEvent(session, event{
-		Time:    rec.UpdatedAt.Format("2006-01-02T15:04:05.000Z07:00"),
+	maybeAlert(store, prev, rec, "notify")
+	return rec, store.AppendEvent(session, state.Event{
+		Time:    rec.UpdatedAt,
 		Event:   "notify",
 		Window:  window,
 		Message: text,

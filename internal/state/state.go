@@ -50,6 +50,8 @@ type Record struct {
 	// Source names what last reported the status, e.g. "hook" or "notify".
 	Source string `json:"source,omitempty"`
 	Status Status `json:"status"`
+	// StatusSince is when Status last changed to its current value.
+	StatusSince time.Time `json:"status_since,omitzero"`
 	// Event is the name of the last hook event.
 	Event string `json:"event,omitempty"`
 	// Message is the last message from the agent, with its time.
@@ -215,12 +217,16 @@ func (s *Store) update(session string, fn func(*Record) bool, report bool) (Reco
 	if !ok {
 		rec = Record{Session: session, Status: StatusUnknown}
 	}
+	prev := rec.Status
 	if !fn(&rec) {
 		return rec, nil
 	}
 	rec.Session = session
 	if report {
 		rec.UpdatedAt = Now()
+		if rec.Status != prev || rec.StatusSince.IsZero() {
+			rec.StatusSince = rec.UpdatedAt
+		}
 	}
 	data, err := json.MarshalIndent(rec, "", "  ")
 	if err != nil {
@@ -246,6 +252,18 @@ func writeAtomic(path string, data []byte) error {
 	return os.Rename(tmp.Name(), path)
 }
 
+// Event is one line of the event log of a session: a hook event or a notify call, with the
+// status it led to. It deliberately leaves out tool input and output, which may contain secrets.
+type Event struct {
+	Time             time.Time `json:"time"`
+	Event            string    `json:"event"`
+	Window           string    `json:"window,omitempty"`
+	ToolName         string    `json:"tool_name,omitempty"`
+	NotificationType string    `json:"notification_type,omitempty"`
+	Message          string    `json:"message,omitempty"`
+	Status           string    `json:"status"`
+}
+
 // maxEventsSize is the size from which the event log of a session is rotated.
 const maxEventsSize = 1 << 20
 
@@ -269,6 +287,37 @@ func (s *Store) AppendEvent(session string, event any) error {
 		err = cerr
 	}
 	return err
+}
+
+// Events returns the last max events of session, oldest first, reading the rotated log as well
+// when the current one has fewer. Lines that cannot be read are skipped.
+func (s *Store) Events(session string, max int) ([]Event, error) {
+	var events []Event
+	for _, path := range []string{s.eventsPath(session), s.eventsPath(session) + ".1"} {
+		data, err := os.ReadFile(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		var batch []Event
+		for _, line := range strings.Split(string(data), "\n") {
+			var e Event
+			if line == "" || json.Unmarshal([]byte(line), &e) != nil {
+				continue
+			}
+			batch = append(batch, e)
+		}
+		events = append(batch, events...)
+		if len(events) >= max {
+			break
+		}
+	}
+	if len(events) > max {
+		events = events[len(events)-max:]
+	}
+	return events, nil
 }
 
 // All returns all records, keyed by session ID. Unreadable files are skipped.

@@ -17,6 +17,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Swappable for tests.
@@ -103,6 +104,9 @@ func shellQuote(s string) string {
 // remoteBinary returns the binary path for the remote shell. A leading "~/" becomes $HOME,
 // because a quoted tilde is not expanded.
 func remoteBinary(b string) string {
+	if b == "~" {
+		return `"$HOME"`
+	}
 	if rest, ok := strings.CutPrefix(b, "~/"); ok {
 		return `"$HOME"/` + shellQuote(rest)
 	}
@@ -256,6 +260,9 @@ func (r *Remote) call(req request) (response, error) {
 		return response{}, r.fail(fmt.Errorf("%s: invalid response %q", r.name, shorten(string(line))))
 	}
 	if resp.Error != "" {
+		if strings.HasPrefix(resp.Error, "unknown operation") {
+			return resp, fmt.Errorf("%s: the switchboard there is too old for this; update it", r.name)
+		}
 		return resp, remoteError{msg: resp.Error, code: codes[resp.Code]}
 	}
 	return resp, nil
@@ -311,6 +318,28 @@ func (r *Remote) ReadDialog(id string, window int) (answer.Dialog, error) {
 func (r *Remote) SendChoice(id string, window, n int, label, fingerprint string) error {
 	_, err := r.call(request{Op: opSendChoice, Session: id, Window: window, N: n, Label: label, Fingerprint: fingerprint})
 	return err
+}
+
+func (r *Remote) Start(dir, command string) (screen.Session, error) {
+	resp, err := r.call(request{Op: opStart, Dir: dir, Command: command})
+	if err != nil {
+		return screen.Session{}, err
+	}
+	if resp.Session == nil {
+		return screen.Session{}, fmt.Errorf("%s: no session in response", r.name)
+	}
+	return *resp.Session, nil
+}
+
+func (r *Remote) SendText(id string, window, n int, label, fingerprint, text string) error {
+	_, err := r.call(request{Op: opSendText, Session: id, Window: window, N: n, Label: label,
+		Fingerprint: fingerprint, Text: text})
+	return err
+}
+
+func (r *Remote) History(id string) ([]state.Event, error) {
+	resp, err := r.call(request{Op: opHistory, Session: id})
+	return resp.Events, err
 }
 
 func shorten(s string) string {

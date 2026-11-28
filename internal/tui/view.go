@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -90,7 +91,7 @@ func (m Model) titleLine() string {
 	}
 	parts = append(parts, fmt.Sprintf("%d sessions", len(m.all)))
 	if waiting > 0 {
-		parts = append(parts, statusStyles[state.StatusWaiting].Render(fmt.Sprintf("%d waiting", waiting)))
+		parts = append(parts, statusStyles[state.StatusWaiting].Render(fmt.Sprintf("%d waiting", waiting))+styleDim.Render(" (tab)"))
 	}
 	if m.agentsOnly {
 		parts = append(parts, "agents only")
@@ -216,17 +217,24 @@ func (m Model) peekView(rows int) string {
 	var b strings.Builder
 	s, ok := m.current()
 	title := styleDim.Render("── ")
-	if ok {
+	if ok && m.showHistory {
+		title += styleDim.Render(s.Key() + " · history (h: screen) ")
+	} else if ok {
 		title += styleDim.Render(fmt.Sprintf("%s · window %d ", s.Key(), s.Window()))
 		if s.Agent != nil {
 			title += limitsText(s.Agent.Limits)
 		}
+	}
+	if ok {
 		switch {
 		case m.peekID != s.Key():
 		case m.peekScroll > 0:
 			title += styleDim.Render(fmt.Sprintf("· %d lines up, paused (pgdn, esc: live) ", m.peekScroll))
 		case len(m.peekLines) > rows-1:
 			title += styleDim.Render("· pgup scroll ")
+		}
+		if !m.showHistory {
+			title += styleDim.Render("· h history ")
 		}
 	}
 	title += styleDim.Render(strings.Repeat("─", max(m.width, 0)))
@@ -238,6 +246,8 @@ func (m Model) peekView(rows int) string {
 	case !ok:
 	case m.isSelf(s):
 		lines = []string{styleDim.Render("This is the session the overview runs in.")}
+	case m.peekID != s.Key() && m.showHistory:
+		lines = []string{styleDim.Render("Reading the history …")}
 	case m.peekID != s.Key():
 		lines = []string{styleDim.Render("Reading the screen …")}
 	case m.peekErr != nil:
@@ -267,14 +277,32 @@ func (m Model) footer() string {
 		hint := styleDim.Render("  enter send · esc cancel")
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
+	case modeStart:
+		prefix := "New agent in "
+		if m.startHost != "" {
+			prefix = "New agent on " + m.startHost + " in "
+		}
+		hint := styleDim.Render("  enter start · esc cancel")
+		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
+		return fit(prefix+m.input.View()+hint, m.width)
 	case modeAnswer:
 		if !m.answerReady {
 			return fit("Reading the dialog of "+m.answerTarget.Key()+" …", m.width)
 		}
 		label := m.answerDialog.Options[m.answerN-1]
+		hint := " with y, t adds text (other key cancels)"
+		if answer.IsTextChoice(label) {
+			hint = ": y types the text (other key cancels)"
+		}
 		// The label comes last, so that a narrow terminal cuts its tail and not the key hint.
-		return fit("Answer "+m.answerTarget.Key()+styleDim.Render(" with y (other key cancels)")+
+		return fit("Answer "+m.answerTarget.Key()+styleDim.Render(hint)+
 			fmt.Sprintf(": %d %q", m.answerN, label), m.width)
+	case modeAnswerText:
+		label := m.answerDialog.Options[m.answerN-1]
+		prefix := fmt.Sprintf("Text for %d %q to %s: ", m.answerN, label, m.answerTarget.Key())
+		hint := styleDim.Render("  enter send · esc cancel")
+		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
+		return fit(prefix+m.input.View()+hint, m.width)
 	}
 	if m.status != "" {
 		if m.statusErr {
@@ -283,7 +311,7 @@ func (m Model) footer() string {
 		return fit(m.status, m.width)
 	}
 	keys := [][2]string{
-		{"enter", "attach"}, {"s", "send"}, {"/", "filter"}, {"a", "agents"}, {"r", "refresh"}, {"q", "quit"},
+		{"enter", "attach"}, {"s", "send"}, {"n", "new"}, {"/", "filter"}, {"a", "agents"}, {"q", "quit"},
 	}
 	if s, ok := m.current(); ok {
 		if n := min(len(choices(s)), 9); n > 0 {

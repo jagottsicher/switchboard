@@ -64,6 +64,25 @@ func (Local) SendChoice(id string, window, n int, label, fingerprint string) err
 	return answer.Send(id, window, n, label, fingerprint)
 }
 
+func (Local) SendText(id string, window, n int, label, fingerprint, text string) error {
+	return answer.SendText(id, window, n, label, fingerprint, text)
+}
+
+func (Local) Start(dir, command string) (screen.Session, error) {
+	return startAgent(dir, command)
+}
+
+// maxHistory is how many events History returns.
+const maxHistory = 2000
+
+func (Local) History(id string) ([]state.Event, error) {
+	store, err := state.Open("")
+	if err != nil {
+		return nil, err
+	}
+	return store.Events(id, maxHistory)
+}
+
 func (Local) AttachCmd(id string) *exec.Cmd {
 	args := screen.AttachArgs(id)
 	cmd := exec.Command(args[0], args[1:]...)

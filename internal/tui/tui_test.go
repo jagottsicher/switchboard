@@ -11,6 +11,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -355,8 +356,8 @@ func TestSessionViewScrolls(t *testing.T) {
 	}
 
 	// While scrolled, new screens do not move the view.
-	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peekSeq, lines: []string{"new"}})
-	if strings.Contains(m.View(), "new") {
+	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peekSeq, lines: []string{"fresh screen line"}})
+	if strings.Contains(m.View(), "fresh screen line") {
 		t.Error("a new screen replaced the scrolled view")
 	}
 
@@ -421,5 +422,208 @@ func TestSessionViewShowsUsageLimits(t *testing.T) {
 	}
 	if got := limitsText([]state.Limit{{Window: "5h", UsedPercent: 85}}); !strings.Contains(got, styleLimitWarning.Render("5h 85%")) {
 		t.Errorf("warning limit = %q", got)
+	}
+}
+
+func TestTabJumpsToWaitingAgents(t *testing.T) {
+	setup(t)
+	m := loaded(t, "",
+		agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"),
+		agent("3.c", state.StatusWorking, ""), agent("4.d", state.StatusIdle, ""), plain("5.e"))
+	tab := tea.KeyMsg{Type: tea.KeyTab}
+	back := tea.KeyMsg{Type: tea.KeyShiftTab}
+	for i, want := range []string{"2.b", "1.a", "2.b"} {
+		m, _ = update(t, m, tab)
+		if m.selected != want {
+			t.Fatalf("tab %d: selected %q, want %q", i+1, m.selected, want)
+		}
+	}
+	m, _ = update(t, m, key("down"))
+	m, _ = update(t, m, key("down"))
+	m, _ = update(t, m, tab)
+	if m.selected != "1.a" {
+		t.Errorf("tab from 4.d wraps to %q, want 1.a", m.selected)
+	}
+	m, _ = update(t, m, back)
+	if m.selected != "2.b" {
+		t.Errorf("shift+tab from 1.a selects %q, want 2.b", m.selected)
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "2 waiting (tab)") {
+		t.Errorf("title does not mention tab:\n%s", v)
+	}
+
+	m = loaded(t, "", agent("3.c", state.StatusWorking, ""), plain("5.e"))
+	m, _ = update(t, m, tab)
+	if m.selected != "3.c" || m.status != "No agent is waiting." {
+		t.Errorf("without waiting agents: selected %q, status %q", m.selected, m.status)
+	}
+}
+
+func TestBellRingsWhenAnAgentStartsWaiting(t *testing.T) {
+	setup(t)
+	rings := 0
+	orig := ringBell
+	t.Cleanup(func() { ringBell = orig })
+	ringBell = func() { rings++ }
+	// run runs a command and the commands of a batch; with the fakes, all of them return soon.
+	var run func(cmd tea.Cmd)
+	run = func(cmd tea.Cmd) {
+		if cmd == nil {
+			return
+		}
+		if batch, ok := cmd().(tea.BatchMsg); ok {
+			for _, c := range batch {
+				run(c)
+			}
+		}
+	}
+	refresh := func(m Model, infos ...sessions.Info) Model {
+		m, cmd := update(t, m, sessionsMsg{infos: infos})
+		run(cmd)
+		return m
+	}
+
+	m, _ := update(t, New(""), tea.WindowSizeMsg{Width: 100, Height: 20})
+	m.notify = config.Notify{Bell: true}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWorking, ""))
+	if rings != 0 {
+		t.Fatalf("the first list rang %d times", rings)
+	}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
+	if rings != 1 {
+		t.Fatalf("starting to wait rang %d times", rings)
+	}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
+	if rings != 1 {
+		t.Fatalf("still waiting rang again: %d", rings)
+	}
+
+	// Done only counts when the agent reported it.
+	idle := agent("2.b", state.StatusIdle, "")
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), idle)
+	if rings != 1 {
+		t.Fatalf("an unreported idle screen rang: %d", rings)
+	}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWorking, ""))
+	idle.Agent.Event = "Stop"
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), idle)
+	if rings != 2 {
+		t.Fatalf("a finished turn rang %d times in all", rings)
+	}
+
+	// Without bell, or with only done wanted, waiting does not ring.
+	m.notify = config.Notify{Bell: true, On: []string{"done"}}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWorking, ""))
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
+	m.notify = config.Notify{}
+	m = refresh(m, agent("1.a", state.StatusWorking, ""), agent("2.b", state.StatusWorking, ""))
+	refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
+	if rings != 2 {
+		t.Errorf("rang %d times in all, want 2", rings)
+	}
+}
+
+func TestStartAgentFromTheOverview(t *testing.T) {
+	setup(t)
+	var started []string
+	orig := startAgent
+	t.Cleanup(func() { startAgent = orig })
+	startAgent = func(hostName, dir, command string) (screen.Session, error) {
+		started = append(started, hostName+"|"+dir+"|"+command)
+		if dir == "/missing" {
+			return screen.Session{}, errors.New("stat /missing: no such file or directory")
+		}
+		return screen.Session{ID: "99.api", Name: "api"}, nil
+	}
+	remote := agent("5.web", state.StatusIdle, "")
+	remote.Host = "box"
+	remote.Agent.Cwd = "/srv/src/web"
+	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 100, Height: 20})
+	m.startCommand = "agent --resume"
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
+
+	m, _ = update(t, m, key("n"))
+	if m.mode != modeStart || m.input.Value() != "/srv/src/" || m.startHost != "box" {
+		t.Fatalf("mode %v, input %q, host %q", m.mode, m.input.Value(), m.startHost)
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent on box in /srv/src/") {
+		t.Errorf("footer:\n%s", v)
+	}
+	m = typeText(t, m, "api")
+	m, cmd := update(t, m, key("enter"))
+	if m.mode != modeList || cmd == nil {
+		t.Fatalf("enter: mode %v, cmd %v", m.mode, cmd)
+	}
+	m, _ = update(t, m, cmd())
+	if len(started) != 1 || started[0] != "box|/srv/src/api|agent --resume" || m.status != "Started box:99.api in /srv/src/api." {
+		t.Fatalf("started %v, status %q", started, m.status)
+	}
+	// The new session is selected as soon as it is listed.
+	fresh := agent("99.api", state.StatusUnknown, "")
+	fresh.Host = "box"
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote, fresh}})
+	if m.selected != "box:99.api" {
+		t.Errorf("selected %q after the new session appeared", m.selected)
+	}
+
+	// Errors go to the status line; esc starts nothing.
+	m, _ = update(t, m, key("n"))
+	m.input.SetValue("/missing")
+	m, cmd = update(t, m, key("enter"))
+	m, _ = update(t, m, cmd())
+	if !m.statusErr || !strings.Contains(m.status, "no such file") {
+		t.Errorf("status %q", m.status)
+	}
+	m, _ = update(t, m, key("n"))
+	m, cmd = update(t, m, key("esc"))
+	if m.mode != modeList || cmd != nil || len(started) != 2 {
+		t.Errorf("esc: mode %v, started %v", m.mode, started)
+	}
+}
+
+func TestHistoryView(t *testing.T) {
+	setup(t)
+	ts := time.Date(2026, 11, 28, 14, 0, 0, 0, time.Local)
+	origNow, origHist := now, historyOf
+	t.Cleanup(func() { now, historyOf = origNow, origHist })
+	now = func() time.Time { return ts.Add(10 * time.Minute) }
+	historyOf = func(hostName, id string) ([]state.Event, error) {
+		if id == "2.b" {
+			return nil, nil
+		}
+		return []state.Event{
+			{Time: ts, Event: "UserPromptSubmit", Status: "working"},
+			{Time: ts.Add(time.Second), Event: "PreToolUse", ToolName: "Bash", Status: "working"},
+			{Time: ts.Add(90 * time.Second), Event: "Stop", Status: "idle"},
+		}, nil
+	}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""), agent("2.b", state.StatusIdle, ""))
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "window 1 · h history ─") {
+		t.Fatalf("title does not offer the history:\n%s", v)
+	}
+	m, cmd := update(t, m, key("h"))
+	if !m.showHistory || cmd == nil {
+		t.Fatal("h did not switch to the history")
+	}
+	m, _ = update(t, m, cmd())
+	v := ansi.Strip(m.View())
+	for _, want := range []string{"1.a · history (h: screen) ─", "14:00:00      working    1m30s  Bash", "14:01:30      idle      8m30s+"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("history view lacks %q:\n%s", want, v)
+		}
+	}
+
+	// The history follows the selection.
+	m, cmd = update(t, m, key("down"))
+	m, cmd = update(t, m, cmd())
+	m, _ = update(t, m, cmd())
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "No history") {
+		t.Errorf("empty history:\n%s", v)
+	}
+
+	m, cmd = update(t, m, key("h"))
+	m, _ = update(t, m, cmd())
+	if v := ansi.Strip(m.View()); m.showHistory || !strings.Contains(v, "screen of 2.b") {
+		t.Errorf("h did not return to the screen:\n%s", v)
 	}
 }

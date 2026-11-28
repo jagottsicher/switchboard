@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -15,8 +16,10 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/history"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -71,6 +74,27 @@ var (
 		}
 		return h.SendChoice(id, window, n, label, fingerprint)
 	}
+	sendText = func(hostName, id string, window, n int, label, fingerprint, text string) error {
+		h, err := lookup(hostName)
+		if err != nil {
+			return err
+		}
+		return h.SendText(id, window, n, label, fingerprint, text)
+	}
+	historyOf = func(hostName, id string) ([]state.Event, error) {
+		h, err := lookup(hostName)
+		if err != nil {
+			return nil, err
+		}
+		return h.History(id)
+	}
+	startAgent = func(hostName, dir, command string) (screen.Session, error) {
+		h, err := lookup(hostName)
+		if err != nil {
+			return screen.Session{}, err
+		}
+		return h.Start(dir, command)
+	}
 	attachCmd = func(hostName, id string) *exec.Cmd {
 		h, err := lookup(hostName)
 		if err != nil {
@@ -91,6 +115,10 @@ const (
 // now is the clock; swappable for tests.
 var now = time.Now
 
+// ringBell rings the terminal bell. It is a single byte, written in one call, so it cannot end up
+// inside a frame of the view. Swappable for tests.
+var ringBell = func() { os.Stdout.WriteString("\a") }
+
 type mode int
 
 const (
@@ -98,6 +126,8 @@ const (
 	modeFilter
 	modeSend
 	modeAnswer
+	modeStart
+	modeAnswerText
 )
 
 type (
@@ -118,6 +148,12 @@ type (
 		id  string
 		err error
 	}
+	startedMsg struct {
+		host string
+		dir  string
+		s    screen.Session
+		err  error
+	}
 	attachedMsg struct {
 		id  string
 		err error
@@ -132,6 +168,7 @@ type (
 		id    string
 		n     int
 		label string
+		text  string
 		err   error
 	}
 )
@@ -165,6 +202,8 @@ type Model struct {
 	// peekScroll is how many lines the view of the session is scrolled up. While it is above 0,
 	// the view keeps the screen it shows instead of following the session live.
 	peekScroll int
+	// showHistory makes the lower part show the history of the session instead of its screen.
+	showHistory bool
 
 	hosts      []string                   // names of the hosts; "" is this machine
 	byHost     map[string][]sessions.Info // sessions as collected per host
@@ -177,6 +216,13 @@ type Model struct {
 
 	self          string // $STY of the screen session the TUI itself runs in
 	width, height int
+
+	notify config.Notify   // when to ring the bell
+	listed map[string]bool // hosts that have been listed once
+
+	startHost    string // host to start a new agent on
+	startCommand string // command for new agents; empty means the host's default
+	pendingKey   string // session to select once it appears in the list
 }
 
 // New returns the initial model for this machine and the given other hosts. self is the ID of
@@ -191,6 +237,7 @@ func New(self string, hosts ...string) Model {
 		byHost:     map[string][]sessions.Info{},
 		hostErr:    map[string]error{},
 		refreshing: map[string]bool{},
+		listed:     map[string]bool{},
 	}
 }
 
@@ -224,7 +271,10 @@ func newFromConfig(self string) (Model, []host.Host) {
 		registry[h.Name()] = h
 		names = append(names, h.Name())
 	}
-	return New(self, names...), hosts
+	m := New(self, names...)
+	m.notify = cfg.Notify
+	m.startCommand = cfg.Start.Command
+	return m, hosts
 }
 
 func (m Model) Init() tea.Cmd {
@@ -257,6 +307,31 @@ func (m *Model) merge() {
 	sessions.Sort(m.all)
 }
 
+// alerts reports whether an agent in the new list of a host started to wait or finished its turn
+// since the old list, as far as n wants to hear about it. A finished turn only counts when the
+// agent reported it, so that a screen that briefly looks idle does not ring.
+func alerts(old, new []sessions.Info, n config.Notify) bool {
+	before := map[string]state.Status{}
+	for _, s := range old {
+		before[s.Key()] = s.Status
+	}
+	for _, s := range new {
+		prev, ok := before[s.Key()]
+		if !ok || !s.IsAgent() {
+			continue
+		}
+		if s.Status == state.StatusWaiting && prev != state.StatusWaiting && n.Alerts(config.AlertWaiting) {
+			return true
+		}
+		reported := s.Agent != nil && alert.TurnEnded(s.Agent.Event)
+		if s.Status == state.StatusIdle && (prev == state.StatusWorking || prev == state.StatusWaiting) && reported &&
+			n.Alerts(config.AlertDone) {
+			return true
+		}
+	}
+	return false
+}
+
 // isSelf reports whether s is the session the overview runs in.
 func (m Model) isSelf(s sessions.Info) bool {
 	return m.self != "" && s.Host == "" && s.ID == m.self
@@ -273,8 +348,19 @@ func refreshCmd(hostName string) tea.Cmd {
 	}
 }
 
-func peekCmd(s sessions.Info, seq int) tea.Cmd {
+// peekCmd reads what the lower part of the overview shows for s: its screen, or its history.
+func peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 	hostName, id, key, window := s.Host, s.ID, s.Key(), s.Window()
+	if showHistory {
+		return func() tea.Msg {
+			events, err := historyOf(hostName, id)
+			lines := history.Lines(history.Build(events), now())
+			if err == nil && len(lines) == 0 {
+				lines = []string{"No history: this session has not reported through hooks or notify."}
+			}
+			return peekMsg{id: key, seq: seq, lines: lines, err: err}
+		}
+	}
 	return func() tea.Msg {
 		lines, err := hardcopy(hostName, id, window)
 		return peekMsg{id: key, seq: seq, lines: lines, err: err}
@@ -300,6 +386,14 @@ func answerCmd(s sessions.Info, n int, label, fingerprint string) tea.Cmd {
 	hostName, id, key, window := s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
 		return answeredMsg{id: key, n: n, label: label, err: sendChoice(hostName, id, window, n, label, fingerprint)}
+	}
+}
+
+func answerTextCmd(s sessions.Info, n int, label, fingerprint, text string) tea.Cmd {
+	hostName, id, key, window := s.Host, s.ID, s.Key(), s.Window()
+	return func() tea.Msg {
+		err := sendText(hostName, id, window, n, label, fingerprint, text)
+		return answeredMsg{id: key, n: n, label: label, text: text, err: err}
 	}
 }
 
@@ -383,7 +477,7 @@ func (m *Model) startPeek() tea.Cmd {
 	}
 	m.peekSeq++
 	m.peekBusy++
-	return peekCmd(s, m.peekSeq)
+	return peekCmd(s, m.peekSeq, m.showHistory)
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -397,6 +491,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case sessionsMsg:
+		var bell tea.Cmd
 		m.refreshing[msg.host] = false
 		if msg.host == "" {
 			m.loaded = true
@@ -414,6 +509,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.byHost[msg.host] = nil
 		} else {
 			delete(m.hostErr, msg.host)
+			if m.notify.Bell && m.listed[msg.host] && alerts(m.byHost[msg.host], msg.infos, m.notify) {
+				bell = func() tea.Msg { ringBell(); return nil }
+			}
+			m.listed[msg.host] = true
 			m.byHost[msg.host] = msg.infos
 		}
 		if msg.warn != nil {
@@ -425,16 +524,24 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		before := m.selected
 		m.merge()
+		if m.pendingKey != "" {
+			for _, s := range m.all {
+				if s.Key() == m.pendingKey {
+					m.selected, m.pendingKey = s.Key(), ""
+					break
+				}
+			}
+		}
 		m.applyView()
 		m.clampOffset()
 		if cmd := m.selectionChanged(before); cmd != nil {
-			return m, cmd
+			return m, tea.Batch(cmd, bell)
 		}
 		if m.peekBusy == 0 && m.peekScroll == 0 {
 			cmd := m.startPeek()
-			return m, cmd
+			return m, tea.Batch(cmd, bell)
 		}
-		return m, nil
+		return m, bell
 
 	case peekStartMsg:
 		if msg.seq != m.peekSeq {
@@ -481,13 +588,26 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.setStatus(fmt.Sprintf("Answering %s failed: %v", msg.id, msg.err), true)
 		} else {
 			text := fmt.Sprintf("Answered %s: %d. %s", msg.id, msg.n, msg.label)
-			if strings.EqualFold(msg.label, "Type something.") {
-				text += " Type the answer with s."
+			if msg.text != "" {
+				text += fmt.Sprintf(", with %q", msg.text)
 			}
 			m.setStatus(text, false)
 		}
 		cmd := tea.Batch(m.refreshAll(), m.startPeek())
 		return m, cmd
+
+	case startedMsg:
+		if msg.err != nil {
+			m.setStatus("Starting an agent failed: "+msg.err.Error(), true)
+			return m, nil
+		}
+		key := msg.s.ID
+		if msg.host != "" {
+			key = msg.host + ":" + key
+		}
+		m.pendingKey = key
+		m.setStatus(fmt.Sprintf("Started %s in %s.", key, msg.dir), false)
+		return m, m.refreshAll()
 
 	case attachedMsg:
 		if msg.err != nil {
@@ -523,6 +643,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateSend(msg)
 		case modeAnswer:
 			return m.updateAnswer(msg)
+		case modeStart:
+			return m.updateStart(msg)
+		case modeAnswerText:
+			return m.updateAnswerText(msg)
 		}
 		return m.updateList(msg)
 	}
@@ -552,6 +676,17 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.scrollPeek(m.peekPage())
 	case "pgdown":
 		return m.scrollPeek(-m.peekPage())
+	case "tab", "shift+tab":
+		step := 1
+		if msg.String() == "shift+tab" {
+			step = -1
+		}
+		i, ok := m.nextWaiting(step)
+		if !ok {
+			m.setStatus("No agent is waiting.", false)
+			return m, nil
+		}
+		return move(i)
 	case "home", "g":
 		return move(0)
 	case "end", "G":
@@ -559,6 +694,12 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "r":
 		m.setStatus("", false)
 		return m, m.refreshAll()
+	case "h":
+		m.showHistory = !m.showHistory
+		m.peekSeq++
+		m.peekID, m.peekLines, m.peekErr, m.peekScroll = "", nil, nil, 0
+		cmd := m.startPeek()
+		return m, cmd
 	case "a":
 		m.agentsOnly = !m.agentsOnly
 		m.applyView()
@@ -598,6 +739,21 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.input.SetValue("")
 		cmd := m.input.Focus()
 		return m, cmd
+	case "n":
+		dir := "~/"
+		m.startHost = ""
+		if s, ok := m.current(); ok {
+			m.startHost = s.Host
+			if s.Agent != nil && s.Agent.Cwd != "" {
+				dir = homeShort(filepath.Dir(s.Agent.Cwd)) + "/"
+			}
+		}
+		m.mode = modeStart
+		m.input.SetValue(dir)
+		m.input.CursorEnd()
+		m.setStatus("", false)
+		cmd := m.input.Focus()
+		return m, cmd
 	case "1", "2", "3", "4", "5", "6", "7", "8", "9":
 		n, _ := strconv.Atoi(msg.String())
 		return m.startAnswer(n)
@@ -616,6 +772,20 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		})
 	}
 	return m, nil
+}
+
+// nextWaiting returns the row of the next waiting agent after the cursor, or before it for a
+// negative step, wrapping around the list. The selected session itself only counts if no other
+// agent is waiting.
+func (m Model) nextWaiting(step int) (int, bool) {
+	n := len(m.visible)
+	for k := 1; k <= n; k++ {
+		i := ((m.cursor+step*k)%n + n) % n
+		if s := m.visible[i]; s.IsAgent() && s.Status == state.StatusWaiting {
+			return i, true
+		}
+	}
+	return 0, false
 }
 
 // peekBody returns the number of screen lines the view of the selected session shows.
@@ -686,13 +856,47 @@ func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.mode = modeList
+	label := m.answerDialog.Options[m.answerN-1]
+	// A text choice only makes sense with its text, so y asks for it as t does.
+	if key == "t" || (key == "y" && answer.IsTextChoice(label)) {
+		m.mode = modeAnswerText
+		m.input.SetValue("")
+		cmd := m.input.Focus()
+		return m, cmd
+	}
 	if key != "y" {
 		m.setStatus("Nothing sent.", false)
 		return m, nil
 	}
-	label := m.answerDialog.Options[m.answerN-1]
 	m.setStatus(fmt.Sprintf("Answering %s: %d. %s …", m.answerTarget.Key(), m.answerN, label), false)
 	return m, answerCmd(m.answerTarget, m.answerN, label, m.answerDialog.Fingerprint)
+}
+
+// updateAnswerText reads the text that goes with the confirmed choice.
+func (m Model) updateAnswerText(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "ctrl+c":
+		return m, tea.Quit
+	case "esc":
+		m.mode = modeList
+		m.input.Blur()
+		m.setStatus("Nothing sent.", false)
+		return m, nil
+	case "enter":
+		m.mode = modeList
+		m.input.Blur()
+		text := strings.TrimSpace(m.input.Value())
+		if text == "" {
+			m.setStatus("Nothing sent: no text given.", false)
+			return m, nil
+		}
+		label := m.answerDialog.Options[m.answerN-1]
+		m.setStatus(fmt.Sprintf("Answering %s: %d. %s, with %q …", m.answerTarget.Key(), m.answerN, label, text), false)
+		return m, answerTextCmd(m.answerTarget, m.answerN, label, m.answerDialog.Fingerprint, text)
+	}
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+	return m, cmd
 }
 
 // canAttach refuses sessions that cannot or must not be attached from here.
@@ -730,6 +934,37 @@ func (m Model) updateFilter(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	m.applyView()
 	m.clampOffset()
 	cmd = tea.Batch(cmd, m.selectionChanged(before))
+	return m, cmd
+}
+
+// updateStart reads the directory for a new agent. The agent starts on the host of the session
+// that was selected when n was pressed.
+func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "ctrl+c":
+		return m, tea.Quit
+	case "esc":
+		m.mode = modeList
+		m.input.Blur()
+		m.setStatus("Nothing started.", false)
+		return m, nil
+	case "enter":
+		m.mode = modeList
+		m.input.Blur()
+		dir := strings.TrimSpace(m.input.Value())
+		if dir == "" {
+			m.setStatus("Nothing started: no directory given.", true)
+			return m, nil
+		}
+		hostName, command := m.startHost, m.startCommand
+		m.setStatus("Starting an agent in "+dir+" …", false)
+		return m, func() tea.Msg {
+			s, err := startAgent(hostName, dir, command)
+			return startedMsg{host: hostName, dir: dir, s: s, err: err}
+		}
+	}
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
 	return m, cmd
 }
 

@@ -17,7 +17,6 @@ import (
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
-	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 func newListCmd() *cobra.Command {
@@ -280,20 +279,8 @@ func newNewCmd() *cobra.Command {
 				return err
 			}
 			fmt.Fprintln(cmd.OutOrStdout(), s.ID)
-			// Mark the session as an agent. Update merges with a record that the agent's first
-			// hook may already have written.
-			store, err := state.Open("")
-			if err == nil {
-				_, err = store.Update(s.ID, func(r *state.Record) {
-					r.Agent = true
-					if r.Window == "" {
-						r.Window = "0"
-					}
-					if r.Cwd == "" {
-						r.Cwd = dir
-					}
-				})
-			}
+			// Mark the session as an agent, so that it is listed as one before it reports.
+			err = host.MarkAgent(s.ID, dir)
 			if err != nil {
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning: could not mark the session as an agent:", err)
 			}

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -124,18 +125,34 @@ func hookCommand(override string) (string, error) {
 	return hook.Command()
 }
 
+// aiderSnippet returns the lines for aider's configuration file. aider has no hooks; it runs a
+// command when it waits for input, which reports the agent as idle.
+func aiderSnippet(hookCmd string) string {
+	notify := strings.TrimSuffix(hookCmd, " hook") + " notify --status idle 'waiting for input'"
+	quoted, _ := json.Marshal(notify)
+	return "# ~/.aider.conf.yml\nnotifications: true\nnotifications_command: " + string(quoted) + "\n"
+}
+
 func newHooksPrintCmd() *cobra.Command {
-	var command string
+	var command, agent string
 	cmd := &cobra.Command{
 		Use:   "print",
-		Short: "Print the hooks settings to merge into the agent's settings.json",
+		Short: "Print the hooks settings to merge into the agent's settings",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			c, err := hookCommand(command)
 			if err != nil {
 				return err
 			}
-			out, err := hook.Snippet(c)
+			if agent == "aider" {
+				_, err := fmt.Fprint(cmd.OutOrStdout(), aiderSnippet(c))
+				return err
+			}
+			a, err := hook.AgentNamed(agent)
+			if err != nil {
+				return err
+			}
+			out, err := a.Snippet(c)
 			if err != nil {
 				return err
 			}
@@ -144,11 +161,12 @@ func newHooksPrintCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&command, "command", "", "hook command to use (default: absolute path of switchboard + \" hook\")")
+	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini or aider")
 	return cmd
 }
 
 func newHooksInstallCmd(remove bool) *cobra.Command {
-	var command, settings string
+	var command, settings, agent string
 	var yes bool
 	use, short := "install", "Add the hooks to the agent's settings.json (asks first, makes a backup)"
 	if remove {
@@ -159,16 +177,26 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 		Short: short,
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if agent == "aider" {
+				c, err := hookCommand(command)
+				if err != nil {
+					return err
+				}
+				return fmt.Errorf("aider has no hooks; add these lines to its configuration file yourself "+
+					"(remove them to uninstall):\n\n%s", aiderSnippet(c))
+			}
+			a, err := hook.AgentNamed(agent)
+			if err != nil {
+				return err
+			}
 			path := settings
 			if path == "" {
-				var err error
-				if path, err = hook.SettingsPath(); err != nil {
+				if path, err = a.Settings(); err != nil {
 					return err
 				}
 			}
 			var c string
 			if !remove {
-				var err error
 				if c, err = hookCommand(command); err != nil {
 					return err
 				}
@@ -177,7 +205,7 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 			if err != nil && !errors.Is(err, os.ErrNotExist) {
 				return err
 			}
-			out, changed, err := hook.Merge(old, c, remove)
+			out, changed, err := a.Merge(old, c, remove)
 			if err != nil {
 				return fmt.Errorf("%s: %w", path, err)
 			}
@@ -186,17 +214,22 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 				fmt.Fprintf(w, "%s is already up to date.\n", path)
 				return nil
 			}
-			if remove {
+			switch {
+			case remove && a.StatusLine:
 				fmt.Fprintf(w, "This removes all switchboard hooks and its status line command from %s.\n", path)
-			} else {
-				fmt.Fprintf(w, "This adds hooks for %d events to %s:\n", len(hook.Events), path)
-				names := make([]string, len(hook.Events))
-				for i, ev := range hook.Events {
+			case remove:
+				fmt.Fprintf(w, "This removes all switchboard hooks from %s.\n", path)
+			default:
+				fmt.Fprintf(w, "This adds hooks for %d events of %s to %s:\n", len(a.Events), a.Title, path)
+				names := make([]string, len(a.Events))
+				for i, ev := range a.Events {
 					names[i] = ev.Name
 				}
 				fmt.Fprintf(w, "  %s\n  command: %s\n", strings.Join(names, ", "), c)
-				fmt.Fprintf(w, "It also sets the status line command to %s statusline, which records\n", strings.TrimSuffix(c, " hook"))
-				fmt.Fprintln(w, "the usage limits of the account; an existing status line command keeps running through it.")
+				if a.StatusLine {
+					fmt.Fprintf(w, "It also sets the status line command to %s statusline, which records\n", strings.TrimSuffix(c, " hook"))
+					fmt.Fprintln(w, "the usage limits of the account; an existing status line command keeps running through it.")
+				}
 				fmt.Fprintln(w, "Existing hooks and other settings stay unchanged; older switchboard entries are replaced.")
 			}
 			backup := ""
@@ -217,13 +250,17 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 				return err
 			}
 			fmt.Fprintf(w, "Done. Running agents usually pick up the change by themselves; otherwise restart them.\n")
+			if a.Name == hook.Codex.Name && !remove {
+				fmt.Fprintln(w, "Codex runs new hooks only after you trust them: open /hooks in Codex once and trust them.")
+			}
 			return nil
 		},
 	}
 	if !remove {
 		cmd.Flags().StringVar(&command, "command", "", "hook command to use (default: absolute path of switchboard + \" hook\")")
 	}
-	cmd.Flags().StringVar(&settings, "settings", "", "settings file (default: the agent's user settings.json)")
+	cmd.Flags().StringVar(&settings, "settings", "", "settings file (default: the agent's user settings)")
+	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini or aider")
 	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "do not ask for confirmation")
 	return cmd
 }

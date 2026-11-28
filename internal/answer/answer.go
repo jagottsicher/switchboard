@@ -14,8 +14,10 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/jagottsicher/switchboard/internal/detect"
 	"github.com/jagottsicher/switchboard/internal/screen"
@@ -119,4 +121,121 @@ func Send(id string, window int, n int, label, fingerprint string) error {
 		return ErrChanged
 	}
 	return stuff(id, window, strconv.Itoa(n), false)
+}
+
+// Swappable for tests.
+var (
+	pollEvery = 150 * time.Millisecond
+	pollFor   = 5 * time.Second
+	sleep     = time.Sleep
+)
+
+// ErrTextNotSent means that the agent did not get ready for the text in time, or that the screen
+// did not show the text as typed, so nothing was submitted.
+var ErrTextNotSent = errors.New("the text was not sent")
+
+// IsTextChoice reports whether picking label opens a text field inside the dialog, as "Type
+// something." does in a question. Other choices close the dialog.
+func IsTextChoice(label string) bool {
+	return strings.EqualFold(strings.TrimSpace(label), "Type something.")
+}
+
+// SendText picks choice n like Send and then types text as the answer, never while a dialog
+// could take it as a choice:
+//
+//   - For a text choice (see IsTextChoice), the dialog stays open with a text field at choice n.
+//     The text is only typed once the screen shows the same question with the selection on
+//     choice n, and Enter only follows once it shows the text in place of the label.
+//   - For any other choice, such as "No" in a permission dialog, the dialog closes. The text is
+//     typed with Enter once the agent shows its empty input line, as a new prompt that tells it
+//     what to do instead.
+//
+// Text must be a single line. If the agent is not ready in time, nothing more is sent.
+func SendText(id string, window, n int, label, fingerprint, text string) error {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return Send(id, window, n, label, fingerprint)
+	}
+	if strings.ContainsAny(text, "\r\n") {
+		return errors.New("the text must be a single line")
+	}
+	d, err := Read(id, window)
+	if errors.Is(err, ErrNoDialog) || errors.Is(err, ErrNoChoices) {
+		return ErrChanged
+	}
+	if err != nil {
+		return err
+	}
+	if err := Send(id, window, n, label, fingerprint); err != nil {
+		return err
+	}
+	if IsTextChoice(label) {
+		return typeIntoChoice(id, window, n, d.Question, label, text)
+	}
+	if err := waitFor(id, window, func(_ []string, r detect.Result, ok bool) bool {
+		return ok && r.Status == state.StatusIdle
+	}); err != nil {
+		return fmt.Errorf("%w: the agent did not show its input line after %q", ErrTextNotSent, label)
+	}
+	return stuff(id, window, text, true)
+}
+
+// selectedLine matches the choice that has the selection marker, "❯" or "o" in a hardcopy of
+// screen 4.09.
+var selectedLine = regexp.MustCompile(`^\s*[o❯>]\s+(\d+)\.\s`)
+
+// selected returns the number of the choice with the selection marker, or 0.
+func selected(lines []string) int {
+	for i := len(lines) - 1; i >= 0; i-- {
+		if m := selectedLine.FindStringSubmatch(lines[i]); m != nil {
+			n, _ := strconv.Atoi(m[1])
+			return n
+		}
+	}
+	return 0
+}
+
+// typeIntoChoice types text into the text field of choice n of the dialog asking question and
+// submits it once the screen shows it there. A long text wraps, so then the choice shows its
+// beginning.
+func typeIntoChoice(id string, window, n int, question, label, text string) error {
+	if err := waitFor(id, window, func(lines []string, r detect.Result, ok bool) bool {
+		return ok && r.Status == state.StatusWaiting && r.Question == question && len(r.Options) >= n &&
+			r.Options[n-1] == label && selected(lines) == n
+	}); err != nil {
+		return fmt.Errorf("%w: the dialog did not open the text field", ErrTextNotSent)
+	}
+	if err := stuff(id, window, text, false); err != nil {
+		return err
+	}
+	if err := waitFor(id, window, func(lines []string, r detect.Result, ok bool) bool {
+		if !ok || r.Status != state.StatusWaiting || r.Question != question || len(r.Options) < n ||
+			selected(lines) != n {
+			return false
+		}
+		got := r.Options[n-1]
+		return got == text || (len(got) >= 20 && strings.HasPrefix(text, got))
+	}); err != nil {
+		return fmt.Errorf("%w: the dialog does not show the text as typed; it was not submitted, "+
+			"attach to check it", ErrTextNotSent)
+	}
+	return stuff(id, window, "", true)
+}
+
+// waitFor reads the screen until ready accepts what it shows, for at most pollFor.
+func waitFor(id string, window int, ready func([]string, detect.Result, bool) bool) error {
+	deadline := time.Now().Add(pollFor)
+	for {
+		lines, err := readScreen(id, window)
+		if err == nil {
+			r, ok := detect.Detect(lines)
+			if ready(lines, r, ok) {
+				return nil
+			}
+		}
+		if time.Now().After(deadline) {
+			return errors.New("timed out")
+		}
+		sleep(pollEvery)
+	}
 }

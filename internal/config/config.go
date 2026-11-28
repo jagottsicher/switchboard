@@ -7,15 +7,34 @@
 //	name = "agents"                     # name used in switchboard, as in agents:SESSION
 //	ssh = "agents.example.org"          # host alias for ssh; defaults to name
 //	binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
+//
+// It also says how switchboard alerts you when an agent waits for you or has finished its turn:
+//
+//	[notify]
+//	on = ["waiting", "done"]            # which changes alert; this is the default
+//	delay = "10s"                       # only alert if the agent is still waiting or done then
+//	bell = true                         # the overview rings the terminal bell
+//	desktop = true                      # desktop notification on the machine the agent runs on
+//	ntfy = "https://ntfy.sh/your-topic" # push message through ntfy
+//	ntfy_token = "tk_..."               # access token for a protected ntfy topic
+//	command = "my-alert"                # any command, run with sh -c
+//
+// And what the overview starts in a new session when you press n:
+//
+//	[start]
+//	command = "claude --resume"         # run through the login shell; defaults to claude
 package config
 
 import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/BurntSushi/toml"
 )
@@ -29,7 +48,79 @@ type Host struct {
 
 // Config is the content of the configuration file.
 type Config struct {
-	Hosts []Host `toml:"host"`
+	Hosts  []Host `toml:"host"`
+	Notify Notify `toml:"notify"`
+	Start  Start  `toml:"start"`
+}
+
+// Start says what the overview starts in a new session.
+type Start struct {
+	// Command runs through the login shell of the host; empty means the default command.
+	Command string `toml:"command"`
+}
+
+// Kinds of changes that can alert.
+const (
+	AlertWaiting = "waiting" // an agent started to wait for input or a permission decision
+	AlertDone    = "done"    // an agent finished its turn
+)
+
+// DefaultAlertDelay is how long an agent must stay waiting or done before it alerts.
+const DefaultAlertDelay = 10 * time.Second
+
+// Notify says how switchboard alerts the user. Nothing alerts unless a channel is set.
+type Notify struct {
+	// On lists the kinds of changes that alert; empty means both.
+	On []string `toml:"on"`
+	// Delay is a duration such as "10s"; empty means DefaultAlertDelay.
+	Delay string `toml:"delay"`
+	// Bell makes the overview ring the terminal bell.
+	Bell bool `toml:"bell"`
+	// Desktop, Ntfy and Command are sent by the hooks on the machine the agent runs on.
+	Desktop   bool   `toml:"desktop"`
+	Ntfy      string `toml:"ntfy"`
+	NtfyToken string `toml:"ntfy_token"`
+	Command   string `toml:"command"`
+}
+
+// Alerts reports whether changes of the given kind alert.
+func (n Notify) Alerts(kind string) bool {
+	return len(n.On) == 0 || slices.Contains(n.On, kind)
+}
+
+// HookChannels reports whether the hooks have anywhere to send alerts to.
+func (n Notify) HookChannels() bool {
+	return n.Desktop || n.Ntfy != "" || n.Command != ""
+}
+
+// DelayDuration returns the delay before an alert.
+func (n Notify) DelayDuration() time.Duration {
+	d, err := time.ParseDuration(n.Delay)
+	if err != nil || n.Delay == "" {
+		return DefaultAlertDelay
+	}
+	return d
+}
+
+func (n Notify) validate() error {
+	for _, k := range n.On {
+		if k != AlertWaiting && k != AlertDone {
+			return fmt.Errorf("notify: unknown kind %q in on (valid: waiting, done)", k)
+		}
+	}
+	if n.Delay != "" {
+		d, err := time.ParseDuration(n.Delay)
+		if err != nil || d < 0 {
+			return fmt.Errorf("notify: delay %q is not a duration such as \"10s\"", n.Delay)
+		}
+	}
+	if n.Ntfy != "" {
+		u, err := url.Parse(n.Ntfy)
+		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+			return fmt.Errorf("notify: ntfy must be an http or https URL such as https://ntfy.sh/topic")
+		}
+	}
+	return nil
 }
 
 // Path returns the path of the configuration file.
@@ -79,6 +170,9 @@ func load(path string) (Config, error) {
 			return Config{}, fmt.Errorf("%s: host %q is listed twice", path, h.Name)
 		}
 		seen[h.Name] = true
+	}
+	if err := c.Notify.validate(); err != nil {
+		return Config{}, fmt.Errorf("%s: %w", path, err)
 	}
 	return c, nil
 }

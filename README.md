@@ -1,3 +1,7 @@
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+[![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
+[![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
+
 # switchboard
 
 ## *Here we go!*
@@ -16,7 +20,7 @@ switchboard builds on GNU screen. It is not a terminal multiplexer of its own, i
 daemon, and it works with the screen sessions you already have.
 
 ```
-switchboard · 8 sessions · 2 waiting
+switchboard · 8 sessions · 2 waiting (tab)
   SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
 › 41207.billing-api          waiting  4s    detached  Do you want to proceed?
   agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
@@ -26,7 +30,7 @@ switchboard · 8 sessions · 2 waiting
   49876.spring-batch         idle     17m   attached  ~/src/spring-batch
   53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
   40011.notes                -        -     detached
-── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll ────────────────────────────────
+── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll · h history ────────────────────
 ⏺ Line items are rounded before they are summed now, and the new test passes.
 
  Bash command
@@ -38,7 +42,7 @@ switchboard · 8 sessions · 2 waiting
  ❯ 1. Yes
    2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
    3. No
-1-3 answer  enter attach  s send  / filter  a agents  r refresh  q quit  (back: Ctrl-a d)
+1-3 answer  enter attach  s send  n new  / filter  a agents  q quit  (back: Ctrl-a d)
 ```
 
 The list shows all sessions, with the agents that wait for you first, then those that are working
@@ -46,6 +50,11 @@ or idle, and plain screen sessions last. Sessions with the `agents:` prefix run 
 Below the list, switchboard shows the screen of the selected session. Its title line has the usage
 limits of the agent's account (`5h 84%` turns orange from 80 % and red from 90 %) and, when the
 screen holds more than fits, the hint that `pgup` scrolls back.
+
+In motion: jump to the next waiting agent with `tab`, deny a command and say what to do instead,
+look at the history with `h`, and start a new agent with `n`.
+
+![The overview in motion: tab, answering with a text, the history and a new agent](docs/images/demo.svg)
 
 ## Contents
 
@@ -57,6 +66,7 @@ screen holds more than fits, the hint that `pgup` scrolls back.
 - [Interactive overview](#interactive-overview)
 - [Commands](#commands)
 - [Agent status](#agent-status)
+- [Notifications](#notifications)
 - [Several hosts](#several-hosts)
 - [Known limitations](#known-limitations)
 - [Roadmap](#roadmap)
@@ -66,22 +76,30 @@ screen holds more than fits, the hint that `pgup` scrolls back.
 ## What you can do
 
 - **See every session at a glance.** The overview lists all screen sessions and marks the ones
-  that run an agent as `waiting`, `working` or `idle`. Agents that wait for you come first.
+  that run an agent as `waiting`, `working` or `idle`. Agents that wait for you come first, and
+  `tab` jumps from one to the next.
 - **Look without attaching.** The screen of the selected session is shown live below the list.
   `peek` does the same on the command line.
+- **See what happened while you were away.** `h` shows the history of an agent: when it worked,
+  waited and was idle, for how long, which tools it used and what it asked.
 - **Type into a session.** Send a line of text, or just Enter, without attaching.
 - **Watch usage limits.** The overview shows how much of the five-hour and the weekly usage limit
   of the selected agent's account is used, in orange from 80 % and in red from 90 %.
+- **Get alerted.** When an agent starts to wait for you or finishes its turn, switchboard can send
+  a push message through ntfy, show a desktop notification, run a command of your own, or ring
+  the bell in the overview.
 - **Answer dialogs.** When an agent asks for permission or offers choices, pick one from the
   overview. switchboard asks you to confirm the label and sends nothing if the dialog has changed
-  in the meantime.
+  in the meantime. Add a text to say what the agent should do instead, or to answer a question
+  in your own words.
 - **Attach when you need to.** `enter` attaches with `screen -x`; `Ctrl-a d` brings you back to
   the overview.
-- **Start agents.** `switchboard new` starts a command in a new detached session and marks it as
-  an agent.
+- **Start agents.** `n` in the overview starts an agent in a new detached session in the
+  directory you type, on any host. `switchboard new` does the same on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
-  overview and can be used the same way.
-- **Report from scripts.** Any script or agent can report a status and a message with
+  overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
+- **Work with several agents.** Claude Code, Codex and Gemini CLI report their status through
+  hooks, aider through its notification command, and any script or other agent with
   `switchboard notify`.
 
 ## Working with screen
@@ -221,20 +239,64 @@ sessions; the rest stays free for the screen. The overview refreshes every two s
 | Key | Action |
 |---|---|
 | `↑`/`↓`, `k`/`j`, `g`/`G` | Select a session |
+| `tab`/`shift+tab` | Jump to the next or previous agent that waits for you, on any host |
 | `enter` | Attach with `screen -x`; detach with `Ctrl-a d` to come back to the overview |
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |
 | `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter |
-| `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y` |
+| `h` | Show the history of the selected agent instead of its screen, and back |
+| `n` | Start a new agent: type its directory, and it starts on the host of the selected session |
+| `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
 | `a` | Show only agents, or all sessions |
-| `r` | Refresh now |
+| `r` | Refresh now (the key help leaves it out, the overview refreshes by itself) |
 | `q` | Quit |
 
 The key help shows `1-N answer` when the selected session waits in a dialog whose choices could
 be read. After a digit, switchboard reads the dialog again and asks, for example,
-`Answer 41207.billing-api with y (other key cancels): 3 "No"`. Only `y` sends the choice. Right before
-sending, the screen is read once more, and if it no longer shows the same dialog, nothing is
-sent.
+`Answer 41207.billing-api with y, t adds text (other key cancels): 3 "No"`. Only `y` sends the
+choice. Right before sending, the screen is read once more, and if it no longer shows the same
+dialog, nothing is sent.
+
+`t` asks for a text that goes with the choice:
+
+- After "No" in a permission dialog, the text tells the agent what to do instead. switchboard
+  sends the choice, waits until the agent shows its empty input line, and then types the text as
+  the next prompt.
+- "Type something." in a question opens a text field in the dialog. switchboard types the text
+  only when the screen shows the same question with the selection on that choice, and presses
+  Enter only when the field shows the text as typed. For this choice, `y` asks for the text as
+  well.
+
+Text is never typed while a dialog could take it as a choice. If the agent does not get ready in
+time, or the field shows something else, switchboard stops and says so; attach to check.
+
+`h` switches the lower part between the screen of the selected session and its history, which
+`switchboard history` prints as well:
+
+```
+14:02:11      working    1m32s  Read, Bash ×2, Edit
+14:03:43      waiting      12s  Permission requested: Bash
+14:03:55      working    2m10s  Bash, Edit
+14:06:05      idle       4m06s+
+```
+
+Each line is a stretch of time in one status, with its start, how long it lasted (`+` while it
+lasts), and the tools the agent used or what it asked. The history comes from the events the
+hooks and `notify` report, so changes that send no hook event, such as an interrupt with Esc, are
+not in it. It covers the latest 2000 events of the session; the event log is removed when the
+session ends.
+
+`n` suggests the parent directory of the selected agent, so that you only add the name of the
+repository. The new session is named after the directory (`~/src/billing.api` becomes
+`billing-api`, and `billing-api-2` if that name is taken), runs the command through the login
+shell of its host, so that the `PATH` is set up as in a terminal, and is selected as soon as it
+appears. `~` stands for the home directory on that host. The command is `claude` unless you set
+another one in the configuration file:
+
+```toml
+[start]
+command = "claude --resume"
+```
 
 Over ssh, start the overview with `ssh -t host switchboard`; without a terminal it exits with an
 error. A command given to ssh runs without your interactive shell setup, so aliases do not apply
@@ -247,12 +309,15 @@ full path.
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
 switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
-switchboard answer SESSION [CHOICE]             # pick a dialog choice by its label, e.g. "No"
+switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
+switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
 switchboard notify [--status S] "text"          # report status and message from a session
+switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
+switchboard hosts install HOST                  # install switchboard and its hooks on a host
 ```
 
 `SESSION` is the full screen ID (`12345.name`), the PID, or a unique session name. For a session
@@ -263,7 +328,9 @@ the window an agent reported, unless `-w` is given.
 picks the choice with exactly that label, regardless of case, and sends its digit without Enter.
 Numbers are not accepted: the agent acts on a digit at once, and the numbers differ between
 dialogs. A label that is not offered sends nothing. The choice goes to the dialog that is open at
-that moment, which may be a newer one than you listed; the output names its question.
+that moment, which may be a newer one than you listed; the output names its question. `--text`
+adds a text as `t` does in the overview, for example
+`switchboard answer api No --text "Run the tests first"`.
 
 `list` sorts sessions that need attention first. The status of an agent is one of:
 
@@ -288,8 +355,9 @@ does not call screen, so it cannot block or slow down the agent. Problems are lo
 `hook.log` in the state directory (`$XDG_STATE_HOME/switchboard`, by default
 `~/.local/state/switchboard`).
 
-Hooks are currently provided for Claude Code. To set them up, run this on every machine where
-your agents run:
+Hooks are provided for Claude Code, Codex and Gemini CLI, and aider reports through its
+notification command (see [Other agents](#other-agents)). For Claude Code, run this on every
+machine where your agents run:
 
 ```sh
 switchboard hooks install
@@ -301,6 +369,23 @@ Existing hooks and settings stay as they are; running it again replaces older sw
 instead of adding duplicates. Use `switchboard hooks print` to see the settings without changing
 anything, and `switchboard hooks uninstall` to remove them. Running agents usually pick up the
 change on their own; otherwise restart them.
+
+### Other agents
+
+`--agent` picks another agent for `hooks print`, `hooks install` and `hooks uninstall`:
+
+| Agent | Command | Where the hooks go | What it reports |
+|---|---|---|---|
+| Codex | `switchboard hooks install --agent codex` | `~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json`) | working, waiting for approval, idle after a turn or an interrupt, exited |
+| Gemini CLI | `switchboard hooks install --agent gemini` | `~/.gemini/settings.json` | working, waiting for approval (its `ToolPermission` notification), idle after a turn, exited |
+| aider | `switchboard hooks print --agent aider` | two lines for `~/.aider.conf.yml`, which you add yourself | idle when it waits for your input |
+
+Codex runs new hooks only after you trust them: open `/hooks` in Codex once after installing.
+aider has no hooks, only a command it runs when it waits for input, so switchboard only learns
+that it is idle; it does not see aider working or asking for confirmation. Usage limits, the
+screen detection and answering dialogs by label are only available for Claude Code so far; for
+the other agents, attach or use `send`. The integration with Codex, Gemini CLI and aider follows
+their documentation and has not yet been tried with each of them running.
 
 ### Usage limits
 
@@ -348,6 +433,45 @@ behind; after that, a recognized screen wins. If the screen is not recognized, t
 hooks and `notify` stays. The recognition only uses plain text in the bottom lines and was tested
 with Claude Code 2.1; other versions may need adjustments.
 
+## Notifications
+
+switchboard can alert you when an agent starts to wait for you, or when it has finished its turn.
+Nothing alerts until you set it up in the `[notify]` section of
+`~/.config/switchboard/config.toml`:
+
+```toml
+[notify]
+on = ["waiting", "done"]              # which changes alert; this is the default
+delay = "10s"                         # the default; see below
+ntfy = "https://ntfy.sh/your-topic"   # push message to your phone or browser
+ntfy_token = "tk_..."                 # only for a protected topic
+desktop = true                        # notify-send on Linux, the notification center on macOS
+command = "my-alert"                  # any command, run with sh -c
+bell = true                           # the overview rings the terminal bell
+```
+
+- **Where alerts come from.** ntfy, `desktop` and `command` are sent by the hooks on the machine
+  the agent runs on, so set them up there. They work whether the overview is open or not. `bell`
+  belongs to the overview and rings for agents on all hosts it shows.
+- **The delay.** An alert is only sent if the agent is still waiting or done after the delay. A
+  dialog you answer right away does not alert, and neither does a turn after which you type the
+  next prompt at once. Before sending, switchboard also reads the screen, because pressing Esc in
+  a dialog sends no hook event. The bell rings at once.
+- **When an agent is done.** "done" means that the agent reported the end of its turn, through
+  its hooks or with `switchboard notify --status idle`. `switchboard notify --status waiting` also
+  alerts.
+- **ntfy** is the way to be reached anywhere: pick a topic name nobody can guess, subscribe to it
+  in the ntfy app or web page, and put its URL into `ntfy`. A server of your own works the same.
+- **command** gets the alert in environment variables: `SWITCHBOARD_KIND` (`waiting` or `done`),
+  `SWITCHBOARD_TITLE`, `SWITCHBOARD_MESSAGE`, `SWITCHBOARD_SESSION`, `SWITCHBOARD_HOST` and
+  `SWITCHBOARD_DIR`.
+- `switchboard notifications test` sends a test alert to every channel and reports what failed.
+  Problems with real alerts go to `hook.log` in the state directory.
+
+Under WSL, `desktop` does not work, because there is no notification service; use ntfy there. An
+older switchboard refuses a configuration file with settings it does not know, so update
+switchboard on a machine before you add `[notify]` to its configuration.
+
 ## Several hosts
 
 switchboard can show and control the sessions of other machines that you reach with ssh. List
@@ -360,7 +484,21 @@ ssh = "agents.example.org"          # host alias for ssh; defaults to name
 binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 ```
 
-On every host:
+The quickest way to set up a host is one command on your machine:
+
+```sh
+switchboard hosts install agents
+```
+
+It reads the platform of the host with `uname -sm` over ssh. If it is the same as yours, it copies
+your switchboard there; otherwise it downloads the release of the same version for that platform
+and checks it against the checksums of the release. The binary goes to the `binary` path of the
+host, or to `~/.local/bin/switchboard`. Then it runs `switchboard hooks install` there, which asks
+before it changes anything (`--yes` skips the question, `--no-hooks` the hooks). The host can also
+be any ssh host alias that is not in the configuration yet; switchboard then shows the lines to
+add. A build that is not a release can only be copied to a host with the same platform.
+
+To set up a host by hand instead:
 
 1. Install the same version of switchboard as on your machine. Both ends check that they speak
    the same protocol and tell you if they do not.
@@ -389,8 +527,9 @@ held up by it.
   chunks, because screen silently drops `stuff` arguments longer than about 760 bytes.
 - Usage limits are only available from Claude Code with a subscription account. Other agents do
   not make theirs available to other programs.
-- The status from the screen only covers Claude Code so far. Other agents report through
-  `switchboard notify`.
+- The status from the screen and answering dialogs only cover Claude Code so far. Codex and
+  Gemini CLI report through their hooks, aider through its notification command, and any other
+  agent or script through `switchboard notify`.
 - Without hooks, switchboard does not know which window of a session runs the agent and reads
   window 0.
 - The choices of a dialog depend on the dialog: "No" is option 3 when creating a file but option
@@ -405,9 +544,7 @@ held up by it.
 
 ## Roadmap
 
-1. More ways to talk to agents from the overview, such as free-text answers to questions and
-   notifications when an agent starts waiting.
-2. Controlled access for other developers to shared sessions.
+1. Controlled access for other developers to shared sessions.
 
 ## Security
 
