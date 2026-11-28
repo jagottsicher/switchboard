@@ -85,7 +85,8 @@ screen holds more than fits, the hint that `pgup` scrolls back.
   the bell in the overview.
 - **Answer dialogs.** When an agent asks for permission or offers choices, pick one from the
   overview. switchboard asks you to confirm the label and sends nothing if the dialog has changed
-  in the meantime.
+  in the meantime. Add a text to say what the agent should do instead, or to answer a question
+  in your own words.
 - **Attach when you need to.** `enter` attaches with `screen -x`; `Ctrl-a d` brings you back to
   the overview.
 - **Start agents.** `n` in the overview starts an agent in a new detached session in the
@@ -238,7 +239,7 @@ sessions; the rest stays free for the screen. The overview refreshes every two s
 | `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter |
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `n` | Start a new agent: type its directory, and it starts on the host of the selected session |
-| `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y` |
+| `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
 | `a` | Show only agents, or all sessions |
 | `r` | Refresh now (the key help leaves it out, the overview refreshes by itself) |
@@ -246,9 +247,22 @@ sessions; the rest stays free for the screen. The overview refreshes every two s
 
 The key help shows `1-N answer` when the selected session waits in a dialog whose choices could
 be read. After a digit, switchboard reads the dialog again and asks, for example,
-`Answer 41207.billing-api with y (other key cancels): 3 "No"`. Only `y` sends the choice. Right before
-sending, the screen is read once more, and if it no longer shows the same dialog, nothing is
-sent.
+`Answer 41207.billing-api with y, t adds text (other key cancels): 3 "No"`. Only `y` sends the
+choice. Right before sending, the screen is read once more, and if it no longer shows the same
+dialog, nothing is sent.
+
+`t` asks for a text that goes with the choice:
+
+- After "No" in a permission dialog, the text tells the agent what to do instead. switchboard
+  sends the choice, waits until the agent shows its empty input line, and then types the text as
+  the next prompt.
+- "Type something." in a question opens a text field in the dialog. switchboard types the text
+  only when the screen shows the same question with the selection on that choice, and presses
+  Enter only when the field shows the text as typed. For this choice, `y` asks for the text as
+  well.
+
+Text is never typed while a dialog could take it as a choice. If the agent does not get ready in
+time, or the field shows something else, switchboard stops and says so; attach to check.
 
 `h` switches the lower part between the screen of the selected session and its history, which
 `switchboard history` prints as well:
@@ -289,7 +303,7 @@ full path.
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
 switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
-switchboard answer SESSION [CHOICE]             # pick a dialog choice by its label, e.g. "No"
+switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
@@ -307,7 +321,9 @@ the window an agent reported, unless `-w` is given.
 picks the choice with exactly that label, regardless of case, and sends its digit without Enter.
 Numbers are not accepted: the agent acts on a digit at once, and the numbers differ between
 dialogs. A label that is not offered sends nothing. The choice goes to the dialog that is open at
-that moment, which may be a newer one than you listed; the output names its question.
+that moment, which may be a newer one than you listed; the output names its question. `--text`
+adds a text as `t` does in the overview, for example
+`switchboard answer api No --text "Run the tests first"`.
 
 `list` sorts sessions that need attention first. The status of an agent is one of:
 
@@ -488,8 +504,7 @@ held up by it.
 
 ## Roadmap
 
-1. More ways to talk to agents from the overview, such as free-text answers to questions.
-2. Controlled access for other developers to shared sessions.
+1. Controlled access for other developers to shared sessions.
 
 ## Security
 

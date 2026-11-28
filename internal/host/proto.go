@@ -37,8 +37,9 @@ const (
 	opReadDialog = "read_dialog"
 	opSendChoice = "send_choice"
 	// Added after protocol 1 was released; older servers do not know them.
-	opStart   = "start"
-	opHistory = "history"
+	opStart    = "start"
+	opHistory  = "history"
+	opSendText = "send_text"
 )
 
 type request struct {
@@ -75,6 +76,7 @@ var codes = map[string]error{
 	"no_dialog":  answer.ErrNoDialog,
 	"no_choices": answer.ErrNoChoices,
 	"changed":    answer.ErrChanged,
+	"text":       answer.ErrTextNotSent,
 }
 
 func errorCode(err error) string {
@@ -155,6 +157,8 @@ func handle(h Host, req request) response {
 		}
 	case opSendChoice:
 		err = h.SendChoice(req.Session, req.Window, req.N, req.Label, req.Fingerprint)
+	case opSendText:
+		err = h.SendText(req.Session, req.Window, req.N, req.Label, req.Fingerprint, req.Text)
 	case opHistory:
 		resp.Events, err = h.History(req.Session)
 	case opStart:

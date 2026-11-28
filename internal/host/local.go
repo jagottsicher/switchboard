@@ -64,6 +64,10 @@ func (Local) SendChoice(id string, window, n int, label, fingerprint string) err
 	return answer.Send(id, window, n, label, fingerprint)
 }
 
+func (Local) SendText(id string, window, n int, label, fingerprint, text string) error {
+	return answer.SendText(id, window, n, label, fingerprint, text)
+}
+
 func (Local) Start(dir, command string) (screen.Session, error) {
 	return startAgent(dir, command)
 }

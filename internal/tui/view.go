@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -289,9 +290,19 @@ func (m Model) footer() string {
 			return fit("Reading the dialog of "+m.answerTarget.Key()+" …", m.width)
 		}
 		label := m.answerDialog.Options[m.answerN-1]
+		hint := " with y, t adds text (other key cancels)"
+		if answer.IsTextChoice(label) {
+			hint = ": y types the text (other key cancels)"
+		}
 		// The label comes last, so that a narrow terminal cuts its tail and not the key hint.
-		return fit("Answer "+m.answerTarget.Key()+styleDim.Render(" with y (other key cancels)")+
+		return fit("Answer "+m.answerTarget.Key()+styleDim.Render(hint)+
 			fmt.Sprintf(": %d %q", m.answerN, label), m.width)
+	case modeAnswerText:
+		label := m.answerDialog.Options[m.answerN-1]
+		prefix := fmt.Sprintf("Text for %d %q to %s: ", m.answerN, label, m.answerTarget.Key())
+		hint := styleDim.Render("  enter send · esc cancel")
+		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
+		return fit(prefix+m.input.View()+hint, m.width)
 	}
 	if m.status != "" {
 		if m.statusErr {

@@ -32,6 +32,8 @@ type Host interface {
 	// ReadDialog and SendChoice answer a dialog, see package answer.
 	ReadDialog(id string, window int) (answer.Dialog, error)
 	SendChoice(id string, window, n int, label, fingerprint string) error
+	// SendText picks a choice and types text as the answer, see answer.SendText.
+	SendText(id string, window, n int, label, fingerprint, text string) error
 	// Start starts command, or DefaultStartCommand, as an agent in a new session in dir, which
 	// may start with "~/" for the home directory on the host.
 	Start(dir, command string) (screen.Session, error)
