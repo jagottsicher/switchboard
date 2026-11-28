@@ -23,6 +23,8 @@ jobs:
           go-version-file: go.mod
       - name: go vet
         run: go vet ./...
+      - name: go vet (README demo generator)
+        run: go vet -tags demo ./internal/tui
       - name: staticcheck
         run: go run honnef.co/go/tools/cmd/staticcheck@2025.1.1 ./...
       - name: go test
