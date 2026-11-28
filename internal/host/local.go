@@ -68,6 +68,17 @@ func (Local) Start(dir, command string) (screen.Session, error) {
 	return startAgent(dir, command)
 }
 
+// maxHistory is how many events History returns.
+const maxHistory = 2000
+
+func (Local) History(id string) ([]state.Event, error) {
+	store, err := state.Open("")
+	if err != nil {
+		return nil, err
+	}
+	return store.Events(id, maxHistory)
+}
+
 func (Local) AttachCmd(id string) *exec.Cmd {
 	args := screen.AttachArgs(id)
 	cmd := exec.Command(args[0], args[1:]...)

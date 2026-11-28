@@ -105,6 +105,9 @@ func (fakeHost) Start(dir, command string) (screen.Session, error) {
 	}
 	return screen.Session{ID: "77." + command, PID: 77, Name: command, State: screen.StateDetached}, nil
 }
+func (fakeHost) History(id string) ([]state.Event, error) {
+	return []state.Event{{Time: updated, Event: "Stop", Status: "idle"}}, nil
+}
 func (fakeHost) AttachCmd(string) *exec.Cmd { return nil }
 func (fakeHost) Close() error               { return nil }
 
@@ -312,6 +315,16 @@ func TestRemoteStart(t *testing.T) {
 	}
 }
 
+func TestRemoteHistory(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	events, err := r.History("42.agent")
+	if err != nil || len(events) != 1 || events[0].Event != "Stop" || !events[0].Time.Equal(updated) {
+		t.Fatalf("History() = %+v, %v", events, err)
+	}
+}
+
 func TestRemoteWithoutTheOperation(t *testing.T) {
 	fakeSSH(t, "oldops")
 	r := NewRemote("box", "", self(t))
@@ -319,5 +332,8 @@ func TestRemoteWithoutTheOperation(t *testing.T) {
 	if _, err := r.Start("~/src/api", "agent"); err == nil ||
 		err.Error() != "box: the switchboard there is too old for this; update it" {
 		t.Errorf("Start() on an old server: %v", err)
+	}
+	if _, err := r.History("42.agent"); err == nil || !strings.Contains(err.Error(), "too old") {
+		t.Errorf("History() on an old server: %v", err)
 	}
 }

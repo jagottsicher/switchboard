@@ -580,3 +580,50 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 		t.Errorf("esc: mode %v, started %v", m.mode, started)
 	}
 }
+
+func TestHistoryView(t *testing.T) {
+	setup(t)
+	ts := time.Date(2026, 11, 28, 14, 0, 0, 0, time.Local)
+	origNow, origHist := now, historyOf
+	t.Cleanup(func() { now, historyOf = origNow, origHist })
+	now = func() time.Time { return ts.Add(10 * time.Minute) }
+	historyOf = func(hostName, id string) ([]state.Event, error) {
+		if id == "2.b" {
+			return nil, nil
+		}
+		return []state.Event{
+			{Time: ts, Event: "UserPromptSubmit", Status: "working"},
+			{Time: ts.Add(time.Second), Event: "PreToolUse", ToolName: "Bash", Status: "working"},
+			{Time: ts.Add(90 * time.Second), Event: "Stop", Status: "idle"},
+		}, nil
+	}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""), agent("2.b", state.StatusIdle, ""))
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "window 1 · h history ─") {
+		t.Fatalf("title does not offer the history:\n%s", v)
+	}
+	m, cmd := update(t, m, key("h"))
+	if !m.showHistory || cmd == nil {
+		t.Fatal("h did not switch to the history")
+	}
+	m, _ = update(t, m, cmd())
+	v := ansi.Strip(m.View())
+	for _, want := range []string{"1.a · history (h: screen) ─", "14:00:00      working    1m30s  Bash", "14:01:30      idle      8m30s+"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("history view lacks %q:\n%s", want, v)
+		}
+	}
+
+	// The history follows the selection.
+	m, cmd = update(t, m, key("down"))
+	m, cmd = update(t, m, cmd())
+	m, _ = update(t, m, cmd())
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "No history") {
+		t.Errorf("empty history:\n%s", v)
+	}
+
+	m, cmd = update(t, m, key("h"))
+	m, _ = update(t, m, cmd())
+	if v := ansi.Strip(m.View()); m.showHistory || !strings.Contains(v, "screen of 2.b") {
+		t.Errorf("h did not return to the screen:\n%s", v)
+	}
+}

@@ -131,18 +131,6 @@ func Apply(rec *state.Record, p Payload) {
 	}
 }
 
-// event is the compact form of a hook event in the event log. It deliberately leaves out tool
-// input and output, which may contain secrets.
-type event struct {
-	Time             string `json:"time"`
-	Event            string `json:"event"`
-	Window           string `json:"window,omitempty"`
-	ToolName         string `json:"tool_name,omitempty"`
-	NotificationType string `json:"notification_type,omitempty"`
-	Message          string `json:"message,omitempty"`
-	Status           string `json:"status"`
-}
-
 // Handle reads one hook event from r and stores it for the screen session in $STY. Outside screen
 // it does nothing. getenv is os.Getenv in production.
 func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
@@ -172,8 +160,8 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 		return err
 	}
 	maybeAlert(store, prev, rec, p.Event)
-	return store.AppendEvent(sty, event{
-		Time:             rec.UpdatedAt.Format("2006-01-02T15:04:05.000Z07:00"),
+	return store.AppendEvent(sty, state.Event{
+		Time:             rec.UpdatedAt,
 		Event:            p.Event,
 		Window:           window,
 		ToolName:         p.ToolName,
@@ -225,8 +213,8 @@ func Notify(store *state.Store, session, window string, status state.Status, tex
 		return rec, err
 	}
 	maybeAlert(store, prev, rec, "notify")
-	return rec, store.AppendEvent(session, event{
-		Time:    rec.UpdatedAt.Format("2006-01-02T15:04:05.000Z07:00"),
+	return rec, store.AppendEvent(session, state.Event{
+		Time:    rec.UpdatedAt,
 		Event:   "notify",
 		Window:  window,
 		Message: text,

@@ -216,17 +216,24 @@ func (m Model) peekView(rows int) string {
 	var b strings.Builder
 	s, ok := m.current()
 	title := styleDim.Render("── ")
-	if ok {
+	if ok && m.showHistory {
+		title += styleDim.Render(s.Key() + " · history (h: screen) ")
+	} else if ok {
 		title += styleDim.Render(fmt.Sprintf("%s · window %d ", s.Key(), s.Window()))
 		if s.Agent != nil {
 			title += limitsText(s.Agent.Limits)
 		}
+	}
+	if ok {
 		switch {
 		case m.peekID != s.Key():
 		case m.peekScroll > 0:
 			title += styleDim.Render(fmt.Sprintf("· %d lines up, paused (pgdn, esc: live) ", m.peekScroll))
 		case len(m.peekLines) > rows-1:
 			title += styleDim.Render("· pgup scroll ")
+		}
+		if !m.showHistory {
+			title += styleDim.Render("· h history ")
 		}
 	}
 	title += styleDim.Render(strings.Repeat("─", max(m.width, 0)))
@@ -238,6 +245,8 @@ func (m Model) peekView(rows int) string {
 	case !ok:
 	case m.isSelf(s):
 		lines = []string{styleDim.Render("This is the session the overview runs in.")}
+	case m.peekID != s.Key() && m.showHistory:
+		lines = []string{styleDim.Render("Reading the history …")}
 	case m.peekID != s.Key():
 		lines = []string{styleDim.Render("Reading the screen …")}
 	case m.peekErr != nil:

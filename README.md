@@ -30,7 +30,7 @@ switchboard · 8 sessions · 2 waiting (tab)
   49876.spring-batch         idle     17m   attached  ~/src/spring-batch
   53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
   40011.notes                -        -     detached
-── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll ────────────────────────────────
+── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll · h history ────────────────────
 ⏺ Line items are rounded before they are summed now, and the new test passes.
 
  Bash command
@@ -75,6 +75,8 @@ screen holds more than fits, the hint that `pgup` scrolls back.
   `tab` jumps from one to the next.
 - **Look without attaching.** The screen of the selected session is shown live below the list.
   `peek` does the same on the command line.
+- **See what happened while you were away.** `h` shows the history of an agent: when it worked,
+  waited and was idle, for how long, which tools it used and what it asked.
 - **Type into a session.** Send a line of text, or just Enter, without attaching.
 - **Watch usage limits.** The overview shows how much of the five-hour and the weekly usage limit
   of the selected agent's account is used, in orange from 80 % and in red from 90 %.
@@ -234,6 +236,7 @@ sessions; the rest stays free for the screen. The overview refreshes every two s
 | `enter` | Attach with `screen -x`; detach with `Ctrl-a d` to come back to the overview |
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |
 | `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter |
+| `h` | Show the history of the selected agent instead of its screen, and back |
 | `n` | Start a new agent: type its directory, and it starts on the host of the selected session |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y` |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
@@ -246,6 +249,22 @@ be read. After a digit, switchboard reads the dialog again and asks, for example
 `Answer 41207.billing-api with y (other key cancels): 3 "No"`. Only `y` sends the choice. Right before
 sending, the screen is read once more, and if it no longer shows the same dialog, nothing is
 sent.
+
+`h` switches the lower part between the screen of the selected session and its history, which
+`switchboard history` prints as well:
+
+```
+14:02:11      working    1m32s  Read, Bash ×2, Edit
+14:03:43      waiting      12s  Permission requested: Bash
+14:03:55      working    2m10s  Bash, Edit
+14:06:05      idle       4m06s+
+```
+
+Each line is a stretch of time in one status, with its start, how long it lasted (`+` while it
+lasts), and the tools the agent used or what it asked. The history comes from the events the
+hooks and `notify` report, so changes that send no hook event, such as an interrupt with Esc, are
+not in it. It covers the latest 2000 events of the session; the event log is removed when the
+session ends.
 
 `n` suggests the parent directory of the selected agent, so that you only add the name of the
 repository. The new session is named after the directory (`~/src/billing.api` becomes
@@ -272,6 +291,7 @@ switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without at
 switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
 switchboard answer SESSION [CHOICE]             # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
+switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
 switchboard notify [--status S] "text"          # report status and message from a session
 switchboard notifications test                  # send a test alert to the configured channels

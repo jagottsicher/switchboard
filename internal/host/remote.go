@@ -17,6 +17,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Swappable for tests.
@@ -325,6 +326,11 @@ func (r *Remote) Start(dir, command string) (screen.Session, error) {
 		return screen.Session{}, fmt.Errorf("%s: no session in response", r.name)
 	}
 	return *resp.Session, nil
+}
+
+func (r *Remote) History(id string) ([]state.Event, error) {
+	resp, err := r.call(request{Op: opHistory, Session: id})
+	return resp.Events, err
 }
 
 func shorten(s string) string {

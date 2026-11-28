@@ -12,6 +12,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Host is a machine with screen sessions.
@@ -34,6 +35,8 @@ type Host interface {
 	// Start starts command, or DefaultStartCommand, as an agent in a new session in dir, which
 	// may start with "~/" for the home directory on the host.
 	Start(dir, command string) (screen.Session, error)
+	// History returns the latest events of a session, oldest first.
+	History(id string) ([]state.Event, error)
 	// AttachCmd returns the command that attaches the caller's terminal to a session.
 	AttachCmd(id string) *exec.Cmd
 	// Close ends the connection to the host, if there is one.

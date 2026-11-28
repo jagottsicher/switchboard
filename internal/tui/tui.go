@@ -18,6 +18,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/history"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -71,6 +72,13 @@ var (
 			return err
 		}
 		return h.SendChoice(id, window, n, label, fingerprint)
+	}
+	historyOf = func(hostName, id string) ([]state.Event, error) {
+		h, err := lookup(hostName)
+		if err != nil {
+			return nil, err
+		}
+		return h.History(id)
 	}
 	startAgent = func(hostName, dir, command string) (screen.Session, error) {
 		h, err := lookup(hostName)
@@ -184,6 +192,8 @@ type Model struct {
 	// peekScroll is how many lines the view of the session is scrolled up. While it is above 0,
 	// the view keeps the screen it shows instead of following the session live.
 	peekScroll int
+	// showHistory makes the lower part show the history of the session instead of its screen.
+	showHistory bool
 
 	hosts      []string                   // names of the hosts; "" is this machine
 	byHost     map[string][]sessions.Info // sessions as collected per host
@@ -328,8 +338,19 @@ func refreshCmd(hostName string) tea.Cmd {
 	}
 }
 
-func peekCmd(s sessions.Info, seq int) tea.Cmd {
+// peekCmd reads what the lower part of the overview shows for s: its screen, or its history.
+func peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 	hostName, id, key, window := s.Host, s.ID, s.Key(), s.Window()
+	if showHistory {
+		return func() tea.Msg {
+			events, err := historyOf(hostName, id)
+			lines := history.Lines(history.Build(events), now())
+			if err == nil && len(lines) == 0 {
+				lines = []string{"No history: this session has not reported through hooks or notify."}
+			}
+			return peekMsg{id: key, seq: seq, lines: lines, err: err}
+		}
+	}
 	return func() tea.Msg {
 		lines, err := hardcopy(hostName, id, window)
 		return peekMsg{id: key, seq: seq, lines: lines, err: err}
@@ -438,7 +459,7 @@ func (m *Model) startPeek() tea.Cmd {
 	}
 	m.peekSeq++
 	m.peekBusy++
-	return peekCmd(s, m.peekSeq)
+	return peekCmd(s, m.peekSeq, m.showHistory)
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -653,6 +674,12 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "r":
 		m.setStatus("", false)
 		return m, m.refreshAll()
+	case "h":
+		m.showHistory = !m.showHistory
+		m.peekSeq++
+		m.peekID, m.peekLines, m.peekErr, m.peekScroll = "", nil, nil, 0
+		cmd := m.startPeek()
+		return m, cmd
 	case "a":
 		m.agentsOnly = !m.agentsOnly
 		m.applyView()
