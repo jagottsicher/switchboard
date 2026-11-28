@@ -11,6 +11,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -455,5 +456,69 @@ func TestTabJumpsToWaitingAgents(t *testing.T) {
 	m, _ = update(t, m, tab)
 	if m.selected != "3.c" || m.status != "No agent is waiting." {
 		t.Errorf("without waiting agents: selected %q, status %q", m.selected, m.status)
+	}
+}
+
+func TestBellRingsWhenAnAgentStartsWaiting(t *testing.T) {
+	setup(t)
+	rings := 0
+	orig := ringBell
+	t.Cleanup(func() { ringBell = orig })
+	ringBell = func() { rings++ }
+	// run runs a command and the commands of a batch; with the fakes, all of them return soon.
+	var run func(cmd tea.Cmd)
+	run = func(cmd tea.Cmd) {
+		if cmd == nil {
+			return
+		}
+		if batch, ok := cmd().(tea.BatchMsg); ok {
+			for _, c := range batch {
+				run(c)
+			}
+		}
+	}
+	refresh := func(m Model, infos ...sessions.Info) Model {
+		m, cmd := update(t, m, sessionsMsg{infos: infos})
+		run(cmd)
+		return m
+	}
+
+	m, _ := update(t, New(""), tea.WindowSizeMsg{Width: 100, Height: 20})
+	m.notify = config.Notify{Bell: true}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWorking, ""))
+	if rings != 0 {
+		t.Fatalf("the first list rang %d times", rings)
+	}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
+	if rings != 1 {
+		t.Fatalf("starting to wait rang %d times", rings)
+	}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
+	if rings != 1 {
+		t.Fatalf("still waiting rang again: %d", rings)
+	}
+
+	// Done only counts when the agent reported it.
+	idle := agent("2.b", state.StatusIdle, "")
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), idle)
+	if rings != 1 {
+		t.Fatalf("an unreported idle screen rang: %d", rings)
+	}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWorking, ""))
+	idle.Agent.Event = "Stop"
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), idle)
+	if rings != 2 {
+		t.Fatalf("a finished turn rang %d times in all", rings)
+	}
+
+	// Without bell, or with only done wanted, waiting does not ring.
+	m.notify = config.Notify{Bell: true, On: []string{"done"}}
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWorking, ""))
+	m = refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
+	m.notify = config.Notify{}
+	m = refresh(m, agent("1.a", state.StatusWorking, ""), agent("2.b", state.StatusWorking, ""))
+	refresh(m, agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"))
+	if rings != 2 {
+		t.Errorf("rang %d times in all, want 2", rings)
 	}
 }

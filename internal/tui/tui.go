@@ -91,6 +91,10 @@ const (
 // now is the clock; swappable for tests.
 var now = time.Now
 
+// ringBell rings the terminal bell. It is a single byte, written in one call, so it cannot end up
+// inside a frame of the view. Swappable for tests.
+var ringBell = func() { os.Stdout.WriteString("\a") }
+
 type mode int
 
 const (
@@ -177,6 +181,9 @@ type Model struct {
 
 	self          string // $STY of the screen session the TUI itself runs in
 	width, height int
+
+	notify config.Notify   // when to ring the bell
+	listed map[string]bool // hosts that have been listed once
 }
 
 // New returns the initial model for this machine and the given other hosts. self is the ID of
@@ -191,6 +198,7 @@ func New(self string, hosts ...string) Model {
 		byHost:     map[string][]sessions.Info{},
 		hostErr:    map[string]error{},
 		refreshing: map[string]bool{},
+		listed:     map[string]bool{},
 	}
 }
 
@@ -224,7 +232,9 @@ func newFromConfig(self string) (Model, []host.Host) {
 		registry[h.Name()] = h
 		names = append(names, h.Name())
 	}
-	return New(self, names...), hosts
+	m := New(self, names...)
+	m.notify = cfg.Notify
+	return m, hosts
 }
 
 func (m Model) Init() tea.Cmd {
@@ -255,6 +265,31 @@ func (m *Model) merge() {
 		m.all = append(m.all, m.byHost[h]...)
 	}
 	sessions.Sort(m.all)
+}
+
+// alerts reports whether an agent in the new list of a host started to wait or finished its turn
+// since the old list, as far as n wants to hear about it. A finished turn only counts when the
+// agent reported it, so that a screen that briefly looks idle does not ring.
+func alerts(old, new []sessions.Info, n config.Notify) bool {
+	before := map[string]state.Status{}
+	for _, s := range old {
+		before[s.Key()] = s.Status
+	}
+	for _, s := range new {
+		prev, ok := before[s.Key()]
+		if !ok || !s.IsAgent() {
+			continue
+		}
+		if s.Status == state.StatusWaiting && prev != state.StatusWaiting && n.Alerts(config.AlertWaiting) {
+			return true
+		}
+		reported := s.Agent != nil && (s.Agent.Event == "Stop" || s.Agent.Event == "StopFailure" || s.Agent.Event == "notify")
+		if s.Status == state.StatusIdle && (prev == state.StatusWorking || prev == state.StatusWaiting) && reported &&
+			n.Alerts(config.AlertDone) {
+			return true
+		}
+	}
+	return false
 }
 
 // isSelf reports whether s is the session the overview runs in.
@@ -397,6 +432,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case sessionsMsg:
+		var bell tea.Cmd
 		m.refreshing[msg.host] = false
 		if msg.host == "" {
 			m.loaded = true
@@ -414,6 +450,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.byHost[msg.host] = nil
 		} else {
 			delete(m.hostErr, msg.host)
+			if m.notify.Bell && m.listed[msg.host] && alerts(m.byHost[msg.host], msg.infos, m.notify) {
+				bell = func() tea.Msg { ringBell(); return nil }
+			}
+			m.listed[msg.host] = true
 			m.byHost[msg.host] = msg.infos
 		}
 		if msg.warn != nil {
@@ -428,13 +468,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.applyView()
 		m.clampOffset()
 		if cmd := m.selectionChanged(before); cmd != nil {
-			return m, cmd
+			return m, tea.Batch(cmd, bell)
 		}
 		if m.peekBusy == 0 && m.peekScroll == 0 {
 			cmd := m.startPeek()
-			return m, cmd
+			return m, tea.Batch(cmd, bell)
 		}
-		return m, nil
+		return m, bell
 
 	case peekStartMsg:
 		if msg.seq != m.peekSeq {

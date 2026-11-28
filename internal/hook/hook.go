@@ -12,8 +12,32 @@ import (
 	"io"
 	"strings"
 
+	"github.com/jagottsicher/switchboard/internal/alert"
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
+
+// scheduleAlert starts the alert for a status change that alerts. It reads the configuration
+// only then, so that ordinary hook events stay fast. Swappable for tests.
+var scheduleAlert = func(kind string, rec state.Record) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	return alert.Schedule(cfg.Notify, kind, rec)
+}
+
+// maybeAlert schedules an alert if the change from prev to rec alerts. Problems only go to the
+// log: an alert must never get in the way of recording the status.
+func maybeAlert(store *state.Store, prev state.Status, rec state.Record, event string) {
+	kind := alert.Kind(prev, rec, event)
+	if kind == "" {
+		return
+	}
+	if err := scheduleAlert(kind, rec); err != nil {
+		state.LogError(store.Dir(), "alert: "+err.Error())
+	}
+}
 
 // Payload holds the fields of a hook event that switchboard uses. Everything else in the JSON
 // input is ignored.
@@ -136,7 +160,9 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 		return fmt.Errorf("invalid hook payload: %w", err)
 	}
 	window := getenv("WINDOW")
+	var prev state.Status
 	rec, err := store.Update(sty, func(rec *state.Record) {
+		prev = rec.Status
 		if window != "" {
 			rec.Window = window
 		}
@@ -145,6 +171,7 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 	if err != nil {
 		return err
 	}
+	maybeAlert(store, prev, rec, p.Event)
 	return store.AppendEvent(sty, event{
 		Time:             rec.UpdatedAt.Format("2006-01-02T15:04:05.000Z07:00"),
 		Event:            p.Event,
@@ -177,7 +204,9 @@ func Run(r io.Reader, getenv func(string) string) {
 
 // Notify stores a message, and optionally a status, for session from any agent or script.
 func Notify(store *state.Store, session, window string, status state.Status, text string) (state.Record, error) {
+	var prev state.Status
 	rec, err := store.Update(session, func(rec *state.Record) {
+		prev = rec.Status
 		rec.Agent = true
 		rec.Source = "notify"
 		rec.Event = "notify"
@@ -195,6 +224,7 @@ func Notify(store *state.Store, session, window string, status state.Status, tex
 	if err != nil {
 		return rec, err
 	}
+	maybeAlert(store, prev, rec, "notify")
 	return rec, store.AppendEvent(session, event{
 		Time:    rec.UpdatedAt.Format("2006-01-02T15:04:05.000Z07:00"),
 		Event:   "notify",

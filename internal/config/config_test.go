@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func write(t *testing.T, text string) string {
@@ -69,5 +70,41 @@ func TestPathFollowsXDG(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", "/cfg")
 	if p, _ := Path(); p != "/cfg/switchboard/config.toml" {
 		t.Errorf("Path() = %s", p)
+	}
+}
+
+func TestLoadNotify(t *testing.T) {
+	c, err := load(write(t, `
+[notify]
+on = ["waiting"]
+delay = "3s"
+bell = true
+ntfy = "https://ntfy.example.org/topic"
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := c.Notify
+	if !n.Alerts(AlertWaiting) || n.Alerts(AlertDone) || n.DelayDuration() != 3*time.Second || !n.Bell ||
+		!n.HookChannels() {
+		t.Errorf("notify = %+v", n)
+	}
+
+	var empty Notify
+	if !empty.Alerts(AlertWaiting) || !empty.Alerts(AlertDone) || empty.DelayDuration() != DefaultAlertDelay ||
+		empty.HookChannels() {
+		t.Errorf("defaults = %+v", empty)
+	}
+
+	for _, bad := range []string{
+		`on = ["finished"]`,
+		`delay = "soon"`,
+		`delay = "-1s"`,
+		`ntfy = "ntfy.sh/topic"`,
+		`ntfy = "ftp://ntfy.sh/topic"`,
+	} {
+		if _, err := load(write(t, "[notify]\n"+bad+"\n")); err == nil || !strings.Contains(err.Error(), "notify") {
+			t.Errorf("%s: err = %v", bad, err)
+		}
 	}
 }
