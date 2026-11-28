@@ -161,7 +161,7 @@ switchboard is deliberately built for GNU screen only, and does not support tmux
 ## Requirements
 
 - Linux or another Unix-like system
-- GNU screen (tested with 4.09)
+- GNU screen (tested with 4.09 and 5.0); the packages install it as a dependency
 - Go 1.24 or newer to build from source
 - For other hosts: ssh access without a password prompt, for example with a key in your ssh agent
 
@@ -238,9 +238,9 @@ Run the same command again to update. `switchboard --version` shows which versio
 ### Short name `swb`
 
 `swb` is the short name for switchboard. It is the same program: every command works the same
-way under both names, and the help shows the name you used. Neither the archives nor `go install`
-create it, so add the short name yourself, either as a link next to the binary or as a shell
-alias:
+way under both names, and the help shows the name you used. The apt and rpm packages and Homebrew
+create it. The archives and `go install` do not, so there you add the short name yourself, either
+as a link next to the binary or as a shell alias:
 
 ```sh
 ln -s switchboard "$(dirname "$(command -v switchboard)")/swb"  # works in scripts and over ssh
@@ -538,10 +538,12 @@ add. A build that is not a release can only be copied to a host with the same pl
 To set up a host by hand instead:
 
 1. Install the same version of switchboard as on your machine. Both ends check that they speak
-   the same protocol and tell you if they do not.
+   the same protocol and tell you if they do not. On a host with apt, dnf or Homebrew, the
+   [package](#package-managers) is the easiest way, and the package manager keeps it up to date.
 2. Set `binary` to its path, unless `switchboard` is in the `PATH` of a non-interactive shell
    there. A command run over ssh does not read your interactive shell setup, so `~/.local/bin`
-   or `~/go/bin` are often missing from it.
+   or `~/go/bin` are often missing from it. The packages install into `/usr/bin`, which is
+   always in it.
 3. Run `switchboard hooks install` there, so the agents on that host report their status.
 
 Then check the setup with `switchboard hosts check`. The overview shows the sessions of all hosts
