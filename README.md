@@ -278,9 +278,10 @@ Run `switchboard` (or `swb`) without a command to open the overview. The upper p
 screen sessions of this machine and of the [configured hosts](#several-hosts), with agents that
 wait for input at the top. The lower part shows the screen of the selected session and follows it
 live. While you scroll it back with `PgUp`, it pauses and keeps showing the same lines until you
-scroll down to the end again or press `esc`. The title line of the view also shows the
-[usage limits](#usage-limits) of the selected agent's account. The list takes at most two fifths of the terminal and scrolls when there are more
-sessions; the rest stays free for the screen. The overview refreshes every two seconds.
+scroll down to the end again or press `esc`. The title line of the view also shows the [usage
+limits](#usage-limits) of the selected agent's account. The list takes at most two fifths of the
+terminal and scrolls when there are more sessions; the rest stays free for the screen. The overview
+refreshes every two seconds.
 
 | Key | Action |
 |---|---|
@@ -305,9 +306,10 @@ dialog, nothing is sent.
 
 `t` asks for a text that goes with the choice:
 
-- After "No" in a permission dialog, the text tells the agent what to do instead. switchboard
-  sends the choice, waits until the agent shows its empty input line, and then types the text as
-  the next prompt.
+- After "No" in a permission dialog, the text tells the agent what to do instead. switchboard sends
+  the choice, waits until the agent shows its empty input line, and then types the text as the next
+  prompt. If text you left unsent stands in the input line, the text is not typed, so that the two
+  do not go out as one prompt; switchboard says so.
 - "Type something." in a question opens a text field in the dialog. switchboard types the text
   only when the screen shows the same question with the selection on that choice, and presses
   Enter only when the field shows the text as typed. For this choice, `y` asks for the text as
@@ -414,11 +416,14 @@ switchboard hooks install
 ```
 
 It shows what it is going to change, asks for confirmation, writes a backup and merges the hooks
-into the user settings (`~/.claude/settings.json`, or `$CLAUDE_CONFIG_DIR/settings.json`).
-Existing hooks and settings stay as they are; running it again replaces older switchboard entries
-instead of adding duplicates. Use `switchboard hooks print` to see the settings without changing
-anything, and `switchboard hooks uninstall` to remove them. Running agents usually pick up the
-change on their own; otherwise restart them.
+into the user settings (`~/.claude/settings.json`, or `$CLAUDE_CONFIG_DIR/settings.json`). Existing
+hooks and settings stay as they are; running it again replaces older switchboard entries instead of
+adding duplicates. If the settings change while it asks, for example because the agent wrote them,
+it writes nothing and asks you to run it again. `--command` sets another hook command; it must run
+`switchboard` or `swb` with the argument `hook`, so that later runs recognize the entries. Use
+`switchboard hooks print` to see the settings without changing anything, and `switchboard hooks
+uninstall` to remove them. Running agents usually pick up the change on their own; otherwise
+restart them.
 
 ### Other agents
 
@@ -564,11 +569,11 @@ together; `list --all` does the same on the command line, and `list --host NAME`
 
 switchboard runs the system `ssh` with only the host alias, so your `~/.ssh/config` applies with
 its user, port, keys and jump hosts. One ssh connection per host stays open while the overview
-runs; switchboard starts `switchboard serve --stdio` there and exchanges JSON over it. It does
-not listen on a network port; only the [SSH server for guests](#guests) does, if you start it. Attaching to a remote session runs `ssh -t HOST screen -x SESSION`
-and shares that connection, which ssh keeps open for ten minutes after the last use. A host that
-cannot be reached is marked offline and tried again after 30 seconds; the other hosts are not
-held up by it.
+runs; switchboard starts `switchboard serve --stdio` there and exchanges JSON over it. It does not
+listen on a network port; only the [SSH server for guests](#guests) does, if you start it.
+Attaching to a remote session runs `ssh -t HOST screen -x SESSION` and shares that connection,
+which ssh keeps open for ten minutes after the last use. A host that cannot be reached is marked
+offline and tried again after 30 seconds; the other hosts are not held up by it.
 
 ## Guests
 
@@ -672,11 +677,12 @@ With Homebrew, `brew services start switchboard` does the same. For other instal
 `~/.config/systemd/user/` and adjust the path in `ExecStart`. A service does not read your shell
 profile: if you set `SCREENDIR` or an `XDG_*` directory there, set it in the service as well
 (`systemctl --user edit switchboard-guests`, then `Environment=…`), or the server sees other
-sessions and other guests than you do. The server must run as the user
-whose sessions it shares, and refuses to run as root. Its host key is created on first start as
+sessions and other guests than you do. The server must run as the user whose sessions it shares,
+and refuses to run as root. Its host key is created on first start as
 `~/.config/switchboard/ssh_host_ed25519_key`; the guests and shares are kept in
 `~/.config/switchboard/guests.toml`, which the commands maintain and which the server reads again
-whenever it changes.
+whenever it changes. The file must belong to you, and neither it nor its directory may be writable
+by others; otherwise the server refuses it and lets nobody in.
 
 ### What is logged and refused
 
@@ -687,6 +693,8 @@ log is `guests.jsonl` in the state directory.
 The server only offers what the overview needs. It accepts public keys only, no passwords, and
 refuses commands (`ssh host ls`), sftp and scp, port forwarding in both directions, agent
 forwarding and connections without a terminal. A guest who stops answering is disconnected.
+Connections that have not authenticated get 10 seconds and a small pool of their own; when it is
+full, the oldest is dropped, so silent connections cannot keep guests out.
 
 Mind what a share means: `send` and `attach` let a guest run commands as you. An agent does what it
 is told, and `Ctrl-a c` in an attached session opens a shell. While a guest is attached, screen
@@ -721,6 +729,16 @@ Share `send` and `attach` only with people you would let use your account; see
   hosts can only be shared by running the server there as well.
 - When guests come through a jump host or a tunnel, the guest log shows the address of the jump
   host or the tunnel, not that of the guest.
+- `hosts install` maps `uname -sm` to a platform. NetBSD on 64-bit ARM reports `evbarm` and
+  FreeBSD on ARMv7 reports `arm`; for them, it says that it does not know the architecture.
+  Install switchboard there from the release archive.
+- A hardcopy is read as UTF-8 only if all of it is valid UTF-8. A single other byte on the screen
+  makes switchboard read the whole screen as Latin-1; the agent is then not recognized and its
+  dialog cannot be answered until the line is gone.
+- With screen 4.09, a text outside Latin-1 cannot be answered into a "Type something." field,
+  because the hardcopy does not show it as typed; switchboard then stops before submitting it.
+- When the owner renames a session a guest is attached to, the attach goes on until the guest
+  detaches, even if the new name is not shared.
 
 ## Security
 
