@@ -10,31 +10,42 @@ for your input. switchboard gives you one overview instead. It lists your sessio
 of their agents and shows what is on their screens without attaching. It types input into them,
 answers their dialogs, and attaches with `screen -x` when you need full interaction.
 
-[PICTURE HERE]
+![A historic power plant control room with curved switchboard desks](docs/images/bergadder-power-plant-344231_1920.jpg)
 
 switchboard builds on GNU screen. It is not a terminal multiplexer of its own, it does not need a
 daemon, and it works with the screen sessions you already have.
 
 ```
-switchboard · 4 sessions · 1 waiting
-  SESSION           STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
-› 12345.api         waiting  3s    detached  Do you want to proceed?
-  23456.web         working  40s   detached  ~/src/web
-  agents:3456.docs  idle     4m    attached  ~/src/docs
-  45678.notes       -        -     detached
-── 12345.api · window 0 ──────────────────────────────────────────
- Bash command
- go test ./...
- Do you want to proceed?
-   1. Yes
-   2. Yes, and always allow access to ~/src/api from this project
-   3. No
+switchboard · 8 sessions · 2 waiting
+  SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+› 41207.billing-api          waiting  4s    detached  Do you want to proceed?
+  agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
+  52310.payment-gateway      working  12s   detached  ~/src/payment-gateway
+  52977.k8s-operator         working  31s   detached  ~/src/k8s-operator
+  agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
+  49876.spring-batch         idle     17m   attached  ~/src/spring-batch
+  53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
+  40011.notes                -        -     detached
+── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll ────────────────────────────────
+⏺ Line items are rounded before they are summed now, and the new test passes.
 
+ Bash command
+
+   ./mvnw -q verify -pl billing-core
+   Build and test the billing module
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
+   3. No
 1-3 answer  enter attach  s send  / filter  a agents  r refresh  q quit  (back: Ctrl-a d)
 ```
 
-The list shows all sessions, with the agent that waits for you first. `agents:3456.docs` runs on
-another machine. Below the list, switchboard shows the screen of the selected session.
+The list shows all sessions, with the agents that wait for you first, then those that are working
+or idle, and plain screen sessions last. Sessions with the `agents:` prefix run on another machine.
+Below the list, switchboard shows the screen of the selected session. Its title line has the usage
+limits of the agent's account (`5h 84%` turns orange from 80 % and red from 90 %) and, when the
+screen holds more than fits, the hint that `pgup` scrolls back.
 
 ## Contents
 
@@ -221,7 +232,7 @@ sessions; the rest stays free for the screen. The overview refreshes every two s
 
 The key help shows `1-N answer` when the selected session waits in a dialog whose choices could
 be read. After a digit, switchboard reads the dialog again and asks, for example,
-`Answer 12345.api with y (other key cancels): 4 "No"`. Only `y` sends the choice. Right before
+`Answer 41207.billing-api with y (other key cancels): 3 "No"`. Only `y` sends the choice. Right before
 sending, the screen is read once more, and if it no longer shows the same dialog, nothing is
 sent.
 
