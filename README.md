@@ -167,6 +167,43 @@ switchboard is deliberately built for GNU screen only, and does not support tmux
 
 ## Installation
 
+### Package managers
+
+Debian, Ubuntu and their derivatives (amd64, arm64, armhf) install switchboard from its signed apt
+repository:
+
+```sh
+curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
+echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
+sudo apt update
+sudo apt install switchboard
+```
+
+Fedora, RHEL and openSUSE use the rpm repository:
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/yum.repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+gpgcheck=1
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo dnf install switchboard
+```
+
+On macOS and Linux, Homebrew installs it from its tap:
+
+```sh
+brew install jagottsicher/switchboard/switchboard
+```
+
+The packages install GNU screen as a dependency, put `switchboard` into `/usr/bin` (Homebrew: its
+own `bin`) and add the short name `swb`. Updates come with the usual `apt upgrade`, `dnf upgrade`
+or `brew upgrade`. The `.deb` and `.rpm` files are also attached to every release.
+
 ### Release binaries
 
 Every [release](https://github.com/jagottsicher/switchboard/releases) has ready-made binaries for
