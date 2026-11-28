@@ -271,6 +271,9 @@ func (m *Model) allowed(s sessions.Info, need guests.Access) bool {
 	if got >= need {
 		return true
 	}
+	if m.guest != nil {
+		m.guest.Host.Denied(s.ID, need)
+	}
 	if got == guests.None {
 		m.setStatus(s.Key()+" is no longer shared with you.", true)
 	} else {

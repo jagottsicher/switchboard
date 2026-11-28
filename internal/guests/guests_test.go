@@ -372,3 +372,73 @@ func TestParseAccess(t *testing.T) {
 		t.Error("none accepted as a share")
 	}
 }
+
+// TestWatcherSeesEveryChange covers a rewrite with the same size and modification time, and a
+// file that becomes safe through chmod alone.
+func TestWatcherSeesEveryChange(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "guests.toml")
+	k, _ := newKey(t, "anna")
+	Save(path, &File{Guests: []Guest{{Name: "anna", Keys: []string{k}}}, Shares: []Share{{Session: "api", Guest: "anna", Allow: "send"}}})
+	info, _ := os.Stat(path)
+	orig := checkEvery
+	checkEvery = 0
+	t.Cleanup(func() { checkEvery = orig })
+	w := NewWatcher(path)
+	if f, _ := w.Current(); f.Access("anna", "1.api") != Send {
+		t.Fatal("not loaded")
+	}
+	f, _ := Load(path)
+	f.Shares[0].Allow = "view"
+	Save(path, f)
+	os.Chtimes(path, info.ModTime(), info.ModTime())
+	if after, _ := os.Stat(path); after.Size() != info.Size() {
+		t.Fatalf("the test needs the same size: %d and %d", after.Size(), info.Size())
+	}
+	if f, err := w.Current(); err != nil || f.Access("anna", "1.api") != View {
+		t.Errorf("a same-size rewrite with the old time was missed: %v", err)
+	}
+
+	os.Chmod(path, 0o666)
+	if _, err := w.Current(); !errors.Is(err, ErrUnsafe) {
+		t.Fatalf("writable file: %v", err)
+	}
+	os.Chmod(path, 0o600)
+	if f, err := w.Current(); err != nil || f.Access("anna", "1.api") != View {
+		t.Errorf("chmod go-w did not make the file usable again: %v", err)
+	}
+}
+
+func TestLoadRefusesAWritableDirectory(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "conf")
+	path := filepath.Join(dir, "guests.toml")
+	Save(path, &File{})
+	os.Chmod(dir, 0o777)
+	t.Cleanup(func() { os.Chmod(dir, 0o700) })
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "directory") {
+		t.Errorf("Load in a world-writable directory: %v", err)
+	}
+}
+
+func TestLogReportsWriteErrors(t *testing.T) {
+	dir := t.TempDir()
+	l := OpenLog(filepath.Join(dir, "missing", "dir"))
+	var reported error
+	l.OnError = func(err error) { reported = err }
+	if err := l.Add(Entry{Event: EventSend}); err == nil || reported == nil {
+		t.Errorf("Add = %v, reported %v", err, reported)
+	}
+}
+
+func TestDeniedIsLogged(t *testing.T) {
+	h, _, _, dir := guestHost(t, Share{Session: "api", Guest: "anna", Allow: "view"})
+	h.Denied("1.api", Send)
+	h.Hardcopy("3.secret", 0, false)
+	entries, _ := ReadLog(dir, 10)
+	var got []string
+	for _, e := range entries {
+		got = append(got, e.Event+" "+e.Session+" "+e.Detail)
+	}
+	if strings.Join(got, ",") != "denied api send,denied secret view" {
+		t.Errorf("log: %q", got)
+	}
+}

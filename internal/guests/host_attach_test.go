@@ -109,3 +109,27 @@ func TestRevokedAttachIsHungUp(t *testing.T) {
 		t.Error("EndAttach found an attach after the end")
 	}
 }
+
+// TestEndAttachLeavesANewerAttachAlone checks that a decision about one attach does not end the
+// next one.
+func TestEndAttachLeavesANewerAttachAlone(t *testing.T) {
+	h, _, _, _ := guestHost(t, Share{Session: "*", Guest: "anna", Allow: "attach"})
+	stand := exec.Command("sleep", "30")
+	stand.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	if err := stand.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer stand.Process.Kill()
+	h.mu.Lock()
+	h.attachID, h.attachPID = "2.web", stand.Process.Pid
+	h.mu.Unlock()
+	if h.endAttach("1.api", stand.Process.Pid) {
+		t.Error("ended the attach to 2.web for a decision about 1.api")
+	}
+	if h.endAttach("2.web", stand.Process.Pid+1) {
+		t.Error("ended an attach with another process")
+	}
+	if !h.endAttach("2.web", stand.Process.Pid) {
+		t.Error("did not end the matching attach")
+	}
+}
