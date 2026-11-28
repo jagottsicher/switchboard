@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"path"
 	"strings"
 	"text/tabwriter"
 
@@ -15,8 +16,9 @@ import (
 func newHostsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "hosts",
-		Short: "Check the configured hosts",
+		Short: "Check the configured hosts and install switchboard on them",
 	}
+	cmd.AddCommand(newHostsInstallCmd())
 	cmd.AddCommand(&cobra.Command{
 		Use:   "check",
 		Short: "Connect to every configured host and list its sessions",
@@ -60,5 +62,63 @@ func newHostsCmd() *cobra.Command {
 			return nil
 		},
 	})
+	return cmd
+}
+
+func newHostsInstallCmd() *cobra.Command {
+	var noHooks, yes bool
+	cmd := &cobra.Command{
+		Use:   "install HOST [--no-hooks] [--yes]",
+		Short: "Install this switchboard and its agent hooks on another machine",
+		Long: "Installs switchboard on HOST through ssh: this binary if HOST has the same operating\n" +
+			"system and architecture, or else the release of the same version for its platform,\n" +
+			"checked against the release checksums. HOST is a host from the configuration file or\n" +
+			"any host alias for ssh. The binary goes to the binary path configured for the host if\n" +
+			"it is a path, or else to " + host.DefaultInstallPath + ". Then it runs hooks install there,\n" +
+			"which asks before it changes the agent's settings.",
+		Example: "  switchboard hosts install agents\n" +
+			"  switchboard hosts install build01 --yes",
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, err := config.Load()
+			if err != nil {
+				return err
+			}
+			name := args[0]
+			hc, configured := cfg.Host(name)
+			if !configured {
+				hc = config.Host{Name: name, SSH: name}
+			}
+			if strings.HasPrefix(hc.SSH, "-") || strings.HasPrefix(name, "-") {
+				return fmt.Errorf("host %q must not start with a dash", name)
+			}
+			target := hc.Binary
+			if !strings.Contains(target, "/") {
+				target = host.DefaultInstallPath
+			}
+			r := host.NewRemote(hc.Name, hc.SSH, target)
+			defer r.Close()
+			out := cmd.OutOrStdout()
+			err = r.Install(target, host.InstallOptions{
+				Version: version, Hooks: !noHooks, Yes: yes,
+				Stdin: cmd.InOrStdin(), Stdout: out, Stderr: cmd.ErrOrStderr(),
+			})
+			if err != nil {
+				return err
+			}
+			switch {
+			case !configured:
+				path, _ := config.Path()
+				fmt.Fprintf(out, "\nTo see its sessions in the overview, add it to %s:\n\n"+
+					"[[host]]\nname = %q\nbinary = %q\n", path, name, target)
+			case hc.Binary != target:
+				fmt.Fprintf(out, "\nSet binary = %q for %s in the configuration file, unless %s is in the PATH "+
+					"of non-interactive ssh sessions there.\n", target, name, path.Dir(target))
+			}
+			return nil
+		},
+	}
+	cmd.Flags().BoolVar(&noHooks, "no-hooks", false, "do not set up the agent hooks on the host")
+	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "set up the hooks without asking")
 	return cmd
 }

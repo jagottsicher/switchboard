@@ -30,6 +30,12 @@ func TestMain(m *testing.M) {
 	case "old":
 		fmt.Fprintln(os.Stderr, `Error: unknown command "serve" for "switchboard"`)
 		os.Exit(1)
+	case "cli":
+		// The switchboard that Install copied, run on the "remote" side.
+		if len(os.Args) > 1 {
+			fmt.Println("switchboard test " + strings.Join(os.Args[1:], " "))
+			os.Exit(0)
+		}
 	case "oldops":
 		// A server of protocol 1 from before an operation was added.
 		fmt.Println(`{"switchboard":"switchboard","protocol":1,"version":"0.1.1"}`)

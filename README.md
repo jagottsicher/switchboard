@@ -92,7 +92,7 @@ screen holds more than fits, the hint that `pgup` scrolls back.
 - **Start agents.** `n` in the overview starts an agent in a new detached session in the
   directory you type, on any host. `switchboard new` does the same on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
-  overview and can be used the same way.
+  overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
 - **Report from scripts.** Any script or agent can report a status and a message with
   `switchboard notify`.
 
@@ -311,6 +311,7 @@ switchboard notify [--status S] "text"          # report status and message from
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
+switchboard hosts install HOST                  # install switchboard and its hooks on a host
 ```
 
 `SESSION` is the full screen ID (`12345.name`), the PID, or a unique session name. For a session
@@ -459,7 +460,21 @@ ssh = "agents.example.org"          # host alias for ssh; defaults to name
 binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 ```
 
-On every host:
+The quickest way to set up a host is one command on your machine:
+
+```sh
+switchboard hosts install agents
+```
+
+It reads the platform of the host with `uname -sm` over ssh. If it is the same as yours, it copies
+your switchboard there; otherwise it downloads the release of the same version for that platform
+and checks it against the checksums of the release. The binary goes to the `binary` path of the
+host, or to `~/.local/bin/switchboard`. Then it runs `switchboard hooks install` there, which asks
+before it changes anything (`--yes` skips the question, `--no-hooks` the hooks). The host can also
+be any ssh host alias that is not in the configuration yet; switchboard then shows the lines to
+add. A build that is not a release can only be copied to a host with the same platform.
+
+To set up a host by hand instead:
 
 1. Install the same version of switchboard as on your machine. Both ends check that they speak
    the same protocol and tell you if they do not.
