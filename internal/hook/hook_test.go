@@ -43,6 +43,14 @@ func TestApplyStatusMapping(t *testing.T) {
 		{"stop failure", state.StatusWorking, Payload{Event: "StopFailure", Error: []byte(`"rate_limit"`), ErrorDetails: "429 Too Many Requests"}, state.StatusIdle, "Error: rate_limit 429 Too Many Requests"},
 		{"session end", state.StatusIdle, Payload{Event: "SessionEnd", Reason: "prompt_input_exit"}, state.StatusExited, "Session ended: prompt_input_exit"},
 		{"unknown event keeps status", state.StatusWorking, Payload{Event: "SubagentStop"}, state.StatusWorking, ""},
+		// Codex
+		{"codex interrupt", state.StatusWorking, Payload{Event: "Interrupt"}, state.StatusIdle, ""},
+		// Gemini CLI
+		{"gemini prompt", state.StatusIdle, Payload{Event: "BeforeAgent"}, state.StatusWorking, ""},
+		{"gemini before tool", state.StatusIdle, Payload{Event: "BeforeTool", ToolName: "run_shell_command"}, state.StatusWorking, ""},
+		{"gemini after tool ends waiting", state.StatusWaiting, Payload{Event: "AfterTool"}, state.StatusWorking, ""},
+		{"gemini permission", state.StatusWorking, Payload{Event: "Notification", NotificationType: "ToolPermission", Message: "Allow run_shell_command?"}, state.StatusWaiting, "Allow run_shell_command?"},
+		{"gemini turn end", state.StatusWorking, Payload{Event: "AfterAgent"}, state.StatusIdle, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -116,10 +116,20 @@ func Kind(prev state.Status, rec state.Record, event string) string {
 	case rec.Status == state.StatusWaiting && prev != state.StatusWaiting:
 		return config.AlertWaiting
 	case rec.Status == state.StatusIdle && (prev == state.StatusWorking || prev == state.StatusWaiting) &&
-		(event == "Stop" || event == "StopFailure" || event == "notify"):
+		TurnEnded(event):
 		return config.AlertDone
 	}
 	return ""
+}
+
+// TurnEnded reports whether event is an agent's report that it finished its turn. An interrupt
+// by the user is not: the user is there already.
+func TurnEnded(event string) bool {
+	switch event {
+	case "Stop", "StopFailure", "AfterAgent", "notify":
+		return true
+	}
+	return false
 }
 
 // expected returns the status that an alert of kind needs.

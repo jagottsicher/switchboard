@@ -16,6 +16,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/history"
@@ -322,7 +323,7 @@ func alerts(old, new []sessions.Info, n config.Notify) bool {
 		if s.Status == state.StatusWaiting && prev != state.StatusWaiting && n.Alerts(config.AlertWaiting) {
 			return true
 		}
-		reported := s.Agent != nil && (s.Agent.Event == "Stop" || s.Agent.Event == "StopFailure" || s.Agent.Event == "notify")
+		reported := s.Agent != nil && alert.TurnEnded(s.Agent.Event)
 		if s.Status == state.StatusIdle && (prev == state.StatusWorking || prev == state.StatusWaiting) && reported &&
 			n.Alerts(config.AlertDone) {
 			return true

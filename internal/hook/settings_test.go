@@ -190,3 +190,77 @@ func TestWriteSettingsFollowsSymlinkKeepsModeAndBacksUp(t *testing.T) {
 		t.Errorf("backup = %q", b)
 	}
 }
+
+func TestAgentSettings(t *testing.T) {
+	cmd := "/usr/local/bin/switchboard hook"
+
+	// Gemini CLI: its own events, a named entry, the timeout in milliseconds, no status line, and
+	// other settings of the file stay.
+	in := []byte(`{"theme": "Default", "hooks": {"AfterAgent": [{"hooks": [{"type": "command", "command": "mine.sh"}]}]}}`)
+	out, changed, err := Gemini.Merge(in, cmd, false)
+	if err != nil || !changed {
+		t.Fatalf("Gemini.Merge() = %v, %v", changed, err)
+	}
+	var got struct {
+		Theme      string                    `json:"theme"`
+		Hooks      map[string][]matcherGroup `json:"hooks"`
+		StatusLine any                       `json:"statusLine"`
+	}
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Theme != "Default" || got.StatusLine != nil || len(got.Hooks) != len(Gemini.Events) {
+		t.Errorf("gemini settings:\n%s", out)
+	}
+	if g := got.Hooks["AfterAgent"]; len(g) != 2 || g[0].Hooks[0].Command != "mine.sh" ||
+		g[1].Hooks[0] != (hookEntry{Name: "switchboard", Type: "command", Command: cmd, Timeout: 10000}) {
+		t.Errorf("AfterAgent = %+v", g)
+	}
+	if g := got.Hooks["BeforeTool"]; len(g) != 1 || g[0].Matcher != "*" {
+		t.Errorf("BeforeTool = %+v", g)
+	}
+	again, changed, _ := Gemini.Merge(out, cmd, false)
+	if changed || string(again) != string(out) {
+		t.Error("merging twice changed the settings")
+	}
+	removed, _, _ := Gemini.Merge(out, cmd, true)
+	if !strings.Contains(string(removed), "mine.sh") || strings.Contains(string(removed), "switchboard") {
+		t.Errorf("uninstall:\n%s", removed)
+	}
+
+	// Codex: the event names of Claude Code plus Interrupt, short timeouts where Codex limits them.
+	out, _, err = Codex.Merge(nil, cmd, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got.Hooks = nil
+	json.Unmarshal(out, &got)
+	if len(got.Hooks) != len(Codex.Events) || got.Hooks["Interrupt"][0].Hooks[0].Timeout != 3 ||
+		got.Hooks["Stop"][0].Hooks[0].Timeout != 10 || got.Hooks["PermissionRequest"][0].Matcher != "*" ||
+		strings.Contains(string(out), "statusLine") {
+		t.Errorf("codex hooks:\n%s", out)
+	}
+
+	if a, err := AgentNamed("codex"); err != nil || a.Name != "codex" {
+		t.Errorf("AgentNamed(codex) = %v, %v", a.Name, err)
+	}
+	if _, err := AgentNamed("vim"); err == nil || !strings.Contains(err.Error(), "aider") {
+		t.Errorf("AgentNamed(vim) = %v", err)
+	}
+}
+
+func TestAgentPaths(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("CODEX_HOME", "")
+	if p, _ := Codex.Settings(); p != filepath.Join(home, ".codex", "hooks.json") {
+		t.Errorf("codex path %s", p)
+	}
+	t.Setenv("CODEX_HOME", "/opt/codex")
+	if p, _ := Codex.Settings(); p != "/opt/codex/hooks.json" {
+		t.Errorf("codex path with CODEX_HOME %s", p)
+	}
+	if p, _ := Gemini.Settings(); p != filepath.Join(home, ".gemini", "settings.json") {
+		t.Errorf("gemini path %s", p)
+	}
+}
