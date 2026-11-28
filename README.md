@@ -10,6 +10,8 @@ for your input. switchboard gives you one overview instead. It lists your sessio
 of their agents and shows what is on their screens without attaching. It types input into them,
 answers their dialogs, and attaches with `screen -x` when you need full interaction.
 
+[PICTURE HERE]
+
 switchboard builds on GNU screen. It is not a terminal multiplexer of its own, it does not need a
 daemon, and it works with the screen sessions you already have.
 
