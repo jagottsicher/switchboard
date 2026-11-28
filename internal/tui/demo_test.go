@@ -127,19 +127,19 @@ func TestDemo(t *testing.T) {
 	}
 
 	// The fake hosts.
-	collect = func(h string) ([]sessions.Info, error, error) { return w.infos[h], nil, nil }
+	collect = func(_ registry, h string) ([]sessions.Info, error, error) { return w.infos[h], nil, nil }
 	key := func(h, id string) string {
 		if h == "" {
 			return id
 		}
 		return h + ":" + id
 	}
-	hardcopy = func(h, id string, _ int) ([]string, error) { return w.screens[key(h, id)], nil }
-	historyOf = func(h, id string) ([]state.Event, error) { return w.history[key(h, id)], nil }
-	readDialog = func(h, id string, _ int) (answer.Dialog, error) {
+	hardcopy = func(_ registry, h, id string, _ int) ([]string, error) { return w.screens[key(h, id)], nil }
+	historyOf = func(_ registry, h, id string) ([]state.Event, error) { return w.history[key(h, id)], nil }
+	readDialog = func(_ registry, h, id string, _ int) (answer.Dialog, error) {
 		return answer.Dialog{Question: "Do you want to proceed?", Options: billingOptions, Fingerprint: "fp"}, nil
 	}
-	sendText = func(h, id string, _, n int, label, _, text string) error {
+	sendText = func(_ registry, h, id string, _, n int, label, _, text string) error {
 		b := mk("", "41207.billing-api", state.StatusWorking, "", "/src/billing-api", time.Second)
 		b.Agent.Limits = billing.Agent.Limits
 		w.infos[""][0] = b
@@ -159,7 +159,7 @@ func TestDemo(t *testing.T) {
 		}
 		return nil
 	}
-	startAgent = func(h, dir, command string) (screen.Session, error) {
+	startAgent = func(_ registry, h, dir, command string) (screen.Session, error) {
 		s := mk("", "53120.invoice-service", state.StatusUnknown, "", "/src/invoice-service", 0)
 		w.infos[""] = append(w.infos[""], s)
 		w.screens["53120.invoice-service"] = []string{"", "  Welcome back!", "", "❯ "}

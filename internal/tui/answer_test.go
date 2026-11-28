@@ -34,14 +34,14 @@ func setupAnswer(t *testing.T) *answerFakes {
 	f := &answerFakes{}
 	or, os_ := readDialog, sendChoice
 	t.Cleanup(func() { readDialog, sendChoice = or, os_ })
-	readDialog = func(hostName, id string, window int) (answer.Dialog, error) {
+	readDialog = func(_ registry, hostName, id string, window int) (answer.Dialog, error) {
 		f.reads++
 		if f.err != nil {
 			return answer.Dialog{}, f.err
 		}
 		return answer.Dialog{Question: "Do you want to proceed?", Options: bashOptions, Fingerprint: "fp"}, nil
 	}
-	sendChoice = func(hostName, id string, window int, n int, label, fingerprint string) error {
+	sendChoice = func(_ registry, hostName, id string, window int, n int, label, fingerprint string) error {
 		f.sent = append(f.sent, strings.Join([]string{id, string(rune('0' + n)), label, fingerprint}, "|"))
 		return nil
 	}
@@ -184,7 +184,7 @@ func swapSendText(t *testing.T) *[]string {
 	var sent []string
 	orig := sendText
 	t.Cleanup(func() { sendText = orig })
-	sendText = func(hostName, id string, window, n int, label, fingerprint, text string) error {
+	sendText = func(_ registry, hostName, id string, window, n int, label, fingerprint, text string) error {
 		sent = append(sent, strings.Join([]string{id, string(rune('0' + n)), label, fingerprint, text}, "|"))
 		return nil
 	}
@@ -228,7 +228,7 @@ func TestAnswerWithText(t *testing.T) {
 func TestTypeSomethingAsksForTheText(t *testing.T) {
 	f := setupAnswer(t)
 	texts := swapSendText(t)
-	readDialog = func(hostName, id string, window int) (answer.Dialog, error) {
+	readDialog = func(_ registry, hostName, id string, window int) (answer.Dialog, error) {
 		return answer.Dialog{Question: "Tea or coffee?", Options: []string{"Tea", "Coffee", "Type something."}, Fingerprint: "fq"}, nil
 	}
 	m := loaded(t, "", waiting("1.a", "Tea", "Coffee", "Type something."))

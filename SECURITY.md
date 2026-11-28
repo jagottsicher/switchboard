@@ -21,7 +21,8 @@ switchboard controls terminals in which coding agents run. Keep these points in 
 - **Remote hosts are reached through your own ssh.** switchboard runs the system `ssh` with the
   host alias from its configuration, so your `~/.ssh/config`, keys and known hosts decide whom you
   connect to. On the remote side, `switchboard serve --stdio` only talks over the standard input
-  and output of that ssh session. It does not listen on a network port.
+  and output of that ssh session. It does not listen on a network port; only the SSH server for
+  guests does, if you start it (see below).
 - **Answering dialogs is guarded, not safe.** switchboard picks a choice by its label and sends it
   only if the screen still shows the dialog the choice was made for. Approving a permission
   request from the overview still approves what the agent asked for, so read the request first.
@@ -29,5 +30,31 @@ switchboard controls terminals in which coding agents run. Keep these points in 
   state directory of the user (`$XDG_STATE_HOME/switchboard`, mode 0700). It never prints to the
   agent and always exits with status 0.
 
-Sharing sessions with other people, which is on the roadmap, will be organizational separation
-and not isolation. Real isolation needs separate users or containers.
+## Guests
+
+`switchboard serve --ssh` is the one part of switchboard that listens on a network port. It lets
+guests reach the sessions you share with them. What it does and does not protect:
+
+- **A share is trust, not isolation.** A guest with `send` can tell an agent what to do and
+  approve its requests, and a guest with `attach` has the terminal itself, where `Ctrl-a c` opens a
+  shell. Both amount to running commands as you. Only `view` is read-only, and it still shows
+  whatever is on the screen, including secrets. Real isolation needs separate users or
+  containers; share `send` and `attach` only with people you would let use your account.
+- **Guests are known by their public keys.** The server accepts public key authentication only,
+  with the keys in `~/.config/switchboard/guests.toml`. It refuses to read that file if other
+  users may write to it, and it lets nobody in while the file cannot be read. The user name and
+  the address of a connection play no part.
+- **The server offers the overview and nothing else.** Commands, subsystems such as sftp, port
+  forwarding, agent forwarding, environment variables from the client and connections without a
+  terminal are refused. Every request of a guest is checked against the shares at the time it is
+  made, so taking a share back applies at once: the session disappears for the guest, a running
+  attach ends, and a removed guest is disconnected.
+- **Everything is recorded.** Connections, rejected keys, refused requests, every text sent,
+  every answer and every attach go to `guests.jsonl` in the state directory (mode 0600), shown by
+  `switchboard guests log`.
+- **The host key is yours to vouch for.** It is created on first start
+  (`~/.config/switchboard/ssh_host_ed25519_key`, mode 0600). Guests should compare its fingerprint
+  with the one you tell them on another channel before they trust it.
+- **Run it as yourself, never as root.** The server gives access to the sessions of the user it
+  runs as, and refuses to run as root. Expose its port only as far as needed, for example only
+  on a VPN address with `listen` in the `[guests]` section of the configuration.

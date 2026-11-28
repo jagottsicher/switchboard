@@ -1,0 +1,18 @@
+# The SSH server through which guests reach the sessions you share with them, as a systemd user
+# service. Enable it with:
+#
+#   systemctl --user enable --now switchboard-guests
+#
+# To keep it running while you are logged out: loginctl enable-linger
+# Guests and shares: switchboard guests --help
+[Unit]
+Description=switchboard SSH server for guests
+Documentation=https://github.com/jagottsicher/switchboard#guests
+
+[Service]
+ExecStart=/usr/bin/switchboard serve --ssh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -48,21 +48,21 @@ func TestSessionsOfAllHostsAreMerged(t *testing.T) {
 func TestCallsGoToTheSessionsHost(t *testing.T) {
 	setup(t)
 	var calls []string
-	hardcopy = func(hostName, id string, window int) ([]string, error) {
+	hardcopy = func(_ registry, hostName, id string, window int) ([]string, error) {
 		calls = append(calls, "peek "+hostName+":"+id)
 		return nil, nil
 	}
-	stuff = func(hostName, id string, window int, text string, enter bool) error {
+	stuff = func(_ registry, hostName, id string, window int, text string, enter bool) error {
 		calls = append(calls, "send "+hostName+":"+id+" "+text)
 		return nil
 	}
 	or, os_ := readDialog, sendChoice
 	t.Cleanup(func() { readDialog, sendChoice = or, os_ })
-	readDialog = func(hostName, id string, window int) (answer.Dialog, error) {
+	readDialog = func(_ registry, hostName, id string, window int) (answer.Dialog, error) {
 		calls = append(calls, "read "+hostName+":"+id)
 		return answer.Dialog{Options: bashOptions, Fingerprint: "fp"}, nil
 	}
-	sendChoice = func(hostName, id string, window, n int, label, fp string) error {
+	sendChoice = func(_ registry, hostName, id string, window, n int, label, fp string) error {
 		calls = append(calls, "choose "+hostName+":"+id+" "+label)
 		return nil
 	}
@@ -110,7 +110,7 @@ func TestOfflineHost(t *testing.T) {
 func TestRefreshSkipsHostsStillReading(t *testing.T) {
 	setup(t)
 	var asked []string
-	collect = func(hostName string) ([]sessions.Info, error, error) {
+	collect = func(_ registry, hostName string) ([]sessions.Info, error, error) {
 		asked = append(asked, hostName)
 		return nil, nil, nil
 	}
@@ -141,7 +141,7 @@ func TestConfiguredHostsAreRegistered(t *testing.T) {
 	orig := loadConfig
 	t.Cleanup(func() {
 		loadConfig = orig
-		delete(registry, "box")
+		delete(ownHosts, "box")
 	})
 	loadConfig = func() (config.Config, error) {
 		return config.Config{Hosts: []config.Host{{Name: "box"}}}, nil
@@ -150,7 +150,7 @@ func TestConfiguredHostsAreRegistered(t *testing.T) {
 	if len(hosts) != 1 || strings.Join(m.hosts, ",") != ",box" {
 		t.Fatalf("hosts = %v, model hosts = %q", hosts, m.hosts)
 	}
-	if h, err := lookup("box"); err != nil || h.Name() != "box" {
+	if h, err := ownHosts.lookup("box"); err != nil || h.Name() != "box" {
 		t.Errorf("lookup(box) = %v, %v", h, err)
 	}
 }
