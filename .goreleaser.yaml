@@ -1,5 +1,7 @@
 # GoReleaser v2 configuration. .github/workflows/release.yml runs it when a v*.*.* tag is pushed.
-# Releases contain one tar.gz archive per platform and a checksum file; there are no packages.
+# Releases contain one tar.gz archive per platform, .deb and .rpm packages for Linux, a checksum
+# file, and an update of the Homebrew tap. The release workflow then publishes the packages in
+# the apt and rpm repositories of jagottsicher/switchboard-pkg.
 version: 2
 
 project_name: switchboard
@@ -46,7 +48,9 @@ builds:
       - -X main.date={{.Date}}
       - -X main.builtBy=goreleaser
 
-  # ARMv6 for the original Raspberry Pi and the Pi Zero.
+  # ARMv6 for the original Raspberry Pi and the Pi Zero. It gets an archive but no .deb or .rpm:
+  # Debian names every 32-bit ARM package "armhf", so an ARMv6 and an ARMv7 package would collide
+  # in the apt repository.
   - id: switchboard-armv6
     main: ./cmd/switchboard
     binary: switchboard
@@ -80,6 +84,68 @@ checksum:
   name_template: "checksums.txt"
   algorithm: sha256
 
+# .deb and .rpm packages for Linux, from the main build only (see the ARMv6 build above).
+nfpms:
+  - id: switchboard
+    ids:
+      - switchboard
+    package_name: switchboard
+    # The ARM version is part of the name, as for the archives.
+    file_name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}
+    maintainer: jagottsicher <jagottsicher@gmx.net>
+    homepage: https://github.com/jagottsicher/switchboard
+    description: >-
+      Control room for coding agents running in GNU screen sessions: see their status, look at
+      their screens, send input, answer their dialogs and attach when needed.
+    license: AGPL-3.0-only
+    formats:
+      - deb
+      - rpm
+    # switchboard drives GNU screen; both Debian and the RPM distributions call the package screen.
+    dependencies:
+      - screen
+    contents:
+      # swb is the short name; nothing in the binary depends on the name it was started with.
+      # For a symlink, src is the target of the link and dst the link itself.
+      - src: /usr/bin/switchboard
+        dst: /usr/bin/swb
+        type: symlink
+      - src: README.md
+        dst: /usr/share/doc/switchboard/README.md
+        file_info:
+          mode: 0o644
+      - src: SECURITY.md
+        dst: /usr/share/doc/switchboard/SECURITY.md
+        file_info:
+          mode: 0o644
+
+# Homebrew tap for macOS and Linux, in its own repository as GitHub recommends. GITHUB_TOKEN cannot
+# write to another repository, so the release workflow passes HOMEBREW_TAP_GITHUB_TOKEN, a token
+# with Contents read and write on jagottsicher/homebrew-switchboard.
+brews:
+  - name: switchboard
+    repository:
+      owner: jagottsicher
+      name: homebrew-switchboard
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Formula
+    homepage: https://github.com/jagottsicher/switchboard
+    description: Control room for coding agents running in GNU screen sessions
+    license: AGPL-3.0-only
+    dependencies:
+      - name: screen
+    commit_author:
+      name: jagottsicher
+      email: jagottsicher@gmx.net
+    commit_msg_template: "brew: update {{ .ProjectName }} to {{ .Tag }}"
+    install: |
+      bin.install "switchboard"
+      bin.install_symlink bin/"switchboard" => "swb"
+    test: |
+      system "#{bin}/switchboard", "--version"
+
 # Commits are listed in the order git shows them, newest first, with short hashes. Merge commits,
 # including the release merge into main, are left out.
 changelog:
@@ -109,7 +175,11 @@ release:
 
     ### Installing
 
-    Download the archive for your platform below, extract it and put `switchboard` into a
+    With a package manager, see the [package repository](https://pkg.switchboard.jens-schendel.com)
+    for apt and dnf, or use Homebrew: `brew install jagottsicher/switchboard/switchboard`. The
+    `.deb` and `.rpm` packages are also attached below.
+
+    Or download the archive for your platform below, extract it and put `switchboard` into a
     directory in your `PATH`, for example `~/.local/bin`:
 
     ```sh
