@@ -6,21 +6,34 @@ on:
   push:
     tags:
       - "v*.*.*"
+  # Publishes the apt and rpm packages of a tag that is already released, without touching the
+  # GitHub release, the binaries or the Homebrew tap. For when only the package publishing failed.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing v*.*.* tag whose apt/rpm packages to (re)publish"
+        required: true
+        type: string
+
+# The tag being released, whichever trigger started the run.
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 # GoReleaser needs to create the GitHub release and upload its assets.
 permissions:
   contents: write
 
 jobs:
-  # The CI workflow runs on branch pushes, not on tags. This job checks the exact tagged commit
-  # before anything is released.
+  # The CI workflows run on branch pushes, not on tags. This job checks the exact tagged commit
+  # before anything is released. It is skipped when only the packages are republished.
   test:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
           go-version-file: go.mod
       - name: go vet
@@ -28,26 +41,161 @@ jobs:
       - name: staticcheck
         run: go run honnef.co/go/tools/cmd/staticcheck@2025.1.1 ./...
       - name: go test
-        run: go test -race -cover ./...
+        run: go test -race -cover -timeout 20m ./...
       - name: install screen
         run: sudo apt-get update && sudo apt-get install -y screen && screen -v
       - name: integration tests
-        run: go test -race -tags integration -count=1 ./...
+        run: go test -race -tags integration -count=1 -timeout 20m ./...
 
   goreleaser:
     needs: test
+    # Skipped when only the packages are republished: release --clean against a released tag
+    # would replace assets that people may already have downloaded.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # GoReleaser needs the full history for the changelog.
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
           go-version-file: go.mod
-      - uses: goreleaser/goreleaser-action@v7
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
           distribution: goreleaser
           version: "~> v2"
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A fine-grained token with Contents read and write on jagottsicher/homebrew-switchboard;
+          # GITHUB_TOKEN can only write to this repository.
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+
+  # Adds the .deb and .rpm packages of the release to the signed apt and rpm repositories in
+  # jagottsicher/switchboard-pkg, which GitHub Pages serves as pkg.switchboard.jens-schendel.com.
+  publish-pkg-repo:
+    needs: goreleaser
+    # always(), so that it also runs when goreleaser was skipped for a republish; after a tag push
+    # it needs goreleaser to have uploaded the packages.
+    if: |
+      always() && (
+        github.event_name == 'workflow_dispatch' ||
+        needs.goreleaser.result == 'success'
+      )
+    runs-on: ubuntu-latest
+    # Only reads this repository; it writes to switchboard-pkg with its own token.
+    permissions:
+      contents: read
+    steps:
+      - name: Check the tag exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          case "$RELEASE_TAG" in
+            v*.*.*) ;;
+            *) echo "::error::RELEASE_TAG '$RELEASE_TAG' is not a v*.*.* tag"; exit 1 ;;
+          esac
+          gh release view "$RELEASE_TAG" --repo jagottsicher/switchboard >/dev/null
+
+      - name: Install repository tools
+        run: sudo apt-get update && sudo apt-get install -y reprepro createrepo-c rpm gnupg
+
+      - name: Import signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+          # The key has no passphrase; loopback pinentry keeps gpg-agent from waiting for one.
+          mkdir -p ~/.gnupg
+          echo "allow-loopback-pinentry" >> ~/.gnupg/gpg-agent.conf
+          echo "pinentry-mode loopback" >> ~/.gnupg/gpg.conf
+          gpgconf --kill gpg-agent
+          # rpm 6 no longer honors overrides of the signing command; the extra arguments are the
+          # supported way, on rpm 4.18 as well.
+          printf '%s\n' \
+            '%_signature gpg' \
+            '%_gpg_name switchboard package signing' \
+            '%_gpg_digest_algo sha256' \
+            '%_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback' \
+            > ~/.rpmmacros
+
+      - name: Download release packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p assets
+          gh release download "$RELEASE_TAG" \
+            --repo jagottsicher/switchboard \
+            --pattern '*.deb' --pattern '*.rpm' \
+            --dir assets
+
+      - name: Clone switchboard-pkg
+        env:
+          PKG_REPO_GITHUB_TOKEN: ${{ secrets.PKG_REPO_GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${PKG_REPO_GITHUB_TOKEN}@github.com/jagottsicher/switchboard-pkg.git" pkg-repo
+
+      - name: Update apt repository
+        # Removing the package first and including it again keeps a re-tag of the same version
+        # working, whether or not the rebuilt files are byte-identical. deleteunreferenced drops
+        # older versions, which apt no longer lists anyway.
+        run: |
+          cd pkg-repo
+          for f in ../assets/*.deb; do
+            pkg="$(dpkg-deb -f "$f" Package)"
+            reprepro -b apt removefilter stable "Package (== $pkg)" || true
+          done
+          for f in ../assets/*.deb; do
+            reprepro -b apt includedeb stable "$f"
+          done
+          reprepro -b apt deleteunreferenced
+
+      - name: Update rpm repository
+        # Maps the architecture suffix of the packages to the directory names the distributions
+        # expect, signs the packages copied in this run, keeps the three newest versions per
+        # architecture and regenerates the metadata.
+        run: |
+          cd pkg-repo
+          declare -A rpm_dirs=(
+            [amd64]=x86_64
+            [arm64]=aarch64
+            [armv7]=armhfp
+          )
+          new_rpms=()
+          for suffix in "${!rpm_dirs[@]}"; do
+            dir="rpm/stable/${rpm_dirs[$suffix]}"
+            mkdir -p "$dir"
+            for f in ../assets/*_"$suffix".rpm; do
+              [ -e "$f" ] || continue
+              dest="$dir/$(basename "$f")"
+              if [ -e "$dest" ] && cmp -s "$f" "$dest"; then
+                continue
+              fi
+              cp "$f" "$dest"
+              new_rpms+=("$dest")
+            done
+          done
+          if [ "${#new_rpms[@]}" -gt 0 ]; then
+            rpm --addsign "${new_rpms[@]}"
+          fi
+          for dir in rpm/stable/*/; do
+            mapfile -t rpm_files < <(find "$dir" -maxdepth 1 -name '*.rpm' -printf '%f\n' | sort -t_ -k2 -V)
+            keep=3
+            total=${#rpm_files[@]}
+            if [ "$total" -gt "$keep" ]; then
+              for f in "${rpm_files[@]:0:$((total - keep))}"; do
+                rm -f "$dir/$f"
+              done
+            fi
+          done
+          for dir in rpm/stable/*/; do
+            createrepo_c --update "$dir"
+          done
+
+      - name: Commit and push
+        run: |
+          cd pkg-repo
+          git -c user.name="jagottsicher" -c user.email="jagottsicher@gmx.net" add -A
+          git -c user.name="jagottsicher" -c user.email="jagottsicher@gmx.net" \
+            commit -m "Add $RELEASE_TAG" || echo "nothing to commit"
+          git push origin HEAD:main
