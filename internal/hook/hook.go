@@ -69,6 +69,10 @@ func (p Payload) errorText() string {
 // Apply updates rec according to the hook event in p. Events that switchboard does not know
 // leave the status unchanged, so that for example a finishing subagent does not mark the main
 // agent as idle in the middle of its turn.
+//
+// Claude Code and Codex share their event names. Codex adds Interrupt. Gemini CLI has its own:
+// BeforeAgent, BeforeTool, AfterTool and AfterAgent, and a Notification of type ToolPermission
+// when it asks for approval.
 func Apply(rec *state.Record, p Payload) {
 	now := state.Now()
 	rec.Agent = true
@@ -90,10 +94,10 @@ func Apply(rec *state.Record, p Payload) {
 	switch p.Event {
 	case "SessionStart":
 		rec.Status = state.StatusIdle
-	case "UserPromptSubmit":
+	case "UserPromptSubmit", "BeforeAgent":
 		rec.Status = state.StatusWorking
 		rec.Message, rec.MessageAt = "", now
-	case "PreToolUse", "PostToolUse", "PostToolUseFailure":
+	case "PreToolUse", "PostToolUse", "PostToolUseFailure", "BeforeTool", "AfterTool":
 		// PostToolUse also ends a waiting state after a permission was granted. The message
 		// that belonged to the waiting state no longer applies then.
 		if rec.Status == state.StatusWaiting {
@@ -112,12 +116,12 @@ func Apply(rec *state.Record, p Payload) {
 			setMessage(p.Message)
 		}
 		switch p.NotificationType {
-		case "permission_prompt", "elicitation_dialog", "elicitation_url_dialog":
+		case "permission_prompt", "elicitation_dialog", "elicitation_url_dialog", "ToolPermission":
 			rec.Status = state.StatusWaiting
 		case "idle_prompt":
 			rec.Status = state.StatusIdle
 		}
-	case "Stop":
+	case "Stop", "AfterAgent", "Interrupt":
 		rec.Status = state.StatusIdle
 	case "StopFailure":
 		rec.Status = state.StatusIdle

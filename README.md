@@ -93,7 +93,8 @@ screen holds more than fits, the hint that `pgup` scrolls back.
   directory you type, on any host. `switchboard new` does the same on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
-- **Report from scripts.** Any script or agent can report a status and a message with
+- **Work with several agents.** Claude Code, Codex and Gemini CLI report their status through
+  hooks, aider through its notification command, and any script or other agent with
   `switchboard notify`.
 
 ## Working with screen
@@ -349,8 +350,9 @@ does not call screen, so it cannot block or slow down the agent. Problems are lo
 `hook.log` in the state directory (`$XDG_STATE_HOME/switchboard`, by default
 `~/.local/state/switchboard`).
 
-Hooks are currently provided for Claude Code. To set them up, run this on every machine where
-your agents run:
+Hooks are provided for Claude Code, Codex and Gemini CLI, and aider reports through its
+notification command (see [Other agents](#other-agents)). For Claude Code, run this on every
+machine where your agents run:
 
 ```sh
 switchboard hooks install
@@ -362,6 +364,23 @@ Existing hooks and settings stay as they are; running it again replaces older sw
 instead of adding duplicates. Use `switchboard hooks print` to see the settings without changing
 anything, and `switchboard hooks uninstall` to remove them. Running agents usually pick up the
 change on their own; otherwise restart them.
+
+### Other agents
+
+`--agent` picks another agent for `hooks print`, `hooks install` and `hooks uninstall`:
+
+| Agent | Command | Where the hooks go | What it reports |
+|---|---|---|---|
+| Codex | `switchboard hooks install --agent codex` | `~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json`) | working, waiting for approval, idle after a turn or an interrupt, exited |
+| Gemini CLI | `switchboard hooks install --agent gemini` | `~/.gemini/settings.json` | working, waiting for approval (its `ToolPermission` notification), idle after a turn, exited |
+| aider | `switchboard hooks print --agent aider` | two lines for `~/.aider.conf.yml`, which you add yourself | idle when it waits for your input |
+
+Codex runs new hooks only after you trust them: open `/hooks` in Codex once after installing.
+aider has no hooks, only a command it runs when it waits for input, so switchboard only learns
+that it is idle; it does not see aider working or asking for confirmation. Usage limits, the
+screen detection and answering dialogs by label are only available for Claude Code so far; for
+the other agents, attach or use `send`. The integration with Codex, Gemini CLI and aider follows
+their documentation and has not yet been tried with each of them running.
 
 ### Usage limits
 
@@ -503,8 +522,9 @@ held up by it.
   chunks, because screen silently drops `stuff` arguments longer than about 760 bytes.
 - Usage limits are only available from Claude Code with a subscription account. Other agents do
   not make theirs available to other programs.
-- The status from the screen only covers Claude Code so far. Other agents report through
-  `switchboard notify`.
+- The status from the screen and answering dialogs only cover Claude Code so far. Codex and
+  Gemini CLI report through their hooks, aider through its notification command, and any other
+  agent or script through `switchboard notify`.
 - Without hooks, switchboard does not know which window of a session runs the agent and reads
   window 0.
 - The choices of a dialog depend on the dialog: "No" is option 3 when creating a file but option

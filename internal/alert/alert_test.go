@@ -28,6 +28,8 @@ func TestKind(t *testing.T) {
 		{state.StatusUnknown, waiting, "notify", config.AlertWaiting},
 		{state.StatusWaiting, waiting, "Notification", ""},
 		{state.StatusWorking, idle, "Stop", config.AlertDone},
+		{state.StatusWorking, idle, "AfterAgent", config.AlertDone},
+		{state.StatusWorking, idle, "Interrupt", ""},
 		{state.StatusWaiting, idle, "StopFailure", config.AlertDone},
 		{state.StatusWorking, idle, "notify", config.AlertDone},
 		{state.StatusIdle, idle, "Stop", ""},
