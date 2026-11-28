@@ -104,6 +104,9 @@ func shellQuote(s string) string {
 // remoteBinary returns the binary path for the remote shell. A leading "~/" becomes $HOME,
 // because a quoted tilde is not expanded.
 func remoteBinary(b string) string {
+	if b == "~" {
+		return `"$HOME"`
+	}
 	if rest, ok := strings.CutPrefix(b, "~/"); ok {
 		return `"$HOME"/` + shellQuote(rest)
 	}
