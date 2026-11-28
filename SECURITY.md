@@ -41,17 +41,21 @@ guests reach the sessions you share with them. What it does and does not protect
   whatever is on the screen, including secrets. Real isolation needs separate users or
   containers; share `send` and `attach` only with people you would let use your account.
 - **Guests are known by their public keys.** The server accepts public key authentication only,
-  with the keys in `~/.config/switchboard/guests.toml`. It refuses to read that file if other
-  users may write to it, and it lets nobody in while the file cannot be read. The user name and
-  the address of a connection play no part.
+  with the keys in `~/.config/switchboard/guests.toml`. It refuses that file unless it belongs to
+  you and neither it nor its directory is writable by other users (your own group is fine), and it
+  lets nobody in while the file cannot be read. The user name and the address of a connection play
+  no part.
 - **The server offers the overview and nothing else.** Commands, subsystems such as sftp, port
   forwarding, agent forwarding, environment variables from the client and connections without a
   terminal are refused. Every request of a guest is checked against the shares at the time it is
   made, so taking a share back applies at once: the session disappears for the guest, a running
-  attach ends, and a removed guest is disconnected.
+  attach ends, and a removed guest is disconnected. Connections that have not authenticated have 10
+  seconds and a small pool of their own, so that they cannot keep guests out.
 - **Everything is recorded.** Connections, rejected keys, refused requests, every text sent,
   every answer and every attach go to `guests.jsonl` in the state directory (mode 0600), shown by
-  `switchboard guests log`.
+  `switchboard guests log`. Refusals are recorded too,
+  also those the overview makes itself. If the log cannot be written, the server says so in its
+  own log.
 - **The host key is yours to vouch for.** It is created on first start
   (`~/.config/switchboard/ssh_host_ed25519_key`, mode 0600). Guests should compare its fingerprint
   with the one you tell them on another channel before they trust it.

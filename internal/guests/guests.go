@@ -20,6 +20,7 @@ package guests
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -30,6 +31,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/BurntSushi/toml"
@@ -229,6 +231,21 @@ func Path() (string, error) {
 // ErrUnsafe means that others than the owner could change the file, so it is not trusted.
 var ErrUnsafe = errors.New("may be changed by other users; run chmod go-w on it")
 
+// writableByOthers reports whether users other than the owner may write to a file. Write access
+// for the group counts only if it is not the user's own group, as distributions give every user a
+// group of its own and often a umask that lets that group write.
+func writableByOthers(info fs.FileInfo) bool {
+	mode := info.Mode().Perm()
+	if mode&0o002 != 0 {
+		return true
+	}
+	if mode&0o020 == 0 {
+		return false
+	}
+	st, ok := info.Sys().(*syscall.Stat_t)
+	return !ok || int(st.Gid) != os.Getegid()
+}
+
 // Load reads and validates the file at path. A missing file has no guests. A file that other
 // users may write is refused, because it decides who gets in.
 func Load(path string) (*File, error) {
@@ -241,8 +258,15 @@ func Load(path string) (*File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if info.Mode().Perm()&0o022 != 0 {
+	if writableByOthers(info) {
 		return nil, fmt.Errorf("%s %w", path, ErrUnsafe)
+	}
+	if st, ok := info.Sys().(*syscall.Stat_t); ok && int(st.Uid) != os.Geteuid() {
+		return nil, fmt.Errorf("%s belongs to another user; it must belong to you", path)
+	}
+	if dir, err := os.Stat(filepath.Dir(path)); err == nil && writableByOthers(dir) {
+		return nil, fmt.Errorf("%s: other users may write to its directory %s; run chmod go-w on it",
+			path, filepath.Dir(path))
 	}
 	meta, err := toml.DecodeFile(path, f)
 	if err != nil {
@@ -290,17 +314,17 @@ func Save(path string, f *File) error {
 }
 
 // Watcher returns the current content of guests.toml, reading the file again whenever it has
-// changed. It fails closed: while the file cannot be read, Current returns the error, and the
-// server lets nobody in and refuses everything to connected guests.
+// changed. A change is any change of the content, the mode or the owner, so a rewrite within the
+// same clock tick or a chmod is noticed too. It fails closed: while the file cannot be read,
+// Current returns the error, and the server lets nobody in and refuses everything to connected
+// guests. Errors are not kept, so a fixed file applies at once.
 type Watcher struct {
 	path string
 
 	mu      sync.Mutex
-	mod     time.Time
-	size    int64
+	key     string
 	checked time.Time
 	file    *File
-	err     error
 }
 
 // NewWatcher returns a watcher for the file at path.
@@ -309,27 +333,48 @@ func NewWatcher(path string) *Watcher { return &Watcher{path: path} }
 // checkEvery limits how often the file is looked at.
 var checkEvery = 500 * time.Millisecond
 
+// fileKey identifies the content, mode and owner of the file at path.
+func fileKey(path string) string {
+	info, err := os.Stat(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "missing"
+	}
+	if err != nil {
+		return ""
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	uid := -1
+	if st, ok := info.Sys().(*syscall.Stat_t); ok {
+		uid = int(st.Uid)
+	}
+	dirMode := fs.FileMode(0)
+	if dir, err := os.Stat(filepath.Dir(path)); err == nil {
+		dirMode = dir.Mode().Perm()
+	}
+	sum := sha256.Sum256(data)
+	return fmt.Sprintf("%x %o %d %o", sum, info.Mode().Perm(), uid, dirMode)
+}
+
 // Current returns the file as it is now.
 func (w *Watcher) Current() (*File, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if (w.file != nil || w.err != nil) && time.Since(w.checked) < checkEvery {
-		return w.file, w.err
+	if w.file != nil && time.Since(w.checked) < checkEvery {
+		return w.file, nil
 	}
 	w.checked = time.Now()
-	info, err := os.Stat(w.path)
-	var mod time.Time
-	var size int64 = -1
-	if err == nil {
-		mod, size = info.ModTime(), info.Size()
+	key := fileKey(w.path)
+	if w.file != nil && key != "" && key == w.key {
+		return w.file, nil
 	}
-	if (w.file != nil || w.err != nil) && mod.Equal(w.mod) && size == w.size && (err == nil || errors.Is(err, fs.ErrNotExist)) {
-		return w.file, w.err
+	f, err := Load(w.path)
+	if err != nil {
+		w.file, w.key = nil, ""
+		return nil, err
 	}
-	w.mod, w.size = mod, size
-	w.file, w.err = Load(w.path)
-	if w.err != nil {
-		w.file = nil
-	}
-	return w.file, w.err
+	w.file, w.key = f, key
+	return f, nil
 }

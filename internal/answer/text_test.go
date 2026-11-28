@@ -2,6 +2,7 @@ package answer
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -129,5 +130,27 @@ func TestSendTextChecks(t *testing.T) {
 	got = fake(t, question)
 	if err := SendText("1.a", 0, 4, "No", fp, "x"); !errors.Is(err, ErrChanged) || len(*got) != 0 {
 		t.Errorf("changed dialog: err %v, sent %+v", err, *got)
+	}
+}
+
+// TestSendTextNeverJoinsADraft: text the user left unsent in the input line must not be sent
+// together with the answer text, while the suggestion of an empty input line does not count.
+func TestSendTextNeverJoinsADraft(t *testing.T) {
+	quickPolls(t)
+	fp := readFP(t, bashDialog)
+	draft := []string{"⏺ Rejected write to probe.txt", "", "❯ half a prompt I did not send", "  ? for shortcuts"}
+	got := fake(t, bashDialog, bashDialog, bashDialog, draft)
+	err := SendText("1.a", 0, 4, "No", fp, "explain first")
+	if !errors.Is(err, ErrTextNotSent) || len(*got) != 1 || (*got)[0].text != "4" {
+		t.Errorf("err %v, sent %+v", err, *got)
+	}
+	if err == nil || !strings.Contains(err.Error(), "unsent text") {
+		t.Errorf("the error does not say why: %v", err)
+	}
+
+	suggestion := []string{"⏺ Rejected write to probe.txt", "", "❯ Try \"how do I log an error?\"", "  ? for shortcuts"}
+	got = fake(t, bashDialog, bashDialog, bashDialog, suggestion)
+	if err := SendText("1.a", 0, 4, "No", fp, "explain first"); err != nil || len(*got) != 2 {
+		t.Errorf("with the suggestion: err %v, sent %+v", err, *got)
 	}
 }

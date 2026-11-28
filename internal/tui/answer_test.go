@@ -248,3 +248,20 @@ func TestTypeSomethingAsksForTheText(t *testing.T) {
 		t.Errorf("texts %v", *texts)
 	}
 }
+
+func TestEscWhileTheDialogIsReadSendsNothing(t *testing.T) {
+	f := setupAnswer(t)
+	m := loaded(t, "", waiting("1.a", bashOptions...))
+	m, cmd := update(t, m, key("2"))
+	if m.mode != modeAnswer || cmd == nil {
+		t.Fatal("no dialog read started")
+	}
+	m, _ = update(t, m, key("esc")) // before the read returned
+	if m.mode != modeList || m.status != "Nothing sent." {
+		t.Errorf("mode %v, status %q", m.mode, m.status)
+	}
+	m, _ = update(t, m, cmd()) // the late read must not reopen the confirmation
+	if m.mode != modeList || len(f.sent) != 0 {
+		t.Errorf("after the late read: mode %v, sent %v", m.mode, f.sent)
+	}
+}

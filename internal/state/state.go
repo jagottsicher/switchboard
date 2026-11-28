@@ -198,16 +198,29 @@ func (s *Store) Annotate(session string, fn func(*Record) bool) error {
 	return err
 }
 
+// lock takes the lock of a session, which hook processes running at the same time share, and
+// returns the function that releases it.
+func (s *Store) lock(session string) (func(), error) {
+	f, err := os.OpenFile(s.lockPath(session), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+		f.Close()
+		return nil, err
+	}
+	return func() {
+		syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+		f.Close()
+	}, nil
+}
+
 func (s *Store) update(session string, fn func(*Record) bool, report bool) (Record, error) {
-	lock, err := os.OpenFile(s.lockPath(session), os.O_CREATE|os.O_RDWR, 0o600)
+	unlock, err := s.lock(session)
 	if err != nil {
 		return Record{}, err
 	}
-	defer lock.Close()
-	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX); err != nil {
-		return Record{}, err
-	}
-	defer syscall.Flock(int(lock.Fd()), syscall.LOCK_UN)
+	defer unlock()
 
 	rec, ok, err := s.Get(session)
 	if err != nil {
@@ -233,6 +246,27 @@ func (s *Store) update(session string, fn func(*Record) bool, report bool) (Reco
 		return Record{}, err
 	}
 	return rec, writeAtomic(s.recordPath(session), append(data, '\n'))
+}
+
+// prune removes the files of a session that has ended, unless its record was written at or after
+// before: a session that started after the list of sessions was taken may already have
+// written it, also through Annotate, which does not set UpdatedAt.
+func (s *Store) prune(session string, before time.Time) error {
+	unlock, err := s.lock(session)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	if info, err := os.Stat(s.recordPath(session)); err == nil && !before.IsZero() && !info.ModTime().Before(before) {
+		return nil
+	}
+	var errs []error
+	for _, p := range []string{s.recordPath(session), s.lockPath(session), s.eventsPath(session), s.eventsPath(session) + ".1"} {
+		if err := os.Remove(p); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // writeAtomic writes data to a temporary file in the same directory and renames it.
@@ -270,6 +304,13 @@ const maxEventsSize = 1 << 20
 // AppendEvent appends one JSON line to the event log of session. The log is kept for debugging;
 // when it grows beyond maxEventsSize, it is renamed to *.jsonl.1 and started anew.
 func (s *Store) AppendEvent(session string, event any) error {
+	// Hooks of one agent can run at the same time. Without the lock, two of them could both
+	// rotate the log, and the second rename would replace the rotated log with a nearly empty one.
+	unlock, err := s.lock(session)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	path := s.eventsPath(session)
 	if info, err := os.Stat(path); err == nil && info.Size() > maxEventsSize {
 		os.Rename(path, path+".1")
@@ -359,10 +400,8 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) error {
 		if alive[session] || (!before.IsZero() && !rec.UpdatedAt.Before(before)) {
 			continue
 		}
-		for _, p := range []string{s.recordPath(session), s.lockPath(session), s.eventsPath(session), s.eventsPath(session) + ".1"} {
-			if err := os.Remove(p); err != nil && !errors.Is(err, fs.ErrNotExist) {
-				errs = append(errs, err)
-			}
+		if err := s.prune(session, before); err != nil {
+			errs = append(errs, err)
 		}
 	}
 	return errors.Join(errs...)

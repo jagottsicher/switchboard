@@ -27,6 +27,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -43,8 +44,12 @@ import (
 // Limits of the server. Swappable for tests.
 var (
 	// handshakeTimeout is how long a connection may take to authenticate.
-	handshakeTimeout = 20 * time.Second
-	// maxConns limits the connections at the same time, authenticated or not.
+	handshakeTimeout = 10 * time.Second
+	// maxPending limits the connections that have not authenticated yet. When it is reached, the
+	// oldest of them is dropped for the new one, so that connections which never authenticate
+	// cannot keep guests out.
+	maxPending = 16
+	// maxConns limits the authenticated connections at the same time.
 	maxConns = 64
 	// maxSessions limits the guest sessions of one connection.
 	maxSessions = 4
@@ -82,6 +87,7 @@ type Server struct {
 
 	mu       sync.Mutex
 	conns    map[net.Conn]bool
+	pending  []net.Conn          // connections that have not authenticated yet, oldest first
 	attempts map[string][]string // fingerprints offered per connection during authentication
 	nextConn int
 	closed   bool
@@ -108,6 +114,7 @@ func New(opts Options) (*Server, error) {
 	if _, err := s.watcher.Current(); err != nil {
 		return nil, err
 	}
+	s.audit.OnError = func(err error) { opts.Log.Print(err) }
 	s.config = &ssh.ServerConfig{
 		PublicKeyCallback: s.publicKey,
 		MaxAuthTries:      6,
@@ -200,35 +207,27 @@ func (s *Server) Serve(ctx context.Context, l net.Listener) error {
 	var wg sync.WaitGroup
 	defer wg.Wait()
 	defer s.closeAll()
+	backoff := time.Duration(0)
 	for {
 		conn, err := l.Accept()
 		if err != nil {
-			if ctx.Err() != nil {
+			if ctx.Err() != nil || errors.Is(err, net.ErrClosed) {
 				return nil
 			}
-			var ne net.Error
-			if errors.As(err, &ne) && ne.Timeout() {
-				time.Sleep(50 * time.Millisecond)
-				continue
-			}
-			return err
-		}
-		select {
-		case s.slots <- struct{}{}:
-		default:
-			s.opts.Log.Printf("%s: too many connections, closed", conn.RemoteAddr())
-			conn.Close()
+			// Running out of file descriptors and the like pass; the server goes on.
+			backoff = min(max(2*backoff, 5*time.Millisecond), time.Second)
+			s.opts.Log.Printf("accepting a connection: %v; trying again in %v", err, backoff)
+			time.Sleep(backoff)
 			continue
 		}
+		backoff = 0
 		if !s.track(conn) {
 			conn.Close()
-			<-s.slots
 			continue
 		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			defer func() { <-s.slots }()
 			defer s.untrack(conn)
 			defer func() {
 				if r := recover(); r != nil {
@@ -240,18 +239,50 @@ func (s *Server) Serve(ctx context.Context, l net.Listener) error {
 	}
 }
 
+// track registers a new connection as pending authentication, dropping the oldest pending one
+// if there are too many.
 func (s *Server) track(c net.Conn) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed {
 		return false
 	}
+	if len(s.pending) >= maxPending {
+		oldest := s.pending[0]
+		s.pending = s.pending[1:]
+		s.opts.Log.Printf("%s: too many connections waiting to authenticate, dropped", oldest.RemoteAddr())
+		oldest.Close()
+	}
+	s.pending = append(s.pending, c)
 	s.conns[c] = true
 	return true
 }
 
+// authenticated moves a connection from the pending ones to the guests, if there is room.
+func (s *Server) authenticated(c net.Conn) bool {
+	s.unpend(c)
+	select {
+	case s.slots <- struct{}{}:
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *Server) unpend(c net.Conn) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i, p := range s.pending {
+		if p == c {
+			s.pending = append(s.pending[:i:i], s.pending[i+1:]...)
+			return
+		}
+	}
+}
+
 func (s *Server) untrack(c net.Conn) {
 	c.Close()
+	s.unpend(c)
 	s.mu.Lock()
 	delete(s.conns, c)
 	s.mu.Unlock()
@@ -284,6 +315,12 @@ func (s *Server) handle(ctx context.Context, nc net.Conn) {
 		s.rejected(addr, keys, err)
 		return
 	}
+	if !s.authenticated(nc) {
+		s.opts.Log.Printf("%s: too many guests connected, closed", addr)
+		sconn.Close()
+		return
+	}
+	defer func() { <-s.slots }()
 	nc.SetDeadline(time.Time{})
 	defer sconn.Close()
 	c := &conn{guest: sconn.Permissions.Extensions["guest"], key: sconn.Permissions.Extensions["key"], addr: addr, ssh: sconn}
@@ -305,6 +342,13 @@ func (s *Server) handle(ctx context.Context, nc net.Conn) {
 	stopKeepalive := make(chan struct{})
 	defer close(stopKeepalive)
 	go s.keepalive(sconn, keepaliveEvery, stopKeepalive)
+
+	// A connection without a running overview, such as ssh -N or a client between two sessions,
+	// is checked here; the overviews check themselves and tell the guest why they end.
+	var active atomic.Int32
+	watchDone := make(chan struct{})
+	defer close(watchDone)
+	go s.watchConn(c, &active, enforceEvery, watchDone)
 
 	sem := make(chan struct{}, maxSessions)
 	var wg sync.WaitGroup
@@ -335,8 +379,37 @@ func (s *Server) handle(ctx context.Context, nc net.Conn) {
 					s.opts.Log.Printf("%s: internal error: %v", c.guest, r)
 				}
 			}()
+			active.Add(1)
+			defer active.Add(-1)
 			s.session(ctx, c, ch, chReqs)
 		}()
+	}
+}
+
+// watchConn closes the connection of a guest who was removed, or whose key was, while no
+// overview of the connection runs.
+func (s *Server) watchConn(c *conn, active *atomic.Int32, every time.Duration, done <-chan struct{}) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-done:
+			return
+		case <-t.C:
+		}
+		f, err := s.watcher.Current()
+		if err == nil {
+			if name, ok := f.GuestForKey(c.key); ok && name == c.guest {
+				continue
+			}
+			err = guests.ErrGone
+		}
+		if active.Load() > 0 {
+			continue
+		}
+		s.audit.Add(guests.Entry{Event: guests.EventRevoked, Guest: c.guest, Key: c.key, Addr: c.addr, Detail: err.Error()})
+		c.ssh.Close()
+		return
 	}
 }
 
