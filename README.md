@@ -162,7 +162,7 @@ switchboard is deliberately built for GNU screen only, and does not support tmux
 
 - Linux or another Unix-like system
 - GNU screen (tested with 4.09 and 5.0); the packages install it as a dependency
-- Go 1.24 or newer to build from source
+- Go 1.26 or newer to build from source
 - For other hosts: ssh access without a password prompt, for example with a key in your ssh agent
 
 ## Installation
