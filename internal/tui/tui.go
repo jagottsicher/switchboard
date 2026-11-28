@@ -552,6 +552,17 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.scrollPeek(m.peekPage())
 	case "pgdown":
 		return m.scrollPeek(-m.peekPage())
+	case "tab", "shift+tab":
+		step := 1
+		if msg.String() == "shift+tab" {
+			step = -1
+		}
+		i, ok := m.nextWaiting(step)
+		if !ok {
+			m.setStatus("No agent is waiting.", false)
+			return m, nil
+		}
+		return move(i)
 	case "home", "g":
 		return move(0)
 	case "end", "G":
@@ -616,6 +627,20 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		})
 	}
 	return m, nil
+}
+
+// nextWaiting returns the row of the next waiting agent after the cursor, or before it for a
+// negative step, wrapping around the list. The selected session itself only counts if no other
+// agent is waiting.
+func (m Model) nextWaiting(step int) (int, bool) {
+	n := len(m.visible)
+	for k := 1; k <= n; k++ {
+		i := ((m.cursor+step*k)%n + n) % n
+		if s := m.visible[i]; s.IsAgent() && s.Status == state.StatusWaiting {
+			return i, true
+		}
+	}
+	return 0, false
 }
 
 // peekBody returns the number of screen lines the view of the selected session shows.

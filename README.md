@@ -20,6 +20,7 @@ switchboard builds on GNU screen. It is not a terminal multiplexer of its own, i
 daemon, and it works with the screen sessions you already have.
 
 ```
+-----
 switchboard · 8 sessions · 2 waiting
   SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
 › 41207.billing-api          waiting  4s    detached  Do you want to proceed?
@@ -29,7 +30,7 @@ switchboard · 8 sessions · 2 waiting
   agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
   49876.spring-batch         idle     17m   attached  ~/src/spring-batch
   53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
-  40011.notes                -        -     detached
+  40011.notes                -        -     detached  
 ── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll ────────────────────────────────
 ⏺ Line items are rounded before they are summed now, and the new test passes.
 
@@ -43,6 +44,7 @@ switchboard · 8 sessions · 2 waiting
    2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
    3. No
 1-3 answer  enter attach  s send  / filter  a agents  r refresh  q quit  (back: Ctrl-a d)
+-----
 ```
 
 The list shows all sessions, with the agents that wait for you first, then those that are working
@@ -70,7 +72,8 @@ screen holds more than fits, the hint that `pgup` scrolls back.
 ## What you can do
 
 - **See every session at a glance.** The overview lists all screen sessions and marks the ones
-  that run an agent as `waiting`, `working` or `idle`. Agents that wait for you come first.
+  that run an agent as `waiting`, `working` or `idle`. Agents that wait for you come first, and
+  `tab` jumps from one to the next.
 - **Look without attaching.** The screen of the selected session is shown live below the list.
   `peek` does the same on the command line.
 - **Type into a session.** Send a line of text, or just Enter, without attaching.
@@ -225,6 +228,7 @@ sessions; the rest stays free for the screen. The overview refreshes every two s
 | Key | Action |
 |---|---|
 | `↑`/`↓`, `k`/`j`, `g`/`G` | Select a session |
+| `tab`/`shift+tab` | Jump to the next or previous agent that waits for you, on any host |
 | `enter` | Attach with `screen -x`; detach with `Ctrl-a d` to come back to the overview |
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |
 | `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter |
