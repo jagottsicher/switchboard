@@ -51,6 +51,11 @@ Below the list, switchboard shows the screen of the selected session. Its title 
 limits of the agent's account (`5h 84%` turns orange from 80 % and red from 90 %) and, when the
 screen holds more than fits, the hint that `pgup` scrolls back.
 
+In motion: jump to the next waiting agent with `tab`, deny a command and say what to do instead,
+look at the history with `h`, and start a new agent with `n`.
+
+![The overview in motion: tab, answering with a text, the history and a new agent](docs/images/demo.svg)
+
 ## Contents
 
 - [What you can do](#what-you-can-do)
