@@ -2,6 +2,8 @@
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
+<p align="center"><img src="docs/images/switchboard-logo.png" alt="switchboard" width="320"></p>
+
 # switchboard
 
 ## *Here we go!*
