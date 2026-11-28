@@ -23,6 +23,8 @@ type Result struct {
 	// Question and Options describe the dialog of a waiting agent, if it could be read.
 	Question string   `json:"question,omitempty"`
 	Options  []string `json:"options,omitempty"`
+	// Draft is text that stands unsent in the input line of an idle agent.
+	Draft string `json:"draft,omitempty"`
 }
 
 // Detect looks at the visible lines of a screen and reports the state of a known agent. It

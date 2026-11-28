@@ -16,6 +16,7 @@ import (
 	"path"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -228,12 +229,28 @@ func (r *Remote) Install(target string, opts InstallOptions) error {
 			return err
 		}
 	}
+	// The new binary replaces the old one only once it has arrived completely and runs there, so
+	// that a broken upload or a binary the host cannot run leaves the working one in place.
 	dir, tmp := path.Dir(target), target+".new"
-	write := fmt.Sprintf("mkdir -p %s && cat > %s && chmod 0755 %s && mv -f %s %s",
-		remoteBinary(dir), remoteBinary(tmp), remoteBinary(tmp), remoteBinary(tmp), remoteBinary(target))
-	var errOut bytes.Buffer
-	if err := r.Run(bytes.NewReader(bin), io.Discard, &errOut, false, write); err != nil {
-		return fmt.Errorf("%s: writing %s: %w %s", r.name, target, err, strings.TrimSpace(errOut.String()))
+	write := fmt.Sprintf("mkdir -p %s && cat > %s && chmod 0755 %s && wc -c < %s",
+		remoteBinary(dir), remoteBinary(tmp), remoteBinary(tmp), remoteBinary(tmp))
+	var size, errOut bytes.Buffer
+	if err := r.Run(bytes.NewReader(bin), &size, &errOut, false, write); err != nil {
+		return fmt.Errorf("%s: writing %s: %w %s", r.name, tmp, err, strings.TrimSpace(errOut.String()))
+	}
+	discard := func() { r.output("rm -f " + remoteBinary(tmp)) }
+	if n, err := strconv.Atoi(strings.TrimSpace(size.String())); err != nil || n != len(bin) {
+		discard()
+		return fmt.Errorf("%s: the upload arrived incomplete (%s of %d bytes); %s was left unchanged",
+			r.name, strings.TrimSpace(size.String()), len(bin), target)
+	}
+	if _, err := r.output(remoteBinary(tmp) + " --version"); err != nil {
+		discard()
+		return fmt.Errorf("%s: the new switchboard does not run there (%w); %s was left unchanged", r.name, err, target)
+	}
+	if _, err := r.output(fmt.Sprintf("mv -f %s %s", remoteBinary(tmp), remoteBinary(target))); err != nil {
+		discard()
+		return fmt.Errorf("%s: replacing %s: %w", r.name, target, err)
 	}
 	got, err := r.output(remoteBinary(target) + " --version")
 	if err != nil {

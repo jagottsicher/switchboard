@@ -172,10 +172,21 @@ func SendText(id string, window, n int, label, fingerprint, text string) error {
 	if IsTextChoice(label) {
 		return typeIntoChoice(id, window, n, d.Question, label, text)
 	}
+	// The text goes into an empty input line only: typed after an unsent draft, it would be sent
+	// together with it as one prompt.
+	draft := ""
 	if err := waitFor(id, window, func(_ []string, r detect.Result, ok bool) bool {
-		return ok && r.Status == state.StatusIdle
+		if ok && r.Status == state.StatusIdle {
+			draft = r.Draft
+			return r.Draft == ""
+		}
+		return false
 	}); err != nil {
-		return fmt.Errorf("%w: the agent did not show its input line after %q", ErrTextNotSent, label)
+		if draft != "" {
+			return fmt.Errorf("%w: %q was chosen, but the input line holds unsent text, so the text "+
+				"was not typed; attach to check", ErrTextNotSent, label)
+		}
+		return fmt.Errorf("%w: %q was chosen, but the agent did not show its input line", ErrTextNotSent, label)
 	}
 	return stuff(id, window, text, true)
 }

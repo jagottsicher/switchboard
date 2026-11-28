@@ -1,6 +1,7 @@
 package detect
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -32,6 +33,21 @@ func isInputLine(l string) bool {
 	return strings.HasPrefix(l, "o\u00a0") || strings.HasPrefix(l, "❯\u00a0")
 }
 
+// placeholder matches the suggestion an empty input line shows, such as `Try "how do I log an
+// error?"`. A hardcopy has no colors, so it looks like typed text otherwise.
+var placeholder = regexp.MustCompile(`^Try ".*"$`)
+
+// draft returns the text that stands in the input line, or "" for an empty one.
+func draft(l string) string {
+	l = strings.TrimLeft(l, " ")
+	_, rest, _ := strings.Cut(l, "\u00a0")
+	rest = strings.TrimSpace(strings.Trim(rest, "\u00a0"))
+	if placeholder.MatchString(rest) {
+		return ""
+	}
+	return rest
+}
+
 func claudeCode(lines []string) (Result, bool) {
 	tail := bottom(lines, 20)
 	if len(tail) == 0 {
@@ -39,9 +55,10 @@ func claudeCode(lines []string) (Result, bool) {
 	}
 	footer := tail[max(len(tail)-6, 0):]
 	input := false
+	inputLine := ""
 	for _, l := range footer {
 		if isInputLine(l) {
-			input = true
+			input, inputLine = true, l
 		}
 	}
 	last := tail[len(tail)-1]
@@ -61,7 +78,7 @@ func claudeCode(lines []string) (Result, bool) {
 		}
 	}
 	if input {
-		return Result{Agent: claudeCodeName, Status: state.StatusIdle}, true
+		return Result{Agent: claudeCodeName, Status: state.StatusIdle, Draft: draft(inputLine)}, true
 	}
 	if isMenuLine(last) {
 		return Result{Agent: claudeCodeName, Status: state.StatusUnknown}, true

@@ -35,6 +35,10 @@ var (
 // ErrOffline means that the host could not be reached.
 var ErrOffline = errors.New("host is offline")
 
+// ErrNoAnswer means that the host did not answer in time. The request may still have been
+// carried out there, so it should not simply be repeated.
+var ErrNoAnswer = errors.New("no answer in time; the request may still have been carried out there, so check before repeating it")
+
 // Remote is a machine reached through the system ssh. Only the host alias is passed to ssh, so
 // that ~/.ssh/config applies with its user, port, keys and jump hosts.
 type Remote struct {
@@ -253,7 +257,7 @@ func (r *Remote) call(req request) (response, error) {
 		}
 		line = l
 	case <-time.After(callTimeout):
-		return response{}, r.fail(fmt.Errorf("%s: %w: no answer within %s", r.name, ErrOffline, callTimeout))
+		return response{}, r.fail(fmt.Errorf("%s: %w (waited %s)", r.name, ErrNoAnswer, callTimeout))
 	}
 	var resp response
 	if err := json.Unmarshal(line, &resp); err != nil || resp.ID != req.ID {
