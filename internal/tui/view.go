@@ -90,7 +90,7 @@ func (m Model) titleLine() string {
 	}
 	parts = append(parts, fmt.Sprintf("%d sessions", len(m.all)))
 	if waiting > 0 {
-		parts = append(parts, statusStyles[state.StatusWaiting].Render(fmt.Sprintf("%d waiting", waiting)))
+		parts = append(parts, statusStyles[state.StatusWaiting].Render(fmt.Sprintf("%d waiting", waiting))+styleDim.Render(" (tab)"))
 	}
 	if m.agentsOnly {
 		parts = append(parts, "agents only")

@@ -423,3 +423,37 @@ func TestSessionViewShowsUsageLimits(t *testing.T) {
 		t.Errorf("warning limit = %q", got)
 	}
 }
+
+func TestTabJumpsToWaitingAgents(t *testing.T) {
+	setup(t)
+	m := loaded(t, "",
+		agent("1.a", state.StatusWaiting, "q?"), agent("2.b", state.StatusWaiting, "q?"),
+		agent("3.c", state.StatusWorking, ""), agent("4.d", state.StatusIdle, ""), plain("5.e"))
+	tab := tea.KeyMsg{Type: tea.KeyTab}
+	back := tea.KeyMsg{Type: tea.KeyShiftTab}
+	for i, want := range []string{"2.b", "1.a", "2.b"} {
+		m, _ = update(t, m, tab)
+		if m.selected != want {
+			t.Fatalf("tab %d: selected %q, want %q", i+1, m.selected, want)
+		}
+	}
+	m, _ = update(t, m, key("down"))
+	m, _ = update(t, m, key("down"))
+	m, _ = update(t, m, tab)
+	if m.selected != "1.a" {
+		t.Errorf("tab from 4.d wraps to %q, want 1.a", m.selected)
+	}
+	m, _ = update(t, m, back)
+	if m.selected != "2.b" {
+		t.Errorf("shift+tab from 1.a selects %q, want 2.b", m.selected)
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "2 waiting (tab)") {
+		t.Errorf("title does not mention tab:\n%s", v)
+	}
+
+	m = loaded(t, "", agent("3.c", state.StatusWorking, ""), plain("5.e"))
+	m, _ = update(t, m, tab)
+	if m.selected != "3.c" || m.status != "No agent is waiting." {
+		t.Errorf("without waiting agents: selected %q, status %q", m.selected, m.status)
+	}
+}
