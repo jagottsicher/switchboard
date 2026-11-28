@@ -243,9 +243,11 @@ func (h *Host) History(id string) ([]state.Event, error) {
 	return h.inner.History(id)
 }
 
-// AttachCmd returns screen -x for the session on the guest's terminal, in a session of its own
-// with that terminal as its controlling terminal, so that screen follows the size of the
-// guest's window. When attaching is not allowed, the command fails to start with the reason.
+// AttachCmd returns screen -x for the session on the guest's terminal, in a process group of its
+// own. The terminal is deliberately not its controlling terminal: on macOS and the BSDs, the
+// end of a session leader takes its controlling terminal away from every process, and the
+// guest's overview must go on using it after the detach. Resized tells screen about a new window
+// size instead. When attaching is not allowed, the command fails to start with the reason.
 func (h *Host) AttachCmd(id string) *exec.Cmd {
 	if _, err := h.session(id, Attach); err != nil {
 		return &exec.Cmd{Path: "screen", Err: err}
@@ -261,7 +263,7 @@ func (h *Host) AttachCmd(id string) *exec.Cmd {
 	cmd := exec.Command(path, args[1:]...)
 	cmd.Env = attachEnv(h.Term)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = h.TTY, h.TTY, h.TTY
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true, Ctty: 0}
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	h.mu.Lock()
 	h.attachID, h.attachPID = id, 0
 	h.mu.Unlock()
@@ -322,6 +324,17 @@ func (h *Host) Enforce() error {
 		h.record(EventRevoked, "", err.Error())
 	}
 	return err
+}
+
+// Resized tells a running attach that the guest's window changed size, as the terminal would tell
+// a process it controls.
+func (h *Host) Resized() {
+	h.mu.Lock()
+	pid := h.attachPID
+	h.mu.Unlock()
+	if pid > 0 {
+		syscall.Kill(-pid, syscall.SIGWINCH)
+	}
 }
 
 // EndAttach ends a running attach of the guest and reports whether there was one. screen -x runs

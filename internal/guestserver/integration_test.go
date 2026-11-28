@@ -115,7 +115,7 @@ func newWorld(t *testing.T, allow string) *world {
 
 	// A session that echoes what it gets, one line at a time.
 	var err error
-	w.session, err = screen.New("itest-api", dir, []string{"sh", "-c", "while read -r line; do echo \"got: $line\"; done"})
+	w.session, err = screen.New("itest-api", dir, []string{"sh", "-c", "while read -r line; do echo \"got: $line\"; [ \"$line\" = size ] && stty size; done"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -233,6 +233,11 @@ func TestGuestThroughOpenSSH(t *testing.T) {
 	}
 	term.send("typed while attached\r")
 	sessionShows(t, s.ID, "got: typed while attached")
+	// The session follows the guest's window.
+	pty.Setsize(term.ptmx, &pty.Winsize{Cols: 90, Rows: 22})
+	time.Sleep(500 * time.Millisecond)
+	term.send("size\r")
+	sessionShows(t, s.ID, "22 90")
 	term.send("\x01d")
 	term.waitFor("Back from " + s.ID)
 
