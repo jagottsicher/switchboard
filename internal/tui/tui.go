@@ -73,6 +73,13 @@ var (
 		}
 		return h.SendChoice(id, window, n, label, fingerprint)
 	}
+	sendText = func(hostName, id string, window, n int, label, fingerprint, text string) error {
+		h, err := lookup(hostName)
+		if err != nil {
+			return err
+		}
+		return h.SendText(id, window, n, label, fingerprint, text)
+	}
 	historyOf = func(hostName, id string) ([]state.Event, error) {
 		h, err := lookup(hostName)
 		if err != nil {
@@ -119,6 +126,7 @@ const (
 	modeSend
 	modeAnswer
 	modeStart
+	modeAnswerText
 )
 
 type (
@@ -159,6 +167,7 @@ type (
 		id    string
 		n     int
 		label string
+		text  string
 		err   error
 	}
 )
@@ -379,6 +388,14 @@ func answerCmd(s sessions.Info, n int, label, fingerprint string) tea.Cmd {
 	}
 }
 
+func answerTextCmd(s sessions.Info, n int, label, fingerprint, text string) tea.Cmd {
+	hostName, id, key, window := s.Host, s.ID, s.Key(), s.Window()
+	return func() tea.Msg {
+		err := sendText(hostName, id, window, n, label, fingerprint, text)
+		return answeredMsg{id: key, n: n, label: label, text: text, err: err}
+	}
+}
+
 // choices returns the choices of the dialog that s shows, if they could be read.
 func choices(s sessions.Info) []string {
 	if s.Status != state.StatusWaiting || s.Detected == nil {
@@ -570,8 +587,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.setStatus(fmt.Sprintf("Answering %s failed: %v", msg.id, msg.err), true)
 		} else {
 			text := fmt.Sprintf("Answered %s: %d. %s", msg.id, msg.n, msg.label)
-			if strings.EqualFold(msg.label, "Type something.") {
-				text += " Type the answer with s."
+			if msg.text != "" {
+				text += fmt.Sprintf(", with %q", msg.text)
 			}
 			m.setStatus(text, false)
 		}
@@ -627,6 +644,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateAnswer(msg)
 		case modeStart:
 			return m.updateStart(msg)
+		case modeAnswerText:
+			return m.updateAnswerText(msg)
 		}
 		return m.updateList(msg)
 	}
@@ -836,13 +855,47 @@ func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.mode = modeList
+	label := m.answerDialog.Options[m.answerN-1]
+	// A text choice only makes sense with its text, so y asks for it as t does.
+	if key == "t" || (key == "y" && answer.IsTextChoice(label)) {
+		m.mode = modeAnswerText
+		m.input.SetValue("")
+		cmd := m.input.Focus()
+		return m, cmd
+	}
 	if key != "y" {
 		m.setStatus("Nothing sent.", false)
 		return m, nil
 	}
-	label := m.answerDialog.Options[m.answerN-1]
 	m.setStatus(fmt.Sprintf("Answering %s: %d. %s …", m.answerTarget.Key(), m.answerN, label), false)
 	return m, answerCmd(m.answerTarget, m.answerN, label, m.answerDialog.Fingerprint)
+}
+
+// updateAnswerText reads the text that goes with the confirmed choice.
+func (m Model) updateAnswerText(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "ctrl+c":
+		return m, tea.Quit
+	case "esc":
+		m.mode = modeList
+		m.input.Blur()
+		m.setStatus("Nothing sent.", false)
+		return m, nil
+	case "enter":
+		m.mode = modeList
+		m.input.Blur()
+		text := strings.TrimSpace(m.input.Value())
+		if text == "" {
+			m.setStatus("Nothing sent: no text given.", false)
+			return m, nil
+		}
+		label := m.answerDialog.Options[m.answerN-1]
+		m.setStatus(fmt.Sprintf("Answering %s: %d. %s, with %q …", m.answerTarget.Key(), m.answerN, label, text), false)
+		return m, answerTextCmd(m.answerTarget, m.answerN, label, m.answerDialog.Fingerprint, text)
+	}
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+	return m, cmd
 }
 
 // canAttach refuses sessions that cannot or must not be attached from here.

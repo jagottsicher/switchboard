@@ -99,6 +99,12 @@ func (fakeHost) SendChoice(id string, window, n int, label, fp string) error {
 	}
 	return nil
 }
+func (fakeHost) SendText(id string, window, n int, label, fp, text string) error {
+	if text == "late" {
+		return fmt.Errorf("%w: the agent did not show its input line", answer.ErrTextNotSent)
+	}
+	return nil
+}
 func (fakeHost) Start(dir, command string) (screen.Session, error) {
 	if dir == "/missing" {
 		return screen.Session{}, errors.New("stat /missing: no such file or directory")
@@ -312,6 +318,18 @@ func TestRemoteStart(t *testing.T) {
 	}
 	if _, err := r.Start("/missing", "agent"); err == nil || !strings.Contains(err.Error(), "no such file") {
 		t.Errorf("missing directory: %v", err)
+	}
+}
+
+func TestRemoteSendText(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	if err := r.SendText("42.agent", 1, 2, "No", "fp", "explain first"); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SendText("42.agent", 1, 2, "No", "fp", "late"); !errors.Is(err, answer.ErrTextNotSent) {
+		t.Errorf("SendText() = %v, want ErrTextNotSent", err)
 	}
 }
 

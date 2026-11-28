@@ -328,6 +328,12 @@ func (r *Remote) Start(dir, command string) (screen.Session, error) {
 	return *resp.Session, nil
 }
 
+func (r *Remote) SendText(id string, window, n int, label, fingerprint, text string) error {
+	_, err := r.call(request{Op: opSendText, Session: id, Window: window, N: n, Label: label,
+		Fingerprint: fingerprint, Text: text})
+	return err
+}
+
 func (r *Remote) History(id string) ([]state.Event, error) {
 	resp, err := r.call(request{Op: opHistory, Session: id})
 	return resp.Events, err
