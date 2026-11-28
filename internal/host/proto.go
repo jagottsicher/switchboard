@@ -10,6 +10,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // ProtocolVersion changes whenever requests or responses change incompatibly. Client and server
@@ -35,7 +36,9 @@ const (
 	opStuff      = "stuff"
 	opReadDialog = "read_dialog"
 	opSendChoice = "send_choice"
-	opStart      = "start" // added after protocol 1 was released; older servers do not know it
+	// Added after protocol 1 was released; older servers do not know them.
+	opStart   = "start"
+	opHistory = "history"
 )
 
 type request struct {
@@ -64,6 +67,7 @@ type response struct {
 	Window  int             `json:"window,omitempty"`
 	Lines   []string        `json:"lines,omitempty"`
 	Dialog  *answer.Dialog  `json:"dialog,omitempty"`
+	Events  []state.Event   `json:"events,omitempty"`
 }
 
 // Error codes for errors that the client must be able to tell apart.
@@ -151,6 +155,8 @@ func handle(h Host, req request) response {
 		}
 	case opSendChoice:
 		err = h.SendChoice(req.Session, req.Window, req.N, req.Label, req.Fingerprint)
+	case opHistory:
+		resp.Events, err = h.History(req.Session)
 	case opStart:
 		var s screen.Session
 		s, err = h.Start(req.Dir, req.Command)

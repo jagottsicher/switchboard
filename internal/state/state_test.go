@@ -268,3 +268,33 @@ func TestStatusSinceFollowsChanges(t *testing.T) {
 		t.Errorf("new status: since %v", rec.StatusSince)
 	}
 }
+
+func TestEventsReadsTheTailAcrossRotation(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	path := s.eventsPath("1.a")
+	// An older log in the format of earlier versions, with a damaged line.
+	old := `{"time":"2026-11-28T11:59:00.000Z","event":"SessionStart","status":"idle"}` + "\n" + "not json\n"
+	if err := os.WriteFile(path+".1", []byte(old), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for i, ev := range []string{"UserPromptSubmit", "PreToolUse", "Stop"} {
+		if err := s.AppendEvent("1.a", Event{Time: ts.Add(time.Duration(i) * time.Second), Event: ev, Status: "working"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	events, err := s.Events("1.a", 10)
+	if err != nil || len(events) != 4 || events[0].Event != "SessionStart" || events[3].Event != "Stop" ||
+		!events[0].Time.Equal(ts.Add(-time.Minute)) {
+		t.Fatalf("Events() = %+v, %v", events, err)
+	}
+	if events, _ := s.Events("1.a", 2); len(events) != 2 || events[0].Event != "PreToolUse" {
+		t.Errorf("Events(2) = %+v", events)
+	}
+	if events, err := s.Events("2.none", 5); err != nil || len(events) != 0 {
+		t.Errorf("no log: %v, %v", events, err)
+	}
+}
