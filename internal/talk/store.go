@@ -120,6 +120,9 @@ type Message struct {
 	Hop    int    `json:"hop"`
 	// Files are copies of the attached files, in the receiver's mailbox.
 	Files []string `json:"files,omitempty"`
+	// Wake is set by the relay for a message from another host: whether the teams of the relay
+	// let it wake the receiver. The teams of the receiver's host do not know the sender.
+	Wake bool `json:"wake,omitempty"`
 }
 
 // Store holds the mailboxes of the sessions, in the directory "talk" of the state directory, one

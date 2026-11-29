@@ -121,7 +121,7 @@ func TestMessageAcrossHosts(t *testing.T) {
 		t.Fatalf("stats %+v", st)
 	}
 	msgs, _ := w.laptop.store.Messages("1.api", false, true)
-	if len(msgs) != 1 || msgs[0].From.Host != "boxb" || msgs[0].Text != "the page is ready" {
+	if len(msgs) != 1 || msgs[0].From.Host != "boxb" || msgs[0].Text != "the page is ready" || !msgs[0].Wake {
 		t.Fatalf("laptop got %+v", msgs)
 	}
 	if out, _ := w.boxb.store.Outbox(); len(out) != 0 {
@@ -274,5 +274,30 @@ func TestNew(t *testing.T) {
 	}
 	if Name("box") != "box" || Name("") == "" || strings.Contains(Name(""), ".") {
 		t.Errorf("names %q %q", Name("box"), Name(""))
+	}
+}
+
+func TestTheTeamsOfTheRelayDecideAboutWaking(t *testing.T) {
+	w := newWorld(t)
+	w.teams.Teams[0].Wake = new(bool) // team x: talk, but without waking
+	w.cycle(t)
+	// A sender that claims it may wake the receiver.
+	w.boxb.store.Send(&talk.Teams{}, "7.web", "laptop:api", "no hurry", talk.SendOptions{})
+	out, _ := w.boxb.store.Outbox()
+	out[0].Message.Wake = true
+	w.relay.Hosts[1].Endpoint = outboxOverride{w.boxb, out}
+	w.cycle(t)
+	msgs, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(msgs) != 1 || msgs[0].Wake {
+		t.Fatalf("a team without waking woke: %+v", msgs)
+	}
+	// A note about a message that could not be delivered wakes its sender.
+	w.relay.Hosts[1].Endpoint = w.boxb
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = nil
+	w.cycle(t)
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !notes[0].Wake {
+		t.Errorf("note %+v", notes)
 	}
 }

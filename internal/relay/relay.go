@@ -189,6 +189,12 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 	if m.From.Session != "" && teams.Access(r.addr(from, m.From.Session), r.addr(to, m.To.Session)) < talk.Talk {
 		return bounce("no team lets these sessions talk")
 	}
+	// Only the teams of the relay know both sides, so they decide about waking as well.
+	if m.From.Session == "" {
+		m.Wake = teams.Wakes("", r.addr(to, m.To.Session))
+	} else {
+		m.Wake = teams.Wakes(r.addr(from, m.From.Session), r.addr(to, m.To.Session))
+	}
 	o.Message = m
 	if _, err := to.TalkDeliver(o); err != nil {
 		if strings.Contains(err.Error(), "has ended") {

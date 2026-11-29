@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/screen"
 )
 
 func directory(self string, agents ...RemoteAgent) Directory {
@@ -155,5 +157,40 @@ func TestPruneKeepsTheOutbox(t *testing.T) {
 	s.Prune(map[string]bool{"1.api": true}, time.Now().Add(time.Hour))
 	if out, _ := s.Outbox(); len(out) != 1 {
 		t.Errorf("pruning took the outbox: %d messages left", len(out))
+	}
+}
+
+func TestWakingForMessagesFromOtherHosts(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	orig := ListSessions
+	t.Cleanup(func() { ListSessions = orig })
+	ListSessions = func() ([]screen.Session, error) { return []screen.Session{{ID: "1.api", Name: "api"}}, nil }
+	// The teams of this machine would wake api for a local session named web; a session of that
+	// name on another host is someone else, and only the relay's decision counts.
+	local := &Teams{Teams: []Team{{Name: "x", Members: []string{"api", "web"}, Allow: "talk"}}}
+	msg := Message{ID: "m1", Time: time.Now(), From: Party{Host: "boxb", Session: "7.web", Name: "web"},
+		To: Party{Session: "1.api"}, Text: "hi", Thread: "m1"}
+	if _, err := s.Deliver(Outgoing{Message: msg}); err != nil {
+		t.Fatal(err)
+	}
+	if s.wakeWanted("1.api", local) {
+		t.Error("woken by the teams of this machine for a sender of another host")
+	}
+	msg.ID, msg.Wake = "m2", true
+	s.Deliver(Outgoing{Message: msg})
+	if !s.wakeWanted("1.api", &Teams{}) {
+		t.Error("not woken although the relay allowed it")
+	}
+	// The waiter looks often when the relay lets an agent of another host talk to the session.
+	if s.wakesRemote("1.api") {
+		t.Error("talking without a directory")
+	}
+	s.SetDirectory(Directory{Self: "laptop", Updated: time.Now(), Agents: []RemoteAgent{
+		{Host: "boxb", Session: "7.web", Access: map[string]string{"1.api": "talk"}}}})
+	if !s.wakesRemote("1.api") {
+		t.Error("the directory lets boxb:web talk to api, but the waiter would look rarely")
 	}
 }
