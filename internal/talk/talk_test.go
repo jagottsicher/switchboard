@@ -16,9 +16,9 @@ func ptr(b bool) *bool { return &b }
 // world fakes the screen sessions 1.api, 2.web, 3.db and 4.other.
 func world(t *testing.T) (*Store, *Teams) {
 	t.Helper()
-	orig := listSessions
-	t.Cleanup(func() { listSessions = orig })
-	listSessions = func() ([]screen.Session, error) {
+	orig := ListSessions
+	t.Cleanup(func() { ListSessions = orig })
+	ListSessions = func() ([]screen.Session, error) {
 		return []screen.Session{
 			{ID: "1.api", PID: 1, Name: "api"}, {ID: "2.web", PID: 2, Name: "web"},
 			{ID: "3.db", PID: 3, Name: "db"}, {ID: "4.other", PID: 4, Name: "other"},

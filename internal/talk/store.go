@@ -142,9 +142,9 @@ func (s *Store) lock(session string) (func(), error) {
 	}, nil
 }
 
-// Swappable for tests.
+// Swappable for tests. ListSessions lists the screen sessions that messages can go to.
 var (
-	listSessions = screen.List
+	ListSessions = screen.List
 	now          = time.Now
 )
 
@@ -180,7 +180,7 @@ func Resolve(query string) (screen.Session, error) {
 	if strings.Contains(query, ":") {
 		return screen.Session{}, fmt.Errorf("%q: messages to sessions on other hosts are not possible yet", query)
 	}
-	list, err := listSessions()
+	list, err := ListSessions()
 	if err != nil {
 		return screen.Session{}, err
 	}
