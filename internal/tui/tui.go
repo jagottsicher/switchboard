@@ -462,7 +462,9 @@ func formatTalk(entries []talk.LogEntry) []string {
 		switch e.Event {
 		case "message":
 			line := fmt.Sprintf("%s%s → %s: %s", at, e.From.Name, e.To.Name, strings.ReplaceAll(e.Detail, "\n", " "))
-			if e.Files > 0 {
+			if e.Files == 1 {
+				line += " (1 file)"
+			} else if e.Files > 1 {
 				line += fmt.Sprintf(" (%d files)", e.Files)
 			}
 			out = append(out, line)

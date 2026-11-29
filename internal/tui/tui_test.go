@@ -670,7 +670,7 @@ func TestFormatTalk(t *testing.T) {
 		{Time: at, Event: "refused", From: talk.Party{Name: "web"}, To: talk.Party{Name: "api"}, Detail: "too many hops"},
 		{Time: at, Event: "pause"},
 	})
-	want := []string{"09:39:32  api → web: ready (1 files)", "09:39:32  web was woken (1 unread)", "09:39:32  refused web → api: too many hops"}
+	want := []string{"09:39:32  api → web: ready (1 file)", "09:39:32  web was woken (1 unread)", "09:39:32  refused web → api: too many hops"}
 	if strings.Join(lines, "|") != strings.Join(want, "|") {
 		t.Errorf("lines %q", lines)
 	}

@@ -62,3 +62,25 @@ guests reach the sessions you share with them. What it does and does not protect
 - **Run it as yourself, never as root.** The server gives access to the sessions of the user it
   runs as, and refuses to run as root. Expose its port only as far as needed, for example only
   on a VPN address with `listen` in the `[guests]` section of the configuration.
+
+## Agents that talk to each other
+
+Agents in a team see each other and exchange messages and files through `switchboard mcp`.
+
+- **Teams are guardrails, not walls.** Teams, limits and the log protect against mistakes, loops
+  and careless instructions. They do not isolate agents: all agents run as the same user, and a
+  process can set `$STY` and pretend to be another session. Put only agents into one team whose
+  work you trust together.
+- **Messages are requests from colleagues.** They reach an agent framed as coming from another
+  agent or from a shell outside any session, never as words of the user, and the note that wakes
+  an agent names only the sender. A message can still contain instructions, so a receiving agent
+  can be misled like by any other text it reads.
+- **Allowing the tools.** `switchboard mcp install` offers to allow the tools of switchboard
+  without a permission prompt, so that woken agents can act on their own. The tools reach only
+  the sessions of the agent's teams; what the agent does after reading a message is subject to its
+  normal permissions.
+- **Limits and a stop.** Answers per conversation, messages per sender, wakes per agent and the
+  size of messages and files are limited. `switchboard talk pause` stops all messages and wakes.
+  Everything is recorded in `talk.jsonl` in the state directory (mode 0600).
+- **Files** are copied into the receiver's mailbox in the state directory; only regular files are
+  accepted, no links.
