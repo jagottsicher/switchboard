@@ -10,7 +10,10 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/screen"
 )
 
 // Messages to sessions on other hosts go through a relay: switchboard on the machine that reaches
@@ -259,7 +262,18 @@ func (s *Store) Deliver(o Outgoing) (Message, error) {
 	if m.To.Session == "" {
 		return Message{}, errors.New("the message has no receiver")
 	}
-	if !sessionAlive(m.To.Session) {
+	list, err := ListSessions()
+	if err != nil {
+		// Not knowing is no reason to give up: the relay tries again.
+		return Message{}, fmt.Errorf("listing the sessions: %w", err)
+	}
+	found := false
+	for _, x := range list {
+		if x.ID == m.To.Session && x.State != screen.StateDead {
+			found = true
+		}
+	}
+	if !found {
 		return Message{}, fmt.Errorf("session %s has ended", m.To.Session)
 	}
 	orig := m.OrigID
@@ -357,4 +371,30 @@ func (s *Store) writeInto(dir, name string, data []byte) (string, error) {
 		dst = filepath.Join(dir, strconv.Itoa(i)+"-"+name)
 	}
 	return dst, os.WriteFile(dst, data, 0o600)
+}
+
+// BounceNote is the note for the sender of a message that could not be delivered, to be
+// delivered on the sender's machine.
+func BounceNote(m Message, reason string) Outgoing {
+	note := Message{ID: newID(), Time: now(), From: Party{Name: systemName}, To: Party{Session: m.From.Session},
+		Text: fmt.Sprintf("Your message %s to %s could not be delivered: %s.", m.ID, m.To.Addr(), reason)}
+	note.Thread = note.ID
+	return Outgoing{Message: note}
+}
+
+// TryRelayLock takes the lock that lets one relay run on this machine, without waiting. It
+// returns false if another relay holds it.
+func (s *Store) TryRelayLock() (func(), bool) {
+	f, err := os.OpenFile(filepath.Join(s.dir, "relay.lock"), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, false
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		f.Close()
+		return nil, false
+	}
+	return func() {
+		syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+		f.Close()
+	}, true
 }

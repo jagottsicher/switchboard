@@ -11,6 +11,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // ProtocolVersion changes whenever requests or responses change incompatibly. Client and server
@@ -30,13 +31,18 @@ type hello struct {
 
 // Operations.
 const (
-	opList       = "list"
-	opFind       = "find"
-	opHardcopy   = "hardcopy"
-	opSnapshot   = "snapshot"
-	opStuff      = "stuff"
-	opReadDialog = "read_dialog"
-	opSendChoice = "send_choice"
+	opList     = "list"
+	opFind     = "find"
+	opHardcopy = "hardcopy"
+	opSnapshot = "snapshot"
+	// The operations of a relay that carries messages between the agents of different hosts.
+	opTalkOutbox    = "talk_outbox"
+	opTalkAck       = "talk_ack"
+	opTalkDeliver   = "talk_deliver"
+	opTalkDirectory = "talk_directory"
+	opStuff         = "stuff"
+	opReadDialog    = "read_dialog"
+	opSendChoice    = "send_choice"
 	// Added after protocol 1 was released; older servers do not know them.
 	opStart    = "start"
 	opHistory  = "history"
@@ -57,6 +63,10 @@ type request struct {
 	Fingerprint string `json:"fingerprint,omitempty"`
 	Dir         string `json:"dir,omitempty"`
 	Command     string `json:"command,omitempty"`
+	// For the relay of messages between hosts.
+	IDs       []string        `json:"ids,omitempty"`
+	Outgoing  *talk.Outgoing  `json:"outgoing,omitempty"`
+	Directory *talk.Directory `json:"directory,omitempty"`
 }
 
 type response struct {
@@ -69,6 +79,8 @@ type response struct {
 	Window  int             `json:"window,omitempty"`
 	Lines   []string        `json:"lines,omitempty"`
 	Dialog  *answer.Dialog  `json:"dialog,omitempty"`
+	Outbox  []talk.Outgoing `json:"outbox,omitempty"`
+	Message *talk.Message   `json:"message,omitempty"`
 	Events  []state.Event   `json:"events,omitempty"`
 }
 
@@ -150,6 +162,8 @@ func handle(h Host, req request) response {
 		resp.Lines, err = h.Hardcopy(req.Session, req.Window, req.Scrollback)
 	case opSnapshot:
 		resp.Lines, err = h.Snapshot(req.Session, req.Window)
+	case opTalkOutbox, opTalkAck, opTalkDeliver, opTalkDirectory:
+		err = handleTalk(req, &resp)
 	case opStuff:
 		err = h.Stuff(req.Session, req.Window, req.Text, req.Enter)
 	case opReadDialog:
@@ -177,4 +191,35 @@ func handle(h Host, req request) response {
 		resp.Error, resp.Code = err.Error(), errorCode(err)
 	}
 	return resp
+}
+
+// handleTalk answers the operations of a relay on this machine's talk store.
+func handleTalk(req request, resp *response) error {
+	stateStore, err := state.Open("")
+	if err != nil {
+		return err
+	}
+	store, err := talk.Open(stateStore.Dir())
+	if err != nil {
+		return err
+	}
+	switch req.Op {
+	case opTalkOutbox:
+		resp.Outbox, err = store.Outbox()
+	case opTalkAck:
+		store.AckOutbox(req.IDs)
+	case opTalkDeliver:
+		if req.Outgoing == nil {
+			return errors.New("no message to deliver")
+		}
+		var m talk.Message
+		m, err = store.Deliver(*req.Outgoing)
+		resp.Message = &m
+	case opTalkDirectory:
+		if req.Directory == nil {
+			return errors.New("no directory")
+		}
+		err = store.SetDirectory(*req.Directory)
+	}
+	return err
 }

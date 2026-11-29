@@ -19,6 +19,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // The test binary doubles as the switchboard on the remote side: the fake ssh below runs it with
@@ -394,5 +395,30 @@ func TestRemoteSnapshot(t *testing.T) {
 	lines, err := r.Snapshot("1.api", 0)
 	if err != nil || len(lines) != 1 || lines[0] != "\x1b[38;5;1mcolored 1.api\x1b[0m" {
 		t.Errorf("Snapshot = %q, %v", lines, err)
+	}
+}
+
+func TestRemoteTalkOperations(t *testing.T) {
+	fakeSSH(t, "serve")
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	screens := t.TempDir()
+	os.Chmod(screens, 0o700)
+	t.Setenv("SCREENDIR", screens)
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	d := talk.Directory{Self: "box", Relay: "laptop", Updated: time.Now(),
+		Agents: []talk.RemoteAgent{{Host: "laptop", Session: "1.api", Name: "api", Access: map[string]string{"7.web": "talk"}}}}
+	if err := r.TalkDirectory(d); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := r.TalkOutbox(); err != nil || len(out) != 0 {
+		t.Errorf("TalkOutbox = %v, %v", out, err)
+	}
+	if err := r.TalkAck([]string{"nothing"}); err != nil {
+		t.Errorf("TalkAck: %v", err)
+	}
+	_, err := r.TalkDeliver(talk.Outgoing{Message: talk.Message{ID: "m1", Text: "hi", To: talk.Party{Session: "7.web"}}})
+	if err == nil || !strings.Contains(err.Error(), "has ended") {
+		t.Errorf("TalkDeliver to a session that does not run: %v", err)
 	}
 }
