@@ -82,8 +82,8 @@ func newStatusLineCmd() *cobra.Command {
 		Long: "Runs as the agent's status line command. It reads the status line input as JSON on\n" +
 			"stdin and stores the usage limits of the account for the screen session in $STY.\n" +
 			"With --then, it runs COMMAND with the same input and prints its output; otherwise it\n" +
-			"prints the usage limits. hooks install sets this up and keeps an existing status line\n" +
-			"command as COMMAND.",
+			"prints nothing, as the overview shows the limits. hooks install sets this up and keeps\n" +
+			"an existing status line command as COMMAND.",
 		Args:          cobra.NoArgs,
 		SilenceErrors: true,
 		SilenceUsage:  true,
