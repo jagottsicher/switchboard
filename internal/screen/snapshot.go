@@ -148,6 +148,13 @@ func Snapshot(id string, window int) ([]string, error) {
 	return lines[:min(rows, len(lines))], nil
 }
 
+// captureArgs returns the arguments of screen for the display of capture. The session must follow
+// -x directly: screen 5 takes it from there only, and with anything else in between it attaches to
+// no session and lists them instead.
+func captureArgs(id string, window int) []string {
+	return []string{"-U", "-x", id, "-p", strconv.Itoa(window)}
+}
+
 // capture attaches a display of the given size to the window, records what screen draws for it,
 // and detaches the display again.
 func capture(id string, window, cols, rows int) ([]byte, error) {
@@ -155,7 +162,7 @@ func capture(id string, window, cols, rows int) ([]byte, error) {
 	if err != nil {
 		return nil, ErrNotInstalled
 	}
-	cmd := exec.Command(path, "-U", "-x", "-p", strconv.Itoa(window), id)
+	cmd := exec.Command(path, captureArgs(id, window)...)
 	env := AttachEnv()
 	for i, e := range env {
 		if strings.HasPrefix(e, "TERM=") {
@@ -184,6 +191,7 @@ func capture(id string, window, cols, rows int) ([]byte, error) {
 		}
 	}()
 	var out []byte
+	exited := false
 	deadline := time.After(snapshotTimeout)
 	settle := time.NewTimer(snapshotTimeout)
 	defer settle.Stop()
@@ -193,6 +201,7 @@ read:
 		case c := <-chunks:
 			out = append(out, c.data...)
 			if c.err != nil {
+				exited = true
 				break read
 			}
 			settle.Reset(snapshotSettle)
@@ -212,8 +221,23 @@ read:
 		cmd.Process.Kill()
 		<-done
 	}
+	if exited {
+		// An attached display stays until it is hung up. A screen that ends on its own did not
+		// attach, and what it printed is a complaint, not the window.
+		return nil, fmt.Errorf("screen did not attach to %s: %s", id, firstLine(out))
+	}
 	if len(out) == 0 {
 		return nil, errors.New("screen drew nothing for the display")
 	}
 	return out, nil
+}
+
+// firstLine returns the first line of what screen printed that is not empty, for an error.
+func firstLine(out []byte) string {
+	for _, l := range strings.Split(string(out), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			return l
+		}
+	}
+	return "no output"
 }
