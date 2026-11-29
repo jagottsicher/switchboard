@@ -35,6 +35,9 @@ var (
 	RateWindow   = 10 * time.Minute
 	// MaxWakesPerHour limits how often one session is woken for messages.
 	MaxWakesPerHour = 20
+	// MaxEmptyWaits limits the waits for a message that ended without one, per session and hour,
+	// so that an agent cannot wait for an answer forever.
+	MaxEmptyWaits = 12
 	// MaxFiles, MaxFileSize and MaxFilesTotal limit the files of one message.
 	MaxFiles      = 8
 	MaxFileSize   = int64(10 << 20)
@@ -603,4 +606,47 @@ func count(n int, word string) string {
 		return fmt.Sprintf("1 %s", word)
 	}
 	return fmt.Sprintf("%d %ss", n, word)
+}
+
+// ErrNobodyAnswers means that an agent waited for messages too often in vain.
+var ErrNobodyAnswers = errors.New("you waited for messages many times in the last hour and nobody answered; " +
+	"stop waiting and tell the user what you are waiting for")
+
+// EmptyWaits returns how many waits of session ended without a message in the last hour.
+func (s *Store) EmptyWaits(session string) int {
+	data, err := os.ReadFile(filepath.Join(s.boxDir(session), "waits"))
+	if err != nil {
+		return 0
+	}
+	var times []time.Time
+	json.Unmarshal(data, &times)
+	n := 0
+	for _, t := range times {
+		if now().Sub(t) < time.Hour {
+			n++
+		}
+	}
+	return n
+}
+
+// RecordEmptyWait counts a wait of session that ended without a message.
+func (s *Store) RecordEmptyWait(session string) error {
+	unlock, err := s.lock(session)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	p := filepath.Join(s.boxDir(session), "waits")
+	var times []time.Time
+	if data, err := os.ReadFile(p); err == nil {
+		json.Unmarshal(data, &times)
+	}
+	kept := times[:0]
+	for _, t := range times {
+		if now().Sub(t) < time.Hour {
+			kept = append(kept, t)
+		}
+	}
+	data, _ := json.Marshal(append(kept, now()))
+	return writeFile(p, data)
 }

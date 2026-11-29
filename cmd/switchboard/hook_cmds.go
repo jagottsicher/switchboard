@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -269,11 +270,8 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 			case remove:
 				fmt.Fprintf(w, "This removes all switchboard hooks from %s.\n", path)
 			default:
-				fmt.Fprintf(w, "This adds hooks for %d events of %s to %s:\n", len(a.Events), a.Title, path)
-				names := make([]string, len(a.Events))
-				for i, ev := range a.Events {
-					names[i] = ev.Name
-				}
+				names := uniqueEvents(a)
+				fmt.Fprintf(w, "This adds hooks for %d events of %s to %s:\n", len(names), a.Title, path)
 				fmt.Fprintf(w, "  %s\n  command: %s\n", strings.Join(names, ", "), c)
 				if a.StatusLine {
 					fmt.Fprintf(w, "It also sets the status line command to %s statusline, which records\n", strings.TrimSuffix(c, " hook"))
@@ -317,4 +315,14 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini or aider")
 	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "do not ask for confirmation")
 	return cmd
+}
+
+func uniqueEvents(a hook.Agent) []string {
+	var names []string
+	for _, ev := range a.Events {
+		if !slices.Contains(names, ev.Name) {
+			names = append(names, ev.Name)
+		}
+	}
+	return names
 }
