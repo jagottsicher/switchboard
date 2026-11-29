@@ -176,7 +176,12 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	if t.Store.Paused() {
 		b.WriteString("Messages between agents are paused by the user at the moment.\n")
 	}
-	if len(infos) == 0 {
+	d, current := t.Store.Directory()
+	var remote []talk.RemoteAgent
+	if current {
+		remote = d.RemoteFor(t.Self)
+	}
+	if len(infos) == 0 && len(remote) == 0 {
 		b.WriteString("No other agent is in a team with you, or none of them is running.\n")
 	}
 	for _, s := range infos {
@@ -197,11 +202,63 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 		}
 		b.WriteString("\n")
 	}
+	for _, a := range remote {
+		age := time.Since(a.Seen).Round(time.Second)
+		agent := Agent{Session: a.Addr(), Access: a.Access[t.Self], Status: a.Status, Message: a.Message, Directory: a.Dir}
+		if agent.Status == "" {
+			agent.Status = "no agent"
+		}
+		agents = append(agents, agent)
+		fmt.Fprintf(&b, "- %s: %s (you may %s; on host %s, as of %s ago)", agent.Session, agent.Status, agent.Access, a.Host, age)
+		if a.Dir != "" {
+			fmt.Fprintf(&b, ", in %s", a.Dir)
+		}
+		if a.Message != "" {
+			fmt.Fprintf(&b, ": %s", a.Message)
+		}
+		b.WriteString("\n")
+	}
+	if !current && d.Relay != "" {
+		fmt.Fprintf(&b, "Agents on other hosts are not shown: the relay on %s has not been heard from lately.\n", d.Relay)
+	}
 	return mcp.Result{Text: b.String(), Structured: map[string]any{"self": t.Self, "unread": n, "agents": agents}}, nil
 }
 
+// remoteAgent finds an agent on another host for an address HOST:SESSION, if addr is one.
+func (t *Tools) remoteAgent(addr string) (talk.RemoteAgent, bool, error) {
+	host, query := talk.SplitAddr(addr)
+	if host == "" {
+		return talk.RemoteAgent{}, false, nil
+	}
+	d, current := t.Store.Directory()
+	if host == d.Self {
+		return talk.RemoteAgent{}, false, nil
+	}
+	if !current {
+		return talk.RemoteAgent{}, true, mcp.Errorf("%v", talk.ErrNoRelay)
+	}
+	a, err := d.FindRemote(t.Self, host, query)
+	if err != nil {
+		return talk.RemoteAgent{}, true, mcp.Errorf("%v", err)
+	}
+	return a, true, nil
+}
+
+// localAddr turns SELF:SESSION into SESSION.
+func (t *Tools) localAddr(addr string) string {
+	host, query := talk.SplitAddr(addr)
+	if d, _ := t.Store.Directory(); host != "" && host == d.Self {
+		return query
+	}
+	return addr
+}
+
+var errOnlyStatus = mcp.Errorf("of agents on other hosts, only the status is known here (see list_agents); " +
+	"ask them with send_message instead")
+
 // target finds a visible session by an address and checks the access.
 func (t *Tools) target(addr string, need talk.Access) (sessions.Info, error) {
+	addr = t.localAddr(addr)
 	infos, teams, err := t.visible()
 	if err != nil {
 		return sessions.Info{}, err
@@ -242,6 +299,12 @@ func (t *Tools) readScreen(_ context.Context, args json.RawMessage) (mcp.Result,
 	if err := parse(args, &a); err != nil {
 		return mcp.Result{}, err
 	}
+	if _, remote, err := t.remoteAgent(a.Session); remote {
+		if err != nil {
+			return mcp.Result{}, err
+		}
+		return mcp.Result{}, errOnlyStatus
+	}
 	s, err := t.target(a.Session, talk.See)
 	if err != nil {
 		return mcp.Result{}, err
@@ -268,6 +331,12 @@ func (t *Tools) readHistory(_ context.Context, args json.RawMessage) (mcp.Result
 	if err := parse(args, &a); err != nil {
 		return mcp.Result{}, err
 	}
+	if _, remote, err := t.remoteAgent(a.Session); remote {
+		if err != nil {
+			return mcp.Result{}, err
+		}
+		return mcp.Result{}, errOnlyStatus
+	}
 	s, err := t.target(a.Session, talk.See)
 	if err != nil {
 		return mcp.Result{}, err
@@ -292,6 +361,26 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 	}
 	if err := parse(args, &a); err != nil {
 		return mcp.Result{}, err
+	}
+	if err := t.identity(); err != nil {
+		return mcp.Result{}, err
+	}
+	if ra, remote, err := t.remoteAgent(a.To); remote {
+		if err != nil {
+			return mcp.Result{}, err
+		}
+		teams, err := t.teams()
+		if err != nil {
+			return mcp.Result{}, err
+		}
+		m, err := t.Store.Send(teams, t.Self, ra.Addr(), a.Text, talk.SendOptions{ReplyTo: a.ReplyTo, Files: a.Files})
+		if err != nil {
+			return mcp.Result{}, mcp.Errorf("not sent: %v", err)
+		}
+		d, _ := t.Store.Directory()
+		return mcp.Result{Text: fmt.Sprintf("Queued message %s for %s (%s). The relay on %s delivers it within "+
+			"seconds; an idle agent is woken to read it. Use wait_for_message to wait for an answer, if you need one.",
+			m.ID, ra.Addr(), ra.Status, d.Relay), Structured: map[string]any{"id": m.ID, "to": ra.Addr()}}, nil
 	}
 	s, err := t.target(a.To, talk.Talk)
 	if err != nil {
@@ -404,6 +493,12 @@ func (t *Tools) waitForAgent(ctx context.Context, args json.RawMessage) (mcp.Res
 	if err := parse(args, &a); err != nil {
 		return mcp.Result{}, err
 	}
+	if ra, remote, err := t.remoteAgent(a.Session); remote {
+		if err != nil {
+			return mcp.Result{}, err
+		}
+		return t.waitForRemote(ctx, ra, waitTime(a.TimeoutSeconds))
+	}
 	s, err := t.target(a.Session, talk.See)
 	if err != nil {
 		return mcp.Result{}, err
@@ -427,6 +522,42 @@ func (t *Tools) waitForAgent(ctx context.Context, args json.RawMessage) (mcp.Res
 		}
 		if time.Now().After(deadline) {
 			return mcp.Result{Text: fmt.Sprintf("%s is still working after %s.", s.ID, d)}, nil
+		}
+		interval := 2 * time.Second
+		if t.Poll > 0 {
+			interval = t.Poll
+		}
+		select {
+		case <-ctx.Done():
+			return mcp.Result{}, ctx.Err()
+		case <-time.After(interval):
+		}
+	}
+}
+
+// waitForRemote waits until the directory shows an agent of another host as not working.
+func (t *Tools) waitForRemote(ctx context.Context, ra talk.RemoteAgent, d time.Duration) (mcp.Result, error) {
+	deadline := time.Now().Add(d)
+	for {
+		dir, current := t.Store.Directory()
+		if !current {
+			return mcp.Result{}, mcp.Errorf("%v", talk.ErrNoRelay)
+		}
+		found := false
+		for _, a := range dir.RemoteFor(t.Self) {
+			if a.Addr() != ra.Addr() {
+				continue
+			}
+			found = true
+			if a.Status != string(state.StatusWorking) && a.Status != string(state.StatusUnknown) {
+				return mcp.Result{Text: fmt.Sprintf("%s is %s now.", a.Addr(), a.Status)}, nil
+			}
+		}
+		if !found {
+			return mcp.Result{Text: ra.Addr() + " has ended, or is no longer in your teams."}, nil
+		}
+		if time.Now().After(deadline) {
+			return mcp.Result{Text: fmt.Sprintf("%s is still working after %s.", ra.Addr(), d)}, nil
 		}
 		interval := 2 * time.Second
 		if t.Poll > 0 {

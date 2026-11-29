@@ -1,0 +1,284 @@
+// Package relay carries messages between the agents of different hosts. It runs on the machine
+// that reaches all hosts over ssh, usually where the overview runs: it fetches the outbox of each
+// host, checks the teams of this machine, delivers each message into the receiver's mailbox on
+// its host, and only then removes it from the outbox. It also tells every host which agents of
+// the other hosts its agents may see and talk to, with their status.
+//
+// The relay names the hosts as the configuration does, and this machine by its own name. The
+// host of a sender is stamped by the relay from the host it fetched the message from, so it is
+// never a claim of the sender.
+package relay
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/talk"
+)
+
+// Endpoint is a host as the relay uses it.
+type Endpoint interface {
+	List() ([]sessions.Info, error, error)
+	TalkOutbox() ([]talk.Outgoing, error)
+	TalkAck(ids []string) error
+	TalkDeliver(o talk.Outgoing) (talk.Message, error)
+	TalkDirectory(d talk.Directory) error
+}
+
+// Host is an endpoint with the name the relay knows it by.
+type Host struct {
+	Name string
+	Endpoint
+}
+
+// GiveUpAfter is how long a message waits for a host that cannot be reached before it comes back
+// to its sender.
+var GiveUpAfter = 24 * time.Hour
+
+// Relay carries messages between Hosts. The first host is this machine.
+type Relay struct {
+	Hosts []Host
+	// Teams returns the teams of this machine, which decide between hosts.
+	Teams func() (*talk.Teams, error)
+	// Paused reports whether talking is paused on this machine, which stops forwarding.
+	Paused func() bool
+	Now    func() time.Time
+	// Log, if set, receives what the relay could not do.
+	Log func(format string, args ...any)
+}
+
+func (r *Relay) logf(format string, args ...any) {
+	if r.Log != nil {
+		r.Log(format, args...)
+	}
+}
+
+func (r *Relay) now() time.Time {
+	if r.Now != nil {
+		return r.Now()
+	}
+	return time.Now()
+}
+
+// Stats tells what a cycle did.
+type Stats struct {
+	Delivered, Bounced, Waiting int
+	Offline                     []string
+}
+
+// addr is the address of a session of host h as the teams of the relay see it: a plain session
+// for this machine, HOST:SESSION for others.
+func (r *Relay) addr(h Host, session string) string {
+	if h.Name == r.Hosts[0].Name {
+		return session
+	}
+	return h.Name + ":" + session
+}
+
+// Cycle fetches and delivers what is waiting, and sends every host its directory.
+func (r *Relay) Cycle() (Stats, error) {
+	var st Stats
+	if len(r.Hosts) == 0 {
+		return st, nil
+	}
+	teams, err := r.Teams()
+	if err != nil {
+		return st, err
+	}
+	teams.Self = r.Hosts[0].Name
+	lists := map[string][]sessions.Info{}
+	for _, h := range r.Hosts {
+		infos, _, err := h.List()
+		if err != nil {
+			st.Offline = append(st.Offline, h.Name)
+			continue
+		}
+		lists[h.Name] = infos
+	}
+	r.sendDirectories(teams, lists)
+	if r.Paused != nil && r.Paused() {
+		return st, nil
+	}
+	for _, from := range r.Hosts {
+		if _, ok := lists[from.Name]; !ok {
+			continue
+		}
+		out, err := from.TalkOutbox()
+		if err != nil {
+			r.logf("%s: reading the outbox: %v", from.Name, err)
+			continue
+		}
+		var done []string
+		for _, o := range out {
+			switch r.forward(teams, lists, from, o) {
+			case delivered:
+				st.Delivered++
+				done = append(done, o.Message.ID)
+			case bounced:
+				st.Bounced++
+				done = append(done, o.Message.ID)
+			case waiting:
+				st.Waiting++
+			}
+		}
+		if len(done) > 0 {
+			if err := from.TalkAck(done); err != nil {
+				// The receivers drop what they get twice, so the next cycle may deliver again.
+				r.logf("%s: acknowledging %d messages: %v", from.Name, len(done), err)
+			}
+		}
+	}
+	return st, nil
+}
+
+type outcome int
+
+const (
+	delivered outcome = iota
+	bounced
+	waiting
+)
+
+func (r *Relay) host(name string) (Host, bool) {
+	for _, h := range r.Hosts {
+		if h.Name == name {
+			return h, true
+		}
+	}
+	return Host{}, false
+}
+
+// forward delivers one message from the outbox of host from.
+func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, from Host, o talk.Outgoing) outcome {
+	m := o.Message
+	// The relay knows where the message came from; the sender does not get to say.
+	m.From.Host = from.Name
+	bounce := func(reason string) outcome {
+		note := talk.BounceNote(o.Message, reason)
+		if m.From.Session != "" {
+			if _, err := from.TalkDeliver(note); err != nil {
+				r.logf("%s: telling %s that a message could not be delivered: %v", from.Name, m.From.Session, err)
+			}
+		}
+		r.logf("%s: message %s to %s not delivered: %s", from.Name, m.ID, m.To.Addr(), reason)
+		return bounced
+	}
+	to, ok := r.host(m.To.Host)
+	if !ok {
+		return bounce(fmt.Sprintf("the relay knows no host %q", m.To.Host))
+	}
+	infos, online := lists[to.Name]
+	if !online {
+		if r.now().Sub(m.Time) > GiveUpAfter {
+			return bounce(fmt.Sprintf("host %s could not be reached for %s", to.Name, GiveUpAfter))
+		}
+		return waiting
+	}
+	alive := false
+	for _, s := range infos {
+		if s.ID == m.To.Session {
+			alive = true
+		}
+	}
+	if !alive {
+		return bounce(fmt.Sprintf("session %s has ended", m.To.Session))
+	}
+	if m.From.Session != "" && teams.Access(r.addr(from, m.From.Session), r.addr(to, m.To.Session)) < talk.Talk {
+		return bounce("no team lets these sessions talk")
+	}
+	o.Message = m
+	if _, err := to.TalkDeliver(o); err != nil {
+		if strings.Contains(err.Error(), "has ended") {
+			return bounce(err.Error())
+		}
+		r.logf("%s: delivering %s: %v", to.Name, m.ID, err)
+		return waiting
+	}
+	return delivered
+}
+
+// sendDirectories tells every host which agents of the other hosts its agents may see and talk
+// to.
+func (r *Relay) sendDirectories(teams *talk.Teams, lists map[string][]sessions.Info) {
+	now := r.now()
+	for _, h := range r.Hosts {
+		mine, ok := lists[h.Name]
+		if !ok {
+			continue
+		}
+		d := talk.Directory{Self: h.Name, Relay: r.Hosts[0].Name, Updated: now}
+		for _, other := range r.Hosts {
+			if other.Name == h.Name {
+				continue
+			}
+			for _, s := range lists[other.Name] {
+				a := talk.RemoteAgent{Host: other.Name, Session: s.ID, Name: s.Name, Status: string(s.Status),
+					Message: s.Message, Seen: now, Access: map[string]string{}}
+				if s.Agent != nil {
+					a.Dir = s.Agent.Cwd
+				}
+				for _, me := range mine {
+					if acc := teams.Access(r.addr(h, me.ID), r.addr(other, s.ID)); acc >= talk.See {
+						a.Access[me.ID] = acc.String()
+					}
+				}
+				if len(a.Access) > 0 {
+					d.Agents = append(d.Agents, a)
+				}
+			}
+		}
+		if err := h.TalkDirectory(d); err != nil {
+			r.logf("%s: sending the directory: %v", h.Name, err)
+		}
+	}
+}
+
+// Local is this machine as an endpoint of the relay.
+type Local struct {
+	Machine interface {
+		List() ([]sessions.Info, error, error)
+	}
+	Store *talk.Store
+}
+
+func (l Local) List() ([]sessions.Info, error, error)             { return l.Machine.List() }
+func (l Local) TalkOutbox() ([]talk.Outgoing, error)              { return l.Store.Outbox() }
+func (l Local) TalkAck(ids []string) error                        { l.Store.AckOutbox(ids); return nil }
+func (l Local) TalkDeliver(o talk.Outgoing) (talk.Message, error) { return l.Store.Deliver(o) }
+func (l Local) TalkDirectory(d talk.Directory) error              { return l.Store.SetDirectory(d) }
+
+// New returns the relay for this machine, named name, with the given other hosts, which must
+// carry the operations of a relay, as host.Remote does.
+func New(name string, local Local, hosts []NamedHost, teams func() (*talk.Teams, error)) *Relay {
+	r := &Relay{Teams: teams, Paused: local.Store.Paused}
+	r.Hosts = append(r.Hosts, Host{Name: name, Endpoint: local})
+	for _, h := range hosts {
+		if e, ok := h.Host.(Endpoint); ok && h.Name != name {
+			r.Hosts = append(r.Hosts, Host{Name: h.Name, Endpoint: e})
+		}
+	}
+	return r
+}
+
+// NamedHost is a host of the configuration.
+type NamedHost struct {
+	Name string
+	Host any
+}
+
+// Name returns the name of this machine among the hosts of the relay: configured, or the short
+// host name.
+func Name(configured string) string {
+	if configured != "" {
+		return configured
+	}
+	name, _ := os.Hostname()
+	name, _, _ = strings.Cut(name, ".")
+	if name == "" {
+		name = "local"
+	}
+	return name
+}

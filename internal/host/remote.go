@@ -18,6 +18,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // Swappable for tests.
@@ -296,6 +297,33 @@ func (r *Remote) Find(query string) (screen.Session, int, error) {
 		return screen.Session{}, 0, fmt.Errorf("%s: no session in response", r.name)
 	}
 	return *resp.Session, resp.Window, nil
+}
+
+// TalkOutbox returns the messages in the outbox of the host, for a relay.
+func (r *Remote) TalkOutbox() ([]talk.Outgoing, error) {
+	resp, err := r.call(request{Op: opTalkOutbox})
+	return resp.Outbox, err
+}
+
+// TalkAck removes delivered messages from the outbox of the host.
+func (r *Remote) TalkAck(ids []string) error {
+	_, err := r.call(request{Op: opTalkAck, IDs: ids})
+	return err
+}
+
+// TalkDeliver puts a message into a mailbox on the host.
+func (r *Remote) TalkDeliver(o talk.Outgoing) (talk.Message, error) {
+	resp, err := r.call(request{Op: opTalkDeliver, Outgoing: &o})
+	if resp.Message == nil {
+		return talk.Message{}, err
+	}
+	return *resp.Message, err
+}
+
+// TalkDirectory tells the host which agents of other hosts its agents may see and talk to.
+func (r *Remote) TalkDirectory(d talk.Directory) error {
+	_, err := r.call(request{Op: opTalkDirectory, Directory: &d})
+	return err
 }
 
 func (r *Remote) Snapshot(id string, window int) ([]string, error) {

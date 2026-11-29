@@ -10,8 +10,10 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/relay"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 func on(hostName string, s sessions.Info) sessions.Info {
@@ -138,6 +140,7 @@ func TestBrokenConfigKeepsTheLocalOverview(t *testing.T) {
 }
 
 func TestConfiguredHostsAreRegistered(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	orig := loadConfig
 	t.Cleanup(func() {
 		loadConfig = orig
@@ -152,5 +155,42 @@ func TestConfiguredHostsAreRegistered(t *testing.T) {
 	}
 	if h, err := ownHosts.lookup("box"); err != nil || h.Name() != "box" {
 		t.Errorf("lookup(box) = %v, %v", h, err)
+	}
+}
+
+func TestOverviewRelaysWithHosts(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	orig, origRun := loadConfig, runRelay
+	t.Cleanup(func() {
+		loadConfig, runRelay = orig, origRun
+		delete(ownHosts, "box")
+	})
+	loadConfig = func() (config.Config, error) {
+		return config.Config{Hosts: []config.Host{{Name: "box"}}}, nil
+	}
+	runs := make(chan struct{}, 4)
+	release := make(chan struct{})
+	runRelay = func(*relay.Relay, *talk.Store) { runs <- struct{}{}; <-release }
+	m, _ := newFromConfig("")
+	if m.relay == nil || len(m.relay.Hosts) != 2 || m.relay.Hosts[1].Name != "box" {
+		t.Fatalf("relay %+v", m.relay)
+	}
+	cmd := m.relayCmd()
+	if cmd == nil {
+		t.Fatal("no relay cycle")
+	}
+	go cmd()
+	<-runs
+	if m.relayCmd() != nil {
+		t.Error("a second cycle started while one runs")
+	}
+	close(release)
+
+	off := false
+	loadConfig = func() (config.Config, error) {
+		return config.Config{Hosts: []config.Host{{Name: "box"}}, Talk: config.Talk{Relay: &off}}, nil
+	}
+	if m, _ := newFromConfig(""); m.relay != nil {
+		t.Error("relay = false still relays")
 	}
 }
