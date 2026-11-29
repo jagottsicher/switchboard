@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"regexp"
 	"strings"
@@ -225,8 +226,33 @@ func limitsText(limits []state.Limit) string {
 		case p >= state.LimitWarning:
 			style = styleLimitWarning
 		}
-		b.WriteString(styleDim.Render("· ") + style.Render(fmt.Sprintf("%s %d%%", l.Window, l.Percent())) + styleDim.Render(" "))
+		b.WriteString(styleDim.Render("· ") + style.Render(fmt.Sprintf("%s %s %d%%", l.Window, bar(l.UsedPercent), l.Percent())) +
+			styleDim.Render(" "))
 	}
+	return b.String()
+}
+
+// barWidth is the width of a usage bar; each of its cells stands for 100/barWidth percent.
+const barWidth = 5
+
+// eighths are the blocks for a part of a cell, from one eighth to seven eighths.
+var eighths = []rune{'▏', '▎', '▍', '▌', '▋', '▊', '▉'}
+
+// bar draws percent as a bar of block elements, barWidth cells wide: a full block for each 20 %,
+// and a partial block for the rest, rounded down to an eighth of a cell, so that the bar never
+// shows more than is used. Any use above zero shows at least the smallest block.
+func bar(percent float64) string {
+	steps := int(math.Floor(min(max(percent, 0), 100) / 100 * barWidth * 8))
+	if steps == 0 && percent > 0 {
+		steps = 1
+	}
+	var b strings.Builder
+	b.WriteString(strings.Repeat("█", steps/8))
+	if rest := steps % 8; rest > 0 {
+		b.WriteRune(eighths[rest-1])
+	}
+	cells := steps/8 + min(steps%8, 1)
+	b.WriteString(strings.Repeat(" ", barWidth-cells))
 	return b.String()
 }
 
@@ -248,17 +274,24 @@ func (m Model) peekView(rows int) string {
 		}
 	}
 	if ok {
+		// Hints that do not fit are left out whole, instead of being cut in the middle.
+		var hints []string
 		switch {
 		case m.peekID != s.Key():
 		case m.peekScroll > 0:
-			title += styleDim.Render(fmt.Sprintf("· %d lines up, paused (pgdn, esc: live) ", m.peekScroll))
+			hints = append(hints, fmt.Sprintf("· %d lines up, paused (pgdn, esc: live) ", m.peekScroll))
 		case len(m.peekLines) > rows-1:
-			title += styleDim.Render("· pgup scroll ")
+			hints = append(hints, "· pgup scroll ")
 		}
 		if !m.showHistory && !m.showMessages {
-			title += styleDim.Render("· h history ")
+			hints = append(hints, "· h history ")
 			if m.guest == nil {
-				title += styleDim.Render("· m messages ")
+				hints = append(hints, "· m messages ")
+			}
+		}
+		for _, h := range hints {
+			if ansi.StringWidth(title)+ansi.StringWidth(h)+3 <= m.width {
+				title += styleDim.Render(h)
 			}
 		}
 	}
