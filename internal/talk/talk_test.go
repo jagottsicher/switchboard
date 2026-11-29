@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -273,5 +274,102 @@ func TestPrune(t *testing.T) {
 	}
 	if _, err := os.Stat(s.boxDir("")); err != nil {
 		t.Error("the shell's mailbox was removed")
+	}
+}
+
+func quickWaits(t *testing.T) {
+	t.Helper()
+	oFor, oPoll, oPPID := WaitFor, WaitPoll, getppid
+	t.Cleanup(func() { WaitFor, WaitPoll, getppid = oFor, oPoll, oPPID })
+	WaitFor, WaitPoll = 3*time.Second, 5*time.Millisecond
+}
+
+func TestWaitWakesForMail(t *testing.T) {
+	s, teams := world(t)
+	quickWaits(t)
+	get := func() (*Teams, error) { return teams, nil }
+	done := make(chan string, 1)
+	go func() {
+		result, nudge := s.Wait("2.web", get)
+		if result != WaitWoke {
+			nudge = "ended"
+		}
+		done <- nudge
+	}()
+	time.Sleep(30 * time.Millisecond)
+	s.Send(teams, "1.api", "web", "the API is ready", SendOptions{})
+	select {
+	case nudge := <-done:
+		if !strings.Contains(nudge, "1 unread message") || strings.Contains(nudge, "the API is ready") {
+			t.Errorf("nudge %q", nudge)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("the waiter did not wake")
+	}
+}
+
+func TestWaitEnds(t *testing.T) {
+	s, teams := world(t)
+	quickWaits(t)
+	get := func() (*Teams, error) { return teams, nil }
+
+	// A newer waiter takes over.
+	first := make(chan int, 1)
+	go func() { r, _ := s.Wait("2.web", get); first <- r }()
+	time.Sleep(30 * time.Millisecond)
+	second := make(chan int, 1)
+	go func() { r, _ := s.Wait("2.web", get); second <- r }()
+	select {
+	case r := <-first:
+		if r != WaitEnded {
+			t.Errorf("the old waiter returned %d", r)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("the old waiter did not end")
+	}
+	s.claimWaiter("2.web", "test") // ends the second one too
+	<-second
+
+	// The agent went away.
+	ppid := 100
+	var mu sync.Mutex
+	getppid = func() int { mu.Lock(); defer mu.Unlock(); return ppid }
+	gone := make(chan int, 1)
+	go func() { r, _ := s.Wait("1.api", get); gone <- r }()
+	time.Sleep(30 * time.Millisecond)
+	mu.Lock()
+	ppid = 1
+	mu.Unlock()
+	select {
+	case r := <-gone:
+		if r != WaitEnded {
+			t.Errorf("returned %d", r)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("the waiter outlived its agent")
+	}
+
+	// A team without wake does not wake.
+	quiet := &Teams{Teams: []Team{{Name: "q", Members: []string{"api", "web"}, Allow: "talk", Wake: ptr(false)}}}
+	s.Send(quiet, "1.api", "web", "no hurry", SendOptions{})
+	WaitFor = 100 * time.Millisecond
+	getppid = os.Getppid
+	if r, _ := s.Wait("2.web", func() (*Teams, error) { return quiet, nil }); r != WaitEnded {
+		t.Error("woke for a team without wake")
+	}
+}
+
+func TestRemindOnce(t *testing.T) {
+	s, teams := world(t)
+	if _, ok := s.RemindOnce("2.web", teams); ok {
+		t.Error("reminded without mail")
+	}
+	s.Send(teams, "1.api", "web", "hello", SendOptions{})
+	nudge, ok := s.RemindOnce("2.web", teams)
+	if !ok || !strings.Contains(RemindJSON(nudge), `"decision":"block"`) {
+		t.Errorf("RemindOnce = %q, %v", nudge, ok)
+	}
+	if _, ok := s.RemindOnce("2.web", teams); ok {
+		t.Error("reminded twice for the same mail")
 	}
 }

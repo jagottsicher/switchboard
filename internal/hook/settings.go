@@ -18,6 +18,11 @@ type hookEvent struct {
 	ToolMatcher bool
 	// Timeout overrides the timeout of the agent for this event, if the agent limits it.
 	Timeout int
+	// Suffix follows "hook" in the command, such as " wake" for the hook that wakes the agent
+	// for messages.
+	Suffix string
+	// AsyncRewake runs the hook in the background; exit status 2 wakes the agent.
+	AsyncRewake bool
 }
 
 // Agent describes how one agent takes hooks: which events switchboard subscribes to, where its
@@ -49,6 +54,9 @@ var Events = []hookEvent{
 	{Name: "PermissionRequest", ToolMatcher: true},
 	{Name: "Notification"},
 	{Name: "Stop"},
+	// Waits in the background after each turn and wakes the agent when a message arrives from
+	// a colleague of its team. It ends by itself when a newer one starts or the agent quits.
+	{Name: "Stop", Suffix: " wake", AsyncRewake: true, Timeout: 86400},
 	{Name: "StopFailure"},
 	{Name: "SessionEnd"},
 }
@@ -66,6 +74,8 @@ var (
 		{Name: "PermissionRequest", ToolMatcher: true},
 		{Name: "PostToolUse", ToolMatcher: true},
 		{Name: "Stop"},
+		// Codex cannot be woken while idle; at the end of a turn it is told to read new mail.
+		{Name: "Stop", Suffix: " remind"},
 		{Name: "Interrupt", Timeout: 3},
 		{Name: "SessionEnd", Timeout: 3},
 	}}
@@ -77,6 +87,8 @@ var (
 			{Name: "AfterTool", ToolMatcher: true},
 			{Name: "Notification"},
 			{Name: "AfterAgent"},
+			// Gemini CLI cannot be woken while idle; at the end of a turn it is told to read new mail.
+			{Name: "AfterAgent", Suffix: " remind"},
 			{Name: "SessionEnd"},
 		}}
 	Agents = []Agent{ClaudeCode, Codex, Gemini}
@@ -138,6 +150,16 @@ var (
 // switchboard binary, shell-quoted, followed by "hook". Paths of temporary builds (go run, test
 // binaries) are rejected because they disappear.
 func Command() (string, error) {
+	path, err := BinaryPath()
+	if err != nil {
+		return "", err
+	}
+	return shellQuote(path) + " hook", nil
+}
+
+// BinaryPath returns the path of the switchboard binary for the agents' settings: as found in
+// the PATH, not with links resolved. Paths of temporary builds are rejected.
+func BinaryPath() (string, error) {
 	path, err := lookPath("switchboard")
 	if err == nil {
 		path, err = filepath.Abs(path)
@@ -161,7 +183,7 @@ func Command() (string, error) {
 				"for example with go install, or pass --command", p)
 		}
 	}
-	return shellQuote(path) + " hook", nil
+	return path, nil
 }
 
 // shellQuote quotes s for sh if it contains anything but safe characters.
@@ -182,7 +204,11 @@ func shellQuote(s string) string {
 // IsSwitchboardCommand reports whether a hook command runs `switchboard hook` or `swb hook`,
 // with any path.
 func IsSwitchboardCommand(cmd string) bool {
-	rest, ok := strings.CutSuffix(strings.TrimSpace(cmd), " hook")
+	cmd = strings.TrimSpace(cmd)
+	for _, mode := range []string{" wake", " remind"} {
+		cmd = strings.TrimSuffix(cmd, mode)
+	}
+	rest, ok := strings.CutSuffix(cmd, " hook")
 	if !ok {
 		return false
 	}
@@ -247,10 +273,11 @@ func shellUnquote(s string) (string, bool) {
 
 // hookEntry is one command hook in the settings.
 type hookEntry struct {
-	Name    string `json:"name,omitempty"`
-	Type    string `json:"type"`
-	Command string `json:"command"`
-	Timeout int    `json:"timeout,omitempty"`
+	Name        string `json:"name,omitempty"`
+	Type        string `json:"type"`
+	Command     string `json:"command"`
+	Timeout     int    `json:"timeout,omitempty"`
+	AsyncRewake bool   `json:"asyncRewake,omitempty"`
 }
 
 // matcherGroup is one entry in the list of an event.
@@ -264,7 +291,8 @@ func (a Agent) ourGroup(ev hookEvent, command string) matcherGroup {
 	if ev.Timeout != 0 {
 		timeout = ev.Timeout
 	}
-	g := matcherGroup{Hooks: []hookEntry{{Name: a.EntryName, Type: "command", Command: command, Timeout: timeout}}}
+	g := matcherGroup{Hooks: []hookEntry{{Name: a.EntryName, Type: "command", Command: command + ev.Suffix,
+		Timeout: timeout, AsyncRewake: ev.AsyncRewake}}}
 	if ev.ToolMatcher {
 		g.Matcher = "*"
 	}
@@ -278,12 +306,20 @@ func Snippet(command string) ([]byte, error) { return ClaudeCode.Snippet(command
 // `hooks print`.
 func (a Agent) Snippet(command string) ([]byte, error) {
 	hooks := object{}
+	groups := map[string][]matcherGroup{}
+	var names []string
 	for _, ev := range a.Events {
-		raw, err := marshalJSON([]matcherGroup{a.ourGroup(ev, command)})
+		if _, ok := groups[ev.Name]; !ok {
+			names = append(names, ev.Name)
+		}
+		groups[ev.Name] = append(groups[ev.Name], a.ourGroup(ev, command))
+	}
+	for _, name := range names {
+		raw, err := marshalJSON(groups[name])
 		if err != nil {
 			return nil, err
 		}
-		hooks = hooks.set(ev.Name, raw)
+		hooks = hooks.set(name, raw)
 	}
 	hooksRaw, err := hooks.marshal()
 	if err != nil {
@@ -663,4 +699,118 @@ func WriteSettings(path string, data []byte, backup string) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), target)
+}
+
+// MergeAllow adds rule to permissions.allow of a settings file, or removes it with remove, and
+// keeps everything else as it is.
+func MergeAllow(settings []byte, rule string, remove bool) (out []byte, changed bool, err error) {
+	root, err := parseObject(nonEmpty(settings))
+	if err != nil {
+		return nil, false, err
+	}
+	perms := object{}
+	if raw, ok := root.get("permissions"); ok {
+		if perms, err = parseObject(raw); err != nil {
+			return nil, false, fmt.Errorf(`"permissions": %w`, err)
+		}
+	}
+	var allow []json.RawMessage
+	if raw, ok := perms.get("allow"); ok {
+		if err := json.Unmarshal(raw, &allow); err != nil {
+			return nil, false, fmt.Errorf(`"permissions.allow": %w`, err)
+		}
+	}
+	quoted, _ := marshalJSON(rule)
+	var kept []json.RawMessage
+	found := false
+	for _, a := range allow {
+		var v string
+		if json.Unmarshal(a, &v) == nil && v == rule {
+			found = true
+			if remove {
+				continue
+			}
+		}
+		kept = append(kept, a)
+	}
+	if !found && !remove {
+		kept = append(kept, quoted)
+	}
+	if (found && !remove) || (!found && remove) {
+		return settings, false, nil
+	}
+	if len(kept) == 0 {
+		perms = perms.del("allow")
+	} else {
+		raw, err := marshalJSON(kept)
+		if err != nil {
+			return nil, false, err
+		}
+		perms = perms.set("allow", raw)
+	}
+	if len(perms) == 0 {
+		root = root.del("permissions")
+	} else {
+		raw, err := perms.marshal()
+		if err != nil {
+			return nil, false, err
+		}
+		root = root.set("permissions", raw)
+	}
+	out, err = indent(root)
+	return out, err == nil, err
+}
+
+// MCPServer is an entry of mcpServers in a JSON settings file.
+type MCPServer struct {
+	Command string            `json:"command"`
+	Args    []string          `json:"args"`
+	Env     map[string]string `json:"env,omitempty"`
+}
+
+// MergeMCPServer sets mcpServers.NAME of a settings file to server, or removes it with remove.
+func MergeMCPServer(settings []byte, name string, server MCPServer, remove bool) (out []byte, changed bool, err error) {
+	root, err := parseObject(nonEmpty(settings))
+	if err != nil {
+		return nil, false, err
+	}
+	servers := object{}
+	if raw, ok := root.get("mcpServers"); ok {
+		if servers, err = parseObject(raw); err != nil {
+			return nil, false, fmt.Errorf(`"mcpServers": %w`, err)
+		}
+	}
+	if remove {
+		if _, ok := servers.get(name); !ok {
+			return settings, false, nil
+		}
+		servers = servers.del(name)
+	} else {
+		raw, err := marshalJSON(server)
+		if err != nil {
+			return nil, false, err
+		}
+		servers = servers.set(name, raw)
+	}
+	if len(servers) == 0 {
+		root = root.del("mcpServers")
+	} else {
+		raw, err := servers.marshal()
+		if err != nil {
+			return nil, false, err
+		}
+		root = root.set("mcpServers", raw)
+	}
+	out, err = indent(root)
+	if err != nil {
+		return nil, false, err
+	}
+	return out, !sameJSON(settings, out), nil
+}
+
+func nonEmpty(data []byte) []byte {
+	if len(bytes.TrimSpace(data)) == 0 {
+		return []byte("{}")
+	}
+	return data
 }
