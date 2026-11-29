@@ -36,18 +36,55 @@ func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string)
 		return WaitEnded, ""
 	}
 	deadline := now().Add(WaitFor)
+	lastCheck := now()
 	for now().Before(deadline) {
 		if getppid() != parent || s.waiter(session) != token {
 			return WaitEnded, ""
 		}
-		if t, err := teams(); err == nil && s.wakeWanted(session, t) {
-			if ok, nudge, err := s.ClaimWake(session); err == nil && ok {
-				return WaitWoke, nudge
+		// The parent of the waiter may be a shell that outlives the agent, so the session itself
+		// is checked from time to time as well.
+		if now().Sub(lastCheck) >= AliveCheck {
+			lastCheck = now()
+			if !sessionAlive(session) {
+				return WaitEnded, ""
 			}
 		}
-		time.Sleep(WaitPoll)
+		poll := WaitPoll
+		if t, err := teams(); err == nil {
+			if s.wakeWanted(session, t) {
+				if ok, nudge, err := s.ClaimWake(session); err == nil && ok {
+					return WaitWoke, nudge
+				}
+			}
+			if !t.WakesAny(session) {
+				// No team wakes this session: look rarely, and only to notice a new team.
+				poll = IdlePoll
+			}
+		}
+		time.Sleep(poll)
 	}
 	return WaitEnded, ""
+}
+
+// AliveCheck is how often the waiter checks that its session still exists; IdlePoll is how often
+// it looks when no team wakes the session.
+var (
+	AliveCheck = 30 * time.Second
+	IdlePoll   = 30 * time.Second
+)
+
+// sessionAlive reports whether the screen session still exists; a failure to list counts as yes.
+func sessionAlive(session string) bool {
+	list, err := ListSessions()
+	if err != nil {
+		return true
+	}
+	for _, s := range list {
+		if s.ID == session {
+			return true
+		}
+	}
+	return false
 }
 
 // wakeWanted reports whether an unread message of session comes from a sender whose team wakes

@@ -222,3 +222,18 @@ func TestOutsideScreen(t *testing.T) {
 		t.Errorf("not a tool error: %v", err)
 	}
 }
+
+func TestWaitingInVainIsCapped(t *testing.T) {
+	api, _, _ := setup(t)
+	orig := talk.MaxEmptyWaits
+	talk.MaxEmptyWaits = 2
+	t.Cleanup(func() { talk.MaxEmptyWaits = orig })
+	for range 2 {
+		if out, err := call(t, api, "wait_for_message", `{"timeout_seconds":1}`); err != nil || !strings.Contains(out, "No message arrived") {
+			t.Fatalf("wait: %v %s", err, out)
+		}
+	}
+	if _, err := call(t, api, "wait_for_message", `{"timeout_seconds":1}`); err == nil || !strings.Contains(err.Error(), "nobody answered") {
+		t.Errorf("third wait: %v", err)
+	}
+}

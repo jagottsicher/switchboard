@@ -372,6 +372,9 @@ func (t *Tools) waitForMessage(ctx context.Context, args json.RawMessage) (mcp.R
 	if err := t.identity(); err != nil {
 		return mcp.Result{}, err
 	}
+	if t.Store.EmptyWaits(t.Self) >= talk.MaxEmptyWaits {
+		return mcp.Result{}, mcp.Errorf("%v", talk.ErrNobodyAnswers)
+	}
 	d := waitTime(a.TimeoutSeconds)
 	deadline := time.Now().Add(d)
 	for {
@@ -385,6 +388,7 @@ func (t *Tools) waitForMessage(ctx context.Context, args json.RawMessage) (mcp.R
 			}
 		}
 		if time.Now().After(deadline) {
+			t.Store.RecordEmptyWait(t.Self)
 			return mcp.Result{Text: fmt.Sprintf("No message arrived within %s.", d)}, nil
 		}
 		select {

@@ -279,9 +279,9 @@ func TestPrune(t *testing.T) {
 
 func quickWaits(t *testing.T) {
 	t.Helper()
-	oFor, oPoll, oPPID := WaitFor, WaitPoll, getppid
-	t.Cleanup(func() { WaitFor, WaitPoll, getppid = oFor, oPoll, oPPID })
-	WaitFor, WaitPoll = 3*time.Second, 5*time.Millisecond
+	oFor, oPoll, oPPID, oIdle := WaitFor, WaitPoll, getppid, IdlePoll
+	t.Cleanup(func() { WaitFor, WaitPoll, getppid, IdlePoll = oFor, oPoll, oPPID, oIdle })
+	WaitFor, WaitPoll, IdlePoll = 3*time.Second, 5*time.Millisecond, 5*time.Millisecond
 }
 
 func TestWaitWakesForMail(t *testing.T) {
@@ -371,5 +371,37 @@ func TestRemindOnce(t *testing.T) {
 	}
 	if _, ok := s.RemindOnce("2.web", teams); ok {
 		t.Error("reminded twice for the same mail")
+	}
+}
+
+func TestWaitEndsWhenTheSessionIsGone(t *testing.T) {
+	s, teams := world(t)
+	quickWaits(t)
+	oCheck := AliveCheck
+	AliveCheck = 10 * time.Millisecond
+	t.Cleanup(func() { AliveCheck = oCheck })
+	done := make(chan int, 1)
+	// 9.gone is not among the sessions of the world.
+	go func() { r, _ := s.Wait("9.gone", func() (*Teams, error) { return teams, nil }); done <- r }()
+	select {
+	case r := <-done:
+		if r != WaitEnded {
+			t.Errorf("returned %d", r)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("the waiter outlived its session")
+	}
+}
+
+func TestEmptyWaits(t *testing.T) {
+	s, _ := world(t)
+	for range 3 {
+		s.RecordEmptyWait("1.api")
+	}
+	if n := s.EmptyWaits("1.api"); n != 3 {
+		t.Errorf("EmptyWaits = %d", n)
+	}
+	if n := s.EmptyWaits("2.web"); n != 0 {
+		t.Errorf("EmptyWaits of another session = %d", n)
 	}
 }

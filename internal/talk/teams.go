@@ -150,6 +150,11 @@ func (t *Teams) Wakes(from, to string) bool {
 	return false
 }
 
+// WakesAny reports whether any team wakes the session for messages.
+func (t *Teams) WakesAny(id string) bool {
+	return t.Wakes("", id)
+}
+
 // Member reports whether the session belongs to any team.
 func (t *Teams) Member(id string) bool {
 	for _, team := range t.Teams {
