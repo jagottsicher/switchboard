@@ -412,7 +412,7 @@ func (s *Store) Messages(session string, all, markRead bool) ([]Message, error) 
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	if markRead && len(out) > 0 {
-		s.addLog(LogEntry{Event: "read", To: PartyOf(session), Detail: fmt.Sprintf("%d messages", len(out))})
+		s.addLog(LogEntry{Event: "read", To: PartyOf(session), Detail: count(len(out), "message")})
 	}
 	return out, nil
 }
@@ -595,4 +595,12 @@ func (s *Store) Log(max int, session string) ([]LogEntry, error) {
 		entries = entries[len(entries)-max:]
 	}
 	return entries, nil
+}
+
+// count says "1 message" or "2 messages".
+func count(n int, word string) string {
+	if n == 1 {
+		return fmt.Sprintf("1 %s", word)
+	}
+	return fmt.Sprintf("%d %ss", n, word)
 }

@@ -2,7 +2,7 @@
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
-<p align="center"><img src="docs/images/switchboard-logo.png" alt="switchboard" width="320"></p>
+<img src="docs/images/switchboard-logo.png" alt="switchboard" width="160">
 
 # switchboard
 
@@ -34,7 +34,7 @@ switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
   49876.spring-batch         idle     17m   attached  ~/src/spring-batch
   53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
   40011.notes                -        -     detached
-── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll · h history ────────────────────
+── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll · h history · m messages ───────
 ⏺ Line items are rounded before they are summed now, and the new test passes.
 
  Bash command
@@ -74,6 +74,7 @@ look at the history with `h`, and start a new agent with `n`.
 - [Agent status](#agent-status)
 - [Notifications](#notifications)
 - [Several hosts](#several-hosts)
+- [Agents that talk to each other](#agents-that-talk-to-each-other)
 - [Guests](#guests)
 - [Known limitations](#known-limitations)
 - [Roadmap](#roadmap)
@@ -105,6 +106,9 @@ look at the history with `h`, and start a new agent with `n`.
   directory you type, on any host. `switchboard new` does the same on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
+- **Let agents work together.** Agents in a team see each other, exchange messages and files,
+  and wait for each other; an idle agent is woken when a message arrives for it. Limits, a log
+  and a pause keep it under control.
 - **Let others in.** Share sessions with colleagues, who connect with any ssh client and see
   only what you shared: to watch, to send input and answer dialogs, or to attach. Everything they
   do is logged, and taking a share back applies at once.
@@ -141,18 +145,30 @@ switchboard assumes one way of working, and fits best if you follow it:
 
 ### Why screen and not tmux
 
-switchboard is deliberately built for GNU screen only, and does not support tmux:
+switchboard supports GNU screen only, on purpose:
 
-- screen is preinstalled or one package away on almost every Unix system, including old and
-  minimal servers where agents often run.
-- It works with your existing sessions. There is nothing to configure in screen, no plugin and
-  no special session type: sessions you started by hand show up just like the ones started with
-  `switchboard new`.
-- screen can be controlled from outside: `screen -X stuff` types into a session and
-  `screen -X hardcopy` reads its screen. switchboard needs nothing else.
-- `screen -x` shares a session instead of taking it over. switchboard always attaches this way,
-  so a session that is attached in another terminal, for example on your laptop, stays attached
-  there, and both see the same screen.
+- **One process per session.** Every screen session is a server of its own. One that hangs,
+  crashes or is killed takes no other session along. tmux keeps all sessions of a user in one
+  server process; when it goes, every agent goes with it. For agents that run for hours, often
+  unattended, one process holding all of them is one point of failure for all of them.
+- **Nothing shared by default.** Each screen session has its own environment, options and copy
+  buffer. In tmux, the global environment, the global options and the paste buffers belong to the
+  server and reach every session. switchboard's own sharing between agents is explicit, limited
+  and logged.
+- **Available everywhere.** screen is preinstalled or one package away on practically every
+  Unix system, including old and minimal servers; the packages of switchboard install it.
+- **Everything switchboard needs, without a client or configuration.** `screen -ls` lists,
+  `screen -X hardcopy` reads, `screen -X stuff` types, `screen -x` shares, for any session, also
+  those you started by hand.
+- **Exact rather than broad.** Answering dialogs safely means knowing exactly what the
+  multiplexer delivers. Every quirk of screen 4.09 and 5 is known, tested and handled; a second
+  multiplexer would double every one of these surfaces, where a mistake sends a wrong choice to
+  an agent.
+
+tmux has strengths, such as a richer `capture-pane` and scripting; the
+[wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) explains why
+they do not change the decision. Use whatever you like for your own terminal; switchboard only
+needs the agents in screen sessions.
 
 ### Tips
 
@@ -292,6 +308,7 @@ refreshes every two seconds.
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |
 | `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter |
 | `h` | Show the history of the selected agent instead of its screen, and back |
+| `m` | Show the messages the selected session sent and received, and back |
 | `n` | Start a new agent: type its directory, and it starts on the host of the selected session |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
@@ -367,6 +384,9 @@ switchboard notifications test                  # send a test alert to the confi
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
+switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
 switchboard unshare SESSION [GUEST...]          # take shares back
@@ -576,6 +596,117 @@ Attaching to a remote session runs `ssh -t HOST screen -x SESSION` and shares th
 which ssh keeps open for ten minutes after the last use. A host that cannot be reached is marked
 offline and tried again after 30 seconds; the other hosts are not held up by it.
 
+## Agents that talk to each other
+
+The agents in your sessions can work together instead of side by side. A backend agent tells the
+frontend agent that the new endpoint is ready and sends the API description along; a coordinating
+agent hands out tasks, waits for the others and collects their results; an agent stuck on a
+question asks the one that wrote the code. switchboard connects them, wakes the one a message is
+for, and keeps all of it under your control.
+
+```sh
+switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard hooks install                          # agents report, and idle ones can be woken
+switchboard mcp install                            # agents get the tools to talk
+```
+
+Then tell one of them, for example: "When the orders endpoint works, tell the agent in web-shop
+how to call it." It uses the tools of switchboard to find its colleague and send the message. The
+agent in web-shop is idle, so switchboard wakes it; it reads the message, does the work and
+answers, and the first agent is woken in turn. `m` in the overview shows the conversation of the
+selected session.
+
+```
+── 52310.web-shop · messages (m: screen) ───────────────────────────────────────
+14:02:11  api-gateway → web-shop: POST /orders works on :8080, spec attached (1 file)
+14:02:12  web-shop was woken (1 unread)
+14:02:13  web-shop read 1 message
+14:05:40  web-shop → api-gateway: The checkout page calls it now; please add CORS for :3000.
+```
+
+### Teams
+
+Nothing is shared until you set up a team. Members are session names without the PID, or
+patterns such as `'api-*'`, so a team also covers sessions you start later under those names.
+
+| Team setting | Members can |
+|---|---|
+| `--allow see` | see each other with their status, read each other's screen and history |
+| `--allow talk` (default) | also send each other messages and files |
+| `--no-wake` | messages wait until the receiver looks, instead of waking it |
+
+```sh
+switchboard team                                   # list the teams
+switchboard team add watchers 'api-*' monitor --allow see
+switchboard team remove shop web-shop              # one member
+switchboard team remove shop                       # the whole team
+```
+
+Teams are kept in `~/.config/switchboard/teams.toml`, which must belong to you and must not be
+writable by other users.
+
+### What the agents can do
+
+`switchboard mcp` is an MCP server that the agent starts. It knows the agent's session from the
+environment of screen and offers these tools:
+
+| Tool | What it does |
+|---|---|
+| `list_agents` | the colleagues in the agent's teams, with status, current message or question, and directory |
+| `read_screen`, `read_history` | what a colleague shows and did |
+| `send_message` | a message, optionally with files and as an answer to a message |
+| `read_inbox` | the messages that arrived |
+| `wait_for_message` | wait for an answer |
+| `wait_for_agent` | wait until a colleague is no longer working |
+
+Messages reach the agent as coming from a colleague, never as words of the user, and the server
+asks agents to keep messages short and to end conversations. Files are copied into the
+receiver's mailbox, so the receiver gets them even if the sender changes them later.
+
+### Waking up
+
+When a message arrives for an idle agent, switchboard wakes it with a short note naming the
+sender; the agent then reads the message with its tools. With Claude Code this works while the
+agent waits at its prompt, through a hook that `hooks install` sets up and that waits in the
+background after each turn. Codex and Gemini CLI cannot be woken that way; they are told about new
+mail at the end of their next turn. Waking never types into the session, so it cannot answer a
+dialog by accident.
+
+So that a woken agent can read and answer on its own, `mcp install` offers to allow the tools of
+switchboard without a permission prompt each time. Without that, the woken agent stops at the
+prompt, which you can answer from the overview as any other dialog.
+
+### Under control
+
+- Every message, refusal, wake and pause goes to `talk.jsonl` in the state directory;
+  `switchboard talk log` shows it.
+- Limits stop agents that would talk in circles: 20 answers within one conversation, 30 messages
+  per sender in ten minutes, 20 wakes per agent in an hour, 16 KB per message, 8 files and 25 MB
+  per message.
+- `switchboard talk pause` stops all messages and all waking at once, and the overview shows
+  "talk paused" until `switchboard talk resume`.
+- `switchboard talk send SESSION "text"`, `talk inbox` and `talk log` do the same as the tools,
+  from a shell; messages from a shell outside any session are marked as such.
+
+### Setting up an agent
+
+| Agent | `switchboard mcp install --agent …` | Waking |
+|---|---|---|
+| Claude Code | `claude` (default): `claude mcp add --scope user`, and on request an allow rule | while idle |
+| Codex | `codex`: a `[mcp_servers.switchboard]` section in `~/.codex/config.toml` that passes `STY` and `WINDOW` | at the end of a turn |
+| Gemini CLI | `gemini`: an entry in `mcpServers` of `~/.gemini/settings.json` | at the end of a turn |
+
+`switchboard mcp uninstall` removes it again. The agent must run inside a screen session, and a
+running agent picks up a new MCP server only after a restart.
+
+### What teams protect
+
+Teams, limits and the log guard against mistakes, loops and careless instructions. They do not
+isolate agents from each other: all agents run as the same user, and a process that wants to can
+set `$STY` and pretend to be another session. A message is a request from a colleague, and a
+good agent treats it as one, but put only agents into one team whose work you trust together. See
+[SECURITY.md](SECURITY.md).
+
 ## Guests
 
 Guests are other people who may see and use the sessions you choose, for instance a colleague who
@@ -731,6 +862,11 @@ Share `send` and `attach` only with people you would let use your account; see
   hosts can only be shared by running the server there as well.
 - When guests come through a jump host or a tunnel, the guest log shows the address of the jump
   host or the tunnel, not that of the guest.
+- Agents talk to each other within one machine so far. A woken agent is only woken while idle
+  with Claude Code; Codex and Gemini CLI hear of new mail at the end of their next turn, and their
+  setup follows their documentation without having been tried with them running.
+- An agent waits for mail for 23 hours after its last turn; after that, a message waits until the
+  agent's next turn.
 - `hosts install` maps `uname -sm` to a platform. NetBSD on 64-bit ARM reports `evbarm` and
   FreeBSD on ARMv7 reports `arm`; for them, it says that it does not know the architecture.
   Install switchboard there from the release archive.
@@ -744,26 +880,10 @@ Share `send` and `attach` only with people you would let use your account; see
 
 ## Roadmap
 
-**Agents that talk to each other** (being built). Agents in the sessions switchboard manages will
-be able to work together instead of side by side: a backend agent tells the frontend agent that
-the new API is ready, a coordinating agent hands out tasks and collects the results.
-
-- **Teams** decide which sessions may see each other and which may send each other messages.
-  Nothing is shared until you set up a team.
-- **Tools for the agents.** `switchboard mcp` is an MCP server that the supported agents can use:
-  list the colleagues in the team with their status, look at a colleague's screen, send a message
-  with files, read the inbox, and wait for an answer or for a colleague to finish.
-- **Waking up.** When a message arrives for an agent that is idle, switchboard wakes it, so that
-  it reads and answers without anybody typing. Agents that cannot be woken are reminded at the
-  end of their turn.
-- **Under control.** Every message is logged, the overview shows the conversation of a session,
-  limits stop agents that would talk in circles, and one command pauses all of it.
-- **Honest about trust.** Teams guard against mistakes and loops; they do not isolate agents that
-  run as the same user. Messages reach an agent as requests from a colleague, never as words of
-  the user.
-
-It comes in steps: first between the agents of one machine, then across the hosts switchboard
-knows.
+1. **Agents that talk across hosts.**
+   [Agents that talk to each other](#agents-that-talk-to-each-other) works between the sessions
+   of one machine. Next, teams will span the hosts switchboard knows, with messages and files
+   going over the existing ssh connections.
 
 ## Security
 
