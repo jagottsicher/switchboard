@@ -39,7 +39,8 @@ func info(id string, st state.Status) sessions.Info {
 		Agent: &state.Record{Agent: true, Cwd: "/src/" + name}}
 }
 
-func (m *machine) Name() string { return "" }
+func (m *machine) Name() string                                { return "" }
+func (m *machine) Snapshot(id string, _ int) ([]string, error) { return []string{"line of " + id}, nil }
 func (m *machine) List() ([]sessions.Info, error, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

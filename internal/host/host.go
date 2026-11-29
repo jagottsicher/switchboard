@@ -27,6 +27,8 @@ type Host interface {
 	Find(query string) (s screen.Session, window int, err error)
 	// Hardcopy reads the screen of a window, with the scrollback if scrollback is set.
 	Hardcopy(id string, window int, scrollback bool) ([]string, error)
+	// Snapshot reads the visible lines of a window with their colors as SGR sequences.
+	Snapshot(id string, window int) ([]string, error)
 	// Stuff types text into a window and presses Enter if enter is set.
 	Stuff(id string, window int, text string, enter bool) error
 	// ReadDialog and SendChoice answer a dialog, see package answer.

@@ -3,7 +3,9 @@ package tui
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
@@ -277,6 +279,14 @@ func (m Model) peekView(rows int) string {
 		lines = []string{styleDim.Render("Reading the screen …")}
 	case m.peekErr != nil:
 		lines = []string{styleError.Render(fit(m.peekErr.Error(), m.width))}
+	case m.peekScroll == 0 && m.peekColored != nil && !m.showHistory && !m.showMessages:
+		colored := m.peekColored
+		for len(colored) > 0 && ansi.Strip(colored[len(colored)-1]) == "" {
+			colored = colored[:len(colored)-1]
+		}
+		for _, l := range screen.Tail(colored, body) {
+			lines = append(lines, fitColored(cleanSGR(l), m.width))
+		}
 	default:
 		shown := m.peekLines[:max(len(m.peekLines)-m.peekScroll, 0)]
 		for _, l := range screen.Tail(shown, body) {
@@ -414,4 +424,37 @@ func homeShort(dir string) string {
 		}
 	}
 	return dir
+}
+
+// sgrSeq matches an SGR sequence, the only escape sequence a colored screen line may keep.
+var sgrSeq = regexp.MustCompile(`^\x1b\[[0-9;]*m`)
+
+// cleanSGR keeps the SGR sequences of a colored line and replaces every other control character
+// with a space, so that a line can set colors but never move the cursor.
+func cleanSGR(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		if s[i] == 0x1b {
+			if m := sgrSeq.FindString(s[i:]); m != "" {
+				b.WriteString(m)
+				i += len(m)
+				continue
+			}
+			b.WriteByte(' ')
+			i++
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(s[i:])
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r < 0xa0) {
+			r = ' '
+		}
+		b.WriteRune(r)
+		i += size
+	}
+	return b.String()
+}
+
+// fitColored cuts a colored line to the width and resets the colors at its end.
+func fitColored(s string, width int) string {
+	return ansi.Truncate(s, max(width, 0), "") + "\x1b[0m"
 }

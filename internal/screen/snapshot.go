@@ -1,0 +1,219 @@
+package screen
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/creack/pty"
+
+	"github.com/jagottsicher/switchboard/internal/vterm"
+)
+
+// A hardcopy of screen holds only text. To show a window with its colors, Snapshot attaches a
+// display of its own for a moment, which makes screen draw the whole window for it, records what
+// screen sends, and turns that into lines with an emulator.
+//
+// The display must have exactly the size the window has, plus the lines of an always visible
+// caption or hardstatus line: screen fits a window to a display that attaches, so any other size
+// would resize the agent's terminal. Snapshot reads the size before and checks it afterwards; if
+// the window changed after all, it puts the size back, remembers the difference for the session
+// and reports ErrResized.
+
+// ErrResized means that a snapshot changed the size of the window, which was put back.
+var ErrResized = errors.New("the window changed its size while it was read")
+
+// Swappable for tests.
+var (
+	snapshotSettle  = 80 * time.Millisecond
+	snapshotTimeout = 1500 * time.Millisecond
+	screenrcFiles   = func() []string {
+		var files []string
+		if f := os.Getenv("SCREENRC"); f != "" {
+			files = append(files, f)
+		} else if home, err := os.UserHomeDir(); err == nil {
+			files = append(files, filepath.Join(home, ".screenrc"))
+		}
+		return append(files, "/etc/screenrc", "/etc/screen/screenrc", "/usr/local/etc/screenrc")
+	}
+)
+
+var (
+	extraMu   sync.Mutex
+	extraRows = map[string]int{} // learned lines of captions and hardstatus per session
+	snapMu    sync.Map           // session → *sync.Mutex, so that one session is read once at a time
+)
+
+var infoSize = regexp.MustCompile(`\(\s*\d+,\s*\d+\)/\(\s*(\d+),\s*(\d+)\)`)
+
+// WindowSize returns the size of a window.
+func WindowSize(id string, window int) (cols, rows int, err error) {
+	out, stderr, err := execScreen("", "-S", id, "-p", strconv.Itoa(window), "-Q", "info")
+	if err != nil {
+		return 0, 0, fmt.Errorf("screen -Q info: %v %s", err, strings.TrimSpace(string(stderr)+" "+string(out)))
+	}
+	m := infoSize.FindStringSubmatch(string(out))
+	if m == nil {
+		return 0, 0, fmt.Errorf("screen -Q info: unexpected answer %q", strings.TrimSpace(string(out)))
+	}
+	cols, _ = strconv.Atoi(m[1])
+	rows, _ = strconv.Atoi(m[2])
+	if cols < 1 || rows < 1 {
+		return 0, 0, fmt.Errorf("screen -Q info: invalid size %dx%d", cols, rows)
+	}
+	return cols, rows, nil
+}
+
+// screenrcRows guesses the lines a display needs beyond the window from the screenrc files: an
+// always visible caption and a hardstatus line that takes a line of its own.
+func screenrcRows() int {
+	caption, hardstatus := 0, 0
+	for _, path := range screenrcFiles() {
+		f, err := os.Open(path)
+		if err != nil {
+			continue
+		}
+		sc := bufio.NewScanner(f)
+		for sc.Scan() {
+			fields := strings.Fields(sc.Text())
+			if len(fields) < 2 || strings.HasPrefix(fields[0], "#") {
+				continue
+			}
+			switch {
+			case fields[0] == "caption" && fields[1] == "always":
+				caption = 1
+			case fields[0] == "caption":
+				caption = 0
+			case fields[0] == "hardstatus" && (fields[1] == "alwayslastline" || fields[1] == "alwaysfirstline"):
+				hardstatus = 1
+			case fields[0] == "hardstatus" && (fields[1] == "lastline" || fields[1] == "firstline" ||
+				fields[1] == "ignore" || fields[1] == "alwaysignore" || fields[1] == "on" || fields[1] == "off"):
+				hardstatus = 0
+			}
+		}
+		f.Close()
+	}
+	return caption + hardstatus
+}
+
+func extraFor(id string) int {
+	extraMu.Lock()
+	defer extraMu.Unlock()
+	if n, ok := extraRows[id]; ok {
+		return n
+	}
+	return screenrcRows()
+}
+
+// Snapshot returns the visible lines of a window with their colors and attributes as SGR
+// sequences.
+func Snapshot(id string, window int) ([]string, error) {
+	lock, _ := snapMu.LoadOrStore(id, &sync.Mutex{})
+	lock.(*sync.Mutex).Lock()
+	defer lock.(*sync.Mutex).Unlock()
+
+	cols, rows, err := WindowSize(id, window)
+	if err != nil {
+		return nil, err
+	}
+	extra := extraFor(id)
+	out, err := capture(id, window, cols, rows+extra)
+	if err != nil {
+		return nil, err
+	}
+	if c2, r2, err := WindowSize(id, window); err == nil && (c2 != cols || r2 != rows) {
+		if c2 == cols && r2 < rows+extra {
+			// The display left fewer lines to the window than expected: a caption or
+			// hardstatus line took them. Put the size back and remember it.
+			taken := rows + extra - r2
+			extraMu.Lock()
+			extraRows[id] = taken
+			extraMu.Unlock()
+			capture(id, window, cols, rows+taken)
+		}
+		return nil, ErrResized
+	}
+	s := vterm.New(cols, rows+extra)
+	s.Write(out)
+	lines := s.Lines()
+	return lines[:min(rows, len(lines))], nil
+}
+
+// capture attaches a display of the given size to the window, records what screen draws for it,
+// and detaches the display again.
+func capture(id string, window, cols, rows int) ([]byte, error) {
+	path, err := exec.LookPath("screen")
+	if err != nil {
+		return nil, ErrNotInstalled
+	}
+	cmd := exec.Command(path, "-U", "-x", "-p", strconv.Itoa(window), id)
+	env := AttachEnv()
+	for i, e := range env {
+		if strings.HasPrefix(e, "TERM=") {
+			env[i] = ""
+		}
+	}
+	cmd.Env = append(env, "TERM=xterm-256color")
+	ptmx, err := pty.StartWithSize(cmd, &pty.Winsize{Cols: uint16(cols), Rows: uint16(rows)})
+	if err != nil {
+		return nil, err
+	}
+	defer ptmx.Close()
+	type chunk struct {
+		data []byte
+		err  error
+	}
+	chunks := make(chan chunk, 64)
+	go func() {
+		buf := make([]byte, 64<<10)
+		for {
+			n, err := ptmx.Read(buf)
+			chunks <- chunk{append([]byte(nil), buf[:n]...), err}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	var out []byte
+	deadline := time.After(snapshotTimeout)
+	settle := time.NewTimer(snapshotTimeout)
+	defer settle.Stop()
+read:
+	for {
+		select {
+		case c := <-chunks:
+			out = append(out, c.data...)
+			if c.err != nil {
+				break read
+			}
+			settle.Reset(snapshotSettle)
+		case <-settle.C:
+			break read
+		case <-deadline:
+			break read
+		}
+	}
+	// Hanging up the display detaches it; the session keeps running.
+	cmd.Process.Signal(syscall.SIGHUP)
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		cmd.Process.Kill()
+		<-done
+	}
+	if len(out) == 0 {
+		return nil, errors.New("screen drew nothing for the display")
+	}
+	return out, nil
+}
