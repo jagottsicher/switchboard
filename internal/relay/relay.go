@@ -48,6 +48,37 @@ type Relay struct {
 	Now    func() time.Time
 	// Log, if set, receives what the relay could not do.
 	Log func(format string, args ...any)
+
+	// old holds the hosts whose switchboard cannot talk across hosts yet, with when that was
+	// noticed; they are asked again after RecheckOld.
+	old map[string]time.Time
+}
+
+// RecheckOld is how long the relay leaves alone a host whose switchboard is too old to talk
+// across hosts, before it tries again.
+var RecheckOld = 10 * time.Minute
+
+// tooOld reports whether err comes from a switchboard that does not know an operation of the
+// relay.
+func tooOld(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "unknown operation")
+}
+
+// isOld reports whether host h was found too old a short while ago.
+func (r *Relay) isOld(h string) bool {
+	at, ok := r.old[h]
+	return ok && r.now().Sub(at) < RecheckOld
+}
+
+// markOld remembers that host h is too old and says so once.
+func (r *Relay) markOld(h string) {
+	if r.old == nil {
+		r.old = map[string]time.Time{}
+	}
+	if _, known := r.old[h]; !known {
+		r.logf("%s: its switchboard cannot talk across hosts; update it there", h)
+	}
+	r.old[h] = r.now()
 }
 
 func (r *Relay) logf(format string, args ...any) {
@@ -103,10 +134,14 @@ func (r *Relay) Cycle() (Stats, error) {
 		return st, nil
 	}
 	for _, from := range r.Hosts {
-		if _, ok := lists[from.Name]; !ok {
+		if _, ok := lists[from.Name]; !ok || r.isOld(from.Name) {
 			continue
 		}
 		out, err := from.TalkOutbox()
+		if tooOld(err) {
+			r.markOld(from.Name)
+			continue
+		}
 		if err != nil {
 			r.logf("%s: reading the outbox: %v", from.Name, err)
 			continue
@@ -170,6 +205,9 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 	if !ok {
 		return bounce(fmt.Sprintf("the relay knows no host %q", m.To.Host))
 	}
+	if r.isOld(to.Name) {
+		return bounce(fmt.Sprintf("host %s runs a switchboard that cannot talk across hosts yet; it has to be updated there", to.Name))
+	}
 	infos, online := lists[to.Name]
 	if !online {
 		if r.now().Sub(m.Time) > GiveUpAfter {
@@ -197,6 +235,10 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 	}
 	o.Message = m
 	if _, err := to.TalkDeliver(o); err != nil {
+		if tooOld(err) {
+			r.markOld(to.Name)
+			return bounce(fmt.Sprintf("host %s runs a switchboard that cannot talk across hosts yet; it has to be updated there", to.Name))
+		}
 		if strings.Contains(err.Error(), "has ended") {
 			return bounce(err.Error())
 		}
@@ -212,12 +254,12 @@ func (r *Relay) sendDirectories(teams *talk.Teams, lists map[string][]sessions.I
 	now := r.now()
 	for _, h := range r.Hosts {
 		mine, ok := lists[h.Name]
-		if !ok {
+		if !ok || r.isOld(h.Name) {
 			continue
 		}
 		d := talk.Directory{Self: h.Name, Relay: r.Hosts[0].Name, Updated: now}
 		for _, other := range r.Hosts {
-			if other.Name == h.Name {
+			if other.Name == h.Name || r.isOld(other.Name) {
 				continue
 			}
 			for _, s := range lists[other.Name] {
@@ -236,8 +278,13 @@ func (r *Relay) sendDirectories(teams *talk.Teams, lists map[string][]sessions.I
 				}
 			}
 		}
-		if err := h.TalkDirectory(d); err != nil {
+		switch err := h.TalkDirectory(d); {
+		case tooOld(err):
+			r.markOld(h.Name)
+		case err != nil:
 			r.logf("%s: sending the directory: %v", h.Name, err)
+		default:
+			delete(r.old, h.Name)
 		}
 	}
 }

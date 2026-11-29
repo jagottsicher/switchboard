@@ -759,7 +759,9 @@ for a local message, and its answer finds the way back.
   screen and history stay on its host.
 - Files to other hosts may have 8 MB together per message.
 - Every host needs a switchboard of the same version, with `hooks install` and `mcp install`
-  done there. `switchboard talk pause` on the relay's machine stops all messages between hosts.
+  done there. Messages to a host whose switchboard is too old come back to the sender with a note,
+  and the relay says once that the host needs an update. `switchboard talk pause` on the relay's
+  machine stops all messages between hosts.
 
 ### What teams protect
 
@@ -942,6 +944,9 @@ Share `send` and `attach` only with people you would let use your account; see
   because the hardcopy does not show it as typed; switchboard then stops before submitting it.
 - When the owner renames a session a guest is attached to, the attach goes on until the guest
   detaches, even if the new name is not shared.
+- Agents on different hosts need one relay for all of them. If two machines list each other as
+  hosts and both relay, each tells the hosts its own view, and the teams of either machine may
+  decide about a message; set `relay = false` in `[talk]` on all but one.
 
 ## Roadmap
 

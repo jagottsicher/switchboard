@@ -2,6 +2,7 @@ package relay
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -299,5 +300,57 @@ func TestTheTeamsOfTheRelayDecideAboutWaking(t *testing.T) {
 	notes, _ := w.laptop.store.Messages("1.api", false, true)
 	if len(notes) != 1 || !notes[0].Wake {
 		t.Errorf("note %+v", notes)
+	}
+}
+
+// oldMachine is a host whose switchboard knows nothing of talking across hosts.
+type oldMachine struct{ *machine }
+
+func (oldMachine) TalkOutbox() ([]talk.Outgoing, error) {
+	return nil, fmt.Errorf("unknown operation %q", "talk_outbox")
+}
+func (oldMachine) TalkAck([]string) error { return fmt.Errorf("unknown operation %q", "talk_ack") }
+func (oldMachine) TalkDeliver(talk.Outgoing) (talk.Message, error) {
+	return talk.Message{}, fmt.Errorf("unknown operation %q", "talk_deliver")
+}
+func (oldMachine) TalkDirectory(talk.Directory) error {
+	return fmt.Errorf("unknown operation %q", "talk_directory")
+}
+
+func TestHostTooOldToTalk(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	var logged []string
+	w.relay.Log = func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }
+	w.relay.Hosts[1].Endpoint = oldMachine{w.boxb}
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !strings.Contains(notes[0].Text, "cannot talk across hosts yet") {
+		t.Errorf("notes %+v", notes)
+	}
+	w.cycle(t)
+	w.cycle(t)
+	n := 0
+	for _, l := range logged {
+		if strings.Contains(l, "update it there") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("said %d times that boxb is too old, want once: %q", n, logged)
+	}
+	if d, _ := w.laptop.store.Directory(); len(d.Agents) != 0 {
+		t.Errorf("agents of a host that cannot be reached by messages are offered: %+v", d.Agents)
+	}
+	// Updated: after a while, the relay asks again, and messages flow.
+	w.relay.Hosts[1].Endpoint = w.boxb
+	w.relay.Now = func() time.Time { return time.Now().Add(RecheckOld + time.Minute) }
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "now?", talk.SendOptions{})
+	if st := w.cycle(t); st.Delivered != 1 {
+		t.Errorf("after the update: %+v", st)
 	}
 }
