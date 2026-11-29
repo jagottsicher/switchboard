@@ -1,0 +1,277 @@
+package talk
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jagottsicher/switchboard/internal/screen"
+)
+
+func ptr(b bool) *bool { return &b }
+
+// world fakes the screen sessions 1.api, 2.web, 3.db and 4.other.
+func world(t *testing.T) (*Store, *Teams) {
+	t.Helper()
+	orig := listSessions
+	t.Cleanup(func() { listSessions = orig })
+	listSessions = func() ([]screen.Session, error) {
+		return []screen.Session{
+			{ID: "1.api", PID: 1, Name: "api"}, {ID: "2.web", PID: 2, Name: "web"},
+			{ID: "3.db", PID: 3, Name: "db"}, {ID: "4.other", PID: 4, Name: "other"},
+			{ID: "5.gone", PID: 5, Name: "gone", State: screen.StateDead},
+		}, nil
+	}
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	teams := &Teams{Teams: []Team{
+		{Name: "shop", Members: []string{"api", "web"}, Allow: "talk"},
+		{Name: "ops", Members: []string{"api", "db"}, Allow: "see", Wake: ptr(false)},
+	}}
+	if err := teams.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	return s, teams
+}
+
+func TestTeamAccess(t *testing.T) {
+	_, teams := world(t)
+	tests := []struct {
+		from, to string
+		want     Access
+		wakes    bool
+	}{
+		{"1.api", "2.web", Talk, true},
+		{"2.web", "1.api", Talk, true},
+		{"1.api", "3.db", See, false},
+		{"2.web", "3.db", None, false},
+		{"4.other", "1.api", None, false},
+	}
+	for _, tt := range tests {
+		if got := teams.Access(tt.from, tt.to); got != tt.want {
+			t.Errorf("Access(%s, %s) = %v, want %v", tt.from, tt.to, got, tt.want)
+		}
+		if got := teams.Wakes(tt.from, tt.to); got != tt.wakes {
+			t.Errorf("Wakes(%s, %s) = %v, want %v", tt.from, tt.to, got, tt.wakes)
+		}
+	}
+	if !teams.Wakes("", "1.api") || teams.Member("4.other") || !teams.Member("3.db") {
+		t.Error("shell wakes or membership wrong")
+	}
+	bad := []Teams{
+		{Teams: []Team{{Name: "Bad Name", Allow: "talk"}}},
+		{Teams: []Team{{Name: "a", Allow: "shout"}}},
+		{Teams: []Team{{Name: "a", Allow: "see", Members: []string{"[x"}}}},
+		{Teams: []Team{{Name: "a", Allow: "see"}, {Name: "a", Allow: "see"}}},
+	}
+	for _, b := range bad {
+		if err := b.Validate(); err == nil {
+			t.Errorf("accepted %+v", b)
+		}
+	}
+}
+
+func TestSaveAndLoadTeams(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "teams.toml")
+	_, teams := world(t)
+	if err := SaveTeams(path, teams); err != nil {
+		t.Fatal(err)
+	}
+	got, err := LoadTeams(path)
+	if err != nil || len(got.Teams) != 2 || got.Teams[1].Wakes() || !got.Teams[0].Wakes() {
+		t.Fatalf("LoadTeams = %+v, %v", got, err)
+	}
+	os.Chmod(path, 0o666)
+	if _, err := LoadTeams(path); err == nil {
+		t.Error("a file others may write was accepted")
+	}
+	if got, err := LoadTeams(filepath.Join(t.TempDir(), "none.toml")); err != nil || len(got.Teams) != 0 {
+		t.Errorf("missing file: %v", err)
+	}
+}
+
+func TestSendAndRead(t *testing.T) {
+	s, teams := world(t)
+	m, err := s.Send(teams, "1.api", "web", "  the API is ready  ", SendOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.To.Session != "2.web" || m.Text != "the API is ready" || m.Hop != 0 || m.Thread != m.ID {
+		t.Errorf("message %+v", m)
+	}
+	if n, newest, senders := s.Unread("2.web"); n != 1 || newest != m.ID || strings.Join(senders, ",") != "api" {
+		t.Errorf("Unread = %d %q %v", n, newest, senders)
+	}
+	msgs, err := s.Messages("2.web", false, true)
+	if err != nil || len(msgs) != 1 || msgs[0].ID != m.ID {
+		t.Fatalf("Messages = %v, %v", msgs, err)
+	}
+	if n, _, _ := s.Unread("2.web"); n != 0 {
+		t.Error("read message still unread")
+	}
+	if all, _ := s.Messages("2.web", true, false); len(all) != 1 {
+		t.Errorf("all messages: %v", all)
+	}
+
+	reply, err := s.Send(teams, "2.web", "api", "thanks, starting", SendOptions{ReplyTo: m.ID})
+	if err != nil || reply.Thread != m.Thread || reply.Hop != 1 {
+		t.Errorf("reply %+v, %v", reply, err)
+	}
+	if _, err := s.Send(teams, "2.web", "api", "x", SendOptions{ReplyTo: "nope"}); err == nil {
+		t.Error("answered a message that does not exist")
+	}
+
+	entries, _ := s.Log(10, "2.web")
+	var events []string
+	for _, e := range entries {
+		events = append(events, e.Event)
+	}
+	if strings.Join(events, " ") != "message read message" {
+		t.Errorf("log: %v", events)
+	}
+}
+
+func TestSendRefusals(t *testing.T) {
+	s, teams := world(t)
+	tests := []struct {
+		name, from, to, text string
+		want                 string
+	}{
+		{"no team", "2.web", "db", "hi", "no team"},
+		{"see only", "1.api", "db", "hi", "no team"},
+		{"empty", "1.api", "web", "  ", "empty"},
+		{"too long", "1.api", "web", strings.Repeat("x", MaxText+1), "longer"},
+		{"self", "1.api", "api", "hi", "own session"},
+		{"dead", "1.api", "gone", "hi", "no screen session"},
+		{"other host", "1.api", "box:web", "hi", "other hosts"},
+		{"unknown", "1.api", "nobody", "hi", "no screen session"},
+	}
+	for _, tt := range tests {
+		if _, err := s.Send(teams, tt.from, tt.to, tt.text, SendOptions{}); err == nil || !strings.Contains(err.Error(), tt.want) {
+			t.Errorf("%s: %v", tt.name, err)
+		}
+	}
+	// A shell outside any session may write to anybody, and is named as such.
+	m, err := s.Send(teams, "", "other", "hello", SendOptions{})
+	if err != nil || m.From != Shell || !strings.Contains(m.From.Describe(), "shell") {
+		t.Errorf("from the shell: %+v, %v", m, err)
+	}
+}
+
+func TestLimits(t *testing.T) {
+	s, teams := world(t)
+	oHops, oRate := MaxHops, MaxPerWindow
+	t.Cleanup(func() { MaxHops, MaxPerWindow = oHops, oRate })
+	MaxHops, MaxPerWindow = 3, 100
+
+	m, _ := s.Send(teams, "1.api", "web", "ping", SendOptions{})
+	from, to := "2.web", "api"
+	var err error
+	for i := 0; i < 10 && err == nil; i++ {
+		m, err = s.Send(teams, from, to, "pong", SendOptions{ReplyTo: m.ID})
+		from, to = map[string]string{"2.web": "1.api", "1.api": "2.web"}[from], map[string]string{"api": "web", "web": "api"}[to]
+	}
+	if !errors.Is(err, ErrTooDeep) {
+		t.Errorf("ping-pong was not stopped: %v", err)
+	}
+
+	MaxPerWindow = 2
+	s2, _ := Open(t.TempDir())
+	for i := range 3 {
+		_, err = s2.Send(teams, "1.api", "web", "spam", SendOptions{})
+		if i < 2 && err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !errors.Is(err, ErrRate) {
+		t.Errorf("rate limit: %v", err)
+	}
+
+	s.SetPaused(true)
+	if _, err := s.Send(teams, "1.api", "web", "hi", SendOptions{}); !errors.Is(err, ErrPaused) {
+		t.Errorf("while paused: %v", err)
+	}
+	if ok, _, _ := s.ClaimWake("2.web"); ok {
+		t.Error("woke while paused")
+	}
+	s.SetPaused(false)
+	if s.Paused() {
+		t.Error("still paused")
+	}
+}
+
+func TestFiles(t *testing.T) {
+	s, teams := world(t)
+	dir := t.TempDir()
+	a := filepath.Join(dir, "schema.sql")
+	os.WriteFile(a, []byte("create table x"), 0o644)
+	m, err := s.Send(teams, "1.api", "web", "see the schema", SendOptions{Files: []string{a, a}})
+	if err != nil || len(m.Files) != 2 || m.Files[0] == m.Files[1] {
+		t.Fatalf("message %+v, %v", m, err)
+	}
+	if data, _ := os.ReadFile(m.Files[0]); string(data) != "create table x" {
+		t.Errorf("copy holds %q", data)
+	}
+	link := filepath.Join(dir, "link")
+	os.Symlink(a, link)
+	if _, err := s.Send(teams, "1.api", "web", "x", SendOptions{Files: []string{link}}); err == nil {
+		t.Error("a symlink was attached")
+	}
+	if _, err := s.Send(teams, "1.api", "web", "x", SendOptions{Files: []string{dir}}); err == nil {
+		t.Error("a directory was attached")
+	}
+	oSize := MaxFileSize
+	MaxFileSize = 4
+	t.Cleanup(func() { MaxFileSize = oSize })
+	if _, err := s.Send(teams, "1.api", "web", "x", SendOptions{Files: []string{a}}); err == nil {
+		t.Error("a file over the limit was attached")
+	}
+}
+
+func TestClaimWakeOnceAndLimited(t *testing.T) {
+	s, teams := world(t)
+	if ok, _, _ := s.ClaimWake("2.web"); ok {
+		t.Error("woke without mail")
+	}
+	s.Send(teams, "1.api", "web", "one", SendOptions{})
+	ok, nudge, err := s.ClaimWake("2.web")
+	if err != nil || !ok || !strings.Contains(nudge, "1 unread message from other agents (api)") || strings.Contains(nudge, "one") {
+		t.Fatalf("ClaimWake = %v %q %v", ok, nudge, err)
+	}
+	if ok, _, _ := s.ClaimWake("2.web"); ok {
+		t.Error("woke twice for the same mail")
+	}
+	s.Send(teams, "1.api", "web", "two", SendOptions{})
+	if ok, _, _ := s.ClaimWake("2.web"); !ok {
+		t.Error("no wake for new mail")
+	}
+
+	oWakes := MaxWakesPerHour
+	MaxWakesPerHour = 2
+	t.Cleanup(func() { MaxWakesPerHour = oWakes })
+	s.Send(teams, "1.api", "web", "three", SendOptions{})
+	if ok, _, _ := s.ClaimWake("2.web"); ok {
+		t.Error("woke more often than the hourly limit allows")
+	}
+}
+
+func TestPrune(t *testing.T) {
+	s, teams := world(t)
+	s.Send(teams, "1.api", "web", "hi", SendOptions{})
+	s.Send(teams, "", "other", "hi", SendOptions{})
+	s.Prune(map[string]bool{"2.web": true}, time.Now().Add(time.Hour))
+	if n, _, _ := s.Unread("2.web"); n != 1 {
+		t.Error("the mailbox of a running session was removed")
+	}
+	if _, err := os.Stat(s.boxDir("4.other")); !os.IsNotExist(err) {
+		t.Error("the mailbox of an ended session was kept")
+	}
+	if _, err := os.Stat(s.boxDir("")); err != nil {
+		t.Error("the shell's mailbox was removed")
+	}
+}

@@ -25,7 +25,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -36,6 +35,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 	"golang.org/x/crypto/ssh"
+
+	"github.com/jagottsicher/switchboard/internal/conffile"
 )
 
 // Access is what a guest may do with a session. Each level includes the ones before it.
@@ -102,15 +103,7 @@ func ValidName(name string) error {
 }
 
 // ValidPattern reports why pattern cannot name sessions, or nil.
-func ValidPattern(pattern string) error {
-	if pattern == "" || strings.ContainsAny(pattern, "/\x00\n") {
-		return fmt.Errorf("session %q: give a screen session name or a pattern such as \"api-*\"", pattern)
-	}
-	if _, err := path.Match(pattern, ""); err != nil {
-		return fmt.Errorf("session pattern %q: %w", pattern, err)
-	}
-	return nil
-}
+func ValidPattern(pattern string) error { return conffile.ValidPattern(pattern) }
 
 // ParseKey parses one public key in the format of authorized_keys, without options. It returns
 // the key in normalized form, "TYPE BASE64 COMMENT", and its fingerprint.
@@ -189,23 +182,17 @@ func (f *File) Guest(name string) (Guest, bool) {
 }
 
 // SessionName returns the name part of a screen session ID "PID.NAME".
-func SessionName(id string) string {
-	if pid, name, ok := strings.Cut(id, "."); ok && pid != "" && strings.Trim(pid, "0123456789") == "" {
-		return name
-	}
-	return id
-}
+func SessionName(id string) string { return conffile.SessionName(id) }
 
 // Access returns what guest may do with the session with the given screen ID. A session is
 // matched by its name; the highest access of all matching shares counts.
 func (f *File) Access(guest, id string) Access {
-	name := SessionName(id)
 	best := None
 	for _, s := range f.Shares {
 		if s.Guest != guest {
 			continue
 		}
-		if ok, _ := path.Match(s.Session, name); !ok && s.Session != id {
+		if !conffile.Matches(s.Session, id) {
 			continue
 		}
 		if a, err := ParseAccess(s.Allow); err == nil && a > best {
@@ -217,34 +204,18 @@ func (f *File) Access(guest, id string) Access {
 
 // Path returns the path of guests.toml.
 func Path() (string, error) {
-	dir := os.Getenv("XDG_CONFIG_HOME")
-	if dir == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return "", err
-		}
-		dir = filepath.Join(home, ".config")
+	dir, err := conffile.Dir()
+	if err != nil {
+		return "", err
 	}
-	return filepath.Join(dir, "switchboard", "guests.toml"), nil
+	return filepath.Join(dir, "guests.toml"), nil
 }
 
 // ErrUnsafe means that others than the owner could change the file, so it is not trusted.
 var ErrUnsafe = errors.New("may be changed by other users; run chmod go-w on it")
 
-// writableByOthers reports whether users other than the owner may write to a file. Write access
-// for the group counts only if it is not the user's own group, as distributions give every user a
-// group of its own and often a umask that lets that group write.
-func writableByOthers(info fs.FileInfo) bool {
-	mode := info.Mode().Perm()
-	if mode&0o002 != 0 {
-		return true
-	}
-	if mode&0o020 == 0 {
-		return false
-	}
-	st, ok := info.Sys().(*syscall.Stat_t)
-	return !ok || int(st.Gid) != os.Getegid()
-}
+// WritableByOthers reports whether users other than the owner may write to a file.
+func WritableByOthers(info fs.FileInfo) bool { return conffile.WritableByOthers(info) }
 
 // Load reads and validates the file at path. A missing file has no guests. A file that other
 // users may write is refused, because it decides who gets in.
@@ -258,13 +229,13 @@ func Load(path string) (*File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if writableByOthers(info) {
+	if WritableByOthers(info) {
 		return nil, fmt.Errorf("%s %w", path, ErrUnsafe)
 	}
-	if st, ok := info.Sys().(*syscall.Stat_t); ok && int(st.Uid) != os.Geteuid() {
+	if !conffile.OwnedByUser(info) {
 		return nil, fmt.Errorf("%s belongs to another user; it must belong to you", path)
 	}
-	if dir, err := os.Stat(filepath.Dir(path)); err == nil && writableByOthers(dir) {
+	if dir, err := os.Stat(filepath.Dir(path)); err == nil && WritableByOthers(dir) {
 		return nil, fmt.Errorf("%s: other users may write to its directory %s; run chmod go-w on it",
 			path, filepath.Dir(path))
 	}

@@ -120,3 +120,66 @@ func TestCommandsAgainstRealScreen(t *testing.T) {
 		t.Error("new in a missing directory succeeded")
 	}
 }
+
+// TestTalkBetweenRealSessions sends messages between real screen sessions of a team.
+func TestTalkBetweenRealSessions(t *testing.T) {
+	if _, err := exec.LookPath("screen"); err != nil {
+		t.Skip("screen not installed")
+	}
+	isolate(t)
+	screens, err := os.MkdirTemp("/tmp", "sbt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Chmod(screens, 0o700)
+	t.Setenv("SCREENDIR", screens)
+	t.Setenv("STY", "")
+	t.Cleanup(func() {
+		for _, n := range []string{"talk-api", "talk-web", "talk-other"} {
+			exec.Command("screen", "-S", n, "-X", "quit").Run()
+		}
+		os.RemoveAll(screens)
+	})
+	ids := map[string]string{}
+	for _, n := range []string{"talk-api", "talk-web", "talk-other"} {
+		out, err := run(t, "", "new", n, "--", "sleep", "600")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids[n] = strings.TrimSpace(out)
+	}
+	if _, err := run(t, "", "team", "add", "shop", "talk-api", "talk-web"); err != nil {
+		t.Fatal(err)
+	}
+	attachment := filepath.Join(t.TempDir(), "api.yaml")
+	os.WriteFile(attachment, []byte("openapi: 3.1.0"), 0o644)
+
+	t.Setenv("STY", ids["talk-api"])
+	if _, err := run(t, "", "talk", "send", "talk-web", "The orders API is ready.", "--file", attachment); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := run(t, "", "talk", "send", "talk-other", "psst"); err == nil {
+		t.Error("a message outside the team was sent")
+	}
+
+	t.Setenv("STY", ids["talk-web"])
+	out, err := run(t, "", "talk", "inbox")
+	if err != nil || !strings.Contains(out, "from the agent in session "+ids["talk-api"]) ||
+		!strings.Contains(out, "The orders API is ready.") || !strings.Contains(out, "file: ") {
+		t.Fatalf("inbox: %v\n%s", err, out)
+	}
+	if out, _ := run(t, "", "talk", "inbox"); !strings.Contains(out, "No new messages") {
+		t.Errorf("second inbox: %q", out)
+	}
+
+	t.Setenv("STY", "")
+	if _, err := run(t, "", "talk", "send", "talk-other", "from the shell"); err != nil {
+		t.Errorf("a shell may write to any session: %v", err)
+	}
+	log, _ := run(t, "", "talk", "log")
+	for _, want := range []string{"message  talk-api  talk-web", "refused  talk-api  talk-other", "message  shell     talk-other"} {
+		if !strings.Contains(log, want) {
+			t.Errorf("log lacks %q:\n%s", want, log)
+		}
+	}
+}
