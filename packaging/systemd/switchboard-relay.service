@@ -1,0 +1,20 @@
+# The relay that carries messages between the agents of different hosts, as a systemd user
+# service. Run it on the machine that reaches all hosts in the configuration over ssh; the
+# overview relays too while it is open, so this is only needed to keep messages moving without it.
+# Enable it with:
+#
+#   systemctl --user enable --now switchboard-relay
+#
+# To keep it running while you are logged out: loginctl enable-linger
+# Teams across hosts: switchboard talk teams --help
+[Unit]
+Description=switchboard relay for agents on different hosts
+Documentation=https://github.com/jagottsicher/switchboard#agents-on-different-hosts
+
+[Service]
+ExecStart=/usr/bin/switchboard talk relay
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

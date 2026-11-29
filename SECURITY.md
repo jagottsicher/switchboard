@@ -84,3 +84,10 @@ Agents in a team see each other and exchange messages and files through `switchb
   Everything is recorded in `talk.jsonl` in the state directory (mode 0600).
 - **Files** are copied into the receiver's mailbox in the state directory; only regular files are
   accepted, no links.
+- **Across hosts**, the relay decides with the teams of its own machine and stamps the host of
+  each sender from the connection it fetched the message from, so an agent cannot claim another
+  host. Within a host, the same limits as above apply: anything running as the user on a host
+  can put messages into that host's outbox in the name of any of its sessions, and the relay
+  delivers what the teams allow for that session. A host whose user account is compromised can
+  therefore reach every agent that its sessions may talk to. File names from other hosts are
+  reduced to a safe base name before they are written.
