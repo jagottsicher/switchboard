@@ -22,15 +22,31 @@ func TestSnippetIsValidAndComplete(t *testing.T) {
 	if err := json.Unmarshal(out, &v); err != nil {
 		t.Fatalf("invalid JSON: %v\n%s", err, out)
 	}
+	seen := map[string]int{}
 	for _, ev := range Events {
 		groups := v.Hooks[ev.Name]
-		if len(groups) != 1 || groups[0].Hooks[0].Command != cmd {
+		i := seen[ev.Name]
+		seen[ev.Name]++
+		if len(groups) <= i || groups[i].Hooks[0].Command != cmd+ev.Suffix || groups[i].Hooks[0].AsyncRewake != ev.AsyncRewake {
 			t.Errorf("%s: %+v", ev.Name, groups)
+			continue
 		}
-		if ev.ToolMatcher != (groups[0].Matcher == "*") {
-			t.Errorf("%s: matcher %q", ev.Name, groups[0].Matcher)
+		if ev.ToolMatcher != (groups[i].Matcher == "*") {
+			t.Errorf("%s: matcher %q", ev.Name, groups[i].Matcher)
 		}
 	}
+	if stop := v.Hooks["Stop"]; len(stop) != 2 || !stop[1].Hooks[0].AsyncRewake || stop[1].Hooks[0].Timeout != 86400 {
+		t.Errorf("the wake hook is missing: %+v", stop)
+	}
+}
+
+// names counts the different event names of a profile.
+func names(events []hookEvent) int {
+	m := map[string]bool{}
+	for _, ev := range events {
+		m[ev.Name] = true
+	}
+	return len(m)
 }
 
 func TestMergeKeepsOtherContentAndOrder(t *testing.T) {
@@ -209,11 +225,12 @@ func TestAgentSettings(t *testing.T) {
 	if err := json.Unmarshal(out, &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.Theme != "Default" || got.StatusLine != nil || len(got.Hooks) != len(Gemini.Events) {
+	if got.Theme != "Default" || got.StatusLine != nil || len(got.Hooks) != names(Gemini.Events) {
 		t.Errorf("gemini settings:\n%s", out)
 	}
-	if g := got.Hooks["AfterAgent"]; len(g) != 2 || g[0].Hooks[0].Command != "mine.sh" ||
-		g[1].Hooks[0] != (hookEntry{Name: "switchboard", Type: "command", Command: cmd, Timeout: 10000}) {
+	if g := got.Hooks["AfterAgent"]; len(g) != 3 || g[0].Hooks[0].Command != "mine.sh" ||
+		g[1].Hooks[0] != (hookEntry{Name: "switchboard", Type: "command", Command: cmd, Timeout: 10000}) ||
+		g[2].Hooks[0].Command != cmd+" remind" {
 		t.Errorf("AfterAgent = %+v", g)
 	}
 	if g := got.Hooks["BeforeTool"]; len(g) != 1 || g[0].Matcher != "*" {
@@ -235,7 +252,8 @@ func TestAgentSettings(t *testing.T) {
 	}
 	got.Hooks = nil
 	json.Unmarshal(out, &got)
-	if len(got.Hooks) != len(Codex.Events) || got.Hooks["Interrupt"][0].Hooks[0].Timeout != 3 ||
+	if len(got.Hooks) != names(Codex.Events) || got.Hooks["Interrupt"][0].Hooks[0].Timeout != 3 ||
+		got.Hooks["Stop"][1].Hooks[0].Command != cmd+" remind" ||
 		got.Hooks["Stop"][0].Hooks[0].Timeout != 10 || got.Hooks["PermissionRequest"][0].Matcher != "*" ||
 		strings.Contains(string(out), "statusLine") {
 		t.Errorf("codex hooks:\n%s", out)

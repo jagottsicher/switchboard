@@ -1,0 +1,125 @@
+package talk
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+// Settings of the waiter. Variables so that tests can change them.
+var (
+	// WaitFor is how long a waiter waits for mail after the agent finished a turn. The hook that
+	// runs it must allow at least this long.
+	WaitFor = 23 * time.Hour
+	// WaitPoll is how often the waiter looks at the mailbox.
+	WaitPoll = time.Second
+	getppid  = os.Getppid
+)
+
+// Waiter results.
+const (
+	WaitWoke  = iota // there is mail; the agent is to be woken
+	WaitEnded        // nothing to do: the agent went away, another waiter took over, or time ran out
+)
+
+// Wait runs while the agent in session is idle after a turn, and returns WaitWoke with the text
+// for the agent as soon as mail arrives that the agent's teams want it to be woken for. It ends
+// with WaitEnded when the agent goes away (its process, the waiter's parent, ends), when a newer
+// waiter of the same session starts, or after WaitFor. Of several waiters, only one wakes the
+// agent for the same mail.
+func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string) {
+	parent := getppid()
+	token := newID()
+	if err := s.claimWaiter(session, token); err != nil {
+		return WaitEnded, ""
+	}
+	deadline := now().Add(WaitFor)
+	for now().Before(deadline) {
+		if getppid() != parent || s.waiter(session) != token {
+			return WaitEnded, ""
+		}
+		if t, err := teams(); err == nil && s.wakeWanted(session, t) {
+			if ok, nudge, err := s.ClaimWake(session); err == nil && ok {
+				return WaitWoke, nudge
+			}
+		}
+		time.Sleep(WaitPoll)
+	}
+	return WaitEnded, ""
+}
+
+// wakeWanted reports whether an unread message of session comes from a sender whose team wakes
+// the session.
+func (s *Store) wakeWanted(session string, teams *Teams) bool {
+	msgs, err := s.peekNew(session)
+	if err != nil {
+		return false
+	}
+	for _, m := range msgs {
+		if teams.Wakes(m.From.Session, session) {
+			return true
+		}
+	}
+	return false
+}
+
+// peekNew returns the unread messages of session without marking them read.
+func (s *Store) peekNew(session string) ([]Message, error) {
+	dir := filepath.Join(s.boxDir(session), "new")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, nil
+	}
+	var out []Message
+	for _, e := range entries {
+		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			continue
+		}
+		var m Message
+		if json.Unmarshal(data, &m) == nil {
+			out = append(out, m)
+		}
+	}
+	return out, nil
+}
+
+func (s *Store) waiterPath(session string) string {
+	return filepath.Join(s.boxDir(session), "waiter")
+}
+
+// claimWaiter makes token the waiter of session; a waiter that finds another token ends.
+func (s *Store) claimWaiter(session, token string) error {
+	unlock, err := s.lock(session)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	return writeFile(s.waiterPath(session), []byte(token))
+}
+
+func (s *Store) waiter(session string) string {
+	data, _ := os.ReadFile(s.waiterPath(session))
+	return string(data)
+}
+
+// RemindOnce returns a reminder about unread mail for an agent at the end of its turn, once per
+// new mail, for agents that cannot be woken while idle but can be told to go on.
+func (s *Store) RemindOnce(session string, teams *Teams) (string, bool) {
+	if !s.wakeWanted(session, teams) {
+		return "", false
+	}
+	ok, nudge, err := s.ClaimWake(session)
+	if err != nil || !ok {
+		return "", false
+	}
+	return nudge, true
+}
+
+// RemindJSON is the hook answer that makes an agent go on with the reminder instead of stopping.
+func RemindJSON(nudge string) string {
+	data, _ := json.Marshal(map[string]string{"decision": "block", "reason": nudge})
+	return fmt.Sprint(string(data))
+}
