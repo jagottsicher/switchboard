@@ -187,6 +187,13 @@ func (h *Host) Hardcopy(id string, window int, scrollback bool) ([]string, error
 	return h.inner.Hardcopy(id, window, scrollback)
 }
 
+func (h *Host) Snapshot(id string, window int) ([]string, error) {
+	if _, err := h.session(id, View); err != nil {
+		return nil, err
+	}
+	return h.inner.Snapshot(id, window)
+}
+
 // maxLogged is how much of a text a guest sent goes into the audit log.
 const maxLogged = 2000
 

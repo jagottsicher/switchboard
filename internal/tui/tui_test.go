@@ -40,8 +40,11 @@ type fakes struct {
 func setup(t *testing.T) *fakes {
 	t.Helper()
 	f := &fakes{}
-	oc, oh, os_, oa, og, op := collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused
-	t.Cleanup(func() { collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused = oc, oh, os_, oa, og, op })
+	oc, oh, os_, oa, og, op, osn := collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused, snapshot
+	t.Cleanup(func() {
+		collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused, snapshot = oc, oh, os_, oa, og, op, osn
+	})
+	snapshot = func(registry, string, string, int) ([]string, error) { return nil, errors.New("no colors in tests") }
 	onlineGuests = func() []guests.Presence { return nil }
 	talkPaused = func() bool { return false }
 	collect = func(registry, string) ([]sessions.Info, error, error) { return nil, nil, nil }
@@ -421,13 +424,13 @@ func TestSessionViewShowsUsageLimits(t *testing.T) {
 		}
 	}
 	plainTitle := ansi.Strip(title)
-	if !strings.Contains(plainTitle, "· 5h 42% · 7d 91% ") || strings.Contains(plainTitle, "1d") {
+	if !strings.Contains(plainTitle, "· 5h ██▏   42% · 7d ████▌ 91% ") || strings.Contains(plainTitle, "1d") {
 		t.Errorf("title = %q", plainTitle)
 	}
-	if got := limitsText(a.Agent.Limits[1:2]); got != styleDim.Render("· ")+styleLimitCritical.Render("7d 91%")+styleDim.Render(" ") {
+	if got := limitsText(a.Agent.Limits[1:2]); got != styleDim.Render("· ")+styleLimitCritical.Render("7d ████▌ 91%")+styleDim.Render(" ") {
 		t.Errorf("critical limit = %q", got)
 	}
-	if got := limitsText([]state.Limit{{Window: "5h", UsedPercent: 85}}); !strings.Contains(got, styleLimitWarning.Render("5h 85%")) {
+	if got := limitsText([]state.Limit{{Window: "5h", UsedPercent: 85}}); !strings.Contains(got, styleLimitWarning.Render("5h ████▎ 85%")) {
 		t.Errorf("warning limit = %q", got)
 	}
 }
@@ -676,5 +679,61 @@ func TestFormatTalk(t *testing.T) {
 	}
 	if got := formatTalk(nil); !strings.Contains(got[0], "No messages") {
 		t.Errorf("empty: %q", got)
+	}
+}
+
+func TestColoredScreen(t *testing.T) {
+	setup(t)
+	snapshot = func(_ registry, _, id string, _ int) ([]string, error) {
+		return []string{"\x1b[38;5;1mred " + id + "\x1b[0m plain", "\x1b[2Jevil\x07", "", ""}, nil
+	}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m, cmd := update(t, m, peekStartMsg{seq: m.peekSeq})
+	if cmd == nil {
+		t.Fatal("no peek started")
+	}
+	m, _ = update(t, m, cmd())
+	v := m.View()
+	if !strings.Contains(v, "\x1b[38;5;1mred 1.a\x1b[0m plain") {
+		t.Errorf("colors missing:\n%q", v)
+	}
+	if strings.Contains(v, "\x1b[2J") || strings.Contains(v, "\x07") {
+		t.Errorf("a control sequence other than SGR got through:\n%q", v)
+	}
+	// Scrolled back, the plain scrollback shows.
+	m.peekLines = make([]string, 100)
+	for i := range m.peekLines {
+		m.peekLines[i] = fmt.Sprintf("old line %d", i)
+	}
+	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyPgUp})
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "old line") || strings.Contains(v, "red 1.a") {
+		t.Errorf("scrolled view:\n%s", v)
+	}
+
+	// Without colors in the configuration, only the hardcopy is read.
+	m2 := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m2.colors = false
+	m2, cmd = update(t, m2, peekStartMsg{seq: m2.peekSeq})
+	m2, _ = update(t, m2, cmd())
+	if m2.peekColored != nil {
+		t.Error("colors read although switched off")
+	}
+}
+
+func TestCleanSGR(t *testing.T) {
+	in := "a\x1b[1;31mb\x1b[0m\x1b]0;x\x07c\x1b[Hd\te"
+	if got := cleanSGR(in); got != "a\x1b[1;31mb\x1b[0m ]0;x c [Hd e" {
+		t.Errorf("cleanSGR = %q", got)
+	}
+}
+
+func TestBar(t *testing.T) {
+	for in, want := range map[float64]string{
+		0: "     ", 0.4: "▏    ", 2.5: "▏    ", 10: "▌    ", 20: "█    ", 42: "██   ", 43: "██▏  ",
+		50: "██▌  ", 84.2: "████▏", 91: "████▌", 99: "████▉", 100: "█████", 140: "█████", -5: "     ",
+	} {
+		if got := bar(in); got != want || len([]rune(got)) != barWidth {
+			t.Errorf("bar(%v) = %q, want %q", in, got, want)
+		}
 	}
 }

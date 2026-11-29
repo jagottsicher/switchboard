@@ -24,6 +24,11 @@
 //	[start]
 //	command = "claude --resume"         # run through the login shell; defaults to claude
 //
+// And how the overview shows the screen of the selected session:
+//
+//	[overview]
+//	colors = true                       # with the session's colors; this is the default
+//
 // And where the SSH server for guests (`switchboard serve --ssh`) listens:
 //
 //	[guests]
@@ -58,7 +63,19 @@ type Config struct {
 	Notify Notify `toml:"notify"`
 	Start  Start  `toml:"start"`
 	Guests Guests `toml:"guests"`
+	// Overview configures the interactive overview.
+	Overview Overview `toml:"overview"`
 }
+
+// Overview configures the interactive overview.
+type Overview struct {
+	// Colors shows the screen of the selected session with its colors; a pointer, so that a
+	// missing value means the default, true.
+	Colors *bool `toml:"colors"`
+}
+
+// ColorsOn reports whether screens are shown with their colors.
+func (o Overview) ColorsOn() bool { return o.Colors == nil || *o.Colors }
 
 // DefaultGuestsListen is where the SSH server for guests listens unless configured otherwise.
 const DefaultGuestsListen = ":2222"

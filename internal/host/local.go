@@ -66,6 +66,10 @@ func (Local) Hardcopy(id string, window int, scrollback bool) ([]string, error) 
 	return screen.Visible(id, window)
 }
 
+func (Local) Snapshot(id string, window int) ([]string, error) {
+	return screen.Snapshot(id, window)
+}
+
 func (Local) Stuff(id string, window int, text string, enter bool) error {
 	return screen.Stuff(id, window, text, enter)
 }

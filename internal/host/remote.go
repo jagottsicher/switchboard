@@ -298,6 +298,11 @@ func (r *Remote) Find(query string) (screen.Session, int, error) {
 	return *resp.Session, resp.Window, nil
 }
 
+func (r *Remote) Snapshot(id string, window int) ([]string, error) {
+	resp, err := r.call(request{Op: opSnapshot, Session: id, Window: window})
+	return resp.Lines, err
+}
+
 func (r *Remote) Hardcopy(id string, window int, scrollback bool) ([]string, error) {
 	resp, err := r.call(request{Op: opHardcopy, Session: id, Window: window, Scrollback: scrollback})
 	return resp.Lines, err

@@ -53,6 +53,13 @@ var (
 		}
 		return h.List()
 	}
+	snapshot = func(reg registry, hostName, id string, window int) ([]string, error) {
+		h, err := reg.lookup(hostName)
+		if err != nil {
+			return nil, err
+		}
+		return h.Snapshot(id, window)
+	}
 	hardcopy = func(reg registry, hostName, id string, window int) ([]string, error) {
 		h, err := reg.lookup(hostName)
 		if err != nil {
@@ -149,7 +156,9 @@ type (
 		id    string
 		seq   int
 		lines []string
-		err   error
+		// colored is the visible screen with its colors, when it could be read.
+		colored []string
+		err     error
 	}
 	sentMsg struct {
 		id  string
@@ -203,9 +212,13 @@ type Model struct {
 
 	peekID    string // key of the session the view shows
 	peekLines []string
-	peekErr   error
-	peekSeq   int // number of the latest peek request; older answers are dropped
-	peekBusy  int // peek requests still running
+	// peekColored is the visible screen of the session with its colors, shown while the view is
+	// not scrolled back; nil when it could not be read.
+	peekColored []string
+	colors      bool // read screens with their colors
+	peekErr     error
+	peekSeq     int // number of the latest peek request; older answers are dropped
+	peekBusy    int // peek requests still running
 	// peekScroll is how many lines the view of the session is scrolled up. While it is above 0,
 	// the view keeps the screen it shows instead of following the session live.
 	peekScroll int
@@ -303,6 +316,7 @@ func New(self string, hosts ...string) Model {
 		self: self, input: in, width: 80, height: 24,
 		hosts:      append([]string{""}, hosts...),
 		reg:        ownHosts,
+		colors:     true,
 		byHost:     map[string][]sessions.Info{},
 		hostErr:    map[string]error{},
 		refreshing: map[string]bool{},
@@ -343,6 +357,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	m := New(self, names...)
 	m.notify = cfg.Notify
 	m.startCommand = cfg.Start.Command
+	m.colors = cfg.Overview.ColorsOn()
 	return m, hosts
 }
 
@@ -551,9 +566,16 @@ func (m Model) peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 			return peekMsg{id: key, seq: seq, lines: lines, err: err}
 		}
 	}
+	colors := m.colors
 	return func() tea.Msg {
 		lines, err := hardcopy(reg, hostName, id, window)
-		return peekMsg{id: key, seq: seq, lines: lines, err: err}
+		msg := peekMsg{id: key, seq: seq, lines: lines, err: err}
+		if colors && err == nil {
+			if colored, cerr := snapshot(reg, hostName, id, window); cerr == nil {
+				msg.colored = colored
+			}
+		}
+		return msg
 	}
 }
 
@@ -651,7 +673,7 @@ func (m *Model) selectionChanged(before string) tea.Cmd {
 	}
 	m.report(false)
 	m.peekSeq++
-	m.peekID, m.peekLines, m.peekErr = "", nil, nil
+	m.peekID, m.peekLines, m.peekErr, m.peekColored = "", nil, nil, nil
 	m.peekScroll = 0
 	if m.selected == "" {
 		return nil
@@ -758,7 +780,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.seq != m.peekSeq || msg.id != m.selected || m.peekScroll > 0 {
 			return m, nil
 		}
-		m.peekID, m.peekLines, m.peekErr = msg.id, msg.lines, msg.err
+		m.peekID, m.peekLines, m.peekErr, m.peekColored = msg.id, msg.lines, msg.err, msg.colored
 		return m, nil
 
 	case sentMsg:
@@ -916,7 +938,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.showHistory, m.showMessages = !m.showHistory, false
 		}
 		m.peekSeq++
-		m.peekID, m.peekLines, m.peekErr, m.peekScroll = "", nil, nil, 0
+		m.peekID, m.peekLines, m.peekErr, m.peekScroll, m.peekColored = "", nil, nil, 0, nil
 		cmd := m.startPeek()
 		return m, cmd
 	case "a":
