@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -14,6 +16,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/hook"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 func newHookCmd() *cobra.Command {
@@ -25,10 +28,50 @@ func newHookCmd() *cobra.Command {
 			"and always exits with status 0. Problems are logged to hook.log in the state directory.",
 		DisableFlagParsing: true,
 		SilenceErrors:      true,
-		Run: func(cmd *cobra.Command, _ []string) {
+		Run: func(cmd *cobra.Command, args []string) {
+			if len(args) > 0 && (args[0] == "wake" || args[0] == "remind") {
+				os.Exit(mailHook(args[0], os.Stdin, os.Stdout, os.Stderr))
+			}
 			hook.Run(os.Stdin, os.Getenv)
 		},
 	}
+}
+
+// mailHook runs the hooks for messages between agents. "wake" runs in the background after the
+// agent's turn and wakes it with exit status 2 when mail arrives; "remind" runs at the end of a
+// turn and makes an agent that cannot be woken go on to read its mail. Both say nothing and exit
+// 0 when there is nothing to do, and never fail the agent.
+func mailHook(mode string, stdin io.Reader, stdout, stderr io.Writer) (code int) {
+	defer func() {
+		if v := recover(); v != nil {
+			state.LogError("", fmt.Sprintf("hook %s panic: %v", mode, v))
+			code = 0
+		}
+	}()
+	io.Copy(io.Discard, io.LimitReader(stdin, 1<<20))
+	session := os.Getenv("STY")
+	if session == "" {
+		return 0
+	}
+	store, err := talkStore()
+	if err != nil {
+		return 0
+	}
+	if mode == "wake" {
+		if result, nudge := store.Wait(session, loadTeams); result == talk.WaitWoke {
+			fmt.Fprintln(stderr, nudge)
+			return 2
+		}
+		return 0
+	}
+	teams, err := loadTeams()
+	if err != nil {
+		return 0
+	}
+	if nudge, ok := store.RemindOnce(session, teams); ok {
+		fmt.Fprintln(stdout, talk.RemindJSON(nudge))
+	}
+	return 0
 }
 
 func newStatusLineCmd() *cobra.Command {
@@ -227,11 +270,8 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 			case remove:
 				fmt.Fprintf(w, "This removes all switchboard hooks from %s.\n", path)
 			default:
-				fmt.Fprintf(w, "This adds hooks for %d events of %s to %s:\n", len(a.Events), a.Title, path)
-				names := make([]string, len(a.Events))
-				for i, ev := range a.Events {
-					names[i] = ev.Name
-				}
+				names := uniqueEvents(a)
+				fmt.Fprintf(w, "This adds hooks for %d events of %s to %s:\n", len(names), a.Title, path)
 				fmt.Fprintf(w, "  %s\n  command: %s\n", strings.Join(names, ", "), c)
 				if a.StatusLine {
 					fmt.Fprintf(w, "It also sets the status line command to %s statusline, which records\n", strings.TrimSuffix(c, " hook"))
@@ -275,4 +315,14 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini or aider")
 	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "do not ask for confirmation")
 	return cmd
+}
+
+func uniqueEvents(a hook.Agent) []string {
+	var names []string
+	for _, ev := range a.Events {
+		if !slices.Contains(names, ev.Name) {
+			names = append(names, ev.Name)
+		}
+	}
+	return names
 }
