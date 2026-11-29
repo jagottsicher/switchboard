@@ -424,13 +424,13 @@ func TestSessionViewShowsUsageLimits(t *testing.T) {
 		}
 	}
 	plainTitle := ansi.Strip(title)
-	if !strings.Contains(plainTitle, "· 5h 42% · 7d 91% ") || strings.Contains(plainTitle, "1d") {
+	if !strings.Contains(plainTitle, "· 5h ██▏   42% · 7d ████▌ 91% ") || strings.Contains(plainTitle, "1d") {
 		t.Errorf("title = %q", plainTitle)
 	}
-	if got := limitsText(a.Agent.Limits[1:2]); got != styleDim.Render("· ")+styleLimitCritical.Render("7d 91%")+styleDim.Render(" ") {
+	if got := limitsText(a.Agent.Limits[1:2]); got != styleDim.Render("· ")+styleLimitCritical.Render("7d ████▌ 91%")+styleDim.Render(" ") {
 		t.Errorf("critical limit = %q", got)
 	}
-	if got := limitsText([]state.Limit{{Window: "5h", UsedPercent: 85}}); !strings.Contains(got, styleLimitWarning.Render("5h 85%")) {
+	if got := limitsText([]state.Limit{{Window: "5h", UsedPercent: 85}}); !strings.Contains(got, styleLimitWarning.Render("5h ████▎ 85%")) {
 		t.Errorf("warning limit = %q", got)
 	}
 }
@@ -724,5 +724,16 @@ func TestCleanSGR(t *testing.T) {
 	in := "a\x1b[1;31mb\x1b[0m\x1b]0;x\x07c\x1b[Hd\te"
 	if got := cleanSGR(in); got != "a\x1b[1;31mb\x1b[0m ]0;x c [Hd e" {
 		t.Errorf("cleanSGR = %q", got)
+	}
+}
+
+func TestBar(t *testing.T) {
+	for in, want := range map[float64]string{
+		0: "     ", 0.4: "▏    ", 2.5: "▏    ", 10: "▌    ", 20: "█    ", 42: "██   ", 43: "██▏  ",
+		50: "██▌  ", 84.2: "████▏", 91: "████▌", 99: "████▉", 100: "█████", 140: "█████", -5: "     ",
+	} {
+		if got := bar(in); got != want || len([]rune(got)) != barWidth {
+			t.Errorf("bar(%v) = %q, want %q", in, got, want)
+		}
 	}
 }

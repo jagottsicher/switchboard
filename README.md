@@ -34,7 +34,7 @@ switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
   49876.spring-batch         idle     17m   attached  ~/src/spring-batch
   53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
   40011.notes                -        -     detached
-── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll · h history · m messages ───────
+── 41207.billing-api · window 0 · 5h ████▏ 84% · 7d ███   61% · pgup scroll · h history ────────
 ⏺ Line items are rounded before they are summed now, and the new test passes.
 
  Bash command
@@ -53,9 +53,10 @@ The list shows all sessions, with the agents that wait for you first, then those
 or idle, and plain screen sessions last. Sessions with the `agents:` prefix run on another machine,
 and `guests: anna (payment-gateway)` in the title says that a guest is connected and looking at
 that session.
-Below the list, switchboard shows the screen of the selected session. Its title line has the usage
-limits of the agent's account (`5h 84%` turns orange from 80 % and red from 90 %) and, when the
-screen holds more than fits, the hint that `pgup` scrolls back.
+Below the list, switchboard shows the screen of the selected session, with its colors. Its title
+line has the usage limits of the agent's account as bars (`5h ████▏ 84%`: each block stands for
+20 %; orange from 80 % and red from 90 %) and, when the screen holds more than fits, the hint
+that `pgup` scrolls back.
 
 In motion: jump to the next waiting agent with `tab`, deny a command and say what to do instead,
 look at the history with `h`, and start a new agent with `n`.
@@ -480,8 +481,10 @@ their documentation and has not yet been tried with each of them running.
 agent runs it whenever its status line is redrawn and passes it the use of the account's usage
 limits: the five-hour window and the weekly window, in percent, with the time each one resets.
 switchboard stores them for the screen session, and the overview shows them in the title line of
-the session view, for example `· 5h 42% · 7d 83%`. From 80 % on a value is shown in orange, from
-90 % in red. A window that has been reset since the agent reported it is left out.
+the session view as a bar five cells wide with the percentage after it, for example
+`· 5h ██▏   42% · 7d ████▏ 83%`. Each full block stands for 20 %, and a partial block shows the
+rest to an eighth of a cell, rounded down, so a bar never shows more than is used. From 80 % on
+a bar is shown in orange, from 90 % in red. A window that has been reset since the agent reported it is left out.
 
 If you already have a status line command, it keeps running: switchboard runs it with the same
 input and passes its output through, and `hooks uninstall` puts it back. Without one, the agent's
