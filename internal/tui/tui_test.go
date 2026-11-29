@@ -284,8 +284,8 @@ func TestViewFitsTheTerminal(t *testing.T) {
 	for _, size := range [][2]int{{100, 20}, {40, 10}, {20, 5}} {
 		m, _ = update(t, m, tea.WindowSizeMsg{Width: size[0], Height: size[1]})
 		lines := strings.Split(strings.TrimSuffix(m.View(), "\n"), "\n")
-		if len(lines) > size[1] {
-			t.Errorf("%dx%d: %d lines", size[0], size[1], len(lines))
+		if len(lines) != size[1] {
+			t.Errorf("%dx%d: %d lines, want the full height", size[0], size[1], len(lines))
 		}
 		for _, l := range lines {
 			if w := ansi.StringWidth(l); w > size[0] {
