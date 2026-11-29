@@ -124,6 +124,11 @@ nfpms:
         dst: /usr/lib/systemd/user/switchboard-guests.service
         file_info:
           mode: 0o644
+      # The relay between hosts as a user service; it is not enabled unless you enable it.
+      - src: packaging/systemd/switchboard-relay.service
+        dst: /usr/lib/systemd/user/switchboard-relay.service
+        file_info:
+          mode: 0o644
 
 # Homebrew tap for macOS and Linux, in its own repository as GitHub recommends. GITHUB_TOKEN cannot
 # write to another repository, so the release workflow passes HOMEBREW_TAP_GITHUB_TOKEN, a token
