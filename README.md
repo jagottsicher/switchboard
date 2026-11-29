@@ -35,6 +35,7 @@ switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
   53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
   40011.notes                -        -     detached
 ── 41207.billing-api · window 0 · 5h ████▏ 84% · 7d ███   61% · pgup scroll · h history ────────
+
 ⏺ Line items are rounded before they are summed now, and the new test passes.
 
  Bash command
@@ -488,7 +489,7 @@ a bar is shown in orange, from 90 % in red. A window that has been reset since t
 
 If you already have a status line command, it keeps running: switchboard runs it with the same
 input and passes its output through, and `hooks uninstall` puts it back. Without one, the agent's
-status line shows the same percentages.
+status line stays empty.
 
 The agent reports the limits only for subscription accounts, not for API keys, and only after its
 first response in a session. They belong to the account, so all sessions of one account show the
@@ -755,6 +756,7 @@ switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
  ❯ 1. Yes
    2. Yes, and don't ask again for go test commands in ~/src/payments-api
    3. No
+
 
 1-3 answer  s send  / filter  a agents  q quit
 ```

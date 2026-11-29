@@ -48,10 +48,11 @@ const (
 	gap       = 2
 )
 
-// layout returns the number of list rows and of lines for the view of the selected session.
-// Title, column header, the title of the session view and the footer take one line each.
+// layout returns the number of list rows and of lines for the view of the selected session,
+// which include its title line. The title and the column header above and the footer below take
+// one line each, so that the overview fills the terminal to the last line.
 func (m Model) layout() (listRows, peekRows int) {
-	avail := max(m.height-4, 2)
+	avail := max(m.height-3, 2)
 	n := max(len(m.visible), 1)
 	limit := max(3, avail*2/5)
 	listRows = min(n, limit, avail-1)

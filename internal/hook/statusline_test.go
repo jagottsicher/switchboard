@@ -72,23 +72,6 @@ func TestStatusLineWindowsAndResetTimes(t *testing.T) {
 	}
 }
 
-func TestFormatLimits(t *testing.T) {
-	now := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
-	limits := []state.Limit{
-		{Window: "5h", UsedPercent: 79.9, ResetsAt: now.Add(time.Hour)},
-		{Window: "7d", UsedPercent: 80},
-		{Window: "x", UsedPercent: 95, ResetsAt: now.Add(-time.Minute)},
-	}
-	got := FormatLimits(limits, now)
-	want := "5h 79% · " + ansiWarning + "7d 80%" + ansiReset
-	if got != want {
-		t.Errorf("FormatLimits() = %q, want %q", got, want)
-	}
-	if got := FormatLimits([]state.Limit{{Window: "5h", UsedPercent: 90}}, now); got != ansiCritical+"5h 90%"+ansiReset {
-		t.Errorf("critical = %q", got)
-	}
-}
-
 func TestRunStatusLine(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	vars := env(map[string]string{"STY": "1.a"})
@@ -97,8 +80,12 @@ func TestRunStatusLine(t *testing.T) {
 	if code := RunStatusLine(strings.NewReader(statusInputJSON), &out, &errOut, vars, ""); code != 0 {
 		t.Fatalf("exit %d, stderr %q", code, errOut.String())
 	}
-	if !strings.Contains(out.String(), "5h 42%") || !strings.Contains(out.String(), "7d") {
-		t.Errorf("own status line = %q", out.String())
+	if out.Len() != 0 {
+		t.Errorf("without a previous command the status line is not empty: %q", out.String())
+	}
+	store, _ := state.Open("")
+	if rec, ok, _ := store.Get("1.a"); !ok || len(rec.Limits) != 2 {
+		t.Errorf("limits not stored without a previous command: %+v", rec)
 	}
 
 	// With a previous status line command, its output is passed through and it gets the input.
@@ -107,7 +94,6 @@ func TestRunStatusLine(t *testing.T) {
 	if code != 3 || out.String() != "\"session_id\": \"abc\"\n" {
 		t.Errorf("passed through: exit %d, output %q", code, out.String())
 	}
-	store, _ := state.Open("")
 	if rec, ok, _ := store.Get("1.a"); !ok || len(rec.Limits) != 2 {
 		t.Errorf("limits not stored: %+v", rec)
 	}
