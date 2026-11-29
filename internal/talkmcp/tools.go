@@ -365,6 +365,7 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 	if err := t.identity(); err != nil {
 		return mcp.Result{}, err
 	}
+	a.To = t.replyAddr(a.To, a.ReplyTo)
 	if ra, remote, err := t.remoteAgent(a.To); remote {
 		if err != nil {
 			return mcp.Result{}, err
@@ -569,4 +570,21 @@ func (t *Tools) waitForRemote(ctx context.Context, ra talk.RemoteAgent, d time.D
 		case <-time.After(interval):
 		}
 	}
+}
+
+// replyAddr completes the address of an answer to a message from another host: an agent that
+// answers names the sender as it knows it from this machine, without the host.
+func (t *Tools) replyAddr(to, replyTo string) string {
+	if replyTo == "" || strings.Contains(to, ":") {
+		return to
+	}
+	parent, err := t.Store.Find(t.Self, replyTo)
+	if err != nil || parent.From.Host == "" || parent.From.Session == "" {
+		return to
+	}
+	pid, _, _ := strings.Cut(parent.From.Session, ".")
+	if to == "" || to == parent.From.Session || to == parent.From.Name || to == pid {
+		return parent.From.Addr()
+	}
+	return to
 }

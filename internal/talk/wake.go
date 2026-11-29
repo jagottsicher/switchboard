@@ -56,7 +56,7 @@ func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string)
 					return WaitWoke, nudge
 				}
 			}
-			if !t.WakesAny(session) {
+			if !t.WakesAny(session) && !s.wakesRemote(session) {
 				// No team wakes this session: look rarely, and only to notice a new team.
 				poll = IdlePoll
 			}
@@ -95,7 +95,21 @@ func (s *Store) wakeWanted(session string, teams *Teams) bool {
 		return false
 	}
 	for _, m := range msgs {
-		if teams.Wakes(m.From.Session, session) {
+		if m.Wake || (!m.FromRelay() && teams.Wakes(m.From.Session, session)) {
+			return true
+		}
+	}
+	return false
+}
+
+// wakesRemote reports whether the relay lets an agent of another host talk to session, so that
+// the waiter has to look as often as for a team of this machine.
+func (s *Store) wakesRemote(session string) bool {
+	// A directory that has gone stale counts as well: when the relay comes back, its messages
+	// should not wait for the slow look.
+	d, _ := s.Directory()
+	for _, a := range d.RemoteFor(session) {
+		if a.Access[session] == "talk" {
 			return true
 		}
 	}

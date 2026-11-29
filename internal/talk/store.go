@@ -88,6 +88,14 @@ func sessionName(id string) string {
 }
 
 // Describe names a party for an agent reading a message.
+// Label is the short name of the party for logs: its name, with the host for one of another host.
+func (p Party) Label() string {
+	if p.Host != "" && p.Name != "" {
+		return p.Host + ":" + p.Name
+	}
+	return p.Name
+}
+
 func (p Party) Describe() string {
 	switch {
 	case p.Name == systemName && p.Session == "":
@@ -97,7 +105,7 @@ func (p Party) Describe() string {
 	case p.Session == "":
 		return "a shell outside any agent session"
 	case p.Host != "":
-		return "the agent in session " + p.Session + " on host " + p.Host
+		return "the agent in session " + p.Session + " on host " + p.Host + " (address " + p.Addr() + ")"
 	}
 	return "the agent in session " + p.Session
 }
@@ -120,6 +128,9 @@ type Message struct {
 	Hop    int    `json:"hop"`
 	// Files are copies of the attached files, in the receiver's mailbox.
 	Files []string `json:"files,omitempty"`
+	// Wake is set by the relay for a message from another host: whether the teams of the relay
+	// let it wake the receiver. The teams of the receiver's host do not know the sender.
+	Wake bool `json:"wake,omitempty"`
 }
 
 // Store holds the mailboxes of the sessions, in the directory "talk" of the state directory, one
@@ -305,6 +316,9 @@ func (s *Store) Send(teams *Teams, from, to, text string, opts SendOptions) (Mes
 }
 
 // find returns a message in the mailbox of session, read or not.
+// Find returns the message id in the mailbox of session.
+func (s *Store) Find(session, id string) (Message, error) { return s.find(session, id) }
+
 func (s *Store) find(session, id string) (Message, error) {
 	for _, sub := range []string{"cur", "new"} {
 		if strings.ContainsAny(id, "/\\") {

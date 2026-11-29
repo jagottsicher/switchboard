@@ -280,6 +280,25 @@ func TestAgentsOnOtherHosts(t *testing.T) {
 		t.Errorf("wait_for_agent: %v %s", err, out)
 	}
 
+	// An answer to a message from another host goes back to that host, even when the agent names
+	// the sender without it and a session of the same name runs here.
+	in, err := api.Store.Deliver(talk.Outgoing{Message: talk.Message{ID: "r1", Time: time.Now(), Thread: "r1",
+		From: talk.Party{Host: "boxb", Session: "7.web", Name: "web"}, To: talk.Party{Session: "1.api"}, Text: "which port?"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out, _ := call(t, api, "read_inbox", `{}`); !strings.Contains(out, "(address boxb:7.web)") {
+		t.Errorf("read_inbox does not name the address:\n%s", out)
+	}
+	api.Store.AckOutbox([]string{queuedID(t, api)})
+	if _, err := call(t, api, "send_message", `{"to":"web","text":"8080","reply_to":"`+in.ID+`"}`); err != nil {
+		t.Fatal(err)
+	}
+	if queued, _ := api.Store.Outbox(); len(queued) != 1 || queued[0].Message.To.Addr() != "boxb:7.web" ||
+		queued[0].Message.ReplyTo != "r1" {
+		t.Errorf("the answer went elsewhere: %+v", queued)
+	}
+
 	api.Store.SetDirectory(dir("idle", time.Now().Add(-time.Hour)))
 	out, _ = call(t, api, "list_agents", `{}`)
 	if strings.Contains(out, "boxb") && !strings.Contains(out, "not been heard from") {
@@ -288,4 +307,14 @@ func TestAgentsOnOtherHosts(t *testing.T) {
 	if _, err := call(t, api, "send_message", `{"to":"boxb:web","text":"hi"}`); err == nil || !strings.Contains(err.Error(), "relay") {
 		t.Errorf("send with a stale directory: %v", err)
 	}
+}
+
+// queuedID returns the ID of the one message in the outbox.
+func queuedID(t *testing.T, tools *Tools) string {
+	t.Helper()
+	queued, _ := tools.Store.Outbox()
+	if len(queued) != 1 {
+		t.Fatalf("%d messages in the outbox, want 1", len(queued))
+	}
+	return queued[0].Message.ID
 }

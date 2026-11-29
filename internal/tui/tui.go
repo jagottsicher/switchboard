@@ -526,8 +526,11 @@ func formatTalk(entries []talk.LogEntry) []string {
 	for _, e := range entries {
 		at := e.Time.Local().Format("15:04:05") + "  "
 		switch e.Event {
-		case "message":
-			line := fmt.Sprintf("%s%s → %s: %s", at, e.From.Name, e.To.Name, strings.ReplaceAll(e.Detail, "\n", " "))
+		case "message", "queued":
+			line := fmt.Sprintf("%s%s → %s: %s", at, e.From.Label(), e.To.Label(), strings.ReplaceAll(e.Detail, "\n", " "))
+			if e.Event == "queued" {
+				line += " (for the relay)"
+			}
 			if e.Files == 1 {
 				line += " (1 file)"
 			} else if e.Files > 1 {
@@ -539,7 +542,7 @@ func formatTalk(entries []talk.LogEntry) []string {
 		case "read":
 			out = append(out, fmt.Sprintf("%s%s read %s", at, e.To.Name, e.Detail))
 		case "refused":
-			out = append(out, fmt.Sprintf("%srefused %s → %s: %s", at, e.From.Name, e.To.Name, e.Detail))
+			out = append(out, fmt.Sprintf("%srefused %s → %s: %s", at, e.From.Label(), e.To.Label(), e.Detail))
 		}
 	}
 	if len(out) == 0 {

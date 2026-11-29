@@ -379,6 +379,8 @@ func BounceNote(m Message, reason string) Outgoing {
 	note := Message{ID: newID(), Time: now(), From: Party{Name: systemName}, To: Party{Session: m.From.Session},
 		Text: fmt.Sprintf("Your message %s to %s could not be delivered: %s.", m.ID, m.To.Addr(), reason)}
 	note.Thread = note.ID
+	// The sender may be waiting for an answer that will not come.
+	note.Wake = true
 	return Outgoing{Message: note}
 }
 
@@ -398,3 +400,7 @@ func (s *Store) TryRelayLock() (func(), bool) {
 		f.Close()
 	}, true
 }
+
+// FromRelay reports whether the message came through the relay: from another host, or a note of
+// the relay. Its Wake decides about waking then.
+func (m Message) FromRelay() bool { return m.From.Host != "" || m.OrigID != "" }
