@@ -11,6 +11,7 @@ package relay
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -233,4 +234,51 @@ func (r *Relay) sendDirectories(teams *talk.Teams, lists map[string][]sessions.I
 			r.logf("%s: sending the directory: %v", h.Name, err)
 		}
 	}
+}
+
+// Local is this machine as an endpoint of the relay.
+type Local struct {
+	Machine interface {
+		List() ([]sessions.Info, error, error)
+	}
+	Store *talk.Store
+}
+
+func (l Local) List() ([]sessions.Info, error, error)             { return l.Machine.List() }
+func (l Local) TalkOutbox() ([]talk.Outgoing, error)              { return l.Store.Outbox() }
+func (l Local) TalkAck(ids []string) error                        { l.Store.AckOutbox(ids); return nil }
+func (l Local) TalkDeliver(o talk.Outgoing) (talk.Message, error) { return l.Store.Deliver(o) }
+func (l Local) TalkDirectory(d talk.Directory) error              { return l.Store.SetDirectory(d) }
+
+// New returns the relay for this machine, named name, with the given other hosts, which must
+// carry the operations of a relay, as host.Remote does.
+func New(name string, local Local, hosts []NamedHost, teams func() (*talk.Teams, error)) *Relay {
+	r := &Relay{Teams: teams, Paused: local.Store.Paused}
+	r.Hosts = append(r.Hosts, Host{Name: name, Endpoint: local})
+	for _, h := range hosts {
+		if e, ok := h.Host.(Endpoint); ok && h.Name != name {
+			r.Hosts = append(r.Hosts, Host{Name: h.Name, Endpoint: e})
+		}
+	}
+	return r
+}
+
+// NamedHost is a host of the configuration.
+type NamedHost struct {
+	Name string
+	Host any
+}
+
+// Name returns the name of this machine among the hosts of the relay: configured, or the short
+// host name.
+func Name(configured string) string {
+	if configured != "" {
+		return configured
+	}
+	name, _ := os.Hostname()
+	name, _, _ = strings.Cut(name, ".")
+	if name == "" {
+		name = "local"
+	}
+	return name
 }

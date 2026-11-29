@@ -246,3 +246,33 @@ func TestEndedSessionBounces(t *testing.T) {
 		t.Errorf("stats %+v", st)
 	}
 }
+
+// fakeLocal is this machine for New.
+type fakeLocal struct{}
+
+func (fakeLocal) List() ([]sessions.Info, error, error) { return nil, nil, nil }
+
+func TestNew(t *testing.T) {
+	store, err := talk.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := &machine{store: store}
+	r := New("laptop", Local{Machine: fakeLocal{}, Store: store}, []NamedHost{
+		{Name: "boxb", Host: other},
+		{Name: "laptop", Host: other},   // this machine again under its own name
+		{Name: "old", Host: struct{}{}}, // a host without the operations of a relay
+	}, func() (*talk.Teams, error) { return &talk.Teams{}, nil })
+	if len(r.Hosts) != 2 || r.Hosts[0].Name != "laptop" || r.Hosts[1].Name != "boxb" {
+		t.Fatalf("hosts %+v", r.Hosts)
+	}
+	if _, err := r.Cycle(); err != nil {
+		t.Fatal(err)
+	}
+	if d, ok := store.Directory(); !ok || d.Relay != "laptop" {
+		t.Errorf("directory %+v", d)
+	}
+	if Name("box") != "box" || Name("") == "" || strings.Contains(Name(""), ".") {
+		t.Errorf("names %q %q", Name("box"), Name(""))
+	}
+}
