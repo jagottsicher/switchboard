@@ -1,0 +1,356 @@
+package relay
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/talk"
+)
+
+// machine is a host of the test: a real talk store in a directory of its own, and fixed sessions.
+type machine struct {
+	store    *talk.Store
+	sessions []string
+	offline  bool
+	ackFails int
+}
+
+func (m *machine) List() ([]sessions.Info, error, error) {
+	if m.offline {
+		return nil, nil, errors.New("host is offline")
+	}
+	var out []sessions.Info
+	for _, id := range m.sessions {
+		name := strings.SplitN(id, ".", 2)[1]
+		out = append(out, sessions.Info{Session: screen.Session{ID: id, Name: name}, Status: "idle"})
+	}
+	return out, nil, nil
+}
+func (m *machine) TalkOutbox() ([]talk.Outgoing, error) { return m.store.Outbox() }
+func (m *machine) TalkAck(ids []string) error {
+	if m.ackFails > 0 {
+		m.ackFails--
+		return errors.New("connection lost")
+	}
+	m.store.AckOutbox(ids)
+	return nil
+}
+func (m *machine) TalkDeliver(o talk.Outgoing) (talk.Message, error) { return m.store.Deliver(o) }
+func (m *machine) TalkDirectory(d talk.Directory) error              { return m.store.SetDirectory(d) }
+
+type world struct {
+	laptop, boxb, boxc *machine
+	relay              *Relay
+	teams              *talk.Teams
+	paused             bool
+}
+
+func newWorld(t *testing.T) *world {
+	t.Helper()
+	mk := func(ids ...string) *machine {
+		s, err := talk.Open(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return &machine{store: s, sessions: ids}
+	}
+	w := &world{laptop: mk("1.api"), boxb: mk("7.web"), boxc: mk("9.db")}
+	orig := talk.ListSessions
+	t.Cleanup(func() { talk.ListSessions = orig })
+	talk.ListSessions = func() ([]screen.Session, error) {
+		var all []screen.Session
+		for _, m := range []*machine{w.laptop, w.boxb, w.boxc} {
+			for _, id := range m.sessions {
+				all = append(all, screen.Session{ID: id, Name: strings.SplitN(id, ".", 2)[1]})
+			}
+		}
+		return all, nil
+	}
+	w.teams = &talk.Teams{Teams: []talk.Team{
+		{Name: "x", Members: []string{"api", "boxb:web"}, Allow: "talk"},
+		{Name: "y", Members: []string{"boxb:web", "boxc:db"}, Allow: "see"},
+	}}
+	w.relay = &Relay{
+		Hosts:  []Host{{"laptop", w.laptop}, {"boxb", w.boxb}, {"boxc", w.boxc}},
+		Teams:  func() (*talk.Teams, error) { t := *w.teams; return &t, nil },
+		Paused: func() bool { return w.paused },
+	}
+	return w
+}
+
+func (w *world) cycle(t *testing.T) Stats {
+	t.Helper()
+	st, err := w.relay.Cycle()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return st
+}
+
+func TestDirectories(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	d, ok := w.boxb.store.Directory()
+	if !ok || d.Self != "boxb" || d.Relay != "laptop" {
+		t.Fatalf("boxb directory %+v", d)
+	}
+	var got []string
+	for _, a := range d.Agents {
+		got = append(got, a.Addr()+"="+a.Access["7.web"])
+	}
+	if strings.Join(got, ",") != "laptop:1.api=talk,boxc:9.db=see" {
+		t.Errorf("boxb sees %v", got)
+	}
+	if d, _ := w.laptop.store.Directory(); len(d.Agents) != 1 || d.Agents[0].Addr() != "boxb:7.web" || d.Self != "laptop" {
+		t.Errorf("laptop directory %+v", d)
+	}
+}
+
+func TestMessageAcrossHosts(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	empty := &talk.Teams{}
+	if _, err := w.boxb.store.Send(empty, "7.web", "laptop:api", "the page is ready", talk.SendOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if st := w.cycle(t); st.Delivered != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	msgs, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(msgs) != 1 || msgs[0].From.Host != "boxb" || msgs[0].Text != "the page is ready" || !msgs[0].Wake {
+		t.Fatalf("laptop got %+v", msgs)
+	}
+	if out, _ := w.boxb.store.Outbox(); len(out) != 0 {
+		t.Errorf("the outbox was not emptied: %d", len(out))
+	}
+	// The answer goes the other way, as a reply in the same conversation.
+	reply, err := w.laptop.store.Send(empty, "1.api", "boxb:web", "thanks", talk.SendOptions{ReplyTo: msgs[0].ID})
+	if err != nil || reply.Hop != 1 {
+		t.Fatalf("reply %+v, %v", reply, err)
+	}
+	w.cycle(t)
+	got, _ := w.boxb.store.Messages("7.web", false, true)
+	if len(got) != 1 || got[0].From.Addr() != "laptop:1.api" || got[0].Thread != msgs[0].Thread {
+		t.Errorf("boxb got %+v", got)
+	}
+}
+
+func TestTheRelayDecides(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	// A message that claims another host, and one the teams do not allow, put straight into the
+	// outbox as an old directory or a cheating sender might.
+	put := func(m *machine, msg talk.Message) {
+		m.store.SetDirectory(talk.Directory{Self: "x", Updated: time.Now(), Agents: []talk.RemoteAgent{
+			{Host: msg.To.Host, Session: msg.To.Session, Name: "n", Access: map[string]string{msg.From.Session: "talk"}}}})
+		if _, err := m.store.Send(&talk.Teams{}, msg.From.Session, msg.To.Host+":"+msg.To.Session, msg.Text, talk.SendOptions{}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(w.boxc, talk.Message{From: talk.Party{Session: "9.db"}, To: talk.Party{Host: "boxb", Session: "7.web"}, Text: "see only"})
+	st := w.cycle(t)
+	if st.Bounced != 1 || st.Delivered != 0 {
+		t.Fatalf("stats %+v", st)
+	}
+	if n, _, _ := w.boxb.store.Unread("7.web"); n != 0 {
+		t.Error("a message the teams do not allow was delivered")
+	}
+	notes, _ := w.boxc.store.Messages("9.db", false, true)
+	if len(notes) != 1 || !strings.Contains(notes[0].Text, "no team lets these sessions talk") {
+		t.Errorf("the sender was not told: %+v", notes)
+	}
+}
+
+func TestSenderHostIsStampedByTheRelay(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.boxb.store.Send(&talk.Teams{}, "7.web", "laptop:api", "hi", talk.SendOptions{})
+	// Rewrite the outbox entry to claim another host.
+	out, _ := w.boxb.store.Outbox()
+	out[0].Message.From.Host = "boxc"
+	w.relay.Hosts[1].Endpoint = outboxOverride{w.boxb, out}
+	w.cycle(t)
+	msgs, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(msgs) != 1 || msgs[0].From.Host != "boxb" {
+		t.Errorf("the claimed host was kept: %+v", msgs)
+	}
+}
+
+// outboxOverride hands out a given outbox.
+type outboxOverride struct {
+	*machine
+	out []talk.Outgoing
+}
+
+func (o outboxOverride) TalkOutbox() ([]talk.Outgoing, error) { return o.out, nil }
+
+func TestOfflineHostsAndRetries(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "are you there?", talk.SendOptions{})
+	w.boxb.offline = true
+	if st := w.cycle(t); st.Waiting != 1 || len(st.Offline) != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	if out, _ := w.laptop.store.Outbox(); len(out) != 1 {
+		t.Fatal("the message left the outbox while its host was offline")
+	}
+	// The acknowledgement gets lost once: the message is delivered again, and dropped there.
+	w.boxb.offline = false
+	w.laptop.ackFails = 1
+	w.cycle(t)
+	w.cycle(t)
+	if n, _, _ := w.boxb.store.Unread("7.web"); n != 1 {
+		t.Errorf("%d unread after a lost acknowledgement, want 1", n)
+	}
+	if out, _ := w.laptop.store.Outbox(); len(out) != 0 {
+		t.Error("the outbox was not emptied in the end")
+	}
+	// A host that stays away for too long: the message comes back.
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "still there?", talk.SendOptions{})
+	w.boxb.offline = true
+	w.relay.Now = func() time.Time { return time.Now().Add(GiveUpAfter + time.Hour) }
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Errorf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !strings.Contains(notes[0].Text, "could not be reached") {
+		t.Errorf("notes %+v", notes)
+	}
+}
+
+func TestPausedRelayForwardsNothing(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.paused = true
+	if st := w.cycle(t); st.Delivered != 0 {
+		t.Errorf("forwarded while paused: %+v", st)
+	}
+	w.paused = false
+	if st := w.cycle(t); st.Delivered != 1 {
+		t.Errorf("after resuming: %+v", st)
+	}
+}
+
+func TestEndedSessionBounces(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = nil
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Errorf("stats %+v", st)
+	}
+}
+
+// fakeLocal is this machine for New.
+type fakeLocal struct{}
+
+func (fakeLocal) List() ([]sessions.Info, error, error) { return nil, nil, nil }
+
+func TestNew(t *testing.T) {
+	store, err := talk.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := &machine{store: store}
+	r := New("laptop", Local{Machine: fakeLocal{}, Store: store}, []NamedHost{
+		{Name: "boxb", Host: other},
+		{Name: "laptop", Host: other},   // this machine again under its own name
+		{Name: "old", Host: struct{}{}}, // a host without the operations of a relay
+	}, func() (*talk.Teams, error) { return &talk.Teams{}, nil })
+	if len(r.Hosts) != 2 || r.Hosts[0].Name != "laptop" || r.Hosts[1].Name != "boxb" {
+		t.Fatalf("hosts %+v", r.Hosts)
+	}
+	if _, err := r.Cycle(); err != nil {
+		t.Fatal(err)
+	}
+	if d, ok := store.Directory(); !ok || d.Relay != "laptop" {
+		t.Errorf("directory %+v", d)
+	}
+	if Name("box") != "box" || Name("") == "" || strings.Contains(Name(""), ".") {
+		t.Errorf("names %q %q", Name("box"), Name(""))
+	}
+}
+
+func TestTheTeamsOfTheRelayDecideAboutWaking(t *testing.T) {
+	w := newWorld(t)
+	w.teams.Teams[0].Wake = new(bool) // team x: talk, but without waking
+	w.cycle(t)
+	// A sender that claims it may wake the receiver.
+	w.boxb.store.Send(&talk.Teams{}, "7.web", "laptop:api", "no hurry", talk.SendOptions{})
+	out, _ := w.boxb.store.Outbox()
+	out[0].Message.Wake = true
+	w.relay.Hosts[1].Endpoint = outboxOverride{w.boxb, out}
+	w.cycle(t)
+	msgs, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(msgs) != 1 || msgs[0].Wake {
+		t.Fatalf("a team without waking woke: %+v", msgs)
+	}
+	// A note about a message that could not be delivered wakes its sender.
+	w.relay.Hosts[1].Endpoint = w.boxb
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = nil
+	w.cycle(t)
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !notes[0].Wake {
+		t.Errorf("note %+v", notes)
+	}
+}
+
+// oldMachine is a host whose switchboard knows nothing of talking across hosts.
+type oldMachine struct{ *machine }
+
+func (oldMachine) TalkOutbox() ([]talk.Outgoing, error) {
+	return nil, fmt.Errorf("unknown operation %q", "talk_outbox")
+}
+func (oldMachine) TalkAck([]string) error { return fmt.Errorf("unknown operation %q", "talk_ack") }
+func (oldMachine) TalkDeliver(talk.Outgoing) (talk.Message, error) {
+	return talk.Message{}, fmt.Errorf("unknown operation %q", "talk_deliver")
+}
+func (oldMachine) TalkDirectory(talk.Directory) error {
+	return fmt.Errorf("unknown operation %q", "talk_directory")
+}
+
+func TestHostTooOldToTalk(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	var logged []string
+	w.relay.Log = func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }
+	w.relay.Hosts[1].Endpoint = oldMachine{w.boxb}
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !strings.Contains(notes[0].Text, "cannot talk across hosts yet") {
+		t.Errorf("notes %+v", notes)
+	}
+	w.cycle(t)
+	w.cycle(t)
+	n := 0
+	for _, l := range logged {
+		if strings.Contains(l, "update it there") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("said %d times that boxb is too old, want once: %q", n, logged)
+	}
+	if d, _ := w.laptop.store.Directory(); len(d.Agents) != 0 {
+		t.Errorf("agents of a host that cannot be reached by messages are offered: %+v", d.Agents)
+	}
+	// Updated: after a while, the relay asks again, and messages flow.
+	w.relay.Hosts[1].Endpoint = w.boxb
+	w.relay.Now = func() time.Time { return time.Now().Add(RecheckOld + time.Minute) }
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "now?", talk.SendOptions{})
+	if st := w.cycle(t); st.Delivered != 1 {
+		t.Errorf("after the update: %+v", st)
+	}
+}

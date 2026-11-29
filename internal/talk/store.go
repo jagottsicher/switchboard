@@ -54,8 +54,19 @@ var (
 
 // Party is a sender or receiver. Session is empty for a shell outside any screen session.
 type Party struct {
+	// Host is the name of the machine of the party among the hosts of a relay, empty for this
+	// machine.
+	Host    string `json:"host,omitempty"`
 	Session string `json:"session,omitempty"`
 	Name    string `json:"name"`
+}
+
+// Addr returns the address of the party: the session, or HOST:SESSION on another host.
+func (p Party) Addr() string {
+	if p.Host != "" {
+		return p.Host + ":" + p.Session
+	}
+	return p.Session
 }
 
 // Shell is the sender of messages sent from outside any session.
@@ -77,12 +88,31 @@ func sessionName(id string) string {
 }
 
 // Describe names a party for an agent reading a message.
+// Label is the short name of the party for logs: its name, with the host for one of another host.
+func (p Party) Label() string {
+	if p.Host != "" && p.Name != "" {
+		return p.Host + ":" + p.Name
+	}
+	return p.Name
+}
+
 func (p Party) Describe() string {
-	if p.Session == "" {
+	switch {
+	case p.Name == systemName && p.Session == "":
+		return "switchboard itself"
+	case p.Session == "" && p.Host != "":
+		return "a shell outside any agent session on host " + p.Host
+	case p.Session == "":
 		return "a shell outside any agent session"
+	case p.Host != "":
+		return "the agent in session " + p.Session + " on host " + p.Host + " (address " + p.Addr() + ")"
 	}
 	return "the agent in session " + p.Session
 }
+
+// systemName is the sender of notes from switchboard, such as a message that could not be
+// delivered.
+const systemName = "switchboard"
 
 // Message is one message between sessions.
 type Message struct {
@@ -92,10 +122,15 @@ type Message struct {
 	To      Party     `json:"to"`
 	Text    string    `json:"text"`
 	ReplyTo string    `json:"reply_to,omitempty"`
-	Thread  string    `json:"thread"`
-	Hop     int       `json:"hop"`
+	// OrigID is the ID the message had on the sender's machine, for a message from another host.
+	OrigID string `json:"orig_id,omitempty"`
+	Thread string `json:"thread"`
+	Hop    int    `json:"hop"`
 	// Files are copies of the attached files, in the receiver's mailbox.
 	Files []string `json:"files,omitempty"`
+	// Wake is set by the relay for a message from another host: whether the teams of the relay
+	// let it wake the receiver. The teams of the receiver's host do not know the sender.
+	Wake bool `json:"wake,omitempty"`
 }
 
 // Store holds the mailboxes of the sessions, in the directory "talk" of the state directory, one
@@ -217,6 +252,13 @@ func (s *Store) Send(teams *Teams, from, to, text string, opts SendOptions) (Mes
 	case !utf8.ValidString(text):
 		return Message{}, errors.New("the message is not valid UTF-8")
 	}
+	if host, query := SplitAddr(to); host != "" {
+		d, _ := s.Directory()
+		if host != d.Self {
+			return s.sendRemote(from, host, query, text, opts)
+		}
+		to = query
+	}
 	target, err := Resolve(to)
 	if err != nil {
 		return Message{}, err
@@ -274,6 +316,9 @@ func (s *Store) Send(teams *Teams, from, to, text string, opts SendOptions) (Mes
 }
 
 // find returns a message in the mailbox of session, read or not.
+// Find returns the message id in the mailbox of session.
+func (s *Store) Find(session, id string) (Message, error) { return s.find(session, id) }
+
 func (s *Store) find(session, id string) (Message, error) {
 	for _, sub := range []string{"cur", "new"} {
 		if strings.ContainsAny(id, "/\\") {
@@ -508,11 +553,11 @@ func Nudge(n int, senders []string) string {
 }
 
 // Prune removes the mailboxes of sessions that ended before the time before, except the one of
-// the shell.
+// the shell. The outbox for other hosts is not a mailbox and stays.
 func (s *Store) Prune(alive map[string]bool, before time.Time) {
 	entries, _ := os.ReadDir(s.dir)
 	for _, e := range entries {
-		if !e.IsDir() || e.Name() == "shell" {
+		if !e.IsDir() || e.Name() == "shell" || e.Name() == filepath.Base(s.outboxDir()) {
 			continue
 		}
 		session, err := url.PathUnescape(e.Name())

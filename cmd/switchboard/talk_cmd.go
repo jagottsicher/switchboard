@@ -1,16 +1,24 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"os"
+	"os/signal"
 	"slices"
 	"strings"
+	"syscall"
 	"text/tabwriter"
+	"time"
 
 	"github.com/spf13/cobra"
 
+	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/relay"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
 )
@@ -207,7 +215,7 @@ func newTalkCmd() *cobra.Command {
 			"for scripts. Run inside a screen session, they act as that session; outside of one,\n" +
 			"messages come from \"a shell outside any agent session\".",
 	}
-	cmd.AddCommand(newTalkSendCmd(), newTalkInboxCmd(), newTalkLogCmd(),
+	cmd.AddCommand(newTalkSendCmd(), newTalkInboxCmd(), newTalkLogCmd(), newTalkRelayCmd(),
 		&cobra.Command{
 			Use:   "pause",
 			Short: "Stop all messages between agents and all waking, until resume",
@@ -341,12 +349,92 @@ func newTalkLogCmd() *cobra.Command {
 			tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 			for _, e := range entries {
 				fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", e.Time.Local().Format("2006-01-02 15:04:05"), e.Event,
-					dash(e.From.Name), dash(e.To.Name), oneLine(e.Detail))
+					dash(e.From.Label()), dash(e.To.Label()), oneLine(e.Detail))
 			}
 			return tw.Flush()
 		},
 	}
 	cmd.Flags().IntVarP(&n, "lines", "n", 50, "number of entries")
 	cmd.Flags().StringVar(&session, "session", "", "only what this session sent or received (screen ID)")
+	return cmd
+}
+
+// relayName returns the name of this machine among the hosts of the relay.
+func relayName(cfg config.Config) string { return relay.Name(cfg.Talk.Name) }
+
+// newRelay builds the relay of this machine from the configuration.
+func newRelay(cfg config.Config, hosts []host.Host) (*relay.Relay, *talk.Store, error) {
+	store, err := talkStore()
+	if err != nil {
+		return nil, nil, err
+	}
+	var named []relay.NamedHost
+	for _, h := range hosts {
+		named = append(named, relay.NamedHost{Name: h.Name(), Host: h})
+	}
+	r := relay.New(relayName(cfg), relay.Local{Machine: host.NewLocal(), Store: store}, named, loadTeams)
+	return r, store, nil
+}
+
+func newTalkRelayCmd() *cobra.Command {
+	var interval time.Duration
+	var once bool
+	cmd := &cobra.Command{
+		Use:   "relay [--interval 3s] [--once]",
+		Short: "Carry messages between the agents of different hosts (run where all hosts are reachable)",
+		Long: "Relays messages between the agents of this machine and of the hosts in the configuration,\n" +
+			"until it is stopped. It fetches the outbox of every host, checks the teams of this machine,\n" +
+			"delivers each message into the receiver's mailbox, and tells every host which agents of other\n" +
+			"hosts its agents may see and talk to. The overview does the same while it runs; this command\n" +
+			"keeps it going without the overview, for instance as a service. Teams across hosts name\n" +
+			"sessions of other hosts as HOST:SESSION, with the host names of the configuration; this\n" +
+			"machine is named by [talk] name, or its host name.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			cfg, err := config.Load()
+			if err != nil {
+				return err
+			}
+			hosts := host.FromConfig(cfg)
+			defer closeAll(hosts)
+			r, store, err := newRelay(cfg, hosts)
+			if err != nil {
+				return err
+			}
+			unlock, ok := store.TryRelayLock()
+			if !ok {
+				return errors.New("another relay runs on this machine already (the overview or switchboard talk relay)")
+			}
+			defer unlock()
+			logger := log.New(cmd.ErrOrStderr(), "", log.LstdFlags)
+			r.Log = logger.Printf
+			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			defer stop()
+			names := []string{}
+			for _, h := range r.Hosts {
+				names = append(names, h.Name)
+			}
+			logger.Printf("relaying between %s", strings.Join(names, ", "))
+			for {
+				st, err := r.Cycle()
+				switch {
+				case err != nil:
+					logger.Printf("relay: %v", err)
+				case st.Delivered+st.Bounced > 0:
+					logger.Printf("delivered %d, returned %d, waiting %d", st.Delivered, st.Bounced, st.Waiting)
+				}
+				if once {
+					return err
+				}
+				select {
+				case <-ctx.Done():
+					return nil
+				case <-time.After(interval):
+				}
+			}
+		},
+	}
+	cmd.Flags().DurationVar(&interval, "interval", 3*time.Second, "pause between rounds")
+	cmd.Flags().BoolVar(&once, "once", false, "relay once and end")
 	return cmd
 }

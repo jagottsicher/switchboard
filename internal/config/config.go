@@ -29,6 +29,12 @@
 //	[overview]
 //	colors = true                       # with the session's colors; this is the default
 //
+// And how messages between the agents of different hosts are relayed:
+//
+//	[talk]
+//	name = "laptop"                     # this machine among the hosts; defaults to its host name
+//	relay = true                        # the overview relays while it runs; this is the default
+//
 // And where the SSH server for guests (`switchboard serve --ssh`) listens:
 //
 //	[guests]
@@ -65,7 +71,22 @@ type Config struct {
 	Guests Guests `toml:"guests"`
 	// Overview configures the interactive overview.
 	Overview Overview `toml:"overview"`
+	// Talk configures the relay of messages between the agents of different hosts.
+	Talk Talk `toml:"talk"`
 }
+
+// Talk configures the relay of messages between hosts.
+type Talk struct {
+	// Name is the name of this machine among the hosts of the relay; empty means the short host
+	// name.
+	Name string `toml:"name"`
+	// Relay makes the overview relay messages while it runs; a pointer, so that a missing value
+	// means the default, true.
+	Relay *bool `toml:"relay"`
+}
+
+// RelayOn reports whether the overview relays messages between hosts.
+func (t Talk) RelayOn() bool { return t.Relay == nil || *t.Relay }
 
 // Overview configures the interactive overview.
 type Overview struct {
@@ -214,6 +235,9 @@ func load(path string) (Config, error) {
 	}
 	if err := c.Notify.validate(); err != nil {
 		return Config{}, fmt.Errorf("%s: %w", path, err)
+	}
+	if strings.ContainsAny(c.Talk.Name, ": \t/") {
+		return Config{}, fmt.Errorf("%s: talk: name %q must not contain colons, spaces or slashes", path, c.Talk.Name)
 	}
 	if c.Guests.Listen != "" {
 		if _, _, err := net.SplitHostPort(c.Guests.Listen); err != nil {

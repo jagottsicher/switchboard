@@ -23,6 +23,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/BurntSushi/toml"
 
@@ -74,6 +75,9 @@ func (t Team) Wakes() bool { return t.Wake == nil || *t.Wake }
 // Teams is the content of teams.toml.
 type Teams struct {
 	Teams []Team `toml:"team"`
+	// Self is the name of this machine among the hosts of a relay, so that members written as
+	// SELF:PATTERN count as sessions of this machine. Not stored in the file.
+	Self string `toml:"-"`
 }
 
 var validTeamName = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,31}$`)
@@ -89,7 +93,11 @@ func ValidTeamName(name string) error {
 
 // ValidMember reports why pattern cannot name members, or nil.
 func ValidMember(pattern string) error {
-	return conffile.ValidPattern(pattern)
+	host, p := SplitAddr(pattern)
+	if strings.Contains(pattern, ":") && (host == "" || strings.ContainsAny(host, " \t/")) {
+		return fmt.Errorf("member %q: write a session on another host as HOST:SESSION", pattern)
+	}
+	return conffile.ValidPattern(p)
 }
 
 // Validate checks names, members and access levels.
@@ -115,14 +123,33 @@ func (t *Teams) Validate() error {
 	return nil
 }
 
-// member reports whether the session with the given ID belongs to team.
-func member(team Team, id string) bool {
+// member reports whether the session with the given address belongs to team. An address is a
+// screen session ID on this machine, or HOST:ID for a session on another host. A member without a
+// host names sessions on this machine; HOST:PATTERN names sessions on that host, where the name
+// of this machine itself (Self) counts as this machine.
+func (t *Teams) member(team Team, addr string) bool {
+	host, id := SplitAddr(addr)
+	if host == t.Self {
+		host = ""
+	}
 	for _, m := range team.Members {
-		if conffile.Matches(m, id) {
+		mh, pattern := SplitAddr(m)
+		if mh == t.Self {
+			mh = ""
+		}
+		if mh == host && conffile.Matches(pattern, id) {
 			return true
 		}
 	}
 	return false
+}
+
+// SplitAddr splits HOST:SESSION into the host and the session; the host of a plain session is "".
+func SplitAddr(addr string) (host, session string) {
+	if h, s, ok := strings.Cut(addr, ":"); ok {
+		return h, s
+	}
+	return "", addr
 }
 
 // Access returns what session from may do with session to: the most any team allows that has
@@ -130,7 +157,7 @@ func member(team Team, id string) bool {
 func (t *Teams) Access(from, to string) Access {
 	best := None
 	for _, team := range t.Teams {
-		if !member(team, from) || !member(team, to) {
+		if !t.member(team, from) || !t.member(team, to) {
 			continue
 		}
 		if a, err := ParseAccess(team.Allow); err == nil && a > best {
@@ -143,7 +170,7 @@ func (t *Teams) Access(from, to string) Access {
 // Wakes reports whether a message from from wakes to: whether a team that lets them talk wakes.
 func (t *Teams) Wakes(from, to string) bool {
 	for _, team := range t.Teams {
-		if team.Allow == "talk" && team.Wakes() && member(team, to) && (from == "" || member(team, from)) {
+		if team.Allow == "talk" && team.Wakes() && t.member(team, to) && (from == "" || t.member(team, from)) {
 			return true
 		}
 	}
@@ -158,7 +185,7 @@ func (t *Teams) WakesAny(id string) bool {
 // Member reports whether the session belongs to any team.
 func (t *Teams) Member(id string) bool {
 	for _, team := range t.Teams {
-		if member(team, id) {
+		if t.member(team, id) {
 			return true
 		}
 	}

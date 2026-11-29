@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/charmbracelet/bubbles/textinput"
@@ -23,6 +24,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/history"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/relay"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -247,6 +249,11 @@ type Model struct {
 	startCommand string // command for new agents; empty means the host's default
 	pendingKey   string // session to select once it appears in the list
 
+	// relay carries messages between the agents of different hosts while the overview runs.
+	relay      *relay.Relay
+	relayBusy  *atomic.Bool
+	relayStore *talk.Store
+
 	reg    registry          // the hosts this overview reaches
 	guest  *Guest            // set in the overview of a guest of the SSH server
 	online []guests.Presence // guests connected to this machine, in the owner's overview
@@ -358,6 +365,26 @@ func newFromConfig(self string) (Model, []host.Host) {
 	m.notify = cfg.Notify
 	m.startCommand = cfg.Start.Command
 	m.colors = cfg.Overview.ColorsOn()
+	if cfg.Talk.RelayOn() && len(hosts) > 0 {
+		if dir, err := state.DefaultDir(); err == nil {
+			if store, err := talk.Open(dir); err == nil {
+				var named []relay.NamedHost
+				for _, h := range hosts {
+					named = append(named, relay.NamedHost{Name: h.Name(), Host: h})
+				}
+				m.relay = relay.New(relay.Name(cfg.Talk.Name), relay.Local{Machine: ownHosts[""], Store: store}, named,
+					func() (*talk.Teams, error) {
+						p, err := talk.TeamsPath()
+						if err != nil {
+							return nil, err
+						}
+						return talk.LoadTeams(p)
+					})
+				m.relayStore = store
+				m.relayBusy = &atomic.Bool{}
+			}
+		}
+	}
 	return m, hosts
 }
 
@@ -421,6 +448,30 @@ func (m Model) isSelf(s sessions.Info) bool {
 	return m.self != "" && s.Host == "" && s.ID == m.self
 }
 
+// runRelay runs one cycle of the relay, unless another relay runs on this machine. Swappable for
+// tests.
+var runRelay = func(r *relay.Relay, store *talk.Store) {
+	unlock, ok := store.TryRelayLock()
+	if !ok {
+		return
+	}
+	defer unlock()
+	r.Cycle()
+}
+
+// relayCmd relays messages between hosts in the background, one cycle at a time.
+func (m Model) relayCmd() tea.Cmd {
+	if m.relay == nil || !m.relayBusy.CompareAndSwap(false, true) {
+		return nil
+	}
+	r, store, busy := m.relay, m.relayStore, m.relayBusy
+	return func() tea.Msg {
+		defer busy.Store(false)
+		runRelay(r, store)
+		return nil
+	}
+}
+
 // onlineGuests returns the guests connected to this machine's SSH server. Swappable for tests.
 var onlineGuests = func() []guests.Presence {
 	dir, err := state.DefaultDir()
@@ -475,8 +526,11 @@ func formatTalk(entries []talk.LogEntry) []string {
 	for _, e := range entries {
 		at := e.Time.Local().Format("15:04:05") + "  "
 		switch e.Event {
-		case "message":
-			line := fmt.Sprintf("%s%s → %s: %s", at, e.From.Name, e.To.Name, strings.ReplaceAll(e.Detail, "\n", " "))
+		case "message", "queued":
+			line := fmt.Sprintf("%s%s → %s: %s", at, e.From.Label(), e.To.Label(), strings.ReplaceAll(e.Detail, "\n", " "))
+			if e.Event == "queued" {
+				line += " (for the relay)"
+			}
 			if e.Files == 1 {
 				line += " (1 file)"
 			} else if e.Files > 1 {
@@ -488,7 +542,7 @@ func formatTalk(entries []talk.LogEntry) []string {
 		case "read":
 			out = append(out, fmt.Sprintf("%s%s read %s", at, e.To.Name, e.Detail))
 		case "refused":
-			out = append(out, fmt.Sprintf("%srefused %s → %s: %s", at, e.From.Name, e.To.Name, e.Detail))
+			out = append(out, fmt.Sprintf("%srefused %s → %s: %s", at, e.From.Label(), e.To.Label(), e.Detail))
 		}
 	}
 	if len(out) == 0 {
@@ -708,7 +762,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tickMsg:
-		cmd := tea.Batch(tickCmd(), m.refreshAll(), m.onlineCmd())
+		cmd := tea.Batch(tickCmd(), m.refreshAll(), m.onlineCmd(), m.relayCmd())
 		return m, cmd
 
 	case onlineMsg:

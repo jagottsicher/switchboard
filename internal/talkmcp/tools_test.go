@@ -238,3 +238,83 @@ func TestWaitingInVainIsCapped(t *testing.T) {
 		t.Errorf("third wait: %v", err)
 	}
 }
+
+func TestAgentsOnOtherHosts(t *testing.T) {
+	api, _, _ := setup(t)
+	dir := func(status string, updated time.Time) talk.Directory {
+		return talk.Directory{Self: "laptop", Relay: "laptop", Updated: updated, Agents: []talk.RemoteAgent{
+			{Host: "boxb", Session: "7.web", Name: "web", Status: status, Seen: updated, Dir: "/src/web",
+				Access: map[string]string{"1.api": "talk"}},
+			{Host: "boxc", Session: "9.db", Name: "db", Status: "idle", Seen: updated, Access: map[string]string{"2.web": "see"}},
+		}}
+	}
+	api.Store.SetDirectory(dir("idle", time.Now()))
+	out, err := call(t, api, "list_agents", `{}`)
+	if err != nil || !strings.Contains(out, "- boxb:7.web: idle (you may talk; on host boxb, as of") || strings.Contains(out, "boxc") {
+		t.Errorf("list_agents: %v\n%s", err, out)
+	}
+	out, err = call(t, api, "send_message", `{"to":"boxb:web","text":"the API is ready"}`)
+	if err != nil || !strings.Contains(out, "Queued message") || !strings.Contains(out, "relay on laptop") {
+		t.Errorf("send_message: %v\n%s", err, out)
+	}
+	if queued, _ := api.Store.Outbox(); len(queued) != 1 || queued[0].Message.To.Addr() != "boxb:7.web" {
+		t.Errorf("outbox %+v", queued)
+	}
+	if _, err := call(t, api, "read_screen", `{"session":"boxb:web"}`); err == nil || !strings.Contains(err.Error(), "only the status") {
+		t.Errorf("read_screen of another host: %v", err)
+	}
+	if _, err := call(t, api, "send_message", `{"to":"boxc:db","text":"hi"}`); err == nil {
+		t.Error("wrote to an agent of another host outside the teams")
+	}
+	// The own host name means this machine.
+	if out, err := call(t, api, "read_screen", `{"session":"laptop:web"}`); err != nil || !strings.Contains(out, "2.web") {
+		t.Errorf("read_screen of laptop:web: %v %s", err, out)
+	}
+
+	api.Store.SetDirectory(dir("working", time.Now()))
+	go func() {
+		time.Sleep(50 * time.Millisecond)
+		api.Store.SetDirectory(dir("idle", time.Now()))
+	}()
+	if out, err := call(t, api, "wait_for_agent", `{"session":"boxb:web","timeout_seconds":5}`); err != nil || !strings.Contains(out, "boxb:7.web is idle now") {
+		t.Errorf("wait_for_agent: %v %s", err, out)
+	}
+
+	// An answer to a message from another host goes back to that host, even when the agent names
+	// the sender without it and a session of the same name runs here.
+	in, err := api.Store.Deliver(talk.Outgoing{Message: talk.Message{ID: "r1", Time: time.Now(), Thread: "r1",
+		From: talk.Party{Host: "boxb", Session: "7.web", Name: "web"}, To: talk.Party{Session: "1.api"}, Text: "which port?"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out, _ := call(t, api, "read_inbox", `{}`); !strings.Contains(out, "(address boxb:7.web)") {
+		t.Errorf("read_inbox does not name the address:\n%s", out)
+	}
+	api.Store.AckOutbox([]string{queuedID(t, api)})
+	if _, err := call(t, api, "send_message", `{"to":"web","text":"8080","reply_to":"`+in.ID+`"}`); err != nil {
+		t.Fatal(err)
+	}
+	if queued, _ := api.Store.Outbox(); len(queued) != 1 || queued[0].Message.To.Addr() != "boxb:7.web" ||
+		queued[0].Message.ReplyTo != "r1" {
+		t.Errorf("the answer went elsewhere: %+v", queued)
+	}
+
+	api.Store.SetDirectory(dir("idle", time.Now().Add(-time.Hour)))
+	out, _ = call(t, api, "list_agents", `{}`)
+	if strings.Contains(out, "boxb") && !strings.Contains(out, "not been heard from") {
+		t.Errorf("stale directory:\n%s", out)
+	}
+	if _, err := call(t, api, "send_message", `{"to":"boxb:web","text":"hi"}`); err == nil || !strings.Contains(err.Error(), "relay") {
+		t.Errorf("send with a stale directory: %v", err)
+	}
+}
+
+// queuedID returns the ID of the one message in the outbox.
+func queuedID(t *testing.T, tools *Tools) string {
+	t.Helper()
+	queued, _ := tools.Store.Outbox()
+	if len(queued) != 1 {
+		t.Fatalf("%d messages in the outbox, want 1", len(queued))
+	}
+	return queued[0].Message.ID
+}
