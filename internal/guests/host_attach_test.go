@@ -133,3 +133,13 @@ func TestEndAttachLeavesANewerAttachAlone(t *testing.T) {
 		t.Error("did not end the matching attach")
 	}
 }
+
+func TestSnapshotNeedsAShare(t *testing.T) {
+	h, _, _, _ := guestHost(t, Share{Session: "api", Guest: "anna", Allow: "view"})
+	if lines, err := h.Snapshot("1.api", 0); err != nil || lines[0] != "colored 1.api" {
+		t.Errorf("Snapshot of a shared session: %q, %v", lines, err)
+	}
+	if _, err := h.Snapshot("2.web", 0); !errors.Is(err, ErrNotShared) {
+		t.Errorf("Snapshot of an unshared session: %v", err)
+	}
+}

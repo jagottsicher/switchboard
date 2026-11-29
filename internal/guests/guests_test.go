@@ -232,7 +232,8 @@ var innerSessions = []sessions.Info{
 	{Session: screen.Session{ID: "3.secret", Name: "secret"}},
 }
 
-func (*inner) Name() string { return "" }
+func (*inner) Name() string                                { return "" }
+func (*inner) Snapshot(id string, _ int) ([]string, error) { return []string{"colored " + id}, nil }
 func (*inner) List() ([]sessions.Info, error, error) {
 	return innerSessions, errors.New("pruning failed"), nil
 }

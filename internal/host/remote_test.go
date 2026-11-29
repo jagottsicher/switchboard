@@ -78,6 +78,9 @@ var fakeInfo = sessions.Info{
 type fakeHost struct{ log string }
 
 func (fakeHost) Name() string { return "" }
+func (fakeHost) Snapshot(id string, _ int) ([]string, error) {
+	return []string{"\x1b[38;5;1mcolored " + id + "\x1b[0m"}, nil
+}
 func (fakeHost) List() ([]sessions.Info, error, error) {
 	return []sessions.Info{fakeInfo}, errors.New("cleanup failed"), nil
 }
@@ -381,5 +384,15 @@ func TestRemoteNoAnswerIsNotOffline(t *testing.T) {
 	err := r.Stuff("1.a", 0, "hello", true)
 	if !errors.Is(err, ErrNoAnswer) || errors.Is(err, ErrOffline) || !strings.Contains(err.Error(), "may still have been carried out") {
 		t.Errorf("Stuff = %v", err)
+	}
+}
+
+func TestRemoteSnapshot(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	lines, err := r.Snapshot("1.api", 0)
+	if err != nil || len(lines) != 1 || lines[0] != "\x1b[38;5;1mcolored 1.api\x1b[0m" {
+		t.Errorf("Snapshot = %q, %v", lines, err)
 	}
 }

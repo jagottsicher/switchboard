@@ -33,6 +33,7 @@ const (
 	opList       = "list"
 	opFind       = "find"
 	opHardcopy   = "hardcopy"
+	opSnapshot   = "snapshot"
 	opStuff      = "stuff"
 	opReadDialog = "read_dialog"
 	opSendChoice = "send_choice"
@@ -147,6 +148,8 @@ func handle(h Host, req request) response {
 		}
 	case opHardcopy:
 		resp.Lines, err = h.Hardcopy(req.Session, req.Window, req.Scrollback)
+	case opSnapshot:
+		resp.Lines, err = h.Snapshot(req.Session, req.Window)
 	case opStuff:
 		err = h.Stuff(req.Session, req.Window, req.Text, req.Enter)
 	case opReadDialog:

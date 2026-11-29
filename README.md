@@ -293,9 +293,9 @@ switchboard still recognizes Claude Code from its screen, and other agents can r
 
 Run `switchboard` (or `swb`) without a command to open the overview. The upper part lists all
 screen sessions of this machine and of the [configured hosts](#several-hosts), with agents that
-wait for input at the top. The lower part shows the screen of the selected session and follows it
-live. While you scroll it back with `PgUp`, it pauses and keeps showing the same lines until you
-scroll down to the end again or press `esc`. The title line of the view also shows the [usage
+wait for input at the top. The lower part shows the screen of the selected session with its
+colors and follows it live. While you scroll it back with `PgUp`, it pauses and keeps showing the
+same lines, without colors, until you scroll down to the end again or press `esc`. The title line of the view also shows the [usage
 limits](#usage-limits) of the selected agent's account. The list takes at most two fifths of the
 terminal and scrolls when there are more sessions; the rest stays free for the screen. The overview
 refreshes every two seconds.
@@ -362,6 +362,17 @@ another one in the configuration file:
 ```toml
 [start]
 command = "claude --resume"
+```
+
+**Colors.** A hardcopy of screen holds only text. To show a screen with its colors, switchboard
+attaches an invisible display to the session for a moment: screen draws the window for it,
+switchboard records that, detaches again and shows the result. The display gets exactly the size
+of the window, so the agent sees no change of size; the session shows as attached for a fraction
+of a second. If that does not work, the overview shows the text alone. To switch it off:
+
+```toml
+[overview]
+colors = false
 ```
 
 Over ssh, start the overview with `ssh -t host switchboard`; without a terminal it exits with an
@@ -837,9 +848,11 @@ Share `send` and `attach` only with people you would let use your account; see
 
 ## Known limitations
 
-- `peek` and the overview rely on `screen -X hardcopy`. screen 4.09 stores only the low byte of
-  each character in a hardcopy, so umlauts and other Latin-1 characters come out right, but
-  box-drawing characters and other symbols outside Latin-1 are shown garbled.
+- `peek`, the status from the screen and the scrollback of the overview rely on
+  `screen -X hardcopy`. screen 4.09 stores only the low byte of each character in a hardcopy, so
+  umlauts and other Latin-1 characters come out right, but box-drawing characters and other
+  symbols outside Latin-1 are garbled there. The live screen in the overview is read with its
+  colors in a different way and shows them correctly.
 - `send` escapes the characters screen interprets (`\`, `^`, `$`) and splits long text into
   chunks, because screen silently drops `stuff` arguments longer than about 760 bytes.
 - Usage limits are only available from Claude Code with a subscription account. Other agents do

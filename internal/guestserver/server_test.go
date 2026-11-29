@@ -30,7 +30,8 @@ import (
 // machine is a fake machine with two sessions.
 type machine struct{}
 
-func (machine) Name() string { return "" }
+func (machine) Name() string                                { return "" }
+func (machine) Snapshot(id string, _ int) ([]string, error) { return []string{"screen of " + id}, nil }
 func (machine) List() ([]sessions.Info, error, error) {
 	return []sessions.Info{
 		{Session: screen.Session{ID: "1.api", Name: "api", State: screen.StateDetached}},
