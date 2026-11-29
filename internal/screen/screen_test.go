@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func fixture(t *testing.T, name string) string {
@@ -153,5 +154,45 @@ func TestResolve(t *testing.T) {
 		if err != nil || got.ID != tt.wantID {
 			t.Errorf("Resolve(%q) = %v, %v; want %s", tt.query, got.ID, err, tt.wantID)
 		}
+	}
+}
+
+// While `screen -Q` runs, screen lists the socket for its answer like a session. Commands sent to
+// it as if it were a session jam the session it belongs to, so it is no session.
+func TestParseListLeavesOutQuerySockets(t *testing.T) {
+	got, ok := parseList(fixture(t, "ls-4.09-query.txt"))
+	want := []Session{
+		{ID: "774299.t", PID: 774299, Name: "t", State: StateDetached},
+		{ID: "774301.my-queryA", PID: 774301, Name: "my-queryA", State: StateDetached},
+	}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Errorf("parseList() = %+v, %v; want %+v", got, ok, want)
+	}
+}
+
+// A stuck screen server makes its clients wait forever; switchboard gives up on them.
+func TestScreenThatDoesNotAnswer(t *testing.T) {
+	bin := t.TempDir()
+	sleep, err := exec.LookPath("sleep")
+	if err != nil {
+		t.Skip("no sleep")
+	}
+	if err := os.WriteFile(filepath.Join(bin, "screen"), []byte("#!/bin/sh\nexec "+sleep+" 30\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	old := screenTimeout
+	screenTimeout = 200 * time.Millisecond
+	t.Cleanup(func() { screenTimeout = old })
+
+	start := time.Now()
+	if _, err := List(); !errors.Is(err, ErrNoAnswer) {
+		t.Errorf("List() error = %v", err)
+	}
+	if err := Stuff("1.a", 0, "x", false); !errors.Is(err, ErrNoAnswer) {
+		t.Errorf("Stuff() error = %v", err)
+	}
+	if d := time.Since(start); d > 5*time.Second {
+		t.Errorf("took %s", d)
 	}
 }
