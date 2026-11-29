@@ -141,3 +141,19 @@ func TestBounce(t *testing.T) {
 		t.Errorf("bounce %+v", msgs)
 	}
 }
+
+func TestPruneKeepsTheOutbox(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.SetDirectory(Directory{Self: "laptop", Relay: "laptop", Updated: time.Now(), Agents: []RemoteAgent{
+		{Host: "boxb", Session: "7.web", Name: "web", Access: map[string]string{"1.api": "talk"}}}})
+	if _, err := s.Send(&Teams{}, "1.api", "boxb:web", "hi", SendOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	s.Prune(map[string]bool{"1.api": true}, time.Now().Add(time.Hour))
+	if out, _ := s.Outbox(); len(out) != 1 {
+		t.Errorf("pruning took the outbox: %d messages left", len(out))
+	}
+}

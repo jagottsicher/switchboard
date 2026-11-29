@@ -539,11 +539,11 @@ func Nudge(n int, senders []string) string {
 }
 
 // Prune removes the mailboxes of sessions that ended before the time before, except the one of
-// the shell.
+// the shell. The outbox for other hosts is not a mailbox and stays.
 func (s *Store) Prune(alive map[string]bool, before time.Time) {
 	entries, _ := os.ReadDir(s.dir)
 	for _, e := range entries {
-		if !e.IsDir() || e.Name() == "shell" {
+		if !e.IsDir() || e.Name() == "shell" || e.Name() == filepath.Base(s.outboxDir()) {
 			continue
 		}
 		session, err := url.PathUnescape(e.Name())
