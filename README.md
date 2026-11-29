@@ -2,7 +2,7 @@
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
-<p align="center"><img src="docs/images/switchboard-logo.png" alt="switchboard" width="320"></p>
+<img src="docs/images/switchboard-logo.png" alt="switchboard" width="160">
 
 # switchboard
 
@@ -145,18 +145,30 @@ switchboard assumes one way of working, and fits best if you follow it:
 
 ### Why screen and not tmux
 
-switchboard is deliberately built for GNU screen only, and does not support tmux:
+switchboard supports GNU screen only, on purpose:
 
-- screen is preinstalled or one package away on almost every Unix system, including old and
-  minimal servers where agents often run.
-- It works with your existing sessions. There is nothing to configure in screen, no plugin and
-  no special session type: sessions you started by hand show up just like the ones started with
-  `switchboard new`.
-- screen can be controlled from outside: `screen -X stuff` types into a session and
-  `screen -X hardcopy` reads its screen. switchboard needs nothing else.
-- `screen -x` shares a session instead of taking it over. switchboard always attaches this way,
-  so a session that is attached in another terminal, for example on your laptop, stays attached
-  there, and both see the same screen.
+- **One process per session.** Every screen session is a server of its own. One that hangs,
+  crashes or is killed takes no other session along. tmux keeps all sessions of a user in one
+  server process; when it goes, every agent goes with it. For agents that run for hours, often
+  unattended, one process holding all of them is one point of failure for all of them.
+- **Nothing shared by default.** Each screen session has its own environment, options and copy
+  buffer. In tmux, the global environment, the global options and the paste buffers belong to the
+  server and reach every session. switchboard's own sharing between agents is explicit, limited
+  and logged.
+- **Available everywhere.** screen is preinstalled or one package away on practically every
+  Unix system, including old and minimal servers; the packages of switchboard install it.
+- **Everything switchboard needs, without a client or configuration.** `screen -ls` lists,
+  `screen -X hardcopy` reads, `screen -X stuff` types, `screen -x` shares, for any session, also
+  those you started by hand.
+- **Exact rather than broad.** Answering dialogs safely means knowing exactly what the
+  multiplexer delivers. Every quirk of screen 4.09 and 5 is known, tested and handled; a second
+  multiplexer would double every one of these surfaces, where a mistake sends a wrong choice to
+  an agent.
+
+tmux has strengths, such as a richer `capture-pane` and scripting; the
+[wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) explains why
+they do not change the decision. Use whatever you like for your own terminal; switchboard only
+needs the agents in screen sessions.
 
 ### Tips
 
