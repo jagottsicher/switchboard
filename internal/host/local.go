@@ -4,11 +4,13 @@ import (
 	"os"
 	"os/exec"
 	"strconv"
+	"time"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // Local is this machine.
@@ -27,7 +29,19 @@ func (l Local) List() ([]sessions.Info, error, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	return sessions.Collect(store, sessions.Options{Prune: true, Detect: true, Self: l.Self})
+	listed := time.Now()
+	infos, warn, err := sessions.Collect(store, sessions.Options{Prune: true, Detect: true, Self: l.Self})
+	if err == nil {
+		// The mailboxes of ended sessions go with their records.
+		if ts, terr := talk.Open(store.Dir()); terr == nil {
+			alive := map[string]bool{}
+			for _, s := range infos {
+				alive[s.ID] = true
+			}
+			ts.Prune(alive, listed)
+		}
+	}
+	return infos, warn, err
 }
 
 func (Local) Find(query string) (screen.Session, int, error) {

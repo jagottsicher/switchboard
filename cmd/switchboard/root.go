@@ -56,6 +56,6 @@ func newRootCmd() *cobra.Command {
 	root.SetVersionTemplate("{{.Name}} {{.Version}}\n")
 	root.AddCommand(newListCmd(), newPeekCmd(), newSendCmd(), newAnswerCmd(), newAttachCmd(), newNewCmd(), newHistoryCmd(),
 		newHookCmd(), newStatusLineCmd(), newNotifyCmd(), newNotificationsCmd(), newHooksCmd(), newHostsCmd(), newServeCmd(),
-		newGuestsCmd(), newShareCmd(), newUnshareCmd())
+		newGuestsCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd())
 	return root
 }
