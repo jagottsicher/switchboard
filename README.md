@@ -34,7 +34,7 @@ switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
   49876.spring-batch         idle     17m   attached  ~/src/spring-batch
   53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
   40011.notes                -        -     detached
-── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll · h history ────────────────────
+── 41207.billing-api · window 0 · 5h 84% · 7d 61% · pgup scroll · h history · m messages ───────
 ⏺ Line items are rounded before they are summed now, and the new test passes.
 
  Bash command

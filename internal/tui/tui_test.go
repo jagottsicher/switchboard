@@ -16,6 +16,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 func agent(id string, st state.Status, msg string) sessions.Info {
@@ -39,9 +40,10 @@ type fakes struct {
 func setup(t *testing.T) *fakes {
 	t.Helper()
 	f := &fakes{}
-	oc, oh, os_, oa, og := collect, hardcopy, stuff, attachCmd, onlineGuests
-	t.Cleanup(func() { collect, hardcopy, stuff, attachCmd, onlineGuests = oc, oh, os_, oa, og })
+	oc, oh, os_, oa, og, op := collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused
+	t.Cleanup(func() { collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused = oc, oh, os_, oa, og, op })
 	onlineGuests = func() []guests.Presence { return nil }
+	talkPaused = func() bool { return false }
 	collect = func(registry, string) ([]sessions.Info, error, error) { return nil, nil, nil }
 	hardcopy = func(_ registry, hostName, id string, window int) ([]string, error) {
 		return []string{"screen of " + id}, nil
@@ -603,7 +605,7 @@ func TestHistoryView(t *testing.T) {
 		}, nil
 	}
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""), agent("2.b", state.StatusIdle, ""))
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "window 1 · h history ─") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "window 1 · h history · m messages ─") {
 		t.Fatalf("title does not offer the history:\n%s", v)
 	}
 	m, cmd := update(t, m, key("h"))
@@ -630,5 +632,49 @@ func TestHistoryView(t *testing.T) {
 	m, _ = update(t, m, cmd())
 	if v := ansi.Strip(m.View()); m.showHistory || !strings.Contains(v, "screen of 2.b") {
 		t.Errorf("h did not return to the screen:\n%s", v)
+	}
+}
+
+func TestMessagesView(t *testing.T) {
+	setup(t)
+	orig := talkLines
+	t.Cleanup(func() { talkLines = orig })
+	talkLines = func(hostName, id string) ([]string, error) {
+		return []string{"09:39:32  api → " + id + ": the orders API is ready"}, nil
+	}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m, cmd := update(t, m, key("m"))
+	if !m.showMessages || m.showHistory || cmd == nil {
+		t.Fatal("m did not switch to the messages")
+	}
+	m, _ = update(t, m, cmd())
+	v := ansi.Strip(m.View())
+	if !strings.Contains(v, "1.a · messages (m: screen)") || !strings.Contains(v, "api → 1.a: the orders API is ready") {
+		t.Errorf("messages view:\n%s", v)
+	}
+	m, _ = update(t, m, key("h"))
+	if m.showMessages || !m.showHistory {
+		t.Error("h did not leave the messages for the history")
+	}
+	m, _ = update(t, m, onlineMsg{paused: true})
+	if !strings.Contains(ansi.Strip(m.titleLine()), "talk paused") {
+		t.Errorf("title while paused: %q", ansi.Strip(m.titleLine()))
+	}
+}
+
+func TestFormatTalk(t *testing.T) {
+	at := time.Date(2026, 11, 29, 9, 39, 32, 0, time.Local)
+	lines := formatTalk([]talk.LogEntry{
+		{Time: at, Event: "message", From: talk.Party{Name: "api"}, To: talk.Party{Name: "web"}, Detail: "ready", Files: 1},
+		{Time: at, Event: "wake", To: talk.Party{Name: "web"}, Detail: "1 unread"},
+		{Time: at, Event: "refused", From: talk.Party{Name: "web"}, To: talk.Party{Name: "api"}, Detail: "too many hops"},
+		{Time: at, Event: "pause"},
+	})
+	want := []string{"09:39:32  api → web: ready (1 files)", "09:39:32  web was woken (1 unread)", "09:39:32  refused web → api: too many hops"}
+	if strings.Join(lines, "|") != strings.Join(want, "|") {
+		t.Errorf("lines %q", lines)
+	}
+	if got := formatTalk(nil); !strings.Contains(got[0], "No messages") {
+		t.Errorf("empty: %q", got)
 	}
 }

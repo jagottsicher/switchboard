@@ -113,6 +113,9 @@ func (m Model) titleLine() string {
 			parts = append(parts, styleError.Render(h+" offline"))
 		}
 	}
+	if m.talkPaused {
+		parts = append(parts, styleLimitWarning.Render("talk paused"))
+	}
 	if summary := guests.Summary(m.online); summary != "" {
 		parts = append(parts, styleGuests.Render("guests: "+summary))
 	}
@@ -234,6 +237,8 @@ func (m Model) peekView(rows int) string {
 	title := styleDim.Render("── ")
 	if ok && m.showHistory {
 		title += styleDim.Render(s.Key() + " · history (h: screen) ")
+	} else if ok && m.showMessages {
+		title += styleDim.Render(s.Key() + " · messages (m: screen) ")
 	} else if ok {
 		title += styleDim.Render(fmt.Sprintf("%s · window %d ", s.Key(), s.Window()))
 		if s.Agent != nil {
@@ -248,8 +253,11 @@ func (m Model) peekView(rows int) string {
 		case len(m.peekLines) > rows-1:
 			title += styleDim.Render("· pgup scroll ")
 		}
-		if !m.showHistory {
+		if !m.showHistory && !m.showMessages {
 			title += styleDim.Render("· h history ")
+			if m.guest == nil {
+				title += styleDim.Render("· m messages ")
+			}
 		}
 	}
 	title += styleDim.Render(strings.Repeat("─", max(m.width, 0)))
@@ -263,6 +271,8 @@ func (m Model) peekView(rows int) string {
 		lines = []string{styleDim.Render("This is the session the overview runs in.")}
 	case m.peekID != s.Key() && m.showHistory:
 		lines = []string{styleDim.Render("Reading the history …")}
+	case m.peekID != s.Key() && m.showMessages:
+		lines = []string{styleDim.Render("Reading the messages …")}
 	case m.peekID != s.Key():
 		lines = []string{styleDim.Render("Reading the screen …")}
 	case m.peekErr != nil:

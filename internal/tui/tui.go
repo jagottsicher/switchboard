@@ -26,6 +26,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // registry holds the hosts of an overview by name; "" is this machine.
@@ -210,6 +211,9 @@ type Model struct {
 	peekScroll int
 	// showHistory makes the lower part show the history of the session instead of its screen.
 	showHistory bool
+	// showMessages makes it show the messages the session sent and received instead.
+	showMessages bool
+	talkPaused   bool // messages between agents are paused
 
 	hosts      []string                   // names of the hosts; "" is this machine
 	byHost     map[string][]sessions.Info // sessions as collected per host
@@ -411,15 +415,77 @@ var onlineGuests = func() []guests.Presence {
 	return guests.Online(dir)
 }
 
-// onlineMsg carries the guests connected to this machine.
-type onlineMsg []guests.Presence
+// onlineMsg carries the guests connected to this machine and whether talking between agents is
+// paused.
+type onlineMsg struct {
+	guests []guests.Presence
+	paused bool
+}
+
+// talkPaused reports whether messages between agents are paused. Swappable for tests.
+var talkPaused = func() bool {
+	dir, err := state.DefaultDir()
+	if err != nil {
+		return false
+	}
+	s, err := talk.Open(dir)
+	return err == nil && s.Paused()
+}
+
+// talkLines returns the messages of a session for the lower part of the overview. Swappable for
+// tests.
+var talkLines = func(hostName, id string) ([]string, error) {
+	if hostName != "" {
+		return []string{"Messages between agents stay within one machine so far; open the overview on " +
+			hostName + " to see them."}, nil
+	}
+	dir, err := state.DefaultDir()
+	if err != nil {
+		return nil, err
+	}
+	s, err := talk.Open(dir)
+	if err != nil {
+		return nil, err
+	}
+	entries, err := s.Log(500, id)
+	if err != nil {
+		return nil, err
+	}
+	return formatTalk(entries), nil
+}
+
+// formatTalk turns the talk log into lines for the overview.
+func formatTalk(entries []talk.LogEntry) []string {
+	var out []string
+	for _, e := range entries {
+		at := e.Time.Local().Format("15:04:05") + "  "
+		switch e.Event {
+		case "message":
+			line := fmt.Sprintf("%s%s → %s: %s", at, e.From.Name, e.To.Name, strings.ReplaceAll(e.Detail, "\n", " "))
+			if e.Files > 0 {
+				line += fmt.Sprintf(" (%d files)", e.Files)
+			}
+			out = append(out, line)
+		case "wake":
+			out = append(out, fmt.Sprintf("%s%s was woken (%s)", at, e.To.Name, e.Detail))
+		case "read":
+			out = append(out, fmt.Sprintf("%s%s read %s", at, e.To.Name, e.Detail))
+		case "refused":
+			out = append(out, fmt.Sprintf("%srefused %s → %s: %s", at, e.From.Name, e.To.Name, e.Detail))
+		}
+	}
+	if len(out) == 0 {
+		out = []string{"No messages: this session has not sent or received any. See switchboard team --help."}
+	}
+	return out
+}
 
 // onlineCmd reads who is connected to this machine's SSH server, for the owner's overview.
 func (m Model) onlineCmd() tea.Cmd {
 	if m.guest != nil {
 		return nil
 	}
-	return func() tea.Msg { return onlineMsg(onlineGuests()) }
+	return func() tea.Msg { return onlineMsg{guests: onlineGuests(), paused: talkPaused()} }
 }
 
 // execCmd runs a command for tea.Exec on the terminal of the overview, except for the streams the
@@ -600,6 +666,13 @@ func (m *Model) startPeek() tea.Cmd {
 	}
 	m.peekSeq++
 	m.peekBusy++
+	if m.showMessages {
+		hostName, id, key, seq := s.Host, s.ID, s.Key(), m.peekSeq
+		return func() tea.Msg {
+			lines, err := talkLines(hostName, id)
+			return peekMsg{id: key, seq: seq, lines: lines, err: err}
+		}
+	}
 	return m.peekCmd(s, m.peekSeq, m.showHistory)
 }
 
@@ -615,7 +688,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case onlineMsg:
-		m.online = msg
+		m.online, m.talkPaused = msg.guests, msg.paused
 		return m, nil
 
 	case sessionsMsg:
@@ -831,8 +904,15 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "r":
 		m.setStatus("", false)
 		return m, m.refreshAll()
-	case "h":
-		m.showHistory = !m.showHistory
+	case "h", "m":
+		if msg.String() == "m" {
+			if m.guest != nil {
+				return m, nil
+			}
+			m.showMessages, m.showHistory = !m.showMessages, false
+		} else {
+			m.showHistory, m.showMessages = !m.showHistory, false
+		}
 		m.peekSeq++
 		m.peekID, m.peekLines, m.peekErr, m.peekScroll = "", nil, nil, 0
 		cmd := m.startPeek()

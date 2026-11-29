@@ -112,7 +112,7 @@ func TestGuestOverviewOffersOnlyWhatIsShared(t *testing.T) {
 func TestOwnerSeesConnectedGuests(t *testing.T) {
 	setup(t)
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
-	m, _ = update(t, m, onlineMsg{{Guest: "anna", Session: "api"}, {Guest: "tom", Session: "web", Attached: true}})
+	m, _ = update(t, m, onlineMsg{guests: []guests.Presence{{Guest: "anna", Session: "api"}, {Guest: "tom", Session: "web", Attached: true}}})
 	if title := ansi.Strip(m.titleLine()); !strings.Contains(title, "guests: anna (api), tom attached to web") {
 		t.Errorf("title %q", title)
 	}
