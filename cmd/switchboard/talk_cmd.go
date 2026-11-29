@@ -349,7 +349,7 @@ func newTalkLogCmd() *cobra.Command {
 			tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 			for _, e := range entries {
 				fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", e.Time.Local().Format("2006-01-02 15:04:05"), e.Event,
-					dash(e.From.Name), dash(e.To.Name), oneLine(e.Detail))
+					dash(e.From.Label()), dash(e.To.Label()), oneLine(e.Detail))
 			}
 			return tw.Flush()
 		},

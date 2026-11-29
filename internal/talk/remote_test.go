@@ -193,4 +193,9 @@ func TestWakingForMessagesFromOtherHosts(t *testing.T) {
 	if !s.wakesRemote("1.api") {
 		t.Error("the directory lets boxb:web talk to api, but the waiter would look rarely")
 	}
+	s.SetDirectory(Directory{Self: "laptop", Updated: time.Now().Add(-time.Hour), Agents: []RemoteAgent{
+		{Host: "boxb", Session: "7.web", Access: map[string]string{"1.api": "talk"}}}})
+	if !s.wakesRemote("1.api") {
+		t.Error("a stale directory makes the waiter look rarely, so it misses the relay coming back")
+	}
 }
