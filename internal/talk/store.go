@@ -54,8 +54,19 @@ var (
 
 // Party is a sender or receiver. Session is empty for a shell outside any screen session.
 type Party struct {
+	// Host is the name of the machine of the party among the hosts of a relay, empty for this
+	// machine.
+	Host    string `json:"host,omitempty"`
 	Session string `json:"session,omitempty"`
 	Name    string `json:"name"`
+}
+
+// Addr returns the address of the party: the session, or HOST:SESSION on another host.
+func (p Party) Addr() string {
+	if p.Host != "" {
+		return p.Host + ":" + p.Session
+	}
+	return p.Session
 }
 
 // Shell is the sender of messages sent from outside any session.
@@ -78,11 +89,22 @@ func sessionName(id string) string {
 
 // Describe names a party for an agent reading a message.
 func (p Party) Describe() string {
-	if p.Session == "" {
+	switch {
+	case p.Name == systemName && p.Session == "":
+		return "switchboard itself"
+	case p.Session == "" && p.Host != "":
+		return "a shell outside any agent session on host " + p.Host
+	case p.Session == "":
 		return "a shell outside any agent session"
+	case p.Host != "":
+		return "the agent in session " + p.Session + " on host " + p.Host
 	}
 	return "the agent in session " + p.Session
 }
+
+// systemName is the sender of notes from switchboard, such as a message that could not be
+// delivered.
+const systemName = "switchboard"
 
 // Message is one message between sessions.
 type Message struct {
@@ -92,8 +114,10 @@ type Message struct {
 	To      Party     `json:"to"`
 	Text    string    `json:"text"`
 	ReplyTo string    `json:"reply_to,omitempty"`
-	Thread  string    `json:"thread"`
-	Hop     int       `json:"hop"`
+	// OrigID is the ID the message had on the sender's machine, for a message from another host.
+	OrigID string `json:"orig_id,omitempty"`
+	Thread string `json:"thread"`
+	Hop    int    `json:"hop"`
 	// Files are copies of the attached files, in the receiver's mailbox.
 	Files []string `json:"files,omitempty"`
 }
@@ -216,6 +240,13 @@ func (s *Store) Send(teams *Teams, from, to, text string, opts SendOptions) (Mes
 		return Message{}, fmt.Errorf("the message is longer than %d bytes", MaxText)
 	case !utf8.ValidString(text):
 		return Message{}, errors.New("the message is not valid UTF-8")
+	}
+	if host, query := SplitAddr(to); host != "" {
+		d, _ := s.Directory()
+		if host != d.Self {
+			return s.sendRemote(from, host, query, text, opts)
+		}
+		to = query
 	}
 	target, err := Resolve(to)
 	if err != nil {
