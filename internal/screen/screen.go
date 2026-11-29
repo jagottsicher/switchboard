@@ -8,11 +8,13 @@ package screen
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"os/exec"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // State is the state of a session as reported by `screen -ls`.
@@ -41,19 +43,33 @@ type Session struct {
 // ErrNotInstalled reports that the screen binary was not found.
 var ErrNotInstalled = errors.New("screen is not installed or not in PATH")
 
-// execScreen runs screen with args in directory dir. It is a package variable so that unit tests
-// can run without screen.
+// screenTimeout bounds every call to screen that is not an attach. A screen server handles one
+// thing at a time, and one that is stuck makes every client that talks to it wait forever, also
+// `screen -ls`, which asks every session. Variable so that tests can shorten it.
+var screenTimeout = 10 * time.Second
+
+// ErrNoAnswer reports that screen did not finish within screenTimeout.
+var ErrNoAnswer = errors.New("screen did not answer; a screen session may be stuck")
+
+// execScreen runs screen with args in directory dir and stops it after screenTimeout. It is a
+// package variable so that unit tests can run without screen.
 var execScreen = func(dir string, args ...string) (stdout, stderr []byte, err error) {
 	path, err := exec.LookPath("screen")
 	if err != nil {
 		return nil, nil, ErrNotInstalled
 	}
-	cmd := exec.Command(path, args...)
+	ctx, cancel := context.WithTimeout(context.Background(), screenTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.Dir = dir
+	cmd.WaitDelay = time.Second
 	var out, errOut bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &errOut
 	err = cmd.Run()
+	if ctx.Err() != nil {
+		err = fmt.Errorf("%w (screen %s ran longer than %s)", ErrNoAnswer, strings.Join(args, " "), screenTimeout)
+	}
 	return out.Bytes(), errOut.Bytes(), err
 }
 
@@ -63,7 +79,7 @@ func run(dir string, args ...string) error {
 	if err == nil {
 		return nil
 	}
-	if errors.Is(err, ErrNotInstalled) {
+	if errors.Is(err, ErrNotInstalled) || errors.Is(err, ErrNoAnswer) {
 		return err
 	}
 	msg := strings.TrimSpace(string(stderr) + " " + string(stdout))
@@ -97,7 +113,7 @@ func List() ([]Session, error) {
 }
 
 // parseList parses the output of `screen -ls`. ok is false if the output contains neither
-// sessions nor the message "No Sockets found".
+// sessions nor the message "No Sockets found". The sockets of running queries are left out.
 func parseList(text string) (sessions []Session, ok bool) {
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimRight(line, "\r")
@@ -110,7 +126,38 @@ func parseList(text string) (sessions []Session, ok bool) {
 			ok = true
 		}
 	}
-	return sessions, ok
+	return withoutQuerySockets(sessions), ok
+}
+
+// withoutQuerySockets removes the sockets that `screen -Q` creates for the answer. While a query
+// runs, screen lists its socket like a session, as "<pid>.<name>-queryA" next to the session
+// "<pid>.<name>" itself. Sending that socket commands as if it were a session fills it up, so that
+// the session can no longer deliver its answer and stops responding to anyone.
+func withoutQuerySockets(sessions []Session) []Session {
+	ids := make(map[string]bool, len(sessions))
+	for _, s := range sessions {
+		ids[s.ID] = true
+	}
+	out := sessions[:0]
+	for _, s := range sessions {
+		if isQuerySocket(s.ID, ids) {
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+// isQuerySocket reports whether id is the query socket of another session in ids.
+func isQuerySocket(id string, ids map[string]bool) bool {
+	i := strings.LastIndex(id, "-query")
+	if i < 0 || len(id) != i+len("-query")+1 {
+		return false
+	}
+	if c := id[len(id)-1]; c < 'A' || c > 'Z' {
+		return false
+	}
+	return ids[id[:i]]
 }
 
 // parseLine recognizes a session line such as "\t12345.name\t(11/27/26 10:00:00)\t(Detached)".
