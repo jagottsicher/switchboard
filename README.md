@@ -68,6 +68,7 @@ look at the history with `h`, and start a new agent with `n`.
 
 - [What you can do](#what-you-can-do)
 - [Working with screen](#working-with-screen)
+- [switchboard and herdr](#switchboard-and-herdr)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Quick start](#quick-start)
@@ -185,6 +186,44 @@ needs the agents in screen sessions.
   `defscrollback 10000`. It applies to windows opened after the change.
 - **Several viewers.** You can attach to the same session from several terminals at once, from
   switchboard or with `screen -x` directly. Everybody types into the same agent.
+
+## switchboard and herdr
+
+[herdr](https://herdr.dev) is another open-source tool for running many coding agents in the
+terminal. Both show at a glance which agent works, which is done and which waits for you, and
+both reach other machines over ssh. They stand on different foundations:
+
+- **herdr is a terminal multiplexer of its own**, rebuilt around agents. The agents run in its
+  panes, tabs and workspaces, a background server keeps them running when you detach, and you see
+  several agents live side by side.
+- **switchboard is a control room on top of GNU screen.** The agents run in ordinary screen
+  sessions, including ones you started by hand, and keep running without switchboard, which runs
+  no daemon. You look at one screen at a time and attach with `screen -x` for real work.
+
+| | herdr (terminal app) | switchboard |
+|---|---|---|
+| Agents run in | panes of herdr's own server | GNU screen sessions, also existing ones |
+| When the tool is gone | the herdr server keeps them; after a full restart of the server, the layout comes back, the processes do not | screen keeps them; switchboard has no server to lose |
+| Several agents at once | tiled panes, live side by side | a list with status, and the live screen of the selected agent |
+| Status | the agent's process and the bottom of its screen, by detection rules for more than 20 agents; some agents report their state themselves | hooks of Claude Code, Codex and Gemini CLI, the notification command of aider, and `switchboard notify` for anything else; reading the screen as a fallback for Claude Code |
+| Dialogs | type into the pane, or send keys through the socket API | read from the screen and answered by the label of a choice, from the overview or the command line, checked against what the dialog showed |
+| Other machines | `herdr machine add`, over SSH, with a herdr server on each machine | `[[host]]` in the configuration, over your system ssh with `~/.ssh/config`; nothing runs on the host between uses |
+| Agents working together | a socket API through which agents open panes, read other panes, type into them and wait for each other; its documentation describes no access control between agents | messages and files through MCP tools; teams decide who may see and talk to whom, idle agents are woken, with limits, a pause and a log, also across hosts; agents never type into each other's terminals |
+| Other people | several clients can attach to one server; guest access is not described | [guests](#guests) through switchboard's own SSH server, with view, send or attach per session, and an audit log |
+| Notifications | inside herdr, in the terminal or as system notifications, with sounds | terminal bell, desktop, ntfy push, or any command |
+| Platforms | Linux, macOS, Windows | Linux, macOS and the BSDs, wherever GNU screen runs |
+| License | Apache-2.0 | AGPL-3.0 |
+
+herdr suits you if you want a new terminal workspace built around agents, with panes side by side
+and detection for many agents. switchboard suits you if your agents live in screen sessions, on
+your machine or on servers, and should stay there, and if you want to answer their dialogs
+without attaching, let other people in with limited rights, or let agents work together under
+rules you set. The [wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr)
+has the details.
+
+The facts about herdr are taken from its documentation at herdr.dev in November 2026 (version
+0.9.5) and describe its terminal app; herdr also offers a separate native and mobile app. They
+may have changed since; corrections are welcome as issues.
 
 ## Requirements
 
