@@ -8,7 +8,6 @@ import (
 	"io"
 	"os/exec"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -100,44 +99,18 @@ func HandleStatusLine(store *state.Store, data []byte, getenv func(string) strin
 	return limits, err
 }
 
-// ANSI colors for the status line that switchboard prints itself.
-const (
-	ansiWarning  = "\x1b[38;5;208m"
-	ansiCritical = "\x1b[31m"
-	ansiReset    = "\x1b[0m"
-)
-
-// FormatLimits returns the limits as a status line, such as "5h 42% · 7d 83%", with warnings in
-// orange and critical values in red.
-func FormatLimits(limits []state.Limit, now time.Time) string {
-	var parts []string
-	for _, l := range state.ActiveLimits(limits, now) {
-		text := fmt.Sprintf("%s %d%%", l.Window, l.Percent())
-		switch p := l.Percent(); {
-		case p >= state.LimitCritical:
-			text = ansiCritical + text + ansiReset
-		case p >= state.LimitWarning:
-			text = ansiWarning + text + ansiReset
-		}
-		parts = append(parts, text)
-	}
-	return strings.Join(parts, " · ")
-}
-
 // RunStatusLine is the entry point of `switchboard statusline`. It stores the usage limits and
-// then runs then, the user's previous status line command, with the same input, or prints the
-// limits if there is none. Storing never makes it fail: errors go to the log in the state
+// then runs then, the user's previous status line command, with the same input; without one, it
+// prints nothing, so the agent's status line stays empty. Storing never makes it fail: errors go to the log in the state
 // directory. The result is the exit status for the agent.
 func RunStatusLine(stdin io.Reader, stdout, stderr io.Writer, getenv func(string) string, then string) int {
 	data, err := io.ReadAll(stdin)
 	if err != nil {
 		state.LogError("", "statusline: "+err.Error())
 	}
-	limits := storeLimits(data, getenv)
+	storeLimits(data, getenv)
 	if then == "" {
-		if line := FormatLimits(limits, state.Now()); line != "" {
-			fmt.Fprintln(stdout, line)
-		}
+		// The limits are shown by the overview; the agent's own status line stays empty.
 		return 0
 	}
 	cmd := exec.Command("sh", "-c", then)
