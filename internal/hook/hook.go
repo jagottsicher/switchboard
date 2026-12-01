@@ -93,7 +93,10 @@ func Apply(rec *state.Record, p Payload) {
 
 	switch p.Event {
 	case "SessionStart":
+		// A new process in this screen session leaves no message of its own behind; whatever a
+		// previous one set, such as "Session ended: ...", no longer applies.
 		rec.Status = state.StatusIdle
+		rec.Message, rec.MessageAt = "", now
 	case "UserPromptSubmit", "BeforeAgent":
 		rec.Status = state.StatusWorking
 		rec.Message, rec.MessageAt = "", now

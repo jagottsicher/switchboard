@@ -104,7 +104,7 @@ func TestNewStartsDetachedInDir(t *testing.T) {
 	if s.ID != "77.agent" || gotDir != "/repo" {
 		t.Errorf("New() = %+v, dir %q", s, gotDir)
 	}
-	if want := []string{"-dmS", "agent", "agent-cli", "--resume"}; !reflect.DeepEqual(gotArgs, want) {
+	if want := []string{"-h", "1000", "-dmS", "agent", "agent-cli", "--resume"}; !reflect.DeepEqual(gotArgs, want) {
 		t.Errorf("args = %q, want %q", gotArgs, want)
 	}
 }

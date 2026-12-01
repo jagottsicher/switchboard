@@ -182,8 +182,9 @@ needs the agents in screen sessions.
   cannot be attached. From a session attached out of it, you come back with `Ctrl-a a d`,
   because the first `Ctrl-a` goes to the outer screen.
 - **Scrollback.** `PgUp` in the overview and `peek -n 0` show the scrollback of a session. screen
-  keeps only 100 lines by default; set more with `defscrollback` in `~/.screenrc`, for example
-  `defscrollback 10000`. It applies to windows opened after the change.
+  keeps only 100 lines by default; `switchboard new` raises this to 1000 for the sessions it
+  starts. For a session started another way, or for more than 1000 lines, set `defscrollback` in
+  `~/.screenrc`, for example `defscrollback 10000`; it applies to windows opened after the change.
 - **Several viewers.** You can attach to the same session from several terminals at once, from
   switchboard or with `screen -x` directly. Everybody types into the same agent.
 

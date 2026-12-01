@@ -90,6 +90,17 @@ func TestUserPromptClearsOldMessage(t *testing.T) {
 	}
 }
 
+// TestSessionStartClearsStaleMessage: a session that restarts in the same screen session, such
+// as after a crash or a resume, must not keep showing the message of the one that ended before
+// it, such as "Session ended: prompt_input_exit", next to its now-idle status.
+func TestSessionStartClearsStaleMessage(t *testing.T) {
+	rec := state.Record{Status: state.StatusExited, Message: "Session ended: prompt_input_exit"}
+	Apply(&rec, Payload{Event: "SessionStart"})
+	if rec.Status != state.StatusIdle || rec.Message != "" {
+		t.Errorf("after SessionStart: %+v", rec)
+	}
+}
+
 func TestHandleStoresBySTYAndWindow(t *testing.T) {
 	s := openStore(t)
 	payload := `{"hook_event_name":"PermissionRequest","session_id":"abc","cwd":"/src/repo","tool_name":"Bash","tool_input":{"command":"rm -rf /tmp/x"}}`

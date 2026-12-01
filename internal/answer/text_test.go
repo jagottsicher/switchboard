@@ -133,6 +133,32 @@ func TestSendTextChecks(t *testing.T) {
 	}
 }
 
+// TestSendTextAcceptsAWrappedChoice: a long answer wraps in the text field, so the screen shows
+// only its beginning. typeIntoChoice must still submit it, but only if that beginning is really a
+// prefix of what was typed, not just some other line that happens to be long enough.
+func TestSendTextAcceptsAWrappedChoice(t *testing.T) {
+	quickPolls(t)
+	long := "this is a very long line of text that will certainly wrap on the screen"
+	fp := readFP(t, question)
+
+	wrapped := replace(question, map[int]string{4: "  1. Coffee", 8: "❯ 3. " + long[:30]})
+	got := fake(t, question, question, fieldOpen, wrapped)
+	if err := SendText("1.a", 0, 3, "Type something.", fp, long); err != nil {
+		t.Fatal(err)
+	}
+	want := []sent{{"1.a", "3", 0, false}, {"1.a", long, 0, false}, {"1.a", "", 0, true}}
+	if len(*got) != 3 || (*got)[0] != want[0] || (*got)[1] != want[1] || (*got)[2] != want[2] {
+		t.Errorf("sent %+v", *got)
+	}
+
+	other := strings.Repeat("z", 25)
+	wrongWrap := replace(question, map[int]string{4: "  1. Coffee", 8: "❯ 3. " + other})
+	got = fake(t, question, question, fieldOpen, wrongWrap)
+	if err := SendText("1.a", 0, 3, "Type something.", fp, long); !errors.Is(err, ErrTextNotSent) || len(*got) != 2 {
+		t.Errorf("err %v, sent %+v", err, *got)
+	}
+}
+
 // TestSendTextNeverJoinsADraft: text the user left unsent in the input line must not be sent
 // together with the answer text, while the suggestion of an empty input line does not count.
 func TestSendTextNeverJoinsADraft(t *testing.T) {
