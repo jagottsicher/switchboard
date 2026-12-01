@@ -65,6 +65,10 @@ func ValidateName(name string) error {
 	return nil
 }
 
+// defaultHistory is the scrollback buffer size, in lines, for sessions started with New. screen's
+// own default is only 100 lines, too little to scroll back through a run of any length.
+const defaultHistory = 1000
+
 // New starts command in a new, detached session name in directory dir and returns the new
 // session. A name that is already in use is rejected.
 func New(name, dir string, command []string) (Session, error) {
@@ -86,7 +90,7 @@ func New(name, dir string, command []string) (Session, error) {
 		known[s.ID] = true
 	}
 
-	args := append([]string{"-dmS", name}, command...)
+	args := append([]string{"-h", strconv.Itoa(defaultHistory), "-dmS", name}, command...)
 	if err := run(dir, args...); err != nil {
 		return Session{}, err
 	}
