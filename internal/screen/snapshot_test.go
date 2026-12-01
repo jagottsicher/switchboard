@@ -32,3 +32,50 @@ func TestCaptureRejectsAScreenThatDidNotAttach(t *testing.T) {
 		t.Errorf("got %q, %v", out, err)
 	}
 }
+
+func withScreenrc(t *testing.T, content string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "screenrc")
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	old := screenrcFiles
+	screenrcFiles = func() []string { return []string{path} }
+	t.Cleanup(func() { screenrcFiles = old })
+}
+
+func TestScreenrcRowsCountsAnAlwaysVisibleCaptionAndHardstatusLine(t *testing.T) {
+	cases := []struct {
+		name    string
+		content string
+		want    int
+	}{
+		{"none", "", 0},
+		{"caption always", "caption always\n", 1},
+		{"caption splitonly does not reserve a line", "caption splitonly\n", 0},
+		{"hardstatus alwayslastline", "hardstatus alwayslastline\n", 1},
+		{"hardstatus alwaysfirstline", "hardstatus alwaysfirstline\n", 1},
+		{"hardstatus lastline does not reserve a line", "hardstatus lastline\n", 0},
+		{"hardstatus off", "hardstatus off\n", 0},
+		{"both together", "caption always\nhardstatus alwayslastline\n", 2},
+		{"comments and short lines are ignored", "# caption always\ncaption\ncaption always\n", 1},
+		{"a later setting overrides an earlier one", "caption always\ncaption splitonly\n", 0},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			withScreenrc(t, c.content)
+			if got := screenrcRows(); got != c.want {
+				t.Errorf("screenrcRows() = %d, want %d", got, c.want)
+			}
+		})
+	}
+}
+
+func TestScreenrcRowsIgnoresAMissingFile(t *testing.T) {
+	old := screenrcFiles
+	screenrcFiles = func() []string { return []string{filepath.Join(t.TempDir(), "does-not-exist")} }
+	t.Cleanup(func() { screenrcFiles = old })
+	if got := screenrcRows(); got != 0 {
+		t.Errorf("screenrcRows() = %d, want 0", got)
+	}
+}
