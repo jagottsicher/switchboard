@@ -6,9 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -95,19 +93,7 @@ func HandleStatusLine(store *state.Store, data []byte, getenv func(string) strin
 // ClaudeAccount names the Claude Code account of the agent by its configuration directory,
 // $CLAUDE_CONFIG_DIR or ~/.claude. The status line input does not identify the account itself.
 func ClaudeAccount(getenv func(string) string) string {
-	return "claude:" + configDir(getenv("CLAUDE_CONFIG_DIR"), ".claude")
-}
-
-// configDir returns dir, or ~/name if dir is empty, as a clean path.
-func configDir(dir, name string) string {
-	if dir == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return "~/" + name
-		}
-		dir = filepath.Join(home, name)
-	}
-	return filepath.Clean(dir)
+	return state.ClaudeAccount(getenv("CLAUDE_CONFIG_DIR"))
 }
 
 // StoreLimits stores limits that an agent reported for the screen session sty and for its

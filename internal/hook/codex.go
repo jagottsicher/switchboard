@@ -117,7 +117,19 @@ func windowName(minutes int) string {
 // CodexAccount names the Codex account of the agent by its home directory, $CODEX_HOME or
 // ~/.codex.
 func CodexAccount(getenv func(string) string) string {
-	return "codex:" + configDir(getenv("CODEX_HOME"), ".codex")
+	return "codex:" + state.ConfigDir(getenv("CODEX_HOME"), ".codex")
+}
+
+// transcriptAccount returns the Claude Code account a transcript belongs to: Claude Code keeps
+// transcripts in <config dir>/projects/<project>/<session>.jsonl. It is empty for other paths.
+func transcriptAccount(path string) string {
+	sep := string(filepath.Separator)
+	clean := filepath.Clean(path)
+	i := strings.LastIndex(clean, sep+"projects"+sep)
+	if path == "" || i <= 0 || isCodexLog(path) || !strings.HasSuffix(path, ".jsonl") {
+		return ""
+	}
+	return state.ClaudeAccount(clean[:i])
 }
 
 // storeCodexLimits stores the latest limits from the Codex session log at path, if it is one.
