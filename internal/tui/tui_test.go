@@ -766,11 +766,28 @@ func TestStaleLimitsShowTheirAge(t *testing.T) {
 	}
 }
 
-func TestStatusMessageIsARule(t *testing.T) {
-	if got := ansi.Strip(statusRule("Back from 1.a.", styleDim, 30)); got != "── Back from 1.a. ────────────" {
-		t.Errorf("statusRule = %q", got)
+func TestFooterIsARule(t *testing.T) {
+	if got := ansi.Strip(footerRule("q quit", "", styleDim, 20)); got != "── q quit ──────────" {
+		t.Errorf("footer = %q", got)
 	}
-	if got := ansi.Strip(statusRule("a very long message that does not fit", styleError, 20)); ansi.StringWidth(got) != 20 || !strings.HasSuffix(got, "…") {
-		t.Errorf("long statusRule = %q", got)
+	got := ansi.Strip(footerRule("q quit", "Back from 1.a.", styleDim, 40))
+	if want := "── q quit " + strings.Repeat("─", 13) + " back from 1.a ──"; got != want {
+		t.Errorf("footer with status = %q, want %q", got, want)
+	}
+	// Too narrow for both: the message stays, the keys are cut.
+	got = ansi.Strip(footerRule("enter attach  s send  q quit", "Back from 1.a.", styleDim, 30))
+	if ansi.StringWidth(got) != 30 || !strings.HasSuffix(got, " back from 1.a ──") {
+		t.Errorf("narrow footer = %q", got)
+	}
+	for in, want := range map[string]string{
+		"Back from 1.a.":       "back from 1.a",
+		"Sending to 1.a …":     "sending to 1.a …",
+		"SSH failed.":          "SSH failed",
+		"1.a shows no dialog.": "1.a shows no dialog",
+		"x":                    "x",
+	} {
+		if got := statusText(in); got != want {
+			t.Errorf("statusText(%q) = %q, want %q", in, got, want)
+		}
 	}
 }
