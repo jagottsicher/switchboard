@@ -349,3 +349,66 @@ func TestConcurrentRotationKeepsTheLog(t *testing.T) {
 		}
 	}
 }
+
+func TestAllSharesTheLatestLimitsOfAnAccount(t *testing.T) {
+	ts := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	fixedNow(t, ts)
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := []Limit{{Window: "5h", UsedPercent: 10}}
+	fresh := []Limit{{Window: "5h", UsedPercent: 55}}
+	for _, r := range []struct {
+		session, account string
+		limits           []Limit
+		at               time.Time
+	}{
+		{"1.idle", "claude:/h/.claude", old, ts.Add(-3 * time.Hour)},
+		{"2.busy", "claude:/h/.claude", fresh, ts},
+		{"3.other", "claude:/other", old, ts.Add(-3 * time.Hour)},
+		{"4.legacy", "", old, time.Time{}},
+	} {
+		if err := s.Annotate(r.session, func(rec *Record) bool {
+			rec.Account, rec.Limits, rec.LimitsAt = r.account, r.limits, r.at
+			return true
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.SetAccountLimits(r.account, r.limits, r.at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// An older report must not replace the newer one.
+	if err := s.SetAccountLimits("claude:/h/.claude", old, ts.Add(-time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	recs, err := s.All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := recs["1.idle"]; !SameLimits(got.Limits, fresh) || !got.LimitsAt.Equal(ts) {
+		t.Errorf("idle session of the account = %+v", got)
+	}
+	if got := recs["3.other"]; !SameLimits(got.Limits, old) {
+		t.Errorf("other account = %+v", got)
+	}
+	if got := recs["4.legacy"]; !SameLimits(got.Limits, old) {
+		t.Errorf("record without account = %+v", got)
+	}
+	if raw, _, _ := s.Get("1.idle"); !SameLimits(raw.Limits, old) {
+		t.Errorf("Get changed the stored record: %+v", raw)
+	}
+}
+
+func TestLimitsDue(t *testing.T) {
+	ts := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	a := []Limit{{Window: "5h", UsedPercent: 10}}
+	b := []Limit{{Window: "5h", UsedPercent: 11}}
+	if LimitsDue(a, ts, a, ts.Add(30*time.Second)) {
+		t.Error("unchanged limits written again within a minute")
+	}
+	if !LimitsDue(a, ts, a, ts.Add(time.Minute)) || !LimitsDue(a, ts, b, ts) {
+		t.Error("due limits not written")
+	}
+}

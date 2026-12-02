@@ -740,3 +740,28 @@ func TestBar(t *testing.T) {
 		}
 	}
 }
+
+func TestStaleLimitsShowTheirAge(t *testing.T) {
+	ts := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	orig := now
+	t.Cleanup(func() { now = orig })
+	now = func() time.Time { return ts }
+	limits := []state.Limit{{Window: "5h", UsedPercent: 42, ResetsAt: ts.Add(time.Hour)}}
+	for _, c := range []struct {
+		at   time.Time
+		want string
+	}{
+		{time.Time{}, ""},
+		{ts.Add(-9 * time.Minute), ""},
+		{ts.Add(-25 * time.Minute), "· 25m old "},
+		{ts.Add(-2 * time.Hour), "· 2h old "},
+		{ts.Add(-72 * time.Hour), "· 3d old "},
+	} {
+		if got := ansi.Strip(limitsAge(limits, c.at)); got != c.want {
+			t.Errorf("limitsAge(%v) = %q, want %q", ts.Sub(c.at), got, c.want)
+		}
+	}
+	if got := limitsAge([]state.Limit{{Window: "5h", UsedPercent: 1, ResetsAt: ts.Add(-time.Minute)}}, ts.Add(-time.Hour)); got != "" {
+		t.Errorf("age shown without an active limit: %q", got)
+	}
+}

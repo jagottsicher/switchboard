@@ -6,8 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -86,17 +89,49 @@ func HandleStatusLine(store *state.Store, data []byte, getenv func(string) strin
 	if sty == "" || limits == nil {
 		return limits, nil
 	}
-	window := getenv("WINDOW")
+	return limits, StoreLimits(store, sty, getenv("WINDOW"), ClaudeAccount(getenv), limits, state.Now())
+}
+
+// ClaudeAccount names the Claude Code account of the agent by its configuration directory,
+// $CLAUDE_CONFIG_DIR or ~/.claude. The status line input does not identify the account itself.
+func ClaudeAccount(getenv func(string) string) string {
+	return "claude:" + configDir(getenv("CLAUDE_CONFIG_DIR"), ".claude")
+}
+
+// configDir returns dir, or ~/name if dir is empty, as a clean path.
+func configDir(dir, name string) string {
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "~/" + name
+		}
+		dir = filepath.Join(home, name)
+	}
+	return filepath.Clean(dir)
+}
+
+// StoreLimits stores limits that an agent reported for the screen session sty and for its
+// account, so that the other sessions of the account show them as well. Limits that did not
+// change are written again only now and then, to keep the time of the report current. at is
+// when the agent learned the limits; a report older than the stored one is ignored.
+func StoreLimits(store *state.Store, sty, window, account string, limits []state.Limit, at time.Time) error {
 	err := store.Annotate(sty, func(rec *state.Record) bool {
-		changed := !rec.Agent || !state.SameLimits(rec.Limits, limits) || (window != "" && rec.Window != window)
+		if at.Before(rec.LimitsAt) {
+			return false
+		}
+		changed := !rec.Agent || rec.Account != account || (window != "" && rec.Window != window) ||
+			state.LimitsDue(rec.Limits, rec.LimitsAt, limits, at)
 		rec.Agent = true
-		rec.Limits = limits
+		rec.Limits, rec.LimitsAt = limits, at
+		if account != "" {
+			rec.Account = account
+		}
 		if window != "" {
 			rec.Window = window
 		}
 		return changed
 	})
-	return limits, err
+	return errors.Join(err, store.SetAccountLimits(account, limits, at))
 }
 
 // RunStatusLine is the entry point of `switchboard statusline`. It stores the usage limits and
@@ -144,4 +179,34 @@ func storeLimits(data []byte, getenv func(string) string) (limits []state.Limit)
 		state.LogError(store.Dir(), "statusline: "+err.Error())
 	}
 	return limits
+}
+
+// ParseLimits reads limits given as WINDOW=PERCENT[@RESET], such as "5h=42" or
+// "7d=83.5@1764500000". RESET is Unix time in seconds or RFC 3339.
+func ParseLimits(specs []string) ([]state.Limit, error) {
+	var out []state.Limit
+	for _, spec := range specs {
+		name, rest, ok := strings.Cut(spec, "=")
+		name = strings.TrimSpace(name)
+		if !ok || name == "" {
+			return nil, fmt.Errorf("invalid limit %q: want WINDOW=PERCENT[@RESET]", spec)
+		}
+		pct, reset, _ := strings.Cut(rest, "@")
+		p, err := strconv.ParseFloat(strings.TrimSpace(pct), 64)
+		if err != nil || p < 0 {
+			return nil, fmt.Errorf("invalid limit %q: percent must be a number from 0", spec)
+		}
+		l := state.Limit{Window: name, UsedPercent: p}
+		if reset = strings.TrimSpace(reset); reset != "" {
+			if secs, err := strconv.ParseInt(reset, 10, 64); err == nil {
+				l.ResetsAt = time.Unix(secs, 0)
+			} else if t, err := time.Parse(time.RFC3339, reset); err == nil {
+				l.ResetsAt = t
+			} else {
+				return nil, fmt.Errorf("invalid limit %q: reset must be Unix time or RFC 3339", spec)
+			}
+		}
+		out = append(out, l)
+	}
+	return out, nil
 }

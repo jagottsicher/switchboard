@@ -52,6 +52,7 @@ type Payload struct {
 	ErrorDetails     string          `json:"error_details"`
 	Reason           string          `json:"reason"`
 	AgentID          string          `json:"agent_id"`
+	TranscriptPath   string          `json:"transcript_path"`
 }
 
 // errorText returns the error field as text, whatever its JSON type is.
@@ -167,6 +168,13 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 		return err
 	}
 	maybeAlert(store, prev, rec, p.Event)
+	switch p.Event {
+	case "SessionStart", "UserPromptSubmit", "PostToolUse", "Stop":
+		// Codex records the usage limits after each response in its session log.
+		if err := storeCodexLimits(store, sty, window, p.TranscriptPath, getenv); err != nil {
+			state.LogError(store.Dir(), "hook: codex limits: "+err.Error())
+		}
+	}
 	return store.AppendEvent(sty, state.Event{
 		Time:             rec.UpdatedAt,
 		Event:            p.Event,
