@@ -363,6 +363,13 @@ func (m Model) peekView(rows int) string {
 	return b.String()
 }
 
+// statusRule shows a status message as a line across the width, like the title of the session
+// view: "── Back from 1.a. ────…", in style. A message too long for the line is cut.
+func statusRule(msg string, style lipgloss.Style, width int) string {
+	text := fit("── "+msg+" ", width)
+	return style.Render(text + strings.Repeat("─", max(width-ansi.StringWidth(text), 0)))
+}
+
 func (m Model) footer() string {
 	switch m.mode {
 	case modeFilter:
@@ -401,10 +408,11 @@ func (m Model) footer() string {
 		return fit(prefix+m.input.View()+hint, m.width)
 	}
 	if m.status != "" {
+		style := styleDim
 		if m.statusErr {
-			return styleError.Render(fit(m.status, m.width))
+			style = styleError
 		}
-		return fit(m.status, m.width)
+		return statusRule(m.status, style, m.width)
 	}
 	access := guests.Attach
 	s, ok := m.current()
