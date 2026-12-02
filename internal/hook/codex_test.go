@@ -93,3 +93,28 @@ func TestParseLimits(t *testing.T) {
 		}
 	}
 }
+
+func TestTranscriptAccount(t *testing.T) {
+	for path, want := range map[string]string{
+		"/home/u/.claude/projects/-home-u-projects-x/abc.jsonl": "claude:/home/u/.claude",
+		"/srv/cfg/projects/p/abc.jsonl":                         "claude:/srv/cfg",
+		"/home/u/.codex/sessions/2026/12/02/rollout-x.jsonl":    "",
+		"/tmp/abc.jsonl": "",
+		"":               "",
+	} {
+		if got := transcriptAccount(path); got != want {
+			t.Errorf("transcriptAccount(%q) = %q, want %q", path, got, want)
+		}
+	}
+}
+
+func TestHookSetsTheAccountFromTheTranscript(t *testing.T) {
+	store := openStore(t)
+	payload := `{"hook_event_name":"Stop","transcript_path":"/home/u/.claude/projects/p/s.jsonl"}`
+	if err := Handle(store, strings.NewReader(payload), env(map[string]string{"STY": "1.a"})); err != nil {
+		t.Fatal(err)
+	}
+	if rec, _, _ := store.Get("1.a"); rec.Account != "claude:/home/u/.claude" {
+		t.Errorf("account = %q", rec.Account)
+	}
+}

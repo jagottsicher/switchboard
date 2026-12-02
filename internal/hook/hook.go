@@ -162,6 +162,11 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 		if window != "" {
 			rec.Window = window
 		}
+		if account := transcriptAccount(p.TranscriptPath); account != "" && rec.Account == "" {
+			// So that the session shows the limits of its account before its own status
+			// line reports any.
+			rec.Account = account
+		}
 		Apply(rec, p)
 	})
 	if err != nil {

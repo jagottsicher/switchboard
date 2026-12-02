@@ -765,3 +765,12 @@ func TestStaleLimitsShowTheirAge(t *testing.T) {
 		t.Errorf("age shown without an active limit: %q", got)
 	}
 }
+
+func TestStatusMessageIsARule(t *testing.T) {
+	if got := ansi.Strip(statusRule("Back from 1.a.", styleDim, 30)); got != "── Back from 1.a. ────────────" {
+		t.Errorf("statusRule = %q", got)
+	}
+	if got := ansi.Strip(statusRule("a very long message that does not fit", styleError, 20)); ansi.StringWidth(got) != 20 || !strings.HasSuffix(got, "…") {
+		t.Errorf("long statusRule = %q", got)
+	}
+}

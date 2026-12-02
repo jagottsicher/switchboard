@@ -396,13 +396,19 @@ func (s *Store) All() (map[string]Record, error) {
 	}
 	accounts := map[string]AccountLimits{}
 	for session, rec := range out {
-		if rec.Account == "" {
+		account := rec.Account
+		if account == "" && len(rec.Limits) > 0 {
+			// Records written before accounts were kept got their limits only from the status
+			// line of Claude Code, which almost always uses its default configuration directory.
+			account = ClaudeAccount("")
+		}
+		if account == "" {
 			continue
 		}
-		acc, seen := accounts[rec.Account]
+		acc, seen := accounts[account]
 		if !seen {
-			acc, _, _ = s.AccountLimits(rec.Account)
-			accounts[rec.Account] = acc
+			acc, _, _ = s.AccountLimits(account)
+			accounts[account] = acc
 		}
 		if acc.At.After(rec.LimitsAt) && len(acc.Limits) > 0 {
 			rec.Limits, rec.LimitsAt = acc.Limits, acc.At
@@ -410,6 +416,24 @@ func (s *Store) All() (map[string]Record, error) {
 		}
 	}
 	return out, nil
+}
+
+// ClaudeAccount names the Claude Code account with the configuration directory dir; an empty dir
+// means the default, ~/.claude.
+func ClaudeAccount(dir string) string {
+	return "claude:" + ConfigDir(dir, ".claude")
+}
+
+// ConfigDir returns dir, or ~/name if dir is empty, as a clean path.
+func ConfigDir(dir, name string) string {
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "~/" + name
+		}
+		dir = filepath.Join(home, name)
+	}
+	return filepath.Clean(dir)
 }
 
 // AccountLimits are the latest usage limits reported for one agent account.

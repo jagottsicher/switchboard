@@ -412,3 +412,37 @@ func TestLimitsDue(t *testing.T) {
 		t.Error("due limits not written")
 	}
 }
+
+func TestAllGivesRecordsWithoutAccountTheDefaultAccount(t *testing.T) {
+	ts := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	fixedNow(t, ts)
+	t.Setenv("HOME", t.TempDir())
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	fresh := []Limit{{Window: "5h", UsedPercent: 100}}
+	// A record written before accounts were kept, with limits but no account.
+	if err := s.Annotate("1.old", func(rec *Record) bool {
+		rec.Limits = []Limit{{Window: "7d", UsedPercent: 15}}
+		return true
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Annotate("2.none", func(rec *Record) bool { rec.Agent = true; return true }); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetAccountLimits(ClaudeAccount(""), fresh, ts); err != nil {
+		t.Fatal(err)
+	}
+	recs, err := s.All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := recs["1.old"]; !SameLimits(got.Limits, fresh) || !got.LimitsAt.Equal(ts) {
+		t.Errorf("old record = %+v", got)
+	}
+	if got := recs["2.none"]; got.Limits != nil {
+		t.Errorf("record without limits got some: %+v", got)
+	}
+}
