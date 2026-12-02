@@ -1,0 +1,40 @@
+name: Callgraph and code index
+
+on:
+  push:
+    branches: [develop, "feature/**"]
+    tags: ["v*.*.*"]
+  pull_request:
+
+# A newer push to the same branch cancels a run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - name: Regenerate the callgraph
+        run: ./scripts/callgraph.sh
+      - name: Verify the committed callgraph
+        run: |
+          if ! git diff --quiet -- docs/images/callgraph.svg; then
+            echo "::error::docs/images/callgraph.svg is out of date; run ./scripts/callgraph.sh and commit the result"
+            exit 1
+          fi
+      - name: Regenerate the code index
+        run: go run ./cmd/gen-context-index -root . -output docs/code-index.json
+      - name: Verify the committed code index
+        run: |
+          if ! git diff --quiet -- docs/code-index.json; then
+            echo "::error::docs/code-index.json is out of date; run go run ./cmd/gen-context-index and commit the result"
+            exit 1
+          fi
