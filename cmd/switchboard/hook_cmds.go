@@ -98,15 +98,20 @@ func newStatusLineCmd() *cobra.Command {
 }
 
 func newNotifyCmd() *cobra.Command {
-	var statusFlag, session, window string
+	var statusFlag, session, window, account string
+	var limitFlags []string
 	cmd := &cobra.Command{
-		Use:   "notify [--status STATUS] [TEXT...]",
+		Use:   "notify [--status STATUS] [--limit WINDOW=PERCENT[@RESET]]... [TEXT...]",
 		Short: "Report a message and status for the current screen session",
 		Long: "Stores a message, and optionally a status, for the screen session the command runs\n" +
 			"in ($STY and $WINDOW). Agents and scripts without hook support can use it to report\n" +
-			"progress. STATUS is one of working, waiting, idle, exited, unknown.",
+			"progress. STATUS is one of working, waiting, idle, exited, unknown.\n\n" +
+			"--limit reports the use of a usage-limit window of the agent's account, such as\n" +
+			"5h=42 or 7d=83.5@1764500000 (reset as Unix time or RFC 3339). With --account, all\n" +
+			"sessions of that account show the latest reported limits.",
 		Example: "  switchboard notify --status waiting \"Need a decision on the schema\"\n" +
-			"  switchboard notify --status idle \"Build finished\"",
+			"  switchboard notify --status idle \"Build finished\"\n" +
+			"  switchboard notify --account myagent --limit 5h=42 --limit 7d=83",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			text := strings.Join(args, " ")
 			var st state.Status
@@ -116,8 +121,12 @@ func newNotifyCmd() *cobra.Command {
 					return err
 				}
 			}
-			if text == "" && st == "" {
-				return errors.New("nothing to report: give a text, --status or both")
+			limits, err := hook.ParseLimits(limitFlags)
+			if err != nil {
+				return err
+			}
+			if text == "" && st == "" && limits == nil {
+				return errors.New("nothing to report: give a text, --status or --limit")
 			}
 			if session == "" {
 				session = os.Getenv("STY")
@@ -132,11 +141,21 @@ func newNotifyCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if limits != nil {
+				if err := hook.StoreLimits(store, session, window, account, limits, state.Now()); err != nil {
+					return err
+				}
+			}
+			if text == "" && st == "" {
+				return nil
+			}
 			_, err = hook.Notify(store, session, window, st, text)
 			return err
 		},
 	}
 	cmd.Flags().StringVar(&statusFlag, "status", "", "new status of the agent")
+	cmd.Flags().StringArrayVar(&limitFlags, "limit", nil, "use of a usage-limit window, WINDOW=PERCENT[@RESET] (repeatable)")
+	cmd.Flags().StringVar(&account, "account", "", "account the limits belong to; sessions of one account share them")
 	cmd.Flags().StringVar(&session, "session", "", "screen session ID (default: $STY)")
 	cmd.Flags().StringVar(&window, "window", "", "screen window (default: $WINDOW)")
 	return cmd
