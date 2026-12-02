@@ -432,7 +432,7 @@ switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its la
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
-switchboard notify [--status S] "text"          # report status and message from a session
+switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
@@ -511,7 +511,8 @@ restart them.
 
 Codex runs new hooks only after you trust them: open `/hooks` in Codex once after installing.
 aider has no hooks, only a command it runs when it waits for input, so switchboard only learns
-that it is idle; it does not see aider working or asking for confirmation. Usage limits, the
+that it is idle; it does not see aider working or asking for confirmation. Codex reports its
+usage limits as well (see [Usage limits](#usage-limits)). The
 screen detection and answering dialogs by label are only available for Claude Code so far; for
 the other agents, attach or use `send`. The integration with Codex, Gemini CLI and aider follows
 their documentation and has not yet been tried with each of them running.
@@ -532,9 +533,26 @@ input and passes its output through, and `hooks uninstall` puts it back. Without
 status line stays empty.
 
 The agent reports the limits only for subscription accounts, not for API keys, and only after its
-first response in a session. They belong to the account, so all sessions of one account show the
-same values, and they are only updated while an agent is active. A `statusLine` in a project's
-own settings takes precedence over the user settings that `hooks install` changes.
+first response in a session. A `statusLine` in a project's own settings takes precedence over the
+user settings that `hooks install` changes.
+
+The limits belong to the account, not to the session. switchboard keeps the latest report of each
+account in `accounts/` in the state directory, and every session of that account shows it, also
+one that has been idle for hours. An account is the agent's configuration directory on a host:
+`$CLAUDE_CONFIG_DIR` or `~/.claude`. An agent only learns new values from its own requests, so
+switchboard does not ask for them and uses no tokens. When no session of the account has worked
+for more than ten minutes, the title line says how old the values are, for example `· 2h old`.
+
+Codex has no status line command, but it writes the limits of the account into its session log
+after every response. The Codex hooks read the end of that log and store them for the account
+`$CODEX_HOME` or `~/.codex`. Any other agent or script reports its limits with `notify`:
+
+```sh
+switchboard notify --account myagent --limit 5h=42 --limit 7d=83@1764500000
+```
+
+`--limit` takes the window, the percentage and optionally the reset time as Unix time or RFC 3339.
+Without `--account`, the limits only apply to the session itself.
 
 ### notify
 
@@ -949,8 +967,10 @@ Share `send` and `attach` only with people you would let use your account; see
   colors in a different way and shows them correctly.
 - `send` escapes the characters screen interprets (`\`, `^`, `$`) and splits long text into
   chunks, because screen silently drops `stuff` arguments longer than about 760 bytes.
-- Usage limits are only available from Claude Code with a subscription account. Other agents do
-  not make theirs available to other programs.
+- Usage limits come from Claude Code with a subscription account, from Codex through its session
+  log, and from any other agent that reports them with `notify --limit`. Gemini CLI and aider do
+  not make theirs available to other programs. The values are as recent as the last request of
+  any session of the account.
 - The status from the screen and answering dialogs only cover Claude Code so far. Codex and
   Gemini CLI report through their hooks, aider through its notification command, and any other
   agent or script through `switchboard notify`.

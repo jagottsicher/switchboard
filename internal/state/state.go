@@ -60,8 +60,14 @@ type Record struct {
 	// AgentSession is the agent's own session ID from the hook payload.
 	AgentSession string `json:"agent_session,omitempty"`
 	Cwd          string `json:"cwd,omitempty"`
-	// Limits is the use of the usage limits of the agent's account, as the agent last reported it.
+	// Limits is the use of the usage limits of the agent's account. All returns the latest report
+	// of any session of the same account here, not only this session's own.
 	Limits []Limit `json:"limits,omitempty"`
+	// LimitsAt is when Limits were reported; zero for records written before it was kept.
+	LimitsAt time.Time `json:"limits_at,omitzero"`
+	// Account names the agent account the limits belong to, such as "claude:/home/u/.claude".
+	// Sessions of the same account share their limits.
+	Account string `json:"account,omitempty"`
 	// UpdatedAt is the time of the last status report. Reports of usage limits do not change it.
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -142,7 +148,7 @@ func Open(dir string) (*Store, error) {
 			return nil, err
 		}
 	}
-	for _, d := range []string{dir, filepath.Join(dir, "sessions"), filepath.Join(dir, "events")} {
+	for _, d := range []string{dir, filepath.Join(dir, "sessions"), filepath.Join(dir, "events"), filepath.Join(dir, "accounts")} {
 		if err := os.MkdirAll(d, 0o700); err != nil {
 			return nil, err
 		}
@@ -201,7 +207,12 @@ func (s *Store) Annotate(session string, fn func(*Record) bool) error {
 // lock takes the lock of a session, which hook processes running at the same time share, and
 // returns the function that releases it.
 func (s *Store) lock(session string) (func(), error) {
-	f, err := os.OpenFile(s.lockPath(session), os.O_CREATE|os.O_RDWR, 0o600)
+	return lockFile(s.lockPath(session))
+}
+
+// lockFile takes an exclusive lock on the file at path and returns the function that releases it.
+func lockFile(path string) (func(), error) {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -383,7 +394,82 @@ func (s *Store) All() (map[string]Record, error) {
 		}
 		out[session] = rec
 	}
+	accounts := map[string]AccountLimits{}
+	for session, rec := range out {
+		if rec.Account == "" {
+			continue
+		}
+		acc, seen := accounts[rec.Account]
+		if !seen {
+			acc, _, _ = s.AccountLimits(rec.Account)
+			accounts[rec.Account] = acc
+		}
+		if acc.At.After(rec.LimitsAt) && len(acc.Limits) > 0 {
+			rec.Limits, rec.LimitsAt = acc.Limits, acc.At
+			out[session] = rec
+		}
+	}
 	return out, nil
+}
+
+// AccountLimits are the latest usage limits reported for one agent account.
+type AccountLimits struct {
+	Account string    `json:"account"`
+	Limits  []Limit   `json:"limits"`
+	At      time.Time `json:"at"`
+}
+
+// limitsRefresh is how old a stored report of unchanged limits may get before it is written
+// again, so that the time of the report stays current without a write on every status line.
+const limitsRefresh = time.Minute
+
+// LimitsDue reports whether limits reported now need to be written over the stored ones from at.
+func LimitsDue(stored []Limit, at time.Time, limits []Limit, now time.Time) bool {
+	return !SameLimits(stored, limits) || now.Sub(at) >= limitsRefresh
+}
+
+func (s *Store) accountPath(account string) string {
+	return filepath.Join(s.dir, "accounts", fileName(account)+".json")
+}
+
+// AccountLimits returns the latest limits stored for account.
+func (s *Store) AccountLimits(account string) (AccountLimits, bool, error) {
+	data, err := os.ReadFile(s.accountPath(account))
+	if errors.Is(err, fs.ErrNotExist) {
+		return AccountLimits{}, false, nil
+	}
+	if err != nil {
+		return AccountLimits{}, false, err
+	}
+	var acc AccountLimits
+	if err := json.Unmarshal(data, &acc); err != nil {
+		return AccountLimits{}, false, fmt.Errorf("%s: %w", s.accountPath(account), err)
+	}
+	return acc, true, nil
+}
+
+// SetAccountLimits stores limits reported at at for account, unless a later report is stored
+// already or the stored one is the same and recent enough.
+func (s *Store) SetAccountLimits(account string, limits []Limit, at time.Time) error {
+	if account == "" || len(limits) == 0 {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Join(s.dir, "accounts"), 0o700); err != nil {
+		return err
+	}
+	unlock, err := lockFile(strings.TrimSuffix(s.accountPath(account), ".json") + ".lock")
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	if old, ok, _ := s.AccountLimits(account); ok && (old.At.After(at) || !LimitsDue(old.Limits, old.At, limits, at)) {
+		return nil
+	}
+	data, err := json.MarshalIndent(AccountLimits{Account: account, Limits: limits, At: at}, "", "  ")
+	if err != nil {
+		return err
+	}
+	return writeAtomic(s.accountPath(account), append(data, '\n'))
 }
 
 // Prune removes records, locks and event logs of sessions that are not in alive. Call it only

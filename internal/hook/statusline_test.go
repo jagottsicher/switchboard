@@ -22,7 +22,7 @@ const statusInputJSON = `{
 
 func TestHandleStatusLineStoresLimits(t *testing.T) {
 	store := openStore(t)
-	limits, err := HandleStatusLine(store, []byte(statusInputJSON), env(map[string]string{"STY": "1.a", "WINDOW": "2"}))
+	limits, err := HandleStatusLine(store, []byte(statusInputJSON), env(map[string]string{"STY": "1.a", "WINDOW": "2", "CLAUDE_CONFIG_DIR": "/c/.claude/"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,8 +34,12 @@ func TestHandleStatusLineStoresLimits(t *testing.T) {
 		t.Fatalf("limits = %+v", limits)
 	}
 	rec, ok, _ := store.Get("1.a")
-	if !ok || !rec.Agent || rec.Window != "2" || !state.SameLimits(rec.Limits, want) || !rec.UpdatedAt.IsZero() {
+	if !ok || !rec.Agent || rec.Window != "2" || !state.SameLimits(rec.Limits, want) || !rec.UpdatedAt.IsZero() ||
+		rec.Account != "claude:/c/.claude" || rec.LimitsAt.IsZero() {
 		t.Errorf("record = %+v", rec)
+	}
+	if acc, ok, _ := store.AccountLimits("claude:/c/.claude"); !ok || !state.SameLimits(acc.Limits, want) {
+		t.Errorf("account limits = %+v, %v", acc, ok)
 	}
 
 	// Input without limits, as before the agent's first response, keeps the stored ones.

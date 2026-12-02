@@ -6,6 +6,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/charmbracelet/lipgloss"
@@ -233,6 +234,32 @@ func limitsText(limits []state.Limit) string {
 	return b.String()
 }
 
+// limitsStale is the age from which the usage limits are marked as old. The agent learns them
+// only from its own requests, so they get old while no session of the account works.
+const limitsStale = 10 * time.Minute
+
+// limitsAge shows how old the usage limits are, such as "· 2h old ", once they are older than
+// limitsStale; otherwise, and when no limit is shown or the time is unknown, it is empty.
+func limitsAge(limits []state.Limit, at time.Time) string {
+	if at.IsZero() || len(state.ActiveLimits(limits, now())) == 0 {
+		return ""
+	}
+	d := now().Sub(at)
+	if d < limitsStale {
+		return ""
+	}
+	var age string
+	switch {
+	case d < time.Hour:
+		age = fmt.Sprintf("%dm", int(d.Minutes()))
+	case d < 48*time.Hour:
+		age = fmt.Sprintf("%dh", int(d.Hours()))
+	default:
+		age = fmt.Sprintf("%dd", int(d.Hours()/24))
+	}
+	return styleDim.Render("· " + age + " old ")
+}
+
 // barWidth is the width of a usage bar; each of its cells stands for 100/barWidth percent.
 const barWidth = 5
 
@@ -271,7 +298,7 @@ func (m Model) peekView(rows int) string {
 	} else if ok {
 		title += styleDim.Render(fmt.Sprintf("%s · window %d ", s.Key(), s.Window()))
 		if s.Agent != nil {
-			title += limitsText(s.Agent.Limits)
+			title += limitsText(s.Agent.Limits) + limitsAge(s.Agent.Limits, s.Agent.LimitsAt)
 		}
 	}
 	if ok {
