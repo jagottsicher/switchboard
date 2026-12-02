@@ -36,3 +36,6 @@ go.work.sum
 # switchboard
 /switchboard
 dist/
+
+# Intermediate output of scripts/callgraph.sh; only the SVG is committed.
+docs/images/callgraph.gv
