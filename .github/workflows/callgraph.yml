@@ -1,4 +1,4 @@
-name: Callgraph
+name: Callgraph and code index
 
 on:
   push:
@@ -28,5 +28,13 @@ jobs:
         run: |
           if ! git diff --quiet -- docs/images/callgraph.svg; then
             echo "::error::docs/images/callgraph.svg is out of date; run ./scripts/callgraph.sh and commit the result"
+            exit 1
+          fi
+      - name: Regenerate the code index
+        run: go run ./cmd/gen-context-index -root . -output docs/code-index.json
+      - name: Verify the committed code index
+        run: |
+          if ! git diff --quiet -- docs/code-index.json; then
+            echo "::error::docs/code-index.json is out of date; run go run ./cmd/gen-context-index and commit the result"
             exit 1
           fi

@@ -1014,10 +1014,16 @@ Share `send` and `attach` only with people you would let use your account; see
 The call graph shows which functions the `switchboard` command calls, grouped by package. It is
 generated with [go-callvis](https://github.com/ofabry/go-callvis) by `scripts/callgraph.sh`.
 After a change that adds, removes or moves calls, run the script and commit the new
-`docs/images/callgraph.svg`; the `Callgraph` workflow fails when the committed file is out of
+`docs/images/callgraph.svg`; the `Callgraph and code index` workflow fails when the committed file is out of
 date. Open the SVG on its own to zoom in.
 
 ![switchboard callgraph](docs/images/callgraph.svg)
+
+[docs/code-index.json](docs/code-index.json) is a generated index of the source for tools and
+agents: every file with its size and SHA-256, a Merkle root over them, the Go packages with their
+imports, and the declared functions, methods, types, constants and variables with their lines.
+`go run ./cmd/gen-context-index` regenerates it; it covers the files git knows about, and the
+same workflow fails when the committed index is out of date.
 
 ## Roadmap
 
