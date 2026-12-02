@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/charmbracelet/lipgloss"
@@ -363,11 +364,35 @@ func (m Model) peekView(rows int) string {
 	return b.String()
 }
 
-// statusRule shows a status message as a line across the width, like the title of the session
-// view: "── Back from 1.a. ────…", in style. A message too long for the line is cut.
-func statusRule(msg string, style lipgloss.Style, width int) string {
-	text := fit("── "+msg+" ", width)
-	return style.Render(text + strings.Repeat("─", max(width-ansi.StringWidth(text), 0)))
+// footerRule draws the footer as a line across the width, like the title of the session view:
+// the keys on the left and, if there is one, the status message on the right, in style:
+// "── enter attach  q quit ──────── back from 1.a ──". The message wins over the keys when the
+// line is too narrow for both.
+func footerRule(keys, msg string, style lipgloss.Style, width int) string {
+	if width <= 0 {
+		return ""
+	}
+	right := ""
+	if msg != "" {
+		right = " " + style.Render(fit(statusText(msg), max(width-6, 1))) + styleDim.Render(" ──")
+	}
+	left := styleDim.Render("── ")
+	if room := width - ansi.StringWidth(right) - 4; room > 0 && keys != "" {
+		left += fit(keys, room) + " "
+	}
+	fill := max(width-ansi.StringWidth(left)-ansi.StringWidth(right), 0)
+	return fit(left+styleDim.Render(strings.Repeat("─", fill))+right, width)
+}
+
+// statusText writes a status message the way the footer shows it: starting in lowercase, unless
+// it starts with an abbreviation, and without a final period. "…" at the end stays.
+func statusText(msg string) string {
+	msg = strings.TrimSuffix(strings.TrimSpace(msg), ".")
+	r := []rune(msg)
+	if len(r) > 1 && unicode.IsUpper(r[0]) && !unicode.IsUpper(r[1]) {
+		r[0] = unicode.ToLower(r[0])
+	}
+	return string(r)
 }
 
 func (m Model) footer() string {
@@ -407,13 +432,6 @@ func (m Model) footer() string {
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
 	}
-	if m.status != "" {
-		style := styleDim
-		if m.statusErr {
-			style = styleError
-		}
-		return statusRule(m.status, style, m.width)
-	}
 	access := guests.Attach
 	s, ok := m.current()
 	if ok {
@@ -449,7 +467,11 @@ func (m Model) footer() string {
 	default:
 		help += styleDim.Render("  (back: Ctrl-a d)")
 	}
-	return fit(help, m.width)
+	style := styleDim
+	if m.statusErr {
+		style = styleError
+	}
+	return footerRule(help, m.status, style, m.width)
 }
 
 // fit cuts s, which may contain styles, to the given display width.

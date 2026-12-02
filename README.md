@@ -47,7 +47,7 @@ switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
  ❯ 1. Yes
    2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
    3. No
-1-3 answer  enter attach  s send  n new  / filter  a agents  q quit  (back: Ctrl-a d)
+── 1-3 answer  enter attach  s send  n new  / filter  a agents  q quit  (back: Ctrl-a d) ───────
 ```
 
 The list shows all sessions, with the agents that wait for you first, then those that are working
@@ -865,7 +865,7 @@ switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
    3. No
 
 
-1-3 answer  s send  / filter  a agents  q quit
+── 1-3 answer  s send  / filter  a agents  q quit ──────────────────────────────────────────────
 ```
 
 ### What a share allows

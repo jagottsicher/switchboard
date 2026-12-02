@@ -239,7 +239,7 @@ func TestGuestThroughOpenSSH(t *testing.T) {
 	term.send("size\r")
 	sessionShows(t, s.ID, "22 90")
 	term.send("\x01d")
-	term.waitFor("Back from " + s.ID)
+	term.waitFor("back from " + s.ID)
 
 	// Attach again and lose the right to attach.
 	term.send("\r")
