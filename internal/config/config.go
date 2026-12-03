@@ -5,7 +5,7 @@
 //
 //	[[host]]
 //	name = "agents"                     # name used in switchboard, as in agents:SESSION
-//	ssh = "agents.example.org"          # host alias for ssh; defaults to name
+//	ssh = "agents.example.org"          # host alias for ssh, e.g. "pi@192.168.1.50"; defaults to name
 //	binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 //
 // It also says how switchboard alerts you when an agent waits for you or has finished its turn:

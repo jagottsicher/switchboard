@@ -108,12 +108,21 @@ func newHostsInstallCmd() *cobra.Command {
 			}
 			switch {
 			case !configured:
-				path, _ := config.Path()
-				fmt.Fprintf(out, "\nTo see its sessions in the overview, add it to %s:\n\n"+
-					"[[host]]\nname = %q\nbinary = %q\n", path, name, target)
+				if cfgPath, werr := config.SetHostBinary(name, hc.SSH, target); werr == nil {
+					fmt.Fprintf(out, "\nAdded %s to %s, so its sessions show in the overview.\n", name, cfgPath)
+				} else {
+					cfgPath, _ := config.Path()
+					fmt.Fprintf(out, "\nCould not add it to %s (%v); add it yourself:\n\n"+
+						"[[host]]\nname = %q\nbinary = %q\n", cfgPath, werr, name, target)
+				}
 			case hc.Binary != target:
-				fmt.Fprintf(out, "\nSet binary = %q for %s in the configuration file, unless %s is in the PATH "+
-					"of non-interactive ssh sessions there.\n", target, name, path.Dir(target))
+				if cfgPath, werr := config.SetHostBinary(name, hc.SSH, target); werr == nil {
+					fmt.Fprintf(out, "\nSet binary = %q for %s in %s.\n", target, name, cfgPath)
+				} else {
+					fmt.Fprintf(out, "\nCould not update the configuration (%v); set binary = %q for %s there "+
+						"yourself, unless %s is in the PATH of non-interactive ssh sessions on that host.\n",
+						werr, target, name, path.Dir(target))
+				}
 			}
 			return nil
 		},
