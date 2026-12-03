@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f4b78918d9b4c8dac083848dffa2ee528b40fe42. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -246,6 +246,7 @@ switchboard                                              # open the overview
 | `enter` | 用 `screen -x` attach；用 `Ctrl-a d` detach 后回到总览 |
 | `PgUp`/`PgDn` | 将所选会话的屏幕向回滚动到其回滚缓冲区中，再向前滚动；`esc` 返回实时屏幕 |
 | `s` | 输入一行文字，并连同 Enter 一起发送到所选会话；空行则只发送 Enter |
+| `M` | 关闭所选会话的鼠标跟踪，或重新打开（见下文） |
 | `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
 | `n` | 启动新智能体：输入其目录，它会在所选会话所在的主机上启动；`tab` 可补全目录 |
@@ -278,6 +279,8 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 ```
 
 每一行是处于某一状态的一段时间，包括开始时间、持续时长（仍在持续时带 `+`），以及智能体使用的工具或它问的内容。历史来自 hooks 和 `notify` 报告的事件，因此不发送 hook 事件的变化（例如用 Esc 中断）不会出现在其中。它涵盖会话最近的 2000 个事件；会话结束时事件日志会被删除。
+
+会话中的程序可以打开鼠标跟踪。screen 会为该会话保留这一设置，并在你每次 attach 时在你的终端里重新打开它。如果程序退出或崩溃时没有关闭它，之后每次移动鼠标都会以 `35;28;55M` 这样的文本出现在那里。`M` 从外部关闭鼠标跟踪，不会向程序发送任何内容；再按一次则重新打开。
 
 `n` 和 `N` 会建议总览启动时所在的目录；在其他主机上，则建议那里所选智能体所在目录的上级目录，或者主目录。
 `tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令，从而像在终端中一样设置好 `PATH`。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。

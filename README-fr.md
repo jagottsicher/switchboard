@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f4b78918d9b4c8dac083848dffa2ee528b40fe42. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -354,6 +354,7 @@ reste libre pour l'écran. La vue d'ensemble se rafraîchit toutes les deux seco
 | `enter` | S'attacher avec `screen -x` ; se détacher avec `Ctrl-a d` pour revenir à la vue d'ensemble |
 | `PgUp`/`PgDn` | Faire défiler l'écran de la session sélectionnée vers son historique, puis de nouveau vers l'avant ; `esc` revient à l'écran en direct |
 | `s` | Saisir une ligne et l'envoyer à la session sélectionnée avec Entrée ; une ligne vide n'envoie qu'Entrée |
+| `M` | Désactiver le suivi de la souris de la session sélectionnée, ou le réactiver (voir ci-dessous) |
 | `h` | Afficher l'historique de l'agent sélectionné à la place de son écran, et inversement |
 | `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |
 | `n` | Démarrer un nouvel agent : saisissez son répertoire, et il démarre sur l'hôte de la session sélectionnée ; `tab` complète le répertoire |
@@ -401,6 +402,11 @@ dure), et les outils que l'agent a utilisés ou ce qu'il a demandé. L'historiqu
 événements que signalent les hooks et `notify` ; les changements qui n'envoient aucun événement de
 hook, comme une interruption avec Échap, n'y figurent donc pas. Il couvre les 2000 derniers
 événements de la session ; le journal des événements est supprimé à la fin de la session.
+
+Un programme dans une session peut activer le suivi de la souris. screen le conserve pour la session et
+l'active dans votre terminal chaque fois que vous vous attachez. Si le programme se termine ou plante sans le
+désactiver, chaque mouvement de la souris y apparaît ensuite sous forme de texte, par exemple `35;28;55M`.
+`M` le désactive de l'extérieur, sans rien envoyer au programme, et le réactive si vous appuyez à nouveau.
 
 `n` et `N` proposent le répertoire depuis lequel la vue d'ensemble a été lancée ; sur un autre
 hôte, le répertoire parent de l'agent sélectionné sur cet hôte, ou le répertoire personnel. `tab`

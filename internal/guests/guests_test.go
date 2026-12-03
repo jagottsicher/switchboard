@@ -258,6 +258,7 @@ func (i *inner) SendText(id string, _, n int, label, _, text string) error {
 func (*inner) Start(string, string, host.Size) (screen.Session, error) {
 	return screen.Session{ID: "9.new"}, nil
 }
+func (*inner) ToggleMouse(string, int) (bool, error) { return false, nil }
 func (*inner) StartShell(string, host.Size) (screen.Session, error) {
 	return screen.Session{ID: "9.sh"}, nil
 }

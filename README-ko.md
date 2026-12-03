@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f4b78918d9b4c8dac083848dffa2ee528b40fe42. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -317,6 +317,7 @@ switchboard                                              # open the overview
 | `enter` | `screen -x`로 attach. `Ctrl-a d`로 detach하면 개요 화면으로 돌아옵니다 |
 | `PgUp`/`PgDn` | 선택한 세션의 화면을 스크롤백으로 거슬러 올라가거나 다시 내려갑니다. `esc`는 실시간 화면으로 돌아갑니다 |
 | `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다 |
+| `M` | 선택한 세션의 마우스 추적을 끄거나 다시 켭니다(아래 참고) |
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
 | `n` | 새 에이전트 시작: 디렉터리를 입력하면 선택한 세션의 호스트에서 시작됩니다. `tab`은 디렉터리를 자동 완성합니다 |
@@ -360,6 +361,11 @@ switchboard                                              # open the overview
 물어본 내용을 보여 줍니다. 이력은 훅과 `notify`가 보고하는 이벤트에서 만들어지므로, Esc로 중단한 경우처럼 훅
 이벤트를 보내지 않는 변화는 포함되지 않습니다. 세션의 최근 이벤트 2000개를 다루며, 세션이 끝나면 이벤트 로그는
 삭제됩니다.
+
+세션 안의 프로그램은 마우스 추적을 켤 수 있습니다. screen은 이 설정을 세션에 보관하고, attach할 때마다
+터미널에서 다시 켭니다. 프로그램이 이를 끄지 않고 종료되거나 비정상 종료되면, 그 뒤로는 마우스를 움직일 때마다
+`35;28;55M` 같은 텍스트가 나타납니다. `M`은 프로그램에 아무것도 보내지 않고 외부에서 이를 끄며, 한 번 더
+누르면 다시 켭니다.
 
 `n`과 `N`은 개요 화면을 시작한 디렉터리를 제안합니다. 다른 호스트에서는 그곳에서 선택한 에이전트의 상위 디렉터리나
 홈 디렉터리를 제안합니다. `tab`은 셸과 마찬가지로 해당 호스트에서 디렉터리를 자동 완성합니다. 디렉터리만

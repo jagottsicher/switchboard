@@ -52,6 +52,7 @@ func (machine) SendText(string, int, int, string, string, string) error {
 	return nil
 }
 func (machine) Start(string, string, host.Size) (screen.Session, error) { return screen.Session{}, nil }
+func (machine) ToggleMouse(string, int) (bool, error)                   { return false, nil }
 func (machine) StartShell(string, host.Size) (screen.Session, error)    { return screen.Session{}, nil }
 func (machine) CompleteDir(string) ([]string, error)                    { return nil, nil }
 func (machine) History(string) ([]state.Event, error)                   { return nil, nil }

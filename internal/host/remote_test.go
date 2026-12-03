@@ -127,6 +127,7 @@ func (fakeHost) Start(dir, command string, size Size) (screen.Session, error) {
 	}
 	return screen.Session{ID: "77." + command, PID: 77, Name: command, State: screen.StateDetached}, nil
 }
+func (fakeHost) ToggleMouse(id string, window int) (bool, error) { return window == 1, nil }
 func (fakeHost) StartShell(dir string, size Size) (screen.Session, error) {
 	return screen.Session{ID: fmt.Sprintf("78.shell-%dx%d", size.Cols, size.Rows), PID: 78, Name: "shell", State: screen.StateDetached}, nil
 }
@@ -341,6 +342,17 @@ func TestRemoteStart(t *testing.T) {
 	}
 	if _, err := r.Start("/missing", "agent", Size{}); err == nil || !strings.Contains(err.Error(), "no such file") {
 		t.Errorf("missing directory: %v", err)
+	}
+}
+
+func TestRemoteToggleMouse(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	for window, want := range map[int]bool{0: false, 1: true} {
+		if on, err := r.ToggleMouse("42.agent", window); err != nil || on != want {
+			t.Errorf("ToggleMouse(window %d) = %v, %v, want %v", window, on, err, want)
+		}
 	}
 }
 

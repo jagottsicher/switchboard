@@ -86,6 +86,10 @@ func (Local) Stuff(id string, window int, text string, enter bool) error {
 	return screen.Stuff(id, window, text, enter)
 }
 
+func (Local) ToggleMouse(id string, window int) (bool, error) {
+	return screen.ToggleMouse(id, window)
+}
+
 func (Local) ReadDialog(id string, window int) (answer.Dialog, error) {
 	return answer.Read(id, window)
 }

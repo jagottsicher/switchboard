@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f4b78918d9b4c8dac083848dffa2ee528b40fe42. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -350,6 +350,7 @@ aktualisiert sich alle zwei Sekunden.
 | `enter` | Mit `screen -x` anhängen; mit `Ctrl-a d` abhängen, um zur Übersicht zurückzukehren |
 | `PgUp`/`PgDn` | Den Bildschirm der ausgewählten Session in ihren Scrollback zurück- und wieder vorblättern; `esc` kehrt zum Live-Bildschirm zurück |
 | `s` | Eine Zeile tippen und mit Enter an die ausgewählte Session senden; eine leere Zeile sendet nur Enter |
+| `M` | Das Maus-Tracking der ausgewählten Session ausschalten oder wieder einschalten (siehe unten) |
 | `h` | Statt des Bildschirms den Verlauf des ausgewählten Agenten zeigen, und zurück |
 | `m` | Die Nachrichten zeigen, die die ausgewählte Session gesendet und empfangen hat, und zurück |
 | `n` | Einen neuen Agenten starten: sein Verzeichnis eingeben, und er startet auf dem Host der ausgewählten Session; `tab` vervollständigt das Verzeichnis |
@@ -398,6 +399,11 @@ andauert) und den Tools, die der Agent benutzt hat, oder dem, was er gefragt hat
 stammt aus den Ereignissen, die die Hooks und `notify` melden; Änderungen ohne Hook-Ereignis, etwa
 ein Abbruch mit Esc, sind daher nicht enthalten. Er umfasst die letzten 2000 Ereignisse der
 Session; das Ereignisprotokoll wird entfernt, wenn die Session endet.
+
+Ein Programm in einer Session kann das Maus-Tracking einschalten. screen merkt sich das für die Session und
+schaltet es in deinem Terminal bei jedem Anhängen wieder ein. Beendet sich das Programm oder stürzt es ab,
+ohne es auszuschalten, erscheint danach jede Mausbewegung dort als Text wie `35;28;55M`. `M` schaltet es von
+außen aus, ohne dem Programm etwas zu schicken, und ein zweites `M` schaltet es wieder ein.
 
 `n` und `N` schlagen das Verzeichnis vor, in dem die Übersicht gestartet wurde; auf einem anderen
 Host das übergeordnete Verzeichnis des dort ausgewählten Agenten oder das Home-Verzeichnis. `tab`

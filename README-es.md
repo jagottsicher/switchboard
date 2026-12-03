@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f4b78918d9b4c8dac083848dffa2ee528b40fe42. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -346,6 +346,7 @@ vista general se actualiza cada dos segundos.
 | `enter` | Conectarse con `screen -x`; desconéctate con `Ctrl-a d` para volver a la vista general |
 | `PgUp`/`PgDn` | Desplazar la pantalla de la sesión seleccionada hacia atrás en su scrollback y de nuevo hacia delante; `esc` vuelve a la pantalla en vivo |
 | `s` | Escribir una línea y enviarla con Enter a la sesión seleccionada; una línea vacía envía solo Enter |
+| `M` | Desactivar el seguimiento del ratón de la sesión seleccionada, o volver a activarlo (ver más abajo) |
 | `h` | Mostrar el historial del agente seleccionado en lugar de su pantalla, y volver |
 | `m` | Mostrar los mensajes que la sesión seleccionada envió y recibió, y volver |
 | `n` | Iniciar un agente nuevo: escribe su directorio y se inicia en el host de la sesión seleccionada; `tab` completa el directorio |
@@ -393,6 +394,11 @@ las herramientas que usó el agente o lo que preguntó. El historial procede de 
 informan los hooks y `notify`, así que los cambios que no envían ningún evento de hook, como una
 interrupción con Esc, no aparecen en él. Abarca los últimos 2000 eventos de la sesión; el registro
 de eventos se elimina cuando termina la sesión.
+
+Un programa en una sesión puede activar el seguimiento del ratón. screen lo conserva para la sesión y lo
+activa en tu terminal cada vez que te conectas. Si el programa termina o se cae sin desactivarlo, cada
+movimiento del ratón aparece allí como texto, por ejemplo `35;28;55M`. `M` lo desactiva desde fuera, sin
+enviar nada al programa, y lo vuelve a activar si la pulsas otra vez.
 
 `n` y `N` proponen el directorio en el que se inició la vista general; en otro host, el directorio
 padre del agente seleccionado allí, o el directorio personal. `tab` completa el directorio en ese

@@ -486,7 +486,7 @@ func (m Model) footer() string {
 		keys = append(keys, [2]string{"enter", "attach"})
 	}
 	if access >= guests.Send {
-		keys = append(keys, [2]string{"s", "send"})
+		keys = append(keys, [2]string{"s", "send"}, [2]string{"M", "mouse"})
 	}
 	if m.guest == nil {
 		keys = append(keys, [2]string{"n/N", "new"})
