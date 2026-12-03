@@ -405,11 +405,17 @@ with a dot, and when several match, a second `tab` lists them. The new session i
 the directory and what runs in it: the program of the command for an agent, `sh` for a shell.
 In `~/src/billing.api`, `n` starts `billing-api-claude` and `N` starts `billing-api-sh`; a name
 that is taken gets a number, as in `billing-api-claude-2`. An agent session runs the command
-through the login shell of its host, so that the `PATH` is set up as in a terminal. The new
-window gets the size of the terminal the overview runs in, instead of the 80×24 that screen gives
-a detached session, so that it shows in full in the overview and fills the terminal when you
-attach. `switchboard new` does the same when it runs in a terminal. The new session is selected
-as soon as it appears. `~` stands for the home directory on that host.
+through the login shell of its host. That is not quite the `PATH` of an interactive terminal: a
+login shell reads `/etc/profile` and `~/.profile` (or `~/.bash_profile`), not `~/.bashrc`, so a
+command whose directory is only added there, as many tools installed through `nvm` are, is not
+found. If the command fails, the session does not just end with it: it shows the exit status and
+drops into a login shell in its place, so the problem can be seen and fixed right there, for
+example by setting an absolute path in the configuration (see below) or by having `~/.profile`
+source `~/.bashrc`. The new window gets the size of the terminal the overview runs in, instead of
+the 80×24 that screen gives a detached session, so that it shows in full in the overview and
+fills the terminal when you attach. `switchboard new` does the same when it runs in a terminal.
+The new session is selected as soon as it appears. `~` stands for the home directory on that
+host.
 
 After the directory, `n` asks for the command of the agent. It offers `claude` and
 `claude --resume`; `up` and `down` switch between them, and you can edit the line before you press
