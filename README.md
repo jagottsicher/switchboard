@@ -329,6 +329,7 @@ refreshes every two seconds.
 | `enter` | Attach with `screen -x`; detach with `Ctrl-a d` to come back to the overview |
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |
 | `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter |
+| `M` | Switch the mouse tracking of the selected session off, or on again (see below) |
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
 | `n` | Start a new agent: type its directory, and it starts on the host of the selected session; `tab` completes the directory |
@@ -374,6 +375,12 @@ lasts), and the tools the agent used or what it asked. The history comes from th
 hooks and `notify` report, so changes that send no hook event, such as an interrupt with Esc, are
 not in it. It covers the latest 2000 events of the session; the event log is removed when the
 session ends.
+
+A program in a session can switch on mouse tracking. screen keeps it for the session and switches
+it on in your terminal whenever you attach. If the program ends or crashes without switching it
+off, every mouse movement then shows up there as text such as `35;28;55M`. `M` switches it off
+from outside, without sending anything to the program, and switches it on again if pressed once
+more.
 
 `n` and `N` suggest the directory the overview was started in; on another host, the parent
 directory of the selected agent there, or the home directory. `tab` completes the directory on

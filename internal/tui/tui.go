@@ -98,6 +98,13 @@ var (
 		}
 		return h.SendText(id, window, n, label, fingerprint, text)
 	}
+	toggleMouse = func(reg registry, hostName, id string, window int) (bool, error) {
+		h, err := reg.lookup(hostName)
+		if err != nil {
+			return false, err
+		}
+		return h.ToggleMouse(id, window)
+	}
 	historyOf = func(reg registry, hostName, id string) ([]state.Event, error) {
 		h, err := reg.lookup(hostName)
 		if err != nil {
@@ -180,6 +187,11 @@ type (
 	}
 	sentMsg struct {
 		id  string
+		err error
+	}
+	mouseMsg struct {
+		key string
+		on  bool
 		err error
 	}
 	startedMsg struct {
@@ -933,6 +945,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.setStatus(fmt.Sprintf("Started %s in %s.", key, msg.dir), false)
 		return m, m.refreshAll()
 
+	case mouseMsg:
+		if msg.err != nil {
+			m.setStatus("Switching the mouse of "+msg.key+" failed: "+msg.err.Error(), true)
+			return m, nil
+		}
+		if msg.on {
+			m.setStatus("Mouse tracking of "+msg.key+" is on: the program there gets clicks.", false)
+		} else {
+			m.setStatus("Mouse tracking of "+msg.key+" is off: mouse moves no longer reach it.", false)
+		}
+		return m, nil
+
 	case completedMsg:
 		return m.completed(msg), nil
 
@@ -1085,6 +1109,23 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.input.SetValue("")
 		cmd := m.input.Focus()
 		return m, cmd
+	case "M":
+		s, ok := m.current()
+		if !ok {
+			return m, nil
+		}
+		if s.State == screen.StateDead {
+			m.setStatus(s.Key()+" is dead; screen -wipe removes it.", true)
+			return m, nil
+		}
+		if !m.allowed(s, guests.Send) {
+			return m, nil
+		}
+		reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
+		return m, func() tea.Msg {
+			on, err := toggleMouse(reg, hostName, id, window)
+			return mouseMsg{key: key, on: on, err: err}
+		}
 	case "n", "N":
 		if m.guest != nil {
 			m.setStatus("Guests cannot start sessions.", true)

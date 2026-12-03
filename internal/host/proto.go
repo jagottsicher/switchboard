@@ -52,6 +52,7 @@ const (
 	// Added after protocol 1 shipped with start; older servers do not know them either.
 	opStartShell  = "start_shell"
 	opCompleteDir = "complete_dir"
+	opToggleMouse = "toggle_mouse"
 )
 
 type request struct {
@@ -96,6 +97,7 @@ type response struct {
 	Outbox  []talk.Outgoing `json:"outbox,omitempty"`
 	Message *talk.Message   `json:"message,omitempty"`
 	Events  []state.Event   `json:"events,omitempty"`
+	Mouse   *bool           `json:"mouse,omitempty"` // mouse tracking after toggle_mouse
 }
 
 // Error codes for errors that the client must be able to tell apart.
@@ -203,6 +205,12 @@ func handle(h Host, req request) response {
 		s, err = h.StartShell(req.Dir, req.size())
 		if err == nil {
 			resp.Session = &s
+		}
+	case opToggleMouse:
+		var on bool
+		on, err = h.ToggleMouse(req.Session, req.Window)
+		if err == nil {
+			resp.Mouse = &on
 		}
 	case opCompleteDir:
 		resp.Lines, err = h.CompleteDir(req.Dir)
