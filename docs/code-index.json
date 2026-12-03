@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 67944,
-      "sha256": "eda60918c86de7cca9da3ecd418f602bff357efc11ff1c25d8219a8709d22a35"
+      "size": 66023,
+      "sha256": "85255abb8e626475b4952086b823b9ce9d370bc047ca45ecba2f643cb06ef0b4"
     },
     {
       "path": "README-es.md",
-      "size": 66612,
-      "sha256": "c795abfc69cf24005e405650448277cefc4e09d45b87a90eef274843b66813a1"
+      "size": 64693,
+      "sha256": "397ef6d7882636a2177c77640162c82f680892ccde53a809e55b662cfa389cc6"
     },
     {
       "path": "README-fr.md",
-      "size": 69908,
-      "sha256": "c9d3e7ea5f708bbb9d08ab046b102bea90126c2126aa358a89cb18398334d148"
+      "size": 68029,
+      "sha256": "e506758672c620dc0c8fcda7d7468cb8cbf8fc44b0021ce60b88a52140c3b513"
     },
     {
       "path": "README-ja.md",
-      "size": 83646,
-      "sha256": "d2dc2b05eae684c196ed99d1fa11aed146a86b85c36f82834d2d33f5d68de779"
+      "size": 81771,
+      "sha256": "f10b2058205cdfa020f74f8fd05822899c279937d4801cc152e6e9941d3e116e"
     },
     {
       "path": "README-ko.md",
-      "size": 74476,
-      "sha256": "290993bbef0ec889e72656243793c1d7eab11ee50a9dd1b9958405b5a6f56f58"
+      "size": 72550,
+      "sha256": "2a93af9bb13bcd9d340b59b64b75d617e1993e65588271a0147874b7856adc0e"
     },
     {
       "path": "README-zh.md",
-      "size": 61166,
-      "sha256": "093d5ea0bb8ae0dc8b2e5329fc646268534a7c6f1cbe7a53f763ba566331d26e"
+      "size": 59200,
+      "sha256": "d205a268a22377b484aad108266a38af428226a770c09c6dabf4cb0190d59a55"
     },
     {
       "path": "README.md",
-      "size": 60196,
-      "sha256": "3d911ba4bda941342aa046fbe08efee62e60d53fe405a2111b8161dc5042926e"
+      "size": 58267,
+      "sha256": "5cedb0080215016bbaab648981ece5033a2064f10751371b11444867fccfec2b"
     },
     {
       "path": "SECURITY.md",
@@ -713,8 +713,8 @@
     },
     {
       "path": "internal/tui/demo_test.go",
-      "size": 13744,
-      "sha256": "0ec3282c572c271e04a5778c9b73d1e51385dbc6cacc1a37e69fdc2df7d2bd09"
+      "size": 21370,
+      "sha256": "41b7a3b9415fa96eb559eeb1aaac60c224f69de600281dadb712d239957ce04d"
     },
     {
       "path": "internal/tui/guest_test.go",
@@ -11238,77 +11238,161 @@
       "file": "internal/tui/demo_test.go",
       "name": "demoCols",
       "kind": "const",
-      "line": 33
+      "line": 37
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "demoRows",
       "kind": "const",
-      "line": 34
+      "line": 38
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "demoWorld",
       "kind": "type",
-      "line": 38
+      "line": 42
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "frame",
       "kind": "type",
-      "line": 44
+      "line": 48
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "demoSetup",
+      "kind": "function",
+      "line": 55
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "TestDemo",
       "kind": "function",
-      "line": 49
+      "line": 196
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "cell",
       "kind": "type",
-      "line": 227
+      "line": 255
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "parseANSI",
       "kind": "function",
-      "line": 235
+      "line": 263
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "applySGR",
       "kind": "function",
-      "line": 262
+      "line": 290
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "xterm",
       "kind": "function",
-      "line": 289
+      "line": 323
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "xmlEscape",
       "kind": "function",
-      "line": 309
+      "line": 343
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "renderSVG",
       "kind": "function",
-      "line": 314
+      "line": 349
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "sgrReset",
+      "kind": "const",
+      "line": 436
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "sgrDim",
+      "kind": "const",
+      "line": 437
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "sgrBold",
+      "kind": "const",
+      "line": 438
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "sgrDone",
+      "kind": "const",
+      "line": 439
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "sgrAccent",
+      "kind": "const",
+      "line": 440
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "sgrChoice",
+      "kind": "const",
+      "line": 441
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "sgrBusy",
+      "kind": "const",
+      "line": 442
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "sgrUser",
+      "kind": "const",
+      "line": 443
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "colorize",
+      "kind": "function",
+      "line": 448
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "settleDemo",
+      "kind": "function",
+      "line": 488
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "TestScreenshots",
+      "kind": "function",
+      "line": 507
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -12989,5 +13073,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "fc44910f214e7f9712259193514f22e243134ff104cf51d791e1e5dc5235c50d"
+  "merkle_root": "295ab3c8b1103b400f3042ed82901bf13a9b6671f98cd3b25a8a07e0e8f1c3bb"
 }

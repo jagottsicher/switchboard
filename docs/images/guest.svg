@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="650" viewBox="0 0 1040 650">
+<title>The overview of a guest</title>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre;fill:#d4d4d4}
+.b{font-weight:bold}.f{fill-opacity:.55}
+.fr{opacity:0;animation-duration:1.0s;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}
+</style>
+<rect width="1040" height="650" rx="8" fill="#1e1e1e"/>
+<g>
+<text y="31"><tspan x="16.0" class="b">switchboard</tspan><tspan x="116.8" class="f">·</tspan><tspan x="133.6">guest</tspan><tspan x="184.0">anna</tspan><tspan x="226.0">on</tspan><tspan x="251.2">build-box</tspan><tspan x="335.2" class="f">·</tspan><tspan x="352.0">1</tspan><tspan x="368.8">sessions</tspan><tspan x="444.4" class="f">·</tspan><tspan x="461.2" fill="#ff8700" class="b">1</tspan><tspan x="478.0" fill="#ff8700" class="b">waiting</tspan><tspan x="545.2" class="f">(tab)</tspan></text>
+<text y="49"><tspan x="32.8" class="f">SESSION</tspan><tspan x="200.8" class="f">STATUS</tspan><tspan x="276.4" class="f">AGE</tspan><tspan x="326.8" class="f">SCREEN</tspan><tspan x="410.8" class="f">MESSAGE</tspan><tspan x="478.0" class="f">/</tspan><tspan x="494.8" class="f">DIRECTORY</tspan></text>
+<text y="67"><tspan x="16.0">›</tspan><tspan x="32.8" class="b">52310.payments-api</tspan><tspan x="200.8" fill="#ff8700" class="b">waiting</tspan><tspan x="276.4">6s</tspan><tspan x="326.8" class="f">detached</tspan><tspan x="410.8">Do</tspan><tspan x="436.0">you</tspan><tspan x="469.6">want</tspan><tspan x="511.6">to</tspan><tspan x="536.8">proceed?</tspan></text>
+<text y="85"><tspan x="16.0" class="f">──</tspan><tspan x="41.2" class="f">52310.payments-api</tspan><tspan x="200.8" class="f">·</tspan><tspan x="217.6" class="f">window</tspan><tspan x="276.4" class="f">0</tspan><tspan x="293.2" class="f">·</tspan><tspan x="310.0" class="f">h</tspan><tspan x="326.8" class="f">history</tspan><tspan x="394.0" class="f">───────────────────────────────────────────────────────────────────────────</tspan></text>
+<text y="103"><tspan x="16.0" fill="#949494">❯</tspan><tspan x="32.8">Reject</tspan><tspan x="91.6">refunds</tspan><tspan x="158.8">with</tspan><tspan x="200.8">a</tspan><tspan x="217.6">negative</tspan><tspan x="293.2">amount</tspan><tspan x="352.0">and</tspan><tspan x="385.6">cover</tspan><tspan x="436.0">it</tspan><tspan x="461.2">with</tspan><tspan x="503.2">a</tspan><tspan x="520.0">test.</tspan></text>
+<text y="139"><tspan x="16.0" fill="#5fd787">⏺</tspan><tspan x="32.8" class="b">Read</tspan><tspan x="66.4">(internal/refund/handler.go)</tspan></text>
+<text y="157"><tspan x="32.8" class="f">⎿</tspan><tspan x="58.0" class="f">Read</tspan><tspan x="100.0" class="f">96</tspan><tspan x="125.2" class="f">lines</tspan></text>
+<text y="193"><tspan x="16.0" fill="#5fd787">⏺</tspan><tspan x="32.8" class="b">Update</tspan><tspan x="83.2">(internal/refund/handler.go)</tspan></text>
+<text y="211"><tspan x="32.8" class="f">⎿</tspan><tspan x="58.0" class="f">Updated</tspan><tspan x="125.2" class="f">internal/refund/handler.go</tspan><tspan x="352.0" class="f">with</tspan><tspan x="394.0" class="f">4</tspan><tspan x="410.8" class="f">additions</tspan></text>
+<text y="247"><tspan x="16.0" fill="#5fd787">⏺</tspan><tspan x="32.8" class="b">Update</tspan><tspan x="83.2">(internal/refund/handler_test.go)</tspan></text>
+<text y="265"><tspan x="32.8" class="f">⎿</tspan><tspan x="58.0" class="f">Updated</tspan><tspan x="125.2" class="f">internal/refund/handler_test.go</tspan><tspan x="394.0" class="f">with</tspan><tspan x="436.0" class="f">21</tspan><tspan x="461.2" class="f">additions</tspan></text>
+<text y="301"><tspan x="16.0">⏺</tspan><tspan x="32.8">The</tspan><tspan x="66.4">refund</tspan><tspan x="125.2">handler</tspan><tspan x="192.4">now</tspan><tspan x="226.0">rejects</tspan><tspan x="293.2">negative</tspan><tspan x="368.8">amounts.</tspan><tspan x="444.4">Running</tspan><tspan x="511.6">the</tspan><tspan x="545.2">tests.</tspan></text>
+<text y="337"><tspan x="24.4" fill="#d78787" class="b">Bash</tspan><tspan x="66.4" fill="#d78787" class="b">command</tspan></text>
+<text y="373"><tspan x="41.2">go</tspan><tspan x="66.4">test</tspan><tspan x="108.4">./internal/refund/...</tspan></text>
+<text y="391"><tspan x="41.2" class="f">Run</tspan><tspan x="74.8" class="f">the</tspan><tspan x="108.4" class="f">refund</tspan><tspan x="167.2" class="f">tests</tspan></text>
+<text y="427"><tspan x="24.4" class="b">Do</tspan><tspan x="49.6" class="b">you</tspan><tspan x="83.2" class="b">want</tspan><tspan x="125.2" class="b">to</tspan><tspan x="150.4" class="b">proceed?</tspan></text>
+<text y="445"><tspan x="24.4" fill="#87afff">❯</tspan><tspan x="41.2" fill="#87afff">1.</tspan><tspan x="66.4" fill="#87afff">Yes</tspan></text>
+<text y="463"><tspan x="41.2">2.</tspan><tspan x="66.4">Yes,</tspan><tspan x="108.4">and</tspan><tspan x="142.0">don't</tspan><tspan x="192.4">ask</tspan><tspan x="226.0">again</tspan><tspan x="276.4">for</tspan><tspan x="310.0">go</tspan><tspan x="335.2">test</tspan><tspan x="377.2">commands</tspan><tspan x="452.8">in</tspan><tspan x="478.0">~/src/payments-api</tspan></text>
+<text y="481"><tspan x="41.2">3.</tspan><tspan x="66.4">No</tspan></text>
+<text y="625"><tspan x="16.0" class="f">──</tspan><tspan x="41.2" class="b">1-3</tspan><tspan x="74.8" class="f">answer</tspan><tspan x="142.0" class="b">s</tspan><tspan x="158.8" class="f">send</tspan><tspan x="209.2" class="b">/</tspan><tspan x="226.0" class="f">filter</tspan><tspan x="293.2" class="b">a</tspan><tspan x="310.0" class="f">agents</tspan><tspan x="377.2" class="b">q</tspan><tspan x="394.0" class="f">quit</tspan><tspan x="436.0" class="f">──────────────────────────────────────────────────────────────────────</tspan></text>
+</g>
+</svg>

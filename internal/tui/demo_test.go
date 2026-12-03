@@ -9,6 +9,7 @@
 package tui
 
 import (
+	"crypto/ed25519"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -20,18 +21,21 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
+	"golang.org/x/crypto/ssh"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/detect"
+	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
+// The animation and the screenshots in the README are this many characters wide and high.
 const (
-	demoCols = 96
-	demoRows = 24
+	demoCols = 120
+	demoRows = 34
 )
 
 // demoWorld is what the fake hosts report.
@@ -46,7 +50,9 @@ type frame struct {
 	dur  time.Duration
 }
 
-func TestDemo(t *testing.T) {
+// demoSetup fills the fake hosts with a Java and Go developer's sessions and returns what they
+// report, so that the test can change it while it runs.
+func demoSetup(t *testing.T) *demoWorld {
 	setup(t)
 	lipgloss.SetColorProfile(termenv.ANSI256)
 	t.Cleanup(func() { lipgloss.SetColorProfile(termenv.Ascii) })
@@ -62,6 +68,7 @@ func TestDemo(t *testing.T) {
 			Status:  st, Message: msg,
 		}
 	}
+	attached := func(i sessions.Info) sessions.Info { i.State = screen.StateAttached; return i }
 	billingOptions := []string{"Yes", "Yes, and don't ask again for ./mvnw commands in ~/src/billing-api", "No"}
 	billing := mk("", "41207.billing-api", state.StatusWaiting, "Do you want to proceed?", "/src/billing-api", 4*time.Second)
 	billing.Detected = &detect.Result{Status: state.StatusWaiting, Question: "Do you want to proceed?", Options: billingOptions}
@@ -73,7 +80,7 @@ func TestDemo(t *testing.T) {
 		mk("", "52310.payment-gateway", state.StatusWorking, "", "/src/payment-gateway", 12*time.Second),
 		mk("", "52977.k8s-operator", state.StatusWorking, "", "/src/k8s-operator", 31*time.Second),
 		mk("", "53001.grpc-gateway", state.StatusIdle, "", "/src/grpc-gateway", 3*time.Minute),
-		mk("", "49876.spring-batch", state.StatusIdle, "", "/src/spring-batch", 17*time.Minute),
+		attached(mk("", "49876.spring-batch", state.StatusIdle, "", "/src/spring-batch", 17*time.Minute)),
 		{Session: screen.Session{ID: "40011.notes", State: screen.StateDetached}},
 	}
 	w.infos["agents"] = []sessions.Info{
@@ -81,6 +88,18 @@ func TestDemo(t *testing.T) {
 		mk("agents", "9120.legacy-erp", state.StatusWorking, "", "/work/legacy-erp", 8*time.Second),
 	}
 	w.screens["41207.billing-api"] = []string{
+		"❯ Round each line item before summing the invoice total, and add a test for it.",
+		"",
+		"⏺ Read(src/main/java/billing/InvoiceCalculator.java)",
+		"  ⎿  Read 142 lines",
+		"",
+		"⏺ Update(src/main/java/billing/InvoiceCalculator.java)",
+		"  ⎿  Updated src/main/java/billing/InvoiceCalculator.java with 3 additions and 2 removals",
+		"",
+		"⏺ Update(src/test/java/billing/InvoiceCalculatorTest.java)",
+		"  ⎿  Updated src/test/java/billing/InvoiceCalculatorTest.java with 18 additions",
+		"",
+		"⏺ Bash(./mvnw -q test -pl billing-core)",
 		"  ⎿  Tests run: 214, Failures: 0, Errors: 0, Skipped: 2",
 		"",
 		"⏺ Line items are rounded before they are summed now, and the new test passes.",
@@ -136,6 +155,10 @@ func TestDemo(t *testing.T) {
 		return h + ":" + id
 	}
 	hardcopy = func(_ registry, h, id string, _ int) ([]string, error) { return w.screens[key(h, id)], nil }
+	// The colored screen, as the hidden display of the real overview reads it.
+	snapshot = func(_ registry, h, id string, _ int) ([]string, error) {
+		return colorize(w.screens[key(h, id)]), nil
+	}
 	historyOf = func(_ registry, h, id string) ([]state.Event, error) { return w.history[key(h, id)], nil }
 	readDialog = func(_ registry, h, id string, _ int) (answer.Dialog, error) {
 		return answer.Dialog{Question: "Do you want to proceed?", Options: billingOptions, Fingerprint: "fp"}, nil
@@ -167,6 +190,11 @@ func TestDemo(t *testing.T) {
 		return s.Session, nil
 	}
 
+	return &w
+}
+
+func TestDemo(t *testing.T) {
+	demoSetup(t)
 	m, _ := update(t, New("", "agents"), tea.WindowSizeMsg{Width: demoCols, Height: demoRows})
 	m.startCommand = "agent"
 	var frames []frame
@@ -215,7 +243,7 @@ func TestDemo(t *testing.T) {
 	typing("invoice-service", 900*time.Millisecond)
 	press(tea.KeyMsg{Type: tea.KeyEnter}, 3500*time.Millisecond)
 
-	svg := renderSVG(frames)
+	svg := renderSVG(frames, "switchboard overview demo")
 	path := filepath.Join("..", "..", "docs", "images", "demo.svg")
 	if err := os.WriteFile(path, []byte(svg), 0o644); err != nil {
 		t.Fatal(err)
@@ -277,6 +305,12 @@ func applySGR(c *cell, params string) {
 			c.fg = xterm(n - 30)
 		case n >= 90 && n <= 97:
 			c.fg = xterm(n - 90 + 8)
+		case n == 38 && i+4 < len(ps) && ps[i+1] == "2":
+			r, _ := strconv.Atoi(ps[i+2])
+			g, _ := strconv.Atoi(ps[i+3])
+			bl, _ := strconv.Atoi(ps[i+4])
+			c.fg = fmt.Sprintf("#%02x%02x%02x", r, g, bl)
+			i += 4
 		case n == 38 && i+2 < len(ps) && ps[i+1] == "5":
 			k, _ := strconv.Atoi(ps[i+2])
 			c.fg = xterm(k)
@@ -310,8 +344,9 @@ func xmlEscape(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s)
 }
 
-// renderSVG writes the frames as an SVG that shows them one after another in a loop.
-func renderSVG(frames []frame) string {
+// renderSVG writes the frames as an SVG that shows them one after another in a loop; a single
+// frame is a still picture.
+func renderSVG(frames []frame, title string) string {
 	const (
 		cw, lh   = 8.4, 18.0
 		pad, top = 16.0, 22.0
@@ -324,12 +359,15 @@ func renderSVG(frames []frame) string {
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" viewBox="0 0 %.0f %.0f">`+"\n", width, height, width, height)
-	b.WriteString(`<title>switchboard overview demo</title>` + "\n<style>\n")
+	fmt.Fprintf(&b, "<title>%s</title>\n<style>\n", xmlEscape(title))
 	b.WriteString(`text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre;fill:#d4d4d4}` + "\n")
 	b.WriteString(`.b{font-weight:bold}.f{fill-opacity:.55}` + "\n")
 	fmt.Fprintf(&b, `.fr{opacity:0;animation-duration:%.1fs;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}`+"\n", total.Seconds())
 	var start time.Duration
 	for i, f := range frames {
+		if len(frames) == 1 {
+			break
+		}
 		a := float64(start) / float64(total) * 100
 		e := float64(start+f.dur) / float64(total) * 100
 		if i == 0 {
@@ -342,7 +380,11 @@ func renderSVG(frames []frame) string {
 	b.WriteString("</style>\n")
 	fmt.Fprintf(&b, `<rect width="%.0f" height="%.0f" rx="8" fill="#1e1e1e"/>`+"\n", width, height)
 	for i, f := range frames {
-		fmt.Fprintf(&b, `<g class="fr" id="f%d">`+"\n", i)
+		if len(frames) == 1 {
+			b.WriteString("<g>\n")
+		} else {
+			fmt.Fprintf(&b, `<g class="fr" id="f%d">`+"\n", i)
+		}
 		for y, row := range parseANSI(f.view) {
 			if len(row) == 0 {
 				continue
@@ -387,4 +429,153 @@ func renderSVG(frames []frame) string {
 	}
 	b.WriteString("</svg>\n")
 	return b.String()
+}
+
+// Colors of the agent's screen in the demo, as 256-color SGR sequences.
+const (
+	sgrReset  = "\x1b[0m"
+	sgrDim    = "\x1b[2m"
+	sgrBold   = "\x1b[1m"
+	sgrDone   = "\x1b[38;5;78m"    // the bullet of a finished tool call
+	sgrAccent = "\x1b[1;38;5;174m" // the header of a permission dialog
+	sgrChoice = "\x1b[38;5;111m"   // the selected choice
+	sgrBusy   = "\x1b[38;5;209m"   // the spinner line while the agent works
+	sgrUser   = "\x1b[38;5;246m"   // the prompt mark before what the user typed
+)
+
+// colorize adds the colors that a coding agent's terminal shows to the plain lines of a demo
+// screen, the way the hidden display of the overview reads them from screen.
+func colorize(lines []string) []string {
+	out := make([]string, len(lines))
+	for i, l := range lines {
+		t := strings.TrimLeft(l, " ")
+		indent := l[:len(l)-len(t)]
+		switch {
+		case strings.HasPrefix(t, "⏺ ") && strings.Contains(t, "("):
+			name, rest, _ := strings.Cut(strings.TrimPrefix(t, "⏺ "), "(")
+			out[i] = indent + sgrDone + "⏺" + sgrReset + " " + sgrBold + name + sgrReset + "(" + rest
+		case strings.HasPrefix(t, "⏺ "):
+			out[i] = indent + "⏺" + " " + strings.TrimPrefix(t, "⏺ ")
+		case strings.HasPrefix(t, "⎿"):
+			out[i] = indent + sgrDim + t + sgrReset
+		case t == "Bash command" || t == "Create file":
+			out[i] = indent + sgrAccent + t + sgrReset
+		case strings.HasPrefix(t, "Do you want to"):
+			out[i] = indent + sgrBold + t + sgrReset
+		case strings.HasPrefix(t, "❯ 1."):
+			out[i] = indent + sgrChoice + t + sgrReset
+		case strings.HasPrefix(t, "❯ "):
+			out[i] = indent + sgrUser + "❯" + sgrReset + " " + strings.TrimPrefix(t, "❯ ")
+		case strings.HasPrefix(t, "✻ "):
+			out[i] = indent + sgrBusy + t + sgrReset
+		case strings.HasPrefix(t, "Build and ") || strings.HasPrefix(t, "Run the ") ||
+			(len(t) > 2 && t[0] >= '0' && t[0] <= '9' && t[1] == ' '):
+			// The description of a command and the line numbers of a file are dim.
+			if t[0] >= '0' && t[0] <= '9' {
+				out[i] = indent + sgrDim + t[:1] + sgrReset + t[1:]
+			} else {
+				out[i] = indent + sgrDim + t + sgrReset
+			}
+		default:
+			out[i] = l
+		}
+	}
+	return out
+}
+
+// settleDemo runs cmd and every command that follows from it on m, the way the real program
+// would, but without the ticks that keep it refreshing.
+func settleDemo(t *testing.T, m *Model, cmd tea.Cmd) {
+	if cmd == nil {
+		return
+	}
+	switch msg := cmd().(type) {
+	case nil, tea.QuitMsg:
+	case tea.BatchMsg:
+		for _, c := range msg {
+			settleDemo(t, m, c)
+		}
+	default:
+		var next tea.Cmd
+		*m, next = update(t, *m, msg)
+		settleDemo(t, m, next)
+	}
+}
+
+// TestScreenshots renders the still pictures of the README from the real view: the owner's
+// overview and a guest's.
+func TestScreenshots(t *testing.T) {
+	write := func(name, title string, m Model) {
+		t.Helper()
+		svg := renderSVG([]frame{{m.View(), time.Second}}, title)
+		path := filepath.Join("..", "..", "docs", "images", name)
+		if err := os.WriteFile(path, []byte(svg), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("wrote %s", path)
+	}
+
+	t.Run("overview", func(t *testing.T) {
+		demoSetup(t)
+		m, _ := update(t, New("", "agents"), tea.WindowSizeMsg{Width: demoCols, Height: demoRows})
+		settleDemo(t, &m, m.refreshAll())
+		m, _ = update(t, m, onlineMsg{guests: []guests.Presence{{Guest: "anna", Session: "payment-gateway"}}})
+		settleDemo(t, &m, m.startPeek())
+		write("overview.svg", "The switchboard overview", m)
+	})
+
+	t.Run("guest", func(t *testing.T) {
+		w := demoSetup(t)
+		home, _ := os.UserHomeDir()
+		payments := sessions.Info{
+			Session: screen.Session{ID: "52310.payments-api", Name: "payments-api", State: screen.StateDetached},
+			Agent: &state.Record{Agent: true, Status: state.StatusWaiting, Message: "Do you want to proceed?",
+				Cwd: home + "/src/payments-api", Window: "0", UpdatedAt: time.Now().Add(-6 * time.Second)},
+			Status: state.StatusWaiting, Message: "Do you want to proceed?",
+		}
+		options := []string{"Yes", "Yes, and don't ask again for go test commands in ~/src/payments-api", "No"}
+		payments.Detected = &detect.Result{Status: state.StatusWaiting, Question: "Do you want to proceed?", Options: options}
+		w.infos = map[string][]sessions.Info{"": {payments}}
+		w.screens["52310.payments-api"] = []string{
+			"❯ Reject refunds with a negative amount and cover it with a test.",
+			"",
+			"⏺ Read(internal/refund/handler.go)",
+			"  ⎿  Read 96 lines",
+			"",
+			"⏺ Update(internal/refund/handler.go)",
+			"  ⎿  Updated internal/refund/handler.go with 4 additions",
+			"",
+			"⏺ Update(internal/refund/handler_test.go)",
+			"  ⎿  Updated internal/refund/handler_test.go with 21 additions",
+			"",
+			"⏺ The refund handler now rejects negative amounts. Running the tests.",
+			"",
+			" Bash command",
+			"",
+			"   go test ./internal/refund/...",
+			"   Run the refund tests",
+			"",
+			" Do you want to proceed?",
+			" ❯ 1. Yes",
+			"   2. Yes, and don't ask again for go test commands in ~/src/payments-api",
+			"   3. No",
+		}
+		// A fixed key, so that the picture does not change from run to run.
+		pub := ed25519.NewKeyFromSeed(make([]byte, ed25519.SeedSize)).Public().(ed25519.PublicKey)
+		key, _ := ssh.NewPublicKey(pub)
+		dir := t.TempDir()
+		path := filepath.Join(dir, "guests.toml")
+		if err := guests.Save(path, &guests.File{
+			Guests: []guests.Guest{{Name: "anna", Keys: []string{strings.TrimSpace(string(ssh.MarshalAuthorizedKey(key)))}}},
+			Shares: []guests.Share{{Session: "payments-api", Guest: "anna", Allow: "send"}},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		h := guests.NewHost(nil, guests.NewWatcher(path), guests.OpenLog(dir), "anna", ssh.FingerprintSHA256(key), "10.0.0.5:1")
+		m := NewGuest(Guest{Name: "anna", Server: "build-box", Host: h, Report: func(string, bool) {}})
+		m, _ = update(t, m, tea.WindowSizeMsg{Width: demoCols, Height: demoRows})
+		settleDemo(t, &m, m.refreshAll())
+		settleDemo(t, &m, m.startPeek())
+		write("guest.svg", "The overview of a guest", m)
+	})
 }
