@@ -139,7 +139,7 @@ name = "resume"
 command = "claude --resume"
 
 [[start.profile]]
-name = "headroom"
+name = "via proxy"
 command = "claude"
 env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787", NOTE = "it's on" }
 
@@ -158,7 +158,7 @@ command = "aider --model sonnet"
 	if strings.Join(lines, "|") != strings.Join(want, "|") {
 		t.Errorf("lines = %q", lines)
 	}
-	if strings.Join(labels, "|") != "resume|headroom|aider --model sonnet" {
+	if strings.Join(labels, "|") != "resume|via proxy|aider --model sonnet" {
 		t.Errorf("labels = %q", labels)
 	}
 	for _, bad := range []string{

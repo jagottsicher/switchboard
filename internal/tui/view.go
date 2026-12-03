@@ -451,7 +451,7 @@ func (m Model) footer() string {
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
 	case modeStartCommand:
-		// "Command 2/3 headroom ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · esc back"
+		// "Command 2/3 resume via proxy ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · esc back"
 		profiles := m.profiles()
 		label := "edited"
 		if p := profiles[m.startProfile]; m.input.Value() == p.Line() {
