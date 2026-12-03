@@ -1,6 +1,8 @@
 package host
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -72,7 +74,7 @@ func TestStartAgent(t *testing.T) {
 		return screen.Session{ID: "9." + name, Name: name}, nil
 	}
 
-	s, err := startAgent("~/src/api", "agent --resume")
+	s, err := startAgent("~/src/api", "agent --resume", Size{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,13 +86,13 @@ func TestStartAgent(t *testing.T) {
 		t.Errorf("record = %+v, %v", rec, ok)
 	}
 
-	if _, err := startAgent(repo, ""); err != nil || started[1] != "api-claude|"+repo+"|/bin/zsh -lc "+DefaultStartCommand {
+	if _, err := startAgent(repo, "", Size{}); err != nil || started[1] != "api-claude|"+repo+"|/bin/zsh -lc "+DefaultStartCommand {
 		t.Errorf("default command: %v, %v", started, err)
 	}
-	if _, err := startAgent("~/nope", "x"); err == nil {
+	if _, err := startAgent("~/nope", "x", Size{}); err == nil {
 		t.Error("a missing directory was accepted")
 	}
-	if _, err := startAgent(filepath.Join(home, "file"), "x"); err == nil {
+	if _, err := startAgent(filepath.Join(home, "file"), "x", Size{}); err == nil {
 		t.Error("a missing file was accepted")
 	}
 }
@@ -117,7 +119,7 @@ func TestStartShell(t *testing.T) {
 		started = append(started, name+"|"+dir+"|"+strings.Join(command, " "))
 		return screen.Session{ID: "9." + name, Name: name}, nil
 	}
-	s, err := startShell("~/src/api")
+	s, err := startShell("~/src/api", Size{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -129,7 +131,7 @@ func TestStartShell(t *testing.T) {
 	if rec, ok, _ := store.Get("9.api-sh-2"); ok && rec.Agent {
 		t.Errorf("the shell was marked as an agent: %+v", rec)
 	}
-	if _, err := startShell("~/nope"); err == nil {
+	if _, err := startShell("~/nope", Size{}); err == nil {
 		t.Error("a missing directory was accepted")
 	}
 }
@@ -176,6 +178,35 @@ func TestCompleteDir(t *testing.T) {
 	}
 	if _, err := completeDir("~/nope/x"); err == nil {
 		t.Error("a missing directory gave no error")
+	}
+}
+
+// TestStartResizesTheWindow: a new session gets the size of the caller's terminal; without a
+// size it keeps the one of screen, and a failed resize still leaves the session started.
+func TestStartResizesTheWindow(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_STATE_HOME", filepath.Join(home, "state"))
+	oNew, oList, oResize := newSession, listSessions, resizeWindow
+	t.Cleanup(func() { newSession, listSessions, resizeWindow = oNew, oList, oResize })
+	listSessions = func() ([]screen.Session, error) { return nil, nil }
+	newSession = func(name, dir string, command []string) (screen.Session, error) {
+		return screen.Session{ID: "9." + name, Name: name}, nil
+	}
+	var resized []string
+	resizeWindow = func(id string, window, cols, rows int) error {
+		resized = append(resized, fmt.Sprintf("%s:%d %dx%d", id, window, cols, rows))
+		return errors.New("no display")
+	}
+	if _, err := startShell(home, Size{Cols: 200, Rows: 50}); err != nil {
+		t.Fatalf("a failed resize failed the start: %v", err)
+	}
+	if _, err := startAgent(home, "agent", Size{}); err != nil {
+		t.Fatal(err)
+	}
+	base := sessionName(home, "sh")
+	if len(resized) != 1 || resized[0] != "9."+base+":0 200x50" {
+		t.Errorf("resized %v", resized)
 	}
 }
 

@@ -405,7 +405,10 @@ the directory and what runs in it: the program of the command for an agent, `sh`
 In `~/src/billing.api`, `n` starts `billing-api-claude` and `N` starts `billing-api-sh`; a name
 that is taken gets a number, as in `billing-api-claude-2`. An agent session runs the command
 through the login shell of its host, so that the `PATH` is set up as in a terminal. The new
-session is selected as soon as it appears. `~` stands for the home directory on that host. The command is `claude` unless you set
+window gets the size of the terminal the overview runs in, instead of the 80×24 that screen gives
+a detached session, so that it shows in full in the overview and fills the terminal when you
+attach. `switchboard new` does the same when it runs in a terminal. The new session is selected
+as soon as it appears. `~` stands for the home directory on that host. The command is `claude` unless you set
 another one in the configuration file:
 
 ```toml

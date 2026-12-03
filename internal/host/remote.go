@@ -367,8 +367,8 @@ func (r *Remote) SendChoice(id string, window, n int, label, fingerprint string)
 	return err
 }
 
-func (r *Remote) Start(dir, command string) (screen.Session, error) {
-	resp, err := r.call(request{Op: opStart, Dir: dir, Command: command})
+func (r *Remote) Start(dir, command string, size Size) (screen.Session, error) {
+	resp, err := r.call(request{Op: opStart, Dir: dir, Command: command, Size: sizeRef(size)})
 	if err != nil {
 		return screen.Session{}, err
 	}
@@ -378,8 +378,8 @@ func (r *Remote) Start(dir, command string) (screen.Session, error) {
 	return *resp.Session, nil
 }
 
-func (r *Remote) StartShell(dir string) (screen.Session, error) {
-	resp, err := r.call(request{Op: opStartShell, Dir: dir})
+func (r *Remote) StartShell(dir string, size Size) (screen.Session, error) {
+	resp, err := r.call(request{Op: opStartShell, Dir: dir, Size: sizeRef(size)})
 	if err != nil {
 		return screen.Session{}, err
 	}
@@ -387,6 +387,14 @@ func (r *Remote) StartShell(dir string) (screen.Session, error) {
 		return screen.Session{}, fmt.Errorf("%s: no session in response", r.name)
 	}
 	return *resp.Session, nil
+}
+
+// sizeRef returns size for a request, or nil for the zero Size.
+func sizeRef(size Size) *Size {
+	if size == (Size{}) {
+		return nil
+	}
+	return &size
 }
 
 func (r *Remote) CompleteDir(prefix string) ([]string, error) {

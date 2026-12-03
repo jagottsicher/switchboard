@@ -78,3 +78,35 @@ func TestSnapshotShowsColorsWithoutResizing(t *testing.T) {
 		exec.Command("screen", "-S", s.ID, "-X", "quit").Run()
 	}
 }
+
+// TestIntegrationResizeSizesNewWindow: a detached session starts at the size of screen; Resize
+// gives it another one, which the program in it sees, and which stays after the display left.
+func TestIntegrationResizeSizesNewWindow(t *testing.T) {
+	orig := screenrcFiles
+	screenrcFiles = func() []string { return nil }
+	t.Cleanup(func() { screenrcFiles = orig })
+	s := startSession(t, "sh")
+	time.Sleep(300 * time.Millisecond)
+	if err := Resize(s.ID, 0, 157, 43); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	if cols, rows, err := WindowSize(s.ID, 0); err != nil || cols != 157 || rows != 43 {
+		t.Fatalf("size after Resize = %dx%d, %v", cols, rows, err)
+	}
+	out := filepath.Join(t.TempDir(), "size")
+	if err := Stuff(s.ID, 0, "stty size > "+out, true); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool {
+		b, _ := os.ReadFile(out)
+		return strings.TrimSpace(string(b)) == "43 157"
+	})
+	// A second call with the same size attaches nothing.
+	if err := Resize(s.ID, 0, 157, 43); err != nil {
+		t.Fatal(err)
+	}
+	if err := Resize(s.ID, 0, 0, 43); err == nil {
+		t.Error("a size of zero columns was accepted")
+	}
+}

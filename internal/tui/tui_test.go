@@ -14,6 +14,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
+	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -541,8 +542,8 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	var started []string
 	orig := startAgent
 	t.Cleanup(func() { startAgent = orig })
-	startAgent = func(_ registry, hostName, dir, command string) (screen.Session, error) {
-		started = append(started, hostName+"|"+dir+"|"+command)
+	startAgent = func(_ registry, hostName, dir, command string, size host.Size) (screen.Session, error) {
+		started = append(started, fmt.Sprintf("%s|%s|%s|%dx%d", hostName, dir, command, size.Cols, size.Rows))
 		if dir == "/missing" {
 			return screen.Session{}, errors.New("stat /missing: no such file or directory")
 		}
@@ -568,7 +569,7 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 		t.Fatalf("enter: mode %v, cmd %v", m.mode, cmd)
 	}
 	m, _ = update(t, m, cmd())
-	if len(started) != 1 || started[0] != "box|/srv/src/api|agent --resume" || m.status != "Started box:99.api in /srv/src/api." {
+	if len(started) != 1 || started[0] != "box|/srv/src/api|agent --resume|100x20" || m.status != "Started box:99.api in /srv/src/api." {
 		t.Fatalf("started %v, status %q", started, m.status)
 	}
 	// The new session is selected as soon as it is listed.
@@ -602,7 +603,7 @@ func TestStartShellWithCompletion(t *testing.T) {
 	var started, completed []string
 	oShell, oComplete := startShell, completeDir
 	t.Cleanup(func() { startShell, completeDir = oShell, oComplete })
-	startShell = func(_ registry, hostName, dir string) (screen.Session, error) {
+	startShell = func(_ registry, hostName, dir string, _ host.Size) (screen.Session, error) {
 		started = append(started, hostName+"|"+dir)
 		return screen.Session{ID: "98.api", Name: "api"}, nil
 	}

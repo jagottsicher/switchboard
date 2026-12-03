@@ -15,6 +15,7 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -254,12 +255,16 @@ func (i *inner) SendText(id string, _, n int, label, _, text string) error {
 	i.typed = append(i.typed, id+":"+text)
 	return nil
 }
-func (*inner) Start(string, string) (screen.Session, error) { return screen.Session{ID: "9.new"}, nil }
-func (*inner) StartShell(string) (screen.Session, error)    { return screen.Session{ID: "9.sh"}, nil }
-func (*inner) CompleteDir(string) ([]string, error)         { return nil, nil }
-func (*inner) History(string) ([]state.Event, error)        { return nil, nil }
-func (*inner) AttachCmd(string) *exec.Cmd                   { return exec.Command("true") }
-func (*inner) Close() error                                 { return nil }
+func (*inner) Start(string, string, host.Size) (screen.Session, error) {
+	return screen.Session{ID: "9.new"}, nil
+}
+func (*inner) StartShell(string, host.Size) (screen.Session, error) {
+	return screen.Session{ID: "9.sh"}, nil
+}
+func (*inner) CompleteDir(string) ([]string, error)  { return nil, nil }
+func (*inner) History(string) ([]state.Event, error) { return nil, nil }
+func (*inner) AttachCmd(string) *exec.Cmd            { return exec.Command("true") }
+func (*inner) Close() error                          { return nil }
 
 func guestHost(t *testing.T, shares ...Share) (*Host, *inner, string, string) {
 	t.Helper()
@@ -316,10 +321,10 @@ func TestHostEnforcesAccess(t *testing.T) {
 	if err := h.AttachCmd("2.web").Start(); !errors.Is(err, ErrNotAllowed) {
 		t.Errorf("attach with send access: %v", err)
 	}
-	if _, err := h.Start("~/", ""); !errors.Is(err, ErrNotAllowed) {
+	if _, err := h.Start("~/", "", host.Size{}); !errors.Is(err, ErrNotAllowed) {
 		t.Errorf("Start: %v", err)
 	}
-	if _, err := h.StartShell("~/"); !errors.Is(err, ErrNotAllowed) {
+	if _, err := h.StartShell("~/", host.Size{}); !errors.Is(err, ErrNotAllowed) {
 		t.Errorf("StartShell: %v", err)
 	}
 	if _, err := h.CompleteDir("~/"); !errors.Is(err, ErrNotAllowed) {

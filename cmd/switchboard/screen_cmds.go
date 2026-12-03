@@ -251,11 +251,16 @@ func newAttachCmd() *cobra.Command {
 	}
 }
 
+// resizeNew gives a new session its size. Swappable for tests.
+var resizeNew = screen.Resize
+
 func newNewCmd() *cobra.Command {
 	var dir string
 	cmd := &cobra.Command{
 		Use:   "new NAME [-C DIR] -- COMMAND [ARGS...]",
 		Short: "Start a command in a new, detached screen session",
+		Long: "Start a command in a new, detached screen session and mark it as an agent.\n" +
+			"Run from a terminal, the new window gets the size of that terminal.",
 		Example: "  switchboard new api -C ~/src/api -- agent --resume\n" +
 			"  switchboard new build -- make watch",
 		Args: func(cmd *cobra.Command, args []string) error {
@@ -284,6 +289,12 @@ func newNewCmd() *cobra.Command {
 			s, err := screen.New(args[0], dir, args[1:])
 			if err != nil {
 				return err
+			}
+			// Like the overview, give the new window the size of this terminal, if there is one.
+			if cols, rows, ok := terminalSize(); ok {
+				if err := resizeNew(s.ID, 0, cols, rows); err != nil {
+					fmt.Fprintln(cmd.ErrOrStderr(), "warning: could not resize the new session:", err)
+				}
 			}
 			fmt.Fprintln(cmd.OutOrStdout(), s.ID)
 			// Mark the session as an agent, so that it is listed as one before it reports.
