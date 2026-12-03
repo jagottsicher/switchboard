@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4bc574652dab4091f8dadf2bda4cf3e70bb7dca3. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 30e85f3029b7da8a1842f9d1de2798e7f3b44ab2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -455,11 +455,11 @@ command = "aider --model sonnet"
 ```
 
 Le profil avec proxy n'est qu'un exemple de l'usage des variables d'environnement. Il envoie les
-requêtes de l'agent à un proxy sur la même machine, qui peut être une passerelle qui les répartit
-entre plusieurs fournisseurs, un proxy qui les transmet à DeepSeek ou à un autre modèle, ou un proxy
-qui réduit le contexte. Cela fonctionne de la même façon pour tout agent et toute variable qu'il lit.
-Les variables d'environnement parviennent à la commande via `env` ; elles fonctionnent donc avec
-tous les shells de connexion, y compris sur les hôtes distants.
+requêtes de l'agent à un proxy sur la même machine, qui peut être une passerelle comme OmniRoute qui
+les répartit entre plusieurs fournisseurs, un proxy qui les transmet à DeepSeek ou à un autre
+modèle, ou un proxy qui réduit le contexte. Cela fonctionne de la même façon pour tout agent et
+toute variable qu'il lit. Les variables d'environnement parviennent à la commande via `env` ; elles
+fonctionnent donc avec tous les shells de connexion, y compris sur les hôtes distants.
 
 **Couleurs.** Un hardcopy de screen ne contient que du texte. Pour afficher un écran avec ses
 couleurs, switchboard attache brièvement un affichage invisible à la session : screen y dessine la
