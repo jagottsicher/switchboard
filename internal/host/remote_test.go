@@ -127,6 +127,12 @@ func (fakeHost) Start(dir, command string) (screen.Session, error) {
 	}
 	return screen.Session{ID: "77." + command, PID: 77, Name: command, State: screen.StateDetached}, nil
 }
+func (fakeHost) StartShell(dir string) (screen.Session, error) {
+	return screen.Session{ID: "78.shell", PID: 78, Name: "shell", State: screen.StateDetached}, nil
+}
+func (fakeHost) CompleteDir(prefix string) ([]string, error) {
+	return []string{prefix + "a/", prefix + "b/"}, nil
+}
 func (fakeHost) History(id string) ([]state.Event, error) {
 	return []state.Event{{Time: updated, Event: "Stop", Status: "idle"}}, nil
 }
@@ -335,6 +341,18 @@ func TestRemoteStart(t *testing.T) {
 	}
 	if _, err := r.Start("/missing", "agent"); err == nil || !strings.Contains(err.Error(), "no such file") {
 		t.Errorf("missing directory: %v", err)
+	}
+}
+
+func TestRemoteStartShellAndCompleteDir(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	if s, err := r.StartShell("~/src/api"); err != nil || s.ID != "78.shell" {
+		t.Fatalf("StartShell() = %+v, %v", s, err)
+	}
+	if got, err := r.CompleteDir("~/src/"); err != nil || strings.Join(got, " ") != "~/src/a/ ~/src/b/" {
+		t.Errorf("CompleteDir() = %q, %v", got, err)
 	}
 }
 

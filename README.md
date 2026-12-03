@@ -47,7 +47,7 @@ switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
  ❯ 1. Yes
    2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
    3. No
-── 1-3 answer  enter attach  s send  n new  / filter  a agents  q quit  (back: Ctrl-a d) ───────
+── 1-3 answer  enter attach  s send  n/N new  / filter  a agents  q quit  (back: Ctrl-a d) ─────
 ```
 
 The list shows all sessions, with the agents that wait for you first, then those that are working
@@ -107,7 +107,8 @@ look at the history with `h`, and start a new agent with `n`.
 - **Attach when you need to.** `enter` attaches with `screen -x`; `Ctrl-a d` brings you back to
   the overview.
 - **Start agents.** `n` in the overview starts an agent in a new detached session in the
-  directory you type, on any host. `switchboard new` does the same on the command line.
+  directory you type, on any host, and `N` starts a plain shell there; `tab` completes the
+  directory. `switchboard new` starts an agent on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
 - **Let agents work together.** Agents in a team see each other, exchange messages and files,
@@ -352,7 +353,8 @@ refreshes every two seconds.
 | `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter |
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
-| `n` | Start a new agent: type its directory, and it starts on the host of the selected session |
+| `n` | Start a new agent: type its directory, and it starts on the host of the selected session; `tab` completes the directory |
+| `N` | Start a new screen session with a login shell and no agent, the same way as `n` |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
 | `a` | Show only agents, or all sessions |
@@ -395,8 +397,10 @@ hooks and `notify` report, so changes that send no hook event, such as an interr
 not in it. It covers the latest 2000 events of the session; the event log is removed when the
 session ends.
 
-`n` suggests the parent directory of the selected agent, so that you only add the name of the
-repository. The new session is named after the directory (`~/src/billing.api` becomes
+`n` and `N` suggest the directory the overview was started in; on another host, the parent
+directory of the selected agent there, or the home directory. `tab` completes the directory on
+that host the way a shell does: only directories are offered, hidden ones when the name starts
+with a dot, and when several match, a second `tab` lists them. The new session is named after the directory (`~/src/billing.api` becomes
 `billing-api`, and `billing-api-2` if that name is taken), runs the command through the login
 shell of its host, so that the `PATH` is set up as in a terminal, and is selected as soon as it
 appears. `~` stands for the home directory on that host. The command is `claude` unless you set

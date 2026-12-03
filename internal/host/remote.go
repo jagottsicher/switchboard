@@ -368,6 +368,22 @@ func (r *Remote) Start(dir, command string) (screen.Session, error) {
 	return *resp.Session, nil
 }
 
+func (r *Remote) StartShell(dir string) (screen.Session, error) {
+	resp, err := r.call(request{Op: opStartShell, Dir: dir})
+	if err != nil {
+		return screen.Session{}, err
+	}
+	if resp.Session == nil {
+		return screen.Session{}, fmt.Errorf("%s: no session in response", r.name)
+	}
+	return *resp.Session, nil
+}
+
+func (r *Remote) CompleteDir(prefix string) ([]string, error) {
+	resp, err := r.call(request{Op: opCompleteDir, Dir: prefix})
+	return resp.Lines, err
+}
+
 func (r *Remote) SendText(id string, window, n int, label, fingerprint, text string) error {
 	_, err := r.call(request{Op: opSendText, Session: id, Window: window, N: n, Label: label,
 		Fingerprint: fingerprint, Text: text})

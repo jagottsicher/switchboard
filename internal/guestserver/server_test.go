@@ -51,6 +51,8 @@ func (machine) SendText(string, int, int, string, string, string) error {
 	return nil
 }
 func (machine) Start(string, string) (screen.Session, error) { return screen.Session{}, nil }
+func (machine) StartShell(string) (screen.Session, error)    { return screen.Session{}, nil }
+func (machine) CompleteDir(string) ([]string, error)         { return nil, nil }
 func (machine) History(string) ([]state.Event, error)        { return nil, nil }
 func (machine) AttachCmd(string) *exec.Cmd                   { return exec.Command("true") }
 func (machine) Close() error                                 { return nil }

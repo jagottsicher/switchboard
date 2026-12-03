@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path"
 	"regexp"
 	"strings"
 	"time"
@@ -406,11 +407,26 @@ func (m Model) footer() string {
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
 	case modeStart:
-		prefix := "New agent in "
-		if m.startHost != "" {
-			prefix = "New agent on " + m.startHost + " in "
+		prefix := "New agent"
+		if m.startShell {
+			prefix = "New screen"
 		}
-		hint := styleDim.Render("  enter start · esc cancel")
+		if m.startHost != "" {
+			prefix += " on " + m.startHost
+		}
+		prefix += " in "
+		if len(m.completions) > 0 {
+			// Like a shell, list the names of the directories that the input could become. The input is
+			// as wide as its text; the cursor takes one more cell.
+			names := make([]string, len(m.completions))
+			for i, d := range m.completions {
+				names[i] = path.Base(d) + "/"
+			}
+			value := m.input.Value()
+			m.input.Width = max(min(ansi.StringWidth(value), m.width-ansi.StringWidth(prefix)-1), 1)
+			return fit(prefix+m.input.View()+styleDim.Render(" "+strings.Join(names, "  ")), m.width)
+		}
+		hint := styleDim.Render("  tab complete · enter start · esc cancel")
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
 	case modeAnswer:
@@ -452,7 +468,7 @@ func (m Model) footer() string {
 		keys = append(keys, [2]string{"s", "send"})
 	}
 	if m.guest == nil {
-		keys = append(keys, [2]string{"n", "new"})
+		keys = append(keys, [2]string{"n/N", "new"})
 	}
 	keys = append(keys, [2]string{"/", "filter"}, [2]string{"a", "agents"}, [2]string{"q", "quit"})
 	var parts []string

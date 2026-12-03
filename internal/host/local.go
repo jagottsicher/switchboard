@@ -90,6 +90,14 @@ func (Local) Start(dir, command string) (screen.Session, error) {
 	return startAgent(dir, command)
 }
 
+func (Local) StartShell(dir string) (screen.Session, error) {
+	return startShell(dir)
+}
+
+func (Local) CompleteDir(prefix string) ([]string, error) {
+	return completeDir(prefix)
+}
+
 // maxHistory is how many events History returns.
 const maxHistory = 2000
 
