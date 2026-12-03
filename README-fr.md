@@ -9,7 +9,7 @@
 
 # switchboard
 
-## *C'est parti !*
+## *Here we go!*
 
 Une salle de contrôle pour les agents de codage qui tournent dans des sessions GNU screen.
 

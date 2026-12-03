@@ -9,7 +9,7 @@
 
 # switchboard
 
-## *Los geht's!*
+## *Here we go!*
 
 Eine Leitstelle für Coding-Agenten, die in GNU-screen-Sessions laufen.
 
