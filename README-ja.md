@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -58,7 +58,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **アラートを受け取る。** エージェントがあなたを待ち始めたとき、またはターンを終えたときに、switchboard は ntfy 経由のプッシュメッセージ送信、デスクトップ通知の表示、任意のコマンドの実行、オーバービューでのベル鳴動を行えます。
 - **ダイアログに回答。** エージェントが許可を求めたり選択肢を提示したりしたら、オーバービューから選択できます。switchboard はラベルの確認を求め、その間にダイアログが変わっていた場合は何も送信しません。テキストを添えて、エージェントが代わりにすべきことを伝えたり、質問に自分の言葉で答えたりすることもできます。
 - **必要なときにアタッチ。** `enter` で `screen -x` によりアタッチし、`Ctrl-a d` でオーバービューに戻ります。
-- **エージェントを起動。** オーバービューで `n` を押すと、入力したディレクトリで新しいデタッチ状態のセッションにエージェントを起動します。どのホストでも可能で、`N` なら同じ場所で通常のシェルを起動します。`tab` でディレクトリを補完できます。新しいセッションにはディレクトリと実行内容にちなんだ名前が付き、ターミナルのサイズが適用されます。コマンドラインでは `switchboard new` でエージェントを起動します。
+- **エージェントを起動。** オーバービューで `n` を押すと、入力したディレクトリで新しいデタッチ状態のセッションにエージェントを起動します。どのホストでも可能で、`N` なら同じ場所で通常のシェルを起動します。`tab` でディレクトリを補完できます。続いて、フラグや環境変数を含むエージェントのコマンドをプロファイルから選ぶか、編集します。新しいセッションにはディレクトリと実行内容にちなんだ名前が付き、ターミナルのサイズが適用されます。コマンドラインでは `switchboard new` でエージェントを起動します。
 - **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard hosts install` でホストを 1 ステップでセットアップできます。
 - **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。上限、ログ、一時停止によって全体を制御下に置けます。
 - **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
@@ -235,7 +235,7 @@ switchboard                                              # open the overview
 | `M` | 選択したセッションのマウストラッキングをオフにする、または再びオンにする(下記参照) |
 | `h` | 選択したエージェントの画面の代わりに履歴を表示、もう一度押すと戻る |
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
-| `n` | 新しいエージェントを起動: ディレクトリを入力すると、選択したセッションのホストで起動する。`tab` でディレクトリを補完 |
+| `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、選択したセッションのホストで起動する。`tab` でディレクトリを補完 |
 | `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しい screen セッションを起動 |
 | `1`–`9` | 待機中エージェントのダイアログにその選択肢で回答。`y` でラベルを確認するか、`t` でテキストを添える |
 | `/` | セッション名、ステータス、ディレクトリ、メッセージで絞り込み。`esc` で絞り込みを解除 |
@@ -263,14 +263,30 @@ switchboard                                              # open the overview
 
 各行は 1 つのステータスにあった期間を表し、開始時刻、継続時間(継続中は `+`)、エージェントが使ったツールまたは尋ねた内容を示します。履歴はフックと `notify` が報告するイベントから作られるので、Esc による中断のようにフックイベントを送らない変化は含まれません。セッションの最新 2000 件のイベントが対象で、イベントログはセッションの終了時に削除されます。
 
-セッション内のプログラムはマウストラッキングをオンにできます。screen はその設定をセッションごとに保持し、アタッチするたびに端末でもオンにします。プログラムがオフにしないまま終了またはクラッシュすると、以後マウスを動かすたびに `35;28;55M` のようなテキストが表示されます。`M` はプログラムに何も送らずに外部からこれをオフにし、もう一度押すと再びオンにします。
+セッション内のプログラムはマウストラッキングをオンにできます。screen はその設定をセッションごとに保持し、アタッチするたびに端末でもオンにします。プログラムがオフにしないまま終了またはクラッシュすると、以後マウスを動かすたびに `35;28;55M` のようなテキストが表示されます。`M` はプログラムに何も送らずに外部からこれをオフにし、もう一度押すと再びオンにします。Claude Code は自分でマウストラッキングをオンにし、動作中は何度もオンに戻します。screen 4 はそのマウスレポートをこのようなテキストに変えてしまいます。そのため、switchboard が起動するエージェントには、コマンドや `-e` が変数を自分で設定していない限り `CLAUDE_CODE_DISABLE_MOUSE=1` が渡されます。別の方法で起動したエージェントでは、`M` でトラッキングをオフのまま保つことはできません。この変数を付けて起動するか、`~/.claude/settings.json` の `env` セクションで設定してください。
 
-`n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ターミナルと同じように `PATH` が設定されるよう、ホストのログインシェルを通じてコマンドを実行します。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。`~` はそのホストのホームディレクトリを表します。設定ファイルで別のコマンドを指定しない限り、コマンドは `claude` です。
+`n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ターミナルと同じように `PATH` が設定されるよう、ホストのログインシェルを通じてコマンドを実行します。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。`~` はそのホストのホームディレクトリを表します。
+
+ディレクトリの次に、`n` はエージェントのコマンドを尋ねます。`claude` と `claude --resume` が提示され、`up` と `down` で切り替えられます。`enter` を押す前に行を編集して、フラグを追加したり、前に環境変数を置いたりできます。例: `ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`。`esc` でディレクトリに戻ります。次のエージェントは前回の選択で起動します。別のコマンドを提示するには、設定ファイルで 1 つ指定するか、独自の環境変数を持つ複数のプロファイルとして指定します。たとえば、エージェントのリクエストをローカルのプロキシ経由で送るには次のようにします。
 
 ```toml
 [start]
+command = "claude --resume"   # offered alone, instead of claude and claude --resume
+
+[[start.profile]]             # with profiles, these are offered instead, in this order
+name = "new"
+command = "claude"
+
+[[start.profile]]
+name = "resume via proxy"
 command = "claude --resume"
+env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+
+[[start.profile]]
+command = "aider --model sonnet"
 ```
+
+環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
 
 **色。** screen のハードコピーにはテキストしか含まれません。画面を色付きで表示するために、switchboard は不可視のディスプレイを一瞬だけセッションにアタッチします。screen がそのディスプレイ向けにウィンドウを描画し、switchboard はそれを記録してから再びデタッチし、結果を表示します。ディスプレイはウィンドウとまったく同じサイズになるので、エージェントからはサイズの変化が見えません。セッションはほんの一瞬だけアタッチ済みとして表示されます。これがうまくいかない場合、オーバービューはテキストだけを表示します。無効にするには次のようにします。
 
@@ -290,7 +306,7 @@ switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-"
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
-switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
+switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks

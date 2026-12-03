@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -88,7 +88,8 @@ su lugar, consulta el historial con `h` e inicia un agente nuevo con `n`.
   la vista general.
 - **Inicia agentes.** `n` en la vista general inicia un agente en una nueva sesión desconectada en
   el directorio que escribas, en cualquier host, y `N` inicia ahí una shell normal; `tab` completa
-  el directorio. Las sesiones nuevas se nombran según el directorio y lo que se ejecuta en ellas, y
+  el directorio; después eliges el comando del agente, con flags y variables de entorno, entre
+  perfiles, o lo editas. Las sesiones nuevas se nombran según el directorio y lo que se ejecuta en ellas, y
   reciben el tamaño de tu terminal. `switchboard new` inicia un agente desde la línea de comandos.
 - **Vigila varias máquinas.** Las sesiones de otros hosts a los que llegas con ssh aparecen en la
   misma vista general y se usan de la misma manera. `switchboard hosts install` configura un host
@@ -349,7 +350,7 @@ vista general se actualiza cada dos segundos.
 | `M` | Desactivar el seguimiento del ratón de la sesión seleccionada, o volver a activarlo (ver más abajo) |
 | `h` | Mostrar el historial del agente seleccionado en lugar de su pantalla, y volver |
 | `m` | Mostrar los mensajes que la sesión seleccionada envió y recibió, y volver |
-| `n` | Iniciar un agente nuevo: escribe su directorio y se inicia en el host de la sesión seleccionada; `tab` completa el directorio |
+| `n` | Iniciar un agente nuevo: escribe su directorio, luego elige o edita su comando, y se inicia en el host de la sesión seleccionada; `tab` completa el directorio |
 | `N` | Iniciar una nueva sesión de screen con una shell de inicio de sesión y sin agente, igual que `n` |
 | `1`–`9` | Responder al diálogo de un agente en espera con esa opción, tras confirmar su etiqueta con `y`, o con `t` para añadir un texto |
 | `/` | Filtrar por nombre de sesión, estado, directorio o mensaje; `esc` borra el filtro |
@@ -398,7 +399,12 @@ de eventos se elimina cuando termina la sesión.
 Un programa en una sesión puede activar el seguimiento del ratón. screen lo conserva para la sesión y lo
 activa en tu terminal cada vez que te conectas. Si el programa termina o se cae sin desactivarlo, cada
 movimiento del ratón aparece allí como texto, por ejemplo `35;28;55M`. `M` lo desactiva desde fuera, sin
-enviar nada al programa, y lo vuelve a activar si la pulsas otra vez.
+enviar nada al programa, y lo vuelve a activar si la pulsas otra vez. Claude Code activa el seguimiento del ratón por sí
+mismo y lo vuelve a activar mientras se ejecuta, y screen 4 convierte sus informes de ratón en ese
+texto. Por eso, los agentes que inicia switchboard reciben `CLAUDE_CODE_DISABLE_MOUSE=1`, salvo que
+el comando o `-e` ya definan la variable. Para un agente iniciado de otra forma, `M` no puede
+mantener el seguimiento desactivado; inícialo con esa variable o defínela en la sección `env` de
+`~/.claude/settings.json`.
 
 `n` y `N` proponen el directorio en el que se inició la vista general; en otro host, el directorio
 padre del agente seleccionado allí, o el directorio personal. `tab` completa el directorio en ese
@@ -412,13 +418,35 @@ configurado como en una terminal. La nueva ventana recibe el tamaño de la termi
 ejecuta la vista general, en lugar de los 80×24 que screen da a una sesión desconectada, para que
 se muestre completa en la vista general y llene la terminal cuando te conectes. `switchboard new`
 hace lo mismo cuando se ejecuta en una terminal. La nueva sesión se selecciona en cuanto aparece.
-`~` representa el directorio personal en ese host. El comando es `claude` salvo que definas otro
-en el archivo de configuración:
+`~` representa el directorio personal en ese host.
+
+Después del directorio, `n` pregunta por el comando del agente. Ofrece `claude` y
+`claude --resume`; `up` y `down` cambian entre ellos, y puedes editar la línea antes de pulsar
+`enter`, para añadir flags o poner variables de entorno delante, como en
+`ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`. `esc` vuelve al directorio. El siguiente agente
+arranca con la última elección que hiciste. Para ofrecer otros comandos, define uno en el archivo de
+configuración, o varios como perfiles, con sus propias variables de entorno, por ejemplo para enviar
+las peticiones de un agente a través de un proxy local:
 
 ```toml
 [start]
+command = "claude --resume"   # offered alone, instead of claude and claude --resume
+
+[[start.profile]]             # with profiles, these are offered instead, in this order
+name = "new"
+command = "claude"
+
+[[start.profile]]
+name = "resume via proxy"
 command = "claude --resume"
+env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+
+[[start.profile]]
+command = "aider --model sonnet"
 ```
+
+Las variables de entorno llegan al comando a través de `env`, así que funcionan con cualquier shell
+de inicio de sesión, también en hosts remotos.
 
 **Colores.** Un hardcopy de screen contiene solo texto. Para mostrar una pantalla con sus colores,
 switchboard conecta por un momento un display invisible a la sesión: screen dibuja la ventana para
@@ -446,7 +474,7 @@ switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-"
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
-switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
+switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks

@@ -78,7 +78,7 @@ func TestStartAgent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.ID != "9.api-agent-3" || len(started) != 1 || started[0] != "api-agent-3|"+repo+"|/bin/zsh -lc agent --resume" {
+	if s.ID != "9.api-agent-3" || len(started) != 1 || started[0] != "api-agent-3|"+repo+"|/bin/zsh -lc env "+NoMouseEnv+"=1 agent --resume" {
 		t.Errorf("started %v as %+v", started, s)
 	}
 	store, _ := state.Open("")
@@ -86,7 +86,7 @@ func TestStartAgent(t *testing.T) {
 		t.Errorf("record = %+v, %v", rec, ok)
 	}
 
-	if _, err := startAgent(repo, "", Size{}); err != nil || started[1] != "api-claude|"+repo+"|/bin/zsh -lc "+DefaultStartCommand {
+	if _, err := startAgent(repo, "", Size{}); err != nil || started[1] != "api-claude|"+repo+"|/bin/zsh -lc env "+NoMouseEnv+"=1 "+DefaultStartCommand {
 		t.Errorf("default command: %v, %v", started, err)
 	}
 	if _, err := startAgent("~/nope", "x", Size{}); err == nil {
@@ -218,5 +218,38 @@ func TestSessionNameFitsScreen(t *testing.T) {
 		if len(name)+len("-99") > screen.MaxNameLength || !utf8.ValidString(name) || screen.ValidateName(name) != nil {
 			t.Errorf("sessionName(%q) = %q (%d bytes)", dir, name, len(name))
 		}
+	}
+}
+
+func TestAgentCommand(t *testing.T) {
+	for line, want := range map[string]string{
+		"":                               "env " + NoMouseEnv + "=1 " + DefaultStartCommand,
+		"agent --resume":                 "env " + NoMouseEnv + "=1 agent --resume",
+		"A=1 agent":                      "env " + NoMouseEnv + "=1 A=1 agent",
+		"env A=1 agent":                  "env " + NoMouseEnv + "=1 A=1 agent",
+		NoMouseEnv + "=0 agent":          "env " + NoMouseEnv + "=0 agent",
+		"A=1 " + NoMouseEnv + "=0 agent": "env A=1 " + NoMouseEnv + "=0 agent",
+	} {
+		if got := AgentCommand(line); got != want {
+			t.Errorf("AgentCommand(%q) = %q, want %q", line, got, want)
+		}
+	}
+}
+
+func TestWithEnv(t *testing.T) {
+	for line, want := range map[string]string{
+		"claude --resume": "claude --resume",
+		"ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude": "env ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude",
+		"  A=1 B='x y' claude  ":                          "env A=1 B='x y' claude",
+		"env A=1 claude":                                  "env A=1 claude",
+		"./run --opt=1":                                   "./run --opt=1",
+		"1A=x claude":                                     "1A=x claude",
+	} {
+		if got := WithEnv(line); got != want {
+			t.Errorf("WithEnv(%q) = %q, want %q", line, got, want)
+		}
+	}
+	if k := commandKind(WithEnv("ANTHROPIC_BASE_URL=http://x claude --resume")); k != "claude" {
+		t.Errorf("kind = %q", k)
 	}
 }

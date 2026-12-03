@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/host"
 )
 
 // TestCommandsAgainstRealScreen runs the session commands against a real screen session in a
@@ -181,5 +183,42 @@ func TestTalkBetweenRealSessions(t *testing.T) {
 		if !strings.Contains(log, want) {
 			t.Errorf("log lacks %q:\n%s", want, log)
 		}
+	}
+}
+
+// TestNewSetsEnvironment: -e passes environment variables to the command of a new session.
+func TestNewSetsEnvironment(t *testing.T) {
+	if _, err := exec.LookPath("screen"); err != nil {
+		t.Skip("screen not installed")
+	}
+	dir := isolate(t)
+	screens, err := os.MkdirTemp("/tmp", "sbe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Chmod(screens, 0o700)
+	t.Setenv("SCREENDIR", screens)
+	t.Setenv("STY", "")
+	t.Cleanup(func() {
+		exec.Command("screen", "-S", "envtest", "-X", "quit").Run()
+		os.RemoveAll(screens)
+	})
+	got := filepath.Join(dir, "env")
+	out, err := run(t, "", "new", "envtest", "-e", "PROXY_URL=http://127.0.0.1:8787", "-e", "NOTE=a b",
+		"--", "sh", "-c", `printf '%s|%s|%s' "$PROXY_URL" "$NOTE" "$`+host.NoMouseEnv+`" > `+got+`; sleep 30`)
+	if err != nil {
+		t.Fatalf("new: %v %q", err, out)
+	}
+	var b []byte
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(100 * time.Millisecond) {
+		if b, _ = os.ReadFile(got); len(b) > 0 {
+			break
+		}
+	}
+	if string(b) != "http://127.0.0.1:8787|a b|1" {
+		t.Errorf("the command saw %q", b)
+	}
+	if _, err := run(t, "", "new", "envbad", "-e", "1X=y", "--", "true"); err == nil {
+		t.Error("an invalid -e was accepted")
 	}
 }

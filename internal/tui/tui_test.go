@@ -564,12 +564,19 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 		t.Errorf("footer:\n%s", v)
 	}
 	m = typeText(t, m, "api")
+	m, _ = update(t, m, key("enter"))
+	if m.mode != modeStartCommand || m.input.Value() != "agent --resume" {
+		t.Fatalf("after the directory: mode %v, input %q", m.mode, m.input.Value())
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "Command: agent --resume") {
+		t.Errorf("footer:\n%s", v)
+	}
 	m, cmd := update(t, m, key("enter"))
 	if m.mode != modeList || cmd == nil {
 		t.Fatalf("enter: mode %v, cmd %v", m.mode, cmd)
 	}
 	m, _ = update(t, m, cmd())
-	if len(started) != 1 || started[0] != "box|/srv/src/api|agent --resume|100x20" || m.status != "Started box:99.api in /srv/src/api." {
+	if len(started) != 1 || started[0] != "box|/srv/src/api|env "+host.NoMouseEnv+"=1 agent --resume|100x20" || m.status != "Started box:99.api in /srv/src/api." {
 		t.Fatalf("started %v, status %q", started, m.status)
 	}
 	// The new session is selected as soon as it is listed.
@@ -583,6 +590,7 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	// Errors go to the status line; esc starts nothing.
 	m, _ = update(t, m, key("n"))
 	m.input.SetValue("/missing")
+	m, _ = update(t, m, key("enter"))
 	m, cmd = update(t, m, key("enter"))
 	m, _ = update(t, m, cmd())
 	if !m.statusErr || !strings.Contains(m.status, "no such file") {
@@ -592,6 +600,60 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	m, cmd = update(t, m, key("esc"))
 	if m.mode != modeList || cmd != nil || len(started) != 2 {
 		t.Errorf("esc: mode %v, started %v", m.mode, started)
+	}
+}
+
+// TestStartAgentWithProfiles: after the directory, up and down go through the profiles, the
+// line can be edited, environment variables in front are passed with env, and esc goes back to
+// the directory.
+func TestStartAgentWithProfiles(t *testing.T) {
+	setup(t)
+	var started []string
+	orig := startAgent
+	t.Cleanup(func() { startAgent = orig })
+	startAgent = func(_ registry, hostName, dir, command string, _ host.Size) (screen.Session, error) {
+		started = append(started, dir+"|"+command)
+		return screen.Session{ID: "9.x"}, nil
+	}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m.startDir = "/src"
+	m.startProfiles = []config.Profile{
+		{Command: "claude"},
+		{Name: "headroom", Command: "claude --resume", Env: map[string]string{"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"}},
+	}
+	m, _ = update(t, m, key("n"))
+	m = typeText(t, m, "api")
+	m, _ = update(t, m, key("enter"))
+	if m.input.Value() != "claude" {
+		t.Fatalf("first profile: %q", m.input.Value())
+	}
+	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyDown})
+	want := "ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude --resume"
+	if m.input.Value() != want {
+		t.Fatalf("second profile: %q", m.input.Value())
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "Command 2/2 headroom ↑↓: "+want) {
+		t.Errorf("footer:\n%s", v)
+	}
+	m = typeText(t, m, " --verbose")
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "Command 2/2 edited ↑↓: ") {
+		t.Errorf("footer after editing:\n%s", v)
+	}
+	m, cmd := update(t, m, key("enter"))
+	m, _ = update(t, m, cmd())
+	if len(started) != 1 || started[0] != "/src/api|env "+host.NoMouseEnv+"=1 "+want+" --verbose" {
+		t.Fatalf("started %v", started)
+	}
+	// The next agent starts with the profile chosen last; esc goes back to the directory.
+	m, _ = update(t, m, key("n"))
+	m = typeText(t, m, "web")
+	m, _ = update(t, m, key("enter"))
+	if m.input.Value() != want {
+		t.Errorf("remembered profile: %q", m.input.Value())
+	}
+	m, _ = update(t, m, key("esc"))
+	if m.mode != modeStart || m.input.Value() != "/src/web" {
+		t.Errorf("esc: mode %v, input %q", m.mode, m.input.Value())
 	}
 }
 
