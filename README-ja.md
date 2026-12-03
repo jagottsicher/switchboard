@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 30e85f3029b7da8a1842f9d1de2798e7f3b44ab2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -208,6 +208,10 @@ alias swb=switchboard                                        # interactive shell
 ```
 
 リンクはバイナリを指すので、switchboard を更新すると `swb` も更新されます。
+
+### 設定ファイル
+
+switchboard は設定なしでも動作します。設定は `~/.config/switchboard/config.toml`（または `$XDG_CONFIG_HOME/switchboard/config.toml`）に書きます。オーバービューは初回起動時にこのファイルとディレクトリを作成し、すべての設定を例としてコメントアウトした状態で書き込みます。必要な行の先頭の `#` を消すだけで使えます。既存のファイルを変更することはありません。apt と rpm のパッケージは同じファイルを `/usr/share/doc/switchboard/config.example.toml` としてインストールし、アーカイブには `config.example.toml` として含まれています。パッケージはユーザーごとではなくマシン全体にインストールされるため、このファイルを自分で作成することはできません。
 
 ## クイックスタート
 

@@ -171,3 +171,62 @@ command = "aider --model sonnet"
 		}
 	}
 }
+
+func TestExampleIsEmptyAndValidWhenUncommented(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.toml")
+	if err := os.WriteFile(path, []byte(Example), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := load(path)
+	if err != nil {
+		t.Fatalf("load(example) = %v", err)
+	}
+	if len(c.Hosts) != 0 || len(c.Start.Profiles) != 0 || c.Start.Command != "" || c.Notify.Bell {
+		t.Errorf("the example sets something: %+v", c)
+	}
+	// Every setting in the example is commented out; without the # it must be a valid file.
+	var b strings.Builder
+	for _, line := range strings.Split(Example, "\n") {
+		if strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "# ") && line != "#" {
+			line = line[1:]
+		}
+		b.WriteString(line + "\n")
+	}
+	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err = load(path)
+	if err != nil {
+		t.Fatalf("load(uncommented example) = %v", err)
+	}
+	if len(c.Hosts) != 1 || len(c.Start.Profiles) != 3 || c.Talk.Name != "laptop" || !c.Notify.Bell {
+		t.Errorf("uncommented example = %+v", c)
+	}
+}
+
+func TestCreate(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(t.TempDir(), "cfg"))
+	path, created, err := Create()
+	if err != nil || !created {
+		t.Fatalf("Create() = %q, %v, %v", path, created, err)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil || string(b) != Example {
+		t.Fatalf("file = %q, %v", b, err)
+	}
+	for p, want := range map[string]os.FileMode{path: 0o600, filepath.Dir(path): 0o700} {
+		if fi, err := os.Stat(p); err != nil || fi.Mode().Perm() != want {
+			t.Errorf("mode of %s = %v, %v; want %v", p, fi.Mode().Perm(), err, want)
+		}
+	}
+	if err := os.WriteFile(path, []byte("[overview]\ncolors = false\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, created, err := Create(); err != nil || created {
+		t.Errorf("Create() on an existing file = %v, %v", created, err)
+	}
+	if b, _ := os.ReadFile(path); string(b) != "[overview]\ncolors = false\n" {
+		t.Errorf("Create() changed an existing file: %q", b)
+	}
+}

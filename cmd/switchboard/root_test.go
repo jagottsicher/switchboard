@@ -36,9 +36,10 @@ func TestProgName(t *testing.T) {
 }
 
 func TestRootWithoutTerminalDoesNotStartTUI(t *testing.T) {
-	origTUI, origTerm := runTUI, isTerminal
-	t.Cleanup(func() { runTUI, isTerminal = origTUI, origTerm })
-	started := false
+	origTUI, origTerm, origCreate := runTUI, isTerminal, createConfig
+	t.Cleanup(func() { runTUI, isTerminal, createConfig = origTUI, origTerm, origCreate })
+	started, created := false, false
+	createConfig = func() (string, bool, error) { created = true; return "", true, nil }
 	runTUI = func() error { started = true; return nil }
 	isTerminal = func(*os.File) bool { return false }
 	cmd := newRootCmd()
@@ -48,11 +49,14 @@ func TestRootWithoutTerminalDoesNotStartTUI(t *testing.T) {
 	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "needs a terminal") {
 		t.Errorf("Execute() = %v", err)
 	}
-	if started {
-		t.Error("TUI started without a terminal")
+	if started || created {
+		t.Errorf("without a terminal: TUI started = %v, configuration created = %v", started, created)
 	}
 	isTerminal = func(*os.File) bool { return true }
 	if err := cmd.Execute(); err != nil || !started {
 		t.Errorf("Execute() on a terminal = %v, started = %v", err, started)
+	}
+	if !created {
+		t.Error("the overview did not create the configuration file")
 	}
 }
