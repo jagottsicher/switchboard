@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 762322f3b6ec878988df686087187a090fc44cc4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -81,7 +81,7 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 - **필요할 때 attach합니다.** `enter`는 `screen -x`로 attach하고, `Ctrl-a d`로 개요 화면으로 돌아옵니다.
 - **에이전트를 시작합니다.** 개요 화면에서 `n`을 누르면 입력한 디렉터리에서 새로운 detach 상태의 세션으로
   에이전트를 어느 호스트에서든 시작하고, `N`은 그곳에서 일반 셸을 시작합니다. `tab`은 디렉터리를 자동
-  완성합니다. 새 세션은 디렉터리와 그 안에서 실행되는 프로그램을 따라 이름이 붙고, 터미널 크기를 그대로
+  완성합니다. 이어서 플래그와 환경 변수를 포함한 에이전트 명령을 프로필에서 고르거나 편집합니다. 새 세션은 디렉터리와 그 안에서 실행되는 프로그램을 따라 이름이 붙고, 터미널 크기를 그대로
   받습니다. `switchboard new`는 명령줄에서 에이전트를 시작합니다.
 - **여러 머신을 지켜봅니다.** ssh로 접속할 수 있는 다른 호스트의 세션이 같은 개요 화면에 표시되며 같은 방식으로
   사용할 수 있습니다. `switchboard hosts install`은 호스트 하나를 한 단계로 설정합니다.
@@ -320,7 +320,7 @@ switchboard                                              # open the overview
 | `M` | 선택한 세션의 마우스 추적을 끄거나 다시 켭니다(아래 참고) |
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
-| `n` | 새 에이전트 시작: 디렉터리를 입력하면 선택한 세션의 호스트에서 시작됩니다. `tab`은 디렉터리를 자동 완성합니다 |
+| `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면 선택한 세션의 호스트에서 시작됩니다. `tab`은 디렉터리를 자동 완성합니다 |
 | `N` | 에이전트 없이 로그인 셸로 새 screen 세션을 `n`과 같은 방식으로 시작합니다 |
 | `1`–`9` | 대기 중인 에이전트의 대화 상자에 해당 선택지로 응답합니다. `y`로 레이블을 확인하거나 `t`로 텍스트를 덧붙입니다 |
 | `/` | 세션 이름, 상태, 디렉터리, 메시지로 필터링. `esc`는 필터를 지웁니다 |
@@ -376,12 +376,32 @@ switchboard                                              # open the overview
 통해 명령을 실행하므로, `PATH`가 터미널에서와 같이 설정됩니다. 새 창은 screen이 detach 상태의 세션에 주는
 80×24 대신 개요 화면이 실행 중인 터미널의 크기를 받으므로, 개요 화면에 전체가 표시되고 attach하면 터미널을 가득
 채웁니다. `switchboard new`도 터미널에서 실행되면 같은 방식으로 동작합니다. 새 세션은 나타나자마자 선택됩니다.
-`~`는 해당 호스트의 홈 디렉터리를 뜻합니다. 설정 파일에서 다른 명령을 지정하지 않으면 명령은 `claude`입니다.
+`~`는 해당 호스트의 홈 디렉터리를 뜻합니다.
+
+디렉터리 다음에 `n`은 에이전트의 명령을 묻습니다. `claude`와 `claude --resume`을 제안하며, `up`과
+`down`으로 둘 사이를 오갈 수 있습니다. `enter`를 누르기 전에 줄을 편집해 플래그를 더하거나, 앞에 환경 변수를
+붙일 수 있습니다. 예: `ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`. `esc`는 디렉터리로 돌아갑니다.
+다음 에이전트는 마지막으로 고른 선택으로 시작합니다. 다른 명령을 제안하려면 설정 파일에 하나를 지정하거나, 고유한
+환경 변수를 가진 여러 프로필을 지정합니다. 예를 들어 에이전트의 요청을 로컬 프록시로 보내려면 다음과 같이 합니다.
 
 ```toml
 [start]
+command = "claude --resume"   # offered alone, instead of claude and claude --resume
+
+[[start.profile]]             # with profiles, these are offered instead, in this order
+name = "new"
+command = "claude"
+
+[[start.profile]]
+name = "resume via proxy"
 command = "claude --resume"
+env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+
+[[start.profile]]
+command = "aider --model sonnet"
 ```
+
+환경 변수는 `env`를 통해 명령에 전달되므로 모든 로그인 셸에서, 원격 호스트에서도 동작합니다.
 
 **색상.** screen의 hardcopy에는 텍스트만 담깁니다. 화면을 색상과 함께 보여 주기 위해 switchboard는 잠시
 보이지 않는 디스플레이를 세션에 attach합니다. screen이 그 디스플레이에 창을 그리면 switchboard가 이를 기록하고,
@@ -407,7 +427,7 @@ switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-"
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
-switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
+switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks

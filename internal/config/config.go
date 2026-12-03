@@ -24,6 +24,11 @@
 //	[start]
 //	command = "claude --resume"         # run through the login shell; defaults to claude
 //
+//	[[start.profile]]                   # commands to choose from after the directory
+//	name = "headroom"
+//	command = "claude --resume"
+//	env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+//
 // And how the overview shows the screen of the selected session:
 //
 //	[overview]
@@ -49,7 +54,9 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"sort"
 	"strings"
 	"time"
 
@@ -119,6 +126,70 @@ func (g Guests) ListenAddr() string {
 type Start struct {
 	// Command runs through the login shell of the host; empty means the default command.
 	Command string `toml:"command"`
+	// Profiles are the commands to choose from when the overview starts an agent, in the order
+	// they are offered. Without profiles, the overview offers Command, and for the default
+	// command also its --resume variant.
+	Profiles []Profile `toml:"profile"`
+}
+
+// Profile is a way to start an agent: a command with its arguments and environment variables.
+type Profile struct {
+	// Name is shown in the overview; empty means the command.
+	Name string `toml:"name"`
+	// Command runs through the login shell of the host, like Start.Command.
+	Command string `toml:"command"`
+	// Env holds environment variables for the command, such as the address of a proxy.
+	Env map[string]string `toml:"env"`
+}
+
+// envName matches the names of environment variables that a shell can set.
+var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
+func (p Profile) validate() error {
+	if strings.TrimSpace(p.Command) == "" {
+		return fmt.Errorf("%q has no command", p.Name)
+	}
+	for k, v := range p.Env {
+		if !envName.MatchString(k) {
+			return fmt.Errorf("%q: %q is not the name of an environment variable", p.Name, k)
+		}
+		if strings.ContainsAny(v, "\x00\n") {
+			return fmt.Errorf("%q: the value of %s must not contain a line break", p.Name, k)
+		}
+	}
+	return nil
+}
+
+// Label returns the name of the profile, or its command if it has none.
+func (p Profile) Label() string {
+	if p.Name != "" {
+		return p.Name
+	}
+	return p.Command
+}
+
+// Line returns the profile as one command line, with its environment variables in front as
+// NAME=value, sorted by name and quoted for the shell where needed:
+// "ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude".
+func (p Profile) Line() string {
+	names := make([]string, 0, len(p.Env))
+	for k := range p.Env {
+		names = append(names, k)
+	}
+	sort.Strings(names)
+	var b strings.Builder
+	for _, k := range names {
+		b.WriteString(k + "=" + shellQuote(p.Env[k]) + " ")
+	}
+	return b.String() + strings.TrimSpace(p.Command)
+}
+
+// shellQuote returns s as one word for a POSIX shell, in single quotes unless it needs none.
+func shellQuote(s string) string {
+	if s != "" && strings.Trim(s, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.,:/@%+=") == "" {
+		return s
+	}
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
 // Kinds of changes that can alert.
@@ -235,6 +306,11 @@ func load(path string) (Config, error) {
 	}
 	if err := c.Notify.validate(); err != nil {
 		return Config{}, fmt.Errorf("%s: %w", path, err)
+	}
+	for i, p := range c.Start.Profiles {
+		if err := p.validate(); err != nil {
+			return Config{}, fmt.Errorf("%s: start profile %d: %w", path, i+1, err)
+		}
 	}
 	if strings.ContainsAny(c.Talk.Name, ": \t/") {
 		return Config{}, fmt.Errorf("%s: talk: name %q must not contain colons, spaces or slashes", path, c.Talk.Name)

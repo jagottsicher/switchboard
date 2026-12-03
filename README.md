@@ -85,7 +85,8 @@ look at the history with `h`, and start a new agent with `n`.
   the overview.
 - **Start agents.** `n` in the overview starts an agent in a new detached session in the
   directory you type, on any host, and `N` starts a plain shell there; `tab` completes the
-  directory. New sessions are named after the directory and what runs in them, and get the size
+  directory, then pick the agent's command, with flags and environment variables, from profiles
+  or edit it. New sessions are named after the directory and what runs in them, and get the size
   of your terminal. `switchboard new` starts an agent on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
@@ -332,7 +333,7 @@ refreshes every two seconds.
 | `M` | Switch the mouse tracking of the selected session off, or on again (see below) |
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
-| `n` | Start a new agent: type its directory, and it starts on the host of the selected session; `tab` completes the directory |
+| `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of the selected session; `tab` completes the directory |
 | `N` | Start a new screen session with a login shell and no agent, the same way as `n` |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
@@ -393,13 +394,35 @@ through the login shell of its host, so that the `PATH` is set up as in a termin
 window gets the size of the terminal the overview runs in, instead of the 80×24 that screen gives
 a detached session, so that it shows in full in the overview and fills the terminal when you
 attach. `switchboard new` does the same when it runs in a terminal. The new session is selected
-as soon as it appears. `~` stands for the home directory on that host. The command is `claude` unless you set
-another one in the configuration file:
+as soon as it appears. `~` stands for the home directory on that host.
+
+After the directory, `n` asks for the command of the agent. It offers `claude` and
+`claude --resume`; `up` and `down` switch between them, and you can edit the line before you press
+`enter`, to add flags or to set environment variables in front, as in
+`ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`. `esc` goes back to the directory. The next agent
+starts with the choice you made last. To offer other commands, set one in the configuration file,
+or set several as profiles, with environment variables of their own, for example to send an
+agent's requests through a local proxy:
 
 ```toml
 [start]
+command = "claude --resume"   # offered alone, instead of claude and claude --resume
+
+[[start.profile]]             # with profiles, these are offered instead, in this order
+name = "new"
+command = "claude"
+
+[[start.profile]]
+name = "resume via proxy"
 command = "claude --resume"
+env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+
+[[start.profile]]
+command = "aider --model sonnet"
 ```
+
+Environment variables reach the command through `env`, so they work with every login shell, on
+remote hosts as well.
 
 **Colors.** A hardcopy of screen holds only text. To show a screen with its colors, switchboard
 attaches an invisible display to the session for a moment: screen draws the window for it,
@@ -426,7 +449,7 @@ switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-"
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
-switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
+switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks

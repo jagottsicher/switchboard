@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -54,6 +55,20 @@ func expandHome(dir string) (string, error) {
 		return "", err
 	}
 	return filepath.Join(home, strings.TrimPrefix(dir, "~")), nil
+}
+
+// assignment matches a word that sets an environment variable for a command: NAME=value.
+var assignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+
+// WithEnv makes a command line that starts with environment variables, as in
+// "ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude", work in every login shell: it puts env in
+// front, which sets them for the command in csh and tcsh as well. Other lines stay as they are.
+func WithEnv(line string) string {
+	line = strings.TrimSpace(line)
+	if first, _, _ := strings.Cut(line, " "); assignment.MatchString(first) {
+		return "env " + line
+	}
+	return line
 }
 
 // maxKind is the longest kind, in bytes, that a session name gets.
@@ -120,6 +135,7 @@ func startAgent(dir, command string, size Size) (screen.Session, error) {
 	if strings.TrimSpace(command) == "" {
 		command = DefaultStartCommand
 	}
+	command = WithEnv(command)
 	s, dir, err := startSession(dir, commandKind(command), size, func(shell string) []string {
 		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
 			// csh and tcsh accept -l only as their only option.

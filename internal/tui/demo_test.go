@@ -24,6 +24,7 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/detect"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
@@ -197,6 +198,10 @@ func TestDemo(t *testing.T) {
 	demoSetup(t)
 	m, _ := update(t, New("", "agents"), tea.WindowSizeMsg{Width: demoCols, Height: demoRows})
 	m.startCommand = "agent"
+	m.startProfiles = []config.Profile{
+		{Command: "agent"},
+		{Name: "via proxy", Command: "agent --resume", Env: map[string]string{"AGENT_BASE_URL": "http://127.0.0.1:8787"}},
+	}
 	var frames []frame
 	var settle func(tea.Cmd)
 	settle = func(cmd tea.Cmd) {
@@ -241,6 +246,8 @@ func TestDemo(t *testing.T) {
 	press(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("h")}, 600*time.Millisecond)
 	press(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("n")}, 900*time.Millisecond)
 	typing("invoice-service", 900*time.Millisecond)
+	press(tea.KeyMsg{Type: tea.KeyEnter}, 1500*time.Millisecond)
+	press(tea.KeyMsg{Type: tea.KeyDown}, 2500*time.Millisecond)
 	press(tea.KeyMsg{Type: tea.KeyEnter}, 3500*time.Millisecond)
 
 	svg := renderSVG(frames, "switchboard overview demo")

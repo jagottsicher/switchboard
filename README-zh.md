@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 916d1d07d0138e255be8a0eef63fea21c7a02e6b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 762322f3b6ec878988df686087187a090fc44cc4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -60,7 +60,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - **回答对话框。** 当智能体请求权限或给出选项时，直接在总览中选择一个。switchboard 会让你确认选项的标签，如果对话框在此期间发生了变化，则什么也不发送。你还可以附加一段文字，告诉智能体应该改做什么，或者用自己的话回答问题。
 - **需要时再 attach。** `enter` 用 `screen -x` attach；`Ctrl-a d` 带你回到总览。
 - **启动智能体。** 在总览中按 `n`，会在你输入的目录中、在任意主机上的一个新的 detached 会话里启动智能体；
-  `N` 则在那里启动一个普通 shell；`tab` 可补全目录。新会话以目录和其中运行的程序命名，并采用你终端的尺寸。
+  `N` 则在那里启动一个普通 shell；`tab` 可补全目录；随后从配置档中选择智能体的命令（含参数和环境变量），或直接编辑。新会话以目录和其中运行的程序命名，并采用你终端的尺寸。
   `switchboard new` 在命令行上启动智能体。
 - **监控多台机器。** 你通过 ssh 可达的其他主机上的会话会出现在同一个总览中，用法完全一样。
   `switchboard hosts install` 一步即可完成一台主机的设置。
@@ -249,7 +249,7 @@ switchboard                                              # open the overview
 | `M` | 关闭所选会话的鼠标跟踪，或重新打开（见下文） |
 | `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
-| `n` | 启动新智能体：输入其目录，它会在所选会话所在的主机上启动；`tab` 可补全目录 |
+| `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在所选会话所在的主机上启动；`tab` 可补全目录 |
 | `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新 screen 会话 |
 | `1`–`9` | 用该选项回答等待中的智能体的对话框，需先用 `y` 确认其标签，或用 `t` 附加一段文字 |
 | `/` | 按会话名、状态、目录或消息筛选；`esc` 清除筛选 |
@@ -284,12 +284,28 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 
 `n` 和 `N` 会建议总览启动时所在的目录；在其他主机上，则建议那里所选智能体所在目录的上级目录，或者主目录。
 `tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令，从而像在终端中一样设置好 `PATH`。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
-`switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中。`~` 代表该主机上的主目录。命令默认是 `claude`，除非你在配置文件中设置了其他命令：
+`switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中。`~` 代表该主机上的主目录。
+
+输入目录之后，`n` 会询问智能体的命令。它提供 `claude` 和 `claude --resume`；用 `up` 和 `down` 在两者之间切换，按 `enter` 之前还可以编辑这一行，添加参数，或在前面设置环境变量，例如 `ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`。`esc` 返回目录。下一个智能体会沿用你上次的选择。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的环境变量，例如让智能体的请求经过本地代理：
 
 ```toml
 [start]
+command = "claude --resume"   # offered alone, instead of claude and claude --resume
+
+[[start.profile]]             # with profiles, these are offered instead, in this order
+name = "new"
+command = "claude"
+
+[[start.profile]]
+name = "resume via proxy"
 command = "claude --resume"
+env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+
+[[start.profile]]
+command = "aider --model sonnet"
 ```
+
+环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
 
 **颜色。** screen 的 hardcopy 只包含文本。为了带颜色地显示屏幕，switchboard 会短暂地把一个不可见的显示端 attach 到会话上：
 screen 为它绘制窗口，switchboard 记录下来，再 detach，然后显示结果。这个显示端的尺寸与窗口完全相同，因此智能体不会察觉到尺寸变化；会话会在极短的瞬间显示为 attached。如果这一方式不可用，总览只显示纯文本。要关闭它：
@@ -311,7 +327,7 @@ switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-"
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
-switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
+switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
