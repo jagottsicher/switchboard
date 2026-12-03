@@ -501,12 +501,16 @@ func (m Model) footer() string {
 		keys = append(keys, [2]string{"enter", "attach"})
 	}
 	if access >= guests.Send {
-		keys = append(keys, [2]string{"s", "send"}, [2]string{"M", "mouse"})
+		keys = append(keys, [2]string{"s", "send"})
 	}
 	if m.guest == nil {
 		keys = append(keys, [2]string{"n/N", "new"})
 	}
-	keys = append(keys, [2]string{"/", "filter"}, [2]string{"a", "agents"}, [2]string{"q", "quit"})
+	keys = append(keys, [2]string{"/", "filter"}, [2]string{"a", "agents"})
+	if access >= guests.Send {
+		keys = append(keys, [2]string{"M", "mouse"})
+	}
+	keys = append(keys, [2]string{"q", "quit"})
 	var parts []string
 	for _, k := range keys {
 		parts = append(parts, styleKey.Render(k[0])+" "+styleDim.Render(k[1]))

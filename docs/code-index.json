@@ -743,8 +743,8 @@
     },
     {
       "path": "internal/tui/view.go",
-      "size": 19094,
-      "sha256": "03ff50197beb6e2c8e6be8426efb508bd9d304c624b745eb367202c153320217"
+      "size": 19168,
+      "sha256": "660c62af0b4403c7ee279b5ac137b8b99312e4a391d9bfcace55902ffd13e1fc"
     },
     {
       "path": "internal/vterm/testdata/fuzz/FuzzWrite/0fffa526429333dc",
@@ -13005,56 +13005,56 @@
       "file": "internal/tui/view.go",
       "name": "fit",
       "kind": "function",
-      "line": 530
+      "line": 534
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/view.go",
       "name": "pad",
       "kind": "function",
-      "line": 541
+      "line": 545
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/view.go",
       "name": "spaces",
       "kind": "function",
-      "line": 546
+      "line": 550
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/view.go",
       "name": "clean",
       "kind": "function",
-      "line": 551
+      "line": 555
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/view.go",
       "name": "homeShort",
       "kind": "function",
-      "line": 560
+      "line": 564
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/view.go",
       "name": "sgrSeq",
       "kind": "var",
-      "line": 573
+      "line": 577
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/view.go",
       "name": "cleanSGR",
       "kind": "function",
-      "line": 577
+      "line": 581
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/view.go",
       "name": "fitColored",
       "kind": "function",
-      "line": 601
+      "line": 605
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/vterm",
@@ -13367,5 +13367,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "61beac0518b11a96d12292352745df789e87539164a78d8e284a5ae765809bd9"
+  "merkle_root": "7c9ef3381dcbc7ff8151fe856ef6776bcce04af221ff53501786af79312950ca"
 }
