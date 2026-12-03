@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b78268e57fd1c992f93411919d9e6e1277f5e013. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob f4b78918d9b4c8dac083848dffa2ee528b40fe42. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -27,32 +27,7 @@ Daemon und arbeitet mit den screen-Sessions, die du schon hast. Wenn du willst, 
 andere Leute herein: Gäste erreichen die Sessions, die du für sie freigibst, über einen kleinen
 eigenen SSH-Server.
 
-```
-switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
-  SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
-› 41207.billing-api          waiting  4s    detached  Do you want to proceed?
-  agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
-  52310.payment-gateway      working  12s   detached  ~/src/payment-gateway
-  52977.k8s-operator         working  31s   detached  ~/src/k8s-operator
-  agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
-  49876.spring-batch         idle     17m   attached  ~/src/spring-batch
-  53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
-  40011.notes                -        -     detached
-── 41207.billing-api · window 0 · 5h ████▏ 84% · 7d ███   61% · pgup scroll · h history ────────
-
-⏺ Line items are rounded before they are summed now, and the new test passes.
-
- Bash command
-
-   ./mvnw -q verify -pl billing-core
-   Build and test the billing module
-
- Do you want to proceed?
- ❯ 1. Yes
-   2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
-   3. No
-── 1-3 answer  enter attach  s send  n/N new  / filter  a agents  q quit  (back: Ctrl-a d) ─────
-```
+![Die Übersicht von switchboard: Sessions mit dem Status ihrer Agenten und dem farbigen Bildschirm der ausgewählten](docs/images/overview.svg)
 
 Die Liste zeigt alle Sessions: zuerst die Agenten, die auf dich warten, dann die, die arbeiten
 oder untätig sind, und zuletzt einfache screen-Sessions. Sessions mit dem Präfix `agents:` laufen
@@ -925,26 +900,7 @@ der ersten Verbindung zeigt ssh den Fingerabdruck des Host-Schlüssels des Serve
 und `switchboard guests` zeigen ihn ebenfalls, also teile ihn Anna über einen anderen Kanal zum
 Vergleichen mit.
 
-```
-switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
-  SESSION             STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
-› 52310.payments-api  waiting  6s    detached  Do you want to proceed?
-── 52310.payments-api · window 0 · h history ───────────────────────────────────────────────────
-⏺ The refund handler now rejects negative amounts. Running the tests.
-
- Bash command
-
-   go test ./internal/refund/...
-   Run the refund tests
-
- Do you want to proceed?
- ❯ 1. Yes
-   2. Yes, and don't ask again for go test commands in ~/src/payments-api
-   3. No
-
-
-── 1-3 answer  s send  / filter  a agents  q quit ──────────────────────────────────────────────
-```
+![Die Übersicht des Gasts anna: nur die mit ihr geteilte Session, die sie beantworten kann](docs/images/guest.svg)
 
 ### Was eine Freigabe erlaubt
 

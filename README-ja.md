@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b78268e57fd1c992f93411919d9e6e1277f5e013. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob f4b78918d9b4c8dac083848dffa2ee528b40fe42. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -19,32 +19,7 @@ GNU screen セッションで動くコーディングエージェントのため
 
 switchboard は GNU screen の上に構築されています。独自のターミナルマルチプレクサーではなく、デーモンも不要で、すでにある screen セッションをそのまま使えます。必要であれば他の人を招き入れることもできます。ゲストは、switchboard 独自の小さな SSH サーバーを通じて、あなたが共有したセッションにアクセスします。
 
-```
-switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
-  SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
-› 41207.billing-api          waiting  4s    detached  Do you want to proceed?
-  agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
-  52310.payment-gateway      working  12s   detached  ~/src/payment-gateway
-  52977.k8s-operator         working  31s   detached  ~/src/k8s-operator
-  agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
-  49876.spring-batch         idle     17m   attached  ~/src/spring-batch
-  53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
-  40011.notes                -        -     detached
-── 41207.billing-api · window 0 · 5h ████▏ 84% · 7d ███   61% · pgup scroll · h history ────────
-
-⏺ Line items are rounded before they are summed now, and the new test passes.
-
- Bash command
-
-   ./mvnw -q verify -pl billing-core
-   Build and test the billing module
-
- Do you want to proceed?
- ❯ 1. Yes
-   2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
-   3. No
-── 1-3 answer  enter attach  s send  n/N new  / filter  a agents  q quit  (back: Ctrl-a d) ─────
-```
+![switchboard の概要画面: エージェントのステータス付きのセッション一覧と、選択したセッションのカラー画面](docs/images/overview.svg)
 
 リストにはすべてのセッションが表示されます。あなたを待っているエージェントが先頭に、続いて作業中またはアイドルのエージェント、最後に通常の screen セッションが並びます。`agents:` プレフィックスの付いたセッションは別のマシンで動いています。タイトルの `guests: anna (payment-gateway)` は、ゲストが接続してそのセッションを見ていることを示します。リストの下には、選択したセッションの画面が色付きで表示されます。そのタイトル行には、エージェントのアカウントの使用量上限がバーで表示されます(`5h ████▏ 84%`: ブロック 1 つが 20 % に相当し、80 % からオレンジ、90 % から赤になります)。画面に収まりきらない内容があるときは、`pgup` で遡れることを示すヒントも表示されます。
 
@@ -581,26 +556,7 @@ switchboard serve --ssh                             # the server, on port 2222
 
 その後、Anna は `ssh -p 2222 your-machine` で接続します。ユーザー名は関係ありません。最初の接続時に、ssh はサーバーのホスト鍵のフィンガープリントを表示します。`serve --ssh` と `switchboard guests` もそれを表示するので、別の経路で Anna に伝えて照合してもらってください。
 
-```
-switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
-  SESSION             STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
-› 52310.payments-api  waiting  6s    detached  Do you want to proceed?
-── 52310.payments-api · window 0 · h history ───────────────────────────────────────────────────
-⏺ The refund handler now rejects negative amounts. Running the tests.
-
- Bash command
-
-   go test ./internal/refund/...
-   Run the refund tests
-
- Do you want to proceed?
- ❯ 1. Yes
-   2. Yes, and don't ask again for go test commands in ~/src/payments-api
-   3. No
-
-
-── 1-3 answer  s send  / filter  a agents  q quit ──────────────────────────────────────────────
-```
+![ゲスト anna の概要画面: 共有されたセッションだけが表示され、応答できます](docs/images/guest.svg)
 
 ### 共有で許可されること
 

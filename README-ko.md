@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b78268e57fd1c992f93411919d9e6e1277f5e013. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob f4b78918d9b4c8dac083848dffa2ee528b40fe42. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -25,32 +25,7 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 중인 screen 세션과 그대로 함께 동작합니다. 원한다면 다른 사람을 들일 수도 있습니다. 게스트는 switchboard에
 내장된 작은 SSH 서버를 통해 여러분이 공유한 세션에 접속합니다.
 
-```
-switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
-  SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
-› 41207.billing-api          waiting  4s    detached  Do you want to proceed?
-  agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
-  52310.payment-gateway      working  12s   detached  ~/src/payment-gateway
-  52977.k8s-operator         working  31s   detached  ~/src/k8s-operator
-  agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
-  49876.spring-batch         idle     17m   attached  ~/src/spring-batch
-  53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
-  40011.notes                -        -     detached
-── 41207.billing-api · window 0 · 5h ████▏ 84% · 7d ███   61% · pgup scroll · h history ────────
-
-⏺ Line items are rounded before they are summed now, and the new test passes.
-
- Bash command
-
-   ./mvnw -q verify -pl billing-core
-   Build and test the billing module
-
- Do you want to proceed?
- ❯ 1. Yes
-   2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
-   3. No
-── 1-3 answer  enter attach  s send  n/N new  / filter  a agents  q quit  (back: Ctrl-a d) ─────
-```
+![switchboard 개요 화면: 에이전트 상태가 표시된 세션 목록과 선택한 세션의 컬러 화면](docs/images/overview.svg)
 
 목록에는 모든 세션이 표시되며, 여러분을 기다리는 에이전트가 맨 위에, 그다음 작업 중이거나 유휴 상태인
 에이전트가, 마지막으로 일반 screen 세션이 나옵니다. `agents:` 접두사가 붙은 세션은 다른 머신에서 실행되며,
@@ -823,26 +798,7 @@ switchboard serve --ssh                             # the server, on port 2222
 서버 호스트 키의 지문을 보여 줍니다. `serve --ssh`와 `switchboard guests`도 이를 보여 주므로, 다른 경로로
 Anna에게 알려 주어 비교하게 하세요.
 
-```
-switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
-  SESSION             STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
-› 52310.payments-api  waiting  6s    detached  Do you want to proceed?
-── 52310.payments-api · window 0 · h history ───────────────────────────────────────────────────
-⏺ The refund handler now rejects negative amounts. Running the tests.
-
- Bash command
-
-   go test ./internal/refund/...
-   Run the refund tests
-
- Do you want to proceed?
- ❯ 1. Yes
-   2. Yes, and don't ask again for go test commands in ~/src/payments-api
-   3. No
-
-
-── 1-3 answer  s send  / filter  a agents  q quit ──────────────────────────────────────────────
-```
+![게스트 anna의 개요 화면: 공유된 세션만 보이며 응답할 수 있습니다](docs/images/guest.svg)
 
 ### 공유로 허용되는 것
 
