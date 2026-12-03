@@ -249,6 +249,15 @@ func (h *Host) Start(dir, command string) (screen.Session, error) {
 	return screen.Session{}, fmt.Errorf("%w: guests cannot start agents", ErrNotAllowed)
 }
 
+func (h *Host) StartShell(dir string) (screen.Session, error) {
+	h.record(EventDenied, "", "start")
+	return screen.Session{}, fmt.Errorf("%w: guests cannot start sessions", ErrNotAllowed)
+}
+
+func (h *Host) CompleteDir(prefix string) ([]string, error) {
+	return nil, fmt.Errorf("%w: guests cannot start sessions", ErrNotAllowed)
+}
+
 func (h *Host) History(id string) ([]state.Event, error) {
 	if _, err := h.session(id, View); err != nil {
 		return nil, err

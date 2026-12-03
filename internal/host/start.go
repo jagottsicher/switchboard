@@ -2,8 +2,10 @@ package host
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"unicode/utf8"
 
@@ -87,23 +89,49 @@ func startAgent(dir, command string) (screen.Session, error) {
 	if strings.TrimSpace(command) == "" {
 		command = DefaultStartCommand
 	}
+	s, dir, err := startSession(dir, func(shell string) []string {
+		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
+			// csh and tcsh accept -l only as their only option.
+			return []string{shell, "-c", command}
+		}
+		return []string{shell, "-lc", command}
+	})
+	if err != nil {
+		return s, err
+	}
+	if err := MarkAgent(s.ID, dir); err != nil {
+		state.LogError("", "marking "+s.ID+" as an agent: "+err.Error())
+	}
+	return s, nil
+}
+
+// startShell starts an interactive login shell in a new detached session in dir on this machine,
+// without an agent. The session is named like the sessions of startAgent.
+func startShell(dir string) (screen.Session, error) {
+	s, _, err := startSession(dir, func(shell string) []string { return []string{shell, "-l"} })
+	return s, err
+}
+
+// startSession starts the command that args returns for the user's login shell in a new detached
+// session in dir, named after the directory. It also returns dir with the home directory expanded.
+func startSession(dir string, args func(shell string) []string) (screen.Session, string, error) {
 	dir, err := expandHome(strings.TrimSpace(dir))
 	if err != nil {
-		return screen.Session{}, err
+		return screen.Session{}, "", err
 	}
 	if dir == "" {
-		return screen.Session{}, fmt.Errorf("no directory given")
+		return screen.Session{}, "", fmt.Errorf("no directory given")
 	}
 	info, err := os.Stat(dir)
 	if err != nil {
-		return screen.Session{}, err
+		return screen.Session{}, "", err
 	}
 	if !info.IsDir() {
-		return screen.Session{}, fmt.Errorf("%s is not a directory", dir)
+		return screen.Session{}, "", fmt.Errorf("%s is not a directory", dir)
 	}
 	list, err := listSessions()
 	if err != nil {
-		return screen.Session{}, err
+		return screen.Session{}, "", err
 	}
 	taken := map[string]bool{}
 	for _, s := range list {
@@ -122,17 +150,55 @@ func startAgent(dir, command string) (screen.Session, error) {
 	if shell == "" {
 		shell = "/bin/sh"
 	}
-	args := []string{shell, "-lc", command}
-	if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
-		// csh and tcsh accept -l only as their only option.
-		args = []string{shell, "-c", command}
+	s, err := newSession(name, dir, args(shell))
+	return s, dir, err
+}
+
+// completeDir returns the directories that complete prefix, the way a shell completes a path
+// that only takes directories: each one is prefix up to its last slash, followed by the name of
+// the directory and a slash. Hidden directories are only offered when the name typed so far
+// starts with a dot. A leading "~" stands for the home directory and is kept in the results;
+// a relative prefix is relative to the working directory.
+func completeDir(prefix string) ([]string, error) {
+	if prefix == "~" {
+		return []string{"~/"}, nil
 	}
-	s, err := newSession(name, dir, args)
+	head, base := "", prefix
+	if i := strings.LastIndex(prefix, "/"); i >= 0 {
+		head, base = prefix[:i+1], prefix[i+1:]
+	}
+	dir := head
+	if dir == "" {
+		dir = "."
+	}
+	dir, err := expandHome(dir)
 	if err != nil {
-		return s, err
+		return nil, err
 	}
-	if err := MarkAgent(s.ID, dir); err != nil {
-		state.LogError("", "marking "+s.ID+" as an agent: "+err.Error())
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
 	}
-	return s, nil
+	var out []string
+	for _, e := range entries {
+		name := e.Name()
+		if !strings.HasPrefix(name, base) || (strings.HasPrefix(name, ".") && !strings.HasPrefix(base, ".")) {
+			continue
+		}
+		isDir := e.IsDir()
+		if !isDir && e.Type()&fs.ModeSymlink != 0 {
+			if info, err := os.Stat(filepath.Join(dir, name)); err == nil {
+				isDir = info.IsDir()
+			}
+		}
+		if isDir {
+			out = append(out, name)
+		}
+	}
+	// Sorted by name, so that "api" comes before "api.old" as in a shell.
+	sort.Strings(out)
+	for i, name := range out {
+		out[i] = head + name + "/"
+	}
+	return out, nil
 }

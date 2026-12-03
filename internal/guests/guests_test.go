@@ -255,6 +255,8 @@ func (i *inner) SendText(id string, _, n int, label, _, text string) error {
 	return nil
 }
 func (*inner) Start(string, string) (screen.Session, error) { return screen.Session{ID: "9.new"}, nil }
+func (*inner) StartShell(string) (screen.Session, error)    { return screen.Session{ID: "9.sh"}, nil }
+func (*inner) CompleteDir(string) ([]string, error)         { return nil, nil }
 func (*inner) History(string) ([]state.Event, error)        { return nil, nil }
 func (*inner) AttachCmd(string) *exec.Cmd                   { return exec.Command("true") }
 func (*inner) Close() error                                 { return nil }
@@ -317,6 +319,12 @@ func TestHostEnforcesAccess(t *testing.T) {
 	if _, err := h.Start("~/", ""); !errors.Is(err, ErrNotAllowed) {
 		t.Errorf("Start: %v", err)
 	}
+	if _, err := h.StartShell("~/"); !errors.Is(err, ErrNotAllowed) {
+		t.Errorf("StartShell: %v", err)
+	}
+	if _, err := h.CompleteDir("~/"); !errors.Is(err, ErrNotAllowed) {
+		t.Errorf("CompleteDir: %v", err)
+	}
 	if strings.Join(in.typed, ",") != "2.web:run the tests,2.web:green tea" {
 		t.Errorf("typed %q", in.typed)
 	}
@@ -328,7 +336,7 @@ func TestHostEnforcesAccess(t *testing.T) {
 		}
 		events = append(events, e.Event+" "+e.Session+" "+e.Detail)
 	}
-	want := "denied api send,denied api send,send web run the tests,answer web 3. Type something.: green tea,denied web attach,denied  start"
+	want := "denied api send,denied api send,send web run the tests,answer web 3. Type something.: green tea,denied web attach,denied  start,denied  start"
 	if got := strings.Join(events, ","); got != want {
 		t.Errorf("log\n got %s\nwant %s", got, want)
 	}

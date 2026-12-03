@@ -3,6 +3,7 @@ package tui
 import (
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 	"testing"
@@ -75,6 +76,8 @@ func key(s string) tea.KeyMsg {
 		return tea.KeyMsg{Type: tea.KeyDown}
 	case "ctrl+c":
 		return tea.KeyMsg{Type: tea.KeyCtrlC}
+	case "tab":
+		return tea.KeyMsg{Type: tea.KeyTab}
 	}
 	return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
 }
@@ -588,6 +591,90 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	m, cmd = update(t, m, key("esc"))
 	if m.mode != modeList || cmd != nil || len(started) != 2 {
 		t.Errorf("esc: mode %v, started %v", m.mode, started)
+	}
+}
+
+// TestStartShellWithCompletion: N starts a plain shell; on this machine the dialog starts in the
+// directory the overview was started in, and tab completes directories like a shell.
+func TestStartShellWithCompletion(t *testing.T) {
+	setup(t)
+	home, _ := os.UserHomeDir()
+	var started, completed []string
+	oShell, oComplete := startShell, completeDir
+	t.Cleanup(func() { startShell, completeDir = oShell, oComplete })
+	startShell = func(_ registry, hostName, dir string) (screen.Session, error) {
+		started = append(started, hostName+"|"+dir)
+		return screen.Session{ID: "98.api", Name: "api"}, nil
+	}
+	dirs := map[string][]string{
+		"~/dev/sw":           {"~/dev/switchboard/", "~/dev/switchboard.wiki/"},
+		"~/dev/switchboard":  {"~/dev/switchboard/", "~/dev/switchboard.wiki/"},
+		"~/dev/switchboard/": {"~/dev/switchboard/cmd/"},
+	}
+	completeDir = func(_ registry, hostName, prefix string) ([]string, error) {
+		completed = append(completed, hostName+"|"+prefix)
+		return dirs[prefix], nil
+	}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m.startDir = home + "/dev"
+
+	m, _ = update(t, m, key("N"))
+	if m.mode != modeStart || !m.startShell || m.input.Value() != "~/dev/" || m.startHost != "" {
+		t.Fatalf("mode %v, shell %v, input %q, host %q", m.mode, m.startShell, m.input.Value(), m.startHost)
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New screen in ~/dev/") || !strings.Contains(v, "tab complete") {
+		t.Errorf("footer:\n%s", v)
+	}
+	m = typeText(t, m, "sw")
+	tab := func() {
+		t.Helper()
+		var cmd tea.Cmd
+		m, cmd = update(t, m, key("tab"))
+		if cmd == nil {
+			t.Fatal("tab did not complete")
+		}
+		m, _ = update(t, m, cmd())
+	}
+	// The common part of all matches is filled in.
+	tab()
+	if m.input.Value() != "~/dev/switchboard" || len(m.completions) != 0 {
+		t.Fatalf("after the first tab: %q, %v", m.input.Value(), m.completions)
+	}
+	// Nothing more in common: the matches are listed.
+	tab()
+	if m.input.Value() != "~/dev/switchboard" {
+		t.Fatalf("after the second tab: %q", m.input.Value())
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New screen in ~/dev/switchboard  switchboard/  switchboard.wiki/") {
+		t.Errorf("footer does not list the matches:\n%s", v)
+	}
+	m = typeText(t, m, "/")
+	if len(m.completions) != 0 {
+		t.Error("typing did not clear the listed matches")
+	}
+	// A single match is completed with its slash.
+	tab()
+	if m.input.Value() != "~/dev/switchboard/cmd/" {
+		t.Fatalf("after the third tab: %q", m.input.Value())
+	}
+	// A result for an input that has changed since is dropped.
+	m, _ = update(t, m, completedMsg{prefix: "~/x", dirs: []string{"~/xyz/"}})
+	if m.input.Value() != "~/dev/switchboard/cmd/" {
+		t.Errorf("a stale completion was applied: %q", m.input.Value())
+	}
+	m, cmd := update(t, m, key("enter"))
+	m, _ = update(t, m, cmd())
+	if len(started) != 1 || started[0] != "|~/dev/switchboard/cmd/" || m.status != "Started 98.api in ~/dev/switchboard/cmd/." {
+		t.Errorf("started %v, status %q", started, m.status)
+	}
+
+	// n on this machine also starts in the directory of the overview, not next to the agent.
+	m, _ = update(t, m, key("n"))
+	if m.startShell || m.input.Value() != "~/dev/" {
+		t.Errorf("n: shell %v, input %q", m.startShell, m.input.Value())
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent in ~/dev/") {
+		t.Errorf("footer:\n%s", v)
 	}
 }
 

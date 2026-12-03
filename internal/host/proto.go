@@ -47,6 +47,9 @@ const (
 	opStart    = "start"
 	opHistory  = "history"
 	opSendText = "send_text"
+	// Added after protocol 1 shipped with start; older servers do not know them either.
+	opStartShell  = "start_shell"
+	opCompleteDir = "complete_dir"
 )
 
 type request struct {
@@ -184,6 +187,14 @@ func handle(h Host, req request) response {
 		if err == nil {
 			resp.Session = &s
 		}
+	case opStartShell:
+		var s screen.Session
+		s, err = h.StartShell(req.Dir)
+		if err == nil {
+			resp.Session = &s
+		}
+	case opCompleteDir:
+		resp.Lines, err = h.CompleteDir(req.Dir)
 	default:
 		err = fmt.Errorf("unknown operation %q", req.Op)
 	}
