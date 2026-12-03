@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 30e85f3029b7da8a1842f9d1de2798e7f3b44ab2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -383,9 +383,8 @@ switchboard                                              # open the overview
 
 디렉터리 다음에 `n`은 에이전트의 명령을 묻습니다. `claude`와 `claude --resume`을 제안하며, `up`과
 `down`으로 둘 사이를 오갈 수 있습니다. `enter`를 누르기 전에 줄을 편집해 플래그를 더하거나, 앞에 환경 변수를
-붙일 수 있습니다. 예: `ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`. `esc`는 디렉터리로 돌아갑니다.
-다음 에이전트는 마지막으로 고른 선택으로 시작합니다. 다른 명령을 제안하려면 설정 파일에 하나를 지정하거나, 고유한
-환경 변수를 가진 여러 프로필을 지정합니다. 예를 들어 에이전트의 요청을 로컬 프록시로 보내려면 다음과 같이 합니다.
+붙일 수 있습니다. `esc`는 디렉터리로 돌아갑니다. 다음 에이전트는 마지막으로 고른 선택으로 시작합니다. 다른
+명령을 제안하려면 설정 파일에 하나를 지정하거나, 각자 고유한 플래그와 환경 변수를 가진 여러 프로필을 지정합니다.
 
 ```toml
 [start]
@@ -404,7 +403,9 @@ env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 command = "aider --model sonnet"
 ```
 
-환경 변수는 `env`를 통해 명령에 전달되므로 모든 로그인 셸에서, 원격 호스트에서도 동작합니다.
+프록시 프로필은 환경 변수의 용도를 보여 주는 예시일 뿐입니다. 이 프로필은 에이전트의 요청을 같은 머신의 프록시로 보냅니다. 이 프록시는 요청을 여러 제공자에게 나누는
+OmniRoute 같은 게이트웨이일 수도, DeepSeek이나 다른 모델로 전달하는 프록시일 수도, 컨텍스트를 줄이는 프록시일 수도 있습니다. 어떤 에이전트와 그 에이전트가 읽는
+어떤 변수든 같은 방식으로 동작합니다. 환경 변수는 `env`를 통해 명령에 전달되므로 모든 로그인 셸에서, 원격 호스트에서도 동작합니다.
 
 **색상.** screen의 hardcopy에는 텍스트만 담깁니다. 화면을 색상과 함께 보여 주기 위해 switchboard는 잠시
 보이지 않는 디스플레이를 세션에 attach합니다. screen이 그 디스플레이에 창을 그리면 switchboard가 이를 기록하고,

@@ -25,7 +25,7 @@
 //	command = "claude --resume"         # run through the login shell; defaults to claude
 //
 //	[[start.profile]]                   # commands to choose from after the directory
-//	name = "headroom"
+//	name = "resume via proxy"
 //	command = "claude --resume"
 //	env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 //

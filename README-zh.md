@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 30e85f3029b7da8a1842f9d1de2798e7f3b44ab2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -286,7 +286,7 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 `tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令，从而像在终端中一样设置好 `PATH`。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
 `switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中。`~` 代表该主机上的主目录。
 
-输入目录之后，`n` 会询问智能体的命令。它提供 `claude` 和 `claude --resume`；用 `up` 和 `down` 在两者之间切换，按 `enter` 之前还可以编辑这一行，添加参数，或在前面设置环境变量，例如 `ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`。`esc` 返回目录。下一个智能体会沿用你上次的选择。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的环境变量，例如让智能体的请求经过本地代理：
+输入目录之后，`n` 会询问智能体的命令。它提供 `claude` 和 `claude --resume`；用 `up` 和 `down` 在两者之间切换，按 `enter` 之前还可以编辑这一行，添加参数，或在前面设置环境变量。`esc` 返回目录。下一个智能体会沿用你上次的选择。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的参数和环境变量：
 
 ```toml
 [start]
@@ -305,7 +305,7 @@ env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 command = "aider --model sonnet"
 ```
 
-环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
+代理配置档只是说明环境变量用途的一个例子。它把智能体的请求发送到同一台机器上的代理，这个代理可以是把请求分发给多个提供商的网关（例如 OmniRoute），可以是把请求转发给 DeepSeek 或其他模型的代理，也可以是精简上下文的代理。任何智能体及其读取的任何变量都以同样的方式工作。环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
 
 **颜色。** screen 的 hardcopy 只包含文本。为了带颜色地显示屏幕，switchboard 会短暂地把一个不可见的显示端 attach 到会话上：
 screen 为它绘制窗口，switchboard 记录下来，再 detach，然后显示结果。这个显示端的尺寸与窗口完全相同，因此智能体不会察觉到尺寸变化；会话会在极短的瞬间显示为 attached。如果这一方式不可用，总览只显示纯文本。要关闭它：

@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 68211,
-      "sha256": "73164edd991008247b9bb8988561bddab4dd4571c8d067d3644956aed15d69dc"
+      "size": 68496,
+      "sha256": "a68519f12f993736f1bc20e38f5b762f4258c159e4d08bbb9fea7b50d5b37f11"
     },
     {
       "path": "README-es.md",
-      "size": 66852,
-      "sha256": "3d55504528ee1c7b92e477a40a9a63a458e7a5e84604cc6aebc50b7484cf324a"
+      "size": 67112,
+      "sha256": "795b87af1e0757545f3bf9eedfd5d8b90d1d3def1048a0590446de9cd8ae7ca6"
     },
     {
       "path": "README-fr.md",
-      "size": 70326,
-      "sha256": "a0f7cc4186f7c6b30c396145e36b1650939e509f64646f6f577f42952c7677be"
+      "size": 70630,
+      "sha256": "6156569ddcfeb78031a991e4f988b0bf588aafe86ea2f7c445a51bd72daf45ee"
     },
     {
       "path": "README-ja.md",
-      "size": 84441,
-      "sha256": "f81717ee690776e0b0399aba3bcc2ee098a80e5bf56b857817ab484a31149e11"
+      "size": 84878,
+      "sha256": "e9dcef2a14011e93e7e1b40d54f9068ec10745f741783e3bb1e555ed35995896"
     },
     {
       "path": "README-ko.md",
-      "size": 74926,
-      "sha256": "0cf8d72e4aed34a70ab804ac6140384b24b908f4d77429a6a441f23e95521362"
+      "size": 75298,
+      "sha256": "b642d522f4cc320a51c82fce1bf90fa968607a78dda46ecee6e2aa484ac9218c"
     },
     {
       "path": "README-zh.md",
-      "size": 61154,
-      "sha256": "4db455cefa96e27cfe5855103e59761fff5a14d7389f3075e4d536f6c52f6f76"
+      "size": 61445,
+      "sha256": "f3e8eea204be3e37a0d26325b18f8e45a8a155895020d4bcc28d9db2161b268c"
     },
     {
       "path": "README.md",
-      "size": 60280,
-      "sha256": "aca3e96b6721b42b75b0fac61c32afe591cdd88f6bc90b87f2601d8d5421d2e9"
+      "size": 60537,
+      "sha256": "f47a25574368f2a5bed2ddc3ca918f6d302fc96e75c7219ee83f62ae3727c937"
     },
     {
       "path": "SECURITY.md",
@@ -248,13 +248,13 @@
     },
     {
       "path": "internal/config/config.go",
-      "size": 11146,
-      "sha256": "70c49a4fefb05e8b00ae421bd02004812cd1a3284c1a3c5375d98552d69b1670"
+      "size": 11154,
+      "sha256": "afcce98ce3858091ba79c56a68c81f19fd568425b5232dac62bcc38f10084ae2"
     },
     {
       "path": "internal/config/config_test.go",
-      "size": 4450,
-      "sha256": "0a90069d2311fb55bdc9973f9603ed62f952f667e0077402c6d62b189094ca9b"
+      "size": 4452,
+      "sha256": "270082900273f2523c63223372d8b83a64d73aca09f88342d37936d44945eb11"
     },
     {
       "path": "internal/contextindex/index.go",
@@ -738,13 +738,13 @@
     },
     {
       "path": "internal/tui/tui_test.go",
-      "size": 35992,
-      "sha256": "b916fca608eb3007f063055582c3cd56868ce4d4c00aed7eea986aaeef7cf3f7"
+      "size": 35994,
+      "sha256": "61471724f534b4efd14eef76d607a5cc50d722dc380e121fee6ce3d73f9c9a29"
     },
     {
       "path": "internal/tui/view.go",
-      "size": 19086,
-      "sha256": "1ee111a3446bacbaf4d7dff41eb106dea3f3e8bd3ebc26c0e56137d96a2bce45"
+      "size": 19094,
+      "sha256": "03ff50197beb6e2c8e6be8426efb508bd9d304c624b745eb367202c153320217"
     },
     {
       "path": "internal/vterm/testdata/fuzz/FuzzWrite/0fffa526429333dc",
@@ -13367,5 +13367,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "8ce97162782fca2f6d3352247f34bff712768a6445193c8d4b26f37ccad68fea"
+  "merkle_root": "61beac0518b11a96d12292352745df789e87539164a78d8e284a5ae765809bd9"
 }

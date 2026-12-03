@@ -402,11 +402,10 @@ as soon as it appears. `~` stands for the home directory on that host.
 
 After the directory, `n` asks for the command of the agent. It offers `claude` and
 `claude --resume`; `up` and `down` switch between them, and you can edit the line before you press
-`enter`, to add flags or to set environment variables in front, as in
-`ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`. `esc` goes back to the directory. The next agent
-starts with the choice you made last. To offer other commands, set one in the configuration file,
-or set several as profiles, with environment variables of their own, for example to send an
-agent's requests through a local proxy:
+`enter`, to add flags or to set environment variables in front. `esc` goes back to the directory.
+The next agent starts with the choice you made last. To offer other commands, set one in the
+configuration file, or set several as profiles, each with flags and environment variables of its
+own:
 
 ```toml
 [start]
@@ -425,8 +424,11 @@ env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 command = "aider --model sonnet"
 ```
 
-Environment variables reach the command through `env`, so they work with every login shell, on
-remote hosts as well.
+The proxy profile is only an example of what environment variables are for. It sends the agent's
+requests to a proxy on the same machine, which could be a gateway such as OmniRoute that routes them
+to several providers, a proxy that forwards them to DeepSeek or another model, or one that trims the
+context. Any agent and any variable it reads works the same way. Environment variables reach the
+command through `env`, so they work with every login shell, on remote hosts as well.
 
 **Colors.** A hardcopy of screen holds only text. To show a screen with its colors, switchboard
 attaches an invisible display to the session for a moment: screen draws the window for it,

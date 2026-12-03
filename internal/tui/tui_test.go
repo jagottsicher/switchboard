@@ -619,7 +619,7 @@ func TestStartAgentWithProfiles(t *testing.T) {
 	m.startDir = "/src"
 	m.startProfiles = []config.Profile{
 		{Command: "claude"},
-		{Name: "headroom", Command: "claude --resume", Env: map[string]string{"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"}},
+		{Name: "via proxy", Command: "claude --resume", Env: map[string]string{"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"}},
 	}
 	m, _ = update(t, m, key("n"))
 	m = typeText(t, m, "api")
@@ -632,7 +632,7 @@ func TestStartAgentWithProfiles(t *testing.T) {
 	if m.input.Value() != want {
 		t.Fatalf("second profile: %q", m.input.Value())
 	}
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "Command 2/2 headroom ↑↓: "+want) {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "Command 2/2 via proxy ↑↓: "+want) {
 		t.Errorf("footer:\n%s", v)
 	}
 	m = typeText(t, m, " --verbose")
