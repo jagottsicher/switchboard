@@ -12,17 +12,37 @@ import (
 )
 
 func TestSessionName(t *testing.T) {
-	for dir, want := range map[string]string{
-		"/src/billing-api":  "billing-api",
-		"/src/my.repo/":     "my-repo",
-		"/src/with space":   "with-space",
-		"/src/2026":         "agent-2026",
-		"/":                 "agent",
-		"/src/.hidden":      "hidden",
-		"/src/host:session": "host-session",
+	for _, c := range []struct{ dir, kind, want string }{
+		{"/src/billing-api", "claude", "billing-api-claude"},
+		{"/src/my.repo/", "sh", "my-repo-sh"},
+		{"/src/with space", "claude", "with-space-claude"},
+		{"/src/2026", "sh", "2026-sh"},
+		{"/", "claude", "claude"},
+		{"/src/.hidden", "sh", "hidden-sh"},
+		{"/src/host:session", "sh", "host-session-sh"},
+		{"/src/a@b", "sh", "a-b-sh"},
+		{"/src/api", "", "api-agent"},
 	} {
-		if got := sessionName(dir); got != want {
-			t.Errorf("sessionName(%q) = %q, want %q", dir, got, want)
+		if got := sessionName(c.dir, c.kind); got != c.want {
+			t.Errorf("sessionName(%q, %q) = %q, want %q", c.dir, c.kind, got, c.want)
+		}
+	}
+}
+
+func TestCommandKind(t *testing.T) {
+	for command, want := range map[string]string{
+		"claude":                       "claude",
+		"claude --resume":              "claude",
+		"/opt/bin/aider --model x":     "aider",
+		"env FOO=1 BAR=2 codex":        "codex",
+		"exec gemini":                  "gemini",
+		"FOO=1 claude":                 "claude",
+		"":                             "agent",
+		"my.agent.sh":                  "my-agent-sh",
+		strings.Repeat("x", 40) + " a": strings.Repeat("x", maxKind),
+	} {
+		if got := commandKind(command); got != want {
+			t.Errorf("commandKind(%q) = %q, want %q", command, got, want)
 		}
 	}
 }
@@ -41,9 +61,10 @@ func TestStartAgent(t *testing.T) {
 	t.Cleanup(func() { newSession, listSessions = oNew, oList })
 	listSessions = func() ([]screen.Session, error) {
 		return []screen.Session{
-			{ID: "1.api", Name: "api", State: screen.StateDetached},
-			{ID: "2.api-2", Name: "api-2", State: screen.StateAttached},
-			{ID: "3.api-3", Name: "api-3", State: screen.StateDead},
+			{ID: "1.api-agent", Name: "api-agent", State: screen.StateDetached},
+			{ID: "2.api-agent-2", Name: "api-agent-2", State: screen.StateAttached},
+			{ID: "3.api-agent-3", Name: "api-agent-3", State: screen.StateDead},
+			{ID: "4.api-sh", Name: "api-sh", State: screen.StateDetached},
 		}, nil
 	}
 	newSession = func(name, dir string, command []string) (screen.Session, error) {
@@ -55,15 +76,15 @@ func TestStartAgent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.ID != "9.api-3" || len(started) != 1 || started[0] != "api-3|"+repo+"|/bin/zsh -lc agent --resume" {
+	if s.ID != "9.api-agent-3" || len(started) != 1 || started[0] != "api-agent-3|"+repo+"|/bin/zsh -lc agent --resume" {
 		t.Errorf("started %v as %+v", started, s)
 	}
 	store, _ := state.Open("")
-	if rec, ok, _ := store.Get("9.api-3"); !ok || !rec.Agent || rec.Cwd != repo || rec.Window != "0" {
+	if rec, ok, _ := store.Get("9.api-agent-3"); !ok || !rec.Agent || rec.Cwd != repo || rec.Window != "0" {
 		t.Errorf("record = %+v, %v", rec, ok)
 	}
 
-	if _, err := startAgent(repo, ""); err != nil || !strings.HasSuffix(started[1], "-lc "+DefaultStartCommand) {
+	if _, err := startAgent(repo, ""); err != nil || started[1] != "api-claude|"+repo+"|/bin/zsh -lc "+DefaultStartCommand {
 		t.Errorf("default command: %v, %v", started, err)
 	}
 	if _, err := startAgent("~/nope", "x"); err == nil {
@@ -87,7 +108,10 @@ func TestStartShell(t *testing.T) {
 	oNew, oList := newSession, listSessions
 	t.Cleanup(func() { newSession, listSessions = oNew, oList })
 	listSessions = func() ([]screen.Session, error) {
-		return []screen.Session{{ID: "1.api", Name: "api", State: screen.StateDetached}}, nil
+		return []screen.Session{
+			{ID: "1.api-claude", Name: "api-claude", State: screen.StateDetached},
+			{ID: "2.api-sh", Name: "api-sh", State: screen.StateDetached},
+		}, nil
 	}
 	newSession = func(name, dir string, command []string) (screen.Session, error) {
 		started = append(started, name+"|"+dir+"|"+strings.Join(command, " "))
@@ -97,12 +121,12 @@ func TestStartShell(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.ID != "9.api-2" || len(started) != 1 || started[0] != "api-2|"+repo+"|/bin/zsh -l" {
+	if s.ID != "9.api-sh-2" || len(started) != 1 || started[0] != "api-sh-2|"+repo+"|/bin/zsh -l" {
 		t.Errorf("started %v as %+v", started, s)
 	}
 	// A shell is not an agent.
 	store, _ := state.Open("")
-	if rec, ok, _ := store.Get("9.api-2"); ok && rec.Agent {
+	if rec, ok, _ := store.Get("9.api-sh-2"); ok && rec.Agent {
 		t.Errorf("the shell was marked as an agent: %+v", rec)
 	}
 	if _, err := startShell("~/nope"); err == nil {
@@ -159,7 +183,7 @@ func TestCompleteDir(t *testing.T) {
 // cut at a character boundary, with room for a number.
 func TestSessionNameFitsScreen(t *testing.T) {
 	for _, dir := range []string{"/src/" + strings.Repeat("a", 120), "/src/" + strings.Repeat("ä", 60)} {
-		name := sessionName(dir)
+		name := sessionName(dir, strings.Repeat("k", 40))
 		if len(name)+len("-99") > screen.MaxNameLength || !utf8.ValidString(name) || screen.ValidateName(name) != nil {
 			t.Errorf("sessionName(%q) = %q (%d bytes)", dir, name, len(name))
 		}

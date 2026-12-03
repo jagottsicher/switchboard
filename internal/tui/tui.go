@@ -165,6 +165,7 @@ type (
 	tickMsg     struct{}
 	sessionsMsg struct {
 		host      string
+		user      string // the user switchboard runs as on the host, if it reports one
 		infos     []sessions.Info
 		warn, err error
 	}
@@ -265,6 +266,9 @@ type Model struct {
 
 	notify config.Notify   // when to ring the bell
 	listed map[string]bool // hosts that have been listed once
+	// hostUser is the user switchboard runs as on each host, as far as the host reports it. A
+	// remote user that differs from the one of this machine is shown as user@host.
+	hostUser map[string]string
 
 	startHost    string   // host to start a new agent or shell on
 	startShell   bool     // n starts an agent, N a plain shell
@@ -352,6 +356,7 @@ func New(self string, hosts ...string) Model {
 		hostErr:    map[string]error{},
 		refreshing: map[string]bool{},
 		listed:     map[string]bool{},
+		hostUser:   map[string]string{},
 	}
 }
 
@@ -630,7 +635,13 @@ func (m Model) refreshCmd(hostName string) tea.Cmd {
 	reg := m.reg
 	return func() tea.Msg {
 		infos, warn, err := collect(reg, hostName)
-		return sessionsMsg{host: hostName, infos: infos, warn: warn, err: err}
+		msg := sessionsMsg{host: hostName, infos: infos, warn: warn, err: err}
+		if h, lookupErr := reg.lookup(hostName); lookupErr == nil {
+			if u, ok := h.(interface{ User() string }); ok {
+				msg.user = u.User()
+			}
+		}
+		return msg
 	}
 }
 
@@ -799,6 +810,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case sessionsMsg:
 		var bell tea.Cmd
 		m.refreshing[msg.host] = false
+		if msg.user != "" {
+			m.hostUser[msg.host] = msg.user
+		}
 		if msg.host == "" {
 			m.loaded = true
 			m.listErr = msg.err

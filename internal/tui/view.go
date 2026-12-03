@@ -141,7 +141,28 @@ func (m Model) sessionLabel(s sessions.Info) string {
 	if m.isSelf(s) {
 		return s.ID + " (here)"
 	}
-	return s.Key()
+	return m.displayKey(s)
+}
+
+// hostLabel returns the name of a host as the overview shows it: user@host when switchboard runs
+// there as another user than on this machine, so that it is clear whose sessions they are.
+func (m Model) hostLabel(h string) string {
+	if h == "" {
+		return ""
+	}
+	if u := m.hostUser[h]; u != "" && u != m.hostUser[""] {
+		return u + "@" + h
+	}
+	return h
+}
+
+// displayKey is the key of s with the host as hostLabel shows it. It is only for showing;
+// sessions are still addressed as host:session.
+func (m Model) displayKey(s sessions.Info) string {
+	if s.Host == "" {
+		return s.Key()
+	}
+	return m.hostLabel(s.Host) + ":" + s.ID
 }
 
 func (m Model) listView(rows int) string {
@@ -294,11 +315,11 @@ func (m Model) peekView(rows int) string {
 	s, ok := m.current()
 	title := styleDim.Render("── ")
 	if ok && m.showHistory {
-		title += styleDim.Render(s.Key() + " · history (h: screen) ")
+		title += styleDim.Render(m.displayKey(s) + " · history (h: screen) ")
 	} else if ok && m.showMessages {
-		title += styleDim.Render(s.Key() + " · messages (m: screen) ")
+		title += styleDim.Render(m.displayKey(s) + " · messages (m: screen) ")
 	} else if ok {
-		title += styleDim.Render(fmt.Sprintf("%s · window %d ", s.Key(), s.Window()))
+		title += styleDim.Render(fmt.Sprintf("%s · window %d ", m.displayKey(s), s.Window()))
 		if s.Agent != nil {
 			title += limitsText(s.Agent.Limits) + limitsAge(s.Agent.Limits, s.Agent.LimitsAt)
 		}
@@ -412,7 +433,7 @@ func (m Model) footer() string {
 			prefix = "New screen"
 		}
 		if m.startHost != "" {
-			prefix += " on " + m.startHost
+			prefix += " on " + m.hostLabel(m.startHost)
 		}
 		prefix += " in "
 		if len(m.completions) > 0 {

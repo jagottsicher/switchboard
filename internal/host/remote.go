@@ -56,6 +56,7 @@ type Remote struct {
 
 	failedAt time.Time // when the connection last failed
 	lastErr  error
+	user     string // the user switchboard runs as there, from the hello line
 }
 
 // NewRemote returns the host called name, reached with `ssh alias`. binary is the path of
@@ -71,6 +72,14 @@ func NewRemote(name, alias, binary string) *Remote {
 }
 
 func (r *Remote) Name() string { return r.name }
+
+// User returns the user switchboard runs as on the host, once it has been connected to, or ""
+// before that and for servers that do not report it.
+func (r *Remote) User() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.user
+}
 
 // controlDir returns a private directory for the ssh control sockets. Its path stays short,
 // because Unix socket paths are limited to about 108 bytes.
@@ -173,6 +182,7 @@ func (r *Remote) start() error {
 		return r.fail(fmt.Errorf("%s runs switchboard %s with protocol %d, this one speaks protocol %d; "+
 			"install the same version on both machines", r.name, h.Version, h.Protocol, ProtocolVersion))
 	}
+	r.user = h.User
 	return nil
 }
 
