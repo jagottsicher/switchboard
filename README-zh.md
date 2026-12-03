@@ -1,0 +1,766 @@
+<!-- Translated from README.md, git blob b78268e57fd1c992f93411919d9e6e1277f5e013. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+[![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
+[![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
+
+[English](README.md) · [Español](README-es.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [한국어](README-ko.md) · **简体中文** · [日本語](README-ja.md)
+
+<img src="docs/images/switchboard-logo.png" alt="switchboard" width="160">
+
+# switchboard
+
+## *出发吧！*
+
+一个为运行在 GNU screen 会话中的编程智能体打造的控制室。
+
+如果你同时运行多个编程智能体，每个都在自己的 `screen` 会话里，那么为了弄清某个智能体是还在工作还是在等你输入，通常不得不从一个会话 detach，再 attach 到下一个。switchboard 则给你一个统一的总览。它列出你的会话及其中智能体的状态，无需 attach 就能显示它们屏幕上的内容。它可以向会话中输入文字、回答它们的对话框，并在你需要完整交互时用
+`screen -x` attach 上去。
+
+![一间历史悠久的发电厂控制室，配有弧形的配电控制台](docs/images/bergadder-power-plant-344231_1920.jpg)
+
+switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不需要守护进程，并且可以直接使用你已有的 screen 会话。如果你愿意，它还能让其他人进来：访客通过 switchboard 自带的一个小型 SSH 服务器访问你与他们共享的会话。
+
+```
+switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
+  SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+› 41207.billing-api          waiting  4s    detached  Do you want to proceed?
+  agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
+  52310.payment-gateway      working  12s   detached  ~/src/payment-gateway
+  52977.k8s-operator         working  31s   detached  ~/src/k8s-operator
+  agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
+  49876.spring-batch         idle     17m   attached  ~/src/spring-batch
+  53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
+  40011.notes                -        -     detached
+── 41207.billing-api · window 0 · 5h ████▏ 84% · 7d ███   61% · pgup scroll · h history ────────
+
+⏺ Line items are rounded before they are summed now, and the new test passes.
+
+ Bash command
+
+   ./mvnw -q verify -pl billing-core
+   Build and test the billing module
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
+   3. No
+── 1-3 answer  enter attach  s send  n/N new  / filter  a agents  q quit  (back: Ctrl-a d) ─────
+```
+
+列表显示所有会话：等待你的智能体排在最前，其次是正在工作或空闲的智能体，普通的 screen 会话排在最后。带有 `agents:` 前缀的会话运行在另一台机器上，标题中的 `guests: anna (payment-gateway)` 表示有一位访客已连接，正在查看该会话。列表下方，switchboard 会带颜色地显示所选会话的屏幕。它的标题行以条形图显示该智能体账户的用量限额（`5h ████▏ 84%`：每个方块代表 20 %；从 80 % 起为橙色，从 90 % 起为红色），并且当屏幕内容超出可显示范围时，提示可以用 `pgup` 向回滚动。
+
+动态演示：用 `tab` 跳到下一个等待中的智能体，拒绝一条命令并说明应该改做什么，用 `h` 查看历史，用 `n` 启动一个新智能体。
+
+![动态总览：tab、用文字回答、历史记录和新智能体](docs/images/demo.svg)
+
+## 目录
+
+- [你能做什么](#你能做什么)
+- [使用 screen 工作](#使用-screen-工作)
+- [switchboard 与 herdr](#switchboard-与-herdr)
+- [系统要求](#系统要求)
+- [安装](#安装)
+- [快速开始](#快速开始)
+- [交互式总览](#交互式总览)
+- [命令](#命令)
+- [智能体状态](#智能体状态)
+- [通知](#通知)
+- [多台主机](#多台主机)
+- [相互对话的智能体](#相互对话的智能体)
+- [访客](#访客)
+- [已知限制](#已知限制)
+- [代码结构](#代码结构)
+- [路线图](#路线图)
+- [安全](#安全)
+- [许可证](#许可证)
+
+## 你能做什么
+
+- **一眼看清所有会话。** 总览列出所有 screen 会话，并把运行着智能体的会话标记为 `waiting`、`working` 或 `idle`。等待你的智能体排在最前，`tab` 可以在它们之间逐个跳转。
+- **不 attach 也能查看。** 所选会话的屏幕会实时显示在列表下方。`peek` 在命令行上做同样的事。
+- **了解你离开期间发生了什么。** `h` 显示智能体的历史：它何时在工作、何时在等待、何时空闲，各持续了多久，用了哪些工具，以及问了什么。
+- **向会话中输入。** 无需 attach，即可发送一行文字，或者只发送 Enter。
+- **关注用量限额。** 总览显示所选智能体账户的五小时用量限额和每周用量限额已用掉多少，从 80 % 起显示为橙色，从 90 % 起显示为红色。
+- **接收提醒。** 当智能体开始等待你或结束了它的一轮工作时，switchboard 可以通过 ntfy 发送推送消息、显示桌面通知、运行你自己的命令，或在总览中响铃。
+- **回答对话框。** 当智能体请求权限或给出选项时，直接在总览中选择一个。switchboard 会让你确认选项的标签，如果对话框在此期间发生了变化，则什么也不发送。你还可以附加一段文字，告诉智能体应该改做什么，或者用自己的话回答问题。
+- **需要时再 attach。** `enter` 用 `screen -x` attach；`Ctrl-a d` 带你回到总览。
+- **启动智能体。** 在总览中按 `n`，会在你输入的目录中、在任意主机上的一个新的 detached 会话里启动智能体；
+  `N` 则在那里启动一个普通 shell；`tab` 可补全目录。新会话以目录和其中运行的程序命名，并采用你终端的尺寸。
+  `switchboard new` 在命令行上启动智能体。
+- **监控多台机器。** 你通过 ssh 可达的其他主机上的会话会出现在同一个总览中，用法完全一样。
+  `switchboard hosts install` 一步即可完成一台主机的设置。
+- **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒。限额、日志和暂停功能让这一切处于可控之中。
+- **让其他人进来。** 与同事共享会话，他们用任意 ssh 客户端连接，只能看到你共享的内容：可以只看、可以发送输入并回答对话框，或者可以 attach。他们的一切操作都会被记录，收回共享立即生效。
+- **支持多种智能体。** Claude Code、Codex 和 Gemini CLI 通过 hooks 报告状态，aider 通过其通知命令报告，任何脚本或其他智能体则可使用 `switchboard notify`。
+
+## 使用 screen 工作
+
+switchboard 假定了一种工作方式，遵循它时效果最好：
+
+1. **每个 screen 会话一个智能体。** 每个智能体运行在自己的会话中，通常每个项目或 Git 克隆一个。以项目名命名会话，因为你是通过名称来指定会话的：
+
+   ```sh
+   cd ~/src/api
+   screen -S api            # start the session, then start the agent in it
+   ```
+
+   或者一步完成，并让该会话从一开始就被标记为智能体：
+
+   ```sh
+   switchboard new api -C ~/src/api -- your-agent --resume
+   ```
+
+2. **只 detach，不退出。** 用 `Ctrl-a d` 离开会话。智能体会继续运行，即使你的 ssh 连接断开也一样，你可以随时回来。
+3. **在运行智能体的机器上工作。** 用 `ssh -t host` 登录，然后在那里启动 `switchboard`（或 `swb`）。如果想让总览本身在断线后继续运行，就把它放在一个单独的 screen 会话里启动。
+4. **只有真正需要干活时才 attach。** 用总览查看谁需要你、回答简单的对话框、发送简短的回复。想和某个智能体深入交流时用 `enter` attach，再用 `Ctrl-a d` detach 回到总览。
+
+### 为什么是 screen 而不是 tmux
+
+switchboard 只支持 GNU screen，这是有意为之：
+
+- **每个会话一个进程。** 每个 screen 会话都是一个独立的服务器。某个会话卡死、崩溃或被杀死，不会连带其他会话。
+  tmux 把一个用户的所有会话放在同一个服务器进程中；它一旦挂掉，所有智能体都会随之而去。对于一跑就是几个小时、而且常常无人值守的智能体来说，一个进程承载全部智能体，就是全部智能体的单点故障。
+- **默认不共享任何东西。** 每个 screen 会话都有自己的环境、选项和复制缓冲区。在 tmux 中，全局环境、全局选项和粘贴缓冲区属于服务器，会影响到每个会话。而 switchboard 自身在智能体之间的共享是显式的、受限的，并且有日志记录。
+- **随处可用。** 几乎在每个 Unix 系统上，包括老旧和精简的服务器，screen 要么是预装的，要么只需安装一个包；
+  switchboard 的安装包会一并安装它。
+- **switchboard 所需的一切，无需客户端或配置。** `screen -ls` 列出、`screen -X hardcopy` 读取、`screen -X stuff`
+  输入、`screen -x` 共享，适用于任何会话，包括你手动启动的会话。
+- **精确胜过广泛。** 安全地回答对话框，意味着必须确切知道复用器交付的是什么。screen 4.09 和 5 的每一个怪癖都已知、已测试并已处理；再支持第二种复用器会让这些出错面全部翻倍，而在这里一个错误就可能把错误的选项发给智能体。
+
+tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能力；
+[wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) 解释了为什么它们不会改变这一决定。你自己的终端用什么都可以；switchboard 只要求智能体运行在 screen 会话中。
+
+### 提示
+
+- **窗口。** 一个会话可以有多个窗口。通过 hooks 报告的智能体也会报告自己所在的窗口，switchboard 会读取并向该窗口输入。没有 hooks 时它使用窗口 0，因此请在第一个窗口中启动智能体，或者在 `peek`、`send` 和 `answer` 中使用 `-w`。
+- **嵌套 screen。** 如果 switchboard 运行在 screen 内部，它自己的会话会被标记为 `(here)`，且不能被 attach。从它里面 attach 出去的会话中，要用 `Ctrl-a a d` 返回，因为第一个 `Ctrl-a` 会被外层 screen 接收。
+- **回滚缓冲区。** 总览中的 `PgUp` 和 `peek -n 0` 会显示会话的回滚内容。screen 默认只保留 100 行；
+  `switchboard new` 会为它启动的会话把这个值提高到 1000。对于以其他方式启动的会话，或需要超过 1000 行时，请在 `~/.screenrc` 中设置 `defscrollback`，例如 `defscrollback 10000`；它对修改之后打开的窗口生效。
+- **多个查看者。** 你可以同时从多个终端 attach 到同一个会话，无论是通过 switchboard 还是直接用 `screen -x`。所有人都在向同一个智能体输入。
+
+## switchboard 与 herdr
+
+[herdr](https://herdr.dev) 是另一个用于在终端中运行大量编程智能体的开源工具。两者都能让你一眼看出哪个智能体在工作、哪个已完成、哪个在等你，也都能通过 ssh 访问其他机器。它们建立在不同的基础之上：
+
+- **herdr 本身就是一个终端复用器**，围绕智能体重新构建。智能体运行在它的 pane、tab 和 workspace 中，一个后台服务器在你 detach 时让它们继续运行，你还可以把多个智能体实时并排查看。
+- **switchboard 是构建在 GNU screen 之上的控制室。** 智能体运行在普通的 screen 会话中，包括你手动启动的会话，即使没有 switchboard 也会继续运行，因为 switchboard 不运行任何守护进程。你一次查看一个屏幕，真正干活时用 `screen -x` attach。
+
+| | herdr（终端应用） | switchboard |
+|---|---|---|
+| 智能体运行在 | herdr 自有服务器的 pane 中 | GNU screen 会话中，包括已有的会话 |
+| 工具不在时 | herdr 服务器保留它们；服务器完全重启后，布局会恢复，进程不会 | screen 保留它们；switchboard 没有可丢失的服务器 |
+| 同时运行多个智能体 | 平铺的 pane，实时并排显示 | 带状态的列表，外加所选智能体的实时屏幕 |
+| 状态 | 根据智能体的进程和其屏幕底部，借助针对 20 多种智能体的检测规则；部分智能体会自行报告状态 | Claude Code、Codex 和 Gemini CLI 的 hooks，aider 的通知命令，其他一切则用 `switchboard notify`；对 Claude Code 还可读取屏幕作为后备 |
+| 对话框 | 在 pane 中输入，或通过 socket API 发送按键 | 从屏幕读取，并按选项标签作答，可在总览或命令行中进行，并与对话框所显示的内容进行核对 |
+| 其他机器 | `herdr machine add`，通过 SSH，每台机器上都运行一个 herdr 服务器 | 在配置中写 `[[host]]`，通过系统 ssh 并使用 `~/.ssh/config`；两次使用之间主机上不运行任何东西 |
+| 智能体协同工作 | 一个 socket API，智能体可以通过它打开 pane、读取其他 pane、向其中输入并相互等待；其文档未描述智能体之间的访问控制 | 通过 MCP 工具传递消息和文件；由团队决定谁可以看到谁、与谁对话，空闲的智能体会被唤醒，并有限额、暂停和日志，也可跨主机；智能体从不向彼此的终端输入 |
+| 其他人 | 多个客户端可以 attach 到同一个服务器；未描述访客访问 | 通过 switchboard 自带的 SSH 服务器提供[访客](#访客)访问，按会话授予 view、send 或 attach 权限，并有审计日志 |
+| 通知 | 在 herdr 内、在终端中或以系统通知形式，带声音 | 终端响铃、桌面通知、ntfy 推送，或任意命令 |
+| 平台 | Linux、macOS、Windows | Linux、macOS 和各 BSD，凡是 GNU screen 能运行的地方 |
+| 许可证 | Apache-2.0 | AGPL-3.0 |
+
+如果你想要一个围绕智能体构建的全新终端工作区，有并排的 pane 并能检测众多智能体，herdr 适合你。如果你的智能体运行在 screen 会话中，无论在你的机器上还是在服务器上，并且应当留在那里，而你又希望无需 attach
+就能回答它们的对话框、以受限的权限让其他人进来，或让智能体在你制定的规则下协同工作，那么 switchboard 适合你。
+[wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr) 中有详细说明。
+
+关于 herdr 的事实取自 2026 年 11 月 herdr.dev 上的文档（版本 0.9.5），描述的是它的终端应用；herdr 另外还提供原生应用和移动应用。这些信息此后可能已有变化；欢迎通过 issue 提出更正。
+
+## 系统要求
+
+- Linux 或其他类 Unix 系统
+- GNU screen（已在 4.09 和 5.0 上测试）；安装包会将其作为依赖一并安装
+- 从源码构建需要 Go 1.26 或更高版本
+- 对于其他主机：无需输入密码的 ssh 访问，例如使用 ssh agent 中的密钥
+
+## 安装
+
+### 包管理器
+
+Debian、Ubuntu 及其衍生版（amd64、arm64、armhf）可以从 switchboard 带签名的 apt 仓库安装：
+
+```sh
+curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
+echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
+sudo apt update
+sudo apt install switchboard
+```
+
+Fedora、RHEL 和 openSUSE 使用 rpm 仓库：
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/yum.repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+gpgcheck=1
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo dnf install switchboard
+```
+
+在 macOS 和 Linux 上，Homebrew 可以从其 tap 安装：
+
+```sh
+brew install jagottsicher/switchboard/switchboard
+```
+
+安装包会把 GNU screen 作为依赖安装，把 `switchboard` 放到 `/usr/bin`（Homebrew：放到它自己的 `bin`），并添加简称 `swb`。更新通过常规的 `apt upgrade`、`dnf upgrade` 或 `brew upgrade` 完成。每个 release 也都附带了 `.deb` 和 `.rpm` 文件。
+
+### 发布版二进制文件
+
+每个 [release](https://github.com/jagottsicher/switchboard/releases) 都提供现成的二进制文件，适用于
+Linux（amd64、arm64、ARMv7、ARMv6）、macOS（amd64、arm64）、FreeBSD（amd64、ARMv7）、OpenBSD 和
+NetBSD（amd64、arm64）。下载适合你平台的压缩包，校验后把二进制文件放到 `PATH` 中的某个目录：
+
+```sh
+sha256sum -c --ignore-missing checksums.txt
+tar xzf switchboard_*_linux_amd64.tar.gz
+install -m 0755 switchboard ~/.local/bin/
+```
+
+更新时，用更新的 release 重复同样的步骤。
+
+### 从源码构建
+
+```sh
+go install github.com/jagottsicher/switchboard/cmd/switchboard@latest
+```
+
+二进制文件会被放到 `$(go env GOPATH)/bin`，通常是 `~/go/bin`。请确保该目录在你的 `PATH` 中。如果想安装到其他位置，比如 `~/.local/bin`，请设置 `GOBIN`。如果想获取当前开发状态而不是最新 release，请使用 `@develop`：
+
+```sh
+GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboard@develop
+```
+
+再次运行同一命令即可更新。`switchboard --version` 显示你当前的版本。
+
+### 简称 `swb`
+
+`swb` 是 switchboard 的简称。它是同一个程序：每条命令在两个名称下的行为完全相同，帮助信息会显示你所使用的名称。
+apt 和 rpm 安装包以及 Homebrew 会创建它。压缩包和 `go install` 不会，因此在这些情况下需要你自己添加简称，可以在二进制文件旁边建一个链接，或者设置一个 shell 别名：
+
+```sh
+ln -s switchboard "$(dirname "$(command -v switchboard)")/swb"  # works in scripts and over ssh
+alias swb=switchboard                                        # interactive shells only
+```
+
+链接跟随二进制文件，因此更新 switchboard 时 `swb` 也会一起更新。
+
+## 快速开始
+
+在运行智能体的机器上：
+
+```sh
+switchboard hooks install                                # agents report their status
+switchboard new api -C ~/src/api -- your-agent --resume  # or use your existing sessions
+switchboard                                              # open the overview
+```
+
+目前为 Claude Code、Codex 和 Gemini CLI 提供了 hooks；参见[智能体状态](#智能体状态)。即使没有 hooks，switchboard 仍然能从屏幕上识别 Claude Code，其他智能体则可以通过 `switchboard notify` 报告状态。
+
+## 交互式总览
+
+不带命令运行 `switchboard`（或 `swb`）即可打开总览。上半部分列出本机以及[已配置主机](#多台主机)上的所有 screen 会话，等待输入的智能体排在最上面。下半部分带颜色地显示所选会话的屏幕，并实时跟随。当你用 `PgUp` 向回滚动时，它会暂停，不带颜色地一直显示同样的行，直到你再次滚动到底部或按下 `esc`。视图的标题行还会显示所选智能体账户的[用量限额](#用量限额)。列表最多占终端的五分之二，会话更多时可以滚动；其余空间留给屏幕显示。总览每两秒刷新一次。
+
+| 按键 | 操作 |
+|---|---|
+| `↑`/`↓`、`k`/`j`、`g`/`G` | 选择会话 |
+| `tab`/`shift+tab` | 跳到下一个或上一个等待你的智能体，不限主机 |
+| `enter` | 用 `screen -x` attach；用 `Ctrl-a d` detach 后回到总览 |
+| `PgUp`/`PgDn` | 将所选会话的屏幕向回滚动到其回滚缓冲区中，再向前滚动；`esc` 返回实时屏幕 |
+| `s` | 输入一行文字，并连同 Enter 一起发送到所选会话；空行则只发送 Enter |
+| `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
+| `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
+| `n` | 启动新智能体：输入其目录，它会在所选会话所在的主机上启动；`tab` 可补全目录 |
+| `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新 screen 会话 |
+| `1`–`9` | 用该选项回答等待中的智能体的对话框，需先用 `y` 确认其标签，或用 `t` 附加一段文字 |
+| `/` | 按会话名、状态、目录或消息筛选；`esc` 清除筛选 |
+| `a` | 只显示智能体，或显示所有会话 |
+| `r` | 立即刷新（按键帮助中不显示它，因为总览会自行刷新） |
+| `q` | 退出 |
+
+当所选会话正停在一个可以读出选项的对话框中时，按键帮助会显示 `1-N answer`。按下数字后，switchboard 会重新读取对话框并询问，例如 `Answer 41207.billing-api with y, t adds text (other key cancels): 3 "No"`。只有 `y` 才会发送该选项。在发送前的那一刻，屏幕会再被读取一次，如果它显示的已不再是同一个对话框，则什么也不发送。
+
+`t` 会要求输入一段随选项一起发送的文字：
+
+- 在权限对话框中选择 "No" 之后，这段文字告诉智能体应该改做什么。switchboard 先发送选项，等到智能体显示出空的输入行，再把文字作为下一条提示词输入。如果输入行中还有你之前未发送的文字，则不会输入这段文字，以免两者被合并成一条提示词发出；
+  switchboard 会对此给出提示。
+- 问题中的 "Type something." 会在对话框中打开一个文本框。只有当屏幕显示的是同一个问题且选中项位于该选项上时，
+  switchboard 才会输入文字；只有当文本框显示的内容与输入的完全一致时，才会按下 Enter。对于这个选项，`y` 也会要求输入文字。
+
+只要对话框有可能把文字当作选项，就绝不会输入文字。如果智能体未能及时准备好，或者文本框显示的是其他内容，
+switchboard 会停止并给出提示；请 attach 上去检查。
+
+`h` 会在所选会话的屏幕和它的历史之间切换下半部分，`switchboard history` 也会输出同样的历史：
+
+```
+14:02:11      working    1m32s  Read, Bash ×2, Edit
+14:03:43      waiting      12s  Permission requested: Bash
+14:03:55      working    2m10s  Bash, Edit
+14:06:05      idle       4m06s+
+```
+
+每一行是处于某一状态的一段时间，包括开始时间、持续时长（仍在持续时带 `+`），以及智能体使用的工具或它问的内容。历史来自 hooks 和 `notify` 报告的事件，因此不发送 hook 事件的变化（例如用 Esc 中断）不会出现在其中。它涵盖会话最近的 2000 个事件；会话结束时事件日志会被删除。
+
+`n` 和 `N` 会建议总览启动时所在的目录；在其他主机上，则建议那里所选智能体所在目录的上级目录，或者主目录。
+`tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令，从而像在终端中一样设置好 `PATH`。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
+`switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中。`~` 代表该主机上的主目录。命令默认是 `claude`，除非你在配置文件中设置了其他命令：
+
+```toml
+[start]
+command = "claude --resume"
+```
+
+**颜色。** screen 的 hardcopy 只包含文本。为了带颜色地显示屏幕，switchboard 会短暂地把一个不可见的显示端 attach 到会话上：
+screen 为它绘制窗口，switchboard 记录下来，再 detach，然后显示结果。这个显示端的尺寸与窗口完全相同，因此智能体不会察觉到尺寸变化；会话会在极短的瞬间显示为 attached。如果这一方式不可用，总览只显示纯文本。要关闭它：
+
+```toml
+[overview]
+colors = false
+```
+
+通过 ssh 使用时，请用 `ssh -t host switchboard` 启动总览；没有终端时它会报错退出。交给 ssh 执行的命令不会加载你的交互式
+shell 设置，因此别名在那里不起作用，二进制文件必须位于非交互式 shell 的 `PATH` 中，或者用完整路径调用它。
+
+## 命令
+
+```sh
+switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
+switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
+switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
+switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
+switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
+switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
+switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
+switchboard notifications test                  # send a test alert to the configured channels
+switchboard hooks print|install|uninstall       # manage the agent hooks
+switchboard hosts check                         # check the configured hosts
+switchboard hosts install HOST                  # install switchboard and its hooks on a host
+switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
+switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
+switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
+```
+
+`SESSION` 是完整的 screen ID（`12345.name`）、PID 或唯一的会话名。对于已配置主机上的会话，在前面加上主机名：
+`HOST:SESSION`。`peek`、`send` 和 `answer` 使用智能体报告的窗口，除非指定了 `-w`。
+
+不带选项的 `answer` 会输出对话框的问题和选项。带选项时，它会选择标签与之完全一致（不区分大小写）的选项，并发送其数字，不附带 Enter。不接受数字：智能体收到数字会立即执行，而且不同对话框中的编号各不相同。如果给出的标签不在选项中，则什么也不发送。选项会发给当时打开着的对话框，它可能比你列出的那个更新；输出中会写明它的问题。`--text`
+像总览中的 `t` 一样附加一段文字，例如 `switchboard answer api No --text "Run the tests first"`。
+
+`list` 会把需要关注的会话排在前面。智能体的状态为以下之一：
+
+| 状态 | 含义 |
+|---|---|
+| `waiting` | 智能体需要输入或权限决定。 |
+| `working` | 智能体正在忙。 |
+| `idle` | 智能体已完成它的这一轮。 |
+| `exited` | 智能体会话已结束。 |
+| `unknown` | 会话已被标记为智能体，但尚未报告任何内容，或者它的某个菜单正处于打开状态。 |
+
+## 智能体状态
+
+switchboard 综合三种来源：智能体在其事件发生时运行的 hooks、用 `switchboard notify` 发送的消息，以及每个会话的可见屏幕。
+
+### Hooks
+
+每个 hook 都会调用 `switchboard hook`，后者为其所在的 screen 会话（由 `$STY` 和 `$WINDOW` 得出）存储该事件。
+hook 从不输出任何内容，总是以状态 0 退出，也不调用 screen，因此不会阻塞或拖慢智能体。问题会记录到状态目录（`$XDG_STATE_HOME/switchboard`，默认为 `~/.local/state/switchboard`）中的 `hook.log`。
+
+目前为 Claude Code、Codex 和 Gemini CLI 提供了 hooks，aider 则通过其通知命令报告（参见[其他智能体](#其他智能体)）。对于 Claude Code，请在每台运行智能体的机器上执行：
+
+```sh
+switchboard hooks install
+```
+
+它会显示将要修改的内容，请求确认，写入备份，并把 hooks 合并到用户设置（`~/.claude/settings.json`，或
+`$CLAUDE_CONFIG_DIR/settings.json`）中。已有的 hooks 和设置保持不变；再次运行会替换旧的 switchboard 条目，而不会添加重复项。如果设置在它询问期间发生了变化（例如被智能体写入），它将什么也不写，并让你重新运行。`--command` 用于设置另一个 hook 命令；该命令必须以参数 `hook` 运行 `switchboard` 或 `swb`，以便后续运行能识别这些条目。用 `switchboard hooks print`
+查看设置而不做任何修改，用 `switchboard hooks uninstall` 删除它们。正在运行的智能体通常会自行应用这一变化；否则请重启它们。
+
+### 其他智能体
+
+`--agent` 为 `hooks print`、`hooks install` 和 `hooks uninstall` 选择另一种智能体：
+
+| 智能体 | 命令 | hooks 写入位置 | 报告的内容 |
+|---|---|---|---|
+| Codex | `switchboard hooks install --agent codex` | `~/.codex/hooks.json`（或 `$CODEX_HOME/hooks.json`） | 工作中、等待批准、一轮结束或中断后空闲、已退出 |
+| Gemini CLI | `switchboard hooks install --agent gemini` | `~/.gemini/settings.json` | 工作中、等待批准（其 `ToolPermission` 通知）、一轮结束后空闲、已退出 |
+| aider | `switchboard hooks print --agent aider` | 用于 `~/.aider.conf.yml` 的两行配置，需要你自己添加 | 等待你输入时为空闲 |
+
+Codex 只有在你信任新 hooks 之后才会运行它们：安装后在 Codex 中打开一次 `/hooks`。
+aider 没有 hooks，只有一个在等待输入时运行的命令，因此 switchboard 只能得知它处于空闲；它看不到 aider 正在工作或请求确认。
+Codex 也会报告它的用量限额（参见[用量限额](#用量限额)）。屏幕检测和按标签回答对话框目前只支持 Claude Code；对于其他智能体，请 attach 或使用 `send`。与 Codex、Gemini CLI 和 aider 的集成遵循它们的文档，尚未在它们各自实际运行的情况下逐一试验过。
+
+### 用量限额
+
+`hooks install` 还会把 `switchboard statusline` 设为智能体的状态栏命令。智能体每次重绘状态栏时都会运行它，并把账户用量限额的使用情况传给它：五小时窗口和每周窗口，以百分比表示，并附带各自的重置时间。
+switchboard 为该 screen 会话存储这些数据，总览则在会话视图的标题行中以五格宽的条形图显示，后面跟着百分比，例如
+`· 5h ██▏   42% · 7d ████▏ 83%`。每个完整方块代表 20 %，不完整的方块以八分之一格的精度显示余数并向下取整，因此条形图显示的永远不会多于实际用量。从 80 % 起条形图显示为橙色，从 90 % 起显示为红色。自智能体报告以来已经重置的窗口不会显示。
+
+如果你已经有一个状态栏命令，它会继续运行：switchboard 用相同的输入运行它并把它的输出原样传递，`hooks uninstall`
+会把它恢复回来。如果没有，智能体的状态栏将保持为空。
+
+智能体只对订阅账户报告限额，API 密钥不会报告，并且只在会话中的第一次响应之后才报告。项目自身设置中的 `statusLine`
+优先于 `hooks install` 修改的用户设置。
+
+限额属于账户，而不属于会话。switchboard 在状态目录的 `accounts/` 中保存每个账户的最新报告，该账户的每个会话都会显示它，即使是已经空闲了几个小时的会话。一个账户就是某台主机上智能体的配置目录：`$CLAUDE_CONFIG_DIR` 或 `~/.claude`。智能体只能从自己的请求中获得新数值，因此 switchboard 不会去请求它们，也不消耗 token。当该账户没有任何会话在十分钟以上的时间内工作过时，标题行会注明这些数值有多旧，例如 `· 2h old`。
+
+Codex 没有状态栏命令，但它会在每次响应后把账户的限额写入其会话日志。Codex 的 hooks 读取该日志的末尾，并将其存储到账户
+`$CODEX_HOME` 或 `~/.codex` 名下。任何其他智能体或脚本都可以用 `notify` 报告其限额：
+
+```sh
+switchboard notify --account myagent --limit 5h=42 --limit 7d=83@1764500000
+```
+
+`--limit` 接受窗口、百分比，以及可选的重置时间（Unix 时间或 RFC 3339 格式）。不带 `--account` 时，限额只作用于该会话本身。
+
+### notify
+
+其他智能体和脚本在各自的 screen 会话中运行 `switchboard notify` 来报告状态：
+
+```sh
+switchboard notify --status waiting "Need a decision on the schema"
+switchboard notify --status idle "Build finished"
+```
+
+### 从屏幕识别状态
+
+`list` 和总览还会读取每个会话的可见屏幕，并识别 Claude Code 的各种画面：工作中（底栏提示可用 Esc 中断）、等待中（权限、问题或信任对话框）以及空闲（输入行）。对于等待中的智能体，对话框的问题会成为消息。
+
+这弥补了 hooks 无法报告的情况：用 Esc 中断或拒绝权限后，智能体不会再发送任何事件，但屏幕会重新显示输入行。它还能发现那些没有 hooks、也不是用 `switchboard new` 启动的会话中的智能体。当智能体的某个菜单（例如 `/config` 或 `/model`）处于打开状态时，状态为未知，因为这些菜单在智能体工作时也可以打开。
+
+不到五秒的 hook 事件优先于屏幕，因为屏幕会有延迟；超过五秒后，以识别出的屏幕为准。如果屏幕无法识别，则保留来自 hooks 和 `notify` 的状态。识别只使用底部几行中的纯文本，并在 Claude Code 2.1 上测试过；其他版本可能需要调整。
+
+## 通知
+
+当智能体开始等待你，或者完成了它的这一轮时，switchboard 可以提醒你。在你于 `~/.config/switchboard/config.toml`
+的 `[notify]` 部分进行设置之前，不会发出任何提醒：
+
+```toml
+[notify]
+on = ["waiting", "done"]              # which changes alert; this is the default
+delay = "10s"                         # the default; see below
+ntfy = "https://ntfy.sh/your-topic"   # push message to your phone or browser
+ntfy_token = "tk_..."                 # only for a protected topic
+desktop = true                        # notify-send on Linux, the notification center on macOS
+command = "my-alert"                  # any command, run with sh -c
+bell = true                           # the overview rings the terminal bell
+```
+
+- **提醒从哪里发出。** ntfy、`desktop` 和 `command` 由智能体所在机器上的 hooks 发送，因此请在那台机器上设置它们。无论总览是否打开，它们都能工作。`bell` 属于总览，会为它所显示的所有主机上的智能体响铃。
+- **延迟。** 只有当延迟过后智能体仍在等待或已完成时，才会发送提醒。你立即回答的对话框不会触发提醒，一轮结束后你马上输入了下一条提示词的情况也不会。发送前，switchboard 还会读取屏幕，因为在对话框中按 Esc 不会发送 hook 事件。响铃则是立即的。
+- **智能体何时算完成。** "done" 表示智能体通过其 hooks 或用 `switchboard notify --status idle` 报告了这一轮的结束。
+  `switchboard notify --status waiting` 也会触发提醒。
+- **ntfy** 能让你在任何地方收到提醒：选一个别人猜不到的主题名，在 ntfy 应用或网页中订阅它，并把它的 URL 填入 `ntfy`。自建的服务器用法相同。
+- **command** 通过环境变量获得提醒内容：`SWITCHBOARD_KIND`（`waiting` 或 `done`）、`SWITCHBOARD_TITLE`、
+  `SWITCHBOARD_MESSAGE`、`SWITCHBOARD_SESSION`、`SWITCHBOARD_HOST` 和 `SWITCHBOARD_DIR`。
+- `switchboard notifications test` 向每个渠道发送一条测试提醒，并报告哪些失败了。真实提醒中出现的问题会写入状态目录中的 `hook.log`。
+
+在 WSL 下 `desktop` 不可用，因为那里没有通知服务；请在那里使用 ntfy。旧版本的 switchboard 会拒绝包含其未知设置的配置文件，因此请先在一台机器上更新 switchboard，再往它的配置中添加 `[notify]`。
+
+## 多台主机
+
+switchboard 可以显示和控制你通过 ssh 可达的其他机器上的会话。在 `~/.config/switchboard/config.toml`
+（或 `$XDG_CONFIG_HOME/switchboard/config.toml`）中列出它们：
+
+```toml
+[[host]]
+name = "agents"                     # name in switchboard, as in agents:SESSION
+ssh = "agents.example.org"          # host alias for ssh; defaults to name
+binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
+```
+
+设置主机最快的方式是在你的机器上运行一条命令：
+
+```sh
+switchboard hosts install agents
+```
+
+它通过 ssh 用 `uname -sm` 读取主机的平台。如果与你的平台相同，就把你的 switchboard 复制过去；否则就下载同一版本、适用于该平台的 release，并用该 release 的校验和进行核对。二进制文件会放到该主机的 `binary` 路径，或者
+`~/.local/bin/switchboard`。然后它会在那里运行 `switchboard hooks install`，后者在做任何修改前都会询问（`--yes` 跳过询问，`--no-hooks` 跳过 hooks）。主机也可以是任何尚未写入配置的 ssh 主机别名；此时 switchboard
+会显示需要添加的配置行。非 release 的构建只能复制到平台相同的主机上。
+
+如果想手动设置主机：
+
+1. 安装与你机器上相同版本的 switchboard。两端会检查彼此是否使用相同的协议，不一致时会告诉你。在有 apt、dnf 或 Homebrew
+   的主机上，使用[安装包](#包管理器)最简单，包管理器还会让它保持最新。
+2. 把 `binary` 设为它的路径，除非 `switchboard` 位于那里非交互式 shell 的 `PATH` 中。通过 ssh 运行的命令不会读取你的交互式
+   shell 设置，因此其中常常缺少 `~/.local/bin` 或 `~/go/bin`。安装包会安装到 `/usr/bin`，它总是在其中。
+3. 在那里运行 `switchboard hooks install`，让该主机上的智能体报告状态。
+
+然后用 `switchboard hosts check` 检查设置。总览会把所有主机的会话一起显示；`list --all` 在命令行上做同样的事，
+`list --host NAME` 则只显示一台主机。如果 switchboard 在那里以与你本机不同的用户身份运行，总览会把它的会话显示为
+`user@host:SESSION`，例如 `deploy@ci:4711.api-claude`，以便清楚地看出它们属于谁。这只是显示方式；指定它们时仍像以前一样使用 `ci:4711.api-claude`。
+
+switchboard 只用主机别名调用系统的 `ssh`，因此你的 `~/.ssh/config` 及其中的用户、端口、密钥和跳板机都会生效。总览运行期间，每台主机保持一个 ssh 连接；switchboard 在那里启动 `switchboard serve --stdio` 并通过它交换 JSON。它不监听任何网络端口；只有[访客用的 SSH 服务器](#访客)会监听，前提是你启动了它。attach 到远程会话时运行的是
+`ssh -t HOST screen -x SESSION`，并复用该连接，ssh 会在最后一次使用后保持它打开十分钟。无法访问的主机会被标记为
+offline，并在 30 秒后重试；其他主机不会因此受到拖累。
+
+## 相互对话的智能体
+
+你会话中的智能体可以协同工作，而不只是各干各的。后端智能体告诉前端智能体新的接口已经就绪，并附上 API 描述；一个负责协调的智能体分派任务、等待其他智能体并收集它们的结果；被某个问题卡住的智能体去问写那段代码的智能体。
+switchboard 把它们连接起来，唤醒消息的接收者，并让这一切都处于你的控制之下。
+
+```sh
+switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard hooks install                          # agents report, and idle ones can be woken
+switchboard mcp install                            # agents get the tools to talk
+```
+
+然后对其中一个说，例如："When the orders endpoint works, tell the agent in web-shop how to call it."
+它会使用 switchboard 的工具找到它的同事并发送消息。web-shop 中的智能体处于空闲状态，于是 switchboard 唤醒它；它读取消息、完成工作并回复，第一个智能体随之也被唤醒。在总览中按 `m` 可以查看所选会话的对话。
+
+```
+── 52310.web-shop · messages (m: screen) ───────────────────────────────────────
+14:02:11  api-gateway → web-shop: POST /orders works on :8080, spec attached (1 file)
+14:02:12  web-shop was woken (1 unread)
+14:02:13  web-shop read 1 message
+14:05:40  web-shop → api-gateway: The checkout page calls it now; please add CORS for :3000.
+```
+
+### 团队
+
+在你设置团队之前，什么都不会共享。成员是不带 PID 的会话名，或者像 `'api-*'` 这样的模式，因此团队也会涵盖你以后用这些名称启动的会话。
+
+| 团队设置 | 成员可以 |
+|---|---|
+| `--allow see` | 看到彼此及其状态，读取彼此的屏幕和历史 |
+| `--allow talk`（默认） | 此外还能互相发送消息和文件 |
+| `--no-wake` | 消息会一直等到接收者自己查看，而不是唤醒它 |
+
+```sh
+switchboard team                                   # list the teams
+switchboard team add watchers 'api-*' monitor --allow see
+switchboard team remove shop web-shop              # one member
+switchboard team remove shop                       # the whole team
+```
+
+团队保存在 `~/.config/switchboard/teams.toml` 中，该文件必须属于你，且不得被其他用户写入。
+
+### 智能体能做什么
+
+`switchboard mcp` 是一个由智能体启动的 MCP 服务器。它从 screen 的环境中得知智能体所在的会话，并提供以下工具：
+
+| 工具 | 作用 |
+|---|---|
+| `list_agents` | 智能体所在团队中的同事，包括状态、当前消息或问题，以及目录 |
+| `read_screen`, `read_history` | 某个同事显示的内容和做过的事 |
+| `send_message` | 一条消息，可附带文件，也可作为对某条消息的回复 |
+| `read_inbox` | 已到达的消息 |
+| `wait_for_message` | 等待回复 |
+| `wait_for_agent` | 等到某个同事不再工作 |
+
+消息以来自同事的身份到达智能体，绝不会被当作用户的话，服务器还会要求智能体保持消息简短并适时结束对话。文件会被复制到接收者的邮箱中，因此即使发送者之后修改了文件，接收者收到的也仍是原样。
+
+### 唤醒
+
+当有消息发给空闲的智能体时，switchboard 会用一条写明发送者的简短提示唤醒它；随后智能体用自己的工具读取消息。对于 Claude Code，这在智能体停在提示符处等待时即可生效，靠的是 `hooks install` 设置的一个 hook，它在每轮结束后在后台等待。
+Codex 和 Gemini CLI 无法以这种方式唤醒；它们会在下一轮结束时得知有新邮件。唤醒从不向会话中输入内容，因此不会意外地回答某个对话框。
+
+为了让被唤醒的智能体能够自行读取和回复，`mcp install` 会提议允许 switchboard 的工具，而无需每次都弹出权限提示。否则，被唤醒的智能体会停在权限提示处，你可以像回答其他对话框一样在总览中回答它。
+
+### 可控
+
+- 每条消息、每次拒绝、唤醒和暂停都会写入状态目录中的 `talk.jsonl`；`switchboard talk log` 可以显示它。
+- 限额会阻止原地兜圈子的智能体：一次对话内 20 次回复，每个发送者十分钟内 30 条消息，每个智能体一小时内 20 次唤醒，每条消息 16 KB、8 个文件和 25 MB。
+- `switchboard talk pause` 会立即停止所有消息和所有唤醒，总览会显示 "talk paused"，直到执行 `switchboard talk resume`。
+- `switchboard talk send SESSION "text"`、`talk inbox` 和 `talk log` 在 shell 中实现与这些工具相同的功能；来自任何会话之外的 shell 的消息会被标记出来。
+
+### 配置智能体
+
+| 智能体 | `switchboard mcp install --agent …` | 唤醒 |
+|---|---|---|
+| Claude Code | `claude`（默认）：`claude mcp add --scope user`，并可按需添加一条允许规则 | 空闲时 |
+| Codex | `codex`：在 `~/.codex/config.toml` 中添加一个传递 `STY` 和 `WINDOW` 的 `[mcp_servers.switchboard]` 部分 | 一轮结束时 |
+| Gemini CLI | `gemini`：在 `~/.gemini/settings.json` 的 `mcpServers` 中添加一个条目 | 一轮结束时 |
+
+`switchboard mcp uninstall` 会将其再次移除。智能体必须运行在 screen 会话中，而且正在运行的智能体只有在重启后才会加载新的 MCP 服务器。
+
+### 不同主机上的智能体
+
+团队可以跨越 switchboard 所知道的[主机](#多台主机)。用 `HOST:SESSION` 指定另一台主机上的会话，主机名取自配置：
+
+```sh
+switchboard team add release api-gateway build:'web-*' --allow talk
+```
+
+主机之间的消息通过一台能访问所有主机的机器上的中继传递，通常就是你运行总览的那台机器。总览打开期间由它进行中继；
+`switchboard talk relay` 可以在没有总览的情况下保持中继运行，安装包还将其作为 systemd 用户服务提供：
+
+```sh
+systemctl --user enable --now switchboard-relay
+```
+
+中继每隔几秒从每台主机获取等待中的消息，用本机的团队进行核对，把每条消息放进接收者所在主机上的邮箱，然后才从发送者所在主机上删除它。它还会告诉每台主机，其上的智能体可以看到其他主机上的哪些智能体及其状态，因此 `list_agents` 会把它们显示为 `build:52310.web-shop`。发给另一台主机上智能体的消息会立即进入队列，几秒钟后到达；接收者会像收到本地消息一样被唤醒，它的回复也会沿原路返回。
+
+- 主机之间由中继所在机器的团队来决定；各主机上的团队只决定其自身会话之间的事。中继用其配置中的 `[talk] name`，或者用主机名，来称呼自己所在的机器：
+
+  ```toml
+  [talk]
+  name = "laptop"   # this machine in teams of other hosts, as laptop:SESSION
+  relay = true      # the overview relays; false leaves it to switchboard talk relay
+  ```
+
+- 中继会根据获取消息的来源主机，自行为每个发送者标注主机。智能体无法冒充自己位于另一台主机上。
+- 如果某台主机无法访问，它的消息会等待，发给它的消息会不断重试，直到它恢复。24 小时后，或者如果接收会话已结束、或没有任何团队允许这条消息，则立即由 switchboard 给发送者发一条说明，告知消息未能送达。
+- 如果在投递后连接中断，中继可能会再次投递某条消息；接收者会丢弃已经收到过的内容。
+- 跨主机的 `see` 会显示智能体的状态、当前消息和目录。它的屏幕和历史保留在它自己的主机上。
+- 发往其他主机的文件，每条消息合计最多 8 MB。
+- 每台主机都需要相同版本的 switchboard，并在那里完成 `hooks install` 和 `mcp install`。发往 switchboard 版本过旧的主机的消息会附带一条说明退回给发送者，中继也会提示一次该主机需要更新。在中继所在机器上执行 `switchboard talk pause` 会停止主机之间的所有消息。
+
+### 团队能防护什么
+
+团队、限额和日志用于防范失误、循环和欠考虑的指令。它们并不能把智能体彼此隔离：所有智能体都以同一个用户身份运行，一个有意为之的进程可以设置 `$STY` 来冒充另一个会话。消息是来自同事的请求，好的智能体也会这样对待它，但只应把你信任其能共同工作的智能体放进同一个团队。参见 [SECURITY.md](SECURITY.md)。
+
+## 访客
+
+访客是可以查看和使用你所选定会话的其他人，比如审查智能体工作的同事、在你不在时回答它问题的人，或者临时接手一段时间的人。他们用任意 ssh 客户端连接到 switchboard 在自己端口上运行的一个小型 SSH 服务器，并直接进入总览，总览中只显示你与他们共享的会话。他们得不到 shell，也不涉及系统的 sshd。
+
+```sh
+switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
+switchboard share payments-api anna --allow send    # what Anna may see and do
+switchboard serve --ssh                             # the server, on port 2222
+```
+
+之后 Anna 用 `ssh -p 2222 your-machine` 连接。用户名无关紧要。首次连接时，ssh 会显示服务器主机密钥的指纹；
+`serve --ssh` 和 `switchboard guests` 也会显示它，请通过其他渠道告诉 Anna，以便她进行比对。
+
+```
+switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
+  SESSION             STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+› 52310.payments-api  waiting  6s    detached  Do you want to proceed?
+── 52310.payments-api · window 0 · h history ───────────────────────────────────────────────────
+⏺ The refund handler now rejects negative amounts. Running the tests.
+
+ Bash command
+
+   go test ./internal/refund/...
+   Run the refund tests
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for go test commands in ~/src/payments-api
+   3. No
+
+
+── 1-3 answer  s send  / filter  a agents  q quit ──────────────────────────────────────────────
+```
+
+### 共享允许什么
+
+共享通过不带 PID 的 screen 名称或像 `'api-*'` 这样的模式来指定会话，因此也会涵盖你以后以该名称启动的会话。再次共享会更改访问权限。
+
+| 访问权限 | 访客可以 |
+|---|---|
+| `view` | 在总览中看到该会话、它的屏幕和历史 |
+| `send` | 此外还能发送文字并回答它的对话框 |
+| `attach` | 此外还能用 `screen -x` attach 到它，并用 `Ctrl-a d` detach |
+
+访客的总览只提供共享所允许的按键，服务器还会再次检查每个请求，因此访客无法通过其他途径做更多事情。访客只能看到本机的会话，看不到你其他主机上的会话，也不能启动智能体。
+
+更改会立即生效，对已连接的访客也是如此：`switchboard unshare` 会对他们隐藏该会话，失去 attach 权限的访客会被 detach
+（会话继续运行），`switchboard guests remove` 会断开该访客的连接。你的总览会在标题中显示谁已连接以及他们正在查看哪个会话；
+`switchboard guests` 会列出访客、他们的共享和他们的连接。
+
+### 连接到服务器
+
+访客仅凭公钥来识别。用户名和连接的来源地址都不起作用，因此访客如何到达服务器并不重要：
+
+- 在同一网络或 VPN 中，例如 Tailscale 或 WireGuard：`ssh -p 2222 your-machine`。
+- 在路由器之后：把路由器的一个端口转发到你机器的 2222 端口。
+- 通过访客可以使用的跳板机：`ssh -J jump.example.org -p 2222 your-machine`。
+- 如果你的机器完全无法被访问，就从它向一台你们双方都能访问的服务器建立隧道，
+  `ssh -N -R 2222:localhost:2222 server.example.org`，访客则用 `ssh -J server.example.org -p 2222 localhost` 连接。
+
+访客可以一次性把这些写进 `~/.ssh/config`：
+
+```
+Host jens-agents
+    HostName your-machine.example.org
+    Port 2222
+    # ProxyJump jump.example.org
+```
+
+服务器在所有网络接口的 2222 端口上监听。如果要使用其他端口，或只监听某一个接口（例如 Tailscale 地址），请在 `config.toml` 中或用 `--listen` 设置：
+
+```toml
+[guests]
+listen = "100.64.0.1:2222"
+```
+
+### 让服务器长期运行
+
+使用 deb 或 rpm 安装包时，服务器以 systemd 用户服务的形式提供：
+
+```sh
+systemctl --user enable --now switchboard-guests
+loginctl enable-linger    # keep it running while you are logged out
+```
+
+使用 Homebrew 时，`brew services start switchboard` 可以做到同样的事。其他安装方式下，把
+[`packaging/systemd/switchboard-guests.service`](packaging/systemd/switchboard-guests.service) 复制到
+`~/.config/systemd/user/`，并调整 `ExecStart` 中的路径。服务不会读取你的 shell 配置文件：如果你在那里设置了 `SCREENDIR`
+或某个 `XDG_*` 目录，也要在服务中设置（`systemctl --user edit switchboard-guests`，然后写 `Environment=…`），否则服务器看到的会话和访客会与你看到的不同。服务器必须以其所共享会话的所属用户身份运行，并拒绝以 root 身份运行。它的主机密钥在首次启动时创建为 `~/.config/switchboard/ssh_host_ed25519_key`；访客和共享保存在
+`~/.config/switchboard/guests.toml` 中，该文件由命令维护，服务器会在它每次变化时重新读取。该文件必须属于你，它及其所在目录都不得被其他用户写入（你自己的用户组拥有写权限是可以的）；否则服务器会拒绝该文件，不让任何人进入。
+
+### 记录与拒绝的内容
+
+`switchboard guests log` 显示访客做过的事：连接、发送的每段文字、每次回答、每次 attach 和 detach，以及被拒绝的尝试，包括使用未知密钥的连接。日志是状态目录中的 `guests.jsonl`。
+
+服务器只提供总览所需的功能。它只接受公钥，不接受密码，并拒绝命令（`ssh host ls`）、sftp 和 scp、双向端口转发、
+agent 转发以及没有终端的连接。停止响应的访客会被断开连接。尚未完成认证的连接有 10 秒时间，并拥有一个单独的小型连接池；池满时最旧的连接会被丢弃，因此静默的连接无法把访客挡在门外。
+
+请注意共享意味着什么：`send` 和 `attach` 让访客能够以你的身份运行命令。智能体会照吩咐行事，而在已 attach 的会话中按
+`Ctrl-a c` 会打开一个 shell。访客 attach 期间，screen 还可能把会话窗口调整为访客终端的尺寸，就像对待任何第二个显示端一样。只把 `send` 和 `attach` 共享给你愿意让其使用你账户的人；参见 [SECURITY.md](SECURITY.md)。
+
+## 已知限制
+
+- `peek`、从屏幕识别状态以及总览的回滚都依赖 `screen -X hardcopy`。screen 4.09 在 hardcopy 中只保存每个字符的低字节，因此变音字母和其他 Latin-1 字符能正确显示，但框线字符以及 Latin-1 之外的其他符号会显示为乱码。总览中的实时屏幕以另一种方式带颜色读取，能正确显示它们。
+- `send` 会转义 screen 会解释的字符（`\`、`^`、`$`），并把长文本拆分成多块发送，因为 screen 会静默丢弃长度超过约
+  760 字节的 `stuff` 参数。
+- 用量限额来自使用订阅账户的 Claude Code、通过会话日志得到的 Codex，以及任何用 `notify --limit` 报告限额的其他智能体。
+  Gemini CLI 和 aider 不向其他程序提供它们的限额。这些数值的新旧程度取决于该账户任一会话的最后一次请求。
+- 从屏幕识别状态和回答对话框目前只支持 Claude Code。Codex 和 Gemini CLI 通过它们的 hooks 报告，aider 通过其通知命令报告，任何其他智能体或脚本则通过 `switchboard notify` 报告。
+- 没有 hooks 时，switchboard 不知道会话中哪个窗口在运行智能体，因此读取窗口 0。
+- 对话框的选项取决于具体对话框：创建文件时 "No" 是选项 3，而对 shell 命令则是选项 4。这就是 `answer` 和总览按标签作答的原因。
+- 信任对话框没有编号，并且预选了 "No, exit"，因此直接按 Enter 会让智能体退出。它无法通过 switchboard 回答；请 attach 后回答。当窗口过窄、对话框的选项折行到无法读取时，以及选项超过 9 个时，情况也是如此。
+- 在窄窗口中，如果一个折行的问题其续行以大写字母开头（例如文件名），则只会从那一行开始显示。选项不受影响。
+- 状态的持续时间是用显示它的那台机器的时钟计算的，因此主机之间时钟不一致会使远程会话的时间出现偏差。
+- 访客看到的是他们所连接的 SSH 服务器所在机器上的会话；你其他主机上的会话只有在那里也运行服务器时才能共享。
+- 当访客通过跳板机或隧道连接时，访客日志显示的是跳板机或隧道的地址，而不是访客本人的地址。
+- 只有 Claude Code 的智能体能在空闲时被唤醒；Codex 和 Gemini CLI 会在下一轮结束时得知有新邮件，而且它们的设置遵循各自的文档，尚未在它们实际运行的情况下试验过。
+- 智能体在其最后一轮之后会等待邮件 23 小时；此后，消息会一直等到该智能体的下一轮。
+- `hosts install` 把 `uname -sm` 映射到平台。64 位 ARM 上的 NetBSD 报告 `evbarm`，ARMv7 上的 FreeBSD 报告 `arm`；对于它们，它会提示不认识该架构。请在那里用 release 压缩包安装 switchboard。
+- 只有当 hardcopy 全部是合法的 UTF-8 时，它才会被当作 UTF-8 读取。屏幕上只要有一个其他字节，switchboard 就会把整个屏幕当作 Latin-1 读取；此时智能体无法被识别，在那一行消失之前也无法回答它的对话框。
+- 在 screen 4.09 中，无法向 "Type something." 文本框中回答 Latin-1 之外的文字，因为 hardcopy 不会把它显示为已输入的样子；此时 switchboard 会在提交之前停止。
+- 当所有者重命名一个有访客 attach 着的会话时，即使新名称未被共享，该 attach 也会一直持续到访客 detach 为止。
+- 不同主机上的智能体需要一个为所有主机服务的中继。如果两台机器互相把对方列为主机并且都在中继，则每台机器都会把自己的视图告诉各主机，两台机器的团队都可能对某条消息做出决定；请在除一台之外的所有机器上，在 `[talk]` 中设置 `relay = false`。
+
+## 代码结构
+
+调用图显示 `switchboard` 命令调用了哪些函数，并按包分组。它由 `scripts/callgraph.sh` 使用
+[go-callvis](https://github.com/ofabry/go-callvis) 生成。在添加、删除或移动调用的修改之后，请运行该脚本并提交新的
+`docs/images/callgraph.svg`；如果提交的文件已过期，`Callgraph and code index` 工作流就会失败。单独打开该 SVG 即可放大查看。
+
+![switchboard 调用图](docs/images/callgraph.svg)
+
+[docs/code-index.json](docs/code-index.json) 是为工具和智能体生成的源码索引：每个文件及其大小和 SHA-256、基于它们的
+Merkle 根、各 Go 包及其导入，以及声明的函数、方法、类型、常量和变量及其所在行。`go run ./cmd/gen-context-index` 会重新生成它；它涵盖 git 所跟踪的文件，如果提交的索引已过期，同一个工作流也会失败。
+
+## 路线图
+
+[跨主机对话](#不同主机上的智能体)的智能体已经完成。欢迎通过 issue 提出关于下一步的想法。
+
+## 安全
+
+能访问智能体的终端，就意味着能以该智能体的用户身份运行代码。任何能向会话发送输入的人都能做该用户能做的任何事，这也包括拥有 `send` 或 `attach` 权限的访客。详情以及如何报告漏洞，请参见 [SECURITY.md](SECURITY.md)。
+
+## 许可证
+
+[GNU Affero General Public License v3.0](LICENSE)
