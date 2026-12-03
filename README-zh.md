@@ -9,7 +9,7 @@
 
 # switchboard
 
-## *出发吧！*
+## *Here we go!*
 
 一个为运行在 GNU screen 会话中的编程智能体打造的控制室。
 

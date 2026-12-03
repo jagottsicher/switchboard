@@ -9,7 +9,7 @@
 
 # switchboard
 
-## *자, 시작합니다!*
+## *Here we go!*
 
 GNU screen 세션에서 실행되는 코딩 에이전트를 위한 관제실입니다.
 
