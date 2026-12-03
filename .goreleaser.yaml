@@ -79,6 +79,8 @@ archives:
       - LICENSE
       - README.md
       - SECURITY.md
+      - src: internal/config/example.toml
+        dst: config.example.toml
 
 checksum:
   name_template: "checksums.txt"
@@ -117,6 +119,12 @@ nfpms:
           mode: 0o644
       - src: SECURITY.md
         dst: /usr/share/doc/switchboard/SECURITY.md
+        file_info:
+          mode: 0o644
+      # Every setting commented out; switchboard writes the same file to
+      # ~/.config/switchboard/config.toml the first time the overview starts.
+      - src: internal/config/example.toml
+        dst: /usr/share/doc/switchboard/config.example.toml
         file_info:
           mode: 0o644
       # The SSH server for guests as a user service; it is not enabled unless you enable it.

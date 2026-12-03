@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/tui"
 )
 
@@ -27,6 +28,9 @@ func progName(arg0 string) string {
 
 // runTUI starts the interactive overview. Swappable for tests.
 var runTUI = tui.Run
+
+// createConfig writes the example configuration file if there is none. Swappable for tests.
+var createConfig = config.Create
 
 // isTerminal reports whether f is a terminal. Swappable for tests.
 var isTerminal = func(f *os.File) bool {
@@ -60,6 +64,9 @@ func newRootCmd() *cobra.Command {
 				return errors.New("the interactive overview needs a terminal " +
 					"(use ssh -t for remote hosts); for scripts, use a command such as list")
 			}
+			// The overview creates the configuration file with commented examples, so that there is
+			// a file to edit; it starts without one if that fails.
+			_, _, _ = createConfig()
 			return runTUI()
 		},
 	}

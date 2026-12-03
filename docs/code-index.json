@@ -43,8 +43,8 @@
     },
     {
       "path": ".goreleaser.yaml",
-      "size": 7275,
-      "sha256": "baa666609d8873cd0f290608b676473a0b5bfa1ef3b792c22646eadb852ec662"
+      "size": 7644,
+      "sha256": "1a94c7126bc730f346223fa03dc72285cc77fda0604badaaec5e8ebbf60106ba"
     },
     {
       "path": "LICENSE",
@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 68496,
-      "sha256": "a68519f12f993736f1bc20e38f5b762f4258c159e4d08bbb9fea7b50d5b37f11"
+      "size": 69198,
+      "sha256": "9990116895e8474fea3c6dfbc5b2648d2f391cbb3ad83455644046ab5c67434f"
     },
     {
       "path": "README-es.md",
-      "size": 67112,
-      "sha256": "795b87af1e0757545f3bf9eedfd5d8b90d1d3def1048a0590446de9cd8ae7ca6"
+      "size": 67819,
+      "sha256": "3d8a271366c69fb4412945fff304a4cc2ef7616beeacb00272aac9fc0be68931"
     },
     {
       "path": "README-fr.md",
-      "size": 70630,
-      "sha256": "6156569ddcfeb78031a991e4f988b0bf588aafe86ea2f7c445a51bd72daf45ee"
+      "size": 71368,
+      "sha256": "061a9132b9ee28302149fd462cfb696d380b2541dce76d6e81b9f8d7361adb3b"
     },
     {
       "path": "README-ja.md",
-      "size": 84878,
-      "sha256": "e9dcef2a14011e93e7e1b40d54f9068ec10745f741783e3bb1e555ed35995896"
+      "size": 85772,
+      "sha256": "adef07bac07e1faf130c76c5c9d403b89a176314a6bf679ac9b450bb359b7ac2"
     },
     {
       "path": "README-ko.md",
-      "size": 75298,
-      "sha256": "b642d522f4cc320a51c82fce1bf90fa968607a78dda46ecee6e2aa484ac9218c"
+      "size": 76007,
+      "sha256": "6d9809dda813f0992b3ac95414131b44e43db861d3985b43999d1feee9f38c31"
     },
     {
       "path": "README-zh.md",
-      "size": 61445,
-      "sha256": "f3e8eea204be3e37a0d26325b18f8e45a8a155895020d4bcc28d9db2161b268c"
+      "size": 62079,
+      "sha256": "2c3c164859a50d3a44c88e391561e60996f0a934138235596d0d5dc864b97328"
     },
     {
       "path": "README.md",
-      "size": 60537,
-      "sha256": "f47a25574368f2a5bed2ddc3ca918f6d302fc96e75c7219ee83f62ae3727c937"
+      "size": 61192,
+      "sha256": "883e1b52717b3bed69abe654973f081e8e3f351402c593818dc0dfbff98bc459"
     },
     {
       "path": "SECURITY.md",
@@ -158,13 +158,13 @@
     },
     {
       "path": "cmd/switchboard/root.go",
-      "size": 2383,
-      "sha256": "12c943ea0378e17028b2e131fb4507f9a4bbc3d54071515d0a70fb8184939feb"
+      "size": 2744,
+      "sha256": "e53ab83c603d83497a33b6348ef9a100303092c2a79acb19a8c8c4dc2885a101"
     },
     {
       "path": "cmd/switchboard/root_test.go",
-      "size": 1588,
-      "sha256": "bbbe5eee93cb2f65b945fc7a14362a4ee098e976fbfc79c57bd2f3e1d1ad6b3b"
+      "size": 1888,
+      "sha256": "df763f50393888900ecb2fb9e0140ac2cc1fb6310885689b5fa579fff55982f6"
     },
     {
       "path": "cmd/switchboard/screen_cmds.go",
@@ -248,13 +248,18 @@
     },
     {
       "path": "internal/config/config.go",
-      "size": 11154,
-      "sha256": "afcce98ce3858091ba79c56a68c81f19fd568425b5232dac62bcc38f10084ae2"
+      "size": 12231,
+      "sha256": "311fc03def4b79f5af20a260405767bfc14e28c27b455d5814aea472fc2efdf9"
     },
     {
       "path": "internal/config/config_test.go",
-      "size": 4452,
-      "sha256": "270082900273f2523c63223372d8b83a64d73aca09f88342d37936d44945eb11"
+      "size": 6463,
+      "sha256": "93cbbe64c276e00dd89e2dcfc4971070ecb54123bda6dc64d439752a1d402145"
+    },
+    {
+      "path": "internal/config/example.toml",
+      "size": 2413,
+      "sha256": "fbcaa958e88af7ec6aed07cd65d28a63b052dfe4c6b07c61cb38a2d478559625"
     },
     {
       "path": "internal/contextindex/index.go",
@@ -960,6 +965,7 @@
         "internal/config/config_test.go"
       ],
       "imports": [
+        "embed",
         "errors",
         "fmt",
         "github.com/BurntSushi/toml",
@@ -2033,49 +2039,56 @@
       "file": "cmd/switchboard/root.go",
       "name": "longName",
       "kind": "const",
-      "line": 15
+      "line": 16
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/root.go",
       "name": "shortName",
       "kind": "const",
-      "line": 16
+      "line": 17
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/root.go",
       "name": "progName",
       "kind": "function",
-      "line": 21
+      "line": 22
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/root.go",
       "name": "runTUI",
       "kind": "var",
-      "line": 29
+      "line": 30
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/root.go",
+      "name": "createConfig",
+      "kind": "var",
+      "line": 33
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/root.go",
       "name": "isTerminal",
       "kind": "var",
-      "line": 32
+      "line": 36
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/root.go",
       "name": "terminalSize",
       "kind": "var",
-      "line": 38
+      "line": 42
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/root.go",
       "name": "newRootCmd",
       "kind": "function",
-      "line": 48
+      "line": 52
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -3017,21 +3030,21 @@
       "file": "internal/config/config.go",
       "name": "Host",
       "kind": "type",
-      "line": 67
+      "line": 68
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Config",
       "kind": "type",
-      "line": 74
+      "line": 75
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Talk",
       "kind": "type",
-      "line": 86
+      "line": 87
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3039,14 +3052,14 @@
       "name": "RelayOn",
       "kind": "method",
       "receiver": "Talk",
-      "line": 96
+      "line": 97
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Overview",
       "kind": "type",
-      "line": 99
+      "line": 100
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3054,21 +3067,21 @@
       "name": "ColorsOn",
       "kind": "method",
       "receiver": "Overview",
-      "line": 106
+      "line": 107
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "DefaultGuestsListen",
       "kind": "const",
-      "line": 109
+      "line": 110
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Guests",
       "kind": "type",
-      "line": 112
+      "line": 113
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3076,28 +3089,28 @@
       "name": "ListenAddr",
       "kind": "method",
       "receiver": "Guests",
-      "line": 118
+      "line": 119
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Start",
       "kind": "type",
-      "line": 126
+      "line": 127
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Profile",
       "kind": "type",
-      "line": 136
+      "line": 137
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "envName",
       "kind": "var",
-      "line": 146
+      "line": 147
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3105,7 +3118,7 @@
       "name": "validate",
       "kind": "method",
       "receiver": "Profile",
-      "line": 148
+      "line": 149
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3113,7 +3126,7 @@
       "name": "Label",
       "kind": "method",
       "receiver": "Profile",
-      "line": 164
+      "line": 165
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3121,42 +3134,42 @@
       "name": "Line",
       "kind": "method",
       "receiver": "Profile",
-      "line": 174
+      "line": 175
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "shellQuote",
       "kind": "function",
-      "line": 188
+      "line": 189
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "AlertWaiting",
       "kind": "const",
-      "line": 197
+      "line": 198
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "AlertDone",
       "kind": "const",
-      "line": 198
+      "line": 199
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "DefaultAlertDelay",
       "kind": "const",
-      "line": 202
+      "line": 203
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Notify",
       "kind": "type",
-      "line": 205
+      "line": 206
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3164,7 +3177,7 @@
       "name": "Alerts",
       "kind": "method",
       "receiver": "Notify",
-      "line": 220
+      "line": 221
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3172,7 +3185,7 @@
       "name": "HookChannels",
       "kind": "method",
       "receiver": "Notify",
-      "line": 225
+      "line": 226
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3180,7 +3193,7 @@
       "name": "DelayDuration",
       "kind": "method",
       "receiver": "Notify",
-      "line": 230
+      "line": 231
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3188,28 +3201,42 @@
       "name": "validate",
       "kind": "method",
       "receiver": "Notify",
-      "line": 238
+      "line": 239
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Path",
       "kind": "function",
-      "line": 260
+      "line": 261
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/config.go",
+      "name": "Example",
+      "kind": "var",
+      "line": 277
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/config.go",
+      "name": "Create",
+      "kind": "function",
+      "line": 282
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "Load",
       "kind": "function",
-      "line": 273
+      "line": 309
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config.go",
       "name": "load",
       "kind": "function",
-      "line": 281
+      "line": 317
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3217,7 +3244,7 @@
       "name": "Host",
       "kind": "method",
       "receiver": "Config",
-      "line": 327
+      "line": 363
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -3274,6 +3301,20 @@
       "name": "TestLoadStartProfiles",
       "kind": "function",
       "line": 132
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/config_test.go",
+      "name": "TestExampleIsEmptyAndValidWhenUncommented",
+      "kind": "function",
+      "line": 175
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/config_test.go",
+      "name": "TestCreate",
+      "kind": "function",
+      "line": 208
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/contextindex",
@@ -13367,5 +13408,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "7c9ef3381dcbc7ff8151fe856ef6776bcce04af221ff53501786af79312950ca"
+  "merkle_root": "1d614a0679e588cc95dccf27401772d8a7cc3e6815f3fb308050dd6bf4a6df40"
 }
