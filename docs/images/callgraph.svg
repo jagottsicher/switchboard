@@ -2821,7 +2821,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd -->
 <g id="node40" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd</title>
-<g id="a_node40"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd | defined in hosts_cmd.go:68&#10;at hosts_cmd.go:81: calling [github.com/spf13/cobra.ExactArgs]&#10;at hosts_cmd.go:121: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hosts_cmd.go:122: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hosts_cmd.go:121: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at hosts_cmd.go:122: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
+<g id="a_node40"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd | defined in hosts_cmd.go:68&#10;at hosts_cmd.go:81: calling [github.com/spf13/cobra.ExactArgs]&#10;at hosts_cmd.go:130: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hosts_cmd.go:131: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hosts_cmd.go:130: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at hosts_cmd.go:131: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M7343.927,-176.2C7343.927,-176.2 7226.073,-176.2 7226.073,-176.2 7220.073,-176.2 7214.073,-170.2 7214.073,-164.2 7214.073,-164.2 7214.073,-152.2 7214.073,-152.2 7214.073,-146.2 7220.073,-140.2 7226.073,-140.2 7226.073,-140.2 7343.927,-140.2 7343.927,-140.2 7349.927,-140.2 7355.927,-146.2 7355.927,-152.2 7355.927,-152.2 7355.927,-164.2 7355.927,-164.2 7355.927,-170.2 7349.927,-176.2 7343.927,-176.2"/>
 <text text-anchor="middle" x="7285" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newHostsInstallCmd</text>
 </a>
@@ -2848,7 +2848,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge161" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge161"><a xlink:title="at hosts_cmd.go:121: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hosts_cmd.go:122: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge161"><a xlink:title="at hosts_cmd.go:130: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hosts_cmd.go:131: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M7335.3974,-140.1065C7346.038,-136.9404 7357.2894,-134.067 7368,-132.2 7662.923,-80.7921 7744.0196,-141.9489 8041,-104.2 8114.3974,-94.8705 8196.7619,-76.4188 8254.9047,-62.0242"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="8255.8905,-65.3856 8264.746,-59.5692 8254.1962,-58.5937 8255.8905,-65.3856"/>
 </a>
@@ -2875,7 +2875,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVar -->
 <g id="edge162" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVar</title>
-<g id="a_edge162"><a xlink:title="at hosts_cmd.go:121: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]">
+<g id="a_edge162"><a xlink:title="at hosts_cmd.go:130: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]">
 <path fill="none" stroke="#8b4513" d="M7270.4688,-140.0438C7254.9764,-120.6866 7230.3079,-89.8643 7212.7684,-67.9493"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7215.4104,-65.6491 7206.4292,-60.0288 7209.9452,-70.0232 7215.4104,-65.6491"/>
 </a>
@@ -2884,7 +2884,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVarP -->
 <g id="edge163" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHostsInstallCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVarP</title>
-<g id="a_edge163"><a xlink:title="at hosts_cmd.go:122: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
+<g id="a_edge163"><a xlink:title="at hosts_cmd.go:131: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
 <path fill="none" stroke="#8b4513" d="M7225.6384,-140.1057C7191.6296,-128.8771 7148.574,-113.1796 7112,-95.2 7094.7767,-86.7331 7076.67,-75.5863 7061.6956,-65.6843"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7063.5245,-62.6965 7053.2713,-60.0276 7059.6223,-68.5079 7063.5245,-62.6965"/>
 </a>
