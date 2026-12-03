@@ -52,9 +52,39 @@
       "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
     },
     {
+      "path": "README-de.md",
+      "size": 67944,
+      "sha256": "7c3c3b6586d67de0b80d504206443d88d6e9f4a33ee300ef44cc24861299e5d9"
+    },
+    {
+      "path": "README-es.md",
+      "size": 66615,
+      "sha256": "32f3ad8723a4150e0aabbc32548a2ca3ca9e3fe45a2e29257ab3d981e0dbd458"
+    },
+    {
+      "path": "README-fr.md",
+      "size": 69910,
+      "sha256": "4948ff83c2f776c163dc3af1156d9229b6e3c7d6a4606228057fa83e97326d4a"
+    },
+    {
+      "path": "README-ja.md",
+      "size": 83663,
+      "sha256": "0b1a7583e3cad26cd8079e93666b1c2458e6ad75a3da9beebab366e5a0d229d3"
+    },
+    {
+      "path": "README-ko.md",
+      "size": 74486,
+      "sha256": "476b3852c22fae264c4f2e760cbb05681cc7fc785accd9aa8a062d3f3ac950fd"
+    },
+    {
+      "path": "README-zh.md",
+      "size": 61167,
+      "sha256": "8ecdb7dc1a40ba3c9576b9d22649c4c3b983455e3989aa9c2c9945f151bdbc0c"
+    },
+    {
       "path": "README.md",
-      "size": 59952,
-      "sha256": "7373fa6a08cc524ba67f91546e3f95cda2a1a4d96f7c983d12ea7b41e99c403c"
+      "size": 60196,
+      "sha256": "3d911ba4bda941342aa046fbe08efee62e60d53fe405a2111b8161dc5042926e"
     },
     {
       "path": "SECURITY.md",
@@ -12959,5 +12989,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "3b44d8af0327e653182ab59b1e99150ea013bdfa7e4e02917824eaa89eab78a7"
+  "merkle_root": "db451b989700a4b67d276a26a605185536a9595de49d843dbd4324b0c0a17565"
 }

@@ -1,0 +1,702 @@
+<!-- Translated from README.md, git blob b78268e57fd1c992f93411919d9e6e1277f5e013. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+[![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
+[![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
+
+[English](README.md) · [Español](README-es.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [한국어](README-ko.md) · [简体中文](README-zh.md) · **日本語**
+
+<img src="docs/images/switchboard-logo.png" alt="switchboard" width="160">
+
+# switchboard
+
+## *さあ、始めましょう!*
+
+GNU screen セッションで動くコーディングエージェントのためのコントロールルームです。
+
+複数のコーディングエージェントをそれぞれ専用の `screen` セッションで動かしていると、あるエージェントがまだ作業中なのか、入力を待っているのかを確かめるためだけに、いったんデタッチして次のセッションにアタッチし直す必要があります。switchboard は、その代わりにひとつのオーバービューを提供します。セッションをエージェントのステータス付きで一覧表示し、アタッチせずに画面の内容を表示します。セッションに入力を送り、ダイアログに回答し、本格的な操作が必要なときは `screen -x` でアタッチします。
+
+![湾曲した配電盤のデスクが並ぶ、歴史ある発電所のコントロールルーム](docs/images/bergadder-power-plant-344231_1920.jpg)
+
+switchboard は GNU screen の上に構築されています。独自のターミナルマルチプレクサーではなく、デーモンも不要で、すでにある screen セッションをそのまま使えます。必要であれば他の人を招き入れることもできます。ゲストは、switchboard 独自の小さな SSH サーバーを通じて、あなたが共有したセッションにアクセスします。
+
+```
+switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
+  SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+› 41207.billing-api          waiting  4s    detached  Do you want to proceed?
+  agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
+  52310.payment-gateway      working  12s   detached  ~/src/payment-gateway
+  52977.k8s-operator         working  31s   detached  ~/src/k8s-operator
+  agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
+  49876.spring-batch         idle     17m   attached  ~/src/spring-batch
+  53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
+  40011.notes                -        -     detached
+── 41207.billing-api · window 0 · 5h ████▏ 84% · 7d ███   61% · pgup scroll · h history ────────
+
+⏺ Line items are rounded before they are summed now, and the new test passes.
+
+ Bash command
+
+   ./mvnw -q verify -pl billing-core
+   Build and test the billing module
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
+   3. No
+── 1-3 answer  enter attach  s send  n/N new  / filter  a agents  q quit  (back: Ctrl-a d) ─────
+```
+
+リストにはすべてのセッションが表示されます。あなたを待っているエージェントが先頭に、続いて作業中またはアイドルのエージェント、最後に通常の screen セッションが並びます。`agents:` プレフィックスの付いたセッションは別のマシンで動いています。タイトルの `guests: anna (payment-gateway)` は、ゲストが接続してそのセッションを見ていることを示します。リストの下には、選択したセッションの画面が色付きで表示されます。そのタイトル行には、エージェントのアカウントの使用量上限がバーで表示されます(`5h ████▏ 84%`: ブロック 1 つが 20 % に相当し、80 % からオレンジ、90 % から赤になります)。画面に収まりきらない内容があるときは、`pgup` で遡れることを示すヒントも表示されます。
+
+動作の様子: `tab` で次の待機中エージェントへ移動し、コマンドを拒否して代わりにすべきことを伝え、`h` で履歴を確認し、`n` で新しいエージェントを起動します。
+
+![動作中のオーバービュー: tab、テキスト付きの回答、履歴、新しいエージェント](docs/images/demo.svg)
+
+## 目次
+
+- [できること](#できること)
+- [screen での作業](#screen-での作業)
+- [switchboard と herdr](#switchboard-と-herdr)
+- [動作要件](#動作要件)
+- [インストール](#インストール)
+- [クイックスタート](#クイックスタート)
+- [対話型オーバービュー](#対話型オーバービュー)
+- [コマンド](#コマンド)
+- [エージェントのステータス](#エージェントのステータス)
+- [通知](#通知)
+- [複数のホスト](#複数のホスト)
+- [互いに会話するエージェント](#互いに会話するエージェント)
+- [ゲスト](#ゲスト)
+- [既知の制限](#既知の制限)
+- [コード構成](#コード構成)
+- [ロードマップ](#ロードマップ)
+- [セキュリティ](#セキュリティ)
+- [ライセンス](#ライセンス)
+
+## できること
+
+- **すべてのセッションをひと目で確認。** オーバービューはすべての screen セッションを一覧表示し、エージェントが動いているセッションに `waiting`、`working`、`idle` の印を付けます。あなたを待っているエージェントが先頭に来て、`tab` で次々と移動できます。
+- **アタッチせずに確認。** 選択したセッションの画面が、リストの下にライブで表示されます。コマンドラインでは `peek` が同じことを行います。
+- **離席中に起きたことを確認。** `h` はエージェントの履歴を表示します。いつ作業し、待機し、アイドルだったのか、それがどれだけ続いたのか、どのツールを使い、何を尋ねたのかがわかります。
+- **セッションに入力。** アタッチせずに、1 行のテキストや Enter だけを送れます。
+- **使用量上限を監視。** オーバービューは、選択したエージェントのアカウントについて 5 時間と週単位の使用量上限がどれだけ使われているかを表示します。80 % からはオレンジ、90 % からは赤で表示されます。
+- **アラートを受け取る。** エージェントがあなたを待ち始めたとき、またはターンを終えたときに、switchboard は ntfy 経由のプッシュメッセージ送信、デスクトップ通知の表示、任意のコマンドの実行、オーバービューでのベル鳴動を行えます。
+- **ダイアログに回答。** エージェントが許可を求めたり選択肢を提示したりしたら、オーバービューから選択できます。switchboard はラベルの確認を求め、その間にダイアログが変わっていた場合は何も送信しません。テキストを添えて、エージェントが代わりにすべきことを伝えたり、質問に自分の言葉で答えたりすることもできます。
+- **必要なときにアタッチ。** `enter` で `screen -x` によりアタッチし、`Ctrl-a d` でオーバービューに戻ります。
+- **エージェントを起動。** オーバービューで `n` を押すと、入力したディレクトリで新しいデタッチ状態のセッションにエージェントを起動します。どのホストでも可能で、`N` なら同じ場所で通常のシェルを起動します。`tab` でディレクトリを補完できます。新しいセッションにはディレクトリと実行内容にちなんだ名前が付き、ターミナルのサイズが適用されます。コマンドラインでは `switchboard new` でエージェントを起動します。
+- **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard hosts install` でホストを 1 ステップでセットアップできます。
+- **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。上限、ログ、一時停止によって全体を制御下に置けます。
+- **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
+- **複数のエージェントに対応。** Claude Code、Codex、Gemini CLI はフック経由で、aider は通知コマンド経由で、その他のスクリプトやエージェントは `switchboard notify` でステータスを報告します。
+
+## screen での作業
+
+switchboard はひとつの作業スタイルを前提としており、それに沿うと最もよく機能します。
+
+1. **1 つの screen セッションに 1 つのエージェント。** 各エージェントは専用のセッションで動かし、通常はプロジェクトまたは Git クローンごとに 1 つにします。セッションは名前で指定するので、プロジェクトにちなんだ名前を付けてください。
+
+   ```sh
+   cd ~/src/api
+   screen -S api            # start the session, then start the agent in it
+   ```
+
+   または、最初からエージェントとして印を付けたセッションを 1 ステップで作成します。
+
+   ```sh
+   switchboard new api -C ~/src/api -- your-agent --resume
+   ```
+
+2. **終了せず、デタッチする。** セッションからは `Ctrl-a d` で離れます。エージェントは ssh 接続が切れても動き続け、いつでも戻ってこられます。
+3. **エージェントを動かしているマシン上で作業する。** `ssh -t host` でログインし、そこで `switchboard`(または `swb`)を起動します。接続が切れてもオーバービュー自体を動かし続けたい場合は、専用の screen セッションの中で起動してください。
+4. **アタッチは本格的な作業のときだけ。** オーバービューを使って誰があなたを必要としているかを確認し、簡単なダイアログに答え、短い返信を送ります。エージェントとじっくりやり取りしたいときは `enter` でアタッチし、`Ctrl-a d` でデタッチしてオーバービューに戻ります。
+
+### tmux ではなく screen を使う理由
+
+switchboard は意図的に GNU screen だけをサポートしています。
+
+- **セッションごとに 1 プロセス。** screen のセッションはそれぞれが独立したサーバーです。あるセッションがハングしても、クラッシュしても、強制終了されても、他のセッションを巻き込みません。tmux はユーザーのすべてのセッションを 1 つのサーバープロセスで保持するため、それが落ちるとすべてのエージェントが道連れになります。何時間も、しばしば無人で動き続けるエージェントにとって、全員を抱える 1 つのプロセスは全員にとっての単一障害点です。
+- **デフォルトでは何も共有しない。** screen の各セッションは、独自の環境変数、オプション、コピーバッファーを持ちます。tmux では、グローバル環境、グローバルオプション、ペーストバッファーはサーバーに属し、すべてのセッションに及びます。switchboard 自身によるエージェント間の共有は、明示的で、制限され、記録されます。
+- **どこでも使える。** screen は、古いサーバーや最小構成のサーバーを含め、ほぼすべての Unix システムにプリインストールされているか、パッケージ 1 つで導入できます。switchboard のパッケージは screen も一緒にインストールします。
+- **switchboard に必要なものが、クライアントや設定なしでそろう。** `screen -ls` で一覧表示、`screen -X hardcopy` で読み取り、`screen -X stuff` で入力、`screen -x` で共有ができます。手動で起動したセッションを含め、どのセッションでも可能です。
+- **広さより正確さ。** ダイアログに安全に回答するには、マルチプレクサーが何を渡してくるかを正確に把握している必要があります。screen 4.09 と 5 の癖はすべて把握され、テストされ、対処されています。2 つ目のマルチプレクサーを加えると、こうした箇所がすべて倍になり、そこでのミスはエージェントに誤った選択を送ることにつながります。
+
+tmux には、より高機能な `capture-pane` やスクリプティングといった強みがあります。それでも判断が変わらない理由は [wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) で説明しています。自分のターミナルには好きなものを使ってください。switchboard が必要とするのは、エージェントが screen セッションで動いていることだけです。
+
+### ヒント
+
+- **ウィンドウ。** 1 つのセッションは複数のウィンドウを持てます。フック経由で報告するエージェントは自分のウィンドウも報告し、switchboard はそのウィンドウを読み取り、そこに入力します。フックがない場合はウィンドウ 0 を使うので、エージェントは最初のウィンドウで起動するか、`peek`、`send`、`answer` で `-w` を指定してください。
+- **入れ子の screen。** switchboard を screen の中で動かしている場合、そのセッション自身には `(here)` の印が付き、アタッチできません。そこからアタッチしたセッションから戻るには `Ctrl-a a d` を使います。最初の `Ctrl-a` は外側の screen に渡るためです。
+- **スクロールバック。** オーバービューの `PgUp` と `peek -n 0` は、セッションのスクロールバックを表示します。screen はデフォルトで 100 行しか保持しませんが、`switchboard new` は自分が起動するセッションについてこれを 1000 行に増やします。別の方法で起動したセッションや、1000 行を超えて保持したい場合は、`~/.screenrc` で `defscrollback` を設定してください(例: `defscrollback 10000`)。変更後に開いたウィンドウに適用されます。
+- **複数の閲覧者。** 同じセッションに、複数のターミナルから同時にアタッチできます。switchboard からでも、`screen -x` で直接でも構いません。全員が同じエージェントに入力することになります。
+
+## switchboard と herdr
+
+[herdr](https://herdr.dev) は、ターミナルで多数のコーディングエージェントを動かすための、もうひとつのオープンソースツールです。どちらも、どのエージェントが作業中で、どれが完了し、どれがあなたを待っているかをひと目で示し、どちらも ssh で他のマシンにアクセスできます。ただし、土台が異なります。
+
+- **herdr は独自のターミナルマルチプレクサーで**、エージェントを中心に作り直されています。エージェントは herdr のペイン、タブ、ワークスペースで動き、デタッチしてもバックグラウンドのサーバーがそれらを動かし続け、複数のエージェントを並べてライブで見られます。
+- **switchboard は GNU screen の上に載ったコントロールルームです。** エージェントは手動で起動したものも含め通常の screen セッションで動き、デーモンを持たない switchboard がなくても動き続けます。一度に見る画面は 1 つで、本格的な作業には `screen -x` でアタッチします。
+
+| | herdr(ターミナルアプリ) | switchboard |
+|---|---|---|
+| エージェントが動く場所 | herdr 独自のサーバーのペイン | GNU screen セッション(既存のものも可) |
+| ツールが落ちたとき | herdr サーバーがエージェントを保持する。サーバーを完全に再起動するとレイアウトは戻るが、プロセスは戻らない | screen がエージェントを保持する。switchboard には失われるサーバーがない |
+| 複数のエージェントを同時に | タイル状のペインを並べてライブ表示 | ステータス付きのリストと、選択したエージェントのライブ画面 |
+| ステータス | エージェントのプロセスと画面下部を、20 以上のエージェント向けの検出ルールで判定。一部のエージェントは自ら状態を報告する | Claude Code、Codex、Gemini CLI のフック、aider の通知コマンド、それ以外は `switchboard notify`。Claude Code では画面の読み取りをフォールバックとして使用 |
+| ダイアログ | ペインに入力するか、ソケット API 経由でキーを送る | 画面から読み取り、選択肢のラベルで回答する。オーバービューからでもコマンドラインからでも可能で、ダイアログの表示内容と照合して確認する |
+| 他のマシン | `herdr machine add`、SSH 経由、各マシンに herdr サーバーが必要 | 設定の `[[host]]`、システムの ssh と `~/.ssh/config` を使用。利用していない間はホスト上で何も動かない |
+| エージェント同士の協調 | エージェントがペインを開き、他のペインを読み、入力し、互いを待つためのソケット API。ドキュメントにはエージェント間のアクセス制御の記述がない | MCP ツールによるメッセージとファイル。誰が誰を見て誰と話せるかはチームで決まり、アイドル中のエージェントは起こされる。上限、一時停止、ログがあり、ホストをまたいでも機能する。エージェントが互いのターミナルに入力することはない |
+| 他の人 | 複数のクライアントが 1 つのサーバーにアタッチできる。ゲストアクセスについての記述はない | switchboard 独自の SSH サーバーを通じた[ゲスト](#ゲスト)。セッションごとに閲覧、送信、アタッチを設定でき、監査ログもある |
+| 通知 | herdr 内で、ターミナルまたはシステム通知として、サウンド付き | ターミナルベル、デスクトップ、ntfy プッシュ、または任意のコマンド |
+| プラットフォーム | Linux、macOS、Windows | Linux、macOS、BSD 系。GNU screen が動く場所ならどこでも |
+| ライセンス | Apache-2.0 | AGPL-3.0 |
+
+エージェントを中心に作られた新しいターミナルワークスペースで、ペインを並べ、多数のエージェントを検出したいなら herdr が向いています。エージェントが手元のマシンやサーバーの screen セッションで動いていて、今後もそうあるべきで、アタッチせずにダイアログに答えたい、権限を絞って他の人を招き入れたい、あるいは自分で決めたルールの下でエージェントを協調させたいなら、switchboard が向いています。詳細は [wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr) にあります。
+
+herdr に関する記述は、2026 年 11 月時点の herdr.dev のドキュメント(バージョン 0.9.5)に基づいており、そのターミナルアプリについてのものです。herdr には別途ネイティブアプリとモバイルアプリもあります。内容はその後変わっている可能性があります。訂正は issue で歓迎します。
+
+## 動作要件
+
+- Linux またはその他の Unix 系システム
+- GNU screen(4.09 と 5.0 でテスト済み)。パッケージは依存関係としてこれをインストールします
+- ソースからビルドする場合は Go 1.26 以降
+- 他のホストを使う場合: パスワード入力なしの ssh アクセス(例: ssh エージェントに登録した鍵)
+
+## インストール
+
+### パッケージマネージャー
+
+Debian、Ubuntu およびその派生ディストリビューション(amd64、arm64、armhf)では、署名付きの apt リポジトリから switchboard をインストールします。
+
+```sh
+curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
+echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
+sudo apt update
+sudo apt install switchboard
+```
+
+Fedora、RHEL、openSUSE では rpm リポジトリを使います。
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/yum.repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+gpgcheck=1
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo dnf install switchboard
+```
+
+macOS と Linux では、Homebrew が tap からインストールします。
+
+```sh
+brew install jagottsicher/switchboard/switchboard
+```
+
+パッケージは依存関係として GNU screen をインストールし、`switchboard` を `/usr/bin`(Homebrew では独自の `bin`)に配置し、短縮名 `swb` を追加します。更新はいつもの `apt upgrade`、`dnf upgrade`、`brew upgrade` で行えます。`.deb` と `.rpm` ファイルは各リリースにも添付されています。
+
+### リリースバイナリ
+
+各 [リリース](https://github.com/jagottsicher/switchboard/releases) には、Linux(amd64、arm64、ARMv7、ARMv6)、macOS(amd64、arm64)、FreeBSD(amd64、ARMv7)、OpenBSD と NetBSD(amd64、arm64)向けのビルド済みバイナリがあります。お使いのプラットフォーム用のアーカイブをダウンロードして検証し、バイナリを `PATH` に含まれるディレクトリに置いてください。
+
+```sh
+sha256sum -c --ignore-missing checksums.txt
+tar xzf switchboard_*_linux_amd64.tar.gz
+install -m 0755 switchboard ~/.local/bin/
+```
+
+更新するには、新しいリリースで同じ手順を行います。
+
+### ソースから
+
+```sh
+go install github.com/jagottsicher/switchboard/cmd/switchboard@latest
+```
+
+バイナリは `$(go env GOPATH)/bin`、通常は `~/go/bin` に置かれます。このディレクトリが `PATH` に含まれていることを確認してください。`~/.local/bin` など別の場所にインストールするには `GOBIN` を設定します。最新リリースではなく現在の開発版を使うには `@develop` を指定します。
+
+```sh
+GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboard@develop
+```
+
+更新するには同じコマンドをもう一度実行します。`switchboard --version` で現在のバージョンを確認できます。
+
+### 短縮名 `swb`
+
+`swb` は switchboard の短縮名です。同じプログラムなので、どのコマンドもどちらの名前でも同じように動作し、ヘルプには使った名前が表示されます。apt と rpm のパッケージ、および Homebrew はこれを作成します。アーカイブと `go install` は作成しないので、その場合はバイナリの隣にリンクを作るか、シェルのエイリアスとして、自分で短縮名を追加してください。
+
+```sh
+ln -s switchboard "$(dirname "$(command -v switchboard)")/swb"  # works in scripts and over ssh
+alias swb=switchboard                                        # interactive shells only
+```
+
+リンクはバイナリを指すので、switchboard を更新すると `swb` も更新されます。
+
+## クイックスタート
+
+エージェントを動かしているマシン上で次を実行します。
+
+```sh
+switchboard hooks install                                # agents report their status
+switchboard new api -C ~/src/api -- your-agent --resume  # or use your existing sessions
+switchboard                                              # open the overview
+```
+
+フックは Claude Code、Codex、Gemini CLI 向けに提供されています。[エージェントのステータス](#エージェントのステータス) を参照してください。フックがなくても switchboard は画面から Claude Code を認識でき、他のエージェントは `switchboard notify` で報告できます。
+
+## 対話型オーバービュー
+
+コマンドを付けずに `switchboard`(または `swb`)を実行すると、オーバービューが開きます。上部には、このマシンと[設定済みのホスト](#複数のホスト)のすべての screen セッションが一覧表示され、入力を待っているエージェントが先頭に来ます。下部には、選択したセッションの画面が色付きで表示され、ライブで追従します。`PgUp` で遡っている間は追従が一時停止し、最後までスクロールし直すか `esc` を押すまで、同じ行を色なしで表示し続けます。ビューのタイトル行には、選択したエージェントのアカウントの[使用量上限](#使用量の上限)も表示されます。リストはターミナルの最大 5 分の 2 を占め、セッションがそれより多いときはスクロールします。残りは画面表示のために空けておかれます。オーバービューは 2 秒ごとに更新されます。
+
+| キー | 操作 |
+|---|---|
+| `↑`/`↓`, `k`/`j`, `g`/`G` | セッションを選択 |
+| `tab`/`shift+tab` | あなたを待っている次または前のエージェントへ移動(どのホストでも) |
+| `enter` | `screen -x` でアタッチ。`Ctrl-a d` でデタッチするとオーバービューに戻る |
+| `PgUp`/`PgDn` | 選択したセッションの画面をスクロールバックへ遡り、また進める。`esc` でライブ画面に戻る |
+| `s` | 1 行入力し、Enter 付きで選択したセッションに送る。空行なら Enter だけを送る |
+| `h` | 選択したエージェントの画面の代わりに履歴を表示、もう一度押すと戻る |
+| `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
+| `n` | 新しいエージェントを起動: ディレクトリを入力すると、選択したセッションのホストで起動する。`tab` でディレクトリを補完 |
+| `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しい screen セッションを起動 |
+| `1`–`9` | 待機中エージェントのダイアログにその選択肢で回答。`y` でラベルを確認するか、`t` でテキストを添える |
+| `/` | セッション名、ステータス、ディレクトリ、メッセージで絞り込み。`esc` で絞り込みを解除 |
+| `a` | エージェントのみ、またはすべてのセッションを表示 |
+| `r` | 今すぐ更新(オーバービューは自動で更新されるため、キーヘルプには表示されない) |
+| `q` | 終了 |
+
+選択したセッションが、選択肢を読み取れるダイアログで待機しているとき、キーヘルプに `1-N answer` が表示されます。数字を押すと、switchboard はダイアログを読み直し、たとえば `Answer 41207.billing-api with y, t adds text (other key cancels): 3 "No"` のように尋ねます。選択肢を送るのは `y` だけです。送信の直前にもう一度画面を読み取り、同じダイアログが表示されていなければ何も送りません。
+
+`t` は、選択肢に添えるテキストを尋ねます。
+
+- 許可ダイアログで "No" を選んだ後は、テキストでエージェントが代わりにすべきことを伝えます。switchboard は選択肢を送り、エージェントが空の入力行を表示するまで待ってから、テキストを次のプロンプトとして入力します。入力行に未送信のテキストが残っている場合は、両者が 1 つのプロンプトとして送られないよう、テキストを入力せずにその旨を知らせます。
+- 質問ダイアログの "Type something." は、ダイアログ内にテキストフィールドを開きます。switchboard は、画面に同じ質問が表示され、その選択肢が選択されている場合にのみテキストを入力し、フィールドに入力どおりのテキストが表示されている場合にのみ Enter を押します。この選択肢では、`y` でもテキストを尋ねます。
+
+ダイアログがテキストを選択肢として受け取る可能性がある間は、テキストを入力することはありません。エージェントの準備が時間内に整わない場合や、フィールドに別の内容が表示されている場合、switchboard は処理を止めてその旨を知らせます。アタッチして確認してください。
+
+`h` は下部の表示を、選択したセッションの画面とその履歴との間で切り替えます。履歴は `switchboard history` でも出力できます。
+
+```
+14:02:11      working    1m32s  Read, Bash ×2, Edit
+14:03:43      waiting      12s  Permission requested: Bash
+14:03:55      working    2m10s  Bash, Edit
+14:06:05      idle       4m06s+
+```
+
+各行は 1 つのステータスにあった期間を表し、開始時刻、継続時間(継続中は `+`)、エージェントが使ったツールまたは尋ねた内容を示します。履歴はフックと `notify` が報告するイベントから作られるので、Esc による中断のようにフックイベントを送らない変化は含まれません。セッションの最新 2000 件のイベントが対象で、イベントログはセッションの終了時に削除されます。
+
+`n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ターミナルと同じように `PATH` が設定されるよう、ホストのログインシェルを通じてコマンドを実行します。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。`~` はそのホストのホームディレクトリを表します。設定ファイルで別のコマンドを指定しない限り、コマンドは `claude` です。
+
+```toml
+[start]
+command = "claude --resume"
+```
+
+**色。** screen のハードコピーにはテキストしか含まれません。画面を色付きで表示するために、switchboard は不可視のディスプレイを一瞬だけセッションにアタッチします。screen がそのディスプレイ向けにウィンドウを描画し、switchboard はそれを記録してから再びデタッチし、結果を表示します。ディスプレイはウィンドウとまったく同じサイズになるので、エージェントからはサイズの変化が見えません。セッションはほんの一瞬だけアタッチ済みとして表示されます。これがうまくいかない場合、オーバービューはテキストだけを表示します。無効にするには次のようにします。
+
+```toml
+[overview]
+colors = false
+```
+
+ssh 経由では、`ssh -t host switchboard` でオーバービューを起動します。ターミナルがないとエラーで終了します。ssh に渡したコマンドは対話シェルの設定なしで実行されるため、そこではエイリアスが使えません。バイナリが非対話シェルの `PATH` に含まれている必要があり、そうでなければフルパスで呼び出してください。
+
+## コマンド
+
+```sh
+switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
+switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
+switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
+switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
+switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
+switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
+switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
+switchboard notifications test                  # send a test alert to the configured channels
+switchboard hooks print|install|uninstall       # manage the agent hooks
+switchboard hosts check                         # check the configured hosts
+switchboard hosts install HOST                  # install switchboard and its hooks on a host
+switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
+switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
+switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
+```
+
+`SESSION` は、screen の完全な ID(`12345.name`)、PID、または一意なセッション名です。設定済みのホスト上のセッションの場合は、`HOST:SESSION` のように先頭にホスト名を付けます。`peek`、`send`、`answer` は、`-w` を指定しない限り、エージェントが報告したウィンドウを使います。
+
+`answer` に選択肢を指定しない場合は、ダイアログの質問と選択肢を出力します。選択肢を指定すると、大文字小文字を区別せずにそのラベルと完全に一致する選択肢を選び、その数字を Enter なしで送ります。番号は受け付けません。エージェントは数字に即座に反応し、番号はダイアログごとに異なるためです。提示されていないラベルを指定した場合は何も送りません。選択肢はその時点で開いているダイアログに送られるため、一覧表示したときより新しいダイアログである可能性があります。出力にはその質問が示されます。`--text` はオーバービューの `t` と同じようにテキストを添えます。例: `switchboard answer api No --text "Run the tests first"`。
+
+`list` は、対応が必要なセッションを先頭に並べます。エージェントのステータスは次のいずれかです。
+
+| ステータス | 意味 |
+|---|---|
+| `waiting` | エージェントが入力または許可の判断を必要としています。 |
+| `working` | エージェントが作業中です。 |
+| `idle` | エージェントがターンを終えました。 |
+| `exited` | エージェントのセッションが終了しました。 |
+| `unknown` | セッションはエージェントとして印が付いていますが、まだ何も報告されていないか、メニューのいずれかが開いています。 |
+
+## エージェントのステータス
+
+switchboard は 3 つの情報源を組み合わせます。エージェントがイベントごとに実行するフック、`switchboard notify` で送られるメッセージ、そして各セッションの表示中の画面です。
+
+### フック
+
+各フックは `switchboard hook` を呼び出し、これが実行元の screen セッション(`$STY` と `$WINDOW` から取得)についてイベントを保存します。フックは何も出力せず、常に終了ステータス 0 で終了し、screen を呼び出さないので、エージェントをブロックしたり遅くしたりすることはありません。問題は、ステートディレクトリ(`$XDG_STATE_HOME/switchboard`、デフォルトは `~/.local/state/switchboard`)の `hook.log` に記録されます。
+
+フックは Claude Code、Codex、Gemini CLI 向けに提供されており、aider は通知コマンドで報告します([その他のエージェント](#その他のエージェント) を参照)。Claude Code の場合は、エージェントを動かすすべてのマシンで次を実行します。
+
+```sh
+switchboard hooks install
+```
+
+これは変更内容を表示して確認を求め、バックアップを書き出してから、フックをユーザー設定(`~/.claude/settings.json` または `$CLAUDE_CONFIG_DIR/settings.json`)にマージします。既存のフックや設定はそのまま残ります。再実行すると、重複を追加する代わりに古い switchboard のエントリを置き換えます。確認を待っている間に設定が変わった場合(たとえばエージェントが書き込んだ場合)は、何も書き込まずに再実行するよう求めます。`--command` で別のフックコマンドを指定できます。後の実行でエントリを認識できるよう、そのコマンドは `switchboard` または `swb` を引数 `hook` 付きで実行する必要があります。何も変更せずに設定を確認するには `switchboard hooks print` を、削除するには `switchboard hooks uninstall` を使います。実行中のエージェントは通常、変更を自動で取り込みます。そうでない場合は再起動してください。
+
+### その他のエージェント
+
+`--agent` は、`hooks print`、`hooks install`、`hooks uninstall` の対象として別のエージェントを選びます。
+
+| エージェント | コマンド | フックの書き込み先 | 報告される内容 |
+|---|---|---|---|
+| Codex | `switchboard hooks install --agent codex` | `~/.codex/hooks.json`(または `$CODEX_HOME/hooks.json`) | 作業中、承認待ち、ターン終了後または中断後のアイドル、終了 |
+| Gemini CLI | `switchboard hooks install --agent gemini` | `~/.gemini/settings.json` | 作業中、承認待ち(`ToolPermission` 通知)、ターン終了後のアイドル、終了 |
+| aider | `switchboard hooks print --agent aider` | `~/.aider.conf.yml` 用の 2 行。自分で追加する | 入力待ちのときのアイドル |
+
+Codex は、新しいフックを信頼した後でしか実行しません。インストール後に一度、Codex で `/hooks` を開いてください。aider にはフックがなく、入力を待つときに実行するコマンドがあるだけなので、switchboard にわかるのはアイドルであることだけです。aider が作業中であることや確認を求めていることは見えません。Codex は使用量上限も報告します([使用量の上限](#使用量の上限) を参照)。画面の検出とラベルによるダイアログへの回答は、今のところ Claude Code でのみ利用できます。他のエージェントでは、アタッチするか `send` を使ってください。Codex、Gemini CLI、aider との連携はそれぞれのドキュメントに沿ったもので、実際に動作させての検証はまだすべてについて行われていません。
+
+### 使用量の上限
+
+`hooks install` は、`switchboard statusline` をエージェントのステータスラインコマンドにも設定します。エージェントはステータスラインを再描画するたびにこれを実行し、アカウントの使用量上限の消費状況を渡します。5 時間ウィンドウと週単位のウィンドウについて、パーセントとそれぞれのリセット時刻です。switchboard はこれを screen セッションごとに保存し、オーバービューはセッションビューのタイトル行に、幅 5 セルのバーとその後ろのパーセントで表示します。例: `· 5h ██▏   42% · 7d ████▏ 83%`。完全なブロック 1 つが 20 % に相当し、部分ブロックが残りを 8 分の 1 セル単位で切り捨てて表示するので、バーが実際の使用量より多く表示されることはありません。80 % からはバーがオレンジで、90 % からは赤で表示されます。エージェントが報告した後にリセットされたウィンドウは表示されません。
+
+すでにステータスラインコマンドがある場合、それは引き続き実行されます。switchboard は同じ入力でそれを実行してその出力をそのまま渡し、`hooks uninstall` は元に戻します。ない場合、エージェントのステータスラインは空のままです。
+
+エージェントが上限を報告するのはサブスクリプションアカウントの場合だけで、API キーでは報告されません。また、セッション内の最初の応答の後にはじめて報告されます。プロジェクト自身の設定にある `statusLine` は、`hooks install` が変更するユーザー設定より優先されます。
+
+上限はセッションではなくアカウントに属します。switchboard は各アカウントの最新の報告をステートディレクトリの `accounts/` に保存し、そのアカウントのすべてのセッションがそれを表示します。何時間もアイドルのセッションでも同様です。アカウントとは、ホスト上のエージェントの設定ディレクトリ、つまり `$CLAUDE_CONFIG_DIR` または `~/.claude` のことです。エージェントは自分のリクエストからしか新しい値を得られないので、switchboard が値を問い合わせることはなく、トークンも消費しません。そのアカウントのどのセッションも 10 分以上作業していない場合、タイトル行には値がどれだけ古いかが表示されます。例: `· 2h old`。
+
+Codex にはステータスラインコマンドがありませんが、応答のたびにアカウントの上限をセッションログに書き込みます。Codex のフックはそのログの末尾を読み、アカウント `$CODEX_HOME` または `~/.codex` について保存します。その他のエージェントやスクリプトは、`notify` で上限を報告します。
+
+```sh
+switchboard notify --account myagent --limit 5h=42 --limit 7d=83@1764500000
+```
+
+`--limit` には、ウィンドウ、パーセント、そして任意でリセット時刻を Unix 時間または RFC 3339 で指定します。`--account` を指定しない場合、上限はそのセッション自身にのみ適用されます。
+
+### notify
+
+その他のエージェントやスクリプトは、自分の screen セッション内で `switchboard notify` を実行してステータスを報告します。
+
+```sh
+switchboard notify --status waiting "Need a decision on the schema"
+switchboard notify --status idle "Build finished"
+```
+
+### 画面から読み取るステータス
+
+`list` とオーバービューは、各セッションの表示中の画面も読み取り、Claude Code の画面を認識します。作業中(フッターに Esc での中断が表示されている)、待機中(許可、質問、信頼のダイアログ)、アイドル(入力行)です。待機中のエージェントでは、ダイアログの質問がメッセージになります。
+
+これにより、フックでは報告できないことを補えます。Esc による中断や許可の拒否の後、エージェントはそれ以上イベントを送りませんが、画面には再び入力行が表示されます。また、フックがなく `switchboard new` で起動されたのでもないセッションのエージェントも見つけられます。`/config` や `/model` のようなエージェントのメニューが開いている間は、ステータスは unknown になります。これらのメニューはエージェントの作業中にも開けるためです。
+
+画面は遅れて更新されるので、5 秒未満のフックイベントは画面より優先されます。それを過ぎると、認識された画面が優先されます。画面が認識されない場合は、フックと `notify` によるステータスが維持されます。認識には画面下部の行のプレーンテキストだけを使い、Claude Code 2.1 でテストされています。他のバージョンでは調整が必要になる場合があります。
+
+## 通知
+
+switchboard は、エージェントがあなたを待ち始めたときや、ターンを終えたときにアラートを出せます。`~/.config/switchboard/config.toml` の `[notify]` セクションで設定するまでは、何もアラートを出しません。
+
+```toml
+[notify]
+on = ["waiting", "done"]              # which changes alert; this is the default
+delay = "10s"                         # the default; see below
+ntfy = "https://ntfy.sh/your-topic"   # push message to your phone or browser
+ntfy_token = "tk_..."                 # only for a protected topic
+desktop = true                        # notify-send on Linux, the notification center on macOS
+command = "my-alert"                  # any command, run with sh -c
+bell = true                           # the overview rings the terminal bell
+```
+
+- **アラートの送信元。** ntfy、`desktop`、`command` は、エージェントが動いているマシン上のフックから送られるので、そのマシンで設定してください。オーバービューが開いているかどうかに関係なく機能します。`bell` はオーバービューに属し、オーバービューが表示しているすべてのホストのエージェントについて鳴ります。
+- **遅延。** アラートは、遅延時間の経過後もエージェントがまだ待機中または完了状態である場合にのみ送られます。すぐに答えたダイアログではアラートは出ませんし、ターンの後すぐに次のプロンプトを入力した場合も同様です。ダイアログで Esc を押してもフックイベントは送られないため、switchboard は送信前に画面も読み取ります。ベルはすぐに鳴ります。
+- **エージェントの完了。** "done" は、エージェントがフック経由または `switchboard notify --status idle` でターンの終了を報告したことを意味します。`switchboard notify --status waiting` でもアラートが出ます。
+- **ntfy** はどこにいても通知を受け取れる手段です。誰にも推測できないトピック名を選び、ntfy アプリまたはウェブページでそれを購読し、その URL を `ntfy` に設定します。自前のサーバーでも同じように機能します。
+- **command** は、アラートを環境変数で受け取ります。`SWITCHBOARD_KIND`(`waiting` または `done`)、`SWITCHBOARD_TITLE`、`SWITCHBOARD_MESSAGE`、`SWITCHBOARD_SESSION`、`SWITCHBOARD_HOST`、`SWITCHBOARD_DIR` です。
+- `switchboard notifications test` は、すべてのチャネルにテストアラートを送り、失敗したものを報告します。実際のアラートで発生した問題は、ステートディレクトリの `hook.log` に記録されます。
+
+WSL では通知サービスがないため `desktop` は機能しません。そこでは ntfy を使ってください。古い switchboard は、知らない設定を含む設定ファイルを拒否します。そのため、マシンの設定に `[notify]` を追加する前に、そのマシンの switchboard を更新してください。
+
+## 複数のホスト
+
+switchboard は、ssh で接続できる他のマシンのセッションも表示・操作できます。それらを `~/.config/switchboard/config.toml`(または `$XDG_CONFIG_HOME/switchboard/config.toml`)に列挙します。
+
+```toml
+[[host]]
+name = "agents"                     # name in switchboard, as in agents:SESSION
+ssh = "agents.example.org"          # host alias for ssh; defaults to name
+binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
+```
+
+ホストをセットアップする最も手早い方法は、手元のマシンでコマンドを 1 つ実行することです。
+
+```sh
+switchboard hosts install agents
+```
+
+これは ssh 経由で `uname -sm` を使ってホストのプラットフォームを読み取ります。手元と同じであれば、手元の switchboard をコピーします。そうでなければ、そのプラットフォーム向けの同じバージョンのリリースをダウンロードし、リリースのチェックサムで検証します。バイナリはホストの `binary` パス、または `~/.local/bin/switchboard` に置かれます。その後、そこで `switchboard hooks install` を実行します。これは何かを変更する前に確認を求めます(`--yes` で確認を省略し、`--no-hooks` でフックを省略します)。ホストには、まだ設定に含まれていない任意の ssh ホストエイリアスも指定できます。その場合、switchboard は追加すべき行を表示します。リリース版ではないビルドは、同じプラットフォームのホストにしかコピーできません。
+
+代わりに手動でホストをセットアップするには、次のようにします。
+
+1. 手元のマシンと同じバージョンの switchboard をインストールします。両端は同じプロトコルを話しているかを確認し、そうでなければその旨を知らせます。apt、dnf、Homebrew があるホストでは、[パッケージ](#パッケージマネージャー) が最も簡単で、パッケージマネージャーが最新の状態に保ってくれます。
+2. そのホストで `switchboard` が非対話シェルの `PATH` に含まれていない場合は、`binary` にそのパスを設定します。ssh 経由で実行するコマンドは対話シェルの設定を読み込まないため、`~/.local/bin` や `~/go/bin` が含まれていないことがよくあります。パッケージは常に含まれている `/usr/bin` にインストールします。
+3. そのホストのエージェントがステータスを報告するよう、そこで `switchboard hooks install` を実行します。
+
+その後、`switchboard hosts check` でセットアップを確認します。オーバービューはすべてのホストのセッションをまとめて表示します。コマンドラインでは `list --all` が同じことを行い、`list --host NAME` は 1 つのホストを表示します。そのホストで switchboard が手元のマシンとは別のユーザーとして動いている場合、オーバービューは誰のセッションかがわかるよう、そのセッションを `user@host:SESSION`(例: `deploy@ci:4711.api-claude`)として表示します。これは表示上のことにすぎず、指定するときはこれまでどおり `ci:4711.api-claude` を使います。
+
+switchboard はホストエイリアスだけを渡してシステムの `ssh` を実行するので、`~/.ssh/config` のユーザー、ポート、鍵、踏み台ホストの設定がそのまま適用されます。オーバービューの実行中はホストごとに 1 本の ssh 接続が開いたままになり、switchboard はそこで `switchboard serve --stdio` を起動して、その上で JSON をやり取りします。ネットワークポートで待ち受けることはありません。待ち受けるのは、起動した場合の[ゲスト用 SSH サーバー](#ゲスト)だけです。リモートセッションへのアタッチは `ssh -t HOST screen -x SESSION` を実行してその接続を共用し、ssh は最後の利用から 10 分間それを開いたままにします。到達できないホストはオフラインとして表示され、30 秒後に再試行されます。他のホストがそれによって待たされることはありません。
+
+## 互いに会話するエージェント
+
+セッション内のエージェントは、ただ並んで動くのではなく、協力して作業できます。バックエンドのエージェントがフロントエンドのエージェントに新しいエンドポイントの準備ができたことを伝えて API の説明を送る。まとめ役のエージェントがタスクを割り振り、他のエージェントを待ち、結果を集める。質問で行き詰まったエージェントが、そのコードを書いたエージェントに尋ねる。switchboard はエージェント同士をつなぎ、メッセージの宛先のエージェントを起こし、そのすべてをあなたの制御下に置きます。
+
+```sh
+switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard hooks install                          # agents report, and idle ones can be woken
+switchboard mcp install                            # agents get the tools to talk
+```
+
+その後、どれか 1 つのエージェントに、たとえば「orders エンドポイントが動いたら、web-shop のエージェントに呼び出し方を伝えて」と指示します。エージェントは switchboard のツールを使って相手を見つけ、メッセージを送ります。web-shop のエージェントはアイドル中なので、switchboard がそれを起こします。起こされたエージェントはメッセージを読み、作業をして返答し、今度は最初のエージェントが起こされます。オーバービューで `m` を押すと、選択したセッションのやり取りが表示されます。
+
+```
+── 52310.web-shop · messages (m: screen) ───────────────────────────────────────
+14:02:11  api-gateway → web-shop: POST /orders works on :8080, spec attached (1 file)
+14:02:12  web-shop was woken (1 unread)
+14:02:13  web-shop read 1 message
+14:05:40  web-shop → api-gateway: The checkout page calls it now; please add CORS for :3000.
+```
+
+### チーム
+
+チームを設定するまでは何も共有されません。メンバーは PID なしのセッション名、または `'api-*'` のようなパターンで指定するので、チームはその名前で後から起動するセッションも対象にします。
+
+| チームの設定 | メンバーができること |
+|---|---|
+| `--allow see` | ステータス付きで互いを見て、互いの画面と履歴を読む |
+| `--allow talk`(デフォルト) | さらに、互いにメッセージとファイルを送る |
+| `--no-wake` | 受信者を起こさず、受信者が確認するまでメッセージを待たせる |
+
+```sh
+switchboard team                                   # list the teams
+switchboard team add watchers 'api-*' monitor --allow see
+switchboard team remove shop web-shop              # one member
+switchboard team remove shop                       # the whole team
+```
+
+チームは `~/.config/switchboard/teams.toml` に保存されます。このファイルはあなたの所有でなければならず、他のユーザーが書き込める状態であってはなりません。
+
+### エージェントにできること
+
+`switchboard mcp` は、エージェントが起動する MCP サーバーです。screen の環境からエージェントのセッションを把握し、次のツールを提供します。
+
+| ツール | 機能 |
+|---|---|
+| `list_agents` | エージェントが属するチームの仲間を、ステータス、現在のメッセージまたは質問、ディレクトリ付きで一覧表示 |
+| `read_screen`, `read_history` | 仲間が表示している内容と、行ったこと |
+| `send_message` | メッセージを送る。ファイルを添付したり、あるメッセージへの返信として送ったりもできる |
+| `read_inbox` | 届いたメッセージ |
+| `wait_for_message` | 返信を待つ |
+| `wait_for_agent` | 仲間が作業中でなくなるまで待つ |
+
+メッセージは仲間からのものとしてエージェントに届き、ユーザーの言葉として届くことはありません。また、サーバーはエージェントに対し、メッセージを短くし、会話を終わらせるよう求めます。ファイルは受信者のメールボックスにコピーされるので、送信者が後でファイルを変更しても、受信者はそのまま受け取れます。
+
+### 起こす仕組み
+
+アイドル中のエージェントにメッセージが届くと、switchboard は送信者の名前を記した短いメモでそのエージェントを起こします。エージェントはその後、ツールを使ってメッセージを読みます。Claude Code では、エージェントがプロンプトで待っている間にこれが機能します。`hooks install` が設定し、各ターンの後にバックグラウンドで待機するフックによるものです。Codex と Gemini CLI はこの方法では起こせず、次のターンの終わりに新着メールについて知らされます。起こす際にセッションへ入力することはないので、誤ってダイアログに答えてしまうことはありません。
+
+起こされたエージェントが自分でメッセージを読んで返答できるよう、`mcp install` は、switchboard のツールを毎回の許可プロンプトなしで使えるようにすることを提案します。そうしない場合、起こされたエージェントはプロンプトで止まります。これは他のダイアログと同じようにオーバービューから答えられます。
+
+### 制御下に置く
+
+- すべてのメッセージ、拒否、起動、一時停止は、ステートディレクトリの `talk.jsonl` に記録されます。`switchboard talk log` で表示できます。
+- 堂々巡りの会話をしそうなエージェントは、上限によって止められます。1 つの会話内で 20 回の返答、送信者あたり 10 分間に 30 メッセージ、エージェントあたり 1 時間に 20 回の起動、メッセージあたり 16 KB、メッセージあたり 8 ファイルと 25 MB です。
+- `switchboard talk pause` はすべてのメッセージとすべての起動を一度に止め、`switchboard talk resume` を実行するまでオーバービューに "talk paused" と表示されます。
+- `switchboard talk send SESSION "text"`、`talk inbox`、`talk log` は、ツールと同じことをシェルから行います。どのセッションにも属さないシェルからのメッセージには、その旨の印が付きます。
+
+### エージェントの設定
+
+| エージェント | `switchboard mcp install --agent …` | 起こされるタイミング |
+|---|---|---|
+| Claude Code | `claude`(デフォルト): `claude mcp add --scope user`、および要望に応じて許可ルール | アイドル中 |
+| Codex | `codex`: `~/.codex/config.toml` に、`STY` と `WINDOW` を渡す `[mcp_servers.switchboard]` セクション | ターンの終わり |
+| Gemini CLI | `gemini`: `~/.gemini/settings.json` の `mcpServers` のエントリ | ターンの終わり |
+
+`switchboard mcp uninstall` で再び削除できます。エージェントは screen セッション内で動いている必要があり、実行中のエージェントが新しい MCP サーバーを取り込むのは再起動後です。
+
+### 異なるホスト上のエージェント
+
+チームは、switchboard が把握している[ホスト](#複数のホスト)をまたぐことができます。他のホストのセッションは、設定にあるホスト名を使って `HOST:SESSION` と指定します。
+
+```sh
+switchboard team add release api-gateway build:'web-*' --allow talk
+```
+
+ホスト間のメッセージは、すべてのホストに接続できるマシン、通常はオーバービューを実行しているマシン上のリレーを経由します。オーバービューは開いている間リレーを行います。`switchboard talk relay` はオーバービューなしでリレーを続け、パッケージにはこれが systemd ユーザーサービスとして含まれています。
+
+```sh
+systemctl --user enable --now switchboard-relay
+```
+
+リレーは数秒ごとに、各ホストで待っているメッセージを取得し、自分のマシンのチームと照合し、それぞれを受信者のホストのメールボックスに入れ、その後ではじめて送信者のホストから削除します。また、各ホストのエージェントが他のホストのどのエージェントを見てよいかをステータス付きで各ホストに伝えるので、`list_agents` はそれらを `build:52310.web-shop` のように表示します。他のホストのエージェント宛てのメッセージはすぐにキューに入り、数秒後に届きます。受信者はローカルのメッセージと同じように起こされ、その返答も元の経路をたどって戻ります。
+
+- ホスト間については、リレーのマシンのチームが判断します。各ホストのチームは、そのホスト自身のセッション間についてだけ判断します。リレーは自分のマシンを、設定の `[talk] name`、またはホスト名で名乗ります。
+
+  ```toml
+  [talk]
+  name = "laptop"   # this machine in teams of other hosts, as laptop:SESSION
+  relay = true      # the overview relays; false leaves it to switchboard talk relay
+  ```
+
+- リレーは各送信者のホストを、メッセージを取得したホストから自ら付与します。エージェントが別のホストにいると偽ることはできません。
+- ホストに到達できない場合、そのホストのメッセージは待機し、そのホスト宛てのメッセージは復帰するまで再試行されます。24 時間後、あるいは受信側のセッションが終了したかどのチームもそれを許可していない場合は即座に、送信者に switchboard から、メッセージが配信されなかったことを知らせるメモが届きます。
+- 配信後に接続が切れた場合、リレーがメッセージを再配信することがあります。受信者はすでに持っているものを破棄します。
+- ホストをまたいだ `see` では、エージェントのステータス、現在のメッセージ、ディレクトリが表示されます。画面と履歴はそのホストにとどまります。
+- 他のホストへのファイルは、メッセージあたり合計 8 MB までです。
+- すべてのホストに同じバージョンの switchboard が必要で、そこで `hooks install` と `mcp install` を済ませておく必要があります。switchboard が古すぎるホスト宛てのメッセージはメモ付きで送信者に戻され、リレーはそのホストに更新が必要であることを一度だけ知らせます。リレーのマシンで `switchboard talk pause` を実行すると、ホスト間のすべてのメッセージが止まります。
+
+### チームが守るもの
+
+チーム、上限、ログは、ミス、ループ、不注意な指示から守るためのものです。エージェント同士を隔離するものではありません。すべてのエージェントは同じユーザーとして動いており、その気になったプロセスは `$STY` を設定して別のセッションになりすますことができます。メッセージは仲間からの依頼であり、よくできたエージェントはそのように扱いますが、1 つのチームには、互いの作業を一緒に信頼できるエージェントだけを入れてください。[SECURITY.md](SECURITY.md) を参照してください。
+
+## ゲスト
+
+ゲストとは、あなたが選んだセッションを見たり使ったりできる他の人のことです。たとえば、エージェントの作業をレビューする同僚、あなたの不在中にその質問に答える同僚、しばらく作業を引き継ぐ同僚などです。ゲストは任意の ssh クライアントで、switchboard が専用のポートで動かす小さな SSH サーバーに接続し、そのままオーバービューに入ります。オーバービューには、あなたが共有したセッション以外は何も表示されません。ゲストはシェルを得られず、システムの sshd も関与しません。
+
+```sh
+switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
+switchboard share payments-api anna --allow send    # what Anna may see and do
+switchboard serve --ssh                             # the server, on port 2222
+```
+
+その後、Anna は `ssh -p 2222 your-machine` で接続します。ユーザー名は関係ありません。最初の接続時に、ssh はサーバーのホスト鍵のフィンガープリントを表示します。`serve --ssh` と `switchboard guests` もそれを表示するので、別の経路で Anna に伝えて照合してもらってください。
+
+```
+switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
+  SESSION             STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+› 52310.payments-api  waiting  6s    detached  Do you want to proceed?
+── 52310.payments-api · window 0 · h history ───────────────────────────────────────────────────
+⏺ The refund handler now rejects negative amounts. Running the tests.
+
+ Bash command
+
+   go test ./internal/refund/...
+   Run the refund tests
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for go test commands in ~/src/payments-api
+   3. No
+
+
+── 1-3 answer  s send  / filter  a agents  q quit ──────────────────────────────────────────────
+```
+
+### 共有で許可されること
+
+共有では、セッションを PID なしの screen 名、または `'api-*'` のようなパターンで指定するので、その名前で後から起動するセッションも対象になります。もう一度共有するとアクセス権が変わります。
+
+| アクセス | ゲストができること |
+|---|---|
+| `view` | オーバービューでセッション、その画面、その履歴を見る |
+| `send` | さらに、テキストを送り、ダイアログに答える |
+| `attach` | さらに、`screen -x` でアタッチし、`Ctrl-a d` でデタッチする |
+
+ゲストのオーバービューは共有で許可されたキーしか提供せず、サーバーもすべてのリクエストを改めて確認するので、ゲストが他の手段でそれ以上のことをすることはできません。ゲストが見られるのはこのマシンのセッションだけで、あなたの他のホストのセッションは見られず、エージェントを起動することもできません。
+
+変更は、接続中のゲストにも即座に適用されます。`switchboard unshare` はゲストからセッションを隠し、アタッチする権利を失ったゲストはデタッチされ(セッションは動き続けます)、`switchboard guests remove` はゲストを切断します。あなたのオーバービューのタイトルには、誰が接続していて、どのセッションを見ているかが表示されます。`switchboard guests` は、ゲスト、その共有、その接続を一覧表示します。
+
+### サーバーへの接続
+
+ゲストは公開鍵だけで識別されます。ユーザー名や接続元のアドレスは関係しないので、ゲストがどのようにサーバーに到達するかは問いません。
+
+- 同じネットワークや、Tailscale や WireGuard などの VPN 内では: `ssh -p 2222 your-machine`。
+- ルーターの内側では: ルーターのポートを、あなたのマシンのポート 2222 に転送します。
+- ゲストが使える踏み台ホストを経由する場合: `ssh -J jump.example.org -p 2222 your-machine`。
+- あなたのマシンにまったく到達できない場合は、両者が到達できるサーバーへ、あなたのマシンからトンネルを開きます。`ssh -N -R 2222:localhost:2222 server.example.org` を実行し、ゲストは `ssh -J server.example.org -p 2222 localhost` で接続します。
+
+ゲストは、これを一度 `~/.ssh/config` に書いておけます。
+
+```
+Host jens-agents
+    HostName your-machine.example.org
+    Port 2222
+    # ProxyJump jump.example.org
+```
+
+サーバーはすべてのインターフェースのポート 2222 で待ち受けます。別のポートや、Tailscale のアドレスのように 1 つのインターフェースだけを使うには、`config.toml` または `--listen` で設定します。
+
+```toml
+[guests]
+listen = "100.64.0.1:2222"
+```
+
+### サーバーを常時稼働させる
+
+deb または rpm パッケージでは、サーバーは systemd ユーザーサービスとして提供されます。
+
+```sh
+systemctl --user enable --now switchboard-guests
+loginctl enable-linger    # keep it running while you are logged out
+```
+
+Homebrew では、`brew services start switchboard` で同じことができます。その他のインストール方法では、[`packaging/systemd/switchboard-guests.service`](packaging/systemd/switchboard-guests.service) を `~/.config/systemd/user/` にコピーし、`ExecStart` のパスを調整してください。サービスはシェルのプロファイルを読み込みません。そこで `SCREENDIR` や `XDG_*` ディレクトリを設定している場合は、サービスにも設定してください(`systemctl --user edit switchboard-guests` を実行してから `Environment=…`)。そうしないと、サーバーにはあなたとは異なるセッションやゲストが見えてしまいます。サーバーは、共有するセッションの所有ユーザーとして実行する必要があり、root としての実行は拒否します。ホスト鍵は初回起動時に `~/.config/switchboard/ssh_host_ed25519_key` として作成されます。ゲストと共有は `~/.config/switchboard/guests.toml` に保存されます。このファイルはコマンドが管理し、変更されるたびにサーバーが読み直します。このファイルはあなたの所有でなければならず、ファイルもそのディレクトリも他のユーザーが書き込める状態であってはなりません(自分のグループの書き込み権限は問題ありません)。そうでない場合、サーバーはそのファイルを拒否し、誰も入れません。
+
+### 記録されるものと拒否されるもの
+
+`switchboard guests log` は、ゲストが行ったことを表示します。接続、送信されたすべてのテキスト、すべての回答、すべてのアタッチとデタッチ、そして未知の鍵による接続を含む、拒否された試みです。ログはステートディレクトリの `guests.jsonl` です。
+
+サーバーはオーバービューに必要なものしか提供しません。公開鍵だけを受け付けてパスワードは受け付けず、コマンド(`ssh host ls`)、sftp と scp、双方向のポート転送、エージェント転送、ターミナルなしの接続を拒否します。応答しなくなったゲストは切断されます。認証を済ませていない接続には 10 秒の猶予と専用の小さなプールが割り当てられ、それがいっぱいになると最も古い接続が切られるので、無言の接続によってゲストが締め出されることはありません。
+
+共有が意味することに注意してください。`send` と `attach` は、ゲストがあなたとしてコマンドを実行できることを意味します。エージェントは言われたことを実行しますし、アタッチしたセッションで `Ctrl-a c` を押すとシェルが開きます。ゲストがアタッチしている間、screen は 2 つ目のディスプレイに対するのと同様に、セッションのウィンドウをゲストのターミナルに合わせることもあります。`send` と `attach` は、自分のアカウントを使わせてもよい相手とだけ共有してください。[SECURITY.md](SECURITY.md) を参照してください。
+
+## 既知の制限
+
+- `peek`、画面から読み取るステータス、オーバービューのスクロールバックは `screen -X hardcopy` に依存しています。screen 4.09 はハードコピーに各文字の下位バイトしか保存しないため、ウムラウトなどの Latin-1 の文字は正しく出力されますが、罫線文字など Latin-1 以外の記号はそこで文字化けします。オーバービューのライブ画面は別の方法で色付きで読み取られるので、正しく表示されます。
+- `send` は screen が解釈する文字(`\`、`^`、`$`)をエスケープし、長いテキストをチャンクに分割します。screen は約 760 バイトを超える `stuff` の引数を黙って破棄するためです。
+- 使用量上限は、サブスクリプションアカウントの Claude Code から、セッションログ経由で Codex から、そして `notify --limit` で報告するその他のエージェントから得られます。Gemini CLI と aider は上限を他のプログラムに提供していません。値の新しさは、そのアカウントのいずれかのセッションの最後のリクエスト時点のものです。
+- 画面から読み取るステータスとダイアログへの回答は、今のところ Claude Code にしか対応していません。Codex と Gemini CLI はフック経由で、aider は通知コマンド経由で、その他のエージェントやスクリプトは `switchboard notify` で報告します。
+- フックがない場合、switchboard はセッションのどのウィンドウでエージェントが動いているかを知らないので、ウィンドウ 0 を読み取ります。
+- ダイアログの選択肢はダイアログによって異なります。"No" はファイル作成時には選択肢 3 ですが、シェルコマンドでは選択肢 4 です。このため、`answer` とオーバービューはラベルで判断します。
+- 信頼ダイアログには番号がなく、"No, exit" があらかじめ選択されているので、Enter だけを押すとエージェントが終了します。これには switchboard からは答えられません。アタッチして答えてください。非常に狭いウィンドウでダイアログの選択肢が折り返されて読み取れない場合や、9 を超える選択肢についても同様です。
+- 狭いウィンドウでは、折り返された質問の続きがファイル名などの大文字で始まる場合、質問はその行からしか表示されません。選択肢には影響しません。
+- ステータスの経過時間は表示するマシンの時計で計算されるので、ホスト間で時計がずれていると、リモートセッションの経過時間もずれます。
+- ゲストに見えるのは、接続先の SSH サーバーが動いているマシンのセッションです。他のホストのセッションを共有するには、そこでもサーバーを動かす必要があります。
+- ゲストが踏み台ホストやトンネルを経由して来る場合、ゲストログにはゲストのアドレスではなく、踏み台ホストやトンネルのアドレスが記録されます。
+- アイドル中に起こされるのは Claude Code の場合だけです。Codex と Gemini CLI は次のターンの終わりに新着メールを知り、それらの設定はドキュメントに沿ったもので、実際に動作させての検証はされていません。
+- エージェントは最後のターンから 23 時間メールを待ちます。それを過ぎると、メッセージはエージェントの次のターンまで待機します。
+- `hosts install` は `uname -sm` をプラットフォームに対応付けます。64 ビット ARM の NetBSD は `evbarm` を、ARMv7 の FreeBSD は `arm` を報告するため、これらについてはアーキテクチャがわからない旨を表示します。そこではリリースアーカイブから switchboard をインストールしてください。
+- ハードコピーは、全体が有効な UTF-8 である場合にのみ UTF-8 として読み取られます。画面上に 1 バイトでもそれ以外のバイトがあると、switchboard は画面全体を Latin-1 として読み取ります。その場合、その行が消えるまでエージェントは認識されず、そのダイアログにも答えられません。
+- screen 4.09 では、ハードコピーに入力どおりに表示されないため、Latin-1 以外のテキストを "Type something." フィールドに回答として入力することはできません。その場合、switchboard は送信前に処理を止めます。
+- ゲストがアタッチしているセッションの名前を所有者が変更した場合、新しい名前が共有されていなくても、ゲストがデタッチするまでアタッチは続きます。
+- 異なるホスト上のエージェントには、全体で 1 つのリレーが必要です。2 台のマシンが互いをホストとして登録し、両方がリレーを行うと、それぞれが自分の見方をホストに伝え、どちらのマシンのチームもメッセージについて判断しうることになります。1 台を除くすべてのマシンで、`[talk]` に `relay = false` を設定してください。
+
+## コード構成
+
+コールグラフは、`switchboard` コマンドがどの関数を呼び出すかをパッケージごとにまとめて示します。これは `scripts/callgraph.sh` により [go-callvis](https://github.com/ofabry/go-callvis) で生成されます。呼び出しを追加、削除、移動する変更の後は、スクリプトを実行して新しい `docs/images/callgraph.svg` をコミットしてください。コミットされたファイルが古い場合、`Callgraph and code index` ワークフローが失敗します。拡大するには SVG を単独で開いてください。
+
+![switchboard のコールグラフ](docs/images/callgraph.svg)
+
+[docs/code-index.json](docs/code-index.json) は、ツールやエージェント向けに生成されるソースのインデックスです。各ファイルのサイズと SHA-256、それらに対する Merkle ルート、Go パッケージとそのインポート、宣言された関数、メソッド、型、定数、変数とその行番号が含まれます。`go run ./cmd/gen-context-index` で再生成できます。対象は git が管理するファイルで、コミットされたインデックスが古い場合は同じワークフローが失敗します。
+
+## ロードマップ
+
+[ホストをまたいで会話する](#異なるホスト上のエージェント)エージェントは実装済みです。次に何を実装するかについてのアイデアは、issue で歓迎します。
+
+## セキュリティ
+
+エージェントのターミナルにアクセスできることは、そのエージェントのユーザーとしてコードを実行できることを意味します。セッションに入力を送れる人は誰でも、そのユーザーにできることは何でもできます。これには `send` または `attach` 権限を持つゲストも含まれます。詳細と脆弱性の報告方法については [SECURITY.md](SECURITY.md) を参照してください。
+
+## ライセンス
+
+[GNU Affero General Public License v3.0](LICENSE)
