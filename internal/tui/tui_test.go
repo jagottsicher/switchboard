@@ -878,3 +878,30 @@ func TestFooterIsARule(t *testing.T) {
 		}
 	}
 }
+
+// TestRemoteUserShownWhenItDiffers: a host where switchboard runs as another user than here is
+// shown as user@host; the session is still addressed as host:session.
+func TestRemoteUserShownWhenItDiffers(t *testing.T) {
+	setup(t)
+	same := agent("5.web-claude", state.StatusIdle, "")
+	same.Host = "box"
+	other := agent("6.api-sh", state.StatusIdle, "")
+	other.Host = "ci"
+	m, _ := update(t, New("", "box", "ci"), tea.WindowSizeMsg{Width: 100, Height: 20})
+	m, _ = update(t, m, sessionsMsg{host: "", user: "jens"})
+	m, _ = update(t, m, sessionsMsg{host: "box", user: "jens", infos: []sessions.Info{same}})
+	m, _ = update(t, m, sessionsMsg{host: "ci", user: "deploy", infos: []sessions.Info{other}})
+	v := ansi.Strip(m.View())
+	if !strings.Contains(v, "deploy@ci:6.api-sh") || strings.Contains(v, "jens@box") || !strings.Contains(v, "box:5.web-claude") {
+		t.Errorf("view:\n%s", v)
+	}
+	if m.selected != "box:5.web-claude" && m.selected != "ci:6.api-sh" {
+		t.Errorf("selected %q is not a host:session key", m.selected)
+	}
+	m.selected = "ci:6.api-sh"
+	m.applyView()
+	m, _ = update(t, m, key("N"))
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New screen on deploy@ci in ~/") {
+		t.Errorf("footer:\n%s", v)
+	}
+}

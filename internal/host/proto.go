@@ -27,6 +27,8 @@ type hello struct {
 	Switchboard string `json:"switchboard"` // always "switchboard"
 	Protocol    int    `json:"protocol"`
 	Version     string `json:"version"`
+	// User is the user the server runs as. Servers before it was added leave it out.
+	User string `json:"user,omitempty"`
 }
 
 // Operations.
@@ -119,7 +121,7 @@ func (e remoteError) Unwrap() error { return e.code }
 func Serve(in io.Reader, out io.Writer, h Host, version string) error {
 	w := bufio.NewWriter(out)
 	enc := json.NewEncoder(w)
-	if err := enc.Encode(hello{Switchboard: "switchboard", Protocol: ProtocolVersion, Version: version}); err != nil {
+	if err := enc.Encode(hello{Switchboard: "switchboard", Protocol: ProtocolVersion, Version: version, User: CurrentUser()}); err != nil {
 		return err
 	}
 	if err := w.Flush(); err != nil {

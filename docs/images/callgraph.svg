@@ -1370,7 +1370,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/host.NewLocal -->
 <g id="node115" class="node">
 <title>github.com/jagottsicher/switchboard/internal/host.NewLocal</title>
-<g id="a_node115"><a xlink:title="github.com/jagottsicher/switchboard/internal/host.NewLocal | defined in local.go:23">
+<g id="a_node115"><a xlink:title="github.com/jagottsicher/switchboard/internal/host.NewLocal | defined in local.go:24">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M397.3007,-176.2C397.3007,-176.2 338.6993,-176.2 338.6993,-176.2 332.6993,-176.2 326.6993,-170.2 326.6993,-164.2 326.6993,-164.2 326.6993,-152.2 326.6993,-152.2 326.6993,-146.2 332.6993,-140.2 338.6993,-140.2 338.6993,-140.2 397.3007,-140.2 397.3007,-140.2 403.3007,-140.2 409.3007,-146.2 409.3007,-152.2 409.3007,-152.2 409.3007,-164.2 409.3007,-164.2 409.3007,-170.2 403.3007,-176.2 397.3007,-176.2"/>
 <text text-anchor="middle" x="368" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">NewLocal</text>
 </a>
@@ -1388,7 +1388,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/host.NewRemote -->
 <g id="node116" class="node">
 <title>github.com/jagottsicher/switchboard/internal/host.NewRemote</title>
-<g id="a_node116"><a xlink:title="github.com/jagottsicher/switchboard/internal/host.NewRemote | defined in remote.go:63">
+<g id="a_node116"><a xlink:title="github.com/jagottsicher/switchboard/internal/host.NewRemote | defined in remote.go:64">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M515.9748,-176.2C515.9748,-176.2 446.0252,-176.2 446.0252,-176.2 440.0252,-176.2 434.0252,-170.2 434.0252,-164.2 434.0252,-164.2 434.0252,-152.2 434.0252,-152.2 434.0252,-146.2 440.0252,-140.2 446.0252,-140.2 446.0252,-140.2 515.9748,-140.2 515.9748,-140.2 521.9748,-140.2 527.9748,-146.2 527.9748,-152.2 527.9748,-152.2 527.9748,-164.2 527.9748,-164.2 527.9748,-170.2 521.9748,-176.2 515.9748,-176.2"/>
 <text text-anchor="middle" x="481" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">NewRemote</text>
 </a>
