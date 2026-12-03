@@ -9,7 +9,7 @@
 
 # switchboard
 
-## *¡Allá vamos!*
+## *Here we go!*
 
 Una sala de control para agentes de programación que se ejecutan en sesiones de GNU screen.
 
