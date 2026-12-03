@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -111,6 +112,20 @@ var (
 		}
 		return h.Start(dir, command)
 	}
+	startShell = func(reg registry, hostName, dir string) (screen.Session, error) {
+		h, err := reg.lookup(hostName)
+		if err != nil {
+			return screen.Session{}, err
+		}
+		return h.StartShell(dir)
+	}
+	completeDir = func(reg registry, hostName, prefix string) ([]string, error) {
+		h, err := reg.lookup(hostName)
+		if err != nil {
+			return nil, err
+		}
+		return h.CompleteDir(prefix)
+	}
 	attachCmd = func(reg registry, hostName, id string) *exec.Cmd {
 		h, err := reg.lookup(hostName)
 		if err != nil {
@@ -167,10 +182,16 @@ type (
 		err error
 	}
 	startedMsg struct {
-		host string
-		dir  string
-		s    screen.Session
-		err  error
+		host  string
+		dir   string
+		shell bool
+		s     screen.Session
+		err   error
+	}
+	completedMsg struct {
+		prefix string // the input the directories complete
+		dirs   []string
+		err    error
 	}
 	attachedMsg struct {
 		id  string
@@ -245,9 +266,12 @@ type Model struct {
 	notify config.Notify   // when to ring the bell
 	listed map[string]bool // hosts that have been listed once
 
-	startHost    string // host to start a new agent on
-	startCommand string // command for new agents; empty means the host's default
-	pendingKey   string // session to select once it appears in the list
+	startHost    string   // host to start a new agent or shell on
+	startShell   bool     // n starts an agent, N a plain shell
+	startCommand string   // command for new agents; empty means the host's default
+	startDir     string   // working directory of the overview, the first suggestion on this machine
+	completions  []string // directories offered by the last tab that did not complete further
+	pendingKey   string   // session to select once it appears in the list
 
 	// relay carries messages between the agents of different hosts while the overview runs.
 	relay      *relay.Relay
@@ -364,6 +388,9 @@ func newFromConfig(self string) (Model, []host.Host) {
 	m := New(self, names...)
 	m.notify = cfg.Notify
 	m.startCommand = cfg.Start.Command
+	if wd, err := os.Getwd(); err == nil {
+		m.startDir = wd
+	}
 	m.colors = cfg.Overview.ColorsOn()
 	if cfg.Talk.RelayOn() && len(hosts) > 0 {
 		if dir, err := state.DefaultDir(); err == nil {
@@ -877,7 +904,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case startedMsg:
 		if msg.err != nil {
-			m.setStatus("Starting an agent failed: "+msg.err.Error(), true)
+			what := "an agent"
+			if msg.shell {
+				what = "a session"
+			}
+			m.setStatus("Starting "+what+" failed: "+msg.err.Error(), true)
 			return m, nil
 		}
 		key := msg.s.ID
@@ -887,6 +918,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.pendingKey = key
 		m.setStatus(fmt.Sprintf("Started %s in %s.", key, msg.dir), false)
 		return m, m.refreshAll()
+
+	case completedMsg:
+		return m.completed(msg), nil
 
 	case attachedMsg:
 		if m.guest != nil {
@@ -1037,19 +1071,30 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.input.SetValue("")
 		cmd := m.input.Focus()
 		return m, cmd
-	case "n":
+	case "n", "N":
 		if m.guest != nil {
-			m.setStatus("Guests cannot start agents.", true)
+			m.setStatus("Guests cannot start sessions.", true)
 			return m, nil
 		}
-		dir := "~/"
+		m.startShell = msg.String() == "N"
 		m.startHost = ""
+		var cwd string
 		if s, ok := m.current(); ok {
 			m.startHost = s.Host
-			if s.Agent != nil && s.Agent.Cwd != "" {
-				dir = homeShort(filepath.Dir(s.Agent.Cwd)) + "/"
+			if s.Agent != nil {
+				cwd = s.Agent.Cwd
 			}
 		}
+		// On this machine the dialog starts where the overview was started; on another host,
+		// next to the selected agent, or in the home directory.
+		dir := "~/"
+		switch {
+		case m.startHost == "" && m.startDir != "":
+			dir = strings.TrimSuffix(homeShort(m.startDir), "/") + "/"
+		case cwd != "":
+			dir = strings.TrimSuffix(homeShort(filepath.Dir(cwd)), "/") + "/"
+		}
+		m.completions = nil
 		m.mode = modeStart
 		m.input.SetValue(dir)
 		m.input.CursorEnd()
@@ -1254,9 +1299,14 @@ func (m Model) updateFilter(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
-// updateStart reads the directory for a new agent. The agent starts on the host of the session
-// that was selected when n was pressed.
+// updateStart reads the directory for a new agent or shell. It starts on the host of the session
+// that was selected when n or N was pressed. Tab completes the directory on that host.
 func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	m.completions = nil
+	what := "an agent"
+	if m.startShell {
+		what = "a session"
+	}
 	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
@@ -1265,6 +1315,12 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.input.Blur()
 		m.setStatus("Nothing started.", false)
 		return m, nil
+	case "tab":
+		reg, hostName, prefix := m.reg, m.startHost, m.input.Value()
+		return m, func() tea.Msg {
+			dirs, err := completeDir(reg, hostName, prefix)
+			return completedMsg{prefix: prefix, dirs: dirs, err: err}
+		}
 	case "enter":
 		m.mode = modeList
 		m.input.Blur()
@@ -1273,16 +1329,53 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setStatus("Nothing started: no directory given.", true)
 			return m, nil
 		}
-		reg, hostName, command := m.reg, m.startHost, m.startCommand
-		m.setStatus("Starting an agent in "+dir+" …", false)
+		reg, hostName, command, shell := m.reg, m.startHost, m.startCommand, m.startShell
+		m.setStatus("Starting "+what+" in "+dir+" …", false)
 		return m, func() tea.Msg {
-			s, err := startAgent(reg, hostName, dir, command)
-			return startedMsg{host: hostName, dir: dir, s: s, err: err}
+			var s screen.Session
+			var err error
+			if shell {
+				s, err = startShell(reg, hostName, dir)
+			} else {
+				s, err = startAgent(reg, hostName, dir, command)
+			}
+			return startedMsg{host: hostName, dir: dir, shell: shell, s: s, err: err}
 		}
 	}
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
 	return m, cmd
+}
+
+// completed applies the directories that complete the input, as a shell does: the input grows to
+// what all of them have in common, and if that adds nothing, they are listed after the input.
+func (m Model) completed(msg completedMsg) Model {
+	if m.mode != modeStart || m.input.Value() != msg.prefix || msg.err != nil || len(msg.dirs) == 0 {
+		return m
+	}
+	common := msg.dirs[0]
+	for _, d := range msg.dirs[1:] {
+		common = commonPrefix(common, d)
+	}
+	if len(common) > len(msg.prefix) {
+		m.input.SetValue(common)
+		m.input.CursorEnd()
+		return m
+	}
+	m.completions = msg.dirs
+	return m
+}
+
+// commonPrefix returns the longest common prefix of a and b that ends on a whole character.
+func commonPrefix(a, b string) string {
+	n := 0
+	for n < len(a) && n < len(b) && a[n] == b[n] {
+		n++
+	}
+	for n > 0 && n < len(a) && !utf8.RuneStart(a[n]) {
+		n--
+	}
+	return a[:n]
 }
 
 func (m Model) updateSend(msg tea.KeyMsg) (tea.Model, tea.Cmd) {

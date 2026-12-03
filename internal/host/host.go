@@ -39,6 +39,10 @@ type Host interface {
 	// Start starts command, or DefaultStartCommand, as an agent in a new session in dir, which
 	// may start with "~/" for the home directory on the host.
 	Start(dir, command string) (screen.Session, error)
+	// StartShell starts an interactive login shell without an agent in a new session in dir.
+	StartShell(dir string) (screen.Session, error)
+	// CompleteDir returns the directories on the host that complete prefix, see completeDir.
+	CompleteDir(prefix string) ([]string, error)
 	// History returns the latest events of a session, oldest first.
 	History(id string) ([]state.Event, error)
 	// AttachCmd returns the command that attaches the caller's terminal to a session.

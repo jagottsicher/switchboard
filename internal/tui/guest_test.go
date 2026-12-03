@@ -66,7 +66,7 @@ func TestGuestOverviewOffersOnlyWhatIsShared(t *testing.T) {
 	}
 	// view: no answer, send or attach keys, and no new agents for guests.
 	f := footer(m)
-	for _, k := range []string{"answer", "s send", "enter attach", "n new", "Ctrl-a d"} {
+	for _, k := range []string{"answer", "s send", "enter attach", "n/N new", "Ctrl-a d"} {
 		if strings.Contains(f, k) {
 			t.Errorf("view footer offers %q: %q", k, f)
 		}
@@ -78,7 +78,7 @@ func TestGuestOverviewOffersOnlyWhatIsShared(t *testing.T) {
 		}
 	}
 	next, _ := update(t, m, key("n"))
-	if !strings.Contains(next.status, "Guests cannot start agents") {
+	if !strings.Contains(next.status, "Guests cannot start sessions") {
 		t.Errorf("n: status %q", next.status)
 	}
 
@@ -116,7 +116,7 @@ func TestOwnerSeesConnectedGuests(t *testing.T) {
 	if title := ansi.Strip(m.titleLine()); !strings.Contains(title, "guests: anna (api), tom attached to web") {
 		t.Errorf("title %q", title)
 	}
-	if f := footer(m); !strings.Contains(f, "n new") || !strings.Contains(f, "enter attach") {
+	if f := footer(m); !strings.Contains(f, "n/N new") || !strings.Contains(f, "enter attach") {
 		t.Errorf("owner footer %q", f)
 	}
 }
