@@ -55,41 +55,71 @@ func expandHome(dir string) (string, error) {
 	return filepath.Join(home, strings.TrimPrefix(dir, "~")), nil
 }
 
-// sessionName turns the last element of dir into a session name: dots, whitespace and other
-// characters that screen IDs do not take well become dashes.
-func sessionName(dir string) string {
-	base := filepath.Base(filepath.Clean(dir))
-	name := strings.Map(func(r rune) rune {
+// maxKind is the longest kind, in bytes, that a session name gets.
+const maxKind = 16
+
+// cleanName replaces dots, whitespace and other characters that screen IDs do not take well with
+// dashes and trims dashes at both ends.
+func cleanName(s string) string {
+	s = strings.Map(func(r rune) rune {
 		switch {
-		case r == '.' || r == '/' || r <= ' ' || r == ':':
+		case r == '.' || r == '/' || r <= ' ' || r == ':' || r == '@':
 			return '-'
 		}
 		return r
-	}, base)
-	name = strings.Trim(name, "-")
-	// screen allows at most MaxNameLength bytes; room is left for "agent-" and a number.
-	for len(name) > screen.MaxNameLength-12 {
-		_, size := utf8.DecodeLastRuneInString(name)
-		name = name[:len(name)-size]
+	}, s)
+	return strings.Trim(s, "-")
+}
+
+// cut shortens s to at most n bytes at a character boundary and trims dashes at its end.
+func cut(s string, n int) string {
+	for len(s) > n {
+		_, size := utf8.DecodeLastRuneInString(s)
+		s = s[:len(s)-size]
 	}
-	name = strings.Trim(name, "-")
-	switch {
-	case name == "":
-		name = "agent"
-	case screen.ValidateName(name) != nil:
-		name = "agent-" + name
+	return strings.TrimRight(s, "-")
+}
+
+// commandKind returns the name of the program that command starts, for the name of its session:
+// "claude --resume" gives "claude", "/opt/bin/aider" gives "aider". Leading variable
+// assignments and env or exec are skipped.
+func commandKind(command string) string {
+	for _, f := range strings.Fields(command) {
+		if f == "env" || f == "exec" || strings.Contains(f, "=") {
+			continue
+		}
+		if k := cut(cleanName(filepath.Base(f)), maxKind); k != "" {
+			return k
+		}
+		break
 	}
-	return name
+	return "agent"
+}
+
+// sessionName names a session after the last element of dir and what runs in it, kind:
+// "~/src/billing.api" with "claude" gives "billing-api-claude". The name leaves room for a
+// number that tells sessions of the same name apart.
+func sessionName(dir, kind string) string {
+	kind = cut(cleanName(kind), maxKind)
+	if kind == "" {
+		kind = "agent"
+	}
+	// screen allows at most MaxNameLength bytes; room is left for the kind and "-99".
+	base := cut(cleanName(filepath.Base(filepath.Clean(dir))), screen.MaxNameLength-len(kind)-5)
+	if base == "" {
+		return kind
+	}
+	return base + "-" + kind
 }
 
 // startAgent starts command through the login shell in a new detached session in dir on this
-// machine and marks the session as an agent. The session is named after the directory; a name
-// that is in use gets a number: api, api-2, api-3.
+// machine and marks the session as an agent. The session is named after the directory and the
+// program that command starts; a name that is in use gets a number: api-claude, api-claude-2.
 func startAgent(dir, command string) (screen.Session, error) {
 	if strings.TrimSpace(command) == "" {
 		command = DefaultStartCommand
 	}
-	s, dir, err := startSession(dir, func(shell string) []string {
+	s, dir, err := startSession(dir, commandKind(command), func(shell string) []string {
 		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
 			// csh and tcsh accept -l only as their only option.
 			return []string{shell, "-c", command}
@@ -106,15 +136,15 @@ func startAgent(dir, command string) (screen.Session, error) {
 }
 
 // startShell starts an interactive login shell in a new detached session in dir on this machine,
-// without an agent. The session is named like the sessions of startAgent.
+// without an agent. The session is named after the directory and "sh": api-sh, api-sh-2.
 func startShell(dir string) (screen.Session, error) {
-	s, _, err := startSession(dir, func(shell string) []string { return []string{shell, "-l"} })
+	s, _, err := startSession(dir, "sh", func(shell string) []string { return []string{shell, "-l"} })
 	return s, err
 }
 
 // startSession starts the command that args returns for the user's login shell in a new detached
-// session in dir, named after the directory. It also returns dir with the home directory expanded.
-func startSession(dir string, args func(shell string) []string) (screen.Session, string, error) {
+// session in dir, named after the directory and kind. It also returns dir with the home directory expanded.
+func startSession(dir, kind string, args func(shell string) []string) (screen.Session, string, error) {
 	dir, err := expandHome(strings.TrimSpace(dir))
 	if err != nil {
 		return screen.Session{}, "", err
@@ -139,7 +169,7 @@ func startSession(dir string, args func(shell string) []string) (screen.Session,
 			taken[s.Name] = true
 		}
 	}
-	base := sessionName(dir)
+	base := sessionName(dir, kind)
 	name := base
 	for i := 2; taken[name]; i++ {
 		name = fmt.Sprintf("%s-%d", base, i)

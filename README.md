@@ -400,10 +400,12 @@ session ends.
 `n` and `N` suggest the directory the overview was started in; on another host, the parent
 directory of the selected agent there, or the home directory. `tab` completes the directory on
 that host the way a shell does: only directories are offered, hidden ones when the name starts
-with a dot, and when several match, a second `tab` lists them. The new session is named after the directory (`~/src/billing.api` becomes
-`billing-api`, and `billing-api-2` if that name is taken), runs the command through the login
-shell of its host, so that the `PATH` is set up as in a terminal, and is selected as soon as it
-appears. `~` stands for the home directory on that host. The command is `claude` unless you set
+with a dot, and when several match, a second `tab` lists them. The new session is named after
+the directory and what runs in it: the program of the command for an agent, `sh` for a shell.
+In `~/src/billing.api`, `n` starts `billing-api-claude` and `N` starts `billing-api-sh`; a name
+that is taken gets a number, as in `billing-api-claude-2`. An agent session runs the command
+through the login shell of its host, so that the `PATH` is set up as in a terminal. The new
+session is selected as soon as it appears. `~` stands for the home directory on that host. The command is `claude` unless you set
 another one in the configuration file:
 
 ```toml
@@ -665,6 +667,9 @@ To set up a host by hand instead:
 
 Then check the setup with `switchboard hosts check`. The overview shows the sessions of all hosts
 together; `list --all` does the same on the command line, and `list --host NAME` shows one host.
+If switchboard runs there as another user than on your machine, the overview shows its sessions
+as `user@host:SESSION`, for example `deploy@ci:4711.api-claude`, so that it is clear whose they
+are. That is only how they are shown; address them as `ci:4711.api-claude` as before.
 
 switchboard runs the system `ssh` with only the host alias, so your `~/.ssh/config` applies with
 its user, port, keys and jump hosts. One ssh connection per host stays open while the overview

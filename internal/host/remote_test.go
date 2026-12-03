@@ -344,6 +344,21 @@ func TestRemoteStart(t *testing.T) {
 	}
 }
 
+func TestRemoteReportsItsUser(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	if u := r.User(); u != "" {
+		t.Errorf("User() before connecting = %q", u)
+	}
+	if _, _, err := r.List(); err != nil {
+		t.Fatal(err)
+	}
+	if u := r.User(); u == "" || u != CurrentUser() {
+		t.Errorf("User() = %q, want %q", u, CurrentUser())
+	}
+}
+
 func TestRemoteStartShellAndCompleteDir(t *testing.T) {
 	fakeSSH(t, "serve")
 	r := NewRemote("box", "", self(t))

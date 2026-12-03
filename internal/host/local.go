@@ -3,6 +3,7 @@ package host
 import (
 	"os"
 	"os/exec"
+	"os/user"
 	"strconv"
 	"time"
 
@@ -23,6 +24,17 @@ type Local struct {
 func NewLocal() Local { return Local{Self: os.Getenv("STY")} }
 
 func (Local) Name() string { return "" }
+
+// User returns the user switchboard runs as on this machine.
+func (Local) User() string { return CurrentUser() }
+
+// CurrentUser returns the name of the user this process runs as, or "" if it cannot be found.
+func CurrentUser() string {
+	if u, err := user.Current(); err == nil && u.Username != "" {
+		return u.Username
+	}
+	return os.Getenv("USER")
+}
 
 func (l Local) List() ([]sessions.Info, error, error) {
 	store, err := state.Open("")
