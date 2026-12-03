@@ -906,3 +906,34 @@ func TestRemoteUserShownWhenItDiffers(t *testing.T) {
 		t.Errorf("footer:\n%s", v)
 	}
 }
+
+// TestToggleMouse: M switches the mouse tracking of the selected session and says so.
+func TestToggleMouse(t *testing.T) {
+	setup(t)
+	orig := toggleMouse
+	t.Cleanup(func() { toggleMouse = orig })
+	var calls []string
+	on := true
+	toggleMouse = func(_ registry, hostName, id string, window int) (bool, error) {
+		calls = append(calls, fmt.Sprintf("%s|%s|%d", hostName, id, window))
+		on = !on
+		return on, nil
+	}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	if f := ansi.Strip(m.footer()); !strings.Contains(f, "M mouse") {
+		t.Errorf("footer does not offer M: %q", f)
+	}
+	m, cmd := update(t, m, key("M"))
+	if cmd == nil {
+		t.Fatal("M did nothing")
+	}
+	m, _ = update(t, m, cmd())
+	if len(calls) != 1 || calls[0] != "|1.a|1" || !strings.Contains(m.status, "Mouse tracking of 1.a is off") {
+		t.Fatalf("calls %v, status %q", calls, m.status)
+	}
+	m, cmd = update(t, m, key("M"))
+	m, _ = update(t, m, cmd())
+	if !strings.Contains(m.status, "is on") {
+		t.Errorf("status %q", m.status)
+	}
+}

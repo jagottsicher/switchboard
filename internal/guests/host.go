@@ -215,6 +215,22 @@ func (h *Host) Stuff(id string, window int, text string, enter bool) error {
 	return err
 }
 
+// ToggleMouse needs send access: it changes what the terminal of everyone attached sends.
+func (h *Host) ToggleMouse(id string, window int) (bool, error) {
+	if _, err := h.session(id, Send); err != nil {
+		return false, err
+	}
+	on, err := h.inner.ToggleMouse(id, window)
+	if err == nil {
+		state := "off"
+		if on {
+			state = "on"
+		}
+		h.record(EventSend, SessionName(id), "mouse tracking "+state)
+	}
+	return on, err
+}
+
 func (h *Host) ReadDialog(id string, window int) (answer.Dialog, error) {
 	if _, err := h.session(id, Send); err != nil {
 		return answer.Dialog{}, err

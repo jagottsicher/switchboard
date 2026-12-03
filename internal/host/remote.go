@@ -346,6 +346,17 @@ func (r *Remote) Hardcopy(id string, window int, scrollback bool) ([]string, err
 	return resp.Lines, err
 }
 
+func (r *Remote) ToggleMouse(id string, window int) (bool, error) {
+	resp, err := r.call(request{Op: opToggleMouse, Session: id, Window: window})
+	if err != nil {
+		return false, err
+	}
+	if resp.Mouse == nil {
+		return false, fmt.Errorf("%s: no mouse state in response", r.name)
+	}
+	return *resp.Mouse, nil
+}
+
 func (r *Remote) Stuff(id string, window int, text string, enter bool) error {
 	_, err := r.call(request{Op: opStuff, Session: id, Window: window, Text: text, Enter: enter})
 	return err

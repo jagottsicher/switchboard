@@ -37,6 +37,9 @@ type Host interface {
 	Snapshot(id string, window int) ([]string, error)
 	// Stuff types text into a window and presses Enter if enter is set.
 	Stuff(id string, window int, text string, enter bool) error
+	// ToggleMouse switches the mouse tracking of a window off if it is on and on if it is off,
+	// and returns the new state. The program in the window receives nothing.
+	ToggleMouse(id string, window int) (bool, error)
 	// ReadDialog and SendChoice answer a dialog, see package answer.
 	ReadDialog(id string, window int) (answer.Dialog, error)
 	SendChoice(id string, window, n int, label, fingerprint string) error

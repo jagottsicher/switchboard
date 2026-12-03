@@ -110,3 +110,29 @@ func TestIntegrationResizeSizesNewWindow(t *testing.T) {
 		t.Error("a size of zero columns was accepted")
 	}
 }
+
+// TestIntegrationToggleMouse: a program that left mouse tracking on gets it switched off and on
+// again from outside, and does not receive anything itself.
+func TestIntegrationToggleMouse(t *testing.T) {
+	dir := t.TempDir()
+	got := filepath.Join(dir, "input")
+	script := filepath.Join(dir, "app.sh")
+	os.WriteFile(script, []byte("#!/bin/sh\nprintf '\\033[?1003h\\033[?1006h'\nstty raw -echo\nexec cat > "+got+"\n"), 0o755)
+	s := startSession(t, script)
+	waitFor(t, func() bool { on, _ := MouseTracking(s.ID, 0); return on })
+	on, err := ToggleMouse(s.ID, 0)
+	if err != nil || on {
+		t.Fatalf("ToggleMouse() = %v, %v, want off", on, err)
+	}
+	if on, _ := MouseTracking(s.ID, 0); on {
+		t.Fatal("mouse tracking is still on")
+	}
+	on, err = ToggleMouse(s.ID, 0)
+	if err != nil || !on {
+		t.Fatalf("ToggleMouse() = %v, %v, want on", on, err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	if b, _ := os.ReadFile(got); len(b) != 0 {
+		t.Errorf("the program received %q", b)
+	}
+}
