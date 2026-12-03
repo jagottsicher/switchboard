@@ -147,6 +147,18 @@ func sessionName(dir, kind string) string {
 	return base + "-" + kind
 }
 
+// keepFailureVisible wraps command so that, if it exits with a status other than 0, the session
+// is not just torn down with it: screen ends a session the moment its one process exits, so a
+// command a login shell cannot find (common when its PATH entry lives in a file only an
+// interactive shell reads, such as .bashrc) vanishes without a trace. This prints the status and
+// starts an interactive login shell in its place, so the problem stays visible and can be fixed
+// from right there instead of losing the session.
+func keepFailureVisible(command, shell string) string {
+	return command + "\n" +
+		`status=$?; if [ "$status" -ne 0 ]; then ` +
+		`printf '\n[switchboard] exited with status %s\n' "$status"; exec '` + shell + `' -l; fi`
+}
+
 // startAgent starts command through the login shell in a new detached session in dir on this
 // machine and marks the session as an agent. The session is named after the directory and the
 // program that command starts; a name that is in use gets a number: api-claude, api-claude-2.
@@ -154,10 +166,11 @@ func startAgent(dir, command string, size Size) (screen.Session, error) {
 	command = AgentCommand(command)
 	s, dir, err := startSession(dir, commandKind(command), size, func(shell string) []string {
 		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
-			// csh and tcsh accept -l only as their only option.
+			// csh and tcsh accept -l only as their only option, and have no POSIX $?/exec
+			// syntax, so a failure there still ends the session without a trace.
 			return []string{shell, "-c", command}
 		}
-		return []string{shell, "-lc", command}
+		return []string{shell, "-lc", keepFailureVisible(command, shell)}
 	})
 	if err != nil {
 		return s, err

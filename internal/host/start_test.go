@@ -49,6 +49,18 @@ func TestCommandKind(t *testing.T) {
 	}
 }
 
+// TestKeepFailureVisible: a command that fails must not just end the session with it; the
+// wrapped script reports its status and drops into a login shell instead.
+func TestKeepFailureVisible(t *testing.T) {
+	got := keepFailureVisible("claude --resume", "/bin/bash")
+	want := "claude --resume\n" +
+		`status=$?; if [ "$status" -ne 0 ]; then ` +
+		`printf '\n[switchboard] exited with status %s\n' "$status"; exec '/bin/bash' -l; fi`
+	if got != want {
+		t.Errorf("keepFailureVisible() = %q, want %q", got, want)
+	}
+}
+
 func TestStartAgent(t *testing.T) {
 	home := t.TempDir()
 	repo := filepath.Join(home, "src", "api")
@@ -78,7 +90,9 @@ func TestStartAgent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.ID != "9.api-agent-3" || len(started) != 1 || started[0] != "api-agent-3|"+repo+"|/bin/zsh -lc env "+NoMouseEnv+"=1 agent --resume" {
+	wantCommand := "env " + NoMouseEnv + "=1 agent --resume"
+	if s.ID != "9.api-agent-3" || len(started) != 1 ||
+		started[0] != "api-agent-3|"+repo+"|/bin/zsh -lc "+keepFailureVisible(wantCommand, "/bin/zsh") {
 		t.Errorf("started %v as %+v", started, s)
 	}
 	store, _ := state.Open("")
@@ -86,7 +100,9 @@ func TestStartAgent(t *testing.T) {
 		t.Errorf("record = %+v, %v", rec, ok)
 	}
 
-	if _, err := startAgent(repo, "", Size{}); err != nil || started[1] != "api-claude|"+repo+"|/bin/zsh -lc env "+NoMouseEnv+"=1 "+DefaultStartCommand {
+	wantDefault := "env " + NoMouseEnv + "=1 " + DefaultStartCommand
+	if _, err := startAgent(repo, "", Size{}); err != nil ||
+		started[1] != "api-claude|"+repo+"|/bin/zsh -lc "+keepFailureVisible(wantDefault, "/bin/zsh") {
 		t.Errorf("default command: %v, %v", started, err)
 	}
 	if _, err := startAgent("~/nope", "x", Size{}); err == nil {
