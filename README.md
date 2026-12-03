@@ -298,6 +298,17 @@ alias swb=switchboard                                        # interactive shell
 
 The link follows the binary, so updating switchboard updates `swb` as well.
 
+### Configuration file
+
+switchboard works without any configuration. Its settings go into
+`~/.config/switchboard/config.toml` (or `$XDG_CONFIG_HOME/switchboard/config.toml`). The overview
+creates this file and its directory the first time it starts, with every setting commented out as
+an example, so you only remove the `#` in front of what you need. It never changes a file that is
+there. The apt and rpm packages install the same file as
+`/usr/share/doc/switchboard/config.example.toml`, and the archives contain it as
+`config.example.toml`. A package cannot create the file itself, because it is installed for the
+whole machine and not for one user.
+
 ## Quick start
 
 On the machine that runs your agents:

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 30e85f3029b7da8a1842f9d1de2798e7f3b44ab2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -222,6 +222,10 @@ alias swb=switchboard                                        # interactive shell
 ```
 
 链接跟随二进制文件，因此更新 switchboard 时 `swb` 也会一起更新。
+
+### 配置文件
+
+switchboard 无需任何配置即可工作。它的设置放在 `~/.config/switchboard/config.toml`（或 `$XDG_CONFIG_HOME/switchboard/config.toml`）中。总览第一次启动时会创建这个文件及其目录，所有设置都以注释形式作为示例写在里面，你只需删掉所需设置前面的 `#`。已有的文件它绝不会修改。apt 和 rpm 软件包会把同一个文件安装为 `/usr/share/doc/switchboard/config.example.toml`，压缩包中则以 `config.example.toml` 提供。软件包无法自行创建这个文件，因为它是为整台机器安装的，而不是为某个用户。
 
 ## 快速开始
 

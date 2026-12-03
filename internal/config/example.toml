@@ -1,0 +1,53 @@
+# Configuration of switchboard. switchboard works without any setting; everything here is
+# commented out and shows the defaults or an example. Remove the # in front of a line to use it.
+# A setting switchboard does not know is an error, so typos do not go unnoticed.
+# Reference: https://github.com/jagottsicher/switchboard/wiki/Configuration
+
+# Other machines whose sessions the overview shows.
+#[[host]]
+#name = "agents"                       # name in switchboard, as in agents:SESSION
+#ssh = "agents.example.org"            # host alias for ssh; defaults to name
+#binary = "~/.local/bin/switchboard"   # switchboard on that machine; defaults to switchboard
+
+# Alerts when an agent waits for you or has finished its turn.
+#[notify]
+#on = ["waiting", "done"]              # which changes alert; this is the default
+#delay = "10s"                         # alert only if still waiting or done then
+#bell = true                           # the overview rings the terminal bell
+#desktop = true                        # desktop notification on the agent's machine
+#ntfy = "https://ntfy.sh/your-topic"   # push message through ntfy
+#ntfy_token = "tk_..."                 # access token for a protected topic
+#command = "my-alert"                  # any command, run with sh -c
+
+# What n in the overview starts. Without profiles, it offers command, and for the default
+# claude also claude --resume.
+#[start]
+#command = "claude"                    # run through the login shell of the host
+
+# With profiles, n offers these instead, in this order. env sets environment variables for the
+# command; the proxy profile is only an example.
+#[[start.profile]]
+#name = "new"
+#command = "claude"
+#
+#[[start.profile]]
+#name = "resume"
+#command = "claude --resume"
+#
+#[[start.profile]]
+#name = "resume via proxy"
+#command = "claude --resume"
+#env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+
+# How the overview shows the selected session.
+#[overview]
+#colors = true                         # with its colors; this is the default
+
+# The SSH server for guests (switchboard serve --ssh).
+#[guests]
+#listen = ":2222"                      # address and port; this is the default
+
+# Messages between the agents of different hosts.
+#[talk]
+#name = "laptop"                       # this machine in teams; defaults to the host name
+#relay = true                          # the overview relays between hosts; this is the default

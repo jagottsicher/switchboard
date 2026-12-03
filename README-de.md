@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 30e85f3029b7da8a1842f9d1de2798e7f3b44ab2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -318,6 +318,17 @@ alias swb=switchboard                                        # interactive shell
 ```
 
 Der Link folgt dem Binary, sodass ein Update von switchboard auch `swb` aktualisiert.
+
+### Konfigurationsdatei
+
+switchboard funktioniert ganz ohne Konfiguration. Die Einstellungen stehen in
+`~/.config/switchboard/config.toml` (oder `$XDG_CONFIG_HOME/switchboard/config.toml`). Die
+Übersicht legt diese Datei samt Verzeichnis beim ersten Start an, mit allen Einstellungen als
+auskommentierte Beispiele; du entfernst also nur das `#` vor dem, was du brauchst. Eine vorhandene
+Datei ändert sie nie. Die apt- und rpm-Pakete installieren dieselbe Datei als
+`/usr/share/doc/switchboard/config.example.toml`, und die Archive enthalten sie als
+`config.example.toml`. Ein Paket kann die Datei nicht selbst anlegen, weil es für den ganzen Rechner
+installiert wird und nicht für einen Benutzer.
 
 ## Schnellstart
 

@@ -47,6 +47,7 @@
 package config
 
 import (
+	_ "embed"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -267,6 +268,41 @@ func Path() (string, error) {
 		dir = filepath.Join(home, ".config")
 	}
 	return filepath.Join(dir, "switchboard", "config.toml"), nil
+}
+
+// Example is a configuration file with every setting commented out. Create writes it when there is
+// no configuration file yet, and the packages install it as config.example.toml.
+//
+//go:embed example.toml
+var Example string
+
+// Create writes Example as the configuration file if there is none yet, so that the file and its
+// directory are there to be edited. It never changes an existing file. It reports the path and
+// whether it created the file.
+func Create() (string, bool, error) {
+	path, err := Path()
+	if err != nil {
+		return "", false, err
+	}
+	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
+		return path, false, err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return path, false, err
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if errors.Is(err, fs.ErrExist) {
+		return path, false, nil
+	}
+	if err != nil {
+		return path, false, err
+	}
+	if _, err := f.WriteString(Example); err != nil {
+		f.Close()
+		os.Remove(path)
+		return path, false, err
+	}
+	return path, true, f.Close()
 }
 
 // Load reads the configuration file. A missing file is an empty configuration.
