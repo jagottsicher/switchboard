@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4bc574652dab4091f8dadf2bda4cf3e70bb7dca3. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 30e85f3029b7da8a1842f9d1de2798e7f3b44ab2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -445,11 +445,11 @@ command = "aider --model sonnet"
 ```
 
 El perfil con proxy es solo un ejemplo de para qué sirven las variables de entorno. Envía las
-peticiones del agente a un proxy en la misma máquina, que puede ser una pasarela que las reparte
-entre varios proveedores, un proxy que las reenvía a DeepSeek o a otro modelo, o uno que recorta el
-contexto. Cualquier agente y cualquier variable que lea funcionan igual. Las variables de entorno
-llegan al comando a través de `env`, así que funcionan con cualquier shell de inicio de sesión,
-también en hosts remotos.
+peticiones del agente a un proxy en la misma máquina, que puede ser una pasarela como OmniRoute que
+las reparte entre varios proveedores, un proxy que las reenvía a DeepSeek o a otro modelo, o uno que
+recorta el contexto. Cualquier agente y cualquier variable que lea funcionan igual. Las variables de
+entorno llegan al comando a través de `env`, así que funcionan con cualquier shell de inicio de
+sesión, también en hosts remotos.
 
 **Colores.** Un hardcopy de screen contiene solo texto. Para mostrar una pantalla con sus colores,
 switchboard conecta por un momento un display invisible a la sesión: screen dibuja la ventana para

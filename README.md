@@ -425,10 +425,10 @@ command = "aider --model sonnet"
 ```
 
 The proxy profile is only an example of what environment variables are for. It sends the agent's
-requests to a proxy on the same machine, which could be a gateway that routes them to several
-providers, a proxy that forwards them to DeepSeek or another model, or one that trims the context.
-Any agent and any variable it reads works the same way. Environment variables reach the command
-through `env`, so they work with every login shell, on remote hosts as well.
+requests to a proxy on the same machine, which could be a gateway such as OmniRoute that routes them
+to several providers, a proxy that forwards them to DeepSeek or another model, or one that trims the
+context. Any agent and any variable it reads works the same way. Environment variables reach the
+command through `env`, so they work with every login shell, on remote hosts as well.
 
 **Colors.** A hardcopy of screen holds only text. To show a screen with its colors, switchboard
 attaches an invisible display to the session for a moment: screen draws the window for it,

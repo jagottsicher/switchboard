@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4bc574652dab4091f8dadf2bda4cf3e70bb7dca3. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 30e85f3029b7da8a1842f9d1de2798e7f3b44ab2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -286,7 +286,7 @@ env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 command = "aider --model sonnet"
 ```
 
-プロキシのプロファイルは、環境変数の用途を示す一例にすぎません。このプロファイルは、エージェントのリクエストを同じマシン上のプロキシに送ります。そのプロキシは、リクエストを複数のプロバイダーに振り分けるゲートウェイでも、DeepSeek や別のモデルに転送するプロキシでも、コンテキストを削るプロキシでもかまいません。どのエージェントでも、そのエージェントが読むどの変数でも同じように動作します。環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
+プロキシのプロファイルは、環境変数の用途を示す一例にすぎません。このプロファイルは、エージェントのリクエストを同じマシン上のプロキシに送ります。そのプロキシは、リクエストを複数のプロバイダーに振り分ける OmniRoute のようなゲートウェイでも、DeepSeek や別のモデルに転送するプロキシでも、コンテキストを削るプロキシでもかまいません。どのエージェントでも、そのエージェントが読むどの変数でも同じように動作します。環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
 
 **色。** screen のハードコピーにはテキストしか含まれません。画面を色付きで表示するために、switchboard は不可視のディスプレイを一瞬だけセッションにアタッチします。screen がそのディスプレイ向けにウィンドウを描画し、switchboard はそれを記録してから再びデタッチし、結果を表示します。ディスプレイはウィンドウとまったく同じサイズになるので、エージェントからはサイズの変化が見えません。セッションはほんの一瞬だけアタッチ済みとして表示されます。これがうまくいかない場合、オーバービューはテキストだけを表示します。無効にするには次のようにします。
 
