@@ -381,7 +381,11 @@ A program in a session can switch on mouse tracking. screen keeps it for the ses
 it on in your terminal whenever you attach. If the program ends or crashes without switching it
 off, every mouse movement then shows up there as text such as `35;28;55M`. `M` switches it off
 from outside, without sending anything to the program, and switches it on again if pressed once
-more.
+more. Claude Code switches mouse tracking on by itself and keeps switching it on while it runs, and
+screen 4 turns its mouse reports into such text. Agents that switchboard starts therefore get
+`CLAUDE_CODE_DISABLE_MOUSE=1`, unless the command or `-e` sets the variable itself. For an agent
+started otherwise, `M` cannot keep tracking off; start it with that variable or set it in the
+`env` section of `~/.claude/settings.json`.
 
 `n` and `N` suggest the directory the overview was started in; on another host, the parent
 directory of the selected agent there, or the home directory. `tab` completes the directory on

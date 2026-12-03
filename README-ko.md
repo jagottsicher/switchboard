@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 762322f3b6ec878988df686087187a090fc44cc4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -365,7 +365,10 @@ switchboard                                              # open the overview
 세션 안의 프로그램은 마우스 추적을 켤 수 있습니다. screen은 이 설정을 세션에 보관하고, attach할 때마다
 터미널에서 다시 켭니다. 프로그램이 이를 끄지 않고 종료되거나 비정상 종료되면, 그 뒤로는 마우스를 움직일 때마다
 `35;28;55M` 같은 텍스트가 나타납니다. `M`은 프로그램에 아무것도 보내지 않고 외부에서 이를 끄며, 한 번 더
-누르면 다시 켭니다.
+누르면 다시 켭니다. Claude Code는 마우스 추적을 스스로 켜고 실행되는 동안 계속 다시 켜며, screen 4는 그 마우스
+보고를 이런 텍스트로 바꿉니다. 그래서 switchboard가 시작하는 에이전트는 명령이나 `-e`가 변수를 직접 설정하지
+않는 한 `CLAUDE_CODE_DISABLE_MOUSE=1`을 받습니다. 다른 방법으로 시작한 에이전트에서는 `M`으로 추적을 계속 꺼 둘
+수 없습니다. 이 변수와 함께 시작하거나 `~/.claude/settings.json`의 `env` 섹션에 설정하십시오.
 
 `n`과 `N`은 개요 화면을 시작한 디렉터리를 제안합니다. 다른 호스트에서는 그곳에서 선택한 에이전트의 상위 디렉터리나
 홈 디렉터리를 제안합니다. `tab`은 셸과 마찬가지로 해당 호스트에서 디렉터리를 자동 완성합니다. 디렉터리만

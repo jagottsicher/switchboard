@@ -1455,7 +1455,7 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setStatus("Nothing started: no command given.", true)
 			return m, nil
 		}
-		return m, m.startCmd(m.startDirValue, host.WithEnv(line))
+		return m, m.startCmd(m.startDirValue, host.AgentCommand(line))
 	}
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)

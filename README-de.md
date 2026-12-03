@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 762322f3b6ec878988df686087187a090fc44cc4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -406,6 +406,11 @@ Ein Programm in einer Session kann das Maus-Tracking einschalten. screen merkt s
 schaltet es in deinem Terminal bei jedem Anhängen wieder ein. Beendet sich das Programm oder stürzt es ab,
 ohne es auszuschalten, erscheint danach jede Mausbewegung dort als Text wie `35;28;55M`. `M` schaltet es von
 außen aus, ohne dem Programm etwas zu schicken, und ein zweites `M` schaltet es wieder ein.
+Claude Code schaltet das Maus-Tracking selbst ein und schaltet es, solange es läuft, immer wieder
+ein, und screen 4 macht aus seinen Mausmeldungen solchen Text. Agenten, die switchboard startet,
+bekommen deshalb `CLAUDE_CODE_DISABLE_MOUSE=1`, außer der Befehl oder `-e` setzt die Variable
+selbst. Bei einem anders gestarteten Agenten kann `M` das Tracking nicht dauerhaft ausschalten;
+starte ihn mit dieser Variable oder setze sie im Abschnitt `env` von `~/.claude/settings.json`.
 
 `n` und `N` schlagen das Verzeichnis vor, in dem die Übersicht gestartet wurde; auf einem anderen
 Host das übergeordnete Verzeichnis des dort ausgewählten Agenten oder das Home-Verzeichnis. `tab`

@@ -71,6 +71,25 @@ func WithEnv(line string) string {
 	return line
 }
 
+// NoMouseEnv switches off the mouse support of Claude Code. Its full-screen interface switches on
+// mouse tracking, and screen 4 passes the reports of modern terminals on in pieces, so every mouse
+// movement ends up as text such as "35;28;55M" in the agent's input.
+const NoMouseEnv = "CLAUDE_CODE_DISABLE_MOUSE"
+
+// AgentCommand returns the command line for a new agent: line with NoMouseEnv=1 in front, unless
+// line sets it already, and with env in front of the variables, see WithEnv.
+func AgentCommand(line string) string {
+	line = strings.TrimSpace(line)
+	if line == "" {
+		line = DefaultStartCommand
+	}
+	if !strings.Contains(" "+line, " "+NoMouseEnv+"=") {
+		line = strings.TrimPrefix(line, "env ")
+		line = NoMouseEnv + "=1 " + line
+	}
+	return WithEnv(line)
+}
+
 // maxKind is the longest kind, in bytes, that a session name gets.
 const maxKind = 16
 
@@ -132,10 +151,7 @@ func sessionName(dir, kind string) string {
 // machine and marks the session as an agent. The session is named after the directory and the
 // program that command starts; a name that is in use gets a number: api-claude, api-claude-2.
 func startAgent(dir, command string, size Size) (screen.Session, error) {
-	if strings.TrimSpace(command) == "" {
-		command = DefaultStartCommand
-	}
-	command = WithEnv(command)
+	command = AgentCommand(command)
 	s, dir, err := startSession(dir, commandKind(command), size, func(shell string) []string {
 		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
 			// csh and tcsh accept -l only as their only option.

@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 67728,
-      "sha256": "ada5044dfb7365f90bc71e71be1cec406aba1348fd9da52bb9a8050f52bbf6a6"
+      "size": 68211,
+      "sha256": "73164edd991008247b9bb8988561bddab4dd4571c8d067d3644956aed15d69dc"
     },
     {
       "path": "README-es.md",
-      "size": 66378,
-      "sha256": "d4025c772b0e95a172ee3b061694b5019425fe0e582024bb174bf639c11ec74e"
+      "size": 66852,
+      "sha256": "3d55504528ee1c7b92e477a40a9a63a458e7a5e84604cc6aebc50b7484cf324a"
     },
     {
       "path": "README-fr.md",
-      "size": 69846,
-      "sha256": "8aff09b75758b63cda65e94663fb1958a9791095c78db951473db8da28b43725"
+      "size": 70326,
+      "sha256": "a0f7cc4186f7c6b30c396145e36b1650939e509f64646f6f577f42952c7677be"
     },
     {
       "path": "README-ja.md",
-      "size": 83785,
-      "sha256": "173e945304a1c6a29e159ad1779e62672d6ad3443287b8d1e69b5666185b0868"
+      "size": 84441,
+      "sha256": "f81717ee690776e0b0399aba3bcc2ee098a80e5bf56b857817ab484a31149e11"
     },
     {
       "path": "README-ko.md",
-      "size": 74392,
-      "sha256": "b36864783b9cdcdef96d1e1e3d5bbab51a85b30468ceb826e1c2bbd59711dfed"
+      "size": 74926,
+      "sha256": "0cf8d72e4aed34a70ab804ac6140384b24b908f4d77429a6a441f23e95521362"
     },
     {
       "path": "README-zh.md",
-      "size": 60719,
-      "sha256": "699909ac8c54fdeb2ef5f488516553e16a663e1fe48b19c1a11be2198ca492e0"
+      "size": 61154,
+      "sha256": "4db455cefa96e27cfe5855103e59761fff5a14d7389f3075e4d536f6c52f6f76"
     },
     {
       "path": "README.md",
-      "size": 59857,
-      "sha256": "9b1e711a8bf58cab1e879da91957b66a55b593ff517c26018e7ad874ff8d0f52"
+      "size": 60280,
+      "sha256": "aca3e96b6721b42b75b0fac61c32afe591cdd88f6bc90b87f2601d8d5421d2e9"
     },
     {
       "path": "SECURITY.md",
@@ -103,8 +103,8 @@
     },
     {
       "path": "cmd/switchboard/cli_integration_test.go",
-      "size": 7232,
-      "sha256": "7fd0d4e22d5c56888fa874b2b53d4d0f64345c37967af40aad7f23fbfc19a64e"
+      "size": 7314,
+      "sha256": "1160e592c616153dde286675ac109780258ea7854211f49539e8098453d7c511"
     },
     {
       "path": "cmd/switchboard/guests_cmd.go",
@@ -168,8 +168,8 @@
     },
     {
       "path": "cmd/switchboard/screen_cmds.go",
-      "size": 9941,
-      "sha256": "f21ad1d8b80c99a0e71678690a11df3744cb765bd8368d38a08c012dc5c02ad9"
+      "size": 10139,
+      "sha256": "a6ea5365537be643bebf097a703809d4afb0e569a16712f4de17ed11151a86fd"
     },
     {
       "path": "cmd/switchboard/serve_cmd.go",
@@ -523,13 +523,13 @@
     },
     {
       "path": "internal/host/start.go",
-      "size": 8114,
-      "sha256": "006600c0853dc822fbc9b8470a1f0308b666c4fa8f59c2d0e206974b134a31d6"
+      "size": 8818,
+      "sha256": "e9d70e67ca4b3726f43a93459cbe33e5d785bd5ce7f34fe7394953966e772912"
     },
     {
       "path": "internal/host/start_test.go",
-      "size": 8650,
-      "sha256": "739dd0de248c7cd40153392096db0a4859475e038b2efa39f900df9e82e28a91"
+      "size": 9356,
+      "sha256": "2ce41f2b6739cfaa671699d805b1a597e0bae5e92c9c411a881ad7dd43b65e91"
     },
     {
       "path": "internal/mcp/mcp.go",
@@ -568,8 +568,8 @@
     },
     {
       "path": "internal/screen/mouse.go",
-      "size": 2266,
-      "sha256": "dbc64496aadd139ed17953ccadd7521ec1168f4ff6bfa4de55fef762b8f18e4f"
+      "size": 2475,
+      "sha256": "466437542ebc2c722a66280f6cb416a973c2c11fe00bd944f17bfcd9d9c4f304"
     },
     {
       "path": "internal/screen/screen.go",
@@ -733,13 +733,13 @@
     },
     {
       "path": "internal/tui/tui.go",
-      "size": 44113,
-      "sha256": "8660e8cc5830fca657c95f8499f0b56435454d7183af68be09c06f6d7f200dbb"
+      "size": 44118,
+      "sha256": "730d8e5110fc1982178245d768c834388215e884a550d088ac23cd2376eabfb3"
     },
     {
       "path": "internal/tui/tui_test.go",
-      "size": 35944,
-      "sha256": "54d0c05215aaa6b1d465e140f146e1529e2c4595379b5b4a592d355e009f625c"
+      "size": 35992,
+      "sha256": "b916fca608eb3007f063055582c3cd56868ce4d4c00aed7eea986aaeef7cf3f7"
     },
     {
       "path": "internal/tui/view.go",
@@ -1514,21 +1514,21 @@
       "file": "cmd/switchboard/cli_integration_test.go",
       "name": "TestCommandsAgainstRealScreen",
       "kind": "function",
-      "line": 17
+      "line": 19
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/cli_integration_test.go",
       "name": "TestTalkBetweenRealSessions",
       "kind": "function",
-      "line": 125
+      "line": 127
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/cli_integration_test.go",
       "name": "TestNewSetsEnvironment",
       "kind": "function",
-      "line": 188
+      "line": 190
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -7580,65 +7580,79 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
+      "name": "NoMouseEnv",
+      "kind": "const",
+      "line": 77
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/start.go",
+      "name": "AgentCommand",
+      "kind": "function",
+      "line": 81
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/start.go",
       "name": "maxKind",
       "kind": "const",
-      "line": 75
+      "line": 94
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "cleanName",
       "kind": "function",
-      "line": 79
+      "line": 98
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "cut",
       "kind": "function",
-      "line": 91
+      "line": 110
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "commandKind",
       "kind": "function",
-      "line": 102
+      "line": 121
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "sessionName",
       "kind": "function",
-      "line": 118
+      "line": 137
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startAgent",
       "kind": "function",
-      "line": 134
+      "line": 153
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startShell",
       "kind": "function",
-      "line": 157
+      "line": 173
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startSession",
       "kind": "function",
-      "line": 165
+      "line": 181
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "completeDir",
       "kind": "function",
-      "line": 217
+      "line": 233
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -7692,9 +7706,16 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start_test.go",
-      "name": "TestWithEnv",
+      "name": "TestAgentCommand",
       "kind": "function",
       "line": 224
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/start_test.go",
+      "name": "TestWithEnv",
+      "kind": "function",
+      "line": 239
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/mcp",
@@ -8579,7 +8600,7 @@
       "file": "internal/screen/mouse.go",
       "name": "ToggleMouse",
       "kind": "function",
-      "line": 61
+      "line": 65
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -13346,5 +13367,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "5d583f374069f1441ec37c2057360487368e7e8aae308974dd9e3cac82f0513b"
+  "merkle_root": "8ce97162782fca2f6d3352247f34bff712768a6445193c8d4b26f37ccad68fea"
 }
