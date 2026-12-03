@@ -83,8 +83,8 @@
     },
     {
       "path": "README.md",
-      "size": 61700,
-      "sha256": "90502216273d8a08a76ec2363e8a15bc93bcb48a48ce498c633a81eef34fb05f"
+      "size": 61724,
+      "sha256": "15d82b7a596a7c65a096d3cd531de8c488dd424229d9ad438d1c20d68768519d"
     },
     {
       "path": "SECURITY.md",
@@ -133,8 +133,8 @@
     },
     {
       "path": "cmd/switchboard/hosts_cmd.go",
-      "size": 4077,
-      "sha256": "f3014b06a1d42f19673a495c9597d46097692da179e259e64b7c4692e59545e1"
+      "size": 4520,
+      "sha256": "ca3abed0001208fb9116346e0bee34b102ece5cbe966eaf4aef34f3742723ffb"
     },
     {
       "path": "cmd/switchboard/main.go",
@@ -248,8 +248,8 @@
     },
     {
       "path": "internal/config/config.go",
-      "size": 12231,
-      "sha256": "311fc03def4b79f5af20a260405767bfc14e28c27b455d5814aea472fc2efdf9"
+      "size": 12255,
+      "sha256": "f5247ca0038ca1b73a272985db681460d6cc74b5f1ed64267cee385265ba8fe4"
     },
     {
       "path": "internal/config/config_test.go",
@@ -258,8 +258,18 @@
     },
     {
       "path": "internal/config/example.toml",
-      "size": 2413,
-      "sha256": "fbcaa958e88af7ec6aed07cd65d28a63b052dfe4c6b07c61cb38a2d478559625"
+      "size": 2437,
+      "sha256": "bd03fceaa2b1bb45a071b7920db06ef53c45fde2f07f9ea651bfcc8954bf280e"
+    },
+    {
+      "path": "internal/config/host_write.go",
+      "size": 4224,
+      "sha256": "cce01cbdab4e223372a29bac889cd43daf838fe4f353bc63c5982277f0f4738b"
+    },
+    {
+      "path": "internal/config/host_write_test.go",
+      "size": 4022,
+      "sha256": "36b95bc2198becf5500803a39ef01f7723ae7cc2c413308cb5b9662c38947ea7"
     },
     {
       "path": "internal/contextindex/index.go",
@@ -962,7 +972,9 @@
       "name": "config",
       "files": [
         "internal/config/config.go",
-        "internal/config/config_test.go"
+        "internal/config/config_test.go",
+        "internal/config/host_write.go",
+        "internal/config/host_write_test.go"
       ],
       "imports": [
         "embed",
@@ -977,6 +989,7 @@
         "regexp",
         "slices",
         "sort",
+        "strconv",
         "strings",
         "testing",
         "time"
@@ -3315,6 +3328,69 @@
       "name": "TestCreate",
       "kind": "function",
       "line": 208
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write.go",
+      "name": "kvLine",
+      "kind": "var",
+      "line": 14
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write.go",
+      "name": "parseKV",
+      "kind": "function",
+      "line": 18
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write.go",
+      "name": "isHostHeader",
+      "kind": "function",
+      "line": 31
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write.go",
+      "name": "isTableHeader",
+      "kind": "function",
+      "line": 36
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write.go",
+      "name": "setHostBinaryText",
+      "kind": "function",
+      "line": 45
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write.go",
+      "name": "SetHostBinary",
+      "kind": "function",
+      "line": 120
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write_test.go",
+      "name": "TestSetHostBinaryText",
+      "kind": "function",
+      "line": 8
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write_test.go",
+      "name": "TestSetHostBinary",
+      "kind": "function",
+      "line": 56
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/host_write_test.go",
+      "name": "TestSetHostBinaryRejectsAnInvalidName",
+      "kind": "function",
+      "line": 94
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/contextindex",
@@ -13422,5 +13498,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "ee071ec5623e1b8e558f1713758549fe913eac2a8b8ad3b9c5b89a319114e7ef"
+  "merkle_root": "3ca42e9e92fc0b2be213451a62acb38a9ce5f9525546c15057a7771f82872857"
 }
