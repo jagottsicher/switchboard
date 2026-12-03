@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/host"
 )
 
 // TestCommandsAgainstRealScreen runs the session commands against a real screen session in a
@@ -203,7 +205,7 @@ func TestNewSetsEnvironment(t *testing.T) {
 	})
 	got := filepath.Join(dir, "env")
 	out, err := run(t, "", "new", "envtest", "-e", "PROXY_URL=http://127.0.0.1:8787", "-e", "NOTE=a b",
-		"--", "sh", "-c", `printf '%s|%s' "$PROXY_URL" "$NOTE" > `+got+`; sleep 30`)
+		"--", "sh", "-c", `printf '%s|%s|%s' "$PROXY_URL" "$NOTE" "$`+host.NoMouseEnv+`" > `+got+`; sleep 30`)
 	if err != nil {
 		t.Fatalf("new: %v %q", err, out)
 	}
@@ -213,7 +215,7 @@ func TestNewSetsEnvironment(t *testing.T) {
 			break
 		}
 	}
-	if string(b) != "http://127.0.0.1:8787|a b" {
+	if string(b) != "http://127.0.0.1:8787|a b|1" {
 		t.Errorf("the command saw %q", b)
 	}
 	if _, err := run(t, "", "new", "envbad", "-e", "1X=y", "--", "true"); err == nil {

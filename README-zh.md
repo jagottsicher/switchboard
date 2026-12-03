@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 762322f3b6ec878988df686087187a090fc44cc4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -280,7 +280,7 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 
 每一行是处于某一状态的一段时间，包括开始时间、持续时长（仍在持续时带 `+`），以及智能体使用的工具或它问的内容。历史来自 hooks 和 `notify` 报告的事件，因此不发送 hook 事件的变化（例如用 Esc 中断）不会出现在其中。它涵盖会话最近的 2000 个事件；会话结束时事件日志会被删除。
 
-会话中的程序可以打开鼠标跟踪。screen 会为该会话保留这一设置，并在你每次 attach 时在你的终端里重新打开它。如果程序退出或崩溃时没有关闭它，之后每次移动鼠标都会以 `35;28;55M` 这样的文本出现在那里。`M` 从外部关闭鼠标跟踪，不会向程序发送任何内容；再按一次则重新打开。
+会话中的程序可以打开鼠标跟踪。screen 会为该会话保留这一设置，并在你每次 attach 时在你的终端里重新打开它。如果程序退出或崩溃时没有关闭它，之后每次移动鼠标都会以 `35;28;55M` 这样的文本出现在那里。`M` 从外部关闭鼠标跟踪，不会向程序发送任何内容；再按一次则重新打开。Claude Code 会自行打开鼠标跟踪，并在运行期间不断重新打开，而 screen 4 会把它的鼠标报告变成这样的文本。因此，switchboard 启动的智能体会得到 `CLAUDE_CODE_DISABLE_MOUSE=1`，除非命令或 `-e` 已自行设置该变量。对于以其他方式启动的智能体，`M` 无法让跟踪保持关闭；请用该变量启动它，或在 `~/.claude/settings.json` 的 `env` 部分设置它。
 
 `n` 和 `N` 会建议总览启动时所在的目录；在其他主机上，则建议那里所选智能体所在目录的上级目录，或者主目录。
 `tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令，从而像在终端中一样设置好 `PATH`。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。

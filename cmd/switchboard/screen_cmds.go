@@ -292,16 +292,19 @@ func newNewCmd() *cobra.Command {
 					return fmt.Errorf("%s is not a directory", dir)
 				}
 			}
-			command := args[1:]
-			if len(env) > 0 {
-				// env sets the variables for the command alone, whatever the command is.
-				for _, e := range env {
-					if !envAssignment.MatchString(e) {
-						return fmt.Errorf("-e %q: want NAME=VALUE", e)
-					}
+			// env sets the variables for the command alone, whatever the command is. Like the
+			// overview, it switches off the mouse support of the agent unless -e says otherwise.
+			vars := []string{host.NoMouseEnv + "=1"}
+			for _, e := range env {
+				if !envAssignment.MatchString(e) {
+					return fmt.Errorf("-e %q: want NAME=VALUE", e)
 				}
-				command = append(append([]string{"env"}, env...), command...)
+				if strings.HasPrefix(e, host.NoMouseEnv+"=") {
+					vars = vars[:0]
+				}
 			}
+			vars = append(vars, env...)
+			command := append(append([]string{"env"}, vars...), args[1:]...)
 			s, err := screen.New(args[0], dir, command)
 			if err != nil {
 				return err

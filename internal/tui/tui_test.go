@@ -576,7 +576,7 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 		t.Fatalf("enter: mode %v, cmd %v", m.mode, cmd)
 	}
 	m, _ = update(t, m, cmd())
-	if len(started) != 1 || started[0] != "box|/srv/src/api|agent --resume|100x20" || m.status != "Started box:99.api in /srv/src/api." {
+	if len(started) != 1 || started[0] != "box|/srv/src/api|env "+host.NoMouseEnv+"=1 agent --resume|100x20" || m.status != "Started box:99.api in /srv/src/api." {
 		t.Fatalf("started %v, status %q", started, m.status)
 	}
 	// The new session is selected as soon as it is listed.
@@ -641,7 +641,7 @@ func TestStartAgentWithProfiles(t *testing.T) {
 	}
 	m, cmd := update(t, m, key("enter"))
 	m, _ = update(t, m, cmd())
-	if len(started) != 1 || started[0] != "/src/api|env "+want+" --verbose" {
+	if len(started) != 1 || started[0] != "/src/api|env "+host.NoMouseEnv+"=1 "+want+" --verbose" {
 		t.Fatalf("started %v", started)
 	}
 	// The next agent starts with the profile chosen last; esc goes back to the directory.

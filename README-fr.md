@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 762322f3b6ec878988df686087187a090fc44cc4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -409,6 +409,11 @@ Un programme dans une session peut activer le suivi de la souris. screen le cons
 l'active dans votre terminal chaque fois que vous vous attachez. Si le programme se termine ou plante sans le
 désactiver, chaque mouvement de la souris y apparaît ensuite sous forme de texte, par exemple `35;28;55M`.
 `M` le désactive de l'extérieur, sans rien envoyer au programme, et le réactive si vous appuyez à nouveau.
+Claude Code active lui-même le suivi de la souris et le réactive sans cesse tant qu'il tourne, et
+screen 4 transforme ses rapports de souris en un tel texte. Les agents lancés par switchboard
+reçoivent donc `CLAUDE_CODE_DISABLE_MOUSE=1`, sauf si la commande ou `-e` définit déjà la variable.
+Pour un agent lancé autrement, `M` ne peut pas maintenir le suivi désactivé ; lancez-le avec cette
+variable ou définissez-la dans la section `env` de `~/.claude/settings.json`.
 
 `n` et `N` proposent le répertoire depuis lequel la vue d'ensemble a été lancée ; sur un autre
 hôte, le répertoire parent de l'agent sélectionné sur cet hôte, ou le répertoire personnel. `tab`

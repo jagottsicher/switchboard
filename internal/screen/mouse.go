@@ -53,6 +53,10 @@ func SetMouseTracking(id string, window int, on bool) error {
 		}
 		sleep(mouseSettle)
 	}
+	if !on {
+		return fmt.Errorf("the program in window %d of %s switches mouse tracking on again by itself; "+
+			"stop it there, for Claude Code by starting it with CLAUDE_CODE_DISABLE_MOUSE=1", window, id)
+	}
 	return fmt.Errorf("mouse tracking in window %d of %s did not change", window, id)
 }
 

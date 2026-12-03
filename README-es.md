@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 762322f3b6ec878988df686087187a090fc44cc4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -399,7 +399,12 @@ de eventos se elimina cuando termina la sesión.
 Un programa en una sesión puede activar el seguimiento del ratón. screen lo conserva para la sesión y lo
 activa en tu terminal cada vez que te conectas. Si el programa termina o se cae sin desactivarlo, cada
 movimiento del ratón aparece allí como texto, por ejemplo `35;28;55M`. `M` lo desactiva desde fuera, sin
-enviar nada al programa, y lo vuelve a activar si la pulsas otra vez.
+enviar nada al programa, y lo vuelve a activar si la pulsas otra vez. Claude Code activa el seguimiento del ratón por sí
+mismo y lo vuelve a activar mientras se ejecuta, y screen 4 convierte sus informes de ratón en ese
+texto. Por eso, los agentes que inicia switchboard reciben `CLAUDE_CODE_DISABLE_MOUSE=1`, salvo que
+el comando o `-e` ya definan la variable. Para un agente iniciado de otra forma, `M` no puede
+mantener el seguimiento desactivado; inícialo con esa variable o defínela en la sección `env` de
+`~/.claude/settings.json`.
 
 `n` y `N` proponen el directorio en el que se inició la vista general; en otro host, el directorio
 padre del agente seleccionado allí, o el directorio personal. `tab` completa el directorio en ese

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 762322f3b6ec878988df686087187a090fc44cc4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -263,7 +263,7 @@ switchboard                                              # open the overview
 
 各行は 1 つのステータスにあった期間を表し、開始時刻、継続時間(継続中は `+`)、エージェントが使ったツールまたは尋ねた内容を示します。履歴はフックと `notify` が報告するイベントから作られるので、Esc による中断のようにフックイベントを送らない変化は含まれません。セッションの最新 2000 件のイベントが対象で、イベントログはセッションの終了時に削除されます。
 
-セッション内のプログラムはマウストラッキングをオンにできます。screen はその設定をセッションごとに保持し、アタッチするたびに端末でもオンにします。プログラムがオフにしないまま終了またはクラッシュすると、以後マウスを動かすたびに `35;28;55M` のようなテキストが表示されます。`M` はプログラムに何も送らずに外部からこれをオフにし、もう一度押すと再びオンにします。
+セッション内のプログラムはマウストラッキングをオンにできます。screen はその設定をセッションごとに保持し、アタッチするたびに端末でもオンにします。プログラムがオフにしないまま終了またはクラッシュすると、以後マウスを動かすたびに `35;28;55M` のようなテキストが表示されます。`M` はプログラムに何も送らずに外部からこれをオフにし、もう一度押すと再びオンにします。Claude Code は自分でマウストラッキングをオンにし、動作中は何度もオンに戻します。screen 4 はそのマウスレポートをこのようなテキストに変えてしまいます。そのため、switchboard が起動するエージェントには、コマンドや `-e` が変数を自分で設定していない限り `CLAUDE_CODE_DISABLE_MOUSE=1` が渡されます。別の方法で起動したエージェントでは、`M` でトラッキングをオフのまま保つことはできません。この変数を付けて起動するか、`~/.claude/settings.json` の `env` セクションで設定してください。
 
 `n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ターミナルと同じように `PATH` が設定されるよう、ホストのログインシェルを通じてコマンドを実行します。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。`~` はそのホストのホームディレクトリを表します。
 
