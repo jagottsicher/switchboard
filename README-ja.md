@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4bc574652dab4091f8dadf2bda4cf3e70bb7dca3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -267,7 +267,7 @@ switchboard                                              # open the overview
 
 `n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ターミナルと同じように `PATH` が設定されるよう、ホストのログインシェルを通じてコマンドを実行します。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。`~` はそのホストのホームディレクトリを表します。
 
-ディレクトリの次に、`n` はエージェントのコマンドを尋ねます。`claude` と `claude --resume` が提示され、`up` と `down` で切り替えられます。`enter` を押す前に行を編集して、フラグを追加したり、前に環境変数を置いたりできます。例: `ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`。`esc` でディレクトリに戻ります。次のエージェントは前回の選択で起動します。別のコマンドを提示するには、設定ファイルで 1 つ指定するか、独自の環境変数を持つ複数のプロファイルとして指定します。たとえば、エージェントのリクエストをローカルのプロキシ経由で送るには次のようにします。
+ディレクトリの次に、`n` はエージェントのコマンドを尋ねます。`claude` と `claude --resume` が提示され、`up` と `down` で切り替えられます。`enter` を押す前に行を編集して、フラグを追加したり、前に環境変数を置いたりできます。`esc` でディレクトリに戻ります。次のエージェントは前回の選択で起動します。別のコマンドを提示するには、設定ファイルで 1 つ指定するか、それぞれ独自のフラグと環境変数を持つ複数のプロファイルとして指定します。
 
 ```toml
 [start]
@@ -286,7 +286,7 @@ env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 command = "aider --model sonnet"
 ```
 
-環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
+プロキシのプロファイルは、環境変数の用途を示す一例にすぎません。このプロファイルは、エージェントのリクエストを同じマシン上のプロキシに送ります。そのプロキシは、リクエストを複数のプロバイダーに振り分けるゲートウェイでも、DeepSeek や別のモデルに転送するプロキシでも、コンテキストを削るプロキシでもかまいません。どのエージェントでも、そのエージェントが読むどの変数でも同じように動作します。環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
 
 **色。** screen のハードコピーにはテキストしか含まれません。画面を色付きで表示するために、switchboard は不可視のディスプレイを一瞬だけセッションにアタッチします。screen がそのディスプレイ向けにウィンドウを描画し、switchboard はそれを記録してから再びデタッチし、結果を表示します。ディスプレイはウィンドウとまったく同じサイズになるので、エージェントからはサイズの変化が見えません。セッションはほんの一瞬だけアタッチ済みとして表示されます。これがうまくいかない場合、オーバービューはテキストだけを表示します。無効にするには次のようにします。
 

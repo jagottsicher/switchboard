@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4bc574652dab4091f8dadf2bda4cf3e70bb7dca3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -429,11 +429,10 @@ Home-Verzeichnis auf diesem Host.
 
 Nach dem Verzeichnis fragt `n` nach dem Befehl des Agenten. Angeboten werden `claude` und
 `claude --resume`; mit `up` und `down` wechselst du zwischen ihnen, und vor `enter` kannst du die
-Zeile bearbeiten, um Flags anzuhängen oder Umgebungsvariablen voranzustellen, etwa
-`ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`. `esc` führt zurück zum Verzeichnis. Der nächste
-Agent startet mit deiner letzten Wahl. Für andere Befehle legst du in der Konfigurationsdatei einen
-fest, oder mehrere als Profile mit eigenen Umgebungsvariablen, zum Beispiel um die Anfragen eines
-Agenten über einen lokalen Proxy zu leiten:
+Zeile bearbeiten, um Flags anzuhängen oder Umgebungsvariablen voranzustellen. `esc` führt zurück
+zum Verzeichnis. Der nächste Agent startet mit deiner letzten Wahl. Für andere Befehle legst du in
+der Konfigurationsdatei einen fest, oder mehrere als Profile, jedes mit eigenen Flags und
+Umgebungsvariablen:
 
 ```toml
 [start]
@@ -452,6 +451,10 @@ env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 command = "aider --model sonnet"
 ```
 
+Das Proxy-Profil ist nur ein Beispiel dafür, wozu Umgebungsvariablen dienen. Es schickt die
+Anfragen des Agenten an einen Proxy auf demselben Rechner. Das kann ein Gateway sein, das sie auf
+mehrere Anbieter verteilt, ein Proxy, der sie an DeepSeek oder ein anderes Modell weiterleitet,
+oder einer, der den Kontext kürzt. Jeder Agent und jede Variable, die er liest, funktioniert genauso.
 Die Umgebungsvariablen erreichen den Befehl über `env`; sie funktionieren deshalb mit jeder
 Login-Shell, auch auf entfernten Hosts.
 

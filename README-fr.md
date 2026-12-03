@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 3d810d52bad601e7947734ddb021517c4b7fc91c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4bc574652dab4091f8dadf2bda4cf3e70bb7dca3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -432,11 +432,10 @@ répertoire personnel sur cet hôte.
 
 Après le répertoire, `n` demande la commande de l'agent. Elle propose `claude` et
 `claude --resume` ; `up` et `down` passent de l'une à l'autre, et vous pouvez modifier la ligne avant
-d'appuyer sur `enter`, pour ajouter des options ou placer des variables d'environnement devant, comme
-dans `ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude`. `esc` revient au répertoire. L'agent
-suivant démarre avec votre dernier choix. Pour proposer d'autres commandes, définissez-en une dans le
-fichier de configuration, ou plusieurs sous forme de profils, avec leurs propres variables
-d'environnement, par exemple pour faire passer les requêtes d'un agent par un proxy local :
+d'appuyer sur `enter`, pour ajouter des options ou placer des variables d'environnement devant.
+`esc` revient au répertoire. L'agent suivant démarre avec votre dernier choix. Pour proposer
+d'autres commandes, définissez-en une dans le fichier de configuration, ou plusieurs sous forme de
+profils, chacun avec ses propres options et variables d'environnement :
 
 ```toml
 [start]
@@ -455,6 +454,10 @@ env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 command = "aider --model sonnet"
 ```
 
+Le profil avec proxy n'est qu'un exemple de l'usage des variables d'environnement. Il envoie les
+requêtes de l'agent à un proxy sur la même machine, qui peut être une passerelle qui les répartit
+entre plusieurs fournisseurs, un proxy qui les transmet à DeepSeek ou à un autre modèle, ou un proxy
+qui réduit le contexte. Cela fonctionne de la même façon pour tout agent et toute variable qu'il lit.
 Les variables d'environnement parviennent à la commande via `env` ; elles fonctionnent donc avec
 tous les shells de connexion, y compris sur les hôtes distants.
 
