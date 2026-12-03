@@ -148,6 +148,23 @@ func Snapshot(id string, window int) ([]string, error) {
 	return lines[:min(rows, len(lines))], nil
 }
 
+// Resize gives a window the size cols×rows. A session started detached gets the 80×24 of screen,
+// and keeps it until a display attaches; Resize attaches a display of the given size for a
+// moment, plus the lines of a caption or hardstatus line, so that screen fits the window to it.
+func Resize(id string, window, cols, rows int) error {
+	if cols < 1 || rows < 1 {
+		return fmt.Errorf("invalid size %dx%d", cols, rows)
+	}
+	lock, _ := snapMu.LoadOrStore(id, &sync.Mutex{})
+	lock.(*sync.Mutex).Lock()
+	defer lock.(*sync.Mutex).Unlock()
+	if c, r, err := WindowSize(id, window); err == nil && c == cols && r == rows {
+		return nil
+	}
+	_, err := capture(id, window, cols, rows+extraFor(id))
+	return err
+}
+
 // captureArgs returns the arguments of screen for the display of capture. The session must follow
 // -x directly: screen 5 takes it from there only, and with anything else in between it attaches to
 // no session and lists them instead.

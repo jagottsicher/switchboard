@@ -14,6 +14,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/detect"
+	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/mcp"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -65,9 +66,11 @@ func (m *machine) Stuff(string, int, string, bool) error                   { ret
 func (m *machine) ReadDialog(string, int) (answer.Dialog, error)           { return answer.Dialog{}, nil }
 func (m *machine) SendChoice(string, int, int, string, string) error       { return nil }
 func (m *machine) SendText(string, int, int, string, string, string) error { return nil }
-func (m *machine) Start(string, string) (screen.Session, error)            { return screen.Session{}, nil }
-func (m *machine) StartShell(string) (screen.Session, error)               { return screen.Session{}, nil }
-func (m *machine) CompleteDir(string) ([]string, error)                    { return nil, nil }
+func (m *machine) Start(string, string, host.Size) (screen.Session, error) {
+	return screen.Session{}, nil
+}
+func (m *machine) StartShell(string, host.Size) (screen.Session, error) { return screen.Session{}, nil }
+func (m *machine) CompleteDir(string) ([]string, error)                 { return nil, nil }
 func (m *machine) History(id string) ([]state.Event, error) {
 	return []state.Event{{Time: time.Now().Add(-time.Minute), Event: "UserPromptSubmit", Status: "working"}}, nil
 }

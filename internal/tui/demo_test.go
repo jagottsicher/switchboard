@@ -23,6 +23,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/detect"
+	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -159,7 +160,7 @@ func TestDemo(t *testing.T) {
 		}
 		return nil
 	}
-	startAgent = func(_ registry, h, dir, command string) (screen.Session, error) {
+	startAgent = func(_ registry, h, dir, command string, _ host.Size) (screen.Session, error) {
 		s := mk("", "53120.invoice-service", state.StatusUnknown, "", "/src/invoice-service", 0)
 		w.infos[""] = append(w.infos[""], s)
 		w.screens["53120.invoice-service"] = []string{"", "  Welcome back!", "", "❯ "}

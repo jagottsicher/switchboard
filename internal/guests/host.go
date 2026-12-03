@@ -244,12 +244,12 @@ func (h *Host) SendText(id string, window, n int, label, fingerprint, text strin
 	return err
 }
 
-func (h *Host) Start(dir, command string) (screen.Session, error) {
+func (h *Host) Start(dir, command string, size host.Size) (screen.Session, error) {
 	h.record(EventDenied, "", "start")
 	return screen.Session{}, fmt.Errorf("%w: guests cannot start agents", ErrNotAllowed)
 }
 
-func (h *Host) StartShell(dir string) (screen.Session, error) {
+func (h *Host) StartShell(dir string, size host.Size) (screen.Session, error) {
 	h.record(EventDenied, "", "start")
 	return screen.Session{}, fmt.Errorf("%w: guests cannot start sessions", ErrNotAllowed)
 }

@@ -17,6 +17,7 @@ import (
 var (
 	newSession   = screen.New
 	listSessions = screen.List
+	resizeWindow = screen.Resize
 )
 
 // DefaultStartCommand is what the overview starts in a new session unless the configuration says
@@ -115,11 +116,11 @@ func sessionName(dir, kind string) string {
 // startAgent starts command through the login shell in a new detached session in dir on this
 // machine and marks the session as an agent. The session is named after the directory and the
 // program that command starts; a name that is in use gets a number: api-claude, api-claude-2.
-func startAgent(dir, command string) (screen.Session, error) {
+func startAgent(dir, command string, size Size) (screen.Session, error) {
 	if strings.TrimSpace(command) == "" {
 		command = DefaultStartCommand
 	}
-	s, dir, err := startSession(dir, commandKind(command), func(shell string) []string {
+	s, dir, err := startSession(dir, commandKind(command), size, func(shell string) []string {
 		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
 			// csh and tcsh accept -l only as their only option.
 			return []string{shell, "-c", command}
@@ -137,14 +138,15 @@ func startAgent(dir, command string) (screen.Session, error) {
 
 // startShell starts an interactive login shell in a new detached session in dir on this machine,
 // without an agent. The session is named after the directory and "sh": api-sh, api-sh-2.
-func startShell(dir string) (screen.Session, error) {
-	s, _, err := startSession(dir, "sh", func(shell string) []string { return []string{shell, "-l"} })
+func startShell(dir string, size Size) (screen.Session, error) {
+	s, _, err := startSession(dir, "sh", size, func(shell string) []string { return []string{shell, "-l"} })
 	return s, err
 }
 
 // startSession starts the command that args returns for the user's login shell in a new detached
-// session in dir, named after the directory and kind. It also returns dir with the home directory expanded.
-func startSession(dir, kind string, args func(shell string) []string) (screen.Session, string, error) {
+// session in dir, named after the directory and kind, and gives its window size unless size is
+// zero. It also returns dir with the home directory expanded.
+func startSession(dir, kind string, size Size, args func(shell string) []string) (screen.Session, string, error) {
 	dir, err := expandHome(strings.TrimSpace(dir))
 	if err != nil {
 		return screen.Session{}, "", err
@@ -181,6 +183,13 @@ func startSession(dir, kind string, args func(shell string) []string) (screen.Se
 		shell = "/bin/sh"
 	}
 	s, err := newSession(name, dir, args(shell))
+	if err == nil && size.Cols > 0 && size.Rows > 0 {
+		// A session that keeps 80×24 looks shrunk in the overview and redraws when it is
+		// attached. A failure here leaves a working session, so it is only logged.
+		if rerr := resizeWindow(s.ID, 0, size.Cols, size.Rows); rerr != nil {
+			state.LogError("", fmt.Sprintf("resizing %s to %dx%d: %v", s.ID, size.Cols, size.Rows, rerr))
+		}
+	}
 	return s, dir, err
 }
 

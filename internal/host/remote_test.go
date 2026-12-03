@@ -121,14 +121,14 @@ func (fakeHost) SendText(id string, window, n int, label, fp, text string) error
 	}
 	return nil
 }
-func (fakeHost) Start(dir, command string) (screen.Session, error) {
+func (fakeHost) Start(dir, command string, size Size) (screen.Session, error) {
 	if dir == "/missing" {
 		return screen.Session{}, errors.New("stat /missing: no such file or directory")
 	}
 	return screen.Session{ID: "77." + command, PID: 77, Name: command, State: screen.StateDetached}, nil
 }
-func (fakeHost) StartShell(dir string) (screen.Session, error) {
-	return screen.Session{ID: "78.shell", PID: 78, Name: "shell", State: screen.StateDetached}, nil
+func (fakeHost) StartShell(dir string, size Size) (screen.Session, error) {
+	return screen.Session{ID: fmt.Sprintf("78.shell-%dx%d", size.Cols, size.Rows), PID: 78, Name: "shell", State: screen.StateDetached}, nil
 }
 func (fakeHost) CompleteDir(prefix string) ([]string, error) {
 	return []string{prefix + "a/", prefix + "b/"}, nil
@@ -335,11 +335,11 @@ func TestRemoteStart(t *testing.T) {
 	fakeSSH(t, "serve")
 	r := NewRemote("box", "", self(t))
 	defer r.Close()
-	s, err := r.Start("~/src/api", "agent")
+	s, err := r.Start("~/src/api", "agent", Size{})
 	if err != nil || s.ID != "77.agent" {
 		t.Fatalf("Start() = %+v, %v", s, err)
 	}
-	if _, err := r.Start("/missing", "agent"); err == nil || !strings.Contains(err.Error(), "no such file") {
+	if _, err := r.Start("/missing", "agent", Size{}); err == nil || !strings.Contains(err.Error(), "no such file") {
 		t.Errorf("missing directory: %v", err)
 	}
 }
@@ -363,7 +363,7 @@ func TestRemoteStartShellAndCompleteDir(t *testing.T) {
 	fakeSSH(t, "serve")
 	r := NewRemote("box", "", self(t))
 	defer r.Close()
-	if s, err := r.StartShell("~/src/api"); err != nil || s.ID != "78.shell" {
+	if s, err := r.StartShell("~/src/api", Size{Cols: 200, Rows: 50}); err != nil || s.ID != "78.shell-200x50" {
 		t.Fatalf("StartShell() = %+v, %v", s, err)
 	}
 	if got, err := r.CompleteDir("~/src/"); err != nil || strings.Join(got, " ") != "~/src/a/ ~/src/b/" {
@@ -397,7 +397,7 @@ func TestRemoteWithoutTheOperation(t *testing.T) {
 	fakeSSH(t, "oldops")
 	r := NewRemote("box", "", self(t))
 	defer r.Close()
-	if _, err := r.Start("~/src/api", "agent"); err == nil ||
+	if _, err := r.Start("~/src/api", "agent", Size{}); err == nil ||
 		err.Error() != "box: the switchboard there is too old for this; update it" {
 		t.Errorf("Start() on an old server: %v", err)
 	}

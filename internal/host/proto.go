@@ -68,10 +68,19 @@ type request struct {
 	Fingerprint string `json:"fingerprint,omitempty"`
 	Dir         string `json:"dir,omitempty"`
 	Command     string `json:"command,omitempty"`
+	// Size is the size for a new session. Servers before it was added ignore it.
+	Size *Size `json:"size,omitempty"`
 	// For the relay of messages between hosts.
 	IDs       []string        `json:"ids,omitempty"`
 	Outgoing  *talk.Outgoing  `json:"outgoing,omitempty"`
 	Directory *talk.Directory `json:"directory,omitempty"`
+}
+
+func (req request) size() Size {
+	if req.Size == nil {
+		return Size{}
+	}
+	return *req.Size
 }
 
 type response struct {
@@ -185,13 +194,13 @@ func handle(h Host, req request) response {
 		resp.Events, err = h.History(req.Session)
 	case opStart:
 		var s screen.Session
-		s, err = h.Start(req.Dir, req.Command)
+		s, err = h.Start(req.Dir, req.Command, req.size())
 		if err == nil {
 			resp.Session = &s
 		}
 	case opStartShell:
 		var s screen.Session
-		s, err = h.StartShell(req.Dir)
+		s, err = h.StartShell(req.Dir, req.size())
 		if err == nil {
 			resp.Session = &s
 		}

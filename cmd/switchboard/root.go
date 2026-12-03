@@ -33,6 +33,16 @@ var isTerminal = func(f *os.File) bool {
 	return term.IsTerminal(f.Fd())
 }
 
+// terminalSize returns the size of the terminal on standard output, or false if there is none.
+// Swappable for tests.
+var terminalSize = func() (cols, rows int, ok bool) {
+	if !isTerminal(os.Stdout) {
+		return 0, 0, false
+	}
+	cols, rows, err := term.GetSize(os.Stdout.Fd())
+	return cols, rows, err == nil && cols > 0 && rows > 0
+}
+
 // newRootCmd builds the root command with all subcommands. Without a subcommand, it starts the
 // interactive overview.
 func newRootCmd() *cobra.Command {
