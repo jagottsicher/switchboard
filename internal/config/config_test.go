@@ -128,3 +128,46 @@ func TestLoadGuests(t *testing.T) {
 		t.Errorf("bad listen: %v", err)
 	}
 }
+
+func TestLoadStartProfiles(t *testing.T) {
+	c, err := load(write(t, `
+[start]
+command = "claude"
+
+[[start.profile]]
+name = "resume"
+command = "claude --resume"
+
+[[start.profile]]
+name = "headroom"
+command = "claude"
+env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787", NOTE = "it's on" }
+
+[[start.profile]]
+command = "aider --model sonnet"
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines, labels []string
+	for _, p := range c.Start.Profiles {
+		lines = append(lines, p.Line())
+		labels = append(labels, p.Label())
+	}
+	want := []string{"claude --resume", `ANTHROPIC_BASE_URL=http://127.0.0.1:8787 NOTE='it'\''s on' claude`, "aider --model sonnet"}
+	if strings.Join(lines, "|") != strings.Join(want, "|") {
+		t.Errorf("lines = %q", lines)
+	}
+	if strings.Join(labels, "|") != "resume|headroom|aider --model sonnet" {
+		t.Errorf("labels = %q", labels)
+	}
+	for _, bad := range []string{
+		"[[start.profile]]\nname = \"x\"\n",
+		"[[start.profile]]\ncommand = \"claude\"\nenv = { \"1BAD\" = \"x\" }\n",
+		"[[start.profile]]\ncommand = \"claude\"\nenv = { A = \"x\\ny\" }\n",
+	} {
+		if _, err := load(write(t, bad)); err == nil {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+}

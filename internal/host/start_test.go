@@ -220,3 +220,21 @@ func TestSessionNameFitsScreen(t *testing.T) {
 		}
 	}
 }
+
+func TestWithEnv(t *testing.T) {
+	for line, want := range map[string]string{
+		"claude --resume": "claude --resume",
+		"ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude": "env ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude",
+		"  A=1 B='x y' claude  ":                          "env A=1 B='x y' claude",
+		"env A=1 claude":                                  "env A=1 claude",
+		"./run --opt=1":                                   "./run --opt=1",
+		"1A=x claude":                                     "1A=x claude",
+	} {
+		if got := WithEnv(line); got != want {
+			t.Errorf("WithEnv(%q) = %q, want %q", line, got, want)
+		}
+	}
+	if k := commandKind(WithEnv("ANTHROPIC_BASE_URL=http://x claude --resume")); k != "claude" {
+		t.Errorf("kind = %q", k)
+	}
+}

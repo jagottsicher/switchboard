@@ -450,6 +450,21 @@ func (m Model) footer() string {
 		hint := styleDim.Render("  tab complete · enter start · esc cancel")
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
+	case modeStartCommand:
+		// "Command 2/3 headroom ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · esc back"
+		profiles := m.profiles()
+		label := "edited"
+		if p := profiles[m.startProfile]; m.input.Value() == p.Line() {
+			label = p.Label()
+		}
+		prefix := "Command"
+		if len(profiles) > 1 {
+			prefix += fmt.Sprintf(" %d/%d %s ↑↓", m.startProfile+1, len(profiles), label)
+		}
+		prefix += ": "
+		hint := styleDim.Render("  enter start · esc back")
+		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
+		return fit(prefix+m.input.View()+hint, m.width)
 	case modeAnswer:
 		if !m.answerReady {
 			return fit("Reading the dialog of "+m.answerTarget.Key()+" …", m.width)

@@ -165,6 +165,7 @@ const (
 	modeSend
 	modeAnswer
 	modeStart
+	modeStartCommand
 	modeAnswerText
 )
 
@@ -282,12 +283,16 @@ type Model struct {
 	// remote user that differs from the one of this machine is shown as user@host.
 	hostUser map[string]string
 
-	startHost    string   // host to start a new agent or shell on
-	startShell   bool     // n starts an agent, N a plain shell
-	startCommand string   // command for new agents; empty means the host's default
-	startDir     string   // working directory of the overview, the first suggestion on this machine
-	completions  []string // directories offered by the last tab that did not complete further
-	pendingKey   string   // session to select once it appears in the list
+	startHost    string // host to start a new agent or shell on
+	startShell   bool   // n starts an agent, N a plain shell
+	startCommand string // command for new agents; empty means the host's default
+	// startProfiles are the commands offered after the directory; see profiles.
+	startProfiles []config.Profile
+	startProfile  int      // the profile chosen last
+	startDirValue string   // the directory typed in the first step
+	startDir      string   // working directory of the overview, the first suggestion on this machine
+	completions   []string // directories offered by the last tab that did not complete further
+	pendingKey    string   // session to select once it appears in the list
 
 	// relay carries messages between the agents of different hosts while the overview runs.
 	relay      *relay.Relay
@@ -405,6 +410,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	m := New(self, names...)
 	m.notify = cfg.Notify
 	m.startCommand = cfg.Start.Command
+	m.startProfiles = cfg.Start.Profiles
 	if wd, err := os.Getwd(); err == nil {
 		m.startDir = wd
 	}
@@ -1005,6 +1011,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateAnswer(msg)
 		case modeStart:
 			return m.updateStart(msg)
+		case modeStartCommand:
+			return m.updateStartCommand(msg)
 		case modeAnswerText:
 			return m.updateAnswerText(msg)
 		}
@@ -1355,13 +1363,10 @@ func (m Model) updateFilter(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 // updateStart reads the directory for a new agent or shell. It starts on the host of the session
-// that was selected when n or N was pressed. Tab completes the directory on that host.
+// that was selected when n or N was pressed. Tab completes the directory on that host. For an
+// agent, enter leads to the command, see updateStartCommand.
 func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	m.completions = nil
-	what := "an agent"
-	if m.startShell {
-		what = "a session"
-	}
 	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
@@ -1377,32 +1382,108 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return completedMsg{prefix: prefix, dirs: dirs, err: err}
 		}
 	case "enter":
-		m.mode = modeList
-		m.input.Blur()
 		dir := strings.TrimSpace(m.input.Value())
 		if dir == "" {
+			m.mode = modeList
+			m.input.Blur()
 			m.setStatus("Nothing started: no directory given.", true)
 			return m, nil
 		}
-		reg, hostName, command, shell := m.reg, m.startHost, m.startCommand, m.startShell
-		// The new window gets the size of this terminal, so that it fills it when attached and
-		// shows in full in the overview right away.
-		size := host.Size{Cols: m.width, Rows: m.height}
-		m.setStatus("Starting "+what+" in "+dir+" …", false)
-		return m, func() tea.Msg {
-			var s screen.Session
-			var err error
-			if shell {
-				s, err = startShell(reg, hostName, dir, size)
-			} else {
-				s, err = startAgent(reg, hostName, dir, command, size)
-			}
-			return startedMsg{host: hostName, dir: dir, shell: shell, s: s, err: err}
+		if !m.startShell {
+			// An agent: choose or edit its command in a second step.
+			profiles := m.profiles()
+			m.startProfile = min(m.startProfile, len(profiles)-1)
+			m.startDirValue = dir
+			m.mode = modeStartCommand
+			m.input.SetValue(profiles[m.startProfile].Line())
+			m.input.CursorEnd()
+			return m, nil
 		}
+		m.mode = modeList
+		m.input.Blur()
+		return m, m.startCmd(dir, "")
 	}
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
 	return m, cmd
+}
+
+// profiles returns the commands that the overview offers for a new agent: the configured
+// profiles, or the configured command, and for the default command also its --resume variant.
+func (m Model) profiles() []config.Profile {
+	if len(m.startProfiles) > 0 {
+		return m.startProfiles
+	}
+	command := strings.TrimSpace(m.startCommand)
+	if command == "" {
+		command = host.DefaultStartCommand
+	}
+	out := []config.Profile{{Command: command}}
+	if command == host.DefaultStartCommand {
+		out = append(out, config.Profile{Command: command + " --resume"})
+	}
+	return out
+}
+
+// updateStartCommand reads the command line for a new agent. Up and down go through the
+// profiles; the line can be edited, and NAME=value in front sets environment variables.
+func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	profiles := m.profiles()
+	switch msg.String() {
+	case "ctrl+c":
+		return m, tea.Quit
+	case "esc":
+		// Back to the directory.
+		m.mode = modeStart
+		m.input.SetValue(m.startDirValue)
+		m.input.CursorEnd()
+		return m, nil
+	case "up", "down":
+		step := 1
+		if msg.String() == "up" {
+			step = len(profiles) - 1
+		}
+		m.startProfile = (m.startProfile + step) % len(profiles)
+		m.input.SetValue(profiles[m.startProfile].Line())
+		m.input.CursorEnd()
+		return m, nil
+	case "enter":
+		line := strings.TrimSpace(m.input.Value())
+		m.mode = modeList
+		m.input.Blur()
+		if line == "" {
+			m.setStatus("Nothing started: no command given.", true)
+			return m, nil
+		}
+		return m, m.startCmd(m.startDirValue, host.WithEnv(line))
+	}
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+	return m, cmd
+}
+
+// startCmd starts an agent with command, or a shell if the n or N dialog was for one, in dir on
+// the host of the dialog.
+func (m *Model) startCmd(dir, command string) tea.Cmd {
+	what := "an agent"
+	if m.startShell {
+		what = "a session"
+	}
+	reg, hostName, shell := m.reg, m.startHost, m.startShell
+	// The new window gets the size of this terminal, so that it fills it when attached and shows
+	// in full in the overview right away.
+	size := host.Size{Cols: m.width, Rows: m.height}
+	m.setStatus("Starting "+what+" in "+dir+" …", false)
+	return func() tea.Msg {
+		var s screen.Session
+		var err error
+		if shell {
+			s, err = startShell(reg, hostName, dir, size)
+		} else {
+			s, err = startAgent(reg, hostName, dir, command, size)
+		}
+		return startedMsg{host: hostName, dir: dir, shell: shell, s: s, err: err}
+	}
 }
 
 // completed applies the directories that complete the input, as a shell does: the input grows to

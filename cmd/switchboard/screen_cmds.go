@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -251,22 +252,27 @@ func newAttachCmd() *cobra.Command {
 	}
 }
 
+// envAssignment matches NAME=VALUE for -e.
+var envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+
 // resizeNew gives a new session its size. Swappable for tests.
 var resizeNew = screen.Resize
 
 func newNewCmd() *cobra.Command {
 	var dir string
+	var env []string
 	cmd := &cobra.Command{
-		Use:   "new NAME [-C DIR] -- COMMAND [ARGS...]",
+		Use:   "new NAME [-C DIR] [-e NAME=VALUE]... -- COMMAND [ARGS...]",
 		Short: "Start a command in a new, detached screen session",
 		Long: "Start a command in a new, detached screen session and mark it as an agent.\n" +
 			"Run from a terminal, the new window gets the size of that terminal.",
 		Example: "  switchboard new api -C ~/src/api -- agent --resume\n" +
+			"  switchboard new api -e ANTHROPIC_BASE_URL=http://127.0.0.1:8787 -- agent\n" +
 			"  switchboard new build -- make watch",
 		Args: func(cmd *cobra.Command, args []string) error {
 			dash := cmd.ArgsLenAtDash()
 			if dash != 1 || len(args) < 2 {
-				return errors.New("usage: switchboard new NAME [-C DIR] -- COMMAND [ARGS...]")
+				return errors.New("usage: switchboard new NAME [-C DIR] [-e NAME=VALUE]... -- COMMAND [ARGS...]")
 			}
 			return nil
 		},
@@ -286,7 +292,17 @@ func newNewCmd() *cobra.Command {
 					return fmt.Errorf("%s is not a directory", dir)
 				}
 			}
-			s, err := screen.New(args[0], dir, args[1:])
+			command := args[1:]
+			if len(env) > 0 {
+				// env sets the variables for the command alone, whatever the command is.
+				for _, e := range env {
+					if !envAssignment.MatchString(e) {
+						return fmt.Errorf("-e %q: want NAME=VALUE", e)
+					}
+				}
+				command = append(append([]string{"env"}, env...), command...)
+			}
+			s, err := screen.New(args[0], dir, command)
 			if err != nil {
 				return err
 			}
@@ -306,5 +322,6 @@ func newNewCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVarP(&dir, "directory", "C", "", "working directory of the command")
+	cmd.Flags().StringArrayVarP(&env, "env", "e", nil, "environment variable NAME=VALUE for the command; repeatable")
 	return cmd
 }
