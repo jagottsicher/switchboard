@@ -98,12 +98,12 @@ func (Local) SendText(id string, window, n int, label, fingerprint, text string)
 	return answer.SendText(id, window, n, label, fingerprint, text)
 }
 
-func (Local) Start(dir, command string) (screen.Session, error) {
-	return startAgent(dir, command)
+func (Local) Start(dir, command string, size Size) (screen.Session, error) {
+	return startAgent(dir, command, size)
 }
 
-func (Local) StartShell(dir string) (screen.Session, error) {
-	return startShell(dir)
+func (Local) StartShell(dir string, size Size) (screen.Session, error) {
+	return startShell(dir, size)
 }
 
 func (Local) CompleteDir(prefix string) ([]string, error) {

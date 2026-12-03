@@ -105,19 +105,19 @@ var (
 		}
 		return h.History(id)
 	}
-	startAgent = func(reg registry, hostName, dir, command string) (screen.Session, error) {
+	startAgent = func(reg registry, hostName, dir, command string, size host.Size) (screen.Session, error) {
 		h, err := reg.lookup(hostName)
 		if err != nil {
 			return screen.Session{}, err
 		}
-		return h.Start(dir, command)
+		return h.Start(dir, command, size)
 	}
-	startShell = func(reg registry, hostName, dir string) (screen.Session, error) {
+	startShell = func(reg registry, hostName, dir string, size host.Size) (screen.Session, error) {
 		h, err := reg.lookup(hostName)
 		if err != nil {
 			return screen.Session{}, err
 		}
-		return h.StartShell(dir)
+		return h.StartShell(dir, size)
 	}
 	completeDir = func(reg registry, hostName, prefix string) ([]string, error) {
 		h, err := reg.lookup(hostName)
@@ -1344,14 +1344,17 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		reg, hostName, command, shell := m.reg, m.startHost, m.startCommand, m.startShell
+		// The new window gets the size of this terminal, so that it fills it when attached and
+		// shows in full in the overview right away.
+		size := host.Size{Cols: m.width, Rows: m.height}
 		m.setStatus("Starting "+what+" in "+dir+" …", false)
 		return m, func() tea.Msg {
 			var s screen.Session
 			var err error
 			if shell {
-				s, err = startShell(reg, hostName, dir)
+				s, err = startShell(reg, hostName, dir, size)
 			} else {
-				s, err = startAgent(reg, hostName, dir, command)
+				s, err = startAgent(reg, hostName, dir, command, size)
 			}
 			return startedMsg{host: hostName, dir: dir, shell: shell, s: s, err: err}
 		}

@@ -15,6 +15,12 @@ import (
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
+// Size is the size of a terminal in columns and lines. The zero Size leaves the size to screen.
+type Size struct {
+	Cols int `json:"cols,omitempty"`
+	Rows int `json:"rows,omitempty"`
+}
+
 // Host is a machine with screen sessions.
 type Host interface {
 	// Name is the configured name of the host, empty for this machine.
@@ -37,10 +43,11 @@ type Host interface {
 	// SendText picks a choice and types text as the answer, see answer.SendText.
 	SendText(id string, window, n int, label, fingerprint, text string) error
 	// Start starts command, or DefaultStartCommand, as an agent in a new session in dir, which
-	// may start with "~/" for the home directory on the host.
-	Start(dir, command string) (screen.Session, error)
+	// may start with "~/" for the home directory on the host. A size other than zero is the
+	// size of the new window, usually that of the caller's terminal.
+	Start(dir, command string, size Size) (screen.Session, error)
 	// StartShell starts an interactive login shell without an agent in a new session in dir.
-	StartShell(dir string) (screen.Session, error)
+	StartShell(dir string, size Size) (screen.Session, error)
 	// CompleteDir returns the directories on the host that complete prefix, see completeDir.
 	CompleteDir(prefix string) ([]string, error)
 	// History returns the latest events of a session, oldest first.

@@ -2,6 +2,8 @@
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
+**English** · [Español](README-es.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [한국어](README-ko.md) · [简体中文](README-zh.md) · [日本語](README-ja.md)
+
 <img src="docs/images/switchboard-logo.png" alt="switchboard" width="160">
 
 # switchboard
@@ -108,7 +110,8 @@ look at the history with `h`, and start a new agent with `n`.
   the overview.
 - **Start agents.** `n` in the overview starts an agent in a new detached session in the
   directory you type, on any host, and `N` starts a plain shell there; `tab` completes the
-  directory. `switchboard new` starts an agent on the command line.
+  directory. New sessions are named after the directory and what runs in them, and get the size
+  of your terminal. `switchboard new` starts an agent on the command line.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
 - **Let agents work together.** Agents in a team see each other, exchange messages and files,
@@ -329,9 +332,9 @@ switchboard new api -C ~/src/api -- your-agent --resume  # or use your existing 
 switchboard                                              # open the overview
 ```
 
-Hooks are currently provided for Claude Code; see [Agent status](#agent-status). Without hooks,
-switchboard still recognizes Claude Code from its screen, and other agents can report through
-`switchboard notify`.
+Hooks are provided for Claude Code, Codex and Gemini CLI; see [Agent status](#agent-status).
+Without hooks, switchboard still recognizes Claude Code from its screen, and other agents can
+report through `switchboard notify`.
 
 ## Interactive overview
 
@@ -405,7 +408,10 @@ the directory and what runs in it: the program of the command for an agent, `sh`
 In `~/src/billing.api`, `n` starts `billing-api-claude` and `N` starts `billing-api-sh`; a name
 that is taken gets a number, as in `billing-api-claude-2`. An agent session runs the command
 through the login shell of its host, so that the `PATH` is set up as in a terminal. The new
-session is selected as soon as it appears. `~` stands for the home directory on that host. The command is `claude` unless you set
+window gets the size of the terminal the overview runs in, instead of the 80×24 that screen gives
+a detached session, so that it shows in full in the overview and fills the terminal when you
+attach. `switchboard new` does the same when it runs in a terminal. The new session is selected
+as soon as it appears. `~` stands for the home directory on that host. The command is `claude` unless you set
 another one in the configuration file:
 
 ```toml
@@ -999,9 +1005,9 @@ Share `send` and `attach` only with people you would let use your account; see
   hosts can only be shared by running the server there as well.
 - When guests come through a jump host or a tunnel, the guest log shows the address of the jump
   host or the tunnel, not that of the guest.
-- Agents talk to each other within one machine so far. A woken agent is only woken while idle
-  with Claude Code; Codex and Gemini CLI hear of new mail at the end of their next turn, and their
-  setup follows their documentation without having been tried with them running.
+- An agent is only woken while idle with Claude Code; Codex and Gemini CLI hear of new mail at
+  the end of their next turn, and their setup follows their documentation without having been
+  tried with them running.
 - An agent waits for mail for 23 hours after its last turn; after that, a message waits until the
   agent's next turn.
 - `hosts install` maps `uname -sm` to a platform. NetBSD on 64-bit ARM reports `evbarm` and

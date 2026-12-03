@@ -1,0 +1,1132 @@
+<!-- Translated from README.md, git blob b78268e57fd1c992f93411919d9e6e1277f5e013. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+[![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
+[![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
+
+[English](README.md) · [Español](README-es.md) · **Français** · [Deutsch](README-de.md) · [한국어](README-ko.md) · [简体中文](README-zh.md) · [日本語](README-ja.md)
+
+<img src="docs/images/switchboard-logo.png" alt="switchboard" width="160">
+
+# switchboard
+
+## *C'est parti !*
+
+Une salle de contrôle pour les agents de codage qui tournent dans des sessions GNU screen.
+
+Si vous faites tourner plusieurs agents de codage, chacun dans sa propre session `screen`, vous
+devez en général vous détacher de l'une et vous attacher à la suivante rien que pour savoir si un
+agent travaille encore ou attend votre saisie. switchboard vous offre à la place une vue
+d'ensemble unique. Il liste vos sessions avec le statut de leurs agents et montre ce qui s'affiche
+sur leurs écrans sans s'y attacher. Il y saisit du texte, répond à leurs dialogues et s'attache
+avec `screen -x` lorsque vous avez besoin d'une interaction complète.
+
+![Une salle de contrôle historique de centrale électrique avec des pupitres de commande incurvés](docs/images/bergadder-power-plant-344231_1920.jpg)
+
+switchboard s'appuie sur GNU screen. Ce n'est pas un multiplexeur de terminal à part entière, il
+n'a pas besoin de démon et il fonctionne avec les sessions screen que vous avez déjà. Si vous le
+souhaitez, il permet aussi à d'autres personnes d'entrer : des invités accèdent aux sessions que
+vous partagez avec eux via un petit serveur SSH qui lui est propre.
+
+```
+switchboard · 8 sessions · 2 waiting (tab) · guests: anna (payment-gateway)
+  SESSION                    STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+› 41207.billing-api          waiting  4s    detached  Do you want to proceed?
+  agents:8812.inventory-svc  waiting  52s   detached  Do you want to create ReorderPolicy.java?
+  52310.payment-gateway      working  12s   detached  ~/src/payment-gateway
+  52977.k8s-operator         working  31s   detached  ~/src/k8s-operator
+  agents:9120.legacy-erp     working  8s    detached  ~/work/legacy-erp
+  49876.spring-batch         idle     17m   attached  ~/src/spring-batch
+  53001.grpc-gateway         idle     3m    detached  ~/src/grpc-gateway
+  40011.notes                -        -     detached
+── 41207.billing-api · window 0 · 5h ████▏ 84% · 7d ███   61% · pgup scroll · h history ────────
+
+⏺ Line items are rounded before they are summed now, and the new test passes.
+
+ Bash command
+
+   ./mvnw -q verify -pl billing-core
+   Build and test the billing module
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for ./mvnw commands in ~/src/billing-api
+   3. No
+── 1-3 answer  enter attach  s send  n/N new  / filter  a agents  q quit  (back: Ctrl-a d) ─────
+```
+
+La liste affiche toutes les sessions : d'abord les agents qui vous attendent, puis ceux qui
+travaillent ou sont inactifs, et les sessions screen ordinaires en dernier. Les sessions avec le
+préfixe `agents:` tournent sur une autre machine, et `guests: anna (payment-gateway)` dans le titre
+indique qu'un invité est connecté et regarde cette session.
+Sous la liste, switchboard affiche l'écran de la session sélectionnée, avec ses couleurs. Sa ligne
+de titre montre les limites d'utilisation du compte de l'agent sous forme de barres
+(`5h ████▏ 84%` : chaque bloc représente 20 % ; orange à partir de 80 % et rouge à partir de
+90 %) et, lorsque l'écran contient plus que ce qui tient, l'indication que `pgup` permet de
+remonter.
+
+En mouvement : passer à l'agent en attente suivant avec `tab`, refuser une commande et dire quoi
+faire à la place, consulter l'historique avec `h` et démarrer un nouvel agent avec `n`.
+
+![La vue d'ensemble en mouvement : tab, réponse avec un texte, l'historique et un nouvel agent](docs/images/demo.svg)
+
+## Sommaire
+
+- [Ce que vous pouvez faire](#ce-que-vous-pouvez-faire)
+- [Travailler avec screen](#travailler-avec-screen)
+- [switchboard et herdr](#switchboard-et-herdr)
+- [Prérequis](#prérequis)
+- [Installation](#installation)
+- [Démarrage rapide](#démarrage-rapide)
+- [Vue d'ensemble interactive](#vue-densemble-interactive)
+- [Commandes](#commandes)
+- [Statut des agents](#statut-des-agents)
+- [Notifications](#notifications)
+- [Plusieurs hôtes](#plusieurs-hôtes)
+- [Agents qui se parlent](#agents-qui-se-parlent)
+- [Invités](#invités)
+- [Limitations connues](#limitations-connues)
+- [Structure du code](#structure-du-code)
+- [Feuille de route](#feuille-de-route)
+- [Sécurité](#sécurité)
+- [Licence](#licence)
+
+## Ce que vous pouvez faire
+
+- **Voir chaque session d'un coup d'œil.** La vue d'ensemble liste toutes les sessions screen et
+  marque celles qui exécutent un agent comme `waiting`, `working` ou `idle`. Les agents qui vous
+  attendent apparaissent en premier, et `tab` passe de l'un à l'autre.
+- **Regarder sans s'attacher.** L'écran de la session sélectionnée s'affiche en direct sous la
+  liste. `peek` fait la même chose en ligne de commande.
+- **Voir ce qui s'est passé pendant votre absence.** `h` affiche l'historique d'un agent : quand il
+  a travaillé, attendu et été inactif, pendant combien de temps, quels outils il a utilisés et ce
+  qu'il a demandé.
+- **Saisir du texte dans une session.** Envoyez une ligne de texte, ou simplement Entrée, sans vous
+  attacher.
+- **Surveiller les limites d'utilisation.** La vue d'ensemble montre quelle part de la limite
+  d'utilisation sur cinq heures et de la limite hebdomadaire du compte de l'agent sélectionné est
+  consommée, en orange à partir de 80 % et en rouge à partir de 90 %.
+- **Être alerté.** Lorsqu'un agent commence à vous attendre ou termine son tour, switchboard peut
+  envoyer un message push via ntfy, afficher une notification de bureau, exécuter une commande de
+  votre choix ou faire sonner la cloche dans la vue d'ensemble.
+- **Répondre aux dialogues.** Lorsqu'un agent demande une autorisation ou propose des choix,
+  choisissez-en un depuis la vue d'ensemble. switchboard vous demande de confirmer le libellé et
+  n'envoie rien si le dialogue a changé entre-temps. Ajoutez un texte pour dire ce que l'agent doit
+  faire à la place, ou pour répondre à une question avec vos propres mots.
+- **S'attacher quand c'est nécessaire.** `enter` s'attache avec `screen -x` ; `Ctrl-a d` vous
+  ramène à la vue d'ensemble.
+- **Démarrer des agents.** `n` dans la vue d'ensemble démarre un agent dans une nouvelle session
+  détachée, dans le répertoire que vous saisissez, sur n'importe quel hôte, et `N` y démarre un
+  simple shell ; `tab` complète le répertoire. Les nouvelles sessions sont nommées d'après le
+  répertoire et ce qui y tourne, et reçoivent la taille de votre terminal. `switchboard new`
+  démarre un agent en ligne de commande.
+- **Surveiller plusieurs machines.** Les sessions sur d'autres hôtes que vous atteignez par ssh
+  apparaissent dans la même vue d'ensemble et s'utilisent de la même manière.
+  `switchboard hosts install` configure un hôte en une seule étape.
+- **Faire collaborer les agents.** Les agents d'une équipe se voient, échangent messages et
+  fichiers, et s'attendent mutuellement ; un agent inactif est réveillé lorsqu'un message lui
+  arrive. Des limites, un journal et une pause gardent le tout sous contrôle.
+- **Laisser entrer d'autres personnes.** Partagez des sessions avec des collègues, qui se
+  connectent avec n'importe quel client ssh et ne voient que ce que vous avez partagé : pour
+  regarder, pour envoyer des saisies et répondre aux dialogues, ou pour s'attacher. Tout ce qu'ils
+  font est journalisé, et le retrait d'un partage s'applique immédiatement.
+- **Travailler avec plusieurs agents.** Claude Code, Codex et Gemini CLI signalent leur statut via
+  des hooks, aider via sa commande de notification, et n'importe quel script ou autre agent avec
+  `switchboard notify`.
+
+## Travailler avec screen
+
+switchboard part d'une certaine façon de travailler et convient le mieux si vous la suivez :
+
+1. **Un agent par session screen.** Chaque agent tourne dans sa propre session, en général une par
+   projet ou clone Git. Nommez la session d'après le projet, car vous désignez les sessions par
+   leur nom :
+
+   ```sh
+   cd ~/src/api
+   screen -S api            # start the session, then start the agent in it
+   ```
+
+   ou, en une seule étape, avec la session marquée comme agent dès le départ :
+
+   ```sh
+   switchboard new api -C ~/src/api -- your-agent --resume
+   ```
+
+2. **Se détacher, jamais quitter.** Quittez une session avec `Ctrl-a d`. L'agent continue de
+   tourner, même si votre connexion ssh tombe, et vous pouvez y revenir à tout moment.
+3. **Travailler depuis la machine qui exécute les agents.** Connectez-vous avec `ssh -t host` et
+   lancez-y `switchboard` (ou `swb`). Pour que la vue d'ensemble elle-même survive aux
+   déconnexions, lancez-la dans une session screen à part.
+4. **Ne s'attacher que pour le vrai travail.** Utilisez la vue d'ensemble pour voir qui a besoin de
+   vous, répondre aux dialogues simples et envoyer de courtes réponses. Attachez-vous avec `enter`
+   lorsque vous voulez parler longuement à un agent, et détachez-vous avec `Ctrl-a d` pour revenir
+   à la vue d'ensemble.
+
+### Pourquoi screen et pas tmux
+
+switchboard ne prend en charge que GNU screen, et c'est voulu :
+
+- **Un processus par session.** Chaque session screen est un serveur à part entière. Une session
+  qui se bloque, plante ou est tuée n'entraîne aucune autre session avec elle. tmux garde toutes
+  les sessions d'un utilisateur dans un seul processus serveur ; quand il tombe, tous les agents
+  tombent avec lui. Pour des agents qui tournent pendant des heures, souvent sans surveillance, un
+  processus qui les porte tous est un point de défaillance unique pour tous.
+- **Rien de partagé par défaut.** Chaque session screen a son propre environnement, ses propres
+  options et son propre tampon de copie. Dans tmux, l'environnement global, les options globales
+  et les tampons de collage appartiennent au serveur et atteignent chaque session. Le partage
+  entre agents propre à switchboard est explicite, limité et journalisé.
+- **Disponible partout.** screen est préinstallé ou à un paquet de distance sur pratiquement tous
+  les systèmes Unix, y compris les serveurs anciens et minimaux ; les paquets de switchboard
+  l'installent.
+- **Tout ce dont switchboard a besoin, sans client ni configuration.** `screen -ls` liste,
+  `screen -X hardcopy` lit, `screen -X stuff` saisit, `screen -x` partage, pour n'importe quelle
+  session, y compris celles que vous avez lancées à la main.
+- **Précis plutôt que large.** Répondre aux dialogues en toute sécurité exige de savoir exactement
+  ce que le multiplexeur fournit. Chaque particularité de screen 4.09 et 5 est connue, testée et
+  prise en charge ; un second multiplexeur doublerait chacune de ces surfaces, là où une erreur
+  envoie un mauvais choix à un agent.
+
+tmux a des points forts, comme un `capture-pane` plus riche et ses possibilités de script ; le
+[wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) explique pourquoi
+ils ne changent pas la décision. Utilisez ce que vous voulez pour votre propre terminal ;
+switchboard a seulement besoin que les agents soient dans des sessions screen.
+
+### Conseils
+
+- **Fenêtres.** Une session peut avoir plusieurs fenêtres. Les agents qui signalent leur statut via
+  des hooks signalent aussi leur fenêtre, et switchboard lit et saisit dans cette fenêtre. Sans
+  hooks, il utilise la fenêtre 0 ; démarrez donc l'agent dans la première fenêtre ou utilisez `-w`
+  avec `peek`, `send` et `answer`.
+- **screen imbriqué.** Si switchboard tourne dans screen, sa propre session est marquée `(here)` et
+  on ne peut pas s'y attacher. Depuis une session attachée à partir de lui, vous revenez avec
+  `Ctrl-a a d`, car le premier `Ctrl-a` va au screen extérieur.
+- **Historique de défilement.** `PgUp` dans la vue d'ensemble et `peek -n 0` affichent l'historique
+  de défilement d'une session. Par défaut, screen ne garde que 100 lignes ; `switchboard new` porte
+  ce nombre à 1000 pour les sessions qu'il démarre. Pour une session démarrée autrement, ou pour
+  plus de 1000 lignes, définissez `defscrollback` dans `~/.screenrc`, par exemple
+  `defscrollback 10000` ; cela s'applique aux fenêtres ouvertes après la modification.
+- **Plusieurs spectateurs.** Vous pouvez vous attacher à la même session depuis plusieurs
+  terminaux à la fois, depuis switchboard ou directement avec `screen -x`. Tout le monde saisit
+  dans le même agent.
+
+## switchboard et herdr
+
+[herdr](https://herdr.dev) est un autre outil open source pour faire tourner de nombreux agents de
+codage dans le terminal. Les deux montrent d'un coup d'œil quel agent travaille, lequel a fini et
+lequel vous attend, et les deux atteignent d'autres machines via ssh. Ils reposent sur des
+fondations différentes :
+
+- **herdr est un multiplexeur de terminal à part entière**, reconstruit autour des agents. Les
+  agents tournent dans ses panneaux, onglets et espaces de travail, un serveur en arrière-plan les
+  maintient en marche lorsque vous vous détachez, et vous voyez plusieurs agents en direct côte à
+  côte.
+- **switchboard est une salle de contrôle au-dessus de GNU screen.** Les agents tournent dans des
+  sessions screen ordinaires, y compris celles que vous avez lancées à la main, et continuent de
+  tourner sans switchboard, qui ne fait tourner aucun démon. Vous regardez un écran à la fois et
+  vous vous attachez avec `screen -x` pour le vrai travail.
+
+| | herdr (application terminal) | switchboard |
+|---|---|---|
+| Les agents tournent dans | des panneaux du serveur propre à herdr | des sessions GNU screen, y compris existantes |
+| Quand l'outil n'est plus là | le serveur herdr les garde ; après un redémarrage complet du serveur, la disposition revient, les processus non | screen les garde ; switchboard n'a pas de serveur à perdre |
+| Plusieurs agents à la fois | panneaux en mosaïque, en direct côte à côte | une liste avec statut, et l'écran en direct de l'agent sélectionné |
+| Statut | le processus de l'agent et le bas de son écran, par des règles de détection pour plus de 20 agents ; certains agents signalent eux-mêmes leur état | hooks de Claude Code, Codex et Gemini CLI, la commande de notification d'aider, et `switchboard notify` pour tout le reste ; lecture de l'écran en solution de repli pour Claude Code |
+| Dialogues | saisir dans le panneau, ou envoyer des touches via l'API socket | lus à l'écran et répondus par le libellé d'un choix, depuis la vue d'ensemble ou la ligne de commande, vérifiés par rapport à ce que le dialogue affichait |
+| Autres machines | `herdr machine add`, via SSH, avec un serveur herdr sur chaque machine | `[[host]]` dans la configuration, via votre ssh système avec `~/.ssh/config` ; rien ne tourne sur l'hôte entre deux utilisations |
+| Agents qui collaborent | une API socket par laquelle les agents ouvrent des panneaux, lisent d'autres panneaux, y saisissent et s'attendent mutuellement ; sa documentation ne décrit aucun contrôle d'accès entre agents | messages et fichiers via des outils MCP ; les équipes décident qui peut voir qui et parler à qui, les agents inactifs sont réveillés, avec des limites, une pause et un journal, y compris entre hôtes ; les agents ne saisissent jamais dans les terminaux les uns des autres |
+| Autres personnes | plusieurs clients peuvent s'attacher à un serveur ; l'accès invité n'est pas décrit | [invités](#invités) via le serveur SSH propre à switchboard, avec view, send ou attach par session, et un journal d'audit |
+| Notifications | dans herdr, dans le terminal ou en notifications système, avec des sons | cloche du terminal, bureau, push ntfy, ou n'importe quelle commande |
+| Plateformes | Linux, macOS, Windows | Linux, macOS et les BSD, partout où GNU screen tourne |
+| Licence | Apache-2.0 | AGPL-3.0 |
+
+herdr vous convient si vous voulez un nouvel espace de travail terminal construit autour des
+agents, avec des panneaux côte à côte et la détection de nombreux agents. switchboard vous convient
+si vos agents vivent dans des sessions screen, sur votre machine ou sur des serveurs, et doivent y
+rester, et si vous voulez répondre à leurs dialogues sans vous attacher, laisser entrer d'autres
+personnes avec des droits limités, ou faire collaborer des agents selon des règles que vous fixez.
+Le [wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr) donne les détails.
+
+Les informations sur herdr proviennent de sa documentation sur herdr.dev en novembre 2026 (version
+0.9.5) et décrivent son application terminal ; herdr propose aussi une application native et
+mobile distincte. Elles ont pu changer depuis ; les corrections sont bienvenues sous forme
+d'issues.
+
+## Prérequis
+
+- Linux ou un autre système de type Unix
+- GNU screen (testé avec 4.09 et 5.0) ; les paquets l'installent comme dépendance
+- Go 1.26 ou plus récent pour compiler depuis les sources
+- Pour les autres hôtes : un accès ssh sans demande de mot de passe, par exemple avec une clé dans
+  votre agent ssh
+
+## Installation
+
+### Gestionnaires de paquets
+
+Debian, Ubuntu et leurs dérivées (amd64, arm64, armhf) installent switchboard depuis son dépôt apt
+signé :
+
+```sh
+curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
+echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
+sudo apt update
+sudo apt install switchboard
+```
+
+Fedora, RHEL et openSUSE utilisent le dépôt rpm :
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/yum.repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+gpgcheck=1
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo dnf install switchboard
+```
+
+Sur macOS et Linux, Homebrew l'installe depuis son tap :
+
+```sh
+brew install jagottsicher/switchboard/switchboard
+```
+
+Les paquets installent GNU screen comme dépendance, placent `switchboard` dans `/usr/bin`
+(Homebrew : son propre `bin`) et ajoutent le nom court `swb`. Les mises à jour arrivent avec les
+habituels `apt upgrade`, `dnf upgrade` ou `brew upgrade`. Les fichiers `.deb` et `.rpm` sont aussi
+joints à chaque version publiée.
+
+### Binaires des versions publiées
+
+Chaque [version publiée](https://github.com/jagottsicher/switchboard/releases) fournit des binaires
+prêts à l'emploi pour Linux (amd64, arm64, ARMv7, ARMv6), macOS (amd64, arm64), FreeBSD (amd64,
+ARMv7), OpenBSD et NetBSD (amd64, arm64). Téléchargez l'archive pour votre plateforme, vérifiez-la
+et placez le binaire dans un répertoire de votre `PATH` :
+
+```sh
+sha256sum -c --ignore-missing checksums.txt
+tar xzf switchboard_*_linux_amd64.tar.gz
+install -m 0755 switchboard ~/.local/bin/
+```
+
+Pour mettre à jour, faites de même avec une version plus récente.
+
+### Depuis les sources
+
+```sh
+go install github.com/jagottsicher/switchboard/cmd/switchboard@latest
+```
+
+Le binaire se retrouve dans `$(go env GOPATH)/bin`, en général `~/go/bin`. Assurez-vous que ce
+répertoire est dans votre `PATH`. Pour l'installer ailleurs, par exemple dans `~/.local/bin`,
+définissez `GOBIN`. Pour obtenir l'état de développement actuel au lieu de la dernière version
+publiée, utilisez `@develop` :
+
+```sh
+GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboard@develop
+```
+
+Relancez la même commande pour mettre à jour. `switchboard --version` indique la version que vous
+avez.
+
+### Nom court `swb`
+
+`swb` est le nom court de switchboard. C'est le même programme : chaque commande fonctionne de la
+même manière sous les deux noms, et l'aide affiche le nom que vous avez utilisé. Les paquets apt et
+rpm ainsi que Homebrew le créent. Les archives et `go install` ne le font pas ; dans ce cas, vous
+ajoutez le nom court vous-même, soit comme lien à côté du binaire, soit comme alias du shell :
+
+```sh
+ln -s switchboard "$(dirname "$(command -v switchboard)")/swb"  # works in scripts and over ssh
+alias swb=switchboard                                        # interactive shells only
+```
+
+Le lien suit le binaire ; mettre à jour switchboard met donc aussi `swb` à jour.
+
+## Démarrage rapide
+
+Sur la machine qui exécute vos agents :
+
+```sh
+switchboard hooks install                                # agents report their status
+switchboard new api -C ~/src/api -- your-agent --resume  # or use your existing sessions
+switchboard                                              # open the overview
+```
+
+Des hooks sont fournis pour Claude Code, Codex et Gemini CLI ; voir [Statut des agents](#statut-des-agents).
+Sans hooks, switchboard reconnaît tout de même Claude Code à son écran, et les autres agents
+peuvent signaler leur statut via `switchboard notify`.
+
+## Vue d'ensemble interactive
+
+Lancez `switchboard` (ou `swb`) sans commande pour ouvrir la vue d'ensemble. La partie supérieure
+liste toutes les sessions screen de cette machine et des [hôtes configurés](#plusieurs-hôtes), avec
+en tête les agents qui attendent une saisie. La partie inférieure montre l'écran de la session
+sélectionnée avec ses couleurs et le suit en direct. Pendant que vous remontez dans l'historique
+avec `PgUp`, il se met en pause et continue d'afficher les mêmes lignes, sans couleurs, jusqu'à ce
+que vous redescendiez jusqu'à la fin ou appuyiez sur `esc`. La ligne de titre de la vue montre
+aussi les [limites d'utilisation](#limites-dutilisation) du compte de l'agent sélectionné. La liste
+occupe au plus deux cinquièmes du terminal et défile lorsqu'il y a plus de sessions ; le reste
+reste libre pour l'écran. La vue d'ensemble se rafraîchit toutes les deux secondes.
+
+| Touche | Action |
+|---|---|
+| `↑`/`↓`, `k`/`j`, `g`/`G` | Sélectionner une session |
+| `tab`/`shift+tab` | Passer à l'agent suivant ou précédent qui vous attend, sur n'importe quel hôte |
+| `enter` | S'attacher avec `screen -x` ; se détacher avec `Ctrl-a d` pour revenir à la vue d'ensemble |
+| `PgUp`/`PgDn` | Faire défiler l'écran de la session sélectionnée vers son historique, puis de nouveau vers l'avant ; `esc` revient à l'écran en direct |
+| `s` | Saisir une ligne et l'envoyer à la session sélectionnée avec Entrée ; une ligne vide n'envoie qu'Entrée |
+| `h` | Afficher l'historique de l'agent sélectionné à la place de son écran, et inversement |
+| `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |
+| `n` | Démarrer un nouvel agent : saisissez son répertoire, et il démarre sur l'hôte de la session sélectionnée ; `tab` complète le répertoire |
+| `N` | Démarrer une nouvelle session screen avec un shell de connexion et sans agent, de la même manière que `n` |
+| `1`–`9` | Répondre au dialogue d'un agent en attente avec ce choix, après avoir confirmé son libellé avec `y`, ou avec `t` pour ajouter un texte |
+| `/` | Filtrer par nom de session, statut, répertoire ou message ; `esc` efface le filtre |
+| `a` | Afficher uniquement les agents, ou toutes les sessions |
+| `r` | Rafraîchir immédiatement (l'aide des touches l'omet, la vue d'ensemble se rafraîchit d'elle-même) |
+| `q` | Quitter |
+
+L'aide des touches affiche `1-N answer` lorsque la session sélectionnée attend dans un dialogue
+dont les choix ont pu être lus. Après un chiffre, switchboard relit le dialogue et demande, par
+exemple, `Answer 41207.billing-api with y, t adds text (other key cancels): 3 "No"`. Seul `y`
+envoie le choix. Juste avant l'envoi, l'écran est relu une fois de plus, et s'il n'affiche plus le
+même dialogue, rien n'est envoyé.
+
+`t` demande un texte qui accompagne le choix :
+
+- Après « No » dans un dialogue d'autorisation, le texte indique à l'agent quoi faire à la place.
+  switchboard envoie le choix, attend que l'agent affiche sa ligne de saisie vide, puis saisit le
+  texte comme invite suivante. Si un texte que vous n'avez pas envoyé se trouve dans la ligne de
+  saisie, le texte n'est pas saisi, afin que les deux ne partent pas comme une seule invite ;
+  switchboard le signale.
+- « Type something. » dans une question ouvre un champ de texte dans le dialogue. switchboard ne
+  saisit le texte que lorsque l'écran affiche la même question avec la sélection sur ce choix, et
+  n'appuie sur Entrée que lorsque le champ affiche le texte tel qu'il a été saisi. Pour ce choix,
+  `y` demande aussi le texte.
+
+Aucun texte n'est jamais saisi tant qu'un dialogue pourrait le prendre pour un choix. Si l'agent
+n'est pas prêt à temps, ou si le champ affiche autre chose, switchboard s'arrête et le signale ;
+attachez-vous pour vérifier.
+
+`h` bascule la partie inférieure entre l'écran de la session sélectionnée et son historique, que
+`switchboard history` affiche également :
+
+```
+14:02:11      working    1m32s  Read, Bash ×2, Edit
+14:03:43      waiting      12s  Permission requested: Bash
+14:03:55      working    2m10s  Bash, Edit
+14:06:05      idle       4m06s+
+```
+
+Chaque ligne est une période passée dans un statut, avec son début, sa durée (`+` tant qu'elle
+dure), et les outils que l'agent a utilisés ou ce qu'il a demandé. L'historique provient des
+événements que signalent les hooks et `notify` ; les changements qui n'envoient aucun événement de
+hook, comme une interruption avec Échap, n'y figurent donc pas. Il couvre les 2000 derniers
+événements de la session ; le journal des événements est supprimé à la fin de la session.
+
+`n` et `N` proposent le répertoire depuis lequel la vue d'ensemble a été lancée ; sur un autre
+hôte, le répertoire parent de l'agent sélectionné sur cet hôte, ou le répertoire personnel. `tab`
+complète le répertoire sur cet hôte comme le fait un shell : seuls des répertoires sont proposés,
+les répertoires cachés lorsque le nom commence par un point, et lorsque plusieurs correspondent,
+un second `tab` les liste. La nouvelle session est nommée d'après le répertoire et ce qui y tourne :
+le programme de la commande pour un agent, `sh` pour un shell. Dans `~/src/billing.api`, `n`
+démarre `billing-api-claude` et `N` démarre `billing-api-sh` ; un nom déjà pris reçoit un numéro,
+comme dans `billing-api-claude-2`. Une session d'agent exécute la commande via le shell de
+connexion de son hôte, afin que le `PATH` soit configuré comme dans un terminal. La nouvelle
+fenêtre reçoit la taille du terminal dans lequel tourne la vue d'ensemble, au lieu du 80×24 que
+screen donne à une session détachée, afin qu'elle s'affiche en entier dans la vue d'ensemble et
+remplisse le terminal lorsque vous vous attachez. `switchboard new` fait de même lorsqu'il tourne
+dans un terminal. La nouvelle session est sélectionnée dès qu'elle apparaît. `~` désigne le
+répertoire personnel sur cet hôte. La commande est `claude`, sauf si vous en définissez une autre
+dans le fichier de configuration :
+
+```toml
+[start]
+command = "claude --resume"
+```
+
+**Couleurs.** Un hardcopy de screen ne contient que du texte. Pour afficher un écran avec ses
+couleurs, switchboard attache brièvement un affichage invisible à la session : screen y dessine la
+fenêtre, switchboard l'enregistre, se détache de nouveau et affiche le résultat. L'affichage reçoit
+exactement la taille de la fenêtre, de sorte que l'agent ne voit aucun changement de taille ; la
+session apparaît comme attachée pendant une fraction de seconde. Si cela ne fonctionne pas, la vue
+d'ensemble affiche le texte seul. Pour le désactiver :
+
+```toml
+[overview]
+colors = false
+```
+
+Via ssh, lancez la vue d'ensemble avec `ssh -t host switchboard` ; sans terminal, elle se termine
+avec une erreur. Une commande passée à ssh s'exécute sans la configuration de votre shell
+interactif ; les alias ne s'y appliquent donc pas et le binaire doit se trouver dans le `PATH` d'un
+shell non interactif, ou vous l'appelez avec son chemin complet.
+
+## Commandes
+
+```sh
+switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
+switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
+switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
+switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
+switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
+switchboard new NAME [-C DIR] -- COMMAND...     # start an agent in a new detached session
+switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
+switchboard notifications test                  # send a test alert to the configured channels
+switchboard hooks print|install|uninstall       # manage the agent hooks
+switchboard hosts check                         # check the configured hosts
+switchboard hosts install HOST                  # install switchboard and its hooks on a host
+switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
+switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
+switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
+```
+
+`SESSION` est l'identifiant screen complet (`12345.name`), le PID ou un nom de session unique. Pour
+une session sur un hôte configuré, placez le nom de l'hôte devant : `HOST:SESSION`. `peek`, `send`
+et `answer` utilisent la fenêtre signalée par un agent, sauf si `-w` est indiqué.
+
+`answer` sans choix affiche la question et les choix du dialogue. Avec un choix, il sélectionne le
+choix portant exactement ce libellé, sans tenir compte de la casse, et envoie son chiffre sans
+Entrée. Les numéros ne sont pas acceptés : l'agent agit immédiatement sur un chiffre, et les
+numéros diffèrent d'un dialogue à l'autre. Un libellé qui n'est pas proposé n'envoie rien. Le choix
+va au dialogue ouvert à ce moment-là, qui peut être plus récent que celui que vous avez listé ; la
+sortie nomme sa question. `--text` ajoute un texte comme le fait `t` dans la vue d'ensemble, par
+exemple `switchboard answer api No --text "Run the tests first"`.
+
+`list` trie en premier les sessions qui demandent de l'attention. Le statut d'un agent est l'un
+des suivants :
+
+| Statut | Signification |
+|---|---|
+| `waiting` | L'agent a besoin d'une saisie ou d'une décision d'autorisation. |
+| `working` | L'agent est occupé. |
+| `idle` | L'agent a terminé son tour. |
+| `exited` | La session de l'agent est terminée. |
+| `unknown` | La session est marquée comme agent, mais rien n'a encore été signalé, ou l'un de ses menus est ouvert. |
+
+## Statut des agents
+
+switchboard combine trois sources : les hooks que l'agent exécute lors de ses événements, les
+messages envoyés avec `switchboard notify`, et l'écran visible de chaque session.
+
+### Hooks
+
+Chaque hook appelle `switchboard hook`, qui enregistre l'événement pour la session screen dans
+laquelle il tourne (déterminée à partir de `$STY` et `$WINDOW`). Le hook n'affiche jamais rien, se
+termine toujours avec le code 0 et n'appelle pas screen ; il ne peut donc ni bloquer ni ralentir
+l'agent. Les problèmes sont consignés dans `hook.log` dans le répertoire d'état
+(`$XDG_STATE_HOME/switchboard`, par défaut `~/.local/state/switchboard`).
+
+Des hooks sont fournis pour Claude Code, Codex et Gemini CLI, et aider signale son statut via sa
+commande de notification (voir [Autres agents](#autres-agents)). Pour Claude Code, exécutez ceci
+sur chaque machine où tournent vos agents :
+
+```sh
+switchboard hooks install
+```
+
+La commande montre ce qu'elle va modifier, demande une confirmation, écrit une sauvegarde et
+fusionne les hooks dans les paramètres utilisateur (`~/.claude/settings.json`, ou
+`$CLAUDE_CONFIG_DIR/settings.json`). Les hooks et paramètres existants restent tels quels ; la
+relancer remplace les anciennes entrées de switchboard au lieu d'ajouter des doublons. Si les
+paramètres changent pendant qu'elle pose la question, par exemple parce que l'agent les a écrits,
+elle n'écrit rien et vous demande de la relancer. `--command` définit une autre commande de hook ;
+elle doit exécuter `switchboard` ou `swb` avec l'argument `hook`, afin que les exécutions
+ultérieures reconnaissent les entrées. Utilisez `switchboard hooks print` pour voir les paramètres
+sans rien modifier, et `switchboard hooks
+uninstall` pour les supprimer. Les agents en cours d'exécution prennent généralement en compte la
+modification d'eux-mêmes ; sinon, redémarrez-les.
+
+### Autres agents
+
+`--agent` choisit un autre agent pour `hooks print`, `hooks install` et `hooks uninstall` :
+
+| Agent | Commande | Emplacement des hooks | Ce qu'il signale |
+|---|---|---|---|
+| Codex | `switchboard hooks install --agent codex` | `~/.codex/hooks.json` (ou `$CODEX_HOME/hooks.json`) | working, en attente d'approbation, idle après un tour ou une interruption, exited |
+| Gemini CLI | `switchboard hooks install --agent gemini` | `~/.gemini/settings.json` | working, en attente d'approbation (sa notification `ToolPermission`), idle après un tour, exited |
+| aider | `switchboard hooks print --agent aider` | deux lignes pour `~/.aider.conf.yml`, que vous ajoutez vous-même | idle lorsqu'il attend votre saisie |
+
+Codex n'exécute de nouveaux hooks qu'une fois que vous leur faites confiance : ouvrez `/hooks` dans
+Codex une fois après l'installation. aider n'a pas de hooks, seulement une commande qu'il exécute
+lorsqu'il attend une saisie ; switchboard apprend donc seulement qu'il est inactif ; il ne voit pas
+aider travailler ni demander une confirmation. Codex signale aussi ses limites d'utilisation (voir
+[Limites d'utilisation](#limites-dutilisation)). La détection à l'écran et la réponse aux dialogues
+par libellé ne sont pour l'instant disponibles que pour Claude Code ; pour les autres agents,
+attachez-vous ou utilisez `send`. L'intégration avec Codex, Gemini CLI et aider suit leur
+documentation et n'a pas encore été essayée avec chacun d'eux en fonctionnement.
+
+### Limites d'utilisation
+
+`hooks install` fait aussi de `switchboard statusline` la commande de ligne d'état de l'agent.
+L'agent l'exécute chaque fois que sa ligne d'état est redessinée et lui transmet la consommation
+des limites d'utilisation du compte : la fenêtre de cinq heures et la fenêtre hebdomadaire, en
+pourcentage, avec l'heure de réinitialisation de chacune. switchboard les enregistre pour la
+session screen, et la vue d'ensemble les affiche dans la ligne de titre de la vue de session sous
+forme d'une barre de cinq cellules de large suivie du pourcentage, par exemple
+`· 5h ██▏   42% · 7d ████▏ 83%`. Chaque bloc plein représente 20 %, et un bloc partiel montre le
+reste au huitième de cellule près, arrondi vers le bas, de sorte qu'une barre n'affiche jamais plus
+que ce qui est consommé. À partir de 80 %, une barre s'affiche en orange, à partir de 90 % en rouge.
+Une fenêtre réinitialisée depuis que l'agent l'a signalée est omise.
+
+Si vous avez déjà une commande de ligne d'état, elle continue de tourner : switchboard l'exécute
+avec la même entrée et transmet sa sortie, et `hooks uninstall` la remet en place. Sans elle, la
+ligne d'état de l'agent reste vide.
+
+L'agent ne signale les limites que pour les comptes avec abonnement, pas pour les clés d'API, et
+seulement après sa première réponse dans une session. Un `statusLine` dans les paramètres propres à
+un projet a priorité sur les paramètres utilisateur que modifie `hooks install`.
+
+Les limites appartiennent au compte, pas à la session. switchboard conserve le dernier relevé de
+chaque compte dans `accounts/` dans le répertoire d'état, et chaque session de ce compte l'affiche,
+même une session inactive depuis des heures. Un compte correspond au répertoire de configuration de
+l'agent sur un hôte : `$CLAUDE_CONFIG_DIR` ou `~/.claude`. Un agent n'obtient de nouvelles valeurs
+que par ses propres requêtes ; switchboard ne les demande donc pas et ne consomme aucun token.
+Lorsqu'aucune session du compte n'a travaillé depuis plus de dix minutes, la ligne de titre indique
+l'âge des valeurs, par exemple `· 2h old`.
+
+Codex n'a pas de commande de ligne d'état, mais il écrit les limites du compte dans son journal de
+session après chaque réponse. Les hooks de Codex lisent la fin de ce journal et les enregistrent
+pour le compte `$CODEX_HOME` ou `~/.codex`. Tout autre agent ou script signale ses limites avec
+`notify` :
+
+```sh
+switchboard notify --account myagent --limit 5h=42 --limit 7d=83@1764500000
+```
+
+`--limit` prend la fenêtre, le pourcentage et éventuellement l'heure de réinitialisation en temps
+Unix ou au format RFC 3339. Sans `--account`, les limites ne s'appliquent qu'à la session
+elle-même.
+
+### notify
+
+Les autres agents et scripts signalent leur statut avec `switchboard notify`, exécuté dans leur
+session screen :
+
+```sh
+switchboard notify --status waiting "Need a decision on the schema"
+switchboard notify --status idle "Build finished"
+```
+
+### Statut lu à l'écran
+
+`list` et la vue d'ensemble lisent aussi l'écran visible de chaque session et reconnaissent les
+écrans de Claude Code : working (le pied de page propose d'interrompre avec Échap), waiting (un
+dialogue d'autorisation, de question ou de confiance) et idle (la ligne de saisie). Pour un agent
+en attente, la question du dialogue devient le message.
+
+Cela couvre ce que les hooks ne peuvent pas signaler : après une interruption avec Échap ou une
+autorisation refusée, l'agent n'envoie plus d'événement, mais l'écran affiche de nouveau la ligne
+de saisie. Cela permet aussi de trouver des agents dans des sessions qui n'ont pas de hooks et
+n'ont pas été démarrées avec `switchboard new`. Tant que l'un des menus de l'agent est ouvert, comme
+`/config` ou `/model`, le statut est inconnu, car ces menus peuvent être ouverts pendant que
+l'agent travaille.
+
+Un événement de hook datant de moins de cinq secondes a priorité sur l'écran, car l'écran est en
+retard ; au-delà, un écran reconnu l'emporte. Si l'écran n'est pas reconnu, le statut issu des
+hooks et de `notify` reste. La reconnaissance n'utilise que du texte brut dans les lignes du bas et
+a été testée avec Claude Code 2.1 ; d'autres versions peuvent nécessiter des ajustements.
+
+## Notifications
+
+switchboard peut vous alerter lorsqu'un agent commence à vous attendre, ou lorsqu'il a terminé son
+tour. Aucune alerte n'est émise tant que vous ne l'avez pas configurée dans la section `[notify]`
+de `~/.config/switchboard/config.toml` :
+
+```toml
+[notify]
+on = ["waiting", "done"]              # which changes alert; this is the default
+delay = "10s"                         # the default; see below
+ntfy = "https://ntfy.sh/your-topic"   # push message to your phone or browser
+ntfy_token = "tk_..."                 # only for a protected topic
+desktop = true                        # notify-send on Linux, the notification center on macOS
+command = "my-alert"                  # any command, run with sh -c
+bell = true                           # the overview rings the terminal bell
+```
+
+- **D'où viennent les alertes.** ntfy, `desktop` et `command` sont envoyés par les hooks sur la
+  machine où tourne l'agent ; configurez-les donc là-bas. Ils fonctionnent que la vue d'ensemble
+  soit ouverte ou non. `bell` appartient à la vue d'ensemble et sonne pour les agents de tous les
+  hôtes qu'elle affiche.
+- **Le délai.** Une alerte n'est envoyée que si l'agent attend toujours ou a toujours fini après le
+  délai. Un dialogue auquel vous répondez tout de suite ne déclenche pas d'alerte, pas plus qu'un
+  tour après lequel vous saisissez immédiatement l'invite suivante. Avant l'envoi, switchboard lit
+  aussi l'écran, car appuyer sur Échap dans un dialogue n'envoie aucun événement de hook. La cloche
+  sonne immédiatement.
+- **Quand un agent a fini.** « done » signifie que l'agent a signalé la fin de son tour, via ses
+  hooks ou avec `switchboard notify --status idle`. `switchboard notify --status waiting`
+  déclenche aussi une alerte.
+- **ntfy** est le moyen d'être joignable partout : choisissez un nom de sujet que personne ne peut
+  deviner, abonnez-vous-y dans l'application ou la page web de ntfy, et mettez son URL dans `ntfy`.
+  Un serveur à vous fonctionne de la même manière.
+- **command** reçoit l'alerte dans des variables d'environnement : `SWITCHBOARD_KIND` (`waiting`
+  ou `done`), `SWITCHBOARD_TITLE`, `SWITCHBOARD_MESSAGE`, `SWITCHBOARD_SESSION`, `SWITCHBOARD_HOST`
+  et `SWITCHBOARD_DIR`.
+- `switchboard notifications test` envoie une alerte de test sur chaque canal et indique ce qui a
+  échoué. Les problèmes avec les vraies alertes vont dans `hook.log` dans le répertoire d'état.
+
+Sous WSL, `desktop` ne fonctionne pas, car il n'y a pas de service de notification ; utilisez-y
+ntfy. Une version plus ancienne de switchboard refuse un fichier de configuration contenant des
+paramètres qu'elle ne connaît pas ; mettez donc switchboard à jour sur une machine avant d'ajouter
+`[notify]` à sa configuration.
+
+## Plusieurs hôtes
+
+switchboard peut afficher et piloter les sessions d'autres machines que vous atteignez par ssh.
+Listez-les dans `~/.config/switchboard/config.toml` (ou `$XDG_CONFIG_HOME/switchboard/config.toml`) :
+
+```toml
+[[host]]
+name = "agents"                     # name in switchboard, as in agents:SESSION
+ssh = "agents.example.org"          # host alias for ssh; defaults to name
+binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
+```
+
+Le moyen le plus rapide de configurer un hôte est une seule commande sur votre machine :
+
+```sh
+switchboard hosts install agents
+```
+
+Elle détermine la plateforme de l'hôte avec `uname -sm` via ssh. Si c'est la même que la vôtre,
+elle y copie votre switchboard ; sinon, elle télécharge la version publiée de même numéro pour
+cette plateforme et la vérifie à l'aide des sommes de contrôle de la version. Le binaire va au
+chemin `binary` de l'hôte, ou à `~/.local/bin/switchboard`. Ensuite, elle y exécute
+`switchboard hooks install`, qui demande avant de modifier quoi que ce soit (`--yes` saute la
+question, `--no-hooks` les hooks). L'hôte peut aussi être n'importe quel alias d'hôte ssh qui ne
+figure pas encore dans la configuration ; switchboard affiche alors les lignes à ajouter. Une
+compilation qui n'est pas une version publiée ne peut être copiée que vers un hôte de même
+plateforme.
+
+Pour configurer un hôte à la main à la place :
+
+1. Installez la même version de switchboard que sur votre machine. Les deux extrémités vérifient
+   qu'elles parlent le même protocole et vous préviennent si ce n'est pas le cas. Sur un hôte avec
+   apt, dnf ou Homebrew, le [paquet](#gestionnaires-de-paquets) est le moyen le plus simple, et le
+   gestionnaire de paquets le maintient à jour.
+2. Définissez `binary` sur son chemin, sauf si `switchboard` se trouve dans le `PATH` d'un shell non
+   interactif sur cet hôte. Une commande exécutée via ssh ne lit pas la configuration de votre shell
+   interactif ; `~/.local/bin` ou `~/go/bin` en sont donc souvent absents. Les paquets installent
+   dans `/usr/bin`, qui y figure toujours.
+3. Exécutez-y `switchboard hooks install`, afin que les agents de cet hôte signalent leur statut.
+
+Vérifiez ensuite la configuration avec `switchboard hosts check`. La vue d'ensemble affiche les
+sessions de tous les hôtes ensemble ; `list --all` fait de même en ligne de commande, et
+`list --host NAME` affiche un seul hôte. Si switchboard y tourne sous un autre utilisateur que sur
+votre machine, la vue d'ensemble affiche ses sessions sous la forme `user@host:SESSION`, par
+exemple `deploy@ci:4711.api-claude`, afin que l'on voie clairement à qui elles appartiennent. Ce
+n'est qu'un affichage ; désignez-les comme avant par `ci:4711.api-claude`.
+
+switchboard exécute le `ssh` du système avec seulement l'alias d'hôte ; votre `~/.ssh/config`
+s'applique donc avec son utilisateur, son port, ses clés et ses hôtes de rebond. Une connexion ssh
+par hôte reste ouverte tant que la vue d'ensemble tourne ; switchboard y lance
+`switchboard serve --stdio` et échange du JSON par ce biais. Il n'écoute sur aucun port réseau ;
+seul le [serveur SSH pour les invités](#invités) le fait, si vous le démarrez. S'attacher à une
+session distante exécute `ssh -t HOST screen -x SESSION` et partage cette connexion, que ssh garde
+ouverte dix minutes après la dernière utilisation. Un hôte injoignable est marqué hors ligne et
+retenté après 30 secondes ; les autres hôtes n'en sont pas ralentis.
+
+## Agents qui se parlent
+
+Les agents de vos sessions peuvent travailler ensemble au lieu de travailler côte à côte. Un agent
+backend indique à l'agent frontend que le nouvel endpoint est prêt et lui envoie la description de
+l'API ; un agent coordinateur distribue les tâches, attend les autres et rassemble leurs résultats ;
+un agent bloqué sur une question interroge celui qui a écrit le code. switchboard les met en
+relation, réveille celui à qui un message est destiné, et garde le tout sous votre contrôle.
+
+```sh
+switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard hooks install                          # agents report, and idle ones can be woken
+switchboard mcp install                            # agents get the tools to talk
+```
+
+Dites ensuite à l'un d'eux, par exemple : « When the orders endpoint works, tell the agent in
+web-shop how to call it. » Il utilise les outils de switchboard pour trouver son collègue et lui
+envoyer le message. L'agent dans web-shop est inactif, donc switchboard le réveille ; il lit le
+message, fait le travail et répond, et le premier agent est réveillé à son tour. `m` dans la vue
+d'ensemble affiche la conversation de la session sélectionnée.
+
+```
+── 52310.web-shop · messages (m: screen) ───────────────────────────────────────
+14:02:11  api-gateway → web-shop: POST /orders works on :8080, spec attached (1 file)
+14:02:12  web-shop was woken (1 unread)
+14:02:13  web-shop read 1 message
+14:05:40  web-shop → api-gateway: The checkout page calls it now; please add CORS for :3000.
+```
+
+### Équipes
+
+Rien n'est partagé tant que vous n'avez pas créé d'équipe. Les membres sont des noms de session
+sans le PID, ou des motifs comme `'api-*'` ; une équipe couvre donc aussi les sessions que vous
+démarrerez plus tard sous ces noms.
+
+| Paramètre d'équipe | Les membres peuvent |
+|---|---|
+| `--allow see` | se voir mutuellement avec leur statut, lire l'écran et l'historique des autres |
+| `--allow talk` (par défaut) | en plus s'envoyer des messages et des fichiers |
+| `--no-wake` | les messages attendent que le destinataire regarde, au lieu de le réveiller |
+
+```sh
+switchboard team                                   # list the teams
+switchboard team add watchers 'api-*' monitor --allow see
+switchboard team remove shop web-shop              # one member
+switchboard team remove shop                       # the whole team
+```
+
+Les équipes sont conservées dans `~/.config/switchboard/teams.toml`, qui doit vous appartenir et ne
+doit pas être modifiable par d'autres utilisateurs.
+
+### Ce que les agents peuvent faire
+
+`switchboard mcp` est un serveur MCP que l'agent démarre. Il connaît la session de l'agent grâce à
+l'environnement de screen et propose ces outils :
+
+| Outil | Ce qu'il fait |
+|---|---|
+| `list_agents` | les collègues des équipes de l'agent, avec statut, message ou question en cours, et répertoire |
+| `read_screen`, `read_history` | ce qu'un collègue affiche et a fait |
+| `send_message` | un message, éventuellement avec des fichiers et en réponse à un message |
+| `read_inbox` | les messages arrivés |
+| `wait_for_message` | attendre une réponse |
+| `wait_for_agent` | attendre qu'un collègue ne travaille plus |
+
+Les messages parviennent à l'agent comme venant d'un collègue, jamais comme des paroles de
+l'utilisateur, et le serveur demande aux agents de garder les messages courts et de clore les
+conversations. Les fichiers sont copiés dans la boîte aux lettres du destinataire ; celui-ci les
+reçoit donc même si l'expéditeur les modifie ensuite.
+
+### Réveil
+
+Lorsqu'un message arrive pour un agent inactif, switchboard le réveille avec une courte note
+nommant l'expéditeur ; l'agent lit alors le message avec ses outils. Avec Claude Code, cela
+fonctionne pendant que l'agent attend à son invite, grâce à un hook que `hooks install` met en
+place et qui attend en arrière-plan après chaque tour. Codex et Gemini CLI ne peuvent pas être
+réveillés de cette façon ; ils sont informés du nouveau courrier à la fin de leur tour suivant. Le
+réveil ne saisit jamais rien dans la session ; il ne peut donc pas répondre à un dialogue par
+accident.
+
+Pour qu'un agent réveillé puisse lire et répondre de lui-même, `mcp install` propose d'autoriser
+les outils de switchboard sans demande d'autorisation à chaque fois. Sans cela, l'agent réveillé
+s'arrête à la demande d'autorisation, à laquelle vous pouvez répondre depuis la vue d'ensemble
+comme à n'importe quel autre dialogue.
+
+### Sous contrôle
+
+- Chaque message, refus, réveil et pause est consigné dans `talk.jsonl` dans le répertoire d'état ;
+  `switchboard talk log` l'affiche.
+- Des limites arrêtent les agents qui tourneraient en rond : 20 réponses dans une même
+  conversation, 30 messages par expéditeur en dix minutes, 20 réveils par agent en une heure,
+  16 Ko par message, 8 fichiers et 25 Mo par message.
+- `switchboard talk pause` arrête d'un coup tous les messages et tous les réveils, et la vue
+  d'ensemble affiche « talk paused » jusqu'à `switchboard talk resume`.
+- `switchboard talk send SESSION "text"`, `talk inbox` et `talk log` font la même chose que les
+  outils, depuis un shell ; les messages envoyés depuis un shell hors de toute session sont marqués
+  comme tels.
+
+### Configurer un agent
+
+| Agent | `switchboard mcp install --agent …` | Réveil |
+|---|---|---|
+| Claude Code | `claude` (par défaut) : `claude mcp add --scope user`, et sur demande une règle d'autorisation | pendant l'inactivité |
+| Codex | `codex` : une section `[mcp_servers.switchboard]` dans `~/.codex/config.toml` qui transmet `STY` et `WINDOW` | à la fin d'un tour |
+| Gemini CLI | `gemini` : une entrée dans `mcpServers` de `~/.gemini/settings.json` | à la fin d'un tour |
+
+`switchboard mcp uninstall` le retire. L'agent doit tourner dans une session screen, et un agent en
+cours d'exécution ne prend en compte un nouveau serveur MCP qu'après un redémarrage.
+
+### Agents sur différents hôtes
+
+Les équipes peuvent s'étendre sur les [hôtes](#plusieurs-hôtes) que switchboard connaît. Désignez
+une session d'un autre hôte par `HOST:SESSION`, avec le nom d'hôte de la configuration :
+
+```sh
+switchboard team add release api-gateway build:'web-*' --allow talk
+```
+
+Les messages entre hôtes passent par un relais sur la machine qui atteint tous les hôtes, en
+général celle où vous lancez la vue d'ensemble. La vue d'ensemble assure le relais tant qu'elle est
+ouverte ; `switchboard talk relay` le maintient sans la vue d'ensemble, et les paquets le
+fournissent sous forme de service utilisateur systemd :
+
+```sh
+systemctl --user enable --now switchboard-relay
+```
+
+Toutes les quelques secondes, le relais récupère les messages en attente sur chaque hôte, les
+vérifie par rapport aux équipes de sa propre machine, place chacun dans la boîte aux lettres du
+destinataire sur son hôte et seulement ensuite le supprime de l'hôte de l'expéditeur. Il indique
+aussi à chaque hôte quels agents des autres hôtes ses agents peuvent voir, avec leur statut ;
+`list_agents` les affiche donc sous la forme `build:52310.web-shop`. Un message destiné à un agent
+d'un autre hôte est mis en file d'attente immédiatement et arrive quelques secondes plus tard ; le
+destinataire est réveillé comme pour un message local, et sa réponse trouve le chemin du retour.
+
+- Les équipes de la machine du relais décident entre les hôtes ; les équipes sur les hôtes ne
+  décident qu'entre leurs propres sessions. Le relais nomme sa propre machine d'après
+  `[talk] name` dans sa configuration, ou d'après son nom d'hôte :
+
+  ```toml
+  [talk]
+  name = "laptop"   # this machine in teams of other hosts, as laptop:SESSION
+  relay = true      # the overview relays; false leaves it to switchboard talk relay
+  ```
+
+- Le relais inscrit lui-même l'hôte de chaque expéditeur, d'après l'hôte sur lequel il a récupéré
+  le message. Un agent ne peut pas prétendre se trouver sur un autre hôte.
+- Si un hôte est injoignable, ses messages attendent, et les messages qui lui sont destinés sont
+  retentés jusqu'à son retour. Après 24 heures, ou immédiatement si la session destinataire est
+  terminée ou si aucune équipe ne l'autorise, l'expéditeur reçoit une note de switchboard
+  indiquant que le message n'a pas été remis.
+- Si la connexion se rompt après une remise, le relais peut remettre un message une seconde fois ;
+  le destinataire écarte ce qu'il a déjà.
+- `see` entre hôtes montre le statut, le message en cours et le répertoire d'un agent. Son écran et
+  son historique restent sur son hôte.
+- Les fichiers envoyés vers d'autres hôtes peuvent totaliser 8 Mo par message.
+- Chaque hôte a besoin d'un switchboard de même version, avec `hooks install` et `mcp install`
+  effectués sur place. Les messages vers un hôte dont le switchboard est trop ancien reviennent à
+  l'expéditeur avec une note, et le relais signale une fois que l'hôte doit être mis à jour.
+  `switchboard talk pause` sur la machine du relais arrête tous les messages entre hôtes.
+
+### Ce que protègent les équipes
+
+Les équipes, les limites et le journal protègent contre les erreurs, les boucles et les
+instructions imprudentes. Ils n'isolent pas les agents les uns des autres : tous les agents
+tournent sous le même utilisateur, et un processus qui le veut peut définir `$STY` et se faire
+passer pour une autre session. Un message est une demande d'un collègue, et un bon agent le traite
+comme tel, mais ne mettez dans une même équipe que des agents dont vous jugez le travail commun digne de
+confiance. Voir [SECURITY.md](SECURITY.md).
+
+## Invités
+
+Les invités sont d'autres personnes autorisées à voir et utiliser les sessions que vous choisissez,
+par exemple un collègue qui examine ce que fait un agent, répond à ses questions pendant votre
+absence ou prend le relais un moment. Ils se connectent avec n'importe quel client ssh à un petit
+serveur SSH que switchboard fait tourner sur son propre port, et arrivent directement dans la vue
+d'ensemble, qui ne leur montre rien d'autre que les sessions que vous avez partagées avec eux. Ils
+n'obtiennent aucun shell, et le sshd du système n'intervient pas.
+
+```sh
+switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
+switchboard share payments-api anna --allow send    # what Anna may see and do
+switchboard serve --ssh                             # the server, on port 2222
+```
+
+Anna se connecte ensuite avec `ssh -p 2222 your-machine`. Le nom d'utilisateur n'a pas
+d'importance. À la première connexion, ssh affiche l'empreinte de la clé d'hôte du serveur ;
+`serve --ssh` et `switchboard guests` l'affichent aussi ; communiquez-la donc à Anna par un autre
+canal pour qu'elle la compare.
+
+```
+switchboard · guest anna on build-box · 1 sessions · 1 waiting (tab)
+  SESSION             STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+› 52310.payments-api  waiting  6s    detached  Do you want to proceed?
+── 52310.payments-api · window 0 · h history ───────────────────────────────────────────────────
+⏺ The refund handler now rejects negative amounts. Running the tests.
+
+ Bash command
+
+   go test ./internal/refund/...
+   Run the refund tests
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for go test commands in ~/src/payments-api
+   3. No
+
+
+── 1-3 answer  s send  / filter  a agents  q quit ──────────────────────────────────────────────
+```
+
+### Ce que permet un partage
+
+Un partage désigne les sessions par leur nom screen sans le PID, ou par un motif comme `'api-*'` ;
+il couvre donc aussi les sessions que vous démarrerez plus tard sous ce nom. Partager de nouveau
+modifie l'accès.
+
+| Accès | L'invité peut |
+|---|---|
+| `view` | voir la session dans la vue d'ensemble, son écran et son historique |
+| `send` | en plus envoyer du texte et répondre à ses dialogues |
+| `attach` | en plus s'y attacher avec `screen -x` et se détacher avec `Ctrl-a d` |
+
+La vue d'ensemble d'un invité ne propose que les touches que le partage autorise, et le serveur
+vérifie de nouveau chaque requête ; un invité ne peut donc pas faire davantage par d'autres moyens.
+Les invités ne voient que les sessions de cette machine, pas celles de vos autres hôtes, et ne
+peuvent pas démarrer d'agents.
+
+Les modifications s'appliquent immédiatement, y compris aux invités connectés : `switchboard
+unshare` leur masque la session, un invité qui perd le droit de s'attacher est détaché (la session
+continue de tourner), et `switchboard guests remove` déconnecte l'invité. Votre vue d'ensemble
+indique dans son titre qui est connecté et quelle session il regarde ; `switchboard guests` liste
+les invités, leurs partages et leurs connexions.
+
+### Atteindre le serveur
+
+Un invité est identifié par sa seule clé publique. Le nom d'utilisateur et l'adresse d'où provient
+une connexion ne jouent aucun rôle ; la manière dont les invités atteignent le serveur n'a donc pas
+d'importance :
+
+- Dans le même réseau ou VPN, comme Tailscale ou WireGuard : `ssh -p 2222 your-machine`.
+- Derrière un routeur : redirigez un port du routeur vers le port 2222 de votre machine.
+- Via un hôte de rebond que l'invité peut utiliser : `ssh -J jump.example.org -p 2222 your-machine`.
+- Si votre machine n'est pas joignable du tout, ouvrez depuis celle-ci un tunnel vers un serveur
+  que vous pouvez tous deux atteindre, `ssh -N -R 2222:localhost:2222 server.example.org`, et
+  l'invité se connecte avec `ssh -J server.example.org -p 2222 localhost`.
+
+Un invité peut inscrire cela une fois pour toutes dans `~/.ssh/config` :
+
+```
+Host jens-agents
+    HostName your-machine.example.org
+    Port 2222
+    # ProxyJump jump.example.org
+```
+
+Le serveur écoute sur toutes les interfaces, sur le port 2222. Pour utiliser un autre port, ou une
+seule interface, comme l'adresse Tailscale, définissez-le dans `config.toml` ou avec `--listen` :
+
+```toml
+[guests]
+listen = "100.64.0.1:2222"
+```
+
+### Faire tourner le serveur en permanence
+
+Avec le paquet deb ou rpm, le serveur est fourni sous forme de service utilisateur systemd :
+
+```sh
+systemctl --user enable --now switchboard-guests
+loginctl enable-linger    # keep it running while you are logged out
+```
+
+Avec Homebrew, `brew services start switchboard` fait la même chose. Pour les autres
+installations, copiez
+[`packaging/systemd/switchboard-guests.service`](packaging/systemd/switchboard-guests.service) dans
+`~/.config/systemd/user/` et adaptez le chemin dans `ExecStart`. Un service ne lit pas le profil de
+votre shell : si vous y définissez `SCREENDIR` ou un répertoire `XDG_*`, définissez-le aussi dans le
+service (`systemctl --user edit switchboard-guests`, puis `Environment=…`), sinon le serveur voit
+d'autres sessions et d'autres invités que vous. Le serveur doit tourner sous l'utilisateur dont il
+partage les sessions, et refuse de tourner en tant que root. Sa clé d'hôte est créée au premier
+démarrage sous `~/.config/switchboard/ssh_host_ed25519_key` ; les invités et les partages sont
+conservés dans `~/.config/switchboard/guests.toml`, que les commandes maintiennent et que le
+serveur relit chaque fois qu'il change. Le fichier doit vous appartenir, et ni lui ni son
+répertoire ne doivent être modifiables par d'autres utilisateurs (l'accès en écriture pour votre
+propre groupe est accepté) ; sinon, le serveur le refuse et ne laisse entrer personne.
+
+### Ce qui est journalisé et refusé
+
+`switchboard guests log` montre ce que les invités ont fait : connexions, chaque texte envoyé,
+chaque réponse, chaque attachement et détachement, et les tentatives refusées, y compris les
+connexions avec des clés inconnues. Le journal est `guests.jsonl` dans le répertoire d'état.
+
+Le serveur ne propose que ce dont la vue d'ensemble a besoin. Il n'accepte que les clés publiques,
+aucun mot de passe, et refuse les commandes (`ssh host ls`), sftp et scp, la redirection de ports
+dans les deux sens, la redirection d'agent et les connexions sans terminal. Un invité qui ne répond
+plus est déconnecté. Les connexions non authentifiées disposent de 10 secondes et d'un petit pool
+qui leur est propre ; lorsqu'il est plein, la plus ancienne est abandonnée, de sorte que des
+connexions silencieuses ne peuvent pas empêcher les invités d'entrer.
+
+Gardez à l'esprit ce que signifie un partage : `send` et `attach` permettent à un invité d'exécuter
+des commandes en votre nom. Un agent fait ce qu'on lui dit, et `Ctrl-a c` dans une session attachée
+ouvre un shell. Pendant qu'un invité est attaché, screen peut aussi adapter la fenêtre de la
+session au terminal de l'invité, comme il le fait pour tout second affichage. Ne partagez `send` et
+`attach` qu'avec des personnes à qui vous laisseriez utiliser votre compte ; voir
+[SECURITY.md](SECURITY.md).
+
+## Limitations connues
+
+- `peek`, le statut lu à l'écran et l'historique de défilement de la vue d'ensemble reposent sur
+  `screen -X hardcopy`. screen 4.09 ne stocke que l'octet de poids faible de chaque caractère dans
+  un hardcopy ; les trémas et autres caractères Latin-1 sortent donc correctement, mais les
+  caractères de dessin de cadres et les autres symboles hors Latin-1 y sont altérés. L'écran en
+  direct de la vue d'ensemble est lu avec ses couleurs d'une autre manière et les affiche
+  correctement.
+- `send` échappe les caractères que screen interprète (`\`, `^`, `$`) et découpe les textes longs
+  en morceaux, car screen ignore silencieusement les arguments de `stuff` de plus d'environ
+  760 octets.
+- Les limites d'utilisation proviennent de Claude Code avec un compte avec abonnement, de Codex via
+  son journal de session, et de tout autre agent qui les signale avec `notify --limit`. Gemini CLI
+  et aider ne mettent pas les leurs à disposition d'autres programmes. Les valeurs sont aussi
+  récentes que la dernière requête de n'importe quelle session du compte.
+- Le statut lu à l'écran et la réponse aux dialogues ne couvrent pour l'instant que Claude Code.
+  Codex et Gemini CLI signalent leur statut via leurs hooks, aider via sa commande de notification,
+  et tout autre agent ou script via `switchboard notify`.
+- Sans hooks, switchboard ne sait pas quelle fenêtre d'une session exécute l'agent et lit la
+  fenêtre 0.
+- Les choix d'un dialogue dépendent du dialogue : « No » est l'option 3 lors de la création d'un
+  fichier, mais l'option 4 pour une commande shell. C'est pourquoi `answer` et la vue d'ensemble se
+  fondent sur le libellé.
+- Le dialogue de confiance n'a pas de numéros et présélectionne « No, exit » ; un simple Entrée
+  quitte donc l'agent. Il ne peut pas être répondu depuis switchboard ; attachez-vous pour y
+  répondre. Il en va de même lorsqu'une fenêtre très étroite fait passer à la ligne les choix d'un
+  dialogue de sorte qu'ils ne peuvent pas être lus, et pour les choix au-delà de 9.
+- Dans une fenêtre étroite, une question passée à la ligne dont la suite commence par une
+  majuscule, comme un nom de fichier, n'est affichée qu'à partir de cette ligne. Les choix ne sont
+  pas concernés.
+- L'âge d'un statut est calculé avec l'horloge de la machine qui l'affiche ; des horloges qui
+  diffèrent entre hôtes décalent donc l'âge des sessions distantes.
+- Les invités voient les sessions de la machine au serveur SSH de laquelle ils se connectent ; les
+  sessions de vos autres hôtes ne peuvent être partagées qu'en y faisant aussi tourner le serveur.
+- Lorsque les invités passent par un hôte de rebond ou un tunnel, le journal des invités affiche
+  l'adresse de l'hôte de rebond ou du tunnel, pas celle de l'invité.
+- Un agent n'est réveillé
+  pendant son inactivité qu'avec Claude Code ; Codex et Gemini CLI apprennent l'arrivée de nouveau
+  courrier à la fin de leur tour suivant, et leur configuration suit leur documentation sans avoir
+  été essayée avec eux en fonctionnement.
+- Un agent attend du courrier pendant 23 heures après son dernier tour ; au-delà, un message attend
+  le tour suivant de l'agent.
+- `hosts install` associe `uname -sm` à une plateforme. NetBSD sur ARM 64 bits renvoie `evbarm` et
+  FreeBSD sur ARMv7 renvoie `arm` ; pour ceux-ci, il indique qu'il ne connaît pas l'architecture.
+  Installez-y switchboard depuis l'archive de la version publiée.
+- Un hardcopy n'est lu en UTF-8 que s'il est entièrement en UTF-8 valide. Un seul autre octet à
+  l'écran fait lire tout l'écran en Latin-1 à switchboard ; l'agent n'est alors pas reconnu et son
+  dialogue ne peut pas être répondu tant que la ligne n'a pas disparu.
+- Avec screen 4.09, un texte hors Latin-1 ne peut pas être saisi en réponse dans un champ
+  « Type something. », car le hardcopy ne l'affiche pas tel qu'il a été saisi ; switchboard
+  s'arrête alors avant de le soumettre.
+- Lorsque le propriétaire renomme une session à laquelle un invité est attaché, l'attachement se
+  poursuit jusqu'à ce que l'invité se détache, même si le nouveau nom n'est pas partagé.
+- Les agents sur différents hôtes ont besoin d'un seul relais pour eux tous. Si deux machines se
+  listent mutuellement comme hôtes et que les deux font office de relais, chacune transmet aux
+  hôtes sa propre vue, et les équipes de l'une ou l'autre machine peuvent décider d'un message ;
+  définissez `relay = false` dans `[talk]` sur toutes les machines sauf une.
+
+## Structure du code
+
+Le graphe d'appels montre quelles fonctions la commande `switchboard` appelle, regroupées par
+paquet. Il est généré avec [go-callvis](https://github.com/ofabry/go-callvis) par
+`scripts/callgraph.sh`. Après une modification qui ajoute, supprime ou déplace des appels, exécutez
+le script et committez le nouveau `docs/images/callgraph.svg` ; le workflow
+`Callgraph and code index` échoue lorsque le fichier committé n'est pas à jour. Ouvrez le SVG seul
+pour zoomer.
+
+![Graphe d'appels de switchboard](docs/images/callgraph.svg)
+
+[docs/code-index.json](docs/code-index.json) est un index généré des sources destiné aux outils et
+aux agents : chaque fichier avec sa taille et son SHA-256, une racine de Merkle sur l'ensemble, les
+paquets Go avec leurs imports, et les fonctions, méthodes, types, constantes et variables déclarés
+avec leurs lignes. `go run ./cmd/gen-context-index` le régénère ; il couvre les fichiers connus de
+git, et le même workflow échoue lorsque l'index committé n'est pas à jour.
+
+## Feuille de route
+
+Les agents qui [se parlent entre hôtes](#agents-sur-différents-hôtes) sont réalisés. Les idées pour
+la suite sont bienvenues sous forme d'issues.
+
+## Sécurité
+
+Accéder au terminal d'un agent revient à exécuter du code sous l'utilisateur de cet agent.
+Quiconque peut envoyer des saisies à une session peut faire tout ce que cet utilisateur peut faire,
+et cela inclut les invités disposant de `send` ou `attach`. Voir [SECURITY.md](SECURITY.md) pour
+les détails et pour savoir comment signaler une vulnérabilité.
+
+## Licence
+
+[GNU Affero General Public License v3.0](LICENSE)
