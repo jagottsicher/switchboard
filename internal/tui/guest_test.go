@@ -120,3 +120,17 @@ func TestOwnerSeesConnectedGuests(t *testing.T) {
 		t.Errorf("owner footer %q", f)
 	}
 }
+
+// Drawing the overview of a guest uses the access read with the list instead of reading
+// guests.toml again.
+func TestGuestOverviewUsesAccessFromTheList(t *testing.T) {
+	m, _ := guestModel(t)
+	infos := append([]sessions.Info(nil), m.all...)
+	m, _ = update(t, m, sessionsMsg{infos: infos, access: map[string]guests.Access{"1.view": guests.Attach}})
+	if m.selected != "1.view" {
+		t.Fatalf("selected %q", m.selected)
+	}
+	if f := footer(m); !strings.Contains(f, "enter attach") {
+		t.Errorf("footer ignores the access from the list: %q", f)
+	}
+}
