@@ -201,23 +201,35 @@ func TestScreenThatDoesNotAnswer(t *testing.T) {
 }
 
 // screen creates the hardcopy file before it writes it, and may write a large one in parts. An
-// empty or half-written file must not be taken for the screen.
+// empty or half-written file must not be taken for the screen. The sizes the polls see are
+// played back, so that the test does not depend on timing.
 func TestWaitForFileWaitsForTheWholeHardcopy(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "hardcopy")
-	if err := os.WriteFile(path, nil, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	go func() {
-		time.Sleep(50 * time.Millisecond)
-		f, _ := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0)
-		f.WriteString("first half\n")
-		f.Sync()
-		time.Sleep(15 * time.Millisecond)
-		f.WriteString("second half\n")
-		f.Close()
-	}()
-	data, err := waitForFile(path, hardcopyStableScroll)
-	if err != nil || string(data) != "first half\nsecond half\n" {
-		t.Errorf("waitForFile() = %q, %v", data, err)
+	os.WriteFile(path, []byte("first half\nsecond half\n"), 0o600)
+	orig, origPoll := fileSize, hardcopyPoll
+	t.Cleanup(func() { fileSize, hardcopyPoll = orig, origPoll })
+	hardcopyPoll = time.Millisecond
+	for name, tt := range map[string]struct {
+		sizes  []int64
+		stable int
+		polls  int
+	}{
+		// Empty for a while: an empty file is never the screen.
+		"empty first": {[]int64{0, 0, 0, 0, 0, 0, 24}, 2, 8},
+		// A pause in the middle of writing that lasts two polls.
+		"in parts": {[]int64{0, 11, 11, 11, 24}, 5, 9},
+	} {
+		polls := 0
+		fileSize = func(string) (int64, error) {
+			polls++
+			if polls <= len(tt.sizes) {
+				return tt.sizes[polls-1], nil
+			}
+			return tt.sizes[len(tt.sizes)-1], nil
+		}
+		data, err := waitForFile(path, tt.stable)
+		if err != nil || string(data) != "first half\nsecond half\n" || polls != tt.polls {
+			t.Errorf("%s: waitForFile() = %q, %v after %d polls, want the whole file after %d", name, data, err, polls, tt.polls)
+		}
 	}
 }
