@@ -548,13 +548,13 @@
     },
     {
       "path": "internal/host/restore.go",
-      "size": 4689,
-      "sha256": "1ba38faa421787ca57102b7ba949bd17642f7a44922d8cf9f7b5236b558a9a79"
+      "size": 4979,
+      "sha256": "95193c8b14777c531f8a0d64d8459ae4c760afaeb36fe07f22bedec18374e32d"
     },
     {
       "path": "internal/host/restore_test.go",
-      "size": 4396,
-      "sha256": "db1a92818ab9f06af433fb3d5156215c563bd6f2c0683e6062f3e32f1af71529"
+      "size": 5083,
+      "sha256": "e51f4f18e927402b5e23ed3a260330ee80aca48d4b74f1513f787f46daf41264"
     },
     {
       "path": "internal/host/start.go",
@@ -7911,9 +7911,16 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/restore.go",
+      "name": "promptPoll",
+      "kind": "var",
+      "line": 38
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/restore.go",
       "name": "storeDir",
       "kind": "function",
-      "line": 40
+      "line": 41
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -7921,7 +7928,7 @@
       "name": "Restorable",
       "kind": "method",
       "receiver": "Local",
-      "line": 48
+      "line": 49
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -7929,7 +7936,7 @@
       "name": "Forget",
       "kind": "method",
       "receiver": "Local",
-      "line": 60
+      "line": 61
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -7937,49 +7944,56 @@
       "name": "Restore",
       "kind": "method",
       "receiver": "Local",
-      "line": 68
+      "line": 69
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/restore.go",
       "name": "restoreOne",
       "kind": "function",
-      "line": 97
+      "line": 98
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/restore.go",
       "name": "isDir",
       "kind": "function",
-      "line": 139
+      "line": 140
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/restore.go",
       "name": "waitForPrompt",
       "kind": "function",
-      "line": 146
+      "line": 148
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/restore.go",
       "name": "restoreName",
       "kind": "function",
-      "line": 159
+      "line": 172
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/restore_test.go",
       "name": "TestRestoreName",
       "kind": "function",
-      "line": 15
+      "line": 16
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/restore_test.go",
       "name": "TestLocalRestore",
       "kind": "function",
-      "line": 32
+      "line": 33
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/restore_test.go",
+      "name": "TestWaitForPrompt",
+      "kind": "function",
+      "line": 117
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -14941,5 +14955,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "9c390b48ea0d579aa8b76bbbb6ac2537a99130f2ef586aea0dacb714257b9ddc"
+  "merkle_root": "6abe737b70b4b96e2647c6fe627d72bf4613675336822c571e19759e67ad0b8a"
 }
