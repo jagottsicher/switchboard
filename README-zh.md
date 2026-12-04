@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -24,9 +24,9 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 
 列表显示所有会话：等待你的智能体排在最前，其次是正在工作或空闲的智能体，普通的 screen 会话排在最后。带有 `agents:` 前缀的会话运行在另一台机器上，标题中的 `guests: anna (payment-gateway)` 表示有一位访客已连接，正在查看该会话。列表下方，switchboard 会带颜色地显示所选会话的屏幕。它的标题行以条形图显示该智能体账户的用量限额（`5h ████▏ 84%`：每个方块代表 20 %；从 80 % 起为橙色，从 90 % 起为红色），并且当屏幕内容超出可显示范围时，提示可以用 `pgup` 向回滚动。
 
-动态演示：用 `tab` 跳到下一个等待中的智能体，拒绝一条命令并说明应该改做什么，用 `h` 查看历史，用 `n` 启动一个新智能体。
+动态演示：一位开发者在三台机器上运行十二个智能体。`tab` 跳到一个等待中的智能体，数字键回答它的对话框，`t` 可附上应该改做什么。`s` 给已完成的智能体分配下一个任务，`m` 显示智能体之间互发的消息，`h` 显示智能体的历史，`/` 用于筛选，`M` 关闭会话的鼠标，`n` 通过代理配置档启动一个新智能体。
 
-![动态总览：tab、用文字回答、历史记录和新智能体](docs/images/demo.svg)
+![动态总览：一位开发者在三台机器上运行十二个智能体，回答它们的对话框，给它们分配新任务，查看它们之间的消息，并启动一个新智能体](docs/images/demo.svg)
 
 ## 目录
 
@@ -287,7 +287,7 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 会话中的程序可以打开鼠标跟踪。screen 会为该会话保留这一设置，并在你每次 attach 时在你的终端里重新打开它。如果程序退出或崩溃时没有关闭它，之后每次移动鼠标都会以 `35;28;55M` 这样的文本出现在那里。`M` 从外部关闭鼠标跟踪，不会向程序发送任何内容；再按一次则重新打开。Claude Code 会自行打开鼠标跟踪，并在运行期间不断重新打开，而 screen 4 会把它的鼠标报告变成这样的文本。因此，switchboard 启动的智能体会得到 `CLAUDE_CODE_DISABLE_MOUSE=1`，除非命令或 `-e` 已自行设置该变量。对于以其他方式启动的智能体，`M` 无法让跟踪保持关闭；请用该变量启动它，或在 `~/.claude/settings.json` 的 `env` 部分设置它。
 
 `n` 和 `N` 会建议总览启动时所在的目录；在其他主机上，则建议那里所选智能体所在目录的上级目录，或者主目录。
-`tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令，从而像在终端中一样设置好 `PATH`。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
+`tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令。这与交互式终端的 `PATH` 并不完全相同：登录 shell 读取 `/etc/profile` 和 `~/.profile`（或 `~/.bash_profile`），而不读取 `~/.bashrc`，因此如果某个命令的目录只在那里添加（许多通过 `nvm` 安装的工具就是如此），就会找不到它。如果命令失败，会话不会随之直接结束：它会显示退出状态，并在原处打开一个登录 shell，这样就能当场看到并解决问题，例如在配置中设置绝对路径（见下文），或者让 `~/.profile` 加载 `~/.bashrc`。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
 `switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中。`~` 代表该主机上的主目录。
 
 输入目录之后，`n` 会询问智能体的命令。它提供 `claude` 和 `claude --resume`；用 `up` 和 `down` 在两者之间切换，按 `enter` 之前还可以编辑这一行，添加参数，或在前面设置环境变量。`esc` 返回目录。下一个智能体会沿用你上次的选择。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的参数和环境变量：
@@ -470,7 +470,7 @@ switchboard 可以显示和控制你通过 ssh 可达的其他机器上的会话
 ```toml
 [[host]]
 name = "agents"                     # name in switchboard, as in agents:SESSION
-ssh = "agents.example.org"          # host alias for ssh; defaults to name
+ssh = "agents.example.org"          # host alias for ssh, e.g. "pi@192.168.1.50"; defaults to name
 binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 ```
 

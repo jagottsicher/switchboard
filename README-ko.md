@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -34,10 +34,11 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 사용량 한도가 막대로 표시되고(`5h ████▏ 84%`: 블록 하나가 20 %를 나타내며, 80 %부터 주황색, 90 %부터
 빨간색), 화면 내용이 표시 영역보다 많으면 `pgup`으로 위로 스크롤할 수 있다는 안내가 표시됩니다.
 
-실제 동작 모습: `tab`으로 다음 대기 중인 에이전트로 이동하고, 명령을 거부하면서 대신 할 일을 알려 주고,
-`h`로 이력을 확인하고, `n`으로 새 에이전트를 시작합니다.
+움직이는 모습: 한 개발자가 세 대의 머신에서 열두 개의 에이전트를 운영합니다. `tab`은 기다리는 에이전트로 이동하고 숫자 키는 그 대화 상자에 응답하며, `t`로 대신 할
+일을 덧붙입니다. `s`는 작업을 마친 에이전트에게 다음 작업을 주고, `m`은 에이전트끼리 주고받은 메시지를, `h`는 에이전트의 이력을 보여 줍니다. `/`는 필터링하고,
+`M`은 세션의 마우스를 끄며, `n`은 프록시 프로필로 새 에이전트를 시작합니다.
 
-![움직이는 개요 화면: tab, 텍스트로 응답하기, 이력, 새 에이전트](docs/images/demo.svg)
+![움직이는 개요 화면: 세 대의 머신에서 열두 개의 에이전트를 운영하는 개발자가 대화 상자에 응답하고, 새 작업을 맡기고, 에이전트끼리 주고받은 메시지를 읽고, 새 에이전트를 시작합니다](docs/images/demo.svg)
 
 ## 목차
 
@@ -385,7 +386,7 @@ switchboard                                              # open the overview
 봅니다. 새 세션은 디렉터리와 그 안에서 실행되는 것을 따라 이름이 붙습니다. 에이전트는 명령의 프로그램 이름,
 셸은 `sh`입니다. `~/src/billing.api`에서 `n`은 `billing-api-claude`를, `N`은 `billing-api-sh`를 시작합니다.
 이미 사용 중인 이름에는 `billing-api-claude-2`처럼 번호가 붙습니다. 에이전트 세션은 해당 호스트의 로그인 셸을
-통해 명령을 실행하므로, `PATH`가 터미널에서와 같이 설정됩니다. 새 창은 screen이 detach 상태의 세션에 주는
+통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽으므로, `nvm`으로 설치한 많은 도구처럼 디렉터리가 `~/.bashrc`에서만 추가되는 명령은 찾지 못합니다. 명령이 실패해도 세션이 그대로 끝나지 않습니다. 종료 상태를 보여 주고 그 자리에서 로그인 셸을 열어 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. 새 창은 screen이 detach 상태의 세션에 주는
 80×24 대신 개요 화면이 실행 중인 터미널의 크기를 받으므로, 개요 화면에 전체가 표시되고 attach하면 터미널을 가득
 채웁니다. `switchboard new`도 터미널에서 실행되면 같은 방식으로 동작합니다. 새 세션은 나타나자마자 선택됩니다.
 `~`는 해당 호스트의 홈 디렉터리를 뜻합니다.
@@ -623,7 +624,7 @@ switchboard는 ssh로 접속할 수 있는 다른 머신의 세션도 보여 주
 ```toml
 [[host]]
 name = "agents"                     # name in switchboard, as in agents:SESSION
-ssh = "agents.example.org"          # host alias for ssh; defaults to name
+ssh = "agents.example.org"          # host alias for ssh, e.g. "pi@192.168.1.50"; defaults to name
 binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 ```
 
