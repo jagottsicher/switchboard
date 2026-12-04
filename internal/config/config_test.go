@@ -205,6 +205,31 @@ func TestExampleIsEmptyAndValidWhenUncommented(t *testing.T) {
 	}
 }
 
+// TestExampleCoversEverySetting: the example must show every section and every key switchboard
+// understands, commented out, so that someone who has never read the README still sees
+// everything there is to set, and a new setting is not forgotten there.
+func TestExampleCoversEverySetting(t *testing.T) {
+	for _, section := range []string{
+		"[[host]]", "[notify]", "[start]", "[[start.profile]]", "[overview]", "[guests]", "[talk]",
+	} {
+		if !strings.Contains(Example, "#"+section) {
+			t.Errorf("the example does not show %s", section)
+		}
+	}
+	for _, key := range []string{
+		"name", "ssh", "binary", // [[host]]
+		"on", "delay", "bell", "desktop", "ntfy", "ntfy_token", "command", // [notify]
+		"env",    // [[start.profile]], on top of name and command, already listed above
+		"colors", // [overview]
+		"listen", // [guests]
+		"relay",  // [talk], on top of name, already listed above
+	} {
+		if !strings.Contains(Example, "#"+key+" = ") && !strings.Contains(Example, "#"+key+"=") {
+			t.Errorf("the example does not show %q", key)
+		}
+	}
+}
+
 func TestCreate(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(t.TempDir(), "cfg"))
 	path, created, err := Create()

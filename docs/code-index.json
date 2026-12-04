@@ -158,13 +158,13 @@
     },
     {
       "path": "cmd/switchboard/root.go",
-      "size": 2744,
-      "sha256": "e53ab83c603d83497a33b6348ef9a100303092c2a79acb19a8c8c4dc2885a101"
+      "size": 2883,
+      "sha256": "f88d8b8f024221609e07c8f09c604100aa3cd35e36f7162c02836c0890014f9f"
     },
     {
       "path": "cmd/switchboard/root_test.go",
-      "size": 1888,
-      "sha256": "df763f50393888900ecb2fb9e0140ac2cc1fb6310885689b5fa579fff55982f6"
+      "size": 2554,
+      "sha256": "84e86b223e47e57a118151ea5c55460d233c361da47a4e6e7acd1dbd6984de5a"
     },
     {
       "path": "cmd/switchboard/screen_cmds.go",
@@ -253,8 +253,8 @@
     },
     {
       "path": "internal/config/config_test.go",
-      "size": 6463,
-      "sha256": "93cbbe64c276e00dd89e2dcfc4971070ecb54123bda6dc64d439752a1d402145"
+      "size": 7512,
+      "sha256": "67326febd09ae1377392949db8dea7c06c42faed8f5d6ce7d1f7a98d6be66afb"
     },
     {
       "path": "internal/config/example.toml",
@@ -2126,6 +2126,13 @@
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/root_test.go",
+      "name": "TestRootCreatesConfigForAnySubcommand",
+      "kind": "function",
+      "line": 70
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "newListCmd",
       "kind": "function",
@@ -3325,9 +3332,16 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
       "file": "internal/config/config_test.go",
+      "name": "TestExampleCoversEverySetting",
+      "kind": "function",
+      "line": 211
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/config",
+      "file": "internal/config/config_test.go",
       "name": "TestCreate",
       "kind": "function",
-      "line": 208
+      "line": 233
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/config",
@@ -13498,5 +13512,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "3ca42e9e92fc0b2be213451a62acb38a9ce5f9525546c15057a7771f82872857"
+  "merkle_root": "ecc67ff8aeb374a0158938d954664d55c0f7a5db28876c7a204b108e9ebd3b65"
 }
