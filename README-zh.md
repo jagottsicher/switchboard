@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2b6cb839fd8ed2c54ecad02ab925d6956fea0da9. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 21df4cfa2969c56f304054997911db1dab571296. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -269,7 +269,7 @@ switchboard                                              # open the overview
 | `tab`/`shift+tab` | 跳到下一个或上一个等待你的智能体，不限主机 |
 | `enter` | 用 `screen -x` attach；用 `Ctrl-a d` detach 后回到总览 |
 | `PgUp`/`PgDn` | 将所选会话的屏幕向回滚动到其回滚缓冲区中，再向前滚动；`esc` 返回实时屏幕 |
-| `s` | 输入一行文字，并连同 Enter 一起发送到所选会话；空行则只发送 Enter |
+| `s` | 输入一行文字，并连同 Enter 一起发送到所选会话；空行则只发送 Enter。智能体显示对话框时不会发送任何内容，下一次按 `s` 会重新提供这一行（`switchboard send` 同样会拒绝，除非加上 `--force`） |
 | `M` | 关闭所选会话的鼠标跟踪，或重新打开（见下文） |
 | `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |

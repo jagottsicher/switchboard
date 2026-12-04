@@ -47,6 +47,12 @@ func hardcopy(id string, window int, scrollback bool) ([]string, error) {
 	}
 	data, err := waitForFile(file)
 	if err != nil {
+		// screen accepts hardcopy for a window that does not exist and writes nothing; say so
+		// plainly if that is the reason.
+		if qerr := run("", "-S", id, "-p", strconv.Itoa(window), "-Q", "number"); qerr != nil &&
+			strings.Contains(qerr.Error(), "Could not find pre-select window") {
+			return nil, fmt.Errorf("%s has no window %d", id, window)
+		}
 		return nil, fmt.Errorf("no output from session %s, window %d (does the window exist?): %w",
 			id, window, err)
 	}

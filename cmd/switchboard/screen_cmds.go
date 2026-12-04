@@ -182,14 +182,16 @@ func newPeekCmd() *cobra.Command {
 }
 
 func newSendCmd() *cobra.Command {
-	var noEnter bool
+	var noEnter, force bool
 	var window int
 	cmd := &cobra.Command{
 		Use:   "send SESSION [TEXT...]",
 		Short: "Type text into a session and submit it with Enter",
 		Long: "Types TEXT into the session and then presses Enter. Multiple words are joined\n" +
 			"with spaces. With TEXT \"-\", the text is read from standard input.\n" +
-			"Without TEXT, only Enter is sent.",
+			"Without TEXT, only Enter is sent.\n\n" +
+			"Text with Enter is refused while the agent shows a dialog, because Enter or a digit\n" +
+			"would pick one of its choices; answer it with switchboard answer, or use --force.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			text := strings.Join(args[1:], " ")
@@ -208,10 +210,18 @@ func newSendCmd() *cobra.Command {
 				return err
 			}
 			defer h.Close()
+			if text != "" && !noEnter && !force {
+				err := host.SendPrompt(h, s.ID, window, text)
+				if errors.Is(err, host.ErrDialogOpen) {
+					return fmt.Errorf("nothing sent to %s: %w (switchboard answer %s LABEL), or send with --force", s.ID, err, args[0])
+				}
+				return err
+			}
 			return h.Stuff(s.ID, window, text, !noEnter)
 		},
 	}
 	cmd.Flags().BoolVar(&noEnter, "no-enter", false, "do not press Enter after the text")
+	cmd.Flags().BoolVar(&force, "force", false, "send even while the agent shows a dialog")
 	cmd.Flags().IntVarP(&window, "window", "w", 0, "screen window")
 	return cmd
 }

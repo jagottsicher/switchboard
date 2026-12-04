@@ -2,10 +2,15 @@ package screen
 
 import (
 	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // maxChunk is the maximum length of an escaped stuff argument in bytes. Measured with screen 4.09:
@@ -20,9 +25,31 @@ var enterDelay = 200 * time.Millisecond
 // sleep is swappable so that unit tests do not wait.
 var sleep = time.Sleep
 
+// lockSend takes the lock that lets one sender at a time type into session id, across all
+// processes of the user: the overview, the command line, the guest server and answers. Without it,
+// two texts sent at once arrive as one line, followed by an empty Enter. If the lock cannot be
+// taken, the text is sent anyway, as before there was a lock.
+func lockSend(id string) func() {
+	dir, err := state.DefaultDir()
+	if err != nil {
+		return func() {}
+	}
+	dir = filepath.Join(dir, "send")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return func() {}
+	}
+	unlock, err := state.LockFile(filepath.Join(dir, url.PathEscape(id)+".lock"))
+	if err != nil {
+		return func() {}
+	}
+	return unlock
+}
+
 // Stuff types text into window window of session id. With enter, a carriage return (\r) follows
-// after a short pause. Long text is sent in several parts.
+// after a short pause. Long text is sent in several parts. One sender at a time types into a
+// session, see lockSend.
 func Stuff(id string, window int, text string, enter bool) error {
+	defer lockSend(id)()
 	win := strconv.Itoa(window)
 	// screen accepts stuff for a window that does not exist and drops the text without an error,
 	// so the window is checked first. Only that answer stops the text; a screen that cannot

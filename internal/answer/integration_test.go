@@ -28,6 +28,8 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("SCREENDIR", dir)
+	// screen.Stuff keeps its send locks in the state directory, which must not be the user's.
+	os.Setenv("XDG_STATE_HOME", filepath.Join(dir, "state"))
 	code := m.Run()
 	exec.Command("screen", "-wipe").Run()
 	os.RemoveAll(dir)
