@@ -62,6 +62,11 @@ func (h *Host) record(event, session, detail string) {
 	}
 }
 
+// Chatted records that the guest wrote text in the chat room room.
+func (h *Host) Chatted(room, text string) {
+	h.record(EventChat, room, clip(text))
+}
+
 // Denied records that the overview refused the guest something the shares do not allow, such
 // as sending to a session shared for viewing.
 func (h *Host) Denied(id string, need Access) {

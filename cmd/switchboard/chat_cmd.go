@@ -4,8 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
-	"os/user"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -21,8 +19,8 @@ func newChatCmd() *cobra.Command {
 		Use:   "chat [ROOM]",
 		Short: "Read the chat with the guests of this machine",
 		Long: "Without ROOM, lists the chat rooms with the number of messages you have not read.\n" +
-			"With ROOM, prints its latest messages and marks them read. ROOM is a session (the\n" +
-			"room of everyone who may see it) or @NAME (the room of you and the guest NAME).\n\n" +
+			"With ROOM, prints its latest messages and marks them read. ROOM is a session of\n" +
+			"this machine (the room of everyone who may see it) or @NAME (the room of you and the guest NAME).\n\n" +
 			"Chat is between people only: nothing in it is typed into a session or read by an\n" +
 			"agent. Your name in it is [chat] name in the configuration, or your login name.",
 		Example: "  switchboard chat\n" +
@@ -178,15 +176,7 @@ func ownerName() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	name := chat.CleanName(cfg.Chat.Name)
-	if name == "" {
-		name = chat.CleanName(os.Getenv("USER"))
-	}
-	if name == "" {
-		if u, err := user.Current(); err == nil {
-			name = chat.CleanName(u.Username)
-		}
-	}
+	name := chat.OwnerName(cfg.Chat.Name)
 	if name == "" {
 		return "", errors.New("no name for the chat; set [chat] name in the configuration")
 	}

@@ -26,6 +26,7 @@ const (
 	EventAnswer     = "answer"     // a guest answered a dialog
 	EventAttach     = "attach"     // a guest attached to a session
 	EventDetach     = "detach"     // a guest detached from a session
+	EventChat       = "chat"       // a guest wrote in the chat
 	EventServer     = "server"     // the server started or stopped
 )
 

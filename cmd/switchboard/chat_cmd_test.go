@@ -55,3 +55,18 @@ func TestChatCommands(t *testing.T) {
 		t.Errorf("saved %q", data)
 	}
 }
+
+// A guest cannot get the owner's name, under which the guest could write in the chat.
+func TestGuestCannotHaveTheOwnersName(t *testing.T) {
+	dir := isolate(t)
+	os.MkdirAll(filepath.Join(dir, "config", "switchboard"), 0o700)
+	os.WriteFile(filepath.Join(dir, "config", "switchboard", "config.toml"), []byte("[chat]\nname = \"jens\"\n"), 0o600)
+	keyFile := filepath.Join(dir, "k.pub")
+	os.WriteFile(keyFile, []byte(pubKey(t, "x")+"\n"), 0o644)
+	if _, err := run(t, "", "guests", "add", "jens", keyFile); err == nil || !strings.Contains(err.Error(), "own name in the chat") {
+		t.Errorf("guests add jens: %v", err)
+	}
+	if _, err := run(t, "", "guests", "add", "anna", keyFile); err != nil {
+		t.Errorf("guests add anna: %v", err)
+	}
+}

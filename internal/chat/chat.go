@@ -18,6 +18,7 @@ import (
 	"io/fs"
 	"net/url"
 	"os"
+	"os/user"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -440,3 +441,24 @@ func (s *Store) Changed() time.Time {
 	}
 	return newest
 }
+
+// OwnerName returns the name of the owner of this machine in the chat: configured, the [chat]
+// name of the configuration, if set, otherwise the login name. It is empty if there is none.
+func OwnerName(configured string) string {
+	// "+" separates the two people in the name of a direct room.
+	clean := func(s string) string { return strings.ReplaceAll(CleanName(s), "+", "-") }
+	if name := clean(configured); name != "" {
+		return name
+	}
+	if name := clean(os.Getenv("USER")); name != "" {
+		return name
+	}
+	if u, err := user.Current(); err == nil {
+		return clean(u.Username)
+	}
+	return ""
+}
+
+// SetClock makes the store take the time of new messages from now instead of the system clock;
+// for tests and for the pictures of the documentation.
+func (s *Store) SetClock(now func() time.Time) { s.now = now }

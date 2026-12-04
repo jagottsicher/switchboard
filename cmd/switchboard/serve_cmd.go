@@ -15,6 +15,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/guestserver"
@@ -100,9 +101,14 @@ func serveSSH(cmd *cobra.Command, listen string) error {
 		return err
 	}
 	logger := log.New(cmd.ErrOrStderr(), "", log.LstdFlags)
+	chatStore, err := chat.Open("")
+	if err != nil {
+		return err
+	}
 	srv, err := guestserver.New(guestserver.Options{
 		HostKey: keyPath, GuestsFile: guestsPath, StateDir: stateDir,
 		Local: host.NewLocal(), Name: machineName(), Log: logger,
+		Chat: chatStore, Owner: chat.OwnerName(cfg.Chat.Name),
 	})
 	if err != nil {
 		return err

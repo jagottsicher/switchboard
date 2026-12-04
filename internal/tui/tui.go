@@ -21,6 +21,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/history"
@@ -177,6 +178,7 @@ const (
 	modeStartCommand
 	modeAnswerText
 	modeRestore
+	modeChat // the chat input has the keys
 )
 
 type (
@@ -323,6 +325,7 @@ type Model struct {
 
 	reg   registry // the hosts this overview reaches
 	guest *Guest   // set in the overview of a guest of the SSH server
+	chat  chatPane // the chat between people, see chat.go
 	// guestAccess is what the guest may do with each listed session, see sessionsMsg.access.
 	guestAccess map[string]guests.Access
 	online      []guests.Presence // guests connected to this machine, in the owner's overview
@@ -407,6 +410,7 @@ func New(self string, hosts ...string) Model {
 		listed:     map[string]bool{},
 		restorable: map[string][]restore.Entry{},
 		hostUser:   map[string]string{},
+		chat:       chatPane{input: newChatInput()},
 	}
 }
 
@@ -424,6 +428,14 @@ func Run() error {
 	return err
 }
 
+// ownerChat offers the owner the chat of this machine, as name, or the login name if name is
+// empty. Without a state directory, there is no chat.
+func (m *Model) ownerChat(name string) {
+	if store, err := chat.Open(""); err == nil {
+		m.SetChat(store, chat.OwnerName(name), chat.RoleOwner, "")
+	}
+}
+
 // newFromConfig returns the model for this machine and the configured hosts and registers the
 // hosts. A configuration that cannot be read leaves only this machine, with the error in the
 // status line, so a typo in the file never keeps the overview from starting.
@@ -431,6 +443,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	cfg, err := loadConfig()
 	if err != nil {
 		m := New(self)
+		m.ownerChat("")
 		m.setStatus(err.Error(), true)
 		return m, nil
 	}
@@ -441,6 +454,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 		names = append(names, h.Name())
 	}
 	m := New(self, names...)
+	m.ownerChat(cfg.Chat.Name)
 	m.notify = cfg.Notify
 	m.startCommand = cfg.Start.Command
 	m.startProfiles = cfg.Start.Profiles
@@ -825,11 +839,12 @@ func (m *Model) selectionChanged(before string) tea.Cmd {
 	m.peekPending = false
 	m.peekID, m.peekLines, m.peekErr, m.peekColored = "", nil, nil, nil
 	m.peekScroll = 0
+	chatCmd := m.chatRoomChanged()
 	if m.selected == "" {
-		return nil
+		return chatCmd
 	}
 	seq := m.peekSeq
-	return tea.Tick(peekDelay, func(time.Time) tea.Msg { return peekStartMsg{seq: seq} })
+	return tea.Batch(tea.Tick(peekDelay, func(time.Time) tea.Msg { return peekStartMsg{seq: seq} }), chatCmd)
 }
 
 // startPeek reads the selected session now.
@@ -858,7 +873,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tickMsg:
-		cmd := tea.Batch(tickCmd(), m.refreshAll(), m.onlineCmd(), m.relayCmd())
+		cmd := tea.Batch(tickCmd(), m.refreshAll(), m.onlineCmd(), m.relayCmd(), m.chatLoad(false))
+		return m, cmd
+
+	case chatLoadedMsg:
+		m.chatLoaded(msg)
+		return m, nil
+
+	case chatPostedMsg:
+		cmd := m.chatPosted(msg)
 		return m, cmd
 
 	case onlineMsg:
@@ -1079,6 +1102,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateAnswerText(msg)
 		case modeRestore:
 			return m.updateRestore(msg)
+		case modeChat:
+			return m.updateChat(msg)
 		}
 		return m.updateList(msg)
 	}
@@ -1104,10 +1129,21 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return move(m.cursor - 1)
 	case "down", "j":
 		return move(m.cursor + 1)
-	case "pgup":
-		return m.scrollPeek(m.peekPage())
-	case "pgdown":
+	case "pgup", "pgdown":
+		if m.chat.open {
+			// While the chat is open, it is what scrolls, as in its input.
+			return m.updateChat(msg)
+		}
+		if msg.String() == "pgup" {
+			return m.scrollPeek(m.peekPage())
+		}
 		return m.scrollPeek(-m.peekPage())
+	case "c", "C":
+		if !m.chatOn() {
+			return m, nil
+		}
+		cmd := m.chatOpen(msg.String() == "C")
+		return m, cmd
 	case "tab", "shift+tab":
 		step := 1
 		if msg.String() == "shift+tab" {
@@ -1162,6 +1198,10 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.clampOffset()
 			cmd := m.selectionChanged(before)
 			return m, cmd
+		}
+		if m.chat.open {
+			m.chatClose()
+			return m, nil
 		}
 		m.setStatus("", false)
 		return m, nil

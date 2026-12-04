@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1c6e77c3f08116ccace8254016405c322045d5b4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -44,6 +44,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - [多台主机](#多台主机)
 - [相互对话的智能体](#相互对话的智能体)
 - [访客](#访客)
+- [聊天](#聊天)
 - [已知限制](#已知限制)
 - [代码结构](#代码结构)
 - [路线图](#路线图)
@@ -68,6 +69,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
   `switchboard hosts install` 一步即可完成一台主机的设置。
 - **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒。限额、日志和暂停功能让这一切处于可控之中。
 - **让其他人进来。** 与同事共享会话，他们用任意 ssh 客户端连接，只能看到你共享的内容：可以只看、可以发送输入并回答对话框，或者可以 attach。他们的一切操作都会被记录，收回共享立即生效。
+- **与他们聊天。** 你和你的访客可以在总览中互相写消息：在某个会话的房间里、在它的屏幕旁边，或者直接私聊。聊天中的任何内容都不会传给智能体。
 - **支持多种智能体。** Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 通过 hooks 报告状态，aider 通过其通知命令报告，任何脚本或其他智能体则可使用 `switchboard notify`。
 
 ## 使用 screen 工作
@@ -273,6 +275,8 @@ switchboard                                              # open the overview
 | `M` | 关闭所选会话的鼠标跟踪，或重新打开（见下文） |
 | `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
+| `c` | 打开所选会话的聊天并在其中写消息，显示在它的屏幕旁边；终端较窄时则代替屏幕显示（参见[聊天](#聊天)） |
+| `C` | 直接打开与某个人的聊天；`tab` 选择这个人 |
 | `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在所选会话所在的主机上启动；`tab` 可补全目录 |
 | `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新 screen 会话 |
 | `R` | 重新启动主机重启前运行过的会话，需先用 `y` 确认；按 `f` 则改为忘掉它们（见[重启后恢复](#重启后恢复)） |
@@ -366,6 +370,10 @@ switchboard guests [add|remove|list|log]        # manage guests, see who is conn
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
 switchboard unshare SESSION [GUEST...]          # take shares back
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
+switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
+switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
+switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
+switchboard chat save ID [DEST]                 # save a file shared in the chat
 ```
 
 `SESSION` 是完整的 screen ID（`12345.name`）、PID 或唯一的会话名。对于已配置主机上的会话，在前面加上主机名：
@@ -747,13 +755,31 @@ loginctl enable-linger    # keep it running while you are logged out
 
 ### 记录与拒绝的内容
 
-`switchboard guests log` 显示访客做过的事：连接、发送的每段文字、每次回答、每次 attach 和 detach，以及被拒绝的尝试，包括使用未知密钥的连接。日志是状态目录中的 `guests.jsonl`。
+`switchboard guests log` 显示访客做过的事：连接、发送的每段文字、每次回答、每次 attach 和 detach，以及被拒绝的尝试，包括使用未知密钥的连接。日志是状态目录中的 `guests.jsonl`。访客在[聊天](#聊天)中写的每条消息也记录在其中。
 
 服务器只提供总览所需的功能。它只接受公钥，不接受密码，并拒绝命令（`ssh host ls`）、sftp 和 scp、双向端口转发、
 agent 转发以及没有终端的连接。停止响应的访客会被断开连接。尚未完成认证的连接有 10 秒时间，并拥有一个单独的小型连接池；池满时最旧的连接会被丢弃，因此静默的连接无法把访客挡在门外。
 
 请注意共享意味着什么：`send` 和 `attach` 让访客能够以你的身份运行命令。智能体会照吩咐行事，而在已 attach 的会话中按
 `Ctrl-a c` 会打开一个 shell。访客 attach 期间，screen 还可能把会话窗口调整为访客终端的尺寸，就像对待任何第二个显示端一样。只把 `send` 和 `attach` 共享给你愿意让其使用你账户的人；参见 [SECURITY.md](SECURITY.md)。
+
+## 聊天
+
+你和你的访客无需离开总览就能互相写消息。每个会话都有一个房间，供所有可以看到该会话的人使用；每位访客还有一个与你的私聊房间。聊天只供人使用：其中的任何内容都不会被输入到会话中，智能体也不会读取它。
+
+![billing-api 的聊天显示在该会话屏幕旁边，其中有两位访客的消息](docs/images/chat.svg)
+
+- 有未读消息时，标题行显示 `chat N`，会话所在行则为其房间显示 `+N`。在你打开聊天之前，其他一切都不会改变。
+- `c` 打开所选会话的房间，并让输入框获得焦点：终端宽度至少 120 列时显示在它的屏幕旁边，否则代替屏幕显示。`enter` 发送，`esc` 把按键交还给列表，此时聊天会跟随选中项变化；在那里再按 `esc` 则关闭聊天。输入框持有按键期间，每个按键都用于输入，因此数字永远不会回答对话框。
+- `C` 打开私聊房间：你与每位访客，或访客与你。`tab` 选择这个人。
+- 聊天打开时，`PgUp`/`PgDn` 可以滚动聊天内容。
+- 名字带有任何状态都不使用的颜色，按各人在房间中首次发言的顺序分配；你自己的名字以粗体显示。访客看到的所有者会标记为 `(owner)`。
+
+访客能看到与他们共享的会话的房间，无论共享的是 view、send 还是 attach，看不到其他房间；收回共享会立即关闭对应的房间。访客的每条消息都记录在访客日志中。你在聊天中的名字是配置中的 `[chat] name`，未设置时使用你的登录名，并且不能给任何访客起同样的名字。
+
+在命令行上，`switchboard chat` 列出房间及其未读数，`chat ROOM` 输出一个房间的内容（会话，或用 `@NAME` 表示私聊房间），`chat post` 用于写消息。`chat send-file` 共享一个最大 25 MB 的文件，读者会看到它的名称和大小；`chat save ID` 把它复制到你的某个目录中，并且从不覆盖已有文件。访客目前还不能下载文件。
+
+消息保存在状态目录的 `chat/` 中，每个房间最多 1000 条，保留 30 天；每个人在一个房间中每分钟最多可以写 30 条消息。聊天只在同一台机器上的人之间进行；它的房间不会与其他主机共享。
 
 ## 已知限制
 
