@@ -129,12 +129,19 @@ func (m Model) titleLine() string {
 	return fit(strings.Join(parts, styleDim.Render(" · ")), m.width)
 }
 
+// sessionWidth is the width of the SESSION column: one more than its widest entry, so that every
+// identifier is shown in full and followed by a space. Only a window too narrow for the other
+// columns cuts it.
 func (m Model) sessionWidth() int {
 	w := len("SESSION")
 	for _, s := range m.visible {
 		w = max(w, ansi.StringWidth(m.sessionLabel(s)))
 	}
-	return min(w, 32)
+	w++
+	if m.width > 0 {
+		w = min(w, max(m.width-colMarker-colStatus-colAge-colScreen-4*gap, len("SESSION")+1))
+	}
+	return w
 }
 
 func (m Model) sessionLabel(s sessions.Info) string {
