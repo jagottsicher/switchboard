@@ -554,3 +554,63 @@ func TestPagesDoNotStarveLaterMessages(t *testing.T) {
 		t.Errorf("stats %+v after boxb came back", st)
 	}
 }
+
+func TestRefusedMessageComesBackAtOnce(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.relay.Hosts[1].Endpoint = &flaky{machine: w.boxb, err: fmt.Errorf("%w: too many files", talk.ErrRefused), n: -1}
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !strings.Contains(notes[0].Text, "too many files") {
+		t.Errorf("notes %+v", notes)
+	}
+}
+
+// A note that the sender's host refuses for good must not keep the message in the outbox.
+func TestRefusedNoteDoesNotWedgeTheOutbox(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = []string{"8.other"}
+	w.relay.Hosts[0].Endpoint = &flaky{machine: w.laptop, err: fmt.Errorf("%w: no", talk.ErrRefused), n: -1}
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	if out, _ := w.laptop.store.Outbox(); len(out) != 0 {
+		t.Error("the message stayed in the outbox")
+	}
+}
+
+// conflicting is a host that another relay serves too.
+type conflicting struct{ *machine }
+
+func (conflicting) TalkDirectory(talk.Directory) error {
+	return fmt.Errorf("%w: desktop sent its directory 2s ago", talk.ErrRelayConflict)
+}
+
+func TestSecondRelayIsLoggedOnce(t *testing.T) {
+	w := newWorld(t)
+	var logged []string
+	w.relay.Log = func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }
+	w.relay.Hosts[1].Endpoint = conflicting{w.boxb}
+	for range 3 {
+		w.cycle(t)
+	}
+	n := 0
+	for _, l := range logged {
+		if strings.Contains(l, "desktop") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("logged %d times, want once: %q", n, logged)
+	}
+	// Messages still flow.
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	if st := w.cycle(t); st.Delivered != 1 {
+		t.Errorf("stats %+v", st)
+	}
+}

@@ -595,3 +595,22 @@ func TestRemoteOutboxPages(t *testing.T) {
 		t.Errorf("TalkOutbox() = %d, %v", len(out), err)
 	}
 }
+
+func TestRemoteTalkErrorsKeepTheirMeaning(t *testing.T) {
+	fakeSSH(t, "serve")
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	o := talk.Outgoing{Message: talk.Message{ID: "m1", Text: "hi", Hop: talk.MaxHops + 1, To: talk.Party{Session: "7.web"}}}
+	if _, err := r.TalkDeliver(o); !errors.Is(err, talk.ErrRefused) {
+		t.Errorf("TalkDeliver with too many hops: %v, want talk.ErrRefused", err)
+	}
+	d := talk.Directory{Self: "box", Relay: "laptop", Updated: time.Now()}
+	if err := r.TalkDirectory(d); err != nil {
+		t.Fatal(err)
+	}
+	d.Relay = "desktop"
+	if err := r.TalkDirectory(d); !errors.Is(err, talk.ErrRelayConflict) {
+		t.Errorf("TalkDirectory of a second relay: %v, want talk.ErrRelayConflict", err)
+	}
+}

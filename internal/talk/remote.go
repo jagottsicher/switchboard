@@ -12,6 +12,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
 )
@@ -63,7 +64,17 @@ func (s *Store) SetDirectory(d Directory) error {
 	if err != nil {
 		return err
 	}
-	return writeFile(s.directoryPath(), data)
+	old, fresh := s.Directory()
+	if err := writeFile(s.directoryPath(), data); err != nil {
+		return err
+	}
+	// Two relays that serve the same host may decide differently about the same message, and
+	// keep replacing each other's directory.
+	if fresh && old.Relay != "" && old.Relay != d.Relay {
+		return fmt.Errorf("%w: %s sent its directory %s ago", ErrRelayConflict, old.Relay,
+			now().Sub(old.Updated).Round(time.Second))
+	}
+	return nil
 }
 
 // Directory returns the directory the relay last sent, and whether there is a current one.
@@ -108,6 +119,14 @@ func (d Directory) FindRemote(session, host, query string) (RemoteAgent, error) 
 	}
 	return RemoteAgent{}, fmt.Errorf("%s:%s names several sessions; use the full session ID", host, query)
 }
+
+// ErrRefused means that a message from another host breaks a limit, so that it will never be
+// taken. The relay returns it to its sender at once instead of trying again.
+var ErrRefused = errors.New("refused")
+
+// ErrRelayConflict means that another relay sent this machine its directory a short while ago.
+// The new directory is stored all the same, so that a relay can move to another machine.
+var ErrRelayConflict = errors.New("another relay serves this host too")
 
 // ErrTooOld means that the switchboard on another host does not know an operation yet, because
 // it is older than this one.
@@ -295,6 +314,9 @@ func (s *Store) Deliver(o Outgoing) (Message, error) {
 	if m.To.Session == "" {
 		return Message{}, errors.New("the message has no receiver")
 	}
+	if err := checkIncoming(o); err != nil {
+		return Message{}, err
+	}
 	list, err := ListSessions()
 	if err != nil {
 		// Not knowing is no reason to give up: the relay tries again.
@@ -409,6 +431,15 @@ func (s *Store) writeInto(dir, name string, data []byte) (string, error) {
 // BounceNote is the note for the sender of a message that could not be delivered, to be
 // delivered on the sender's machine.
 func BounceNote(m Message, reason string) Outgoing {
+	// The reason may come from another host: the note must keep the limits of Deliver itself.
+	reason = strings.ToValidUTF8(reason, "?")
+	if len(reason) > 500 {
+		cut := 500
+		for cut > 0 && !utf8.RuneStart(reason[cut]) {
+			cut--
+		}
+		reason = reason[:cut] + "…"
+	}
 	note := Message{ID: newID(), Time: now(), From: Party{Name: systemName}, To: Party{Session: m.From.Session},
 		Text: fmt.Sprintf("Your message %s to %s could not be delivered: %s.", m.ID, m.To.Addr(), reason)}
 	note.Thread = note.ID
@@ -418,6 +449,29 @@ func BounceNote(m Message, reason string) Outgoing {
 	// The sender may be waiting for an answer that will not come.
 	note.Wake = true
 	return Outgoing{Message: note}
+}
+
+// checkIncoming checks a message from another host against the limits a message sent on this
+// machine has to keep. The sending host may belong to someone else.
+func checkIncoming(o Outgoing) error {
+	m := o.Message
+	var total int64
+	for _, f := range o.Files {
+		total += int64(len(f.Data))
+	}
+	switch {
+	case len(o.Files) > MaxFiles:
+		return fmt.Errorf("%w: %d files, at most %d may come with a message", ErrRefused, len(o.Files), MaxFiles)
+	case total > MaxRemoteFiles:
+		return fmt.Errorf("%w: files of %d bytes, at most %d may come from another host", ErrRefused, total, MaxRemoteFiles)
+	case len(m.Text) > MaxText:
+		return fmt.Errorf("%w: a text of %d bytes, at most %d are allowed", ErrRefused, len(m.Text), MaxText)
+	case !utf8.ValidString(m.Text):
+		return fmt.Errorf("%w: the text is not valid UTF-8", ErrRefused)
+	case m.Hop > MaxHops:
+		return fmt.Errorf("%w: %d hops, at most %d are allowed", ErrRefused, m.Hop, MaxHops)
+	}
+	return nil
 }
 
 // TryRelayLock takes the lock that lets one relay run on this machine, without waiting. It

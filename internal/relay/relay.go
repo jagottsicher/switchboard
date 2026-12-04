@@ -59,6 +59,9 @@ type Relay struct {
 	// old holds the hosts whose switchboard cannot talk across hosts yet, with when that was
 	// noticed; they are asked again after RecheckOld.
 	old map[string]time.Time
+	// conflicts holds, per host, the last report that another relay serves it too, so that it
+	// is logged once and not on every cycle.
+	conflicts map[string]string
 }
 
 // RecheckOld is how long the relay leaves alone a host whose switchboard is too old to talk
@@ -215,7 +218,7 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 		if m.From.Session != "" {
 			if _, err := from.TalkDeliver(note); err != nil {
 				r.logf("%s: telling %s that a message could not be delivered: %v", from.Name, m.From.Session, err)
-				if !strings.Contains(err.Error(), "has ended") {
+				if !strings.Contains(err.Error(), "has ended") && !errors.Is(err, talk.ErrRefused) {
 					// The sender may be waiting for an answer: keep the message until it is told.
 					return waiting
 				}
@@ -280,7 +283,7 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 			r.markOld(to.Name)
 			return bounce(fmt.Sprintf("host %s runs a switchboard that cannot talk across hosts yet; it has to be updated there", to.Name))
 		}
-		if strings.Contains(err.Error(), "has ended") {
+		if strings.Contains(err.Error(), "has ended") || errors.Is(err, talk.ErrRefused) {
 			return bounce(err.Error())
 		}
 		r.logf("%s: delivering %s: %v", to.Name, m.ID, err)
@@ -325,10 +328,21 @@ func (r *Relay) sendDirectories(teams *talk.Teams, lists map[string][]sessions.I
 		switch err := h.TalkDirectory(d); {
 		case tooOld(err):
 			r.markOld(h.Name)
+		case errors.Is(err, talk.ErrRelayConflict):
+			// The directory was taken; say once that two relays decide about this host.
+			delete(r.old, h.Name)
+			if r.conflicts == nil {
+				r.conflicts = map[string]string{}
+			}
+			if _, known := r.conflicts[h.Name]; !known {
+				r.logf("%s: %v; run only one relay for a host, or the two may decide differently", h.Name, err)
+			}
+			r.conflicts[h.Name] = err.Error()
 		case err != nil:
 			r.logf("%s: sending the directory: %v", h.Name, err)
 		default:
 			delete(r.old, h.Name)
+			delete(r.conflicts, h.Name)
 		}
 	}
 }
