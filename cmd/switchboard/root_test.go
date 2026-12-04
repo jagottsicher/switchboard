@@ -80,3 +80,25 @@ func TestRootCreatesConfigForAnySubcommand(t *testing.T) {
 		t.Error("a subcommand other than the overview did not create the configuration file")
 	}
 }
+
+// Commands that agents and ssh call, not people, must not create the configuration file: it would
+// appear on agent hosts without anyone asking, and the hook pays for it on every tool call.
+func TestMachineCommandsDoNotCreateTheConfig(t *testing.T) {
+	isolate(t)
+	created := 0
+	orig := createConfig
+	t.Cleanup(func() { createConfig = orig })
+	createConfig = func() (string, bool, error) { created++; return "", false, nil }
+	for _, args := range [][]string{{"hook"}, {"statusline"}, {"notifications", "deliver"}, {"mcp"}, {"serve", "--stdio"}} {
+		created = 0
+		run(t, "{}", args...)
+		if created != 0 {
+			t.Errorf("%v created the configuration", args)
+		}
+	}
+	created = 0
+	run(t, "", "list")
+	if created != 1 {
+		t.Errorf("list did not create the configuration")
+	}
+}
