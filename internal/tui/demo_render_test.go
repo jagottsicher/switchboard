@@ -186,8 +186,9 @@ func renderSVG(frames []frame, title string, cols, rows int) string {
 	return b.String()
 }
 
-// rowSVG writes the words of a row as tspans at their columns, so that the layout does not
-// depend on the width of the font or on how the viewer treats spaces. An empty row gives "".
+// rowSVG writes the words of a row as tspans at their columns and widths, so that the layout
+// does not depend on the width of the font or on how the viewer treats spaces. An empty row
+// gives "".
 func rowSVG(row []cell, pad, cw float64) string {
 	var b strings.Builder
 	for x := 0; x < len(row); {
@@ -204,7 +205,12 @@ func rowSVG(row []cell, pad, cw float64) string {
 		for _, c := range row[x:j] {
 			word.WriteRune(c.r)
 		}
-		attrs := []string{fmt.Sprintf(`x="%.1f"`, pad+cw*float64(x))}
+		// textLength fits the word to its cells, so that a font narrower or wider than
+		// 0.6em (Consolas on Windows, for example) leaves no gaps and causes no overlaps.
+		attrs := []string{
+			fmt.Sprintf(`x="%.1f"`, pad+cw*float64(x)),
+			fmt.Sprintf(`textLength="%.1f" lengthAdjust="spacingAndGlyphs"`, cw*float64(j-x)),
+		}
 		if row[x].fg != "" {
 			attrs = append(attrs, fmt.Sprintf(`fill="%s"`, row[x].fg))
 		}
