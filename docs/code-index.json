@@ -638,8 +638,8 @@
     },
     {
       "path": "internal/screen/hardcopy.go",
-      "size": 5025,
-      "sha256": "b53fb851ae50c6454dc099f6ac3f1d756acd295b6df3e99130d418037a05ee6b"
+      "size": 5234,
+      "sha256": "556be2d386eeab88703810788c6ebcc4da6e5f00c93e363f27a0c04756628a18"
     },
     {
       "path": "internal/screen/integration_test.go",
@@ -658,8 +658,8 @@
     },
     {
       "path": "internal/screen/screen_test.go",
-      "size": 7377,
-      "sha256": "01de2fb8a614a24b1470e73e06a44d186e6b144c0514d09df71046bcdfc1cd20"
+      "size": 7408,
+      "sha256": "910aab9b8b8b810fa5896ec1dbad8f855e674181fef1172b019afdd06fe5ea97"
     },
     {
       "path": "internal/screen/session.go",
@@ -9794,70 +9794,77 @@
       "file": "internal/screen/hardcopy.go",
       "name": "hardcopyStable",
       "kind": "var",
-      "line": 20
+      "line": 21
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/hardcopy.go",
+      "name": "hardcopyStableScroll",
+      "kind": "var",
+      "line": 22
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "Hardcopy",
       "kind": "function",
-      "line": 25
+      "line": 27
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "Visible",
       "kind": "function",
-      "line": 31
+      "line": 33
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "hardcopy",
       "kind": "function",
-      "line": 35
+      "line": 37
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "ParseHardcopy",
       "kind": "function",
-      "line": 66
+      "line": 72
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "decodeHardcopy",
       "kind": "function",
-      "line": 77
+      "line": 83
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "privateTempDir",
       "kind": "function",
-      "line": 100
+      "line": 106
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "waitForFile",
       "kind": "function",
-      "line": 115
+      "line": 121
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "trimLines",
       "kind": "function",
-      "line": 137
+      "line": 143
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "Tail",
       "kind": "function",
-      "line": 149
+      "line": 155
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -15339,5 +15346,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "99cf1911613160e4a615ea4979b5791f917c9ec43eabeacf881f3b7bd8f13fd5"
+  "merkle_root": "e0093ee19f8e4d2b4f5b9a9dcbba41b6bc56a3ea003e07ddd63d4b22519bf180"
 }

@@ -16,8 +16,10 @@ var (
 	hardcopyTimeout = 2 * time.Second
 	hardcopyPoll    = 10 * time.Millisecond
 	// hardcopyStable is how many polls in a row the size must stay the same. screen may write a
-	// large hardcopy in parts, with pauses longer than one poll on a busy machine.
-	hardcopyStable = 5
+	// large hardcopy with scrollback in parts, with pauses longer than one poll on a busy machine;
+	// the visible screen is small, and it is read often, so two polls do for it.
+	hardcopyStable       = 2
+	hardcopyStableScroll = 5
 )
 
 // Hardcopy reads the contents of window window of session id, including scrollback. Trailing
@@ -48,7 +50,11 @@ func hardcopy(id string, window int, scrollback bool) ([]string, error) {
 	if err := run("", append(args, file)...); err != nil {
 		return nil, err
 	}
-	data, err := waitForFile(file)
+	stable := hardcopyStable
+	if scrollback {
+		stable = hardcopyStableScroll
+	}
+	data, err := waitForFile(file, stable)
 	if err != nil {
 		// screen accepts hardcopy for a window that does not exist and writes nothing; say so
 		// plainly if that is the reason.
@@ -109,10 +115,10 @@ func privateTempDir() (string, error) {
 	return os.MkdirTemp(base, "hardcopy-")
 }
 
-// waitForFile waits until the file has content and its size has stayed the same for
-// hardcopyStable polls. screen creates the file before it writes it, and a finished hardcopy is
+// waitForFile waits until the file has content and its size has stayed the same for stable
+// polls. screen creates the file before it writes it, and a finished hardcopy is
 // never empty: it has a line break for every row, even of an empty screen.
-func waitForFile(path string) ([]byte, error) {
+func waitForFile(path string, stable int) ([]byte, error) {
 	deadline := time.Now().Add(hardcopyTimeout)
 	lastSize, same := int64(-1), 0
 	for {
@@ -122,7 +128,7 @@ func waitForFile(path string) ([]byte, error) {
 			} else {
 				lastSize, same = info.Size(), 0
 			}
-			if same >= hardcopyStable-1 {
+			if same >= stable-1 {
 				return os.ReadFile(path)
 			}
 		}
