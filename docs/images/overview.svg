@@ -1,38 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="650" viewBox="0 0 1040 650">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="650" viewBox="0 0 1040 650">
 <title>The switchboard overview</title>
 <style>
 text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre;fill:#d4d4d4}
 .b{font-weight:bold}.f{fill-opacity:.55}
-.fr{opacity:0;animation-duration:1.0s;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}
 </style>
+<defs>
+<text id="r0"><tspan x="16.0" class="b">switchboard</tspan><tspan x="116.8" class="f">·</tspan><tspan x="133.6">12</tspan><tspan x="158.8">sessions</tspan><tspan x="234.4" class="f">·</tspan><tspan x="251.2" fill="#ff8700" class="b">3</tspan><tspan x="268.0" fill="#ff8700" class="b">waiting</tspan><tspan x="335.2" class="f">(tab)</tspan><tspan x="385.6" class="f">·</tspan><tspan x="402.4" fill="#00afff">guests:</tspan><tspan x="469.6" fill="#00afff">anna</tspan><tspan x="511.6" fill="#00afff">(payment-gateway)</tspan></text>
+<text id="r1"><tspan x="32.8" class="f">SESSION</tspan><tspan x="259.6" class="f">STATUS</tspan><tspan x="335.2" class="f">AGE</tspan><tspan x="385.6" class="f">SCREEN</tspan><tspan x="469.6" class="f">MESSAGE</tspan><tspan x="536.8" class="f">/</tspan><tspan x="553.6" class="f">DIRECTORY</tspan></text>
+<text id="r2"><tspan x="16.0">›</tspan><tspan x="32.8" class="b">41207.billing-api</tspan><tspan x="259.6" fill="#ff8700" class="b">waiting</tspan><tspan x="335.2">4s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6">Do</tspan><tspan x="494.8">you</tspan><tspan x="528.4">want</tspan><tspan x="570.4">to</tspan><tspan x="595.6">proceed?</tspan></text>
+<text id="r3"><tspan x="32.8">agents:8812.inventory-svc</tspan><tspan x="259.6" fill="#ff8700" class="b">waiting</tspan><tspan x="335.2">52s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6">Do</tspan><tspan x="494.8">you</tspan><tspan x="528.4">want</tspan><tspan x="570.4">to</tspan><tspan x="595.6">create</tspan><tspan x="654.4">ReorderPolicy.java?</tspan></text>
+<text id="r4"><tspan x="32.8">gpu:3342.eval-harness</tspan><tspan x="259.6" fill="#ff8700" class="b">waiting</tspan><tspan x="335.2">1m</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6">Which</tspan><tspan x="520.0">metric</tspan><tspan x="578.8">should</tspan><tspan x="637.6">decide</tspan><tspan x="696.4">whether</tspan><tspan x="763.6">the</tspan><tspan x="797.2">new</tspan><tspan x="830.8">ranker</tspan><tspan x="889.6">is</tspan><tspan x="914.8">released?</tspan></text>
+<text id="r5"><tspan x="32.8">52310.payment-gateway</tspan><tspan x="259.6" fill="#00afff">working</tspan><tspan x="335.2">12s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/src/payment-gateway</tspan></text>
+<text id="r6"><tspan x="32.8">52977.k8s-operator</tspan><tspan x="259.6" fill="#00afff">working</tspan><tspan x="335.2">31s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/src/k8s-operator</tspan></text>
+<text id="r7"><tspan x="32.8">53311.web-frontend</tspan><tspan x="259.6" fill="#00afff">working</tspan><tspan x="335.2">6s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/src/web-frontend</tspan></text>
+<text id="r8"><tspan x="32.8">agents:9120.legacy-erp</tspan><tspan x="259.6" fill="#00afff">working</tspan><tspan x="335.2">8s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/work/legacy-erp</tspan></text>
+<text id="r9"><tspan x="32.8">gpu:3301.ranker-train</tspan><tspan x="259.6" fill="#00afff">working</tspan><tspan x="335.2">2s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/ml/ranker</tspan></text>
+<text id="r10"><tspan x="32.8">49876.spring-batch</tspan><tspan x="259.6" fill="#00af00">idle</tspan><tspan x="335.2">17m</tspan><tspan x="385.6" class="f">attached</tspan><tspan x="469.6" class="f">~/src/spring-batch</tspan></text>
+<text id="r11"><tspan x="32.8">53001.grpc-gateway</tspan><tspan x="259.6" fill="#00af00">idle</tspan><tspan x="335.2">50m</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/src/grpc-gateway</tspan></text>
+<text id="r12"><tspan x="32.8">agents:9177.db-migrations</tspan><tspan x="259.6" fill="#00af00">idle</tspan><tspan x="335.2">9m</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/work/db-migrations</tspan></text>
+<text id="r13"><tspan x="32.8">40011.notes</tspan><tspan x="259.6" class="f">-</tspan><tspan x="335.2">-</tspan><tspan x="385.6" class="f">detached</tspan></text>
+<text id="r14"><tspan x="16.0" class="f">──</tspan><tspan x="41.2" class="f">41207.billing-api</tspan><tspan x="192.4" class="f">·</tspan><tspan x="209.2" class="f">window</tspan><tspan x="268.0" class="f">0</tspan><tspan x="284.8" class="f">·</tspan><tspan x="301.6" class="f">7d</tspan><tspan x="326.8" class="f">███</tspan><tspan x="377.2" class="f">61%</tspan><tspan x="410.8" class="f">·</tspan><tspan x="427.6" class="f">pgup</tspan><tspan x="469.6" class="f">scroll</tspan><tspan x="528.4" class="f">·</tspan><tspan x="545.2" class="f">h</tspan><tspan x="562.0" class="f">history</tspan><tspan x="629.2" class="f">·</tspan><tspan x="646.0" class="f">m</tspan><tspan x="662.8" class="f">messages</tspan><tspan x="738.4" class="f">──────────────────────────────────</tspan></text>
+<text id="r15"><tspan x="16.0" fill="#5fd787">⏺</tspan><tspan x="32.8" class="b">Bash</tspan><tspan x="66.4">(./mvnw</tspan><tspan x="133.6">-q</tspan><tspan x="158.8">test</tspan><tspan x="200.8">-pl</tspan><tspan x="234.4">billing-core)</tspan></text>
+<text id="r16"><tspan x="32.8" class="f">⎿</tspan><tspan x="58.0" fill="#87d787">Tests</tspan><tspan x="108.4" fill="#87d787">run:</tspan><tspan x="150.4" fill="#87d787">215,</tspan><tspan x="192.4" fill="#87d787">Failures:</tspan><tspan x="276.4" fill="#87d787">0,</tspan><tspan x="301.6" fill="#87d787">Errors:</tspan><tspan x="368.8" fill="#87d787">0,</tspan><tspan x="394.0" fill="#87d787">Skipped:</tspan><tspan x="469.6" fill="#87d787">2</tspan></text>
+<text id="r17"><tspan x="16.0">⏺</tspan><tspan x="32.8">Line</tspan><tspan x="74.8">items</tspan><tspan x="125.2">are</tspan><tspan x="158.8">rounded</tspan><tspan x="226.0">before</tspan><tspan x="284.8">they</tspan><tspan x="326.8">are</tspan><tspan x="360.4">summed</tspan><tspan x="419.2">now,</tspan><tspan x="461.2">and</tspan><tspan x="494.8">the</tspan><tspan x="528.4">new</tspan><tspan x="562.0">test</tspan><tspan x="604.0">passes.</tspan><tspan x="671.2">Before,</tspan><tspan x="738.4">three</tspan><tspan x="788.8">items</tspan></text>
+<text id="r18"><tspan x="32.8">of</tspan><tspan x="58.0">0.005</tspan><tspan x="108.4">summed</tspan><tspan x="167.2">to</tspan><tspan x="192.4">0.02;</tspan><tspan x="242.8">now</tspan><tspan x="276.4">each</tspan><tspan x="318.4">is</tspan><tspan x="343.6">0.01</tspan><tspan x="385.6">and</tspan><tspan x="419.2">the</tspan><tspan x="452.8">total</tspan><tspan x="503.2">is</tspan><tspan x="528.4">0.03,</tspan><tspan x="578.8">as</tspan><tspan x="604.0">on</tspan><tspan x="629.2">the</tspan><tspan x="662.8">printed</tspan><tspan x="730.0">invoice.</tspan></text>
+<text id="r19"><tspan x="16.0" fill="#585858">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</tspan></text>
+<text id="r20"><tspan x="24.4" fill="#d78787" class="b">Bash</tspan><tspan x="66.4" fill="#d78787" class="b">command</tspan></text>
+<text id="r21"><tspan x="41.2">./mvnw</tspan><tspan x="100.0">-q</tspan><tspan x="125.2">verify</tspan><tspan x="184.0">-pl</tspan><tspan x="217.6">billing-core</tspan></text>
+<text id="r22"><tspan x="41.2" class="f">Build</tspan><tspan x="91.6" class="f">and</tspan><tspan x="125.2" class="f">test</tspan><tspan x="167.2" class="f">the</tspan><tspan x="200.8" class="f">billing</tspan><tspan x="268.0" class="f">module,</tspan><tspan x="335.2" class="f">including</tspan><tspan x="419.2" class="f">the</tspan><tspan x="452.8" class="f">integration</tspan><tspan x="553.6" class="f">tests</tspan></text>
+<text id="r23"><tspan x="24.4" class="b">Do</tspan><tspan x="49.6" class="b">you</tspan><tspan x="83.2" class="b">want</tspan><tspan x="125.2" class="b">to</tspan><tspan x="150.4" class="b">proceed?</tspan></text>
+<text id="r24"><tspan x="24.4" fill="#87afff">❯</tspan><tspan x="41.2" fill="#87afff">1.</tspan><tspan x="66.4" fill="#87afff">Yes</tspan></text>
+<text id="r25"><tspan x="41.2">2.</tspan><tspan x="66.4">Yes,</tspan><tspan x="108.4">and</tspan><tspan x="142.0">don't</tspan><tspan x="192.4">ask</tspan><tspan x="226.0">again</tspan><tspan x="276.4">for</tspan><tspan x="310.0">./mvnw</tspan><tspan x="368.8">commands</tspan><tspan x="444.4">in</tspan><tspan x="469.6">~/src/billing-api</tspan></text>
+<text id="r26"><tspan x="41.2">3.</tspan><tspan x="66.4">No</tspan></text>
+<text id="r27"><tspan x="24.4" class="f">Esc</tspan><tspan x="58.0" class="f">to</tspan><tspan x="83.2" class="f">cancel</tspan></text>
+<text id="r28"><tspan x="16.0" class="f">──</tspan><tspan x="41.2" class="b">1-3</tspan><tspan x="74.8" class="f">answer</tspan><tspan x="142.0" class="b">enter</tspan><tspan x="192.4" class="f">attach</tspan><tspan x="259.6" class="b">s</tspan><tspan x="276.4" class="f">send</tspan><tspan x="326.8" class="b">n/N</tspan><tspan x="360.4" class="f">new</tspan><tspan x="402.4" class="b">/</tspan><tspan x="419.2" class="f">filter</tspan><tspan x="486.4" class="b">a</tspan><tspan x="503.2" class="f">agents</tspan><tspan x="570.4" class="b">M</tspan><tspan x="587.2" class="f">mouse</tspan><tspan x="646.0" class="b">q</tspan><tspan x="662.8" class="f">quit</tspan><tspan x="713.2" class="f">(back:</tspan><tspan x="772.0" class="f">Ctrl-a</tspan><tspan x="830.8" class="f">d)</tspan><tspan x="856.0" class="f">────────────────────</tspan></text>
+</defs>
 <rect width="1040" height="650" rx="8" fill="#1e1e1e"/>
 <g>
-<text y="31"><tspan x="16.0" class="b">switchboard</tspan><tspan x="116.8" class="f">·</tspan><tspan x="133.6">8</tspan><tspan x="150.4">sessions</tspan><tspan x="226.0" class="f">·</tspan><tspan x="242.8" fill="#ff8700" class="b">2</tspan><tspan x="259.6" fill="#ff8700" class="b">waiting</tspan><tspan x="326.8" class="f">(tab)</tspan><tspan x="377.2" class="f">·</tspan><tspan x="394.0" fill="#00afff">guests:</tspan><tspan x="461.2" fill="#00afff">anna</tspan><tspan x="503.2" fill="#00afff">(payment-gateway)</tspan></text>
-<text y="49"><tspan x="32.8" class="f">SESSION</tspan><tspan x="259.6" class="f">STATUS</tspan><tspan x="335.2" class="f">AGE</tspan><tspan x="385.6" class="f">SCREEN</tspan><tspan x="469.6" class="f">MESSAGE</tspan><tspan x="536.8" class="f">/</tspan><tspan x="553.6" class="f">DIRECTORY</tspan></text>
-<text y="67"><tspan x="16.0">›</tspan><tspan x="32.8" class="b">41207.billing-api</tspan><tspan x="259.6" fill="#ff8700" class="b">waiting</tspan><tspan x="335.2">4s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6">Do</tspan><tspan x="494.8">you</tspan><tspan x="528.4">want</tspan><tspan x="570.4">to</tspan><tspan x="595.6">proceed?</tspan></text>
-<text y="85"><tspan x="32.8">agents:8812.inventory-svc</tspan><tspan x="259.6" fill="#ff8700" class="b">waiting</tspan><tspan x="335.2">52s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6">Do</tspan><tspan x="494.8">you</tspan><tspan x="528.4">want</tspan><tspan x="570.4">to</tspan><tspan x="595.6">create</tspan><tspan x="654.4">ReorderPolicy.java?</tspan></text>
-<text y="103"><tspan x="32.8">52310.payment-gateway</tspan><tspan x="259.6" fill="#00afff">working</tspan><tspan x="335.2">12s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/src/payment-gateway</tspan></text>
-<text y="121"><tspan x="32.8">52977.k8s-operator</tspan><tspan x="259.6" fill="#00afff">working</tspan><tspan x="335.2">31s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/src/k8s-operator</tspan></text>
-<text y="139"><tspan x="32.8">agents:9120.legacy-erp</tspan><tspan x="259.6" fill="#00afff">working</tspan><tspan x="335.2">8s</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/work/legacy-erp</tspan></text>
-<text y="157"><tspan x="32.8">49876.spring-batch</tspan><tspan x="259.6" fill="#00af00">idle</tspan><tspan x="335.2">17m</tspan><tspan x="385.6" class="f">attached</tspan><tspan x="469.6" class="f">~/src/spring-batch</tspan></text>
-<text y="175"><tspan x="32.8">53001.grpc-gateway</tspan><tspan x="259.6" fill="#00af00">idle</tspan><tspan x="335.2">3m</tspan><tspan x="385.6" class="f">detached</tspan><tspan x="469.6" class="f">~/src/grpc-gateway</tspan></text>
-<text y="193"><tspan x="32.8">40011.notes</tspan><tspan x="259.6" class="f">-</tspan><tspan x="335.2">-</tspan><tspan x="385.6" class="f">detached</tspan></text>
-<text y="211"><tspan x="16.0" class="f">──</tspan><tspan x="41.2" class="f">41207.billing-api</tspan><tspan x="192.4" class="f">·</tspan><tspan x="209.2" class="f">window</tspan><tspan x="268.0" class="f">0</tspan><tspan x="284.8" class="f">·</tspan><tspan x="301.6" fill="#ff8700">5h</tspan><tspan x="326.8" fill="#ff8700">████▏</tspan><tspan x="377.2" fill="#ff8700">84%</tspan><tspan x="410.8" class="f">·</tspan><tspan x="427.6" class="f">7d</tspan><tspan x="452.8" class="f">███</tspan><tspan x="503.2" class="f">61%</tspan><tspan x="536.8" class="f">·</tspan><tspan x="553.6" class="f">pgup</tspan><tspan x="595.6" class="f">scroll</tspan><tspan x="654.4" class="f">·</tspan><tspan x="671.2" class="f">h</tspan><tspan x="688.0" class="f">history</tspan><tspan x="755.2" class="f">·</tspan><tspan x="772.0" class="f">m</tspan><tspan x="788.8" class="f">messages</tspan><tspan x="864.4" class="f">───────────────────</tspan></text>
-<text y="229"><tspan x="32.8" class="f">⎿</tspan><tspan x="58.0" class="f">Read</tspan><tspan x="100.0" class="f">142</tspan><tspan x="133.6" class="f">lines</tspan></text>
-<text y="265"><tspan x="16.0" fill="#5fd787">⏺</tspan><tspan x="32.8" class="b">Update</tspan><tspan x="83.2">(src/main/java/billing/InvoiceCalculator.java)</tspan></text>
-<text y="283"><tspan x="32.8" class="f">⎿</tspan><tspan x="58.0" class="f">Updated</tspan><tspan x="125.2" class="f">src/main/java/billing/InvoiceCalculator.java</tspan><tspan x="503.2" class="f">with</tspan><tspan x="545.2" class="f">3</tspan><tspan x="562.0" class="f">additions</tspan><tspan x="646.0" class="f">and</tspan><tspan x="679.6" class="f">2</tspan><tspan x="696.4" class="f">removals</tspan></text>
-<text y="319"><tspan x="16.0" fill="#5fd787">⏺</tspan><tspan x="32.8" class="b">Update</tspan><tspan x="83.2">(src/test/java/billing/InvoiceCalculatorTest.java)</tspan></text>
-<text y="337"><tspan x="32.8" class="f">⎿</tspan><tspan x="58.0" class="f">Updated</tspan><tspan x="125.2" class="f">src/test/java/billing/InvoiceCalculatorTest.java</tspan><tspan x="536.8" class="f">with</tspan><tspan x="578.8" class="f">18</tspan><tspan x="604.0" class="f">additions</tspan></text>
-<text y="373"><tspan x="16.0" fill="#5fd787">⏺</tspan><tspan x="32.8" class="b">Bash</tspan><tspan x="66.4">(./mvnw</tspan><tspan x="133.6">-q</tspan><tspan x="158.8">test</tspan><tspan x="200.8">-pl</tspan><tspan x="234.4">billing-core)</tspan></text>
-<text y="391"><tspan x="32.8" class="f">⎿</tspan><tspan x="58.0" class="f">Tests</tspan><tspan x="108.4" class="f">run:</tspan><tspan x="150.4" class="f">214,</tspan><tspan x="192.4" class="f">Failures:</tspan><tspan x="276.4" class="f">0,</tspan><tspan x="301.6" class="f">Errors:</tspan><tspan x="368.8" class="f">0,</tspan><tspan x="394.0" class="f">Skipped:</tspan><tspan x="469.6" class="f">2</tspan></text>
-<text y="427"><tspan x="16.0">⏺</tspan><tspan x="32.8">Line</tspan><tspan x="74.8">items</tspan><tspan x="125.2">are</tspan><tspan x="158.8">rounded</tspan><tspan x="226.0">before</tspan><tspan x="284.8">they</tspan><tspan x="326.8">are</tspan><tspan x="360.4">summed</tspan><tspan x="419.2">now,</tspan><tspan x="461.2">and</tspan><tspan x="494.8">the</tspan><tspan x="528.4">new</tspan><tspan x="562.0">test</tspan><tspan x="604.0">passes.</tspan></text>
-<text y="463"><tspan x="24.4" fill="#d78787" class="b">Bash</tspan><tspan x="66.4" fill="#d78787" class="b">command</tspan></text>
-<text y="499"><tspan x="41.2">./mvnw</tspan><tspan x="100.0">-q</tspan><tspan x="125.2">verify</tspan><tspan x="184.0">-pl</tspan><tspan x="217.6">billing-core</tspan></text>
-<text y="517"><tspan x="41.2" class="f">Build</tspan><tspan x="91.6" class="f">and</tspan><tspan x="125.2" class="f">test</tspan><tspan x="167.2" class="f">the</tspan><tspan x="200.8" class="f">billing</tspan><tspan x="268.0" class="f">module</tspan></text>
-<text y="553"><tspan x="24.4" class="b">Do</tspan><tspan x="49.6" class="b">you</tspan><tspan x="83.2" class="b">want</tspan><tspan x="125.2" class="b">to</tspan><tspan x="150.4" class="b">proceed?</tspan></text>
-<text y="571"><tspan x="24.4" fill="#87afff">❯</tspan><tspan x="41.2" fill="#87afff">1.</tspan><tspan x="66.4" fill="#87afff">Yes</tspan></text>
-<text y="589"><tspan x="41.2">2.</tspan><tspan x="66.4">Yes,</tspan><tspan x="108.4">and</tspan><tspan x="142.0">don't</tspan><tspan x="192.4">ask</tspan><tspan x="226.0">again</tspan><tspan x="276.4">for</tspan><tspan x="310.0">./mvnw</tspan><tspan x="368.8">commands</tspan><tspan x="444.4">in</tspan><tspan x="469.6">~/src/billing-api</tspan></text>
-<text y="607"><tspan x="41.2">3.</tspan><tspan x="66.4">No</tspan></text>
-<text y="625"><tspan x="16.0" class="f">──</tspan><tspan x="41.2" class="b">1-3</tspan><tspan x="74.8" class="f">answer</tspan><tspan x="142.0" class="b">enter</tspan><tspan x="192.4" class="f">attach</tspan><tspan x="259.6" class="b">s</tspan><tspan x="276.4" class="f">send</tspan><tspan x="326.8" class="b">n/N</tspan><tspan x="360.4" class="f">new</tspan><tspan x="402.4" class="b">/</tspan><tspan x="419.2" class="f">filter</tspan><tspan x="486.4" class="b">a</tspan><tspan x="503.2" class="f">agents</tspan><tspan x="570.4" class="b">M</tspan><tspan x="587.2" class="f">mouse</tspan><tspan x="646.0" class="b">q</tspan><tspan x="662.8" class="f">quit</tspan><tspan x="713.2" class="f">(back:</tspan><tspan x="772.0" class="f">Ctrl-a</tspan><tspan x="830.8" class="f">d)</tspan><tspan x="856.0" class="f">────────────────────</tspan></text>
+<use href="#r0" xlink:href="#r0" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r3" xlink:href="#r3" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r6" xlink:href="#r6" y="139"/>
+<use href="#r7" xlink:href="#r7" y="157"/>
+<use href="#r8" xlink:href="#r8" y="175"/>
+<use href="#r9" xlink:href="#r9" y="193"/>
+<use href="#r10" xlink:href="#r10" y="211"/>
+<use href="#r11" xlink:href="#r11" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r15" xlink:href="#r15" y="301"/>
+<use href="#r16" xlink:href="#r16" y="319"/>
+<use href="#r17" xlink:href="#r17" y="355"/>
+<use href="#r18" xlink:href="#r18" y="373"/>
+<use href="#r19" xlink:href="#r19" y="409"/>
+<use href="#r20" xlink:href="#r20" y="427"/>
+<use href="#r21" xlink:href="#r21" y="463"/>
+<use href="#r22" xlink:href="#r22" y="481"/>
+<use href="#r23" xlink:href="#r23" y="517"/>
+<use href="#r24" xlink:href="#r24" y="535"/>
+<use href="#r25" xlink:href="#r25" y="553"/>
+<use href="#r26" xlink:href="#r26" y="571"/>
+<use href="#r27" xlink:href="#r27" y="607"/>
+<use href="#r28" xlink:href="#r28" y="625"/>
 </g>
 </svg>
