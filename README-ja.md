@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 21df4cfa2969c56f304054997911db1dab571296. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1c6e77c3f08116ccace8254016405c322045d5b4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -255,7 +255,7 @@ switchboard                                              # open the overview
 | `tab`/`shift+tab` | あなたを待っている次または前のエージェントへ移動(どのホストでも) |
 | `enter` | `screen -x` でアタッチ。`Ctrl-a d` でデタッチするとオーバービューに戻る |
 | `PgUp`/`PgDn` | 選択したセッションの画面をスクロールバックへ遡り、また進める。`esc` でライブ画面に戻る |
-| `s` | 1 行入力し、Enter 付きで選択したセッションに送る。空行なら Enter だけを送る。エージェントがダイアログを表示している間は何も送らず、次の `s` でその行をもう一度提示する(`switchboard send` も `--force` なしでは拒否する) |
+| `s` | 1 行入力し、Enter 付きで選択したセッションに送る。空行なら Enter だけを送る。エージェントが switchboard の読み取れるダイアログ(Claude Code のもの)を表示している間は何も送らず、次の `s` でその行をもう一度提示する(`switchboard send` も `--force` なしでは拒否する) |
 | `M` | 選択したセッションのマウストラッキングをオフにする、または再びオンにする(下記参照) |
 | `h` | 選択したエージェントの画面の代わりに履歴を表示、もう一度押すと戻る |
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |

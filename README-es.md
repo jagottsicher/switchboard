@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 21df4cfa2969c56f304054997911db1dab571296. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1c6e77c3f08116ccace8254016405c322045d5b4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -392,7 +392,7 @@ vista general se actualiza cada dos segundos.
 | `tab`/`shift+tab` | Saltar al siguiente o al anterior agente que te espera, en cualquier host |
 | `enter` | Conectarse con `screen -x`; desconéctate con `Ctrl-a d` para volver a la vista general |
 | `PgUp`/`PgDn` | Desplazar la pantalla de la sesión seleccionada hacia atrás en su scrollback y de nuevo hacia delante; `esc` vuelve a la pantalla en vivo |
-| `s` | Escribir una línea y enviarla con Enter a la sesión seleccionada; una línea vacía envía solo Enter. Mientras el agente muestra un diálogo no se envía nada, y el siguiente `s` vuelve a ofrecer la línea (`switchboard send` también se niega, salvo con `--force`) |
+| `s` | Escribir una línea y enviarla con Enter a la sesión seleccionada; una línea vacía envía solo Enter. Mientras el agente muestra un diálogo que switchboard puede leer (los de Claude Code) no se envía nada, y el siguiente `s` vuelve a ofrecer la línea (`switchboard send` también se niega, salvo con `--force`) |
 | `M` | Desactivar el seguimiento del ratón de la sesión seleccionada, o volver a activarlo (ver más abajo) |
 | `h` | Mostrar el historial del agente seleccionado en lugar de su pantalla, y volver |
 | `m` | Mostrar los mensajes que la sesión seleccionada envió y recibió, y volver |

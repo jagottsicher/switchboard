@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 21df4cfa2969c56f304054997911db1dab571296. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1c6e77c3f08116ccace8254016405c322045d5b4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -397,7 +397,7 @@ aktualisiert sich alle zwei Sekunden.
 | `tab`/`shift+tab` | Zum nächsten oder vorherigen Agenten springen, der auf dich wartet, auf jedem Host |
 | `enter` | Mit `screen -x` anhängen; mit `Ctrl-a d` abhängen, um zur Übersicht zurückzukehren |
 | `PgUp`/`PgDn` | Den Bildschirm der ausgewählten Session in ihren Scrollback zurück- und wieder vorblättern; `esc` kehrt zum Live-Bildschirm zurück |
-| `s` | Eine Zeile tippen und mit Enter an die ausgewählte Session senden; eine leere Zeile sendet nur Enter. Solange der Agent einen Dialog zeigt, wird nichts gesendet, und das nächste `s` bietet die Zeile erneut an (`switchboard send` lehnt ebenfalls ab, außer mit `--force`) |
+| `s` | Eine Zeile tippen und mit Enter an die ausgewählte Session senden; eine leere Zeile sendet nur Enter. Solange der Agent einen Dialog zeigt, den switchboard lesen kann (die von Claude Code), wird nichts gesendet, und das nächste `s` bietet die Zeile erneut an (`switchboard send` lehnt ebenfalls ab, außer mit `--force`) |
 | `M` | Das Maus-Tracking der ausgewählten Session ausschalten oder wieder einschalten (siehe unten) |
 | `h` | Statt des Bildschirms den Verlauf des ausgewählten Agenten zeigen, und zurück |
 | `m` | Die Nachrichten zeigen, die die ausgewählte Session gesendet und empfangen hat, und zurück |
