@@ -39,6 +39,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/safetext"
 	"github.com/jagottsicher/switchboard/internal/tui"
 )
 
@@ -335,7 +336,7 @@ func (s *Server) handle(ctx context.Context, nc net.Conn) {
 		return
 	}
 	s.audit.Add(guests.Entry{Event: guests.EventConnect, Guest: c.guest, Key: c.key, Addr: addr,
-		Detail: "client " + string(sconn.ClientVersion())})
+		Detail: "client " + shorten(string(sconn.ClientVersion()))})
 	s.opts.Log.Printf("%s connected from %s", c.guest, addr)
 	start := time.Now()
 	defer func() {
@@ -571,18 +572,7 @@ func (s *Server) session(ctx context.Context, c *conn, ch ssh.Channel, reqs <-ch
 	}
 }
 
-func shorten(s string) string {
-	s = strings.Map(func(r rune) rune {
-		if r < 0x20 || r == 0x7f {
-			return ' '
-		}
-		return r
-	}, s)
-	if len(s) > 80 {
-		return s[:80] + "…"
-	}
-	return s
-}
+func shorten(s string) string { return safetext.Clip(safetext.Line(s), 80) }
 
 func clampSize(cols, rows uint32) winsize {
 	return winsize{cols: int(min(max(cols, 20), 1000)), rows: int(min(max(rows, 5), 1000))}

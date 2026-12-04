@@ -3,6 +3,7 @@ package guests
 import (
 	"errors"
 	"fmt"
+	"github.com/jagottsicher/switchboard/internal/safetext"
 	"os"
 	"os/exec"
 	"sync"
@@ -197,12 +198,7 @@ func (h *Host) Snapshot(id string, window int) ([]string, error) {
 // maxLogged is how much of a text a guest sent goes into the audit log.
 const maxLogged = 2000
 
-func clip(s string) string {
-	if len(s) > maxLogged {
-		return s[:maxLogged] + "…"
-	}
-	return s
-}
+func clip(s string) string { return safetext.Clip(s, maxLogged) }
 
 func (h *Host) Stuff(id string, window int, text string, enter bool) error {
 	if _, err := h.session(id, Send); err != nil {

@@ -9,6 +9,7 @@ package mcp
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -127,16 +128,30 @@ func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
 	defer calls.Wait()
 	defer cancel()
 
-	sc := bufio.NewScanner(in)
-	sc.Buffer(make([]byte, 64<<10), maxLine)
-	lines := make(chan []byte)
+	// A line that is too long is skipped and answered with an error; it must not end the server,
+	// or the agent loses all tools for the rest of its session.
+	type input struct {
+		line    []byte
+		tooLong bool
+	}
+	lines := make(chan input)
+	var readErr error
 	go func() {
 		defer close(lines)
-		for sc.Scan() {
-			line := append([]byte(nil), sc.Bytes()...)
-			select {
-			case lines <- line:
-			case <-ctx.Done():
+		r := bufio.NewReaderSize(in, 64<<10)
+		for {
+			line, tooLong, err := readLine(r, maxLine)
+			if len(line) > 0 || tooLong {
+				select {
+				case lines <- input{line, tooLong}:
+				case <-ctx.Done():
+					return
+				}
+			}
+			if err != nil {
+				if !errors.Is(err, io.EOF) {
+					readErr = err
+				}
 				return
 			}
 		}
@@ -148,9 +163,13 @@ func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
 			return nil
 		case l, ok := <-lines:
 			if !ok {
-				return sc.Err()
+				return readErr
 			}
-			line = l
+			if l.tooLong {
+				fail(nil, codeInvalidRequest, fmt.Sprintf("message longer than %d MB", maxLine>>20))
+				continue
+			}
+			line = l.line
 		}
 		if len(line) == 0 {
 			continue
@@ -169,6 +188,10 @@ func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
 			continue
 		}
 		isRequest := len(m.ID) > 0 && string(m.ID) != "null"
+		if !isRequest && (m.Method == "initialize" || m.Method == "tools/list" || m.Method == "tools/call") {
+			// A notification gets no answer, so these have nothing to do.
+			continue
+		}
 		switch m.Method {
 		case "initialize":
 			var p struct {
@@ -208,8 +231,16 @@ func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
 			if len(p.Arguments) == 0 || string(p.Arguments) == "null" {
 				p.Arguments = json.RawMessage("{}")
 			}
-			callCtx, callCancel := context.WithCancel(ctx)
 			key := string(m.ID)
+			mu.Lock()
+			_, busy := running[key]
+			mu.Unlock()
+			if busy {
+				// Cancelling by this id would be ambiguous.
+				fail(m.ID, codeInvalidRequest, "a request with this id is still running")
+				continue
+			}
+			callCtx, callCancel := context.WithCancel(ctx)
 			mu.Lock()
 			running[key] = callCancel
 			mu.Unlock()
@@ -260,6 +291,28 @@ func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
 }
 
 // call runs a tool and turns a panic into an error, so that one tool cannot end the server.
+// readLine reads one line without its line break. A line longer than max is read to its end and
+// dropped, and tooLong is set.
+func readLine(r *bufio.Reader, max int) (line []byte, tooLong bool, err error) {
+	for {
+		part, err := r.ReadSlice('\n')
+		if !tooLong {
+			if len(line)+len(part) > max+1 {
+				tooLong, line = true, nil
+			} else {
+				line = append(line, part...)
+			}
+		}
+		if errors.Is(err, bufio.ErrBufferFull) {
+			continue
+		}
+		if tooLong {
+			return nil, true, err
+		}
+		return bytes.TrimRight(line, "\r\n"), false, err
+	}
+}
+
 func (s *Server) call(ctx context.Context, tool Tool, args json.RawMessage) (res Result, err error) {
 	defer func() {
 		if r := recover(); r != nil {

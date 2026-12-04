@@ -164,3 +164,18 @@ func TestServeNeedsAMode(t *testing.T) {
 		t.Error("serve with both modes succeeded")
 	}
 }
+
+// Guest text and client versions are printed to the owner's terminal: no control character may
+// get through, C1 ones included, which some terminals take as the start of a sequence.
+func TestOneLineRemovesAllControls(t *testing.T) {
+	in := "a\x1b[31mb\nc\td\x7fe\u009b31mf\u0085g\u200bh"
+	got := oneLine(in)
+	for _, r := range got {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r < 0xa0) {
+			t.Errorf("oneLine(%q) = %q keeps control %U", in, got, r)
+		}
+	}
+	if !strings.Contains(got, "a [31mb c d e 31mf g") {
+		t.Errorf("oneLine(%q) = %q", in, got)
+	}
+}

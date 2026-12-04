@@ -23,6 +23,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"github.com/jagottsicher/switchboard/internal/safetext"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -120,11 +121,7 @@ func ParseKey(line string) (normalized, fingerprint string, err error) {
 }
 
 func shorten(s string) string {
-	s = strings.TrimSpace(s)
-	if len(s) > 40 {
-		return s[:40] + "…"
-	}
-	return s
+	return safetext.Clip(strings.TrimSpace(s), 40)
 }
 
 // Validate checks the file and indexes the keys. Every name must be valid and unique, every
