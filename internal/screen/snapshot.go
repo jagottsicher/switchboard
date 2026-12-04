@@ -76,6 +76,20 @@ func WindowSize(id string, window int) (cols, rows int, err error) {
 // screenrcRows guesses the lines a display needs beyond the window from the screenrc files: an
 // always visible caption and a hardstatus line that takes a line of its own.
 func screenrcRows() int {
+	rows, _ := screenrcLayout()
+	return rows
+}
+
+// screenrcTop returns how many of the lines from screenrcRows are above the window: one for a
+// hardstatus line that is always on the first line.
+func screenrcTop() int {
+	_, top := screenrcLayout()
+	return top
+}
+
+// screenrcLayout returns the lines a display needs beyond the window and how many of them are
+// above it.
+func screenrcLayout() (rows, top int) {
 	caption, hardstatus := 0, 0
 	for _, path := range screenrcFiles() {
 		f, err := os.Open(path)
@@ -93,16 +107,18 @@ func screenrcRows() int {
 				caption = 1
 			case fields[0] == "caption":
 				caption = 0
-			case fields[0] == "hardstatus" && (fields[1] == "alwayslastline" || fields[1] == "alwaysfirstline"):
-				hardstatus = 1
+			case fields[0] == "hardstatus" && fields[1] == "alwayslastline":
+				hardstatus, top = 1, 0
+			case fields[0] == "hardstatus" && fields[1] == "alwaysfirstline":
+				hardstatus, top = 1, 1
 			case fields[0] == "hardstatus" && (fields[1] == "lastline" || fields[1] == "firstline" ||
 				fields[1] == "ignore" || fields[1] == "alwaysignore" || fields[1] == "on" || fields[1] == "off"):
-				hardstatus = 0
+				hardstatus, top = 0, 0
 			}
 		}
 		f.Close()
 	}
-	return caption + hardstatus
+	return caption + hardstatus, top
 }
 
 func extraFor(id string) int {
@@ -145,7 +161,9 @@ func Snapshot(id string, window int) ([]string, error) {
 	s := vterm.New(cols, rows+extra)
 	s.Write(out)
 	lines := s.Lines()
-	return lines[:min(rows, len(lines))], nil
+	// A hardstatus line on top comes before the window; captions are always below it.
+	start := min(screenrcTop(), extra, len(lines))
+	return lines[start:min(start+rows, len(lines))], nil
 }
 
 // Resize gives a window the size cols×rows. A session started detached gets the 80×24 of screen,
@@ -197,11 +215,19 @@ func capture(id string, window, cols, rows int) ([]byte, error) {
 		err  error
 	}
 	chunks := make(chan chunk, 64)
+	// stop ends the reader once nobody takes its chunks any more; it ends at the latest when
+	// ptmx is closed.
+	stop := make(chan struct{})
+	defer close(stop)
 	go func() {
 		buf := make([]byte, 64<<10)
 		for {
 			n, err := ptmx.Read(buf)
-			chunks <- chunk{append([]byte(nil), buf[:n]...), err}
+			select {
+			case chunks <- chunk{append([]byte(nil), buf[:n]...), err}:
+			case <-stop:
+				return
+			}
 			if err != nil {
 				return
 			}
@@ -257,4 +283,24 @@ func firstLine(out []byte) string {
 		}
 	}
 	return "no output"
+}
+
+// forgetGone drops what was learned about sessions that are no longer listed, so that the
+// tables do not grow with every session ever read. A session that is being read keeps its lock.
+func forgetGone(alive map[string]bool) {
+	extraMu.Lock()
+	for id := range extraRows {
+		if !alive[id] {
+			delete(extraRows, id)
+		}
+	}
+	extraMu.Unlock()
+	snapMu.Range(func(key, value any) bool {
+		id, mu := key.(string), value.(*sync.Mutex)
+		if !alive[id] && mu.TryLock() {
+			snapMu.Delete(id)
+			mu.Unlock()
+		}
+		return true
+	})
 }

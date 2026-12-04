@@ -39,11 +39,22 @@ func newListCmd() *cobra.Command {
 			}
 			defer closeAll(hosts)
 			infos, problems := host.ListAll(hosts)
+			failed := 0
 			for _, p := range problems {
-				if !p.Warn && len(hosts) == 1 {
+				if p.Warn {
+					fmt.Fprintln(cmd.ErrOrStderr(), "warning:", p.Err)
+					continue
+				}
+				if len(hosts) == 1 {
 					return p.Err
 				}
+				failed++
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning:", p.Err)
+			}
+			// When no host could be listed, an empty list would hide that; when only some
+			// failed, the others are still worth printing, and the warnings name the rest.
+			if failed == len(hosts) {
+				return fmt.Errorf("none of the %d hosts could be listed", len(hosts))
 			}
 			if agentsOnly {
 				filtered := infos[:0]

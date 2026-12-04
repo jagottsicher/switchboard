@@ -51,6 +51,7 @@ type Screen struct {
 	savedY       int
 	savedStyle   Style
 	wrapNext     bool
+	last         rune // the last character printed, which REP repeats
 	autowrap     bool
 	g0Line       bool // G0 is the line drawing set
 	g1Line       bool
@@ -86,6 +87,7 @@ const (
 	stCSI
 	stString // OSC, DCS, APC, PM: skipped up to BEL or ST
 	stStringEsc
+	stEscInter // an escape sequence with intermediate bytes, such as ESC % G: ignored
 )
 
 // Write feeds output to the screen.
@@ -100,6 +102,18 @@ func (s *Screen) feed(b byte) {
 	switch s.state {
 	case stEsc:
 		s.escape(b)
+		return
+	case stEscInter:
+		switch {
+		case b >= 0x20 && b <= 0x2f:
+		case b >= 0x30 && b <= 0x7e:
+			s.state = stGround
+		case b == 0x1b:
+			s.control(b)
+		default:
+			s.state = stGround
+			s.control(b)
+		}
 		return
 	case stEscCharset:
 		line := b == '0'
@@ -205,6 +219,7 @@ func (s *Screen) escape(b byte) {
 		s.x = 0
 		s.lineFeed()
 	case 'M':
+		s.wrapNext = false
 		if s.y == s.top {
 			s.scrollDown(1)
 		} else if s.y > 0 {
@@ -212,6 +227,10 @@ func (s *Screen) escape(b byte) {
 		}
 	case 'c':
 		s.reset()
+	default:
+		if b >= 0x20 && b <= 0x2f {
+			s.state = stEscInter
+		}
 	}
 }
 
@@ -249,6 +268,7 @@ func (s *Screen) print(r rune) {
 			s.lineFeed()
 		}
 	}
+	s.last = r
 	row := s.cells[s.y]
 	row[s.x] = cell{r: r, style: s.style}
 	if w == 2 && s.x+1 < s.cols {
@@ -262,6 +282,7 @@ func (s *Screen) print(r rune) {
 }
 
 func (s *Screen) lineFeed() {
+	s.wrapNext = false
 	if s.y == s.bottom {
 		s.scrollUp(1)
 	} else if s.y < s.rows-1 {
@@ -327,8 +348,17 @@ func (s *Screen) erase(row, from, to int) {
 }
 
 func (s *Screen) csi(final byte) {
+	// Sequences with intermediate bytes or with a prefix other than "?" set things this screen
+	// does not keep, such as the cursor shape or key modes; read as plain ones, they would move
+	// the cursor or change the colors.
+	if len(s.intermediate) > 0 || (len(s.params) > 0 && strings.IndexByte(">=<", s.params[0]) >= 0) {
+		return
+	}
 	ns := s.numbers()
 	private := len(s.params) > 0 && s.params[0] == '?'
+	if private && final == 'm' {
+		return
+	}
 	switch final {
 	case 'A':
 		s.y -= arg(ns, 0, 1)
@@ -429,12 +459,9 @@ func (s *Screen) csi(final byte) {
 		s.x, s.y = s.savedX, s.savedY
 		s.clamp()
 	case 'b':
-		if s.x > 0 {
-			prev := s.cells[s.y][s.x-1].r
-			if prev > 0 {
-				for range min(arg(ns, 0, 1), 1000) {
-					s.print(prev)
-				}
+		if prev := s.last; prev > 0 {
+			for range min(arg(ns, 0, 1), 1000) {
+				s.print(prev)
 			}
 		}
 	case 'h', 'l':
@@ -454,8 +481,46 @@ func (s *Screen) csi(final byte) {
 			}
 		}
 	case 'm':
-		s.sgr(ns)
+		s.sgr(s.sgrParams())
 	}
+}
+
+// sgrParams turns the parameters of SGR into plain numbers. A color written with colons, as
+// 38:5:196 or 38:2::1:2:3 (with an empty or given color space), becomes 38;5;196 or 38;2;1;2;3;
+// other parameters with colons keep their first number.
+func (s *Screen) sgrParams() []int {
+	p := string(s.params)
+	if p == "" {
+		return nil
+	}
+	var out []int
+	for _, f := range strings.Split(p, ";") {
+		parts := strings.Split(f, ":")
+		n := make([]int, len(parts))
+		for i, x := range parts {
+			n[i], _ = strconv.Atoi(x)
+		}
+		switch {
+		case len(n) >= 3 && (n[0] == 38 || n[0] == 48) && n[1] == 5:
+			out = append(out, n[0], 5, n[2])
+		case len(n) >= 6 && (n[0] == 38 || n[0] == 48) && n[1] == 2:
+			out = append(out, n[0], 2, n[3], n[4], n[5])
+		case len(n) == 5 && (n[0] == 38 || n[0] == 48) && n[1] == 2:
+			out = append(out, n[0], 2, n[2], n[3], n[4])
+		case len(n) > 1 && (n[0] == 38 || n[0] == 48):
+			// A color form this screen does not know: skip it, keep the rest.
+		case len(n) > 1 && n[0] == 4:
+			// Underline styles: 4:0 is off, all others are on.
+			if n[1] == 0 {
+				out = append(out, 24)
+			} else {
+				out = append(out, 4)
+			}
+		default:
+			out = append(out, n[0])
+		}
+	}
+	return out
 }
 
 func (s *Screen) sgr(ns []int) {

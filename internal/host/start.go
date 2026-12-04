@@ -1,6 +1,7 @@
 package host
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -261,13 +262,22 @@ func startSession(dir, base, kind string, size Size, args func(shell string) []s
 	if base == "" {
 		base = sessionName(dir, kind)
 	}
-	name := base
-	for i := 2; taken[name]; i++ {
-		name = fmt.Sprintf("%s-%d", base, i)
-	}
 	// The login shell sets up PATH as in a terminal; over ssh, switchboard itself runs with a
 	// minimal one.
-	s, err := newSession(name, dir, args(UserShell()))
+	var s screen.Session
+	for range 100 {
+		name := base
+		for i := 2; taken[name]; i++ {
+			name = fmt.Sprintf("%s-%d", base, i)
+		}
+		s, err = newSession(name, dir, args(UserShell()))
+		// Another start took the name since the list was read: take the next one.
+		var takenErr *screen.NameTakenError
+		if !errors.As(err, &takenErr) {
+			break
+		}
+		taken[name] = true
+	}
 	if err == nil && size.Cols > 0 && size.Rows > 0 {
 		// A session that keeps 80×24 looks shrunk in the overview and redraws when it is
 		// attached. A failure here leaves a working session, so it is only logged.

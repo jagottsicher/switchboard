@@ -359,6 +359,39 @@ func load(path string) (Config, error) {
 	return c, nil
 }
 
+// LoadNotify reads only the [notify] part of the configuration file. Hooks and alerts use it,
+// so that a problem in another part, such as a setting a newer version knows, does not turn
+// alerts off without anyone noticing. A syntax error or a problem in [notify] still fails.
+func LoadNotify() (Notify, error) {
+	path, err := Path()
+	if err != nil {
+		return Notify{}, err
+	}
+	return loadNotify(path)
+}
+
+func loadNotify(path string) (Notify, error) {
+	var c struct {
+		Notify Notify `toml:"notify"`
+	}
+	meta, err := toml.DecodeFile(path, &c)
+	if errors.Is(err, fs.ErrNotExist) {
+		return Notify{}, nil
+	}
+	if err != nil {
+		return Notify{}, fmt.Errorf("reading %s: %w", path, err)
+	}
+	for _, k := range meta.Undecoded() {
+		if len(k) > 0 && k[0] == "notify" {
+			return Notify{}, fmt.Errorf("%s: unknown setting %s", path, k)
+		}
+	}
+	if err := c.Notify.validate(); err != nil {
+		return Notify{}, fmt.Errorf("%s: %w", path, err)
+	}
+	return c.Notify, nil
+}
+
 // Host returns the host with the given name.
 func (c Config) Host(name string) (Host, bool) {
 	for _, h := range c.Hosts {

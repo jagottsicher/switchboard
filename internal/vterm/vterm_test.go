@@ -131,3 +131,54 @@ func FuzzWrite(f *testing.F) {
 		}
 	})
 }
+
+func TestEscapeVariantsAreIgnored(t *testing.T) {
+	cases := map[string]string{
+		"escape with intermediate": "a\x1b%Gb\x1b#8c\x1b Fd",
+		"CSI with > prefix":        "a\x1b[>4;1mb",
+		"CSI with = prefix":        "a\x1b[=1cb",
+		"CSI with intermediate":    "a\x1b[2 qb\x1b[!pc",
+		"private SGR query":        "a\x1b[?4mb",
+	}
+	want := map[string]string{
+		"escape with intermediate": "abcd",
+		"CSI with > prefix":        "ab",
+		"CSI with = prefix":        "ab",
+		"CSI with intermediate":    "abc",
+		"private SGR query":        "ab",
+	}
+	for name, in := range cases {
+		s := screenOf(10, 1, in)
+		if got := plain(s); got != want[name] {
+			t.Errorf("%s: %q", name, got)
+		}
+		if strings.Contains(s.Lines()[0], "\x1b[4m") || strings.Contains(s.Lines()[0], ";4") {
+			t.Errorf("%s: underline set: %q", name, s.Lines()[0])
+		}
+	}
+}
+
+func TestLineFeedEndsPendingWrap(t *testing.T) {
+	// The line is full; LF moves down one line, and the next character must not wrap again.
+	s := screenOf(3, 3, "abc\nd")
+	if got := plain(s); got != "abc|  d|" {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestRepeatAfterFullLine(t *testing.T) {
+	s := screenOf(3, 2, "abc\x1b[2b")
+	if got := plain(s); got != "abc|cc" {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestColonColors(t *testing.T) {
+	s := screenOf(5, 1, "\x1b[38:5:196ma\x1b[48:2::1:2:3mb\x1b[0;38:2:4:5:6mc")
+	line := s.Lines()[0]
+	for _, want := range []string{"38;5;196", "48;2;1;2;3", "38;2;4;5;6"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("missing %s in %q", want, line)
+		}
+	}
+}
