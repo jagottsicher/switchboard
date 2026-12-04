@@ -52,6 +52,7 @@ type Payload struct {
 	Error            json.RawMessage `json:"error"`
 	ErrorDetails     string          `json:"error_details"`
 	Reason           string          `json:"reason"`
+	Source           string          `json:"source"`
 	AgentID          string          `json:"agent_id"`
 	TranscriptPath   string          `json:"transcript_path"`
 }
@@ -72,9 +73,10 @@ func (p Payload) errorText() string {
 // leave the status unchanged, so that for example a finishing subagent does not mark the main
 // agent as idle in the middle of its turn.
 //
-// Claude Code and Codex share their event names. Codex adds Interrupt. Gemini CLI has its own:
-// BeforeAgent, BeforeTool, AfterTool and AfterAgent, and a Notification of type ToolPermission
-// when it asks for approval.
+// Claude Code, Codex, Qwen Code and GitHub Copilot CLI (with its PascalCase event names) use the
+// same event names, each with a subset of them; Codex adds Interrupt, Copilot ErrorOccurred and a
+// Notification of type agent_idle. Gemini CLI has its own: BeforeAgent, BeforeTool, AfterTool and
+// AfterAgent, and a Notification of type ToolPermission when it asks for approval.
 func Apply(rec *state.Record, p Payload) {
 	now := state.Now()
 	rec.Agent = true
@@ -95,6 +97,11 @@ func Apply(rec *state.Record, p Payload) {
 
 	switch p.Event {
 	case "SessionStart":
+		if p.Source == "compact" {
+			// Claude Code, Codex and Qwen Code also start the session again after compacting
+			// the conversation, which can happen in the middle of a turn.
+			break
+		}
 		// A new process in this screen session leaves no message of its own behind; whatever a
 		// previous one set, such as "Session ended: ...", no longer applies.
 		rec.Status = state.StatusIdle
@@ -123,7 +130,7 @@ func Apply(rec *state.Record, p Payload) {
 		switch p.NotificationType {
 		case "permission_prompt", "elicitation_dialog", "elicitation_url_dialog", "ToolPermission":
 			rec.Status = state.StatusWaiting
-		case "idle_prompt":
+		case "idle_prompt", "agent_idle":
 			rec.Status = state.StatusIdle
 		}
 	case "Stop", "AfterAgent", "Interrupt":
@@ -132,9 +139,14 @@ func Apply(rec *state.Record, p Payload) {
 		rec.Status = state.StatusIdle
 		msg := strings.TrimSpace("Error: " + p.errorText() + " " + p.ErrorDetails)
 		setMessage(msg)
+	case "ErrorOccurred":
+		if e := p.errorText(); e != "" {
+			setMessage("Error: " + e)
+		}
 	case "SessionEnd":
 		rec.Status = state.StatusExited
-		if p.Reason != "" {
+		// Codex gives "other" for every end, which says nothing.
+		if p.Reason != "" && p.Reason != "other" {
 			setMessage("Session ended: " + p.Reason)
 		}
 	}

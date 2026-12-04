@@ -89,7 +89,7 @@ func TestLocalRestore(t *testing.T) {
 		"proxy-sh|" + proxy + "|/bin/zsh -l",
 		"pts-0-host|" + home + "|/bin/zsh -l",
 		"mac|" + repo + "|/bin/zsh -l",
-		"api-claude|" + repo + "|/bin/zsh -lc " + keepFailureVisible(agent, "/bin/zsh"),
+		"api-claude|" + repo + "|" + wrapped(agent),
 	}
 	if !reflect.DeepEqual(started, wantStarted) {
 		t.Errorf("started:\n%s\nwant:\n%s", strings.Join(started, "\n"), strings.Join(wantStarted, "\n"))

@@ -76,13 +76,16 @@ func newMCPInstallCmd(remove bool) *cobra.Command {
 		use, short = "uninstall", "Remove switchboard mcp from an agent"
 	}
 	cmd := &cobra.Command{
-		Use:   use + " [--agent claude|codex|gemini] [--yes]",
+		Use:   use + " [--agent claude|codex|gemini|qwen|copilot] [--yes]",
 		Short: short,
 		Long: "Registers switchboard mcp as an MCP server of the agent, for all its projects:\n" +
 			"  claude  through its own command, claude mcp add --scope user\n" +
 			"  codex   with a [mcp_servers.switchboard] section in ~/.codex/config.toml that passes\n" +
 			"          STY and WINDOW, which Codex does not pass on by itself\n" +
 			"  gemini  with an entry in mcpServers of ~/.gemini/settings.json\n" +
+			"  qwen    with an entry in mcpServers of ~/.qwen/settings.json\n" +
+			"  copilot with an entry in mcpServers of ~/.copilot/mcp-config.json that passes STY and\n" +
+			"          WINDOW, which GitHub Copilot CLI does not pass on by itself\n" +
 			"For claude, it also offers to allow the tools of switchboard without asking each time,\n" +
 			"so that an agent woken for a message can read and answer it on its own (--no-allow skips\n" +
 			"this). The wake and remind hooks come with switchboard hooks install.",
@@ -107,13 +110,31 @@ func newMCPInstallCmd(remove bool) *cobra.Command {
 				return mcpClaude(out, bin, remove, noAllow, confirm)
 			case "codex":
 				return mcpCodex(out, bin, remove, confirm)
-			case "gemini":
-				return mcpGemini(out, bin, remove, confirm)
+			case "gemini", "qwen":
+				// Both expand $VAR in their settings with the environment of the agent.
+				a := hook.Gemini
+				if agent == "qwen" {
+					a = hook.Qwen
+				}
+				path, err := a.Settings()
+				if err != nil {
+					return err
+				}
+				return mcpJSON(out, path, hook.MCPServer{Command: bin, Args: []string{"mcp"},
+					Env: map[string]string{"STY": "$STY", "WINDOW": "$WINDOW"}}, remove, confirm)
+			case "copilot":
+				d, err := hook.CopilotHome()
+				if err != nil {
+					return err
+				}
+				return mcpJSON(out, filepath.Join(d, "mcp-config.json"), hook.MCPServer{Type: "local", Command: bin,
+					Args: []string{"mcp"}, Env: map[string]string{"STY": "${STY}", "WINDOW": "${WINDOW}"},
+					Tools: []string{"*"}}, remove, confirm)
 			}
-			return fmt.Errorf("unknown agent %q (known: claude, codex, gemini)", agent)
+			return fmt.Errorf("unknown agent %q (known: claude, codex, gemini, qwen, copilot)", agent)
 		},
 	}
-	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex or gemini")
+	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini, qwen or copilot")
 	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "do not ask for confirmation")
 	if !remove {
 		cmd.Flags().BoolVar(&noAllow, "no-allow", false, "do not allow the tools without asking (claude)")
@@ -265,17 +286,12 @@ func mcpCodex(out io.Writer, bin string, remove bool, confirm func(string) bool)
 	return nil
 }
 
-func mcpGemini(out io.Writer, bin string, remove bool, confirm func(string) bool) error {
-	path, err := hook.Gemini.Settings()
-	if err != nil {
-		return err
-	}
+// mcpJSON sets or removes the entry of switchboard in mcpServers of the JSON settings at path.
+func mcpJSON(out io.Writer, path string, server hook.MCPServer, remove bool, confirm func(string) bool) error {
 	old, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	server := hook.MCPServer{Command: bin, Args: []string{"mcp"},
-		Env: map[string]string{"STY": "$STY", "WINDOW": "$WINDOW"}}
 	updated, changed, err := hook.MergeMCPServer(old, "switchboard", server, remove)
 	if err != nil {
 		return fmt.Errorf("%s: %w", path, err)

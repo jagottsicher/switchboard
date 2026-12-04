@@ -41,6 +41,9 @@ type Agent struct {
 	EntryName string
 	// Settings returns the path of the file that holds the hooks.
 	Settings func() (string, error)
+	// OwnFile marks agents that read hooks from every file in a directory. switchboard writes a
+	// file of its own there, in the format of GitHub Copilot CLI, instead of merging.
+	OwnFile bool
 }
 
 // Events lists the hook events switchboard installs for Claude Code, in the order they are
@@ -61,8 +64,8 @@ var Events = []hookEvent{
 	{Name: "SessionEnd"},
 }
 
-// Agents that switchboard can install hooks for. Codex uses the same event names as Claude Code
-// and its own hooks file; Gemini CLI has its own event names, a timeout in milliseconds and the
+// Agents that switchboard can install hooks for. Codex uses event names of Claude Code and its own
+// hooks file; Gemini CLI has its own event names, a timeout in milliseconds and the
 // hooks in its settings.json.
 var (
 	ClaudeCode = Agent{Name: "claude", Title: "Claude Code", Events: Events, Timeout: 10, StatusLine: true,
@@ -91,7 +94,39 @@ var (
 			{Name: "AfterAgent", Suffix: " remind"},
 			{Name: "SessionEnd"},
 		}}
-	Agents = []Agent{ClaudeCode, Codex, Gemini}
+	// Qwen Code takes the hooks of Claude Code in its settings.json, but no hook that wakes it.
+	Qwen = Agent{Name: "qwen", Title: "Qwen Code", Timeout: 10, Settings: qwenPath, Events: []hookEvent{
+		{Name: "SessionStart"},
+		{Name: "UserPromptSubmit"},
+		{Name: "PreToolUse", ToolMatcher: true},
+		{Name: "PostToolUse", ToolMatcher: true},
+		{Name: "PostToolUseFailure", ToolMatcher: true},
+		{Name: "PermissionRequest", ToolMatcher: true},
+		{Name: "Notification"},
+		{Name: "Stop"},
+		// Qwen Code cannot be woken while idle; at the end of a turn it is told to read new mail.
+		{Name: "Stop", Suffix: " remind"},
+		{Name: "StopFailure"},
+		{Name: "SessionEnd"},
+	}}
+	// GitHub Copilot CLI sends the payload of Claude Code for its PascalCase event names; only
+	// its notification has no such name.
+	Copilot = Agent{Name: "copilot", Title: "GitHub Copilot CLI", Timeout: 10, Settings: copilotPath, OwnFile: true,
+		Events: []hookEvent{
+			{Name: "SessionStart"},
+			{Name: "UserPromptSubmit"},
+			{Name: "PreToolUse"},
+			{Name: "PostToolUse"},
+			{Name: "PostToolUseFailure"},
+			{Name: "PermissionRequest"},
+			{Name: "notification"},
+			{Name: "Stop"},
+			// Copilot cannot be woken while idle; at the end of a turn it is told to read new mail.
+			{Name: "Stop", Suffix: " remind"},
+			{Name: "ErrorOccurred"},
+			{Name: "SessionEnd"},
+		}}
+	Agents = []Agent{ClaudeCode, Codex, Gemini, Qwen, Copilot}
 )
 
 // AgentNamed returns the agent with the given name for --agent.
@@ -116,6 +151,36 @@ func codexPath() (string, error) {
 		return "", err
 	}
 	return filepath.Join(home, ".codex", "hooks.json"), nil
+}
+
+// qwenPath returns ~/.qwen/settings.json.
+func qwenPath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".qwen", "settings.json"), nil
+}
+
+// CopilotHome returns $COPILOT_HOME, by default ~/.copilot.
+func CopilotHome() (string, error) {
+	if d := os.Getenv("COPILOT_HOME"); d != "" {
+		return d, nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".copilot"), nil
+}
+
+// copilotPath returns the hooks file of switchboard in the hooks directory of GitHub Copilot CLI.
+func copilotPath() (string, error) {
+	d, err := CopilotHome()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(d, "hooks", "switchboard.json"), nil
 }
 
 // geminiPath returns ~/.gemini/settings.json.
@@ -299,12 +364,51 @@ func (a Agent) ourGroup(ev hookEvent, command string) matcherGroup {
 	return g
 }
 
+// copilotEntry is one hook in the format of GitHub Copilot CLI.
+type copilotEntry struct {
+	Type       string `json:"type"`
+	Bash       string `json:"bash"`
+	TimeoutSec int    `json:"timeoutSec"`
+}
+
+// ownFile returns the hooks file of an agent with OwnFile.
+func (a Agent) ownFile(command string) ([]byte, error) {
+	hooks := object{}
+	lists := map[string][]copilotEntry{}
+	var names []string
+	for _, ev := range a.Events {
+		if _, ok := lists[ev.Name]; !ok {
+			names = append(names, ev.Name)
+		}
+		timeout := a.Timeout
+		if ev.Timeout != 0 {
+			timeout = ev.Timeout
+		}
+		lists[ev.Name] = append(lists[ev.Name], copilotEntry{Type: "command", Bash: command + ev.Suffix, TimeoutSec: timeout})
+	}
+	for _, name := range names {
+		raw, err := marshalJSON(lists[name])
+		if err != nil {
+			return nil, err
+		}
+		hooks = hooks.set(name, raw)
+	}
+	raw, err := hooks.marshal()
+	if err != nil {
+		return nil, err
+	}
+	return indent(object{{Key: "version", Value: json.RawMessage("1")}, {Key: "hooks", Value: raw}})
+}
+
 // Snippet returns the settings fragment with all switchboard hooks for Claude Code.
 func Snippet(command string) ([]byte, error) { return ClaudeCode.Snippet(command) }
 
 // Snippet returns the settings fragment with all switchboard hooks for the agent, for
 // `hooks print`.
 func (a Agent) Snippet(command string) ([]byte, error) {
+	if a.OwnFile {
+		return a.ownFile(command)
+	}
 	hooks := object{}
 	groups := map[string][]matcherGroup{}
 	var names []string
@@ -393,6 +497,18 @@ func Merge(settings []byte, command string, remove bool) (out []byte, changed bo
 
 // Merge does what the function Merge does, for the agent a.
 func (a Agent) Merge(settings []byte, command string, remove bool) (out []byte, changed bool, err error) {
+	if a.OwnFile {
+		// The file belongs to switchboard alone. Removing leaves a file without hooks.
+		if remove {
+			out, err = indent(object{{Key: "version", Value: json.RawMessage("1")}, {Key: "hooks", Value: json.RawMessage("{}")}})
+		} else {
+			out, err = a.ownFile(command)
+		}
+		if err != nil {
+			return nil, false, err
+		}
+		return out, !sameJSON(settings, out), nil
+	}
 	root := object{}
 	if len(bytes.TrimSpace(settings)) > 0 {
 		if root, err = parseObject(settings); err != nil {
@@ -763,9 +879,13 @@ func MergeAllow(settings []byte, rule string, remove bool) (out []byte, changed 
 
 // MCPServer is an entry of mcpServers in a JSON settings file.
 type MCPServer struct {
+	// Type is "local" for GitHub Copilot CLI; the others need none.
+	Type    string            `json:"type,omitempty"`
 	Command string            `json:"command"`
 	Args    []string          `json:"args"`
 	Env     map[string]string `json:"env,omitempty"`
+	// Tools lists the tools that GitHub Copilot CLI offers the agent.
+	Tools []string `json:"tools,omitempty"`
 }
 
 // MergeMCPServer sets mcpServers.NAME of a settings file to server, or removes it with remove.

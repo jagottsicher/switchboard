@@ -153,21 +153,29 @@ func entryFor(i sessions.Info, procs []proc, scan bool) Entry {
 // command returns the process that runs the command of window w, and whether it runs in an
 // interactive shell. In an interactive shell, that is the job in its foreground, or none. A shell
 // that only runs a command, as `sh -c 'claude'` or a login shell switchboard started an agent
-// with, stands for its child. Anything else is the command itself.
+// with, stands for its child, followed through further such shells; one without a child has
+// finished its command and counts as an interactive shell with nothing running. Anything else is
+// the command itself.
 func command(procs []proc, w proc) (proc, bool) {
 	switch {
 	case isShell(w):
 		return foreground(procs, w.PID), true
 	case shells[program(w.Args)]:
-		if c := children(procs, w.PID); len(c) > 0 {
-			return c[0], false
+		// A shell that runs a command, possibly through another one, as in the session that
+		// switchboard starts: /bin/sh -c 'script' sh zsh -lc agent. Without a child, the
+		// command has ended and the wrapper waits for an answer before it starts a shell.
+		c := children(procs, w.PID)
+		if len(c) == 0 {
+			return proc{}, true
 		}
+		return command(procs, c[0])
 	}
 	return w, false
 }
 
 // agentPrograms are the agents switchboard knows by the name of their program.
-var agentPrograms = map[string]bool{"claude": true, "codex": true, "gemini": true, "aider": true}
+var agentPrograms = map[string]bool{"claude": true, "codex": true, "gemini": true, "aider": true,
+	"qwen": true, "copilot": true}
 
 // foreground returns the child of shell that runs in the foreground, or the zero proc.
 func foreground(procs []proc, shell int) proc {

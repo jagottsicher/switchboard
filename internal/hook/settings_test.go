@@ -259,6 +259,49 @@ func TestAgentSettings(t *testing.T) {
 		t.Errorf("codex hooks:\n%s", out)
 	}
 
+	// Qwen Code: the hooks of Claude Code in its settings, a reminder instead of waking, timeout
+	// in seconds and no status line.
+	out, _, err = Qwen.Merge([]byte(`{"model": {"name": "qwen3"}}`), cmd, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got.Hooks = nil
+	json.Unmarshal(out, &got)
+	if len(got.Hooks) != names(Qwen.Events) || got.Hooks["Stop"][1].Hooks[0].Command != cmd+" remind" ||
+		got.Hooks["Stop"][0].Hooks[0].Timeout != 10 || got.Hooks["Notification"] == nil ||
+		!strings.Contains(string(out), "qwen3") || strings.Contains(string(out), "statusLine") ||
+		strings.Contains(string(out), "asyncRewake") {
+		t.Errorf("qwen hooks:\n%s", out)
+	}
+
+	// GitHub Copilot CLI: a file of its own in its format, replaced as a whole.
+	out, changed, err = Copilot.Merge([]byte(`{"version": 1, "hooks": {"Stop": []}}`), cmd, false)
+	if err != nil || !changed {
+		t.Fatalf("Copilot.Merge() = %v, %v", changed, err)
+	}
+	var cp struct {
+		Version int                       `json:"version"`
+		Hooks   map[string][]copilotEntry `json:"hooks"`
+	}
+	if err := json.Unmarshal(out, &cp); err != nil {
+		t.Fatal(err)
+	}
+	if cp.Version != 1 || len(cp.Hooks) != names(Copilot.Events) ||
+		cp.Hooks["Stop"][0] != (copilotEntry{Type: "command", Bash: cmd, TimeoutSec: 10}) ||
+		cp.Hooks["Stop"][1].Bash != cmd+" remind" || cp.Hooks["notification"] == nil {
+		t.Errorf("copilot hooks:\n%s", out)
+	}
+	if snippet, _ := Copilot.Snippet(cmd); string(snippet) != string(out) {
+		t.Errorf("copilot snippet:\n%s", snippet)
+	}
+	if again, changed, _ := Copilot.Merge(out, cmd, false); changed || string(again) != string(out) {
+		t.Error("installing twice changed the copilot file")
+	}
+	if removed, changed, _ := Copilot.Merge(out, cmd, true); !changed || strings.Contains(string(removed), "switchboard") ||
+		!strings.Contains(string(removed), `"version": 1`) {
+		t.Errorf("copilot uninstall:\n%s", removed)
+	}
+
 	if a, err := AgentNamed("codex"); err != nil || a.Name != "codex" {
 		t.Errorf("AgentNamed(codex) = %v, %v", a.Name, err)
 	}
@@ -280,6 +323,17 @@ func TestAgentPaths(t *testing.T) {
 	}
 	if p, _ := Gemini.Settings(); p != filepath.Join(home, ".gemini", "settings.json") {
 		t.Errorf("gemini path %s", p)
+	}
+	if p, _ := Qwen.Settings(); p != filepath.Join(home, ".qwen", "settings.json") {
+		t.Errorf("qwen path %s", p)
+	}
+	t.Setenv("COPILOT_HOME", "")
+	if p, _ := Copilot.Settings(); p != filepath.Join(home, ".copilot", "hooks", "switchboard.json") {
+		t.Errorf("copilot path %s", p)
+	}
+	t.Setenv("COPILOT_HOME", "/opt/copilot")
+	if p, _ := Copilot.Settings(); p != "/opt/copilot/hooks/switchboard.json" {
+		t.Errorf("copilot path with COPILOT_HOME %s", p)
 	}
 }
 
