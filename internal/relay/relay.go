@@ -23,7 +23,9 @@ import (
 // Endpoint is a host as the relay uses it.
 type Endpoint interface {
 	List() ([]sessions.Info, error, error)
-	TalkOutbox() ([]talk.Outgoing, error)
+	// TalkOutboxPage returns the messages after the ID after, as many as fit into maxBytes, see
+	// talk.Store.OutboxPage.
+	TalkOutboxPage(after string, maxBytes int64) (out []talk.Outgoing, more bool, err error)
 	TalkAck(ids []string) error
 	TalkDeliver(o talk.Outgoing) (talk.Message, error)
 	TalkDirectory(d talk.Directory) error
@@ -34,6 +36,10 @@ type Host struct {
 	Name string
 	Endpoint
 }
+
+// PageBytes is how much of an outbox the relay fetches at once, about. Larger outboxes come in
+// several pages, so that one response never grows too large for the connection.
+var PageBytes = int64(4 << 20)
 
 // GiveUpAfter is how long a message waits for a host that cannot be reached before it comes back
 // to its sender.
@@ -138,14 +144,23 @@ func (r *Relay) Cycle() (Stats, error) {
 		if _, ok := lists[from.Name]; !ok || r.isOld(from.Name) {
 			continue
 		}
-		out, err := from.TalkOutbox()
+		r.relayFrom(teams, lists, from, &st)
+	}
+	return st, nil
+}
+
+// relayFrom forwards the outbox of host from, page by page. The cursor moves past every message
+// of a page, delivered or not, so that messages that wait do not hold up those behind them.
+func (r *Relay) relayFrom(teams *talk.Teams, lists map[string][]sessions.Info, from Host, st *Stats) {
+	for after := ""; ; {
+		out, more, err := from.TalkOutboxPage(after, PageBytes)
 		if tooOld(err) {
 			r.markOld(from.Name)
-			continue
+			return
 		}
 		if err != nil {
 			r.logf("%s: reading the outbox: %v", from.Name, err)
-			continue
+			return
 		}
 		var done []string
 		for _, o := range out {
@@ -166,8 +181,11 @@ func (r *Relay) Cycle() (Stats, error) {
 				r.logf("%s: acknowledging %d messages: %v", from.Name, len(done), err)
 			}
 		}
+		if !more || len(out) == 0 {
+			return
+		}
+		after = out[len(out)-1].Message.ID
 	}
-	return st, nil
 }
 
 type outcome int
@@ -323,8 +341,10 @@ type Local struct {
 	Store *talk.Store
 }
 
-func (l Local) List() ([]sessions.Info, error, error)             { return l.Machine.List() }
-func (l Local) TalkOutbox() ([]talk.Outgoing, error)              { return l.Store.Outbox() }
+func (l Local) List() ([]sessions.Info, error, error) { return l.Machine.List() }
+func (l Local) TalkOutboxPage(after string, maxBytes int64) ([]talk.Outgoing, bool, error) {
+	return l.Store.OutboxPage(after, maxBytes)
+}
 func (l Local) TalkAck(ids []string) error                        { l.Store.AckOutbox(ids); return nil }
 func (l Local) TalkDeliver(o talk.Outgoing) (talk.Message, error) { return l.Store.Deliver(o) }
 func (l Local) TalkDirectory(d talk.Directory) error              { return l.Store.SetDirectory(d) }

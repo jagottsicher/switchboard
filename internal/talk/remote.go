@@ -213,19 +213,39 @@ type Outgoing struct {
 
 // Outbox returns the messages waiting for the relay, oldest first.
 func (s *Store) Outbox() ([]Outgoing, error) {
+	out, _, err := s.OutboxPage("", 0)
+	return out, err
+}
+
+// encodedSize is about how many bytes n bytes of a file take in a protocol line: base64, and a
+// little JSON around it.
+func encodedSize(n int64) int64 { return (n+2)/3*4 + 64 }
+
+// OutboxPage returns the messages waiting for the relay whose ID sorts after after, oldest first,
+// as many as fit into maxBytes in the protocol, but always at least one. more reports that messages
+// were left out for lack of room. A maxBytes of 0 or less means no limit. Paging keeps a few large
+// messages, for instance for a host that is offline, from making the response too large to carry,
+// and from holding up the messages behind them.
+func (s *Store) OutboxPage(after string, maxBytes int64) (out []Outgoing, more bool, err error) {
 	entries, err := os.ReadDir(s.outboxDir())
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil, false, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	var out []Outgoing
+	// The names are the message IDs, which sort by time.
+	var names []string
 	for _, e := range entries {
-		if !strings.HasSuffix(e.Name(), ".json") {
-			continue
+		id, ok := strings.CutSuffix(e.Name(), ".json")
+		if ok && id > after {
+			names = append(names, e.Name())
 		}
-		data, err := os.ReadFile(filepath.Join(s.outboxDir(), e.Name()))
+	}
+	sort.Strings(names)
+	var used int64
+	for _, name := range names {
+		data, err := os.ReadFile(filepath.Join(s.outboxDir(), name))
 		if err != nil {
 			continue
 		}
@@ -233,6 +253,16 @@ func (s *Store) Outbox() ([]Outgoing, error) {
 		if json.Unmarshal(data, &o.Message) != nil {
 			continue
 		}
+		size := int64(len(data))
+		for _, f := range o.Message.Files {
+			if info, err := os.Stat(f); err == nil {
+				size += encodedSize(info.Size())
+			}
+		}
+		if maxBytes > 0 && len(out) > 0 && used+size > maxBytes {
+			return out, true, nil
+		}
+		used += size
 		for _, f := range o.Message.Files {
 			if b, err := os.ReadFile(f); err == nil {
 				o.Files = append(o.Files, File{Name: filepath.Base(f), Data: b})
@@ -240,8 +270,7 @@ func (s *Store) Outbox() ([]Outgoing, error) {
 		}
 		out = append(out, o)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Message.ID < out[j].Message.ID })
-	return out, nil
+	return out, false, nil
 }
 
 // AckOutbox removes the messages with the given IDs from the outbox.

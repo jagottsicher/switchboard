@@ -3,6 +3,8 @@ package relay
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -31,7 +33,9 @@ func (m *machine) List() ([]sessions.Info, error, error) {
 	}
 	return out, nil, nil
 }
-func (m *machine) TalkOutbox() ([]talk.Outgoing, error) { return m.store.Outbox() }
+func (m *machine) TalkOutboxPage(after string, max int64) ([]talk.Outgoing, bool, error) {
+	return m.store.OutboxPage(after, max)
+}
 func (m *machine) TalkAck(ids []string) error {
 	if m.ackFails > 0 {
 		m.ackFails--
@@ -248,7 +252,9 @@ type outboxOverride struct {
 	out []talk.Outgoing
 }
 
-func (o outboxOverride) TalkOutbox() ([]talk.Outgoing, error) { return o.out, nil }
+func (o outboxOverride) TalkOutboxPage(string, int64) ([]talk.Outgoing, bool, error) {
+	return o.out, false, nil
+}
 
 func TestOfflineHostsAndRetries(t *testing.T) {
 	w := newWorld(t)
@@ -367,8 +373,8 @@ func TestTheTeamsOfTheRelayDecideAboutWaking(t *testing.T) {
 // oldMachine is a host whose switchboard knows nothing of talking across hosts.
 type oldMachine struct{ *machine }
 
-func (oldMachine) TalkOutbox() ([]talk.Outgoing, error) {
-	return nil, fmt.Errorf("unknown operation %q", "talk_outbox")
+func (oldMachine) TalkOutboxPage(string, int64) ([]talk.Outgoing, bool, error) {
+	return nil, false, fmt.Errorf("unknown operation %q", "talk_outbox")
 }
 func (oldMachine) TalkAck([]string) error { return fmt.Errorf("unknown operation %q", "talk_ack") }
 func (oldMachine) TalkDeliver(talk.Outgoing) (talk.Message, error) {
@@ -385,8 +391,10 @@ type oldRemote struct{ *machine }
 // host.Remote wraps talk.ErrTooOld; TestRemoteWithoutTheOperation in internal/host checks that it does.
 var errRemoteTooOld = fmt.Errorf("boxb: %w", talk.ErrTooOld)
 
-func (oldRemote) TalkOutbox() ([]talk.Outgoing, error) { return nil, errRemoteTooOld }
-func (oldRemote) TalkAck([]string) error               { return errRemoteTooOld }
+func (oldRemote) TalkOutboxPage(string, int64) ([]talk.Outgoing, bool, error) {
+	return nil, false, errRemoteTooOld
+}
+func (oldRemote) TalkAck([]string) error { return errRemoteTooOld }
 func (oldRemote) TalkDeliver(talk.Outgoing) (talk.Message, error) {
 	return talk.Message{}, errRemoteTooOld
 }
@@ -511,5 +519,38 @@ func TestBounceWaitsForItsNote(t *testing.T) {
 	notes, _ := w.laptop.store.Messages("1.api", false, true)
 	if len(notes) != 1 {
 		t.Errorf("notes %+v", notes)
+	}
+}
+
+// Large messages for a host that is offline come first in the outbox: they must not keep a small
+// one for a host that is online from being delivered in the same cycle.
+func TestPagesDoNotStarveLaterMessages(t *testing.T) {
+	w := newWorld(t)
+	w.teams.Teams = append(w.teams.Teams, talk.Team{Name: "z", Members: []string{"api", "boxc:db"}, Allow: "talk"})
+	w.cycle(t)
+	orig := PageBytes
+	t.Cleanup(func() { PageBytes = orig })
+	PageBytes = 400 << 10
+	big := filepath.Join(t.TempDir(), "big.bin")
+	os.WriteFile(big, make([]byte, 300<<10), 0o600)
+	for range 3 {
+		if _, err := w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "big", talk.SendOptions{Files: []string{big}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := w.laptop.store.Send(&talk.Teams{}, "1.api", "boxc:db", "small", talk.SendOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	w.boxb.offline = true
+	if st := w.cycle(t); st.Delivered != 1 || st.Waiting != 3 {
+		t.Errorf("stats %+v, want the small one delivered and three waiting", st)
+	}
+	if n, _, _ := w.boxc.store.Unread("9.db"); n != 1 {
+		t.Errorf("%d unread on boxc, want 1", n)
+	}
+	// Back online: all three arrive, page by page, in one cycle.
+	w.boxb.offline = false
+	if st := w.cycle(t); st.Delivered != 3 {
+		t.Errorf("stats %+v after boxb came back", st)
 	}
 }

@@ -54,6 +54,8 @@ type Remote struct {
 	lines  chan []byte
 	stderr *bytes.Buffer
 	nextID int
+	// readErr is the error that ended reading the answers, set before lines is closed.
+	readErr *error
 
 	failedAt time.Time // when the connection last failed
 	lastErr  error
@@ -154,6 +156,7 @@ func (r *Remote) start() error {
 		return fmt.Errorf("%s: starting ssh: %w", r.name, err)
 	}
 	lines := make(chan []byte, 1)
+	readErr := new(error)
 	go func() {
 		defer close(lines)
 		sc := bufio.NewScanner(stdout)
@@ -161,8 +164,9 @@ func (r *Remote) start() error {
 		for sc.Scan() {
 			lines <- append([]byte(nil), sc.Bytes()...)
 		}
+		*readErr = sc.Err()
 	}()
-	r.cmd, r.stdin, r.lines, r.stderr = cmd, stdin, lines, stderr
+	r.cmd, r.stdin, r.lines, r.stderr, r.readErr = cmd, stdin, lines, stderr, readErr
 
 	var line []byte
 	select {
@@ -239,7 +243,30 @@ func (r *Remote) Close() error {
 
 // call sends req and returns the response. Requests are sent one at a time over the same
 // connection; a broken connection is reopened by the next call.
-func (r *Remote) call(req request) (response, error) {
+func (r *Remote) call(req request) (response, error) { return r.callFor(req, callTimeout) }
+
+// minRate is the slowest link a transfer is given time for, in bytes per second.
+const minRate = 128 << 10
+
+// transferTime is how long payload bytes may take on top of callTimeout.
+func transferTime(payload int64) time.Duration {
+	return time.Duration(payload/minRate+1) * time.Second
+}
+
+// readFailed returns the error that ended reading the answers, if reading failed for another
+// reason than the end of the connection.
+func (r *Remote) readFailed() error {
+	if r.readErr == nil || *r.readErr == nil {
+		return nil
+	}
+	if errors.Is(*r.readErr, bufio.ErrTooLong) {
+		return fmt.Errorf("%s: an answer was longer than %d MB", r.name, maxLine>>20)
+	}
+	return fmt.Errorf("%s: reading the answer: %w", r.name, *r.readErr)
+}
+
+// callFor is call with timeout for writing the request and reading the response together.
+func (r *Remote) callFor(req request, timeout time.Duration) (response, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.cmd == nil {
@@ -258,18 +285,38 @@ func (r *Remote) call(req request) (response, error) {
 	if err != nil {
 		return response{}, err
 	}
-	if _, err := r.stdin.Write(append(data, '\n')); err != nil {
-		return response{}, r.fail(nil)
+	deadline := time.NewTimer(timeout)
+	defer deadline.Stop()
+	noAnswer := func() error {
+		return r.fail(fmt.Errorf("%s: %w (waited %s)", r.name, ErrNoAnswer, timeout))
+	}
+	// A large request on a stalled link blocks the write; the deadline covers it too.
+	written := make(chan error, 1)
+	stdin := r.stdin
+	go func() {
+		_, err := stdin.Write(append(data, '\n'))
+		written <- err
+	}()
+	select {
+	case err := <-written:
+		if err != nil {
+			return response{}, r.fail(nil)
+		}
+	case <-deadline.C:
+		return response{}, noAnswer()
 	}
 	var line []byte
 	select {
 	case l, ok := <-r.lines:
 		if !ok {
+			if err := r.readFailed(); err != nil {
+				return response{}, r.fail(err)
+			}
 			return response{}, r.fail(nil)
 		}
 		line = l
-	case <-time.After(callTimeout):
-		return response{}, r.fail(fmt.Errorf("%s: %w (waited %s)", r.name, ErrNoAnswer, callTimeout))
+	case <-deadline.C:
+		return response{}, noAnswer()
 	}
 	var resp response
 	if err := json.Unmarshal(line, &resp); err != nil || resp.ID != req.ID {
@@ -312,8 +359,19 @@ func (r *Remote) Find(query string) (screen.Session, int, error) {
 
 // TalkOutbox returns the messages in the outbox of the host, for a relay.
 func (r *Remote) TalkOutbox() ([]talk.Outgoing, error) {
-	resp, err := r.call(request{Op: opTalkOutbox})
-	return resp.Outbox, err
+	out, _, err := r.TalkOutboxPage("", 0)
+	return out, err
+}
+
+// TalkOutboxPage returns one page of the outbox of the host, see talk.Store.OutboxPage. A host
+// with an older switchboard returns the whole outbox, and more is false.
+func (r *Remote) TalkOutboxPage(after string, maxBytes int64) ([]talk.Outgoing, bool, error) {
+	timeout := callTimeout
+	if maxBytes > 0 {
+		timeout += transferTime(maxBytes)
+	}
+	resp, err := r.callFor(request{Op: opTalkOutbox, After: after, MaxBytes: maxBytes}, timeout)
+	return resp.Outbox, resp.More, err
 }
 
 // TalkAck removes delivered messages from the outbox of the host.
@@ -324,7 +382,11 @@ func (r *Remote) TalkAck(ids []string) error {
 
 // TalkDeliver puts a message into a mailbox on the host.
 func (r *Remote) TalkDeliver(o talk.Outgoing) (talk.Message, error) {
-	resp, err := r.call(request{Op: opTalkDeliver, Outgoing: &o})
+	var payload int64
+	for _, f := range o.Files {
+		payload += int64(len(f.Data))
+	}
+	resp, err := r.callFor(request{Op: opTalkDeliver, Outgoing: &o}, callTimeout+transferTime(payload*4/3))
 	if resp.Message == nil {
 		return talk.Message{}, err
 	}
