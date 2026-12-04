@@ -15,6 +15,9 @@ import (
 var (
 	hardcopyTimeout = 2 * time.Second
 	hardcopyPoll    = 10 * time.Millisecond
+	// hardcopyStable is how many polls in a row the size must stay the same. screen may write a
+	// large hardcopy in parts, with pauses longer than one poll on a busy machine.
+	hardcopyStable = 5
 )
 
 // Hardcopy reads the contents of window window of session id, including scrollback. Trailing
@@ -106,16 +109,22 @@ func privateTempDir() (string, error) {
 	return os.MkdirTemp(base, "hardcopy-")
 }
 
-// waitForFile waits until the file exists and its size is unchanged between two polls.
+// waitForFile waits until the file has content and its size has stayed the same for
+// hardcopyStable polls. screen creates the file before it writes it, and a finished hardcopy is
+// never empty: it has a line break for every row, even of an empty screen.
 func waitForFile(path string) ([]byte, error) {
 	deadline := time.Now().Add(hardcopyTimeout)
-	lastSize := int64(-1)
+	lastSize, same := int64(-1), 0
 	for {
-		if info, err := os.Stat(path); err == nil {
+		if info, err := os.Stat(path); err == nil && info.Size() > 0 {
 			if info.Size() == lastSize {
+				same++
+			} else {
+				lastSize, same = info.Size(), 0
+			}
+			if same >= hardcopyStable-1 {
 				return os.ReadFile(path)
 			}
-			lastSize = info.Size()
 		}
 		if time.Now().After(deadline) {
 			return nil, fmt.Errorf("no file after %s", hardcopyTimeout)

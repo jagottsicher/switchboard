@@ -178,3 +178,47 @@ func TestDraftInTheInputLine(t *testing.T) {
 		}
 	}
 }
+
+// insertAboveBox puts line into the transcript, right above the top border of the input box.
+func insertAboveBox(t *testing.T, lines []string, line string) []string {
+	t.Helper()
+	for i := len(lines) - 1; i >= 0; i-- {
+		if isInputLine(lines[i]) {
+			out := append([]string{}, lines[:i-1]...)
+			out = append(out, line)
+			return append(out, lines[i-1:]...)
+		}
+	}
+	t.Fatal("no input line")
+	return nil
+}
+
+// The agent may well talk about "esc to interrupt": that text in its transcript does not make
+// an idle agent a working one.
+func TestTranscriptTextAboutEscIsNotWork(t *testing.T) {
+	for _, name := range []string{"idle", "idle-draft", "utf8-idle"} {
+		for _, text := range []string{
+			"⏺ To stop me, press esc to interrupt it.",
+			"  You can always press esc to interrupt",
+		} {
+			lines := insertAboveBox(t, fixture(t, name), text)
+			if got, ok := Detect(lines); !ok || got.Status != state.StatusIdle {
+				t.Errorf("%s with %q: %+v, want idle", name, text, got)
+			}
+		}
+	}
+}
+
+// Older versions of the agent show "esc to interrupt" in the spinner line above the input box,
+// not below it: that still means work.
+func TestSpinnerAboveTheBoxIsWork(t *testing.T) {
+	for _, spinner := range []string{
+		"✻ Cogitating… (12s · ↑ 1.2k tokens · esc to interrupt)",
+		"* Thinking… (3s · esc to interrupt)",
+	} {
+		lines := insertAboveBox(t, fixture(t, "idle"), spinner)
+		if got, ok := Detect(lines); !ok || got.Status != state.StatusWorking {
+			t.Errorf("spinner %q: %+v, want working", spinner, got)
+		}
+	}
+}

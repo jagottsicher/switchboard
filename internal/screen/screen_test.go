@@ -199,3 +199,25 @@ func TestScreenThatDoesNotAnswer(t *testing.T) {
 		t.Errorf("took %s", d)
 	}
 }
+
+// screen creates the hardcopy file before it writes it, and may write it in parts. An empty or
+// half-written file must not be taken for the screen.
+func TestWaitForFileWaitsForTheWholeHardcopy(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hardcopy")
+	if err := os.WriteFile(path, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	go func() {
+		time.Sleep(50 * time.Millisecond)
+		f, _ := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0)
+		f.WriteString("first half\n")
+		f.Sync()
+		time.Sleep(15 * time.Millisecond)
+		f.WriteString("second half\n")
+		f.Close()
+	}()
+	data, err := waitForFile(path)
+	if err != nil || string(data) != "first half\nsecond half\n" {
+		t.Errorf("waitForFile() = %q, %v", data, err)
+	}
+}
