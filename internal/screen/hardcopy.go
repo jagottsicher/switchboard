@@ -118,15 +118,24 @@ func privateTempDir() (string, error) {
 // waitForFile waits until the file has content and its size has stayed the same for stable
 // polls. screen creates the file before it writes it, and a finished hardcopy is
 // never empty: it has a line break for every row, even of an empty screen.
+// fileSize is swappable so that tests can play how screen writes a file.
+var fileSize = func(path string) (int64, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return 0, err
+	}
+	return info.Size(), nil
+}
+
 func waitForFile(path string, stable int) ([]byte, error) {
 	deadline := time.Now().Add(hardcopyTimeout)
 	lastSize, same := int64(-1), 0
 	for {
-		if info, err := os.Stat(path); err == nil && info.Size() > 0 {
-			if info.Size() == lastSize {
+		if size, err := fileSize(path); err == nil && size > 0 {
+			if size == lastSize {
 				same++
 			} else {
-				lastSize, same = info.Size(), 0
+				lastSize, same = size, 0
 			}
 			if same >= stable-1 {
 				return os.ReadFile(path)

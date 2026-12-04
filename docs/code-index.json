@@ -638,8 +638,8 @@
     },
     {
       "path": "internal/screen/hardcopy.go",
-      "size": 5234,
-      "sha256": "556be2d386eeab88703810788c6ebcc4da6e5f00c93e363f27a0c04756628a18"
+      "size": 5430,
+      "sha256": "2ba2f99c68ccc04d9643847a406ed54a879dd107e7b8c25f652b9fbb2b8a610a"
     },
     {
       "path": "internal/screen/integration_test.go",
@@ -658,8 +658,8 @@
     },
     {
       "path": "internal/screen/screen_test.go",
-      "size": 7408,
-      "sha256": "910aab9b8b8b810fa5896ec1dbad8f855e674181fef1172b019afdd06fe5ea97"
+      "size": 7981,
+      "sha256": "3af18997bdf4b8c09a15bc12d7d65d3db839e3184f6d575155bf03f3f0b9d0df"
     },
     {
       "path": "internal/screen/session.go",
@@ -9966,23 +9966,30 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
+      "name": "fileSize",
+      "kind": "var",
+      "line": 122
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/hardcopy.go",
       "name": "waitForFile",
       "kind": "function",
-      "line": 121
+      "line": 130
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "trimLines",
       "kind": "function",
-      "line": 143
+      "line": 152
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/hardcopy.go",
       "name": "Tail",
       "kind": "function",
-      "line": 155
+      "line": 164
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -10332,7 +10339,7 @@
       "file": "internal/screen/screen_test.go",
       "name": "TestWaitForFileWaitsForTheWholeHardcopy",
       "kind": "function",
-      "line": 205
+      "line": 206
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -15528,5 +15535,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "3b9f59aee8a6164660757308945b9d364c574a5c96d9dbc8bde3bb9cb26909c3"
+  "merkle_root": "22349dfdeb86f65f1a67d7ae42133f0529b380a1947ef067de6389b1ccb79371"
 }
