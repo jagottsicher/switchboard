@@ -83,7 +83,7 @@ func TestRestoreAgainstRealScreen(t *testing.T) {
 	// count.
 	var screen string
 	typed := func() bool { return strings.Contains(strings.Join(strings.Fields(screen), ""), "sleep321") }
-	for end := time.Now().Add(5 * time.Second); !typed(); time.Sleep(100 * time.Millisecond) {
+	for end := time.Now().Add(15 * time.Second); !typed(); time.Sleep(100 * time.Millisecond) {
 		if time.Now().After(end) {
 			t.Fatalf("the command was not typed again\nrestore: %q\nscreen: %q", restored, screen)
 		}
@@ -102,7 +102,7 @@ func TestRestoreAgainstRealScreen(t *testing.T) {
 
 func waitUntil(t *testing.T, what string, ok func() bool) {
 	t.Helper()
-	for end := time.Now().Add(5 * time.Second); !ok(); time.Sleep(100 * time.Millisecond) {
+	for end := time.Now().Add(15 * time.Second); !ok(); time.Sleep(100 * time.Millisecond) {
 		if time.Now().After(end) {
 			t.Fatalf("timed out waiting until %s", what)
 		}

@@ -29,11 +29,13 @@ func newHookCmd() *cobra.Command {
 			"and always exits with status 0. Problems are logged to hook.log in the state directory.",
 		DisableFlagParsing: true,
 		SilenceErrors:      true,
-		Run: func(cmd *cobra.Command, args []string) {
+		SilenceUsage:       true,
+		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) > 0 && (args[0] == "wake" || args[0] == "remind") {
-				os.Exit(mailHook(args[0], os.Stdin, os.Stdout, os.Stderr))
+				return exitWith(mailHook(args[0], cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr()))
 			}
-			hook.Run(os.Stdin, os.Getenv)
+			hook.Run(cmd.InOrStdin(), os.Getenv)
+			return nil
 		},
 	}
 }
@@ -89,10 +91,8 @@ func newStatusLineCmd() *cobra.Command {
 		Args:          cobra.NoArgs,
 		SilenceErrors: true,
 		SilenceUsage:  true,
-		Run: func(cmd *cobra.Command, _ []string) {
-			if code := hook.RunStatusLine(os.Stdin, os.Stdout, os.Stderr, os.Getenv, then); code != 0 {
-				os.Exit(code)
-			}
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return exitWith(hook.RunStatusLine(cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr(), os.Getenv, then))
 		},
 	}
 	cmd.Flags().StringVar(&then, "then", "", "status line command to run with the same input")

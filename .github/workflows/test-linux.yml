@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
           go-version-file: go.mod
+      - name: go.mod and go.sum are tidy
+        run: go mod tidy -diff
       - name: go vet
         run: go vet ./...
       - name: go vet (README demo generator)
@@ -33,3 +35,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y screen && screen -v
       - name: integration tests
         run: go test -race -tags integration -count=1 -timeout 20m ./...
+
+  # Known vulnerabilities in the dependencies or the standard library that the code reaches.
+  # A separate job, so that the test results show also when it fails.
+  vulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...

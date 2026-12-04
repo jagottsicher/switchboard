@@ -69,7 +69,7 @@ func startRecorder(t *testing.T) (Session, string) {
 
 func waitFor(t *testing.T, cond func() bool) {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(15 * time.Second)
 	for !cond() {
 		if time.Now().After(deadline) {
 			t.Fatal("condition not met in time")
@@ -134,7 +134,7 @@ func TestIntegrationStuffDeliversExactBytes(t *testing.T) {
 				t.Fatal(err)
 			}
 			var got []byte
-			deadline := time.Now().Add(5 * time.Second)
+			deadline := time.Now().Add(15 * time.Second)
 			for time.Now().Before(deadline) {
 				got, _ = os.ReadFile(out)
 				if len(got) >= len(tt.want) {

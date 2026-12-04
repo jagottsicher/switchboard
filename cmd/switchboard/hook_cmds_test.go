@@ -2,11 +2,14 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 func TestHooksPrintForEveryAgent(t *testing.T) {
@@ -165,5 +168,55 @@ func TestHooksInstallDoesNotOverwriteChangesMadeMeanwhile(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(settings); string(data) != `{"model":"changed meanwhile"}` {
 		t.Errorf("settings were overwritten: %s", data)
+	}
+}
+
+// The commands the agent runs print nothing (their output can end up in the agent's context)
+// and succeed, whatever their input.
+func TestAgentCommandsPrintNothingAndSucceed(t *testing.T) {
+	isolate(t)
+	t.Setenv("STY", "4242.cli-hook")
+	t.Setenv("WINDOW", "0")
+	cases := []struct {
+		name  string
+		stdin string
+		args  []string
+	}{
+		{"event", `{"hook_event_name":"UserPromptSubmit","session_id":"s","cwd":"/tmp"}`, []string{"hook"}},
+		{"broken input", `{not json`, []string{"hook"}},
+		{"unknown event", `{"hook_event_name":"Whatever"}`, []string{"hook"}},
+		{"remind without mail", `{}`, []string{"hook", "remind"}},
+		{"wake without mail outside screen", `{}`, []string{"hook", "wake"}},
+		{"status line", `{"model":{"display_name":"x"}}`, []string{"statusline"}},
+		{"status line with broken input", `{not json`, []string{"statusline"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if c.name == "wake without mail outside screen" {
+				t.Setenv("STY", "")
+			}
+			out, err := run(t, c.stdin, c.args...)
+			if err != nil || out != "" {
+				t.Errorf("%v: %v, output %q", c.args, err, out)
+			}
+		})
+	}
+	// The first event was stored for the session.
+	store, err := state.Open("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec, ok, err := store.Get("4242.cli-hook"); err != nil || !ok || rec.Status != state.StatusWorking {
+		t.Errorf("stored record: %+v %v %v", rec, ok, err)
+	}
+}
+
+func TestExitWith(t *testing.T) {
+	if exitWith(0) != nil {
+		t.Error("status 0 is an error")
+	}
+	var code exitCode
+	if err := exitWith(2); !errors.As(err, &code) || code != 2 {
+		t.Errorf("exitWith(2) = %v", err)
 	}
 }
