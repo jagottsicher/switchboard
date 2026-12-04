@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -800,6 +800,9 @@ systemctl --user enable --now switchboard-relay
 
 - 릴레이는 각 보낸 쪽의 호스트를 메시지를 가져온 호스트를 기준으로 직접 기록합니다. 에이전트가 다른 호스트에
   있다고 사칭할 수 없습니다.
+- 다른 호스트에서 어떤 세션에도 속하지 않은 셸이 보낸 메시지는 그 호스트의 세션 중 하나가 대화할 수 있는
+  세션에만 전달되고, 그 세션 중 하나가 깨울 수 있는 경우에만 깨웁니다. 릴레이가 실행되는 머신 자체의 셸은
+  어떤 세션에든 쓸 수 있습니다.
 - 호스트에 접속할 수 없으면 그 호스트의 메시지는 기다리고, 그 호스트로 가는 메시지는 호스트가 돌아올 때까지
   다시 시도됩니다. 24시간이 지나거나, 받는 세션이 끝났거나 이를 허용하는 팀이 없으면 즉시, 보낸 쪽은
   switchboard로부터 메시지가 전달되지 않았다는 안내를 받습니다.

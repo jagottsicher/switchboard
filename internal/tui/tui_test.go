@@ -304,6 +304,32 @@ func TestViewFitsTheTerminal(t *testing.T) {
 	}
 }
 
+func TestSessionColumnIsOneWiderThanItsWidestEntry(t *testing.T) {
+	setup(t)
+	long := "4711." + strings.Repeat("a-very-long-session-name-", 2) + "end"
+	m := loaded(t, "", plain(long), plain("12.x"))
+	m, _ = update(t, m, tea.WindowSizeMsg{Width: 160, Height: 20})
+	if got, want := m.sessionWidth(), len(long)+1; got != want {
+		t.Errorf("session column is %d wide, want %d", got, want)
+	}
+	if !strings.Contains(m.View(), long+" ") {
+		t.Errorf("the long identifier is not shown in full with a space after it:\n%s", m.View())
+	}
+
+	m = loaded(t, "", plain("12.x"))
+	m, _ = update(t, m, tea.WindowSizeMsg{Width: 160, Height: 20})
+	if got, want := m.sessionWidth(), len("SESSION")+1; got != want {
+		t.Errorf("with short identifiers the column is %d wide, want %d", got, want)
+	}
+
+	// A window too narrow for all columns cuts the column instead of pushing the others out.
+	m = loaded(t, "", plain(long))
+	m, _ = update(t, m, tea.WindowSizeMsg{Width: 50, Height: 20})
+	if got, want := m.sessionWidth(), 50-colMarker-colStatus-colAge-colScreen-4*gap; got != want {
+		t.Errorf("in a narrow window the column is %d wide, want %d", got, want)
+	}
+}
+
 func TestScrollKeepsCursorVisible(t *testing.T) {
 	setup(t)
 	var infos []sessions.Info

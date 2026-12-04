@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -897,6 +897,9 @@ camino de vuelta.
 
 - El relay marca él mismo el host de cada remitente, a partir del host del que recogió el
   mensaje. Un agente no puede afirmar que está en otro host.
+- Un mensaje desde una shell fuera de cualquier sesión en otro host solo llega a las sesiones con
+  las que puede hablar alguna sesión de ese host, y solo despierta donde una de ellas lo haría. Una
+  shell en la propia máquina del relay puede escribir a cualquier sesión.
 - Si no se puede llegar a un host, sus mensajes esperan, y los mensajes dirigidos a él se
   reintentan hasta que vuelva. Tras 24 horas, o al instante si la sesión receptora ha terminado o
   ningún equipo lo permite, el remitente recibe una nota de switchboard de que el mensaje no se
