@@ -3,7 +3,8 @@
 #
 # It builds go-callvis at a pinned commit, with a patch that makes its output reproducible (see
 # .github/callgraph-patches/README.md), in a temporary directory, and runs it on the repository.
-# The CI workflow "Callgraph" runs the same script and fails if the committed file differs.
+# The CI workflow "Callgraph and code index" runs the same script and fails if
+# scripts/callgraph-check.sh finds that the committed file shows a different graph.
 #
 # The patch and the approach are taken from github.com/jagottsicher/breakthrough (Apache-2.0,
 # same author).

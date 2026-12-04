@@ -26,7 +26,7 @@ jobs:
         run: ./scripts/callgraph.sh
       - name: Verify the committed callgraph
         run: |
-          if ! git diff --quiet -- docs/images/callgraph.svg; then
+          if ! ./scripts/callgraph-check.sh; then
             echo "::error::docs/images/callgraph.svg is out of date; run ./scripts/callgraph.sh and commit the result"
             exit 1
           fi

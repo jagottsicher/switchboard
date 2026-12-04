@@ -3,8 +3,8 @@
   "files": [
     {
       "path": ".github/callgraph-patches/README.md",
-      "size": 1651,
-      "sha256": "3af1b17c039a7af191f6dad3ed1c59a4d68402b58876752ab8a84e761e7ea9f7"
+      "size": 1897,
+      "sha256": "e89af50db6036519834bb0ce5787a8361ee3ada5f737bd30e19f0602531c107c"
     },
     {
       "path": ".github/callgraph-patches/go-callvis-determinism.patch",
@@ -13,8 +13,8 @@
     },
     {
       "path": ".github/workflows/callgraph.yml",
-      "size": 1695,
-      "sha256": "bcbd343b055de1736b75797d4aa66a88a13b706a00fe4efb1c5fc812a6c3412c"
+      "size": 1678,
+      "sha256": "7dadf03aab89744db434c577ee5672a4f6ad4eb89b5e8d848debaa40dc31912e"
     },
     {
       "path": ".github/workflows/release.yml",
@@ -947,9 +947,14 @@
       "sha256": "dd27a62c94711feaa50ccab9540aed1485939476f4b7675372d5550a16f70a41"
     },
     {
+      "path": "scripts/callgraph-check.sh",
+      "size": 897,
+      "sha256": "b793bc172661d2bc5df0de98e4f504b33123af41c7e27342555a4d4c5e519d09"
+    },
+    {
       "path": "scripts/callgraph.sh",
-      "size": 1384,
-      "sha256": "9e34c57b59eb538e02299183be44348d4c711e40c6b9d5e7772e65fd39b596d9"
+      "size": 1455,
+      "sha256": "1543d0d2c7dcbfcdf41f68798f357213e7e34277b94635b41ee971f706b0cb20"
     }
   ],
   "packages": [
@@ -17077,5 +17082,5 @@
       "line": 176
     }
   ],
-  "merkle_root": "fcaaffdbdd2b159d4c248c9e7550bb3765ecbc1c8130fdac8e3ebbd4aef62d06"
+  "merkle_root": "5217722918dd66144663be86e5a25be931d4ffbf617179d0475d0f6a5ca82053"
 }
