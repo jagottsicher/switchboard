@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -557,6 +557,7 @@ systemctl --user enable --now switchboard-relay
   ```
 
 - リレーは各送信者のホストを、メッセージを取得したホストから自ら付与します。エージェントが別のホストにいると偽ることはできません。
+- 別のホストで、どのセッションにも属さないシェルから送られたメッセージは、そのホストのいずれかのセッションが話せるセッションにだけ届き、そのうちのいずれかが起こす場合にだけ相手を起こします。リレーを実行しているマシン自身のシェルは、どのセッションにも書き込めます。
 - ホストに到達できない場合、そのホストのメッセージは待機し、そのホスト宛てのメッセージは復帰するまで再試行されます。24 時間後、あるいは受信側のセッションが終了したかどのチームもそれを許可していない場合は即座に、送信者に switchboard から、メッセージが配信されなかったことを知らせるメモが届きます。
 - 配信後に接続が切れた場合、リレーがメッセージを再配信することがあります。受信者はすでに持っているものを破棄します。
 - ホストをまたいだ `see` では、エージェントのステータス、現在のメッセージ、ディレクトリが表示されます。画面と履歴はそのホストにとどまります。

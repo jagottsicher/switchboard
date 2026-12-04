@@ -88,6 +88,9 @@ Agents in a team see each other and exchange messages and files through `switchb
   each sender from the connection it fetched the message from, so an agent cannot claim another
   host. Within a host, the same limits as above apply: anything running as the user on a host
   can put messages into that host's outbox in the name of any of its sessions, and the relay
-  delivers what the teams allow for that session. A host whose user account is compromised can
-  therefore reach every agent that its sessions may talk to. File names from other hosts are
+  delivers what the teams allow for that session. A message from a shell outside any session on
+  another host is held to the same rule: it reaches only the sessions that one of that host's
+  sessions may talk to, and wakes only where one of them would. A host whose user account is
+  compromised can therefore reach every agent that its sessions may talk to, and no other. Only a
+  shell on the relay's own machine may write to any session. File names from other hosts are
   reduced to a safe base name before they are written.

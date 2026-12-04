@@ -166,6 +166,67 @@ func TestTheRelayDecides(t *testing.T) {
 	}
 }
 
+// A shell outside any session on another host may belong to someone else. It reaches only the
+// sessions that a session of its host may talk to, and wakes only where one of them would, while
+// a shell on the relay's own machine may still write to anyone.
+func TestShellMessagesAreCheckedAgainstTheTeams(t *testing.T) {
+	w := newWorld(t)
+	w.laptop.sessions = append(w.laptop.sessions, "2.secret")
+	w.teams.Teams = append(w.teams.Teams, talk.Team{Name: "private", Members: []string{"api", "secret"}, Allow: "talk"})
+	w.cycle(t)
+	// shell puts a message from a shell into the outbox of m, as a host whose owner wrote its
+	// directory by hand might.
+	shell := func(m *machine, host, session string) {
+		t.Helper()
+		m.store.SetDirectory(talk.Directory{Self: "x", Updated: time.Now(), Agents: []talk.RemoteAgent{
+			{Host: host, Session: session, Name: "n", Access: map[string]string{}}}})
+		if _, err := m.store.Send(&talk.Teams{}, "", host+":"+session, "do this", talk.SendOptions{}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	unread := func(m *machine, session string) []talk.Message {
+		t.Helper()
+		msgs, _ := m.store.Messages(session, false, true)
+		return msgs
+	}
+
+	shell(w.boxb, "laptop", "2.secret") // boxb:web shares no team with secret
+	shell(w.boxc, "laptop", "1.api")    // boxc:db may not talk to api
+	if st := w.cycle(t); st.Bounced != 2 || st.Delivered != 0 {
+		t.Fatalf("stats %+v", st)
+	}
+	if msgs := unread(w.laptop, "2.secret"); len(msgs) != 0 {
+		t.Errorf("a shell of another host reached a session outside its teams: %+v", msgs)
+	}
+	if msgs := unread(w.laptop, "1.api"); len(msgs) != 0 {
+		t.Errorf("a shell of a host that may only see reached a session: %+v", msgs)
+	}
+
+	shell(w.boxb, "laptop", "1.api") // boxb:web may talk to api, and team x wakes it
+	if st := w.cycle(t); st.Delivered != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	if msgs := unread(w.laptop, "1.api"); len(msgs) != 1 || !msgs[0].Wake || msgs[0].From.Host != "boxb" {
+		t.Errorf("a shell message the teams allow: %+v", msgs)
+	}
+
+	// Without waking in the team that allows it, the private team of the receiver must not wake it.
+	w.teams.Teams[0].Wake = new(bool)
+	shell(w.boxb, "laptop", "1.api")
+	w.cycle(t)
+	if msgs := unread(w.laptop, "1.api"); len(msgs) != 1 || msgs[0].Wake {
+		t.Errorf("a shell message woke through a team its host is not in: %+v", msgs)
+	}
+
+	shell(w.laptop, "boxc", "9.db") // the relay's own machine: no team needed
+	if st := w.cycle(t); st.Delivered != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	if msgs := unread(w.boxc, "9.db"); len(msgs) != 1 {
+		t.Errorf("a shell of the relay's machine was refused: %+v", msgs)
+	}
+}
+
 func TestSenderHostIsStampedByTheRelay(t *testing.T) {
 	w := newWorld(t)
 	w.cycle(t)
