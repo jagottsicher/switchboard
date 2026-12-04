@@ -445,14 +445,16 @@ func (s *Store) Changed() time.Time {
 // OwnerName returns the name of the owner of this machine in the chat: configured, the [chat]
 // name of the configuration, if set, otherwise the login name. It is empty if there is none.
 func OwnerName(configured string) string {
-	if name := CleanName(configured); name != "" {
+	// "+" separates the two people in the name of a direct room.
+	clean := func(s string) string { return strings.ReplaceAll(CleanName(s), "+", "-") }
+	if name := clean(configured); name != "" {
 		return name
 	}
-	if name := CleanName(os.Getenv("USER")); name != "" {
+	if name := clean(os.Getenv("USER")); name != "" {
 		return name
 	}
 	if u, err := user.Current(); err == nil {
-		return CleanName(u.Username)
+		return clean(u.Username)
 	}
 	return ""
 }

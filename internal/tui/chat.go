@@ -15,6 +15,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/guests"
+	"github.com/jagottsicher/switchboard/internal/sessions"
 )
 
 // The chat between people is closed at first; the title and the rows of the sessions show
@@ -103,13 +104,20 @@ func (m Model) chatRoom() string {
 		return chat.DirectRoom(m.chat.me, m.chat.peer)
 	}
 	s, ok := m.current()
-	if !ok {
-		return ""
-	}
-	if m.guest != nil && m.access(s) < guests.View {
+	if !ok || !m.chatSession(s) {
 		return ""
 	}
 	return chat.SessionRoom(s.Key())
+}
+
+// chatSession reports whether s has a room the user may use: a session of this machine, which
+// a guest must be allowed to see. The chat of another host is read by the guests of that host,
+// so a room for its session here would reach nobody.
+func (m Model) chatSession(s sessions.Info) bool {
+	if s.Host != "" {
+		return false
+	}
+	return m.guest == nil || m.access(s) >= guests.View
 }
 
 // chatAllowed returns the check whether the user may read and write a room now. For a guest it
@@ -131,10 +139,12 @@ func (m Model) chatAllowed() func(room string) bool {
 func (m Model) chatSessionRooms() []string {
 	var rooms []string
 	for _, s := range m.all {
-		if m.guest == nil || m.access(s) >= guests.View {
+		if m.chatSession(s) {
 			rooms = append(rooms, chat.SessionRoom(s.Key()))
 		}
 	}
+	// Sorted, so that sessions that only change their order give the same rooms.
+	slices.Sort(rooms)
 	return rooms
 }
 
@@ -446,8 +456,10 @@ func (m Model) chatLines(rows, width int) []string {
 	body := rows - 2
 	var lines []string
 	switch {
+	case room == "" && !m.chat.direct:
+		lines = []string{styleDim.Render("Chat is for the sessions of this machine that you may see.")}
 	case room == "":
-		lines = []string{styleDim.Render("No room: select a session you may see.")}
+		lines = []string{styleDim.Render("Pick a person with tab.")}
 	case m.chat.room != room:
 		lines = []string{styleDim.Render("Reading the chat …")}
 	case len(m.chat.msgs) == 0:

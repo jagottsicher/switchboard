@@ -357,3 +357,40 @@ func hasEvent(entries []guests.Entry, event string) bool {
 	}
 	return false
 }
+
+// Sessions of other hosts have no room here: their guests read the chat of their own machine.
+func TestChatIsForSessionsOfThisMachine(t *testing.T) {
+	m, _ := chatModel(t, 100)
+	remote := agent("41207.billing", state.StatusIdle, "")
+	remote.Host = "pi"
+	m.hosts = append(m.hosts, "pi")
+	m, _ = update(t, m, sessionsMsg{host: "pi", infos: []sessions.Info{remote}})
+	for _, room := range m.chatSessionRooms() {
+		if strings.HasPrefix(room, "s:pi:") {
+			t.Errorf("room of a remote session: %q", room)
+		}
+	}
+	for m.selected != "pi:41207.billing" {
+		before := m.selected
+		m, _ = update(t, m, key("down"))
+		if m.selected == before {
+			t.Fatalf("pi:41207.billing not in the list: %q", m.selected)
+		}
+	}
+	m, _ = update(t, m, key("c"))
+	if m.chatRoom() != "" || !strings.Contains(ansi.Strip(m.View()), "sessions of this machine") {
+		t.Errorf("room %q, view %q", m.chatRoom(), ansi.Strip(m.View()))
+	}
+}
+
+// Sessions that only change their order do not make the chat read everything again.
+func TestChatRoomsKeyIgnoresOrder(t *testing.T) {
+	m, _ := chatModel(t, 100)
+	m.chatLoad(false)
+	key := m.chat.roomsKey
+	m, _ = update(t, m, sessionsMsg{infos: []sessions.Info{agent("2.b", state.StatusWaiting, ""), agent("1.a", state.StatusIdle, "")}})
+	m.chatLoad(false)
+	if m.chat.roomsKey != key {
+		t.Errorf("key changed with the order: %q -> %q", key, m.chat.roomsKey)
+	}
+}

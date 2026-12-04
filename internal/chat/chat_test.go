@@ -313,3 +313,9 @@ func TestConcurrentPostsFromProcesses(t *testing.T) {
 		seen[m.ID] = true
 	}
 }
+
+func TestOwnerNameHasNoPlus(t *testing.T) {
+	if got := OwnerName("a+b"); got != "a-b" || ValidRoom(DirectRoom(got, "anna")) != nil {
+		t.Errorf("OwnerName(a+b) = %q", got)
+	}
+}
