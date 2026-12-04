@@ -55,12 +55,12 @@ func TestAskOnExitAgainstRealScreen(t *testing.T) {
 					t.Fatal(err)
 				}
 				t.Cleanup(func() { exec.Command("screen", "-S", s.ID, "-X", "quit").Run() })
-				waitFor(t, c.name+": the question", func() bool {
-					return strings.Contains(screenText(s.ID), "Close this screen session? [y/N]")
+				// screen writes the hardcopy after the command returns, so a single read may come
+				// too early; everything that must show is checked in one wait.
+				waitFor(t, c.name+": the question and "+c.show, func() bool {
+					text := screenText(s.ID)
+					return strings.Contains(text, "Close this screen session? [y/N]") && strings.Contains(text, c.show)
 				})
-				if c.show != "" && !strings.Contains(screenText(s.ID), c.show) {
-					t.Errorf("%s: %q not shown:\n%s", c.name, c.show, screenText(s.ID))
-				}
 				if err := exec.Command("screen", "-S", s.ID, "-p", "0", "-X", "stuff", c.answer).Run(); err != nil {
 					t.Fatal(err)
 				}

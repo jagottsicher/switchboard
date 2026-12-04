@@ -513,8 +513,8 @@
     },
     {
       "path": "internal/host/ask_integration_test.go",
-      "size": 3349,
-      "sha256": "64082f204d90e3a873772cbc95af270fb988e139f57acf5ed36cfe540b8fba5c"
+      "size": 3420,
+      "sha256": "3adfa5585b3e31737f6a72c4d5fe380c7400fdb9aa736a926049371beac8b612"
     },
     {
       "path": "internal/host/host.go",
@@ -15060,5 +15060,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "83bdff193f48fa5c14488c96b957942a19cebb14454a0f291766604f82dcfa9a"
+  "merkle_root": "f7a71125cfcb5555b76bc14bf3355d6517113c03bdce37725e167d64f43d9aa1"
 }
