@@ -96,7 +96,8 @@ func TestStartAgent(t *testing.T) {
 		t.Errorf("started %v as %+v", started, s)
 	}
 	store, _ := state.Open("")
-	if rec, ok, _ := store.Get("9.api-agent-3"); !ok || !rec.Agent || rec.Cwd != repo || rec.Window != "0" {
+	if rec, ok, _ := store.Get("9.api-agent-3"); !ok || !rec.Agent || rec.Cwd != repo || rec.Window != "0" ||
+		rec.Command != wantCommand {
 		t.Errorf("record = %+v, %v", rec, ok)
 	}
 

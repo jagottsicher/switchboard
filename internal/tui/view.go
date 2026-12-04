@@ -490,6 +490,8 @@ func (m Model) footer() string {
 		hint := styleDim.Render("  enter send · esc cancel")
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
+	case modeRestore:
+		return m.restoreFooter()
 	}
 	access := guests.Attach
 	s, ok := m.current()
@@ -499,6 +501,10 @@ func (m Model) footer() string {
 		access = guests.None
 	}
 	var keys [][2]string
+	if n := m.restorableCount(); n > 0 && m.guest == nil {
+		// First, so that it is seen: after a restart, this is what to do.
+		keys = append(keys, [2]string{"R", fmt.Sprintf("restore %d", n)})
+	}
 	if ok && access >= guests.Send {
 		if n := min(len(choices(s)), 9); n > 0 {
 			keys = append(keys, [2]string{fmt.Sprintf("1-%d", n), "answer"})

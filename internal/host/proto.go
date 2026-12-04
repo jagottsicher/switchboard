@@ -8,6 +8,7 @@ import (
 	"io"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -53,6 +54,10 @@ const (
 	opStartShell  = "start_shell"
 	opCompleteDir = "complete_dir"
 	opToggleMouse = "toggle_mouse"
+	// Added for restoring sessions after a restart.
+	opRestorable    = "restorable"
+	opRestore       = "restore"
+	opRestoreForget = "restore_forget"
 )
 
 type request struct {
@@ -71,6 +76,8 @@ type request struct {
 	Command     string `json:"command,omitempty"`
 	// Size is the size for a new session. Servers before it was added ignore it.
 	Size *Size `json:"size,omitempty"`
+	// Names are the sessions to restore or forget.
+	Names []string `json:"names,omitempty"`
 	// For the relay of messages between hosts.
 	IDs       []string        `json:"ids,omitempty"`
 	Outgoing  *talk.Outgoing  `json:"outgoing,omitempty"`
@@ -98,6 +105,9 @@ type response struct {
 	Message *talk.Message   `json:"message,omitempty"`
 	Events  []state.Event   `json:"events,omitempty"`
 	Mouse   *bool           `json:"mouse,omitempty"` // mouse tracking after toggle_mouse
+	// Restorable and Restored answer restorable and restore.
+	Restorable []restore.Entry  `json:"restorable,omitempty"`
+	Restored   []restore.Result `json:"restored,omitempty"`
 }
 
 // Error codes for errors that the client must be able to tell apart.
@@ -214,6 +224,20 @@ func handle(h Host, req request) response {
 		}
 	case opCompleteDir:
 		resp.Lines, err = h.CompleteDir(req.Dir)
+	case opRestorable, opRestore, opRestoreForget:
+		r, ok := h.(Restorer)
+		if !ok {
+			err = fmt.Errorf("restoring sessions is not available here")
+			break
+		}
+		switch req.Op {
+		case opRestorable:
+			resp.Restorable, err = r.Restorable()
+		case opRestore:
+			resp.Restored, err = r.Restore(req.Names, req.size())
+		default:
+			err = r.Forget(req.Names)
+		}
 	default:
 		err = fmt.Errorf("unknown operation %q", req.Op)
 	}

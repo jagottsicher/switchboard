@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -39,6 +39,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - [交互式总览](#交互式总览)
 - [命令](#命令)
 - [智能体状态](#智能体状态)
+- [重启后恢复](#重启后恢复)
 - [通知](#通知)
 - [多台主机](#多台主机)
 - [相互对话的智能体](#相互对话的智能体)
@@ -62,6 +63,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - **启动智能体。** 在总览中按 `n`，会在你输入的目录中、在任意主机上的一个新的 detached 会话里启动智能体；
   `N` 则在那里启动一个普通 shell；`tab` 可补全目录；随后从配置档中选择智能体的命令（含参数和环境变量），或直接编辑。新会话以目录和其中运行的程序命名，并采用你终端的尺寸。
   `switchboard new` 在命令行上启动智能体。
+- **重启后接着干。** screen 会话无法在机器重启后存活。switchboard 会记住其中运行过什么，并用一个按键重新启动它们：每个会话都在原来的目录中、以原来的名称启动，智能体恢复它们的对话，其他命令则被输入到一个新的 shell 中。这同样适用于不是用 switchboard 启动的会话以及其他主机上的会话。
 - **监控多台机器。** 你通过 ssh 可达的其他主机上的会话会出现在同一个总览中，用法完全一样。
   `switchboard hosts install` 一步即可完成一台主机的设置。
 - **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒。限额、日志和暂停功能让这一切处于可控之中。
@@ -255,6 +257,7 @@ switchboard                                              # open the overview
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
 | `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在所选会话所在的主机上启动；`tab` 可补全目录 |
 | `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新 screen 会话 |
+| `R` | 重新启动主机重启前运行过的会话，需先用 `y` 确认；按 `f` 则改为忘掉它们（见[重启后恢复](#重启后恢复)） |
 | `1`–`9` | 用该选项回答等待中的智能体的对话框，需先用 `y` 确认其标签，或用 `t` 附加一段文字 |
 | `/` | 按会话名、状态、目录或消息筛选；`esc` 清除筛选 |
 | `a` | 只显示智能体，或显示所有会话 |
@@ -332,6 +335,7 @@ switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its la
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
+switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -434,6 +438,27 @@ switchboard notify --status idle "Build finished"
 这弥补了 hooks 无法报告的情况：用 Esc 中断或拒绝权限后，智能体不会再发送任何事件，但屏幕会重新显示输入行。它还能发现那些没有 hooks、也不是用 `switchboard new` 启动的会话中的智能体。当智能体的某个菜单（例如 `/config` 或 `/model`）处于打开状态时，状态为未知，因为这些菜单在智能体工作时也可以打开。
 
 不到五秒的 hook 事件优先于屏幕，因为屏幕会有延迟；超过五秒后，以识别出的屏幕为准。如果屏幕无法识别，则保留来自 hooks 和 `notify` 的状态。识别只使用底部几行中的纯文本，并在 Claude Code 2.1 上测试过；其他版本可能需要调整。
+
+## 重启后恢复
+
+机器重启时，screen 会话会随之结束。switchboard 每次列出某台主机的会话时都会记住它们：无论是在总览中、用 `list`，还是为另一台机器上的总览列出。智能体的 hooks 也会让它的条目保持最新。对于每个会话，switchboard 会保存其名称、目录以及主窗口中运行的内容，这些信息从会话的进程中读取：screen 直接运行的命令，或者窗口中 shell 前台运行的作业。这对 switchboard 启动的会话和手动启动的会话同样有效。
+
+当 switchboard 发现机器自那以后重启过，缺失的会话就会变为可恢复。机器仍在运行时结束的会话被视为有意结束，会被忘掉；名称再次运行的会话则视为已经回来；screen 默认分配的名称（例如 `pts-0.host`）不算在内，因为该终端上的下一个 screen 会得到同样的名称。随后总览会在按键帮助中提供 `R restore N`；在命令行上，`switchboard restore` 做同样的事：
+
+```sh
+switchboard restore -n                 # show what would be started
+switchboard restore                    # start all of them
+switchboard restore api-claude         # start one
+switchboard restore --all              # on this machine and all configured hosts
+switchboard restore --forget           # forget them instead
+```
+
+每个会话都会得到原来的名称和目录。screen 不接受作为新会话名称的名称（例如 `pts-0.host`），其中的点会被替换：`pts-0-host`。没有智能体的会话先启动，这样智能体所用的代理或服务器会在它们之前运行：
+
+- 智能体会恢复它的对话。Claude Code 以 `--resume` 加上其 hooks 报告的会话 ID 启动，如果没有会话 ID，则以 `--continue` 启动。Codex 以 `codex resume` 加上其会话 ID 启动，或者以 `codex resume --last` 启动。启动智能体时附带的提示词会被省略，以免它再次收到第一个任务。其他智能体按原来的命令启动。
+- 其他任何会话都会得到一个登录 shell，其中运行过的命令会连同 Enter 一起输入进去，这样它会像以前一样运行，结束后 shell 仍然保留。只运行了 shell 的会话会得到一个 shell。如果原来的目录已不存在，会话会在主目录中启动，命令输入后不按 Enter，留给你先检查。在没有 `/proc` 的系统上（例如 macOS）也是如此：`ps` 显示命令的参数时不带引号，因此这一行可能与实际运行的那一行不同。
+
+从总览或用 `new` 启动的智能体，会以它启动时的完整命令行重新启动，包括其环境变量。对于以其他方式启动的会话，switchboard 只能看到进程的命令行；写在命令前面的变量不属于命令行。
 
 ## 通知
 
@@ -720,6 +745,7 @@ agent 转发以及没有终端的连接。停止响应的访客会被断开连�
 - 只有当 hardcopy 全部是合法的 UTF-8 时，它才会被当作 UTF-8 读取。屏幕上只要有一个其他字节，switchboard 就会把整个屏幕当作 Latin-1 读取；此时智能体无法被识别，在那一行消失之前也无法回答它的对话框。
 - 在 screen 4.09 中，无法向 "Type something." 文本框中回答 Latin-1 之外的文字，因为 hardcopy 不会把它显示为已输入的样子；此时 switchboard 会在提交之前停止。
 - 当所有者重命名一个有访客 attach 着的会话时，即使新名称未被共享，该 attach 也会一直持续到访客 detach 为止。
+- 重启后恢复只会重新启动会话的主窗口，即其智能体所在的窗口或第一个窗口，如果原来有更多窗口，会给出提示。只有当 switchboard 在会话启动之后列出过它所在的主机，才会知道这个会话；此后，其智能体的 hooks 会让它保持最新。对于不是由 switchboard 启动的命令，写在命令前面的环境变量会丢失，见[重启后恢复](#重启后恢复)。恢复 Codex 的方式遵循其文档，尚未在实际运行的 Codex 上试验过。
 - 不同主机上的智能体需要一个为所有主机服务的中继。如果两台机器互相把对方列为主机并且都在中继，则每台机器都会把自己的视图告诉各主机，两台机器的团队都可能对某条消息做出决定；请在除一台之外的所有机器上，在 `[talk]` 中设置 `relay = false`。
 
 ## 代码结构

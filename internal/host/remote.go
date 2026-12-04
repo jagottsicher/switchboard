@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -445,4 +446,32 @@ func (w *limitedWriter) Write(p []byte) (int, error) {
 		w.buf.Write(p[:min(len(p), room)])
 	}
 	return len(p), nil
+}
+
+func (r *Remote) Restorable() ([]restore.Entry, error) {
+	resp, err := r.call(request{Op: opRestorable})
+	return resp.Restorable, err
+}
+
+// Restore restores one session per call, so that no call takes long enough to look like a broken
+// connection: each shell may wait for its prompt.
+func (r *Remote) Restore(names []string, size Size) ([]restore.Result, error) {
+	pending, err := r.Restorable()
+	if err != nil {
+		return nil, err
+	}
+	var out []restore.Result
+	for _, e := range restore.Select(pending, names, &out) {
+		resp, err := r.call(request{Op: opRestore, Names: []string{e.ID}, Size: sizeRef(size)})
+		if err != nil {
+			return out, err
+		}
+		out = append(out, resp.Restored...)
+	}
+	return out, nil
+}
+
+func (r *Remote) Forget(names []string) error {
+	_, err := r.call(request{Op: opRestoreForget, Names: names})
+	return err
 }
