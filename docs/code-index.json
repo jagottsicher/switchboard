@@ -163,8 +163,8 @@
     },
     {
       "path": "cmd/switchboard/restore_integration_test.go",
-      "size": 3481,
-      "sha256": "a3fa3ad7c397dd6f2521ef7f72cbae63aea334f0cbb3094c00f6e1229e978872"
+      "size": 3844,
+      "sha256": "49f15d1c786b51d76d5da66a78c0c8406bbc94470bd72f17d293ff0bd76e680f"
     },
     {
       "path": "cmd/switchboard/root.go",
@@ -2176,7 +2176,7 @@
       "file": "cmd/switchboard/restore_integration_test.go",
       "name": "waitUntil",
       "kind": "function",
-      "line": 96
+      "line": 103
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -14955,5 +14955,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "6abe737b70b4b96e2647c6fe627d72bf4613675336822c571e19759e67ad0b8a"
+  "merkle_root": "47861c2fb6b11b654cc14aec2aef62e2ece5c7e824ff03302a55cc2f008045ff"
 }
