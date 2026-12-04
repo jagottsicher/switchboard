@@ -59,14 +59,18 @@ func newRootCmd() *cobra.Command {
 			"swb is the short name: link or copy the binary as swb to use it.",
 		Version:      versionInfo(),
 		SilenceUsage: true,
+		// Every command creates the configuration file with commented examples first, so that
+		// there is one to edit even if the first command run is not the overview; it continues
+		// without one if that fails.
+		PersistentPreRunE: func(*cobra.Command, []string) error {
+			_, _, _ = createConfig()
+			return nil
+		},
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if !isTerminal(os.Stdin) || !isTerminal(os.Stdout) {
 				return errors.New("the interactive overview needs a terminal " +
 					"(use ssh -t for remote hosts); for scripts, use a command such as list")
 			}
-			// The overview creates the configuration file with commented examples, so that there is
-			// a file to edit; it starts without one if that fails.
-			_, _, _ = createConfig()
 			return runTUI()
 		},
 	}
