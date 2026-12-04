@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -49,16 +50,57 @@ func TestCommandKind(t *testing.T) {
 	}
 }
 
-// TestKeepFailureVisible: a command that fails must not just end the session with it; the
-// wrapped script reports its status and drops into a login shell instead.
-func TestKeepFailureVisible(t *testing.T) {
-	got := keepFailureVisible("claude --resume", "/bin/bash")
-	want := "claude --resume\n" +
-		`status=$?; if [ "$status" -ne 0 ]; then ` +
-		`printf '\n[switchboard] exited with status %s\n' "$status"; exec '/bin/bash' -l; fi`
-	if got != want {
-		t.Errorf("keepFailureVisible() = %q, want %q", got, want)
+// TestAskOnExit runs the script that follows a command started in a new session: it reports
+// a failure, reports the session as exited, closes on y and otherwise replaces itself with the
+// login shell (here /bin/echo, which shows that it was started with -l).
+func TestAskOnExit(t *testing.T) {
+	dir := t.TempDir()
+	log := filepath.Join(dir, "notify.log")
+	fake := filepath.Join(dir, "switchboard")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\necho \"$@\" >> '"+log+"'\necho noise\n"), 0o700); err != nil {
+		t.Fatal(err)
 	}
+	o := executable
+	t.Cleanup(func() { executable = o })
+	executable = func() (string, error) { return fake, nil }
+	run := func(command, input string) string {
+		args := AskOnExit([]string{"/bin/sh", "-c", command}, "/bin/echo")
+		cmd := exec.Command(args[0], args[1:]...)
+		cmd.Stdin = strings.NewReader(input)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%s: %v\n%s", command, err, out)
+		}
+		return string(out)
+	}
+	for _, c := range []struct{ command, input, want, not string }{
+		{"echo ran", "y\n", "Close this screen session? [y/N]", "-l"},
+		{"echo ran", "Yes\n", "ran", "-l"},
+		{"echo ran", "\n", "[y/N] -l\n", "exited with status"},
+		{"echo ran", "", "[y/N] -l\n", "noise"},
+		{"exit 3", "n\n", "The command exited with status 3.", "noise"},
+	} {
+		got := run(c.command, c.input)
+		if !strings.Contains(got, c.want) || strings.Contains(got, c.not) {
+			t.Errorf("%q with input %q:\n%s\nwant %q and not %q", c.command, c.input, got, c.want, c.not)
+		}
+	}
+	data, _ := os.ReadFile(log)
+	if strings.Count(string(data), "notify --status exited The agent has exited.\n") != 5 {
+		t.Errorf("notify calls:\n%s", data)
+	}
+
+	// Without the switchboard binary, for example in a test binary, nothing is reported.
+	executable = func() (string, error) { return "/tmp/host.test", nil }
+	if s := strings.Join(AskOnExit([]string{"x"}, "/bin/zsh"), " "); strings.Contains(s, "notify") ||
+		!strings.HasSuffix(s, "exec /bin/zsh -l sh x") {
+		t.Errorf("AskOnExit() = %q", s)
+	}
+}
+
+// wrapped is how startAgent starts command under zsh.
+func wrapped(command string) string {
+	return strings.Join(AskOnExit([]string{"/bin/zsh", "-lc", command}, "/bin/zsh"), " ")
 }
 
 func TestStartAgent(t *testing.T) {
@@ -92,7 +134,7 @@ func TestStartAgent(t *testing.T) {
 	}
 	wantCommand := "env " + NoMouseEnv + "=1 agent --resume"
 	if s.ID != "9.api-agent-3" || len(started) != 1 ||
-		started[0] != "api-agent-3|"+repo+"|/bin/zsh -lc "+keepFailureVisible(wantCommand, "/bin/zsh") {
+		started[0] != "api-agent-3|"+repo+"|"+wrapped(wantCommand) {
 		t.Errorf("started %v as %+v", started, s)
 	}
 	store, _ := state.Open("")
@@ -103,7 +145,7 @@ func TestStartAgent(t *testing.T) {
 
 	wantDefault := "env " + NoMouseEnv + "=1 " + DefaultStartCommand
 	if _, err := startAgent(repo, "", Size{}); err != nil ||
-		started[1] != "api-claude|"+repo+"|/bin/zsh -lc "+keepFailureVisible(wantDefault, "/bin/zsh") {
+		started[1] != "api-claude|"+repo+"|"+wrapped(wantDefault) {
 		t.Errorf("default command: %v, %v", started, err)
 	}
 	if _, err := startAgent("~/nope", "x", Size{}); err == nil {

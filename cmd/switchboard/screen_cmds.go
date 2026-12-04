@@ -306,7 +306,9 @@ func newNewCmd() *cobra.Command {
 			}
 			vars = append(vars, env...)
 			command := append(append([]string{"env"}, vars...), args[1:]...)
-			s, err := screen.New(args[0], dir, command)
+			// When the command ends, the session asks whether to close and otherwise keeps a
+			// shell, like a session the overview starts.
+			s, err := screen.New(args[0], dir, host.AskOnExit(command, host.UserShell()))
 			if err != nil {
 				return err
 			}

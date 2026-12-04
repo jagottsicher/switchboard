@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 336e43bdf115449d7ce18c560f88fb38131862e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -475,11 +475,14 @@ programme de la commande pour un agent, `sh` pour un shell. Dans `~/src/billing.
 `billing-api-claude-2`. Une session d'agent exécute la commande via le shell de connexion de son
 hôte. Ce n'est pas tout à fait le `PATH` d'un terminal interactif : un shell de connexion lit
 `/etc/profile` et `~/.profile` (ou `~/.bash_profile`), pas `~/.bashrc`, si bien qu'une commande dont
-le répertoire n'est ajouté que là, comme beaucoup d'outils installés via `nvm`, est introuvable. Si
-la commande échoue, la session ne se termine pas simplement avec elle : elle affiche le code de
-sortie et ouvre un shell de connexion à sa place, afin que le problème soit visible et puisse être
+le répertoire n'est ajouté que là, comme beaucoup d'outils installés via `nvm`, est introuvable. Quand l'agent se termine, par exemple avec
+`/exit`, la session ne se termine pas avec lui : elle demande `Close this screen session? [y/N]`.
+`y` la ferme ; toute autre réponse, y compris `Enter` ou `Ctrl-C`, la garde ouverte avec un shell
+de connexion dans le même répertoire, et l'agent apparaît comme `exited`. Si la commande a échoué,
+la session affiche d'abord son code de sortie, afin que le problème soit visible et puisse être
 corrigé sur place, par exemple en indiquant un chemin absolu dans la configuration (voir plus bas)
-ou en faisant charger `~/.bashrc` par `~/.profile`. La nouvelle fenêtre reçoit la taille du terminal
+ou en faisant charger `~/.bashrc` par `~/.profile`.
+`switchboard new` et `restore` démarrent leurs sessions de la même façon. La nouvelle fenêtre reçoit la taille du terminal
 dans lequel tourne la vue d'ensemble, au lieu du 80×24 que screen donne à une session détachée, afin
 qu'elle s'affiche en entier dans la vue d'ensemble et remplisse le terminal lorsque vous vous
 attachez. `switchboard new` fait de même lorsqu'il tourne dans un terminal. La nouvelle session est

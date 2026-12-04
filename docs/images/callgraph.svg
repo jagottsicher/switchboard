@@ -3019,7 +3019,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd -->
 <g id="node44" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd</title>
-<g id="a_node44"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd | defined in screen_cmds.go:262&#10;at screen_cmds.go:328: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:329: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:329: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVarP]&#10;at screen_cmds.go:328: calling [(*github.com/spf13/pflag.FlagSet).StringVarP]">
+<g id="a_node44"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd | defined in screen_cmds.go:262&#10;at screen_cmds.go:330: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:331: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:331: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVarP]&#10;at screen_cmds.go:330: calling [(*github.com/spf13/pflag.FlagSet).StringVarP]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M5488.4762,-292.4C5488.4762,-292.4 5411.5238,-292.4 5411.5238,-292.4 5405.5238,-292.4 5399.5238,-286.4 5399.5238,-280.4 5399.5238,-280.4 5399.5238,-268.4 5399.5238,-268.4 5399.5238,-262.4 5405.5238,-256.4 5411.5238,-256.4 5411.5238,-256.4 5488.4762,-256.4 5488.4762,-256.4 5494.4762,-256.4 5500.4762,-262.4 5500.4762,-268.4 5500.4762,-268.4 5500.4762,-280.4 5500.4762,-280.4 5500.4762,-286.4 5494.4762,-292.4 5488.4762,-292.4"/>
 <text text-anchor="middle" x="5450" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">newNewCmd</text>
 </a>
@@ -3028,7 +3028,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge175" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge175"><a xlink:title="at screen_cmds.go:328: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:329: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge175"><a xlink:title="at screen_cmds.go:330: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:331: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M5500.6389,-258.7045C5504.7926,-257.7929 5508.9496,-257.0033 5513,-256.4 5746.2403,-221.6578 7399.2205,-223.4122 7635,-219.4 7661.7776,-218.9443 8091.4516,-219.4328 8117,-211.4 8135.7242,-205.5128 8154.0694,-193.6471 8168.3613,-182.6129"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="8170.6676,-185.2498 8176.28,-176.2636 8166.2887,-179.7885 8170.6676,-185.2498"/>
 </a>
@@ -3046,7 +3046,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringArrayVarP -->
 <g id="edge176" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringArrayVarP</title>
-<g id="a_edge176"><a xlink:title="at screen_cmds.go:329: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVarP]">
+<g id="a_edge176"><a xlink:title="at screen_cmds.go:331: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVarP]">
 <path fill="none" stroke="#8b4513" d="M5500.692,-259.0218C5504.8337,-258.0391 5508.9736,-257.1465 5513,-256.4 5735.8637,-215.0794 5803.3263,-274.5963 6021,-211.4 6044.36,-204.618 6068.6203,-192.3822 6087.7243,-181.3537"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6089.5618,-184.3333 6096.3887,-176.2312 6085.9993,-178.3076 6089.5618,-184.3333"/>
 </a>
@@ -3055,7 +3055,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVarP -->
 <g id="edge177" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVarP</title>
-<g id="a_edge177"><a xlink:title="at screen_cmds.go:328: calling [(*github.com/spf13/pflag.FlagSet).StringVarP]">
+<g id="a_edge177"><a xlink:title="at screen_cmds.go:330: calling [(*github.com/spf13/pflag.FlagSet).StringVarP]">
 <path fill="none" stroke="#8b4513" d="M5500.6582,-258.8282C5504.8075,-257.8889 5508.9583,-257.0592 5513,-256.4 5873.4963,-197.6061 5969.0064,-233.3269 6334,-219.4 6362.4376,-218.3149 6562.7303,-219.5387 6590,-211.4 6610.1829,-205.3764 6630.396,-193.462 6646.2524,-182.4329"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6648.5106,-185.12 6654.5854,-176.4397 6644.4234,-179.4371 6648.5106,-185.12"/>
 </a>

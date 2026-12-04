@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 336e43bdf115449d7ce18c560f88fb38131862e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -462,10 +462,13 @@ ya está ocupado recibe un número, como en `billing-api-claude-2`. Una sesión 
 comando a través de la shell de inicio de sesión de su host. Ese no es del todo el `PATH` de una
 terminal interactiva: una shell de inicio de sesión lee `/etc/profile` y `~/.profile` (o
 `~/.bash_profile`), no `~/.bashrc`, así que no se encuentra un comando cuyo directorio solo se añade
-allí, como ocurre con muchas herramientas instaladas con `nvm`. Si el comando falla, la sesión no
-termina sin más con él: muestra el código de salida y abre en su lugar una shell de inicio de
-sesión, para que el problema se vea y se pueda corregir ahí mismo, por ejemplo poniendo una ruta
-absoluta en la configuración (ver más abajo) o haciendo que `~/.profile` cargue `~/.bashrc`. La
+allí, como ocurre con muchas herramientas instaladas con `nvm`. Cuando el agente termina, por ejemplo con
+`/exit`, la sesión no termina con él: pregunta `Close this screen session? [y/N]`. `y` la cierra;
+cualquier otra respuesta, también `Enter` o `Ctrl-C`, la mantiene abierta con una shell de inicio
+de sesión en el mismo directorio, y el agente aparece como `exited`. Si el comando falló, la sesión
+muestra primero su código de salida, para que el problema se vea y se pueda corregir ahí mismo, por ejemplo poniendo una ruta
+absoluta en la configuración (ver más abajo) o haciendo que `~/.profile` cargue `~/.bashrc`.
+`switchboard new` y `restore` inician sus sesiones de la misma manera. La
 nueva ventana recibe el tamaño de la terminal en la que se ejecuta la vista general, en lugar de los
 80×24 que screen da a una sesión desconectada, para que se muestre completa en la vista general y
 llene la terminal cuando te conectes. `switchboard new` hace lo mismo cuando se ejecuta en una
