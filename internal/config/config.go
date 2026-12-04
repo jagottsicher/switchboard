@@ -81,6 +81,14 @@ type Config struct {
 	Overview Overview `toml:"overview"`
 	// Talk configures the relay of messages between the agents of different hosts.
 	Talk Talk `toml:"talk"`
+	// Chat configures the chat between people.
+	Chat Chat `toml:"chat"`
+}
+
+// Chat configures the chat between the owner of this machine and its guests.
+type Chat struct {
+	// Name is the name of the owner in the chat; empty means the login name.
+	Name string `toml:"name"`
 }
 
 // Talk configures the relay of messages between hosts.
