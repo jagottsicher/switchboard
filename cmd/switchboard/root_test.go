@@ -49,14 +49,34 @@ func TestRootWithoutTerminalDoesNotStartTUI(t *testing.T) {
 	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "needs a terminal") {
 		t.Errorf("Execute() = %v", err)
 	}
-	if started || created {
-		t.Errorf("without a terminal: TUI started = %v, configuration created = %v", started, created)
+	if started {
+		t.Error("without a terminal, the TUI must not start")
 	}
+	if !created {
+		t.Error("the configuration file must still be created without a terminal")
+	}
+	created = false
 	isTerminal = func(*os.File) bool { return true }
 	if err := cmd.Execute(); err != nil || !started {
 		t.Errorf("Execute() on a terminal = %v, started = %v", err, started)
 	}
 	if !created {
 		t.Error("the overview did not create the configuration file")
+	}
+}
+
+// TestRootCreatesConfigForAnySubcommand: the configuration file with commented examples must be
+// there to edit even if the first command run is not the bare overview.
+func TestRootCreatesConfigForAnySubcommand(t *testing.T) {
+	isolate(t)
+	origCreate := createConfig
+	t.Cleanup(func() { createConfig = origCreate })
+	created := false
+	createConfig = func() (string, bool, error) { created = true; return "", true, nil }
+	if _, err := run(t, "", "hosts", "check"); err != nil {
+		t.Fatal(err)
+	}
+	if !created {
+		t.Error("a subcommand other than the overview did not create the configuration file")
 	}
 }
