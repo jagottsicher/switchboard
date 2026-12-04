@@ -4,8 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
-	"os/user"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -178,15 +176,7 @@ func ownerName() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	name := chat.CleanName(cfg.Chat.Name)
-	if name == "" {
-		name = chat.CleanName(os.Getenv("USER"))
-	}
-	if name == "" {
-		if u, err := user.Current(); err == nil {
-			name = chat.CleanName(u.Username)
-		}
-	}
+	name := chat.OwnerName(cfg.Chat.Name)
 	if name == "" {
 		return "", errors.New("no name for the chat; set [chat] name in the configuration")
 	}

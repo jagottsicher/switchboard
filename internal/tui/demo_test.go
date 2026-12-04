@@ -27,6 +27,7 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/detect"
 	"github.com/jagottsicher/switchboard/internal/guests"
@@ -328,7 +329,28 @@ func demoModel(t *testing.T, cols, rows int) Model {
 		{Name: "resume", Command: "agent --resume"},
 		{Name: "new via proxy", Command: "agent", Env: map[string]string{"AGENT_BASE_URL": "http://127.0.0.1:8787"}},
 	}
+	demoChat(t, &m)
 	return m
+}
+
+// demoChat gives the owner dev a chat with the guests anna and bob, who already wrote about
+// billing-api, with times that do not change from run to run.
+func demoChat(t *testing.T, m *Model) {
+	t.Helper()
+	orig := chatGuestNames
+	chatGuestNames = func() []string { return []string{"anna", "bob"} }
+	t.Cleanup(func() { chatGuestNames = orig })
+	store, err := chat.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := hms(10, 41, 0)
+	store.SetClock(func() time.Time { at = at.Add(40 * time.Second); return at })
+	room := chat.SessionRoom("41207.billing-api")
+	store.Post(room, "anna", chat.RoleGuest, "the staging database is down until 3, so verify will fail")
+	store.Post(room, "bob", chat.RoleGuest, "I am on the changelog for billing-api")
+	m.SetChat(store, "dev", chat.RoleOwner, "")
+	settleDemo(t, m, m.chatLoad(true))
 }
 
 func TestDemo(t *testing.T) {
@@ -406,6 +428,7 @@ func TestDemo(t *testing.T) {
 
 	settleDemo(t, &m, m.refreshAll())
 	settleDemo(t, &m, m.onlineCmd())
+	settleDemo(t, &m, m.chatLoad(false))
 	settleDemo(t, &m, m.startPeek())
 	snap(4 * time.Second)
 
@@ -423,6 +446,13 @@ func TestDemo(t *testing.T) {
 	press("t", 700*time.Millisecond)
 	typing("run only the unit tests, verify needs the staging database", time.Second)
 	press("enter", 2500*time.Millisecond)
+
+	// The guests wrote about this session: the chat opens beside its screen.
+	press("c", 2500*time.Millisecond)
+	typing("thanks anna, it runs only the unit tests now", time.Second)
+	press("enter", 3*time.Second)
+	press("esc", 800*time.Millisecond)
+	press("esc", 1500*time.Millisecond)
 
 	// The agents at work.
 	goTo("52310.payment-gateway", 2500*time.Millisecond)
@@ -537,8 +567,31 @@ func TestScreenshots(t *testing.T) {
 		m := demoModel(t, demoCols, demoRows)
 		settleDemo(t, &m, m.refreshAll())
 		settleDemo(t, &m, m.onlineCmd())
+		settleDemo(t, &m, m.chatLoad(false))
 		settleDemo(t, &m, m.startPeek())
 		write("overview.svg", "The switchboard overview", m)
+	})
+
+	t.Run("chat", func(t *testing.T) {
+		demoSetup(t, demoCols, demoRows)
+		m := demoModel(t, demoCols, demoRows)
+		settleDemo(t, &m, m.refreshAll())
+		settleDemo(t, &m, m.onlineCmd())
+		settleDemo(t, &m, m.chatLoad(false))
+		for range len(m.visible) {
+			if s, _ := m.current(); s.Key() == "41207.billing-api" {
+				break
+			}
+			m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyDown})
+		}
+		settleDemo(t, &m, m.startPeek())
+		var cmd tea.Cmd
+		m, cmd = update(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("c")})
+		settleDemo(t, &m, cmd)
+		for _, r := range "thanks, I told it to skip verify" {
+			m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		}
+		write("chat.svg", "The chat beside the screen of a session", m)
 	})
 
 	t.Run("guest", func(t *testing.T) {
