@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -914,6 +914,9 @@ bei einer lokalen Nachricht, und seine Antwort findet den Weg zurück.
 
 - Das Relay setzt den Host jedes Absenders selbst, anhand des Hosts, von dem es die Nachricht
   abgeholt hat. Ein Agent kann nicht behaupten, auf einem anderen Host zu sein.
+- Eine Nachricht aus einer Shell außerhalb jeder Session auf einem anderen Host erreicht nur die
+  Sessions, mit denen eine Session dieses Hosts sprechen darf, und weckt nur dort, wo eine von ihnen
+  wecken würde. Eine Shell auf dem Rechner des Relays selbst darf an jede Session schreiben.
 - Ist ein Host nicht erreichbar, warten seine Nachrichten, und Nachrichten an ihn werden erneut
   versucht, bis er wieder da ist. Nach 24 Stunden, oder sofort, wenn die empfangende Session
   beendet ist oder kein Team es erlaubt, bekommt der Absender eine Notiz von switchboard, dass die

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -606,6 +606,7 @@ systemctl --user enable --now switchboard-relay
   ```
 
 - 中继会根据获取消息的来源主机，自行为每个发送者标注主机。智能体无法冒充自己位于另一台主机上。
+- 来自另一台主机上、不属于任何会话的 shell 的消息，只能送达该主机的某个会话可以与之对话的会话，并且只在其中某个会话会唤醒对方时才会唤醒。中继所在机器本身的 shell 可以向任何会话写消息。
 - 如果某台主机无法访问，它的消息会等待，发给它的消息会不断重试，直到它恢复。24 小时后，或者如果接收会话已结束、或没有任何团队允许这条消息，则立即由 switchboard 给发送者发一条说明，告知消息未能送达。
 - 如果在投递后连接中断，中继可能会再次投递某条消息；接收者会丢弃已经收到过的内容。
 - 跨主机的 `see` 会显示智能体的状态、当前消息和目录。它的屏幕和历史保留在它自己的主机上。

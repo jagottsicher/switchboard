@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -912,6 +912,10 @@ destinataire est réveillé comme pour un message local, et sa réponse trouve l
 
 - Le relais inscrit lui-même l'hôte de chaque expéditeur, d'après l'hôte sur lequel il a récupéré
   le message. Un agent ne peut pas prétendre se trouver sur un autre hôte.
+- Un message envoyé depuis un shell hors de toute session sur un autre hôte n'atteint que les
+  sessions auxquelles l'une des sessions de cet hôte peut parler, et ne réveille que là où l'une
+  d'elles le ferait. Un shell sur la machine du relais elle-même peut écrire à n'importe quelle
+  session.
 - Si un hôte est injoignable, ses messages attendent, et les messages qui lui sont destinés sont
   retentés jusqu'à son retour. Après 24 heures, ou immédiatement si la session destinataire est
   terminée ou si aucune équipe ne l'autorise, l'expéditeur reçoit une note de switchboard

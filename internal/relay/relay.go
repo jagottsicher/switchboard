@@ -224,14 +224,32 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 	if !alive {
 		return bounce(fmt.Sprintf("session %s has ended", m.To.Session))
 	}
-	if m.From.Session != "" && teams.Access(r.addr(from, m.From.Session), r.addr(to, m.To.Session)) < talk.Talk {
-		return bounce("no team lets these sessions talk")
-	}
-	// Only the teams of the relay know both sides, so they decide about waking as well.
-	if m.From.Session == "" {
-		m.Wake = teams.Wakes("", r.addr(to, m.To.Session))
-	} else {
-		m.Wake = teams.Wakes(r.addr(from, m.From.Session), r.addr(to, m.To.Session))
+	// Only the teams of the relay know both sides, so they decide about talking and waking.
+	target := r.addr(to, m.To.Session)
+	switch {
+	case m.From.Session != "":
+		if teams.Access(r.addr(from, m.From.Session), target) < talk.Talk {
+			return bounce("no team lets these sessions talk")
+		}
+		m.Wake = teams.Wakes(r.addr(from, m.From.Session), target)
+	case from.Name == r.Hosts[0].Name:
+		// A shell on this machine belongs to the one whose teams decide, and may write to anyone.
+		m.Wake = teams.Wakes("", target)
+	default:
+		// A shell on another host, which may belong to someone else, may write only where one of
+		// the sessions of its host may, and wakes only where one of them would.
+		allowed := false
+		m.Wake = false
+		for _, s := range lists[from.Name] {
+			sender := r.addr(from, s.ID)
+			if teams.Access(sender, target) >= talk.Talk {
+				allowed = true
+				m.Wake = m.Wake || teams.Wakes(sender, target)
+			}
+		}
+		if !allowed {
+			return bounce("no team lets a session of host " + from.Name + " talk to " + target)
+		}
 	}
 	o.Message = m
 	if _, err := to.TalkDeliver(o); err != nil {

@@ -855,6 +855,9 @@ for a local message, and its answer finds the way back.
 
 - The relay stamps the host of each sender itself, from the host it fetched the message from. An
   agent cannot claim to be on another host.
+- A message from a shell outside any session on another host reaches only the sessions that one
+  of that host's sessions may talk to, and wakes only where one of them would. A shell on the
+  relay's own machine may write to any session.
 - If a host cannot be reached, its messages wait, and messages to it are tried again until it is
   back. After 24 hours, or at once if the receiving session has ended or no team allows it, the
   sender gets a note from switchboard that the message was not delivered.
