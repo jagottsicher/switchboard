@@ -79,8 +79,11 @@ func TestRestoreAgainstRealScreen(t *testing.T) {
 	if err != nil || !strings.Contains(restored, ".hand-made") {
 		t.Fatalf("restore: %v %q", err, restored)
 	}
+	// A long prompt, as on the macOS runners, wraps the command, so spaces and line breaks do not
+	// count.
 	var screen string
-	for end := time.Now().Add(5 * time.Second); !strings.Contains(screen, "sleep 321"); time.Sleep(100 * time.Millisecond) {
+	typed := func() bool { return strings.Contains(strings.Join(strings.Fields(screen), ""), "sleep321") }
+	for end := time.Now().Add(5 * time.Second); !typed(); time.Sleep(100 * time.Millisecond) {
 		if time.Now().After(end) {
 			t.Fatalf("the command was not typed again\nrestore: %q\nscreen: %q", restored, screen)
 		}
