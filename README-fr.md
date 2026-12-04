@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2b6cb839fd8ed2c54ecad02ab925d6956fea0da9. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 21df4cfa2969c56f304054997911db1dab571296. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -405,7 +405,7 @@ reste libre pour l'écran. La vue d'ensemble se rafraîchit toutes les deux seco
 | `tab`/`shift+tab` | Passer à l'agent suivant ou précédent qui vous attend, sur n'importe quel hôte |
 | `enter` | S'attacher avec `screen -x` ; se détacher avec `Ctrl-a d` pour revenir à la vue d'ensemble |
 | `PgUp`/`PgDn` | Faire défiler l'écran de la session sélectionnée vers son historique, puis de nouveau vers l'avant ; `esc` revient à l'écran en direct |
-| `s` | Saisir une ligne et l'envoyer à la session sélectionnée avec Entrée ; une ligne vide n'envoie qu'Entrée |
+| `s` | Saisir une ligne et l'envoyer à la session sélectionnée avec Entrée ; une ligne vide n'envoie qu'Entrée. Tant que l'agent affiche un dialogue, rien n'est envoyé, et le `s` suivant propose à nouveau la ligne (`switchboard send` refuse aussi, sauf avec `--force`) |
 | `M` | Désactiver le suivi de la souris de la session sélectionnée, ou le réactiver (voir ci-dessous) |
 | `h` | Afficher l'historique de l'agent sélectionné à la place de son écran, et inversement |
 | `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |

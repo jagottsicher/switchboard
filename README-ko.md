@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2b6cb839fd8ed2c54ecad02ab925d6956fea0da9. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 21df4cfa2969c56f304054997911db1dab571296. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -355,7 +355,7 @@ switchboard                                              # open the overview
 | `tab`/`shift+tab` | 여러분을 기다리는 다음 또는 이전 에이전트로 이동(호스트 무관) |
 | `enter` | `screen -x`로 attach. `Ctrl-a d`로 detach하면 개요 화면으로 돌아옵니다 |
 | `PgUp`/`PgDn` | 선택한 세션의 화면을 스크롤백으로 거슬러 올라가거나 다시 내려갑니다. `esc`는 실시간 화면으로 돌아갑니다 |
-| `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다 |
+| `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다. 에이전트가 대화 상자를 표시하는 동안에는 아무것도 보내지 않으며, 다음 `s`가 그 줄을 다시 제시합니다(`switchboard send`도 `--force` 없이는 거부합니다) |
 | `M` | 선택한 세션의 마우스 추적을 끄거나 다시 켭니다(아래 참고) |
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |

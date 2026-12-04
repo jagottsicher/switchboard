@@ -95,6 +95,8 @@ func stubScreen(t *testing.T, fn func(dir string, args ...string) ([]byte, []byt
 	orig := execScreen
 	t.Cleanup(func() { execScreen = orig })
 	execScreen = fn
+	// Stuff keeps its send locks in the state directory, which must not be the user's.
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
 }
 
 func TestListIgnoresExitCode(t *testing.T) {
@@ -181,6 +183,7 @@ func TestScreenThatDoesNotAnswer(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", bin)
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	old := screenTimeout
 	screenTimeout = 200 * time.Millisecond
 	t.Cleanup(func() { screenTimeout = old })

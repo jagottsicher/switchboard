@@ -78,6 +78,14 @@ var (
 		}
 		return h.Stuff(id, window, text, enter)
 	}
+	// sendPrompt types text and Enter, unless the agent shows a dialog, see host.SendPrompt.
+	sendPrompt = func(reg registry, hostName, id string, window int, text string) error {
+		h, err := reg.lookup(hostName)
+		if err != nil {
+			return err
+		}
+		return host.SendPrompt(h, id, window, text)
+	}
 	readDialog = func(reg registry, hostName, id string, window int) (answer.Dialog, error) {
 		h, err := reg.lookup(hostName)
 		if err != nil {
@@ -189,8 +197,9 @@ type (
 		err     error
 	}
 	sentMsg struct {
-		id  string
-		err error
+		id   string
+		text string
+		err  error
 	}
 	mouseMsg struct {
 		key string
@@ -216,6 +225,7 @@ type (
 	dialogMsg struct {
 		id  string
 		n   int
+		seq int
 		d   answer.Dialog
 		err error
 	}
@@ -241,11 +251,16 @@ type Model struct {
 	mode       mode
 	input      textinput.Model
 	sendTarget sessions.Info
+	// unsentKey and unsentText keep text that could not be sent because a dialog was open, to
+	// offer it again on the next s for that session.
+	unsentKey, unsentText string
 
 	// Answering a dialog: the choice the user pressed, and the dialog as read from the screen
 	// right after the key press. answerReady is false while that read is still running.
 	answerTarget sessions.Info
 	answerN      int
+	// answerSeq counts the dialog reads, so that an older read that arrives late is dropped.
+	answerSeq    int
 	answerDialog answer.Dialog
 	answerReady  bool
 
@@ -698,15 +713,15 @@ func (m Model) peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 func (m Model) sendCmd(s sessions.Info, text string) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
-		return sentMsg{id: key, err: stuff(reg, hostName, id, window, text, true)}
+		return sentMsg{id: key, text: text, err: sendPrompt(reg, hostName, id, window, text)}
 	}
 }
 
-func (m Model) readDialogCmd(s sessions.Info, n int) tea.Cmd {
+func (m Model) readDialogCmd(s sessions.Info, n, seq int) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
 		d, err := readDialog(reg, hostName, id, window)
-		return dialogMsg{id: key, n: n, d: d, err: err}
+		return dialogMsg{id: key, n: n, seq: seq, d: d, err: err}
 	}
 }
 
@@ -909,6 +924,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case sentMsg:
+		if errors.Is(msg.err, host.ErrDialogOpen) {
+			m.unsentKey, m.unsentText = msg.id, msg.text
+			m.setStatus(fmt.Sprintf("Nothing sent: %s shows a dialog. Answer it with 1-9; s offers the text again.", msg.id), true)
+			return m, m.startPeek()
+		}
 		if msg.err != nil {
 			m.setStatus(fmt.Sprintf("Sending to %s failed: %v", msg.id, msg.err), true)
 			return m, nil
@@ -918,7 +938,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case dialogMsg:
-		if m.mode != modeAnswer || m.answerReady || msg.id != m.answerTarget.Key() || msg.n != m.answerN {
+		if m.mode != modeAnswer || m.answerReady || msg.id != m.answerTarget.Key() || msg.n != m.answerN ||
+			msg.seq != m.answerSeq {
 			return m, nil
 		}
 		switch {
@@ -1136,6 +1157,11 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeSend
 		m.sendTarget = s
 		m.input.SetValue("")
+		if m.unsentKey == s.Key() {
+			m.input.SetValue(m.unsentText)
+			m.input.CursorEnd()
+			m.unsentKey, m.unsentText = "", ""
+		}
 		cmd := m.input.Focus()
 		return m, cmd
 	case "M":
@@ -1298,8 +1324,9 @@ func (m Model) startAnswer(n int) (tea.Model, tea.Cmd) {
 	m.mode = modeAnswer
 	m.answerTarget, m.answerN = s, n
 	m.answerDialog, m.answerReady = answer.Dialog{}, false
+	m.answerSeq++
 	m.setStatus("", false)
-	return m, m.readDialogCmd(s, n)
+	return m, m.readDialogCmd(s, n, m.answerSeq)
 }
 
 func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
