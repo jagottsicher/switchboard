@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -317,6 +317,35 @@ GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboar
 
 Relancez la même commande pour mettre à jour. `switchboard --version` indique la version que vous
 avez.
+
+### Configurer les agents
+
+Installer switchboard n'est pas la dernière étape. Un paquet est installé pour toute la machine,
+mais les hooks et la commande de ligne d'état se trouvent dans les paramètres de chaque
+utilisateur : chaque utilisateur les configure donc une fois sur chaque machine où tournent des
+agents :
+
+```sh
+switchboard hooks install                  # Claude Code
+switchboard hooks install --agent codex    # Codex, if you use it
+```
+
+La commande affiche ce qu'elle va modifier, demande d'abord et écrit une sauvegarde. Sans elle,
+switchboard liste toujours vos sessions et lit l'état à l'écran, mais :
+
+- la vue d'ensemble n'affiche aucune limite d'utilisation, car elles viennent de la commande de
+  ligne d'état,
+- les agents ne sont pas réveillés quand un message leur arrive,
+- `restore` ne peut pas reprendre la conversation exacte et se rabat sur la plus récente du
+  répertoire,
+- l'état est moins précis ; par exemple, une boîte de dialogue d'autorisation est remarquée plus
+  tard.
+
+Relancez-la après avoir déplacé switchboard vers un autre chemin, et chaque fois que ces fonctions
+cessent de marcher : les hooks contiennent le chemin absolu du binaire, et un outil qui réécrit le
+fichier de paramètres peut les supprimer. `switchboard hooks print` montre ce qui doit s'y trouver.
+Pour les autres hôtes, `switchboard hosts install` configure les hooks à votre place (voir
+[Plusieurs hôtes](#plusieurs-hôtes)).
 
 ### Nom court `swb`
 

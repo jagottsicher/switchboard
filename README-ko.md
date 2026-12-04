@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -279,6 +279,30 @@ GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboar
 ```
 
 업데이트하려면 같은 명령을 다시 실행합니다. `switchboard --version`으로 설치된 버전을 확인할 수 있습니다.
+
+### 에이전트 설정
+
+switchboard 설치가 마지막 단계는 아닙니다. 패키지는 머신 전체에 설치되지만 훅과 상태 줄 명령은 각
+사용자의 설정에 있으므로, 각 사용자는 에이전트가 실행되는 모든 머신에서 한 번씩 이를 설정해야
+합니다:
+
+```sh
+switchboard hooks install                  # Claude Code
+switchboard hooks install --agent codex    # Codex, if you use it
+```
+
+이 명령은 무엇을 변경할지 보여 주고, 먼저 확인을 받은 뒤 백업을 작성합니다. 이 설정이 없어도
+switchboard는 세션을 계속 나열하고 화면에서 상태를 읽지만 다음과 같은 제한이 있습니다:
+
+- 사용량 한도는 상태 줄 명령에서 오므로 개요에 표시되지 않습니다.
+- 메시지가 도착해도 에이전트가 깨어나지 않습니다.
+- `restore`가 정확한 대화를 재개하지 못하고 디렉터리의 가장 최근 대화로 대체합니다.
+- 상태가 덜 정확합니다. 예를 들어 권한 대화 상자를 더 늦게 알아차립니다.
+
+switchboard를 다른 경로로 옮긴 뒤, 그리고 이 기능들이 작동하지 않을 때마다 다시 실행하세요. 훅에는
+바이너리의 절대 경로가 들어 있으며, 설정 파일을 다시 쓰는 도구가 훅을 지울 수 있습니다.
+`switchboard hooks print`는 거기에 들어가야 할 내용을 보여 줍니다. 다른 호스트에서는
+`switchboard hosts install`이 훅을 대신 설정합니다([여러 호스트](#여러-호스트) 참조).
 
 ### 짧은 이름 `swb`
 

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -212,6 +212,24 @@ GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboar
 ```
 
 再次运行同一命令即可更新。`switchboard --version` 显示你当前的版本。
+
+### 设置智能体
+
+安装 switchboard 并不是最后一步。软件包是为整台机器安装的，但钩子和状态栏命令保存在每个用户自己的设置中，因此每个用户都要在每台运行智能体的机器上设置一次：
+
+```sh
+switchboard hooks install                  # Claude Code
+switchboard hooks install --agent codex    # Codex, if you use it
+```
+
+它会显示将要更改的内容，先征求确认，并写入备份。如果不设置，switchboard 仍会列出你的会话并从屏幕读取状态，但是：
+
+- 概览不显示用量限制，因为这些数据来自状态栏命令；
+- 有消息到达时，智能体不会被唤醒；
+- `restore` 无法恢复确切的对话，只能退而使用该目录中最近的一次对话；
+- 状态不够精确，例如权限对话框会被较晚发现。
+
+将 switchboard 移动到其他路径后，以及这些功能失效时，请再次运行它：钩子中包含二进制文件的绝对路径，而重写设置文件的工具可能会把它们删掉。`switchboard hooks print` 会显示应当写入的内容。对于其他主机，`switchboard hosts install` 会替你设置钩子（参见[多台主机](#多台主机)）。
 
 ### 简称 `swb`
 

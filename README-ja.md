@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -199,6 +199,24 @@ GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboar
 ```
 
 更新するには同じコマンドをもう一度実行します。`switchboard --version` で現在のバージョンを確認できます。
+
+### エージェントの設定
+
+switchboard のインストールで終わりではありません。パッケージはマシン全体にインストールされますが、フックとステータスライン用コマンドは各ユーザーの設定に入るため、各ユーザーがエージェントを動かすすべてのマシンで一度ずつ設定します。
+
+```sh
+switchboard hooks install                  # Claude Code
+switchboard hooks install --agent codex    # Codex, if you use it
+```
+
+このコマンドは変更内容を表示し、先に確認を求め、バックアップを書き出します。設定しなくても switchboard はセッションを一覧表示し、画面から状態を読み取りますが、次の制限があります。
+
+- 使用量の上限はステータスライン用コマンドから得るため、概要に表示されません。
+- メッセージが届いてもエージェントは起こされません。
+- `restore` は正確な会話を再開できず、そのディレクトリの最新の会話で代用します。
+- 状態の精度が下がります。たとえば権限ダイアログに気づくのが遅れます。
+
+switchboard を別のパスに移動した後や、これらの機能が動かなくなったときは、もう一度実行してください。フックにはバイナリの絶対パスが含まれており、設定ファイルを書き直すツールによってフックが消されることがあります。`switchboard hooks print` で、そこに入るべき内容を確認できます。ほかのホストでは `switchboard hosts install` がフックを設定します（[複数のホスト](#複数のホスト)を参照）。
 
 ### 短縮名 `swb`
 
