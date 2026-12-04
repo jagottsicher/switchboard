@@ -45,6 +45,11 @@ func TestApplyStatusMapping(t *testing.T) {
 		{"unknown event keeps status", state.StatusWorking, Payload{Event: "SubagentStop"}, state.StatusWorking, ""},
 		// Codex
 		{"codex interrupt", state.StatusWorking, Payload{Event: "Interrupt"}, state.StatusIdle, ""},
+		{"compacting keeps working", state.StatusWorking, Payload{Event: "SessionStart", Source: "compact"}, state.StatusWorking, ""},
+		{"codex session end says nothing", state.StatusIdle, Payload{Event: "SessionEnd", Reason: "other"}, state.StatusExited, ""},
+		// GitHub Copilot CLI
+		{"copilot idle", state.StatusWorking, Payload{Event: "Notification", NotificationType: "agent_idle", Message: "done"}, state.StatusIdle, "done"},
+		{"copilot error", state.StatusWorking, Payload{Event: "ErrorOccurred", Error: []byte(`"model failed"`)}, state.StatusWorking, "Error: model failed"},
 		// Gemini CLI
 		{"gemini prompt", state.StatusIdle, Payload{Event: "BeforeAgent"}, state.StatusWorking, ""},
 		{"gemini before tool", state.StatusIdle, Payload{Event: "BeforeTool", ToolName: "run_shell_command"}, state.StatusWorking, ""},

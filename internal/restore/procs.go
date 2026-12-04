@@ -174,7 +174,8 @@ func command(procs []proc, w proc) (proc, bool) {
 }
 
 // agentPrograms are the agents switchboard knows by the name of their program.
-var agentPrograms = map[string]bool{"claude": true, "codex": true, "gemini": true, "aider": true}
+var agentPrograms = map[string]bool{"claude": true, "codex": true, "gemini": true, "aider": true,
+	"qwen": true, "copilot": true}
 
 // foreground returns the child of shell that runs in the foreground, or the zero proc.
 func foreground(procs []proc, shell int) proc {

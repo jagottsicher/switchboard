@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 336e43bdf115449d7ce18c560f88fb38131862e6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2b6cb839fd8ed2c54ecad02ab925d6956fea0da9. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -115,8 +115,8 @@ agent avec un profil de proxy.
   connectent avec n'importe quel client ssh et ne voient que ce que vous avez partagé : pour
   regarder, pour envoyer des saisies et répondre aux dialogues, ou pour s'attacher. Tout ce qu'ils
   font est journalisé, et le retrait d'un partage s'applique immédiatement.
-- **Travailler avec plusieurs agents.** Claude Code, Codex et Gemini CLI signalent leur statut via
-  des hooks, aider via sa commande de notification, et n'importe quel script ou autre agent avec
+- **Travailler avec plusieurs agents.** Claude Code, Codex, Gemini CLI, Qwen Code et GitHub
+  Copilot CLI signalent leur statut via des hooks, aider via sa commande de notification, et n'importe quel script ou autre agent avec
   `switchboard notify`.
 
 ## Travailler avec screen
@@ -216,7 +216,7 @@ fondations différentes :
 | Les agents tournent dans | des panneaux du serveur propre à herdr | des sessions GNU screen, y compris existantes |
 | Quand l'outil n'est plus là | le serveur herdr les garde ; après un redémarrage complet du serveur, la disposition revient, les processus non | screen les garde ; switchboard n'a pas de serveur à perdre |
 | Plusieurs agents à la fois | panneaux en mosaïque, en direct côte à côte | une liste avec statut, et l'écran en direct de l'agent sélectionné |
-| Statut | le processus de l'agent et le bas de son écran, par des règles de détection pour plus de 20 agents ; certains agents signalent eux-mêmes leur état | hooks de Claude Code, Codex et Gemini CLI, la commande de notification d'aider, et `switchboard notify` pour tout le reste ; lecture de l'écran en solution de repli pour Claude Code |
+| Statut | le processus de l'agent et le bas de son écran, par des règles de détection pour plus de 20 agents ; certains agents signalent eux-mêmes leur état | hooks de Claude Code, Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI, la commande de notification d'aider, et `switchboard notify` pour tout le reste ; lecture de l'écran en solution de repli pour Claude Code |
 | Dialogues | saisir dans le panneau, ou envoyer des touches via l'API socket | lus à l'écran et répondus par le libellé d'un choix, depuis la vue d'ensemble ou la ligne de commande, vérifiés par rapport à ce que le dialogue affichait |
 | Autres machines | `herdr machine add`, via SSH, avec un serveur herdr sur chaque machine | `[[host]]` dans la configuration, via votre ssh système avec `~/.ssh/config` ; rien ne tourne sur l'hôte entre deux utilisations |
 | Agents qui collaborent | une API socket par laquelle les agents ouvrent des panneaux, lisent d'autres panneaux, y saisissent et s'attendent mutuellement ; sa documentation ne décrit aucun contrôle d'accès entre agents | messages et fichiers via des outils MCP ; les équipes décident qui peut voir qui et parler à qui, les agents inactifs sont réveillés, avec des limites, une pause et un journal, y compris entre hôtes ; les agents ne saisissent jamais dans les terminaux les uns des autres |
@@ -382,7 +382,8 @@ switchboard new api -C ~/src/api -- your-agent --resume  # or use your existing 
 switchboard                                              # open the overview
 ```
 
-Des hooks sont fournis pour Claude Code, Codex et Gemini CLI ; voir [Statut des agents](#statut-des-agents).
+Des hooks sont fournis pour Claude Code, Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI ; voir
+[Statut des agents](#statut-des-agents).
 Sans hooks, switchboard reconnaît tout de même Claude Code à son écran, et les autres agents
 peuvent signaler leur statut via `switchboard notify`.
 
@@ -597,7 +598,7 @@ termine toujours avec le code 0 et n'appelle pas screen ; il ne peut donc ni blo
 l'agent. Les problèmes sont consignés dans `hook.log` dans le répertoire d'état
 (`$XDG_STATE_HOME/switchboard`, par défaut `~/.local/state/switchboard`).
 
-Des hooks sont fournis pour Claude Code, Codex et Gemini CLI, et aider signale son statut via sa
+Des hooks sont fournis pour Claude Code, Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI, et aider signale son statut via sa
 commande de notification (voir [Autres agents](#autres-agents)). Pour Claude Code, exécutez ceci
 sur chaque machine où tournent vos agents :
 
@@ -625,16 +626,36 @@ modification d'eux-mêmes ; sinon, redémarrez-les.
 |---|---|---|---|
 | Codex | `switchboard hooks install --agent codex` | `~/.codex/hooks.json` (ou `$CODEX_HOME/hooks.json`) | working, en attente d'approbation, idle après un tour ou une interruption, exited |
 | Gemini CLI | `switchboard hooks install --agent gemini` | `~/.gemini/settings.json` | working, en attente d'approbation (sa notification `ToolPermission`), idle après un tour, exited |
+| Qwen Code | `switchboard hooks install --agent qwen` | `~/.qwen/settings.json` | working, en attente d'approbation, idle après un tour, exited, erreurs |
+| GitHub Copilot CLI | `switchboard hooks install --agent copilot` | un fichier à part, `~/.copilot/hooks/switchboard.json` (ou sous `$COPILOT_HOME`) | working, en attente d'approbation, idle après un tour, exited, erreurs |
 | aider | `switchboard hooks print --agent aider` | deux lignes pour `~/.aider.conf.yml`, que vous ajoutez vous-même | idle lorsqu'il attend votre saisie |
 
-Codex n'exécute de nouveaux hooks qu'une fois que vous leur faites confiance : ouvrez `/hooks` dans
-Codex une fois après l'installation. aider n'a pas de hooks, seulement une commande qu'il exécute
+Codex ignore sans le moindre message les hooks nouveaux ou modifiés tant que vous ne leur faites pas
+confiance : ouvrez `/hooks` dans Codex et approuvez-les après l'installation, puis de nouveau
+chaque fois que `hooks install` les a modifiés, par exemple après une mise à jour de switchboard.
+Codex exécute ses hooks via `$SHELL -lc` ; votre profil de connexion ne doit donc rien afficher et
+doit démarrer rapidement. aider n'a pas de hooks, seulement une commande qu'il exécute
 lorsqu'il attend une saisie ; switchboard apprend donc seulement qu'il est inactif ; il ne voit pas
 aider travailler ni demander une confirmation. Codex signale aussi ses limites d'utilisation (voir
 [Limites d'utilisation](#limites-dutilisation)). La détection à l'écran et la réponse aux dialogues
 par libellé ne sont pour l'instant disponibles que pour Claude Code ; pour les autres agents,
-attachez-vous ou utilisez `send`. L'intégration avec Codex, Gemini CLI et aider suit leur
-documentation et n'a pas encore été essayée avec chacun d'eux en fonctionnement.
+attachez-vous ou utilisez `send`. L'intégration avec Codex, Gemini CLI, Qwen Code, GitHub Copilot
+CLI et aider suit leur documentation et n'a pas encore été essayée avec chacun d'eux en
+fonctionnement.
+
+Les agents qui exécutent d'autres modèles via Claude Code n'ont besoin de rien de plus. DeepSeek,
+par exemple, documente comment exécuter ses modèles dans Claude Code en définissant
+`ANTHROPIC_BASE_URL` et `ANTHROPIC_AUTH_TOKEN` ; démarré ainsi, l'agent est Claude Code et signale
+son statut via ses hooks comme n'importe quel autre. Passez les variables à cette seule session avec
+`-e` au lieu de les mettre dans les paramètres utilisateur, ce qui modifierait toutes les sessions :
+
+```sh
+switchboard new ds -C ~/src/api -e ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic \
+  -e ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_API_KEY" -- claude
+```
+
+Une telle session n'affiche pas de limites d'utilisation, car Claude Code ne les signale que pour
+les comptes avec abonnement.
 
 ### Limites d'utilisation
 
@@ -739,7 +760,9 @@ eux :
 
 - Un agent reprend sa conversation. Claude Code démarre avec `--resume` et l'ID de session signalé
   par ses hooks, ou avec `--continue` s'il n'y en a pas. Codex démarre avec `codex resume` et son ID
-  de session, ou avec `codex resume --last`. Un prompt avec lequel l'agent a été démarré est omis,
+  de session, ou avec `codex resume --last`, et avec `-C .`, afin qu'il ne pose pas de question sur
+  le répertoire. Qwen Code démarre comme Claude Code, GitHub Copilot CLI avec `--resume=` et l'ID de
+  session, ou avec `--continue`. Un prompt avec lequel l'agent a été démarré est omis,
   afin qu'il ne reçoive pas de nouveau sa première tâche. Les autres agents démarrent avec leur
   commande telle qu'elle était.
 - Toute autre session reçoit un shell de connexion, dans lequel la commande qui y tournait est
@@ -928,8 +951,8 @@ reçoit donc même si l'expéditeur les modifie ensuite.
 Lorsqu'un message arrive pour un agent inactif, switchboard le réveille avec une courte note
 nommant l'expéditeur ; l'agent lit alors le message avec ses outils. Avec Claude Code, cela
 fonctionne pendant que l'agent attend à son invite, grâce à un hook que `hooks install` met en
-place et qui attend en arrière-plan après chaque tour. Codex et Gemini CLI ne peuvent pas être
-réveillés de cette façon ; ils sont informés du nouveau courrier à la fin de leur tour suivant. Le
+place et qui attend en arrière-plan après chaque tour. Codex, Gemini CLI, Qwen Code et GitHub
+Copilot CLI ne peuvent pas être réveillés de cette façon ; ils sont informés du nouveau courrier à la fin de leur tour suivant. Le
 réveil ne saisit jamais rien dans la session ; il ne peut donc pas répondre à un dialogue par
 accident.
 
@@ -958,6 +981,8 @@ comme à n'importe quel autre dialogue.
 | Claude Code | `claude` (par défaut) : `claude mcp add --scope user`, et sur demande une règle d'autorisation | pendant l'inactivité |
 | Codex | `codex` : une section `[mcp_servers.switchboard]` dans `~/.codex/config.toml` qui transmet `STY` et `WINDOW` | à la fin d'un tour |
 | Gemini CLI | `gemini` : une entrée dans `mcpServers` de `~/.gemini/settings.json` | à la fin d'un tour |
+| Qwen Code | `qwen` : une entrée dans `mcpServers` de `~/.qwen/settings.json` | à la fin d'un tour |
+| GitHub Copilot CLI | `copilot` : une entrée dans `mcpServers` de `~/.copilot/mcp-config.json` qui transmet `STY` et `WINDOW` | à la fin d'un tour |
 
 `switchboard mcp uninstall` le retire. L'agent doit tourner dans une session screen, et un agent en
 cours d'exécution ne prend en compte un nouveau serveur MCP qu'après un redémarrage.
@@ -1157,11 +1182,11 @@ session au terminal de l'invité, comme il le fait pour tout second affichage. N
   en morceaux, car screen ignore silencieusement les arguments de `stuff` de plus d'environ
   760 octets.
 - Les limites d'utilisation proviennent de Claude Code avec un compte avec abonnement, de Codex via
-  son journal de session, et de tout autre agent qui les signale avec `notify --limit`. Gemini CLI
-  et aider ne mettent pas les leurs à disposition d'autres programmes. Les valeurs sont aussi
+  son journal de session, et de tout autre agent qui les signale avec `notify --limit`. Gemini CLI,
+  Qwen Code, GitHub Copilot CLI et aider ne mettent pas les leurs à disposition d'autres programmes. Les valeurs sont aussi
   récentes que la dernière requête de n'importe quelle session du compte.
 - Le statut lu à l'écran et la réponse aux dialogues ne couvrent pour l'instant que Claude Code.
-  Codex et Gemini CLI signalent leur statut via leurs hooks, aider via sa commande de notification,
+  Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI signalent leur statut via leurs hooks, aider via sa commande de notification,
   et tout autre agent ou script via `switchboard notify`.
 - Sans hooks, switchboard ne sait pas quelle fenêtre d'une session exécute l'agent et lit la
   fenêtre 0.
@@ -1182,7 +1207,7 @@ session au terminal de l'invité, comme il le fait pour tout second affichage. N
 - Lorsque les invités passent par un hôte de rebond ou un tunnel, le journal des invités affiche
   l'adresse de l'hôte de rebond ou du tunnel, pas celle de l'invité.
 - Un agent n'est réveillé
-  pendant son inactivité qu'avec Claude Code ; Codex et Gemini CLI apprennent l'arrivée de nouveau
+  pendant son inactivité qu'avec Claude Code ; Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI apprennent l'arrivée de nouveau
   courrier à la fin de leur tour suivant, et leur configuration suit leur documentation sans avoir
   été essayée avec eux en fonctionnement.
 - Un agent attend du courrier pendant 23 heures après son dernier tour ; au-delà, un message attend
@@ -1203,8 +1228,9 @@ session au terminal de l'invité, comme il le fait pour tout second affichage. N
   connue qu'une fois que switchboard a listé son hôte après le démarrage de la session ; les hooks
   de son agent la tiennent ensuite à jour. Les variables d'environnement définies devant une
   commande que switchboard n'a pas démarrée sont perdues, voir
-  [Restauration après un redémarrage](#restauration-après-un-redémarrage). La reprise de Codex suit sa documentation et n'a pas
-  encore été essayée avec un Codex en cours d'exécution.
+  [Restauration après un redémarrage](#restauration-après-un-redémarrage). La reprise de Codex, Qwen Code et
+  GitHub Copilot CLI suit leur documentation et n'a pas encore été essayée avec eux en
+  fonctionnement.
 - Les agents sur différents hôtes ont besoin d'un seul relais pour eux tous. Si deux machines se
   listent mutuellement comme hôtes et que les deux font office de relais, chacune transmet aux
   hôtes sa propre vue, et les équipes de l'une ou l'autre machine peuvent décider d'un message ;

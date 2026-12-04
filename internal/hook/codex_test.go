@@ -11,8 +11,10 @@ import (
 )
 
 // codexLog has the shape of the end of a Codex session log, cut to the fields switchboard uses.
+// The last limits belong to a single model and are not those of the account.
 const codexLog = `{"timestamp":"2026-12-02T10:00:00.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"primary":{"used_percent":5.0,"window_minutes":300,"resets_at":1899000000},"secondary":{"used_percent":20.0,"window_minutes":10080,"resets_at":1899500000}}}}
 {"timestamp":"2026-12-02T11:00:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{},"rate_limits":{"primary":{"used_percent":12.5,"window_minutes":300,"resets_in_seconds":600},"secondary":{"used_percent":40.0,"window_minutes":10080,"resets_at":1899500000}}}}
+{"timestamp":"2026-12-02T11:00:00.500Z","type":"event_msg","payload":{"type":"token_count","rate_limits":{"limit_id":"gpt-x","primary":{"used_percent":99.0,"window_minutes":300,"resets_at":1899000000}}}}
 {"timestamp":"2026-12-02T11:00:01.000Z","type":"response_item","payload":{"type":"message","role":"assistant"}}
 `
 

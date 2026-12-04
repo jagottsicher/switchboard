@@ -60,7 +60,8 @@ func Select(pending []Entry, keys []string, out *[]Result) []Entry {
 }
 
 // PlanFor returns how e is started again. An agent resumes its conversation: Claude Code with
-// --resume and its session ID, or --continue without one; Codex with `codex resume`. Other agents
+// --resume and its session ID, or --continue without one, and so do Qwen Code and GitHub Copilot
+// CLI; Codex with `codex resume`. Other agents
 // get their command as it was. Anything else gets a shell, in which its command runs again.
 func PlanFor(e Entry) Plan {
 	if e.Agent && e.Command != "" {
@@ -85,11 +86,18 @@ func Resume(command, id string) string {
 	}
 	head, args := f[:p+1], f[p+1:]
 	switch program(f[p]) {
-	case "claude":
+	case "claude", "qwen":
 		args = dropPrompt(drop(args, map[string]bool{"-r": true, "--resume": true, "--session-id": true},
 			map[string]bool{"-c": true, "--continue": true}))
 		if id != "" {
 			args = append(args, "--resume", id)
+		} else {
+			args = append(args, "--continue")
+		}
+	case "copilot":
+		args = dropPrompt(drop(args, map[string]bool{"--resume": true}, map[string]bool{"--continue": true}))
+		if id != "" {
+			args = append(args, "--resume="+id)
 		} else {
 			args = append(args, "--continue")
 		}
@@ -98,7 +106,10 @@ func Resume(command, id string) string {
 			// The conversation it resumed is the one argument that is a session ID.
 			args = slices.DeleteFunc(args[1:], isUUID)
 		}
-		args = dropPrompt(drop(args, nil, map[string]bool{"--last": true}))
+		// -C names the directory, so that Codex does not ask whether to resume in the one
+		// it was started in.
+		args = append(dropPrompt(drop(args, map[string]bool{"-C": true, "--cd": true},
+			map[string]bool{"--last": true})), "-C", ".")
 		if id != "" {
 			args = append([]string{"resume", id}, args...)
 		} else {

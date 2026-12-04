@@ -230,7 +230,7 @@ func newHooksPrintCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&command, "command", "", "hook command to use (default: absolute path of switchboard + \" hook\")")
-	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini or aider")
+	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini, qwen, copilot or aider")
 	return cmd
 }
 
@@ -320,9 +320,13 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 			if err := hook.WriteSettings(path, out, backup); err != nil {
 				return err
 			}
-			fmt.Fprintf(w, "Done. Running agents usually pick up the change by themselves; otherwise restart them.\n")
-			if a.Name == hook.Codex.Name && !remove {
-				fmt.Fprintln(w, "Codex runs new hooks only after you trust them: open /hooks in Codex once and trust them.")
+			switch {
+			case a.Name == hook.Codex.Name && !remove:
+				// Codex trusts the exact definition of each hook, so every change needs this.
+				fmt.Fprintln(w, "Done. Codex skips new or changed hooks without a word until you trust them: open /hooks")
+				fmt.Fprintln(w, "in Codex and trust them, after every change, also after updating switchboard.")
+			default:
+				fmt.Fprintf(w, "Done. Running agents usually pick up the change by themselves; otherwise restart them.\n")
 			}
 			return nil
 		},
@@ -331,7 +335,7 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 		cmd.Flags().StringVar(&command, "command", "", "hook command to use (default: absolute path of switchboard + \" hook\")")
 	}
 	cmd.Flags().StringVar(&settings, "settings", "", "settings file (default: the agent's user settings)")
-	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini or aider")
+	cmd.Flags().StringVar(&agent, "agent", "claude", "agent: claude, codex, gemini, qwen, copilot or aider")
 	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "do not ask for confirmation")
 	return cmd
 }

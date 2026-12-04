@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 336e43bdf115449d7ce18c560f88fb38131862e6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2b6cb839fd8ed2c54ecad02ab925d6956fea0da9. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -97,8 +97,8 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 - **다른 사람을 들입니다.** 동료와 세션을 공유하면, 동료는 아무 ssh 클라이언트로 접속해 여러분이 공유한 것만
   봅니다. 보기만 하거나, 입력을 보내고 대화 상자에 응답하거나, attach할 수 있습니다. 그들이 하는 모든 일은
   기록되며, 공유를 철회하면 즉시 적용됩니다.
-- **여러 종류의 에이전트와 함께 씁니다.** Claude Code, Codex, Gemini CLI는 훅으로, aider는 알림 명령으로,
-  그 밖의 스크립트나 에이전트는 `switchboard notify`로 상태를 보고합니다.
+- **여러 종류의 에이전트와 함께 씁니다.** Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI는 훅으로,
+  aider는 알림 명령으로,  그 밖의 스크립트나 에이전트는 `switchboard notify`로 상태를 보고합니다.
 
 ## screen으로 작업하기
 
@@ -185,7 +185,7 @@ screen 세션 안에 있기만 하면 됩니다.
 | 에이전트 실행 위치 | herdr 자체 서버의 pane | GNU screen 세션, 기존 세션 포함 |
 | 도구가 종료되었을 때 | herdr 서버가 에이전트를 유지합니다. 서버를 완전히 재시작하면 레이아웃은 돌아오지만 프로세스는 돌아오지 않습니다 | screen이 에이전트를 유지합니다. switchboard에는 잃을 서버가 없습니다 |
 | 여러 에이전트를 동시에 | 타일 형태의 pane, 나란히 실시간 표시 | 상태가 담긴 목록과 선택한 에이전트의 실시간 화면 |
-| 상태 | 에이전트 프로세스와 화면 하단을 20개가 넘는 에이전트용 감지 규칙으로 판단합니다. 일부 에이전트는 상태를 직접 보고합니다 | Claude Code, Codex, Gemini CLI의 훅, aider의 알림 명령, 그 밖의 모든 것은 `switchboard notify`. Claude Code는 대체 수단으로 화면을 읽습니다 |
+| 상태 | 에이전트 프로세스와 화면 하단을 20개가 넘는 에이전트용 감지 규칙으로 판단합니다. 일부 에이전트는 상태를 직접 보고합니다 | Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI의 훅, aider의 알림 명령, 그 밖의 모든 것은 `switchboard notify`. Claude Code는 대체 수단으로 화면을 읽습니다 |
 | 대화 상자 | pane에 입력하거나 소켓 API로 키를 보냅니다 | 화면에서 읽어 선택지의 레이블로 응답합니다. 개요 화면이나 명령줄에서 가능하며, 대화 상자가 보여 준 내용과 대조해 확인합니다 |
 | 다른 머신 | `herdr machine add`, SSH 경유, 머신마다 herdr 서버 필요 | 설정의 `[[host]]`, `~/.ssh/config`를 사용하는 시스템 ssh 경유. 사용하지 않는 동안 호스트에서 아무것도 실행되지 않습니다 |
 | 에이전트 간 협업 | 에이전트가 pane을 열고, 다른 pane을 읽고, 입력하고, 서로 기다리는 소켓 API. 문서에는 에이전트 간 접근 제어에 대한 설명이 없습니다 | MCP 도구를 통한 메시지와 파일. 팀이 누가 누구를 보고 누구와 대화할 수 있는지 정하며, 유휴 에이전트를 깨우고, 한도, 일시 중지, 로그가 있으며 호스트 간에도 동작합니다. 에이전트가 서로의 터미널에 입력하는 일은 없습니다 |
@@ -336,8 +336,8 @@ switchboard new api -C ~/src/api -- your-agent --resume  # or use your existing 
 switchboard                                              # open the overview
 ```
 
-훅은 Claude Code, Codex, Gemini CLI용으로 제공됩니다. [에이전트 상태](#에이전트-상태)를 참고하세요. 훅이 없어도 switchboard는
-화면을 보고 Claude Code를 인식하며, 다른 에이전트는 `switchboard notify`로 보고할 수 있습니다.
+훅은 Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI용으로 제공됩니다.
+[에이전트 상태](#에이전트-상태)를 참고하세요. 훅이 없어도 switchboard는 화면을 보고 Claude Code를 인식하며, 다른 에이전트는 `switchboard notify`로 보고할 수 있습니다.
 
 ## 대화형 개요 화면
 
@@ -520,8 +520,8 @@ switchboard는 세 가지 출처를 결합합니다. 에이전트가 이벤트�
 에이전트를 막거나 느리게 만들 수 없습니다. 문제는 상태 디렉터리(`$XDG_STATE_HOME/switchboard`, 기본값
 `~/.local/state/switchboard`)의 `hook.log`에 기록됩니다.
 
-훅은 Claude Code, Codex, Gemini CLI용으로 제공되며, aider는 알림 명령으로 보고합니다
-([다른 에이전트](#다른-에이전트) 참고). Claude Code의 경우 에이전트가 실행되는 모든 머신에서 다음을 실행하세요.
+훅은 Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI용으로 제공되며, aider는 알림 명령으로
+보고합니다 ([다른 에이전트](#다른-에이전트) 참고). Claude Code의 경우 에이전트가 실행되는 모든 머신에서 다음을 실행하세요.
 
 ```sh
 switchboard hooks install
@@ -543,14 +543,32 @@ uninstall`을 사용하세요. 실행 중인 에이전트는 보통 변경 사�
 |---|---|---|---|
 | Codex | `switchboard hooks install --agent codex` | `~/.codex/hooks.json`(또는 `$CODEX_HOME/hooks.json`) | 작업 중, 승인 대기, 차례 종료나 중단 후 유휴, 종료 |
 | Gemini CLI | `switchboard hooks install --agent gemini` | `~/.gemini/settings.json` | 작업 중, 승인 대기(`ToolPermission` 알림), 차례 종료 후 유휴, 종료 |
+| Qwen Code | `switchboard hooks install --agent qwen` | `~/.qwen/settings.json` | 작업 중, 승인 대기, 차례 종료 후 유휴, 종료, 오류 |
+| GitHub Copilot CLI | `switchboard hooks install --agent copilot` | 별도 파일 `~/.copilot/hooks/switchboard.json`(또는 `$COPILOT_HOME` 아래) | 작업 중, 승인 대기, 차례 종료 후 유휴, 종료, 오류 |
 | aider | `switchboard hooks print --agent aider` | `~/.aider.conf.yml`에 직접 추가하는 두 줄 | 입력을 기다릴 때 유휴 |
 
-Codex는 새 훅을 신뢰한 뒤에만 실행합니다. 설치 후 Codex에서 `/hooks`를 한 번 열어 주세요.
+Codex는 새로 추가되거나 바뀐 훅을 신뢰하기 전까지 아무 말 없이 건너뜁니다. 설치 후 Codex에서 `/hooks`를 열어
+훅을 신뢰해 주세요. `hooks install`이 훅을 바꾼 경우(예: switchboard를 업데이트한 뒤)에도 다시 그렇게 해야
+합니다. Codex는 훅을 `$SHELL -lc`로 실행하므로, 로그인 프로필은 아무것도 출력하지 않아야 하며 빨리 시작되어야
+합니다.
 aider에는 훅이 없고 입력을 기다릴 때 실행하는 명령만 있으므로, switchboard는 aider가 유휴 상태라는 것만 알 수
 있습니다. aider가 작업 중이거나 확인을 요청하는 것은 보지 못합니다. Codex는 사용량 한도도 보고합니다
 ([사용량 한도](#사용량-한도) 참고). 화면 감지와 레이블로 대화 상자에 응답하는 기능은 아직 Claude Code에서만
-사용할 수 있습니다. 다른 에이전트에서는 attach하거나 `send`를 사용하세요. Codex, Gemini CLI, aider와의 연동은
-각 도구의 문서를 따랐으며, 아직 각각을 실제로 실행한 상태에서 시험해 보지는 않았습니다.
+사용할 수 있습니다. 다른 에이전트에서는 attach하거나 `send`를 사용하세요. Codex, Gemini CLI, Qwen Code,
+GitHub Copilot CLI, aider와의 연동은 각 도구의 문서를 따랐으며, 아직 각각을 실제로 실행한 상태에서 시험해
+보지는 않았습니다.
+
+Claude Code를 통해 다른 모델을 실행하는 에이전트에는 따로 필요한 것이 없습니다. 예를 들어 DeepSeek은
+`ANTHROPIC_BASE_URL`과 `ANTHROPIC_AUTH_TOKEN`을 설정해 Claude Code에서 자사 모델을 실행하는 방법을 문서로
+제공합니다. 그렇게 시작한 에이전트는 Claude Code이므로 다른 경우와 마찬가지로 훅을 통해 보고합니다. 이 변수들은
+모든 세션을 바꾸게 되는 사용자 설정에 넣지 말고, `-e`로 해당 세션 하나에만 전달하세요.
+
+```sh
+switchboard new ds -C ~/src/api -e ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic \
+  -e ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_API_KEY" -- claude
+```
+
+이런 세션에는 사용량 한도가 표시되지 않습니다. Claude Code는 구독 계정에 대해서만 한도를 보고하기 때문입니다.
 
 ### 사용량 한도
 
@@ -638,7 +656,8 @@ switchboard restore --forget           # forget them instead
 
 - 에이전트는 대화를 이어 갑니다. Claude Code는 훅이 보고한 세션 ID와 함께 `--resume`으로, 세션 ID가 없으면
   `--continue`로 시작합니다. Codex는 세션 ID와 함께 `codex resume`으로, 또는 `codex resume --last`로
-  시작합니다. 에이전트를 시작할 때 준 프롬프트는 빼므로, 첫 작업을 다시 받지 않습니다. 그 밖의 에이전트는 원래
+  시작하며, 디렉터리에 대해 묻지 않도록 `-C .`도 붙입니다. Qwen Code는 Claude Code와 같은 방식으로,
+  GitHub Copilot CLI는 세션 ID와 함께 `--resume=`으로, 또는 `--continue`로 시작합니다. 에이전트를 시작할 때 준 프롬프트는 빼므로, 첫 작업을 다시 받지 않습니다. 그 밖의 에이전트는 원래
   명령 그대로 시작합니다.
 - 그 밖의 세션은 로그인 셸을 받고, 그 안에서 실행되던 명령이 Enter와 함께 입력됩니다. 그래서 명령은 이전처럼
   실행되고, 명령이 끝나도 셸은 남습니다. 셸만 실행하던 세션은 셸을 받습니다. 예전 디렉터리가 없어졌으면 세션은
@@ -806,8 +825,8 @@ switchboard team remove shop                       # the whole team
 
 유휴 상태의 에이전트에게 메시지가 도착하면, switchboard는 보낸 쪽을 밝힌 짧은 안내로 그 에이전트를 깨웁니다.
 그러면 에이전트가 도구로 메시지를 읽습니다. Claude Code에서는 에이전트가 프롬프트에서 기다리는 동안 이 방식이
-동작하며, `hooks install`이 설정하고 매 차례가 끝난 뒤 백그라운드에서 기다리는 훅을 통해 이루어집니다. Codex와
-Gemini CLI는 이런 방식으로 깨울 수 없으며, 다음 차례가 끝날 때 새 메일이 있다는 것을 전달받습니다. 깨우기는
+동작하며, `hooks install`이 설정하고 매 차례가 끝난 뒤 백그라운드에서 기다리는 훅을 통해 이루어집니다. Codex,
+Gemini CLI, Qwen Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없으며, 다음 차례가 끝날 때 새 메일이 있다는 것을 전달받습니다. 깨우기는
 절대 세션에 입력하지 않으므로, 실수로 대화 상자에 응답하는 일은 없습니다.
 
 깨어난 에이전트가 스스로 읽고 답할 수 있도록, `mcp install`은 switchboard의 도구를 매번 권한 확인 없이 허용하는
@@ -832,6 +851,8 @@ Gemini CLI는 이런 방식으로 깨울 수 없으며, 다음 차례가 끝날 
 | Claude Code | `claude`(기본값): `claude mcp add --scope user`, 요청 시 허용 규칙 추가 | 유휴 상태일 때 |
 | Codex | `codex`: `~/.codex/config.toml`에 `STY`와 `WINDOW`를 전달하는 `[mcp_servers.switchboard]` 섹션 추가 | 차례가 끝날 때 |
 | Gemini CLI | `gemini`: `~/.gemini/settings.json`의 `mcpServers`에 항목 추가 | 차례가 끝날 때 |
+| Qwen Code | `qwen`: `~/.qwen/settings.json`의 `mcpServers`에 항목 추가 | 차례가 끝날 때 |
+| GitHub Copilot CLI | `copilot`: `~/.copilot/mcp-config.json`의 `mcpServers`에 `STY`와 `WINDOW`를 전달하는 항목 추가 | 차례가 끝날 때 |
 
 `switchboard mcp uninstall`은 이를 다시 제거합니다. 에이전트는 screen 세션 안에서 실행되어야 하며, 실행 중인
 에이전트는 다시 시작한 뒤에야 새 MCP 서버를 인식합니다.
@@ -1010,9 +1031,11 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 - `send`는 screen이 해석하는 문자(`\`, `^`, `$`)를 이스케이프하고 긴 텍스트를 여러 조각으로 나눕니다. screen은
   약 760바이트보다 긴 `stuff` 인수를 아무 말 없이 버리기 때문입니다.
 - 사용량 한도는 구독 계정을 사용하는 Claude Code, 세션 로그를 통한 Codex, 그리고 `notify --limit`으로 보고하는
-  그 밖의 에이전트에서 옵니다. Gemini CLI와 aider는 이를 다른 프로그램에 제공하지 않습니다. 값은 해당 계정의
+  그 밖의 에이전트에서 옵니다. Gemini CLI, Qwen Code, GitHub Copilot CLI,
+  aider는 이를 다른 프로그램에 제공하지 않습니다. 값은 해당 계정의
   어느 세션이든 마지막 요청 시점만큼 최신입니다.
-- 화면에서 읽는 상태와 대화 상자 응답은 아직 Claude Code만 지원합니다. Codex와 Gemini CLI는 훅으로, aider는
+- 화면에서 읽는 상태와 대화 상자 응답은 아직 Claude Code만 지원합니다. Codex, Gemini CLI,
+  Qwen Code, GitHub Copilot CLI는 훅으로, aider는
   알림 명령으로, 그 밖의 에이전트나 스크립트는 `switchboard notify`로 보고합니다.
 - 훅이 없으면 switchboard는 세션의 어느 창에서 에이전트가 실행되는지 모르므로
   창 0을 읽습니다.
@@ -1030,7 +1053,7 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 - 게스트가 점프 호스트나 터널을 통해 들어오면, 게스트 로그에는 게스트의 주소가 아니라 점프 호스트나 터널의
   주소가 표시됩니다.
 - 깨우기는 Claude Code에서 유휴 상태일 때만 동작합니다.
-  Codex와 Gemini CLI는 다음 차례가 끝날 때 새 메일 소식을 듣으며, 이들의 설정은 문서를 따랐을 뿐 실제로 실행한
+  Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI는 다음 차례가 끝날 때 새 메일 소식을 들으며, 이들의 설정은 문서를 따랐을 뿐 실제로 실행한
   상태에서 시험해 보지는 않았습니다.
 - 에이전트는 마지막 차례 이후 23시간 동안 메일을 기다립니다. 그 이후에는 메시지가 에이전트의 다음 차례까지
   기다립니다.
@@ -1047,8 +1070,8 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 - 재시작 후 복원은 세션의 메인 창, 즉 에이전트가 있는 창이나 첫 번째 창만 다시 시작하며, 창이 더 있었다면
   그렇다고 알려 줍니다. 세션은 시작된 뒤 switchboard가 그 호스트를 한 번 나열해야 알려지며, 그 이후에는
   에이전트의 훅이 정보를 최신 상태로 유지합니다. switchboard가 시작하지 않은 명령 앞에 설정한 환경 변수는
-  사라집니다. [재시작 후 복원](#재시작-후-복원)을 참고하세요. Codex 재개는 문서를 따랐을 뿐 실제로 실행 중인
-  Codex로 시험해 보지는 않았습니다.
+  사라집니다. [재시작 후 복원](#재시작-후-복원)을 참고하세요. Codex, Qwen Code,
+  GitHub Copilot CLI의 재개는 문서를 따랐을 뿐 실제로 실행 중인 상태에서 시험해 보지는 않았습니다.
 - 서로 다른 호스트의 에이전트에는 그 모두를 위한 릴레이 하나가 필요합니다. 두 머신이 서로를 호스트로 등록하고
   둘 다 릴레이하면, 각자 자신의 관점을 호스트들에 알리게 되어 어느 쪽 머신의 팀이든 메시지에 대해 결정할 수
   있습니다. 하나를 제외한 모든 머신의 `[talk]`에 `relay = false`를 설정하세요.
