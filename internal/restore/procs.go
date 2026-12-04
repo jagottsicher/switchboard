@@ -1,6 +1,7 @@
 package restore
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"os/exec"
@@ -9,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/jagottsicher/switchboard/internal/sessions"
 )
@@ -25,7 +27,7 @@ var (
 	// runPS lists all processes. -A and the = forms are POSIX; stat and args exist in procps and
 	// in the ps of macOS and the BSDs.
 	runPS = func() ([]byte, error) {
-		return exec.Command("ps", "-A", "-o", "pid=,ppid=,stat=,args=").Output()
+		return output(exec.Command("ps", "-A", "-o", "pid=,ppid=,stat=,args="))
 	}
 	readFile = os.ReadFile
 	readLink = os.Readlink
@@ -34,12 +36,35 @@ var (
 	runStart1 = func() ([]byte, error) {
 		cmd := exec.Command("ps", "-o", "lstart=", "-p", "1")
 		cmd.Env = append(os.Environ(), "TZ=UTC0", "LC_ALL=C")
-		return cmd.Output()
+		return output(cmd)
 	}
 	runLsof = func(pid int) ([]byte, error) {
-		return exec.Command("lsof", "-a", "-p", strconv.Itoa(pid), "-d", "cwd", "-Fn").Output()
+		return output(exec.Command("lsof", "-a", "-p", strconv.Itoa(pid), "-d", "cwd", "-Fn"))
 	}
+	// procTimeout is how long ps or lsof may take. Both can hang, on a process stuck in the
+	// kernel or on a network file system that does not answer, and they run while sessions are
+	// listed.
+	procTimeout = 5 * time.Second
 )
+
+// output runs cmd like cmd.Output, but stops it after procTimeout.
+func output(cmd *exec.Cmd) ([]byte, error) {
+	var stdout bytes.Buffer
+	cmd.Stdout = &stdout
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case err := <-done:
+		return stdout.Bytes(), err
+	case <-time.After(procTimeout):
+		cmd.Process.Kill()
+		<-done
+		return nil, fmt.Errorf("%s did not answer within %s", filepath.Base(cmd.Path), procTimeout)
+	}
+}
 
 func listProcs() ([]proc, error) {
 	out, err := runPS()

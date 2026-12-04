@@ -21,8 +21,9 @@ import (
 
 func newHookCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "hook",
-		Short: "Handle an agent hook event (called by the agent, reads JSON on stdin)",
+		Use:         "hook",
+		Annotations: byMachine,
+		Short:       "Handle an agent hook event (called by the agent, reads JSON on stdin)",
 		Long: "Handles one agent hook event. The agent calls this command; it reads the event as\n" +
 			"JSON on stdin and stores it for the screen session in $STY. It never prints anything\n" +
 			"and always exits with status 0. Problems are logged to hook.log in the state directory.",
@@ -77,8 +78,9 @@ func mailHook(mode string, stdin io.Reader, stdout, stderr io.Writer) (code int)
 func newStatusLineCmd() *cobra.Command {
 	var then string
 	cmd := &cobra.Command{
-		Use:   "statusline [--then COMMAND]",
-		Short: "Record the agent's usage limits (called by the agent as its status line command)",
+		Use:         "statusline [--then COMMAND]",
+		Annotations: byMachine,
+		Short:       "Record the agent's usage limits (called by the agent as its status line command)",
 		Long: "Runs as the agent's status line command. It reads the status line input as JSON on\n" +
 			"stdin and stores the usage limits of the account for the screen session in $STY.\n" +
 			"With --then, it runs COMMAND with the same input and prints its output; otherwise it\n" +

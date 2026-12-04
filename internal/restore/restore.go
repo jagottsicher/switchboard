@@ -16,6 +16,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -259,6 +260,12 @@ func Touch(dir, session string, rec state.Record) error {
 	if _, err := os.Stat(path(dir)); err != nil {
 		return nil
 	}
+	// Hooks fire on every tool call, and nearly always nothing changes. Only a change takes the
+	// lock and works out the boot, which runs ps where there is no /proc. What is read here
+	// without the lock is checked again under it.
+	if !touchChanges(read(dir), session, rec) {
+		return nil
+	}
 	_, err := update(dir, func(f *file) {
 		for k := range f.Live {
 			if f.Live[k].ID == session {
@@ -267,6 +274,21 @@ func Touch(dir, session string, rec state.Record) error {
 		}
 	})
 	return err
+}
+
+// touchChanges reports whether Touch would change a live entry of f.
+func touchChanges(f file, session string, rec state.Record) bool {
+	for _, e := range f.Live {
+		if e.ID != session {
+			continue
+		}
+		changed := e
+		withAgent(&changed, sessions.Info{Agent: &rec, Status: rec.Status})
+		if !reflect.DeepEqual(changed, e) {
+			return true
+		}
+	}
+	return false
 }
 
 // Pending returns the sessions that ran before the machine restarted and have not come back,

@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParseUname(t *testing.T) {
@@ -175,5 +176,36 @@ func TestInstallKeepsTheOldBinaryWhenTheNewOneFails(t *testing.T) {
 	}
 	if _, err := os.Stat(target + ".new"); err == nil {
 		t.Error("the incomplete upload was left behind")
+	}
+}
+
+// A background process on the host, such as an ssh master, may keep the output pipe open after
+// the command ended: Run must still return, and count the command as done.
+func TestRunDoesNotWaitForBackgroundProcesses(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	var out, errOut bytes.Buffer
+	start := time.Now()
+	err := r.Run(nil, &out, &errOut, false, "(sleep 30 >&2 &); echo done")
+	if err != nil || strings.TrimSpace(out.String()) != "done" {
+		t.Errorf("Run() = %v, output %q", err, out.String())
+	}
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("Run() took %s", d)
+	}
+}
+
+func TestOutputGivesUpOnAHangingCommand(t *testing.T) {
+	fakeSSH(t, "serve")
+	orig := outputTimeout
+	t.Cleanup(func() { outputTimeout = orig })
+	outputTimeout = 300 * time.Millisecond
+	r := NewRemote("box", "", self(t))
+	start := time.Now()
+	if _, err := r.output("sleep 30"); err == nil {
+		t.Error("output() of a hanging command did not fail")
+	}
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("output() took %s", d)
 	}
 }

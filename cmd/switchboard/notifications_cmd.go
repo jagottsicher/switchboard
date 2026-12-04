@@ -66,6 +66,7 @@ func newNotificationsDeliverCmd() *cobra.Command {
 	var session, window, kind, since string
 	cmd := &cobra.Command{
 		Use:           "deliver",
+		Annotations:   byMachine,
 		Short:         "Send one alert after the delay (started by the hooks)",
 		Hidden:        true,
 		Args:          cobra.NoArgs,

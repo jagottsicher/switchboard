@@ -25,8 +25,9 @@ import (
 
 func newMCPCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "mcp",
-		Short: "Serve the tools for agents that work together (an MCP server on standard input and output)",
+		Use:         "mcp",
+		Annotations: byMachine,
+		Short:       "Serve the tools for agents that work together (an MCP server on standard input and output)",
 		Long: "Runs the MCP server through which the agents of a team see each other and exchange messages\n" +
 			"and files (see switchboard team --help). The agent starts it; it identifies the agent's\n" +
 			"session by $STY. switchboard mcp install sets it up for an agent.",
