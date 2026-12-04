@@ -108,3 +108,26 @@ func TestMCPInstallGemini(t *testing.T) {
 		t.Error("unknown agent accepted")
 	}
 }
+
+func TestMCPInstallQwenAndCopilot(t *testing.T) {
+	dir := isolate(t)
+	t.Setenv("HOME", dir)
+	t.Setenv("COPILOT_HOME", "")
+	fakeAgentCLI(t)
+	if _, err := run(t, "", "mcp", "install", "--agent", "qwen", "--yes"); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(filepath.Join(dir, ".qwen", "settings.json"))
+	if !strings.Contains(string(data), `"switchboard"`) || !strings.Contains(string(data), `"STY": "$STY"`) {
+		t.Errorf("qwen settings:\n%s", data)
+	}
+	if _, err := run(t, "", "mcp", "install", "--agent", "copilot", "--yes"); err != nil {
+		t.Fatal(err)
+	}
+	data, _ = os.ReadFile(filepath.Join(dir, ".copilot", "mcp-config.json"))
+	for _, want := range []string{`"type": "local"`, `"STY": "${STY}"`, `"tools": [`, `"mcp"`} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("copilot mcp-config lacks %s:\n%s", want, data)
+		}
+	}
+}

@@ -33,6 +33,9 @@ type codexLine struct {
 	Payload   struct {
 		Type       string `json:"type"`
 		RateLimits *struct {
+			// LimitID is "codex" for the limits of the account; newer versions also record
+			// limits of single models under their own ID.
+			LimitID   string       `json:"limit_id"`
 			Primary   *codexWindow `json:"primary"`
 			Secondary *codexWindow `json:"secondary"`
 		} `json:"rate_limits"`
@@ -40,10 +43,11 @@ type codexLine struct {
 }
 
 type codexWindow struct {
-	UsedPercent     *float64 `json:"used_percent"`
-	WindowMinutes   int      `json:"window_minutes"`
-	ResetsAt        float64  `json:"resets_at"`
-	ResetsInSeconds float64  `json:"resets_in_seconds"`
+	UsedPercent   *float64 `json:"used_percent"`
+	WindowMinutes int      `json:"window_minutes"`
+	ResetsAt      float64  `json:"resets_at"`
+	// ResetsInSeconds is how older versions gave the reset.
+	ResetsInSeconds float64 `json:"resets_in_seconds"`
 }
 
 // isCodexLog reports whether path looks like a Codex session log.
@@ -76,6 +80,9 @@ func codexLimits(path string) ([]state.Limit, time.Time, error) {
 		}
 		var l codexLine
 		if json.Unmarshal(lines[i], &l) != nil || l.Payload.RateLimits == nil {
+			continue
+		}
+		if id := l.Payload.RateLimits.LimitID; id != "" && id != "codex" {
 			continue
 		}
 		at, _ := time.Parse(time.RFC3339Nano, l.Timestamp)
