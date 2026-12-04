@@ -248,8 +248,8 @@
     },
     {
       "path": "internal/answer/integration_test.go",
-      "size": 2380,
-      "sha256": "e1e86fd7b0b629c1a2e296cd2ae2bf502314f8e73473b35d513481908a99d4fa"
+      "size": 2542,
+      "sha256": "0b167b53b56abb9e2b56f8e4ec62223ef7bf4b90d69f75e1eec1bb75892cad80"
     },
     {
       "path": "internal/answer/text_test.go",
@@ -643,8 +643,8 @@
     },
     {
       "path": "internal/screen/integration_test.go",
-      "size": 6341,
-      "sha256": "8110b3548d7af607c866d7b07c714903d0ffa56a3a667acbc389b072153e7c22"
+      "size": 6503,
+      "sha256": "a726bf1b9e5b43e721ab0179934684dd50c3d59174c6d0886eda19e877ee1b02"
     },
     {
       "path": "internal/screen/mouse.go",
@@ -3081,7 +3081,7 @@
       "file": "internal/answer/integration_test.go",
       "name": "TestAnswerThroughScreen",
       "kind": "function",
-      "line": 41
+      "line": 47
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
@@ -9829,91 +9829,91 @@
       "file": "internal/screen/integration_test.go",
       "name": "sessionCounter",
       "kind": "var",
-      "line": 40
+      "line": 46
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "startSession",
       "kind": "function",
-      "line": 43
+      "line": 49
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "startRecorder",
       "kind": "function",
-      "line": 56
+      "line": 62
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "waitFor",
       "kind": "function",
-      "line": 64
+      "line": 70
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "TestIntegrationListFindsNewSession",
       "kind": "function",
-      "line": 75
+      "line": 81
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "TestIntegrationNewRejectsDuplicate",
       "kind": "function",
-      "line": 86
+      "line": 92
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "TestIntegrationNewUsesDirectory",
       "kind": "function",
-      "line": 93
+      "line": 99
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "TestIntegrationStuffDeliversExactBytes",
       "kind": "function",
-      "line": 109
+      "line": 115
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "abbreviate",
       "kind": "function",
-      "line": 148
+      "line": 154
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "TestIntegrationHardcopyReadsScreen",
       "kind": "function",
-      "line": 155
+      "line": 161
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "TestIntegrationHardcopyMissingWindow",
       "kind": "function",
-      "line": 170
+      "line": 176
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "TestIntegrationEndedSessionDisappears",
       "kind": "function",
-      "line": 180
+      "line": 186
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/integration_test.go",
       "name": "TestIntegrationConcurrentStuffKeepsTextsApart",
       "kind": "function",
-      "line": 190
+      "line": 196
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -15290,5 +15290,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "b796b9ea373cca28e65aeaefcaa02a28d1c10eabb5a61fbd97a9e99fc2754202"
+  "merkle_root": "af3f36f3dd161e9a3770e1537f593c7f65c62f5ec69e27fe8cf9b1911f853dd6"
 }
