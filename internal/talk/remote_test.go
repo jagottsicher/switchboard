@@ -2,6 +2,7 @@ package talk
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -197,5 +198,40 @@ func TestWakingForMessagesFromOtherHosts(t *testing.T) {
 		{Host: "boxb", Session: "7.web", Access: map[string]string{"1.api": "talk"}}}})
 	if !s.wakesRemote("1.api") {
 		t.Error("a stale directory makes the waiter look rarely, so it misses the relay coming back")
+	}
+}
+
+func TestOutboxPages(t *testing.T) {
+	s, teams := world(t)
+	s.SetDirectory(directory("laptop",
+		RemoteAgent{Host: "boxb", Session: "7.web", Name: "web", Status: "idle", Access: map[string]string{"1.api": "talk"}}))
+	big := filepath.Join(t.TempDir(), "big.bin")
+	os.WriteFile(big, make([]byte, 300<<10), 0o644)
+	var ids []string
+	for i, files := range [][]string{{big}, {big}, nil, nil} {
+		m, err := s.Send(teams, "1.api", "boxb:web", fmt.Sprintf("message %d", i), SendOptions{Files: files})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, m.ID)
+	}
+	// A budget for one big message: the first page has only it, and says there is more.
+	page, more, err := s.OutboxPage("", 500<<10)
+	if err != nil || !more || len(page) != 1 || page[0].Message.ID != ids[0] || len(page[0].Files) != 1 {
+		t.Fatalf("first page: %d messages, more %v, %v", len(page), more, err)
+	}
+	// After the cursor: the second big one, which always fits as the first of a page, and the
+	// small ones do not fit with it.
+	page, more, _ = s.OutboxPage(ids[0], 300<<10)
+	if !more || len(page) != 1 || page[0].Message.ID != ids[1] {
+		t.Fatalf("second page: %+v, more %v", page, more)
+	}
+	page, more, _ = s.OutboxPage(ids[1], 500<<10)
+	if more || len(page) != 2 || page[0].Message.ID != ids[2] || page[1].Message.ID != ids[3] {
+		t.Fatalf("last page: %d messages, more %v", len(page), more)
+	}
+	// Without a budget, everything, as Outbox.
+	if page, more, _ := s.OutboxPage("", 0); more || len(page) != 4 {
+		t.Errorf("no budget: %d messages, more %v", len(page), more)
 	}
 }

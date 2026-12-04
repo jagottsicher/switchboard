@@ -20,8 +20,8 @@ import (
 const ProtocolVersion = 1
 
 // maxLine is the longest line accepted in either direction. A hardcopy with scrollback can be
-// large.
-const maxLine = 64 << 20
+// large. Variable so that tests can lower it.
+var maxLine = 64 << 20
 
 // hello is the first line the server writes.
 type hello struct {
@@ -82,6 +82,10 @@ type request struct {
 	IDs       []string        `json:"ids,omitempty"`
 	Outgoing  *talk.Outgoing  `json:"outgoing,omitempty"`
 	Directory *talk.Directory `json:"directory,omitempty"`
+	// After and MaxBytes ask talk_outbox for one page, see talk.Store.OutboxPage. Servers before
+	// they were added ignore them and return the whole outbox.
+	After    string `json:"after,omitempty"`
+	MaxBytes int64  `json:"max_bytes,omitempty"`
 }
 
 func (req request) size() Size {
@@ -102,9 +106,11 @@ type response struct {
 	Lines   []string        `json:"lines,omitempty"`
 	Dialog  *answer.Dialog  `json:"dialog,omitempty"`
 	Outbox  []talk.Outgoing `json:"outbox,omitempty"`
-	Message *talk.Message   `json:"message,omitempty"`
-	Events  []state.Event   `json:"events,omitempty"`
-	Mouse   *bool           `json:"mouse,omitempty"` // mouse tracking after toggle_mouse
+	// More says that talk_outbox left messages out of this page.
+	More    bool          `json:"more,omitempty"`
+	Message *talk.Message `json:"message,omitempty"`
+	Events  []state.Event `json:"events,omitempty"`
+	Mouse   *bool         `json:"mouse,omitempty"` // mouse tracking after toggle_mouse
 	// Restorable and Restored answer restorable and restore.
 	Restorable []restore.Entry  `json:"restorable,omitempty"`
 	Restored   []restore.Result `json:"restored,omitempty"`
@@ -259,7 +265,7 @@ func handleTalk(req request, resp *response) error {
 	}
 	switch req.Op {
 	case opTalkOutbox:
-		resp.Outbox, err = store.Outbox()
+		resp.Outbox, resp.More, err = store.OutboxPage(req.After, req.MaxBytes)
 	case opTalkAck:
 		store.AckOutbox(req.IDs)
 	case opTalkDeliver:
