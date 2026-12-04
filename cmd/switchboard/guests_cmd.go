@@ -19,6 +19,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/crypto/ssh"
 
+	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
@@ -126,6 +127,10 @@ func newGuestsAddCmd() *cobra.Command {
 			name := args[0]
 			if err := guests.ValidName(name); err != nil {
 				return err
+			}
+			// In the chat, a guest must not have the owner's name.
+			if owner, err := ownerName(); err == nil && chat.CleanName(name) == owner {
+				return fmt.Errorf("%q is your own name in the chat; give the guest another name", name)
 			}
 			var keys []string
 			var err error

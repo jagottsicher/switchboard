@@ -60,6 +60,7 @@ profile.
 - [Several hosts](#several-hosts)
 - [Agents that talk to each other](#agents-that-talk-to-each-other)
 - [Guests](#guests)
+- [Chat](#chat)
 - [Known limitations](#known-limitations)
 - [Code structure](#code-structure)
 - [Roadmap](#roadmap)
@@ -104,6 +105,8 @@ profile.
 - **Let others in.** Share sessions with colleagues, who connect with any ssh client and see
   only what you shared: to watch, to send input and answer dialogs, or to attach. Everything they
   do is logged, and taking a share back applies at once.
+- **Chat with them.** You and your guests write to each other in the overview: in the room of a
+  session, beside its screen, or directly. Nothing in the chat reaches an agent.
 - **Work with several agents.** Claude Code, Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI
   report their status through hooks, aider through its notification command, and any script or other agent with
   `switchboard notify`.
@@ -378,6 +381,8 @@ refreshes every two seconds.
 | `M` | Switch the mouse tracking of the selected session off, or on again (see below) |
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
+| `c` | Open the chat of the selected session and write in it, beside its screen or, on a narrow terminal, in its place (see [Chat](#chat)) |
+| `C` | Open the chat with one person directly; `tab` picks the person |
 | `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of the selected session; `tab` completes the directory |
 | `N` | Start a new screen session with a login shell and no agent, the same way as `n` |
 | `R` | Start the sessions again that ran before a host restarted, after confirming with `y`; `f` forgets them instead (see [Restoring after a restart](#restoring-after-a-restart)) |
@@ -524,6 +529,10 @@ switchboard guests [add|remove|list|log]        # manage guests, see who is conn
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
 switchboard unshare SESSION [GUEST...]          # take shares back
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
+switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
+switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
+switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
+switchboard chat save ID [DEST]                 # save a file shared in the chat
 ```
 
 `SESSION` is the full screen ID (`12345.name`), the PID, or a unique session name. For a session
@@ -1078,7 +1087,8 @@ nobody in.
 
 `switchboard guests log` shows what guests did: connections, every text sent, every answer, every
 attach and detach, and attempts that were refused, including connections with unknown keys. The
-log is `guests.jsonl` in the state directory.
+log is `guests.jsonl` in the state directory. It also holds every message a guest writes in the
+[chat](#chat).
 
 The server only offers what the overview needs. It accepts public keys only, no passwords, and
 refuses commands (`ssh host ls`), sftp and scp, port forwarding in both directions, agent
@@ -1091,6 +1101,39 @@ is told, and `Ctrl-a c` in an attached session opens a shell. While a guest is a
 may also fit the session's window to the guest's terminal, as it does for any second display.
 Share `send` and `attach` only with people you would let use your account; see
 [SECURITY.md](SECURITY.md).
+
+## Chat
+
+You and your guests can write to each other without leaving the overview. Every session has a
+room for everyone who may see it, and each guest has a direct room with you. Chat is for people
+only: nothing in it is typed into a session, and agents do not read it.
+
+![The chat of billing-api beside the screen of the session, with messages of two guests](docs/images/chat.svg)
+
+- The title line shows `chat N` when messages are unread, and the row of a session `+N` for its
+  room. Nothing else changes until you open the chat.
+- `c` opens the room of the selected session with the input focused: beside its screen when the
+  terminal is at least 120 columns wide, in its place otherwise. `enter` sends, and `esc` gives
+  the keys back to the list, where the chat follows the selection; `esc` there closes it. While
+  the input has the keys, every key types, so a digit never answers a dialog.
+- `C` opens the direct rooms: you with each guest, a guest with you. `tab` picks the person.
+- `PgUp`/`PgDn` scroll the chat while it is open.
+- Names have colors that no status uses, given in the order people first wrote in a room; your
+  own name is bold. Guests see the owner marked as `(owner)`.
+
+Guests see the rooms of the sessions shared with them, whether to view, send or attach, and no
+others; a share taken back closes its room at once. Every message of a guest is in the guest log.
+Your name in the chat is `[chat] name` in the configuration, or your login name, and no guest can
+be given the same name.
+
+On the command line, `switchboard chat` lists the rooms with unread counts, `chat ROOM` prints a
+room (a session, or `@NAME` for a direct room) and `chat post` writes. `chat send-file` shares a
+file of up to 25 MB, which readers see with its name and size; `chat save ID` copies it into a
+directory of yours and never overwrites a file. Guests cannot download files yet.
+
+Messages are kept in `chat/` in the state directory, up to 1000 per room for 30 days, and each
+person can write 30 messages a minute to a room. The chat is between the people of one machine;
+its rooms are not shared with other hosts.
 
 ## Known limitations
 

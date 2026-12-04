@@ -36,6 +36,7 @@ import (
 	"github.com/muesli/termenv"
 	"golang.org/x/crypto/ssh"
 
+	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
@@ -75,6 +76,11 @@ type Options struct {
 	Name string
 	// Log receives what the server reports for its operator.
 	Log *log.Logger
+	// Chat is the chat of this machine, offered to guests; nil offers none.
+	Chat *chat.Store
+	// Owner is the name of the owner in the chat. A guest of the same name gets no chat, so
+	// that nobody can write under the owner's name.
+	Owner string
 }
 
 // Server is the SSH server for guests.
@@ -622,6 +628,9 @@ func (s *Server) start(c *conn, ch ssh.Channel, term string, size winsize) (*gue
 		},
 	}
 	model := tui.NewGuest(tui.Guest{Name: c.guest, Server: s.opts.Name, Host: h, Report: gs.report})
+	if s.opts.Chat != nil && s.opts.Owner != "" && chat.CleanName(c.guest) != s.opts.Owner {
+		model.SetChat(s.opts.Chat, c.guest, chat.RoleGuest, s.opts.Owner)
+	}
 	guestTTY := ttyFile{File: tty, fd: tty.Fd()}
 	gs.prog = tea.NewProgram(model,
 		tea.WithInput(guestTTY), tea.WithOutput(guestTTY), tea.WithAltScreen(), tea.WithoutSignalHandler(),

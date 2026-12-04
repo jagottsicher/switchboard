@@ -20,6 +20,13 @@ import (
 // attach to 3.attach, with these sessions listed.
 func guestModel(t *testing.T) (Model, *[]string) {
 	t.Helper()
+	m, reports, _ := guestModelWithFile(t)
+	return m, reports
+}
+
+// guestModelWithFile is guestModel that also returns the path of guests.toml.
+func guestModelWithFile(t *testing.T) (Model, *[]string, string) {
+	t.Helper()
 	setup(t)
 	pub, _, _ := ed25519.GenerateKey(rand.Reader)
 	k, _ := ssh.NewPublicKey(pub)
@@ -53,7 +60,7 @@ func guestModel(t *testing.T) (Model, *[]string) {
 	att := agent("3.attach", state.StatusIdle, "")
 	att.Name = "attach"
 	m, _ = update(t, m, sessionsMsg{infos: []sessions.Info{view, send, att}})
-	return m, &reports
+	return m, &reports, path
 }
 
 func TestGuestOverviewOffersOnlyWhatIsShared(t *testing.T) {

@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -111,6 +112,21 @@ func (m Model) chatRoom() string {
 	return chat.SessionRoom(s.Key())
 }
 
+// chatAllowed returns the check whether the user may read and write a room now. For a guest it
+// asks the shares again, which reads files, so it is only called in commands.
+func (m Model) chatAllowed() func(room string) bool {
+	if m.guest == nil {
+		return func(string) bool { return true }
+	}
+	h, me, owner := m.guest.Host, m.chat.me, m.chat.owner
+	return func(room string) bool {
+		if key, ok := chat.Session(room); ok {
+			return h.Access(key) >= guests.View
+		}
+		return owner != "" && room == chat.DirectRoom(me, owner)
+	}
+}
+
 // chatSessionRooms returns the rooms of the sessions the user may see.
 func (m Model) chatSessionRooms() []string {
 	var rooms []string
@@ -154,6 +170,7 @@ func (m *Model) chatLoad(force bool) tea.Cmd {
 		room = m.chatRoom()
 	}
 	rooms := m.chatSessionRooms()
+	allowed := m.chatAllowed()
 	// Sessions that came or went have rooms whose counts were not read yet.
 	if key := strings.Join(rooms, "\n"); key != m.chat.roomsKey {
 		m.chat.roomsKey, force = key, true
@@ -187,6 +204,10 @@ func (m *Model) chatLoad(force bool) tea.Cmd {
 		}
 		slices.Sort(people)
 		res.people = slices.DeleteFunc(slices.Compact(people), func(p string) bool { return p == "" || p == me })
+		if room != "" && !allowed(room) {
+			// The share was taken back since the list was read.
+			res.room, room = "", ""
+		}
 		if room != "" {
 			msgs, err := store.Read(room, chatLoadMessages)
 			if err != nil {
@@ -289,9 +310,19 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		m.chat.input.Reset()
 		m.chat.scroll = 0
-		store, me, role := m.chat.store, m.chat.me, m.chat.role
+		store, me, role, allowed := m.chat.store, m.chat.me, m.chat.role, m.chatAllowed()
+		var audit func(room, text string)
+		if m.guest != nil {
+			audit = m.guest.Host.Chatted
+		}
 		return m, func() tea.Msg {
+			if !allowed(room) {
+				return chatPostedMsg{room: room, text: text, err: errors.New("you may no longer write in this room")}
+			}
 			_, err := store.Post(room, me, role, text)
+			if err == nil && audit != nil {
+				audit(room, text)
+			}
 			return chatPostedMsg{room: room, text: text, err: err}
 		}
 	case tea.KeyPgUp:

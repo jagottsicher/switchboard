@@ -23,6 +23,7 @@ import (
 	"github.com/creack/pty"
 	"golang.org/x/crypto/ssh"
 
+	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
@@ -99,6 +100,7 @@ type world struct {
 	t               *testing.T
 	session, hidden screen.Session
 	stateDir        string
+	chat            *chat.Store
 	save            func(allow string)
 	term            *terminal
 	ssh             *exec.Cmd
@@ -146,9 +148,11 @@ func newWorld(t *testing.T, allow string) *world {
 	w.save(allow)
 	w.stateDir = filepath.Join(dir, "state", "switchboard")
 	os.MkdirAll(w.stateDir, 0o700)
+	w.chat, _ = chat.Open(filepath.Join(dir, "chat"))
 	srv, err := New(Options{
 		HostKey: filepath.Join(dir, "host_key"), GuestsFile: guestsFile, StateDir: w.stateDir,
 		Local: host.NewLocal(), Name: "itest", Log: log.New(io.Discard, "", 0),
+		Chat: w.chat, Owner: "jens",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -295,5 +299,39 @@ func TestGuestConnectionBreaksWhileAttached(t *testing.T) {
 	}
 	if out, _ := exec.Command("pgrep", "-f", "screen -x "+w.session.ID).Output(); len(out) > 0 {
 		t.Errorf("screen -x is still running: %s", out)
+	}
+}
+
+// TestGuestChatThroughOpenSSH: the owner writes in the room of a shared session, the guest reads
+// it in the overview and answers, and the answer is logged.
+func TestGuestChatThroughOpenSSH(t *testing.T) {
+	w := newWorld(t, "view")
+	term, s := w.term, w.session
+	term.waitFor("c chat")
+	if _, err := w.chat.Post(chat.SessionRoom(s.ID), "jens", chat.RoleOwner, "hi anna, look at the test"); err != nil {
+		t.Fatal(err)
+	}
+	term.waitFor("chat 1")
+	term.send("c")
+	term.waitFor("jens (owner): hi anna, look at the test")
+	term.send("on it\r")
+	for end := time.Now().Add(15 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+		msgs, _ := w.chat.Read(chat.SessionRoom(s.ID), 0)
+		if len(msgs) == 2 && msgs[1].From == "anna" && msgs[1].Role == chat.RoleGuest && msgs[1].Text == "on it" {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatalf("the answer did not arrive: %+v", msgs)
+		}
+	}
+	if ev := w.events(); !strings.Contains(ev, "chat") {
+		t.Errorf("audit log: %s", ev)
+	}
+	// The room of a session that is not shared stays closed to the guest.
+	w.chat.Post(chat.SessionRoom(w.hidden.ID), "jens", chat.RoleOwner, "secret")
+	term.send("\x1b")
+	time.Sleep(2500 * time.Millisecond)
+	if strings.Contains(term.text(), "secret") {
+		t.Error("the guest sees the chat of a session that is not shared")
 	}
 }

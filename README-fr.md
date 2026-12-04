@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1c6e77c3f08116ccace8254016405c322045d5b4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -63,6 +63,7 @@ agent avec un profil de proxy.
 - [Plusieurs hôtes](#plusieurs-hôtes)
 - [Agents qui se parlent](#agents-qui-se-parlent)
 - [Invités](#invités)
+- [Chat](#chat)
 - [Limitations connues](#limitations-connues)
 - [Structure du code](#structure-du-code)
 - [Feuille de route](#feuille-de-route)
@@ -115,6 +116,9 @@ agent avec un profil de proxy.
   connectent avec n'importe quel client ssh et ne voient que ce que vous avez partagé : pour
   regarder, pour envoyer des saisies et répondre aux dialogues, ou pour s'attacher. Tout ce qu'ils
   font est journalisé, et le retrait d'un partage s'applique immédiatement.
+- **Discuter avec eux.** Vous et vos invités vous écrivez dans la vue d'ensemble : dans le salon
+  d'une session, à côté de son écran, ou directement. Rien de ce qui est écrit dans le chat
+  n'atteint un agent.
 - **Travailler avec plusieurs agents.** Claude Code, Codex, Gemini CLI, Qwen Code et GitHub
   Copilot CLI signalent leur statut via des hooks, aider via sa commande de notification, et n'importe quel script ou autre agent avec
   `switchboard notify`.
@@ -409,6 +413,8 @@ reste libre pour l'écran. La vue d'ensemble se rafraîchit toutes les deux seco
 | `M` | Désactiver le suivi de la souris de la session sélectionnée, ou le réactiver (voir ci-dessous) |
 | `h` | Afficher l'historique de l'agent sélectionné à la place de son écran, et inversement |
 | `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |
+| `c` | Ouvrir le chat de la session sélectionnée et y écrire, à côté de son écran ou, sur un terminal étroit, à sa place (voir [Chat](#chat)) |
+| `C` | Ouvrir le chat directement avec une personne ; `tab` choisit la personne |
 | `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte de la session sélectionnée ; `tab` complète le répertoire |
 | `N` | Démarrer une nouvelle session screen avec un shell de connexion et sans agent, de la même manière que `n` |
 | `R` | Redémarrer les sessions qui tournaient avant le redémarrage d'un hôte, après confirmation avec `y` ; `f` les oublie à la place (voir [Restauration après un redémarrage](#restauration-après-un-redémarrage)) |
@@ -560,6 +566,10 @@ switchboard guests [add|remove|list|log]        # manage guests, see who is conn
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
 switchboard unshare SESSION [GUEST...]          # take shares back
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
+switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
+switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
+switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
+switchboard chat save ID [DEST]                 # save a file shared in the chat
 ```
 
 `SESSION` est l'identifiant screen complet (`12345.name`), le PID ou un nom de session unique. Pour
@@ -1154,7 +1164,8 @@ propre groupe est accepté) ; sinon, le serveur le refuse et ne laisse entrer pe
 
 `switchboard guests log` montre ce que les invités ont fait : connexions, chaque texte envoyé,
 chaque réponse, chaque attachement et détachement, et les tentatives refusées, y compris les
-connexions avec des clés inconnues. Le journal est `guests.jsonl` dans le répertoire d'état.
+connexions avec des clés inconnues. Le journal est `guests.jsonl` dans le répertoire d'état. Il
+contient aussi chaque message qu'un invité écrit dans le [chat](#chat).
 
 Le serveur ne propose que ce dont la vue d'ensemble a besoin. Il n'accepte que les clés publiques,
 aucun mot de passe, et refuse les commandes (`ssh host ls`), sftp et scp, la redirection de ports
@@ -1169,6 +1180,44 @@ ouvre un shell. Pendant qu'un invité est attaché, screen peut aussi adapter la
 session au terminal de l'invité, comme il le fait pour tout second affichage. Ne partagez `send` et
 `attach` qu'avec des personnes à qui vous laisseriez utiliser votre compte ; voir
 [SECURITY.md](SECURITY.md).
+
+## Chat
+
+Vous et vos invités pouvez vous écrire sans quitter la vue d'ensemble. Chaque session dispose d'un
+salon pour tous ceux qui peuvent la voir, et chaque invité a un salon direct avec vous. Le chat est
+réservé aux personnes : rien de ce qui y est écrit n'est saisi dans une session, et les agents ne
+le lisent pas.
+
+![Le chat de billing-api à côté de l'écran de la session, avec les messages de deux invités](docs/images/chat.svg)
+
+- La ligne de titre affiche `chat N` lorsque des messages sont non lus, et la ligne d'une session
+  `+N` pour son salon. Rien d'autre ne change tant que vous n'ouvrez pas le chat.
+- `c` ouvre le salon de la session sélectionnée avec le focus sur la saisie : à côté de son écran
+  lorsque le terminal fait au moins 120 colonnes de large, à sa place sinon. `enter` envoie, et
+  `esc` rend les touches à la liste, où le chat suit la sélection ; `esc` à cet endroit le ferme.
+  Tant que la saisie a les touches, chaque touche est tapée, de sorte qu'un chiffre ne répond
+  jamais à un dialogue.
+- `C` ouvre les salons directs : vous avec chaque invité, un invité avec vous. `tab` choisit la
+  personne.
+- `PgUp`/`PgDn` font défiler le chat tant qu'il est ouvert.
+- Les noms ont des couleurs qu'aucun statut n'utilise, attribuées dans l'ordre où les personnes ont
+  écrit pour la première fois dans un salon ; votre propre nom est en gras. Les invités voient le
+  propriétaire marqué `(owner)`.
+
+Les invités voient les salons des sessions partagées avec eux, que ce soit pour view, send ou
+attach, et aucun autre ; un partage retiré ferme son salon immédiatement. Chaque message d'un
+invité figure dans le journal des invités. Votre nom dans le chat est `[chat] name` dans la
+configuration, ou votre nom de connexion, et aucun invité ne peut recevoir le même nom.
+
+En ligne de commande, `switchboard chat` liste les salons avec le nombre de messages non lus,
+`chat ROOM` affiche un salon (une session, ou `@NAME` pour un salon direct) et `chat post` y écrit.
+`chat send-file` partage un fichier de 25 Mo au plus, que les lecteurs voient avec son nom et sa
+taille ; `chat save ID` le copie dans un de vos répertoires et n'écrase jamais un fichier. Les
+invités ne peuvent pas encore télécharger de fichiers.
+
+Les messages sont conservés dans `chat/` dans le répertoire d'état, jusqu'à 1000 par salon pendant
+30 jours, et chaque personne peut écrire 30 messages par minute dans un salon. Le chat relie les
+personnes d'une même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
 
 ## Limitations connues
 

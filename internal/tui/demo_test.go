@@ -647,8 +647,16 @@ func TestScreenshots(t *testing.T) {
 		}
 		h := guests.NewHost(nil, guests.NewWatcher(path), guests.OpenLog(dir), "anna", ssh.FingerprintSHA256(key), "10.0.0.5:1")
 		m := NewGuest(Guest{Name: "anna", Server: "build-box", Host: h, Report: func(string, bool) {}})
+		store, err := chat.Open(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		store.SetClock(func() time.Time { return hms(10, 52, 0) })
+		store.Post(chat.SessionRoom("52310.payments-api"), "dev", chat.RoleOwner, "anna, the refund tests are yours today")
+		m.SetChat(store, "anna", chat.RoleGuest, "dev")
 		m, _ = update(t, m, tea.WindowSizeMsg{Width: demoCols, Height: demoRows})
 		settleDemo(t, &m, m.refreshAll())
+		settleDemo(t, &m, m.chatLoad(false))
 		settleDemo(t, &m, m.startPeek())
 		write("guest.svg", "The overview of a guest", m)
 	})

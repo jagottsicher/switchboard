@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/jagottsicher/switchboard/internal/chat"
+	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -279,4 +281,79 @@ func TestChatCountsRoomsOfNewSessions(t *testing.T) {
 	if m.chat.unread[chat.SessionRoom("3.c")] != 1 {
 		t.Errorf("unread after 3.c is listed: %v", m.chat.unread)
 	}
+}
+
+// A guest chats in the rooms of shared sessions and with the owner, and loses a room as soon as
+// its share is taken back.
+func TestGuestChat(t *testing.T) {
+	m, _, path := guestModelWithFile(t)
+	store, _ := chat.Open(t.TempDir())
+	m.SetChat(store, "anna", chat.RoleGuest, "jens")
+	store.Post(chat.SessionRoom("1.view"), "jens", chat.RoleOwner, "hello anna")
+	store.Post(chat.SessionRoom("9.secret"), "jens", chat.RoleOwner, "not for anna")
+	m, cmd := update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	if m.chatUnreadTotal() != 1 {
+		t.Errorf("unread %v", m.chat.unread)
+	}
+	m, cmd = update(t, m, key("c"))
+	m = drain(t, m, cmd)
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens (owner): hello anna") {
+		t.Errorf("guest view: %q", v)
+	}
+	for _, r := range "thanks" {
+		m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+	}
+	m, cmd = update(t, m, key("enter"))
+	m = drain(t, m, cmd)
+	msgs, _ := store.Read(chat.SessionRoom("1.view"), 0)
+	if len(msgs) != 2 || msgs[1].From != "anna" || msgs[1].Role != chat.RoleGuest {
+		t.Fatalf("posted %+v", msgs)
+	}
+	if entries, _ := guests.ReadLog(filepath.Dir(path), 20); !hasEvent(entries, guests.EventChat) {
+		t.Errorf("no chat entry in the audit log: %+v", entries)
+	}
+
+	// C is the room with the owner.
+	m, _ = update(t, m, key("esc"))
+	m, cmd = update(t, m, key("C"))
+	m = drain(t, m, cmd)
+	if m.chatRoom() != chat.DirectRoom("anna", "jens") {
+		t.Errorf("direct room %q", m.chatRoom())
+	}
+	m, _ = update(t, m, key("esc"))
+	m, _ = update(t, m, key("esc"))
+
+	// The share of 1.view is taken back: writing there is refused at once.
+	m, _ = update(t, m, key("c"))
+	err := guests.Save(path, &guests.File{Guests: []guests.Guest{{Name: "anna"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(600 * time.Millisecond) // the shares are read again at most every 500 ms
+	m.chat.input.SetValue("still there?")
+	m, cmd = update(t, m, key("enter"))
+	m = drain(t, m, cmd)
+	if msgs, _ := store.Read(chat.SessionRoom("1.view"), 0); len(msgs) != 2 || !m.statusErr {
+		t.Errorf("after unsharing: %d messages, status %q", len(msgs), m.status)
+	}
+	// Even while the overview still has the old access from its last list, the post checks
+	// the shares again.
+	m, _ = update(t, m, sessionsMsg{infos: m.all, access: map[string]guests.Access{"1.view": guests.View}})
+	m.setStatus("", false)
+	m.chat.input.SetValue("still there?")
+	m, cmd = update(t, m, key("enter"))
+	m = drain(t, m, cmd)
+	if msgs, _ := store.Read(chat.SessionRoom("1.view"), 0); len(msgs) != 2 || !strings.Contains(m.status, "no longer") {
+		t.Errorf("with the old access: %d messages, status %q", len(msgs), m.status)
+	}
+}
+
+func hasEvent(entries []guests.Entry, event string) bool {
+	for _, e := range entries {
+		if e.Event == event {
+			return true
+		}
+	}
+	return false
 }

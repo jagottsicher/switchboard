@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1c6e77c3f08116ccace8254016405c322045d5b4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -56,6 +56,7 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 - [여러 호스트](#여러-호스트)
 - [서로 대화하는 에이전트](#서로-대화하는-에이전트)
 - [게스트](#게스트)
+- [채팅](#채팅)
 - [알려진 제한 사항](#알려진-제한-사항)
 - [코드 구조](#코드-구조)
 - [로드맵](#로드맵)
@@ -97,6 +98,8 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 - **다른 사람을 들입니다.** 동료와 세션을 공유하면, 동료는 아무 ssh 클라이언트로 접속해 여러분이 공유한 것만
   봅니다. 보기만 하거나, 입력을 보내고 대화 상자에 응답하거나, attach할 수 있습니다. 그들이 하는 모든 일은
   기록되며, 공유를 철회하면 즉시 적용됩니다.
+- **함께 채팅합니다.** 여러분과 게스트는 개요 화면에서 서로 글을 주고받습니다. 세션의 화면 옆에 있는 그 세션의
+  대화방에서, 또는 일대일로 직접 대화합니다. 채팅에 쓴 내용은 어떤 에이전트에게도 전달되지 않습니다.
 - **여러 종류의 에이전트와 함께 씁니다.** Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI는 훅으로,
   aider는 알림 명령으로,  그 밖의 스크립트나 에이전트는 `switchboard notify`로 상태를 보고합니다.
 
@@ -359,6 +362,8 @@ switchboard                                              # open the overview
 | `M` | 선택한 세션의 마우스 추적을 끄거나 다시 켭니다(아래 참고) |
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
+| `c` | 선택한 세션의 채팅을 열어 글을 씁니다. 화면 옆에, 좁은 터미널에서는 화면 대신 표시됩니다([채팅](#채팅) 참고) |
+| `C` | 한 사람과의 일대일 채팅을 엽니다. `tab`으로 상대를 고릅니다 |
 | `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면 선택한 세션의 호스트에서 시작됩니다. `tab`은 디렉터리를 자동 완성합니다 |
 | `N` | 에이전트 없이 로그인 셸로 새 screen 세션을 `n`과 같은 방식으로 시작합니다 |
 | `R` | 호스트가 재시작되기 전에 실행되던 세션을 `y`로 확인한 뒤 다시 시작합니다. `f`는 대신 그 세션들을 잊습니다([재시작 후 복원](#재시작-후-복원) 참고) |
@@ -485,6 +490,10 @@ switchboard guests [add|remove|list|log]        # manage guests, see who is conn
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
 switchboard unshare SESSION [GUEST...]          # take shares back
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
+switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
+switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
+switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
+switchboard chat save ID [DEST]                 # save a file shared in the chat
 ```
 
 `SESSION`은 전체 screen ID(`12345.name`), PID, 또는 고유한 세션 이름입니다. 설정된 호스트의 세션이라면 앞에
@@ -1009,7 +1018,7 @@ Homebrew에서는 `brew services start switchboard`가 같은 일을 합니다. 
 
 `switchboard guests log`는 게스트가 한 일을 보여 줍니다. 연결, 보낸 모든 텍스트, 모든 응답, 모든 attach와
 detach, 그리고 알 수 없는 키로 시도한 연결을 포함해 거부된 시도입니다. 로그는 상태 디렉터리의
-`guests.jsonl`입니다.
+`guests.jsonl`입니다. 게스트가 [채팅](#채팅)에 쓴 모든 메시지도 여기에 담깁니다.
 
 서버는 개요 화면에 필요한 것만 제공합니다. 공개 키만 받고 비밀번호는 받지 않으며, 명령 실행(`ssh host ls`),
 sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없는 연결을 거부합니다. 응답하지 않는 게스트는 연결이
@@ -1021,6 +1030,39 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 동안 screen은 두 번째 디스플레이에서와 마찬가지로 세션의 창 크기를 게스트의 터미널에 맞출 수도 있습니다.
 `send`와 `attach`는 여러분의 계정을 사용하게 해도 괜찮은 사람에게만 공유하세요.
 [SECURITY.md](SECURITY.md)를 참고하세요.
+
+## 채팅
+
+여러분과 게스트는 개요 화면을 벗어나지 않고 서로 글을 주고받을 수 있습니다. 모든 세션에는 그 세션을 볼 수 있는
+모든 사람을 위한 대화방이 있고, 각 게스트는 여러분과의 일대일 대화방을 가집니다. 채팅은 사람끼리만 쓰는
+것입니다. 채팅의 내용은 세션에 입력되지 않으며, 에이전트도 읽지 않습니다.
+
+![세션의 screen 화면 옆에 표시된 billing-api의 채팅과 두 게스트의 메시지](docs/images/chat.svg)
+
+- 읽지 않은 메시지가 있으면 제목 줄에 `chat N`이, 세션의 행에는 그 대화방에 대해 `+N`이 표시됩니다. 채팅을 열기
+  전까지는 그 밖에 아무것도 바뀌지 않습니다.
+- `c`는 선택한 세션의 대화방을 입력란에 포커스를 둔 채 엽니다. 터미널 너비가 120열 이상이면 그 세션의 화면
+  옆에, 그렇지 않으면 화면 대신 표시됩니다. `enter`는 메시지를 보내고, `esc`는 키 입력을 목록으로 돌려줍니다.
+  목록에서는 채팅이 선택을 따라가며, 거기서 다시 `esc`를 누르면 채팅이 닫힙니다. 입력란이 키 입력을 받는
+  동안에는 모든 키가 글자로 입력되므로, 숫자가 대화 상자에 응답하는 일은 없습니다.
+- `C`는 일대일 대화방을 엽니다. 여러분은 각 게스트와, 게스트는 여러분과 대화합니다. `tab`으로 상대를 고릅니다.
+- 채팅이 열려 있는 동안 `PgUp`/`PgDn`으로 채팅을 스크롤합니다.
+- 이름에는 어떤 상태에도 쓰이지 않는 색이 대화방에 처음 글을 쓴 순서대로 주어지며, 여러분 자신의 이름은 굵게
+  표시됩니다. 게스트에게는 소유자가 `(owner)`로 표시됩니다.
+
+게스트는 자신에게 공유된 세션의 대화방을 볼 수 있으며(view, send, attach 중 어느 권한이든), 그 밖의 대화방은 볼
+수 없습니다. 공유를 철회하면 그 대화방은 즉시 닫힙니다. 게스트가 쓴 모든 메시지는 게스트 로그에 남습니다.
+채팅에서 여러분의 이름은 설정의 `[chat] name`이며, 없으면 로그인 이름입니다. 어떤 게스트에게도 같은 이름을
+줄 수 없습니다.
+
+명령줄에서는 `switchboard chat`이 대화방과 읽지 않은 메시지 수를 나열하고, `chat ROOM`은 대화방(세션, 또는
+일대일 대화방이면 `@NAME`)을 출력하며, `chat post`는 글을 씁니다. `chat send-file`은 최대 25 MB의 파일을
+공유하며, 읽는 사람에게는 파일 이름과 크기가 표시됩니다. `chat save ID`는 파일을 여러분의 디렉터리로 복사하며,
+기존 파일을 덮어쓰지 않습니다. 게스트는 아직 파일을 내려받을 수 없습니다.
+
+메시지는 상태 디렉터리의 `chat/`에 대화방마다 최대 1000개까지 30일 동안 보관되며, 각 사람은 한 대화방에 1분에
+30개까지 메시지를 쓸 수 있습니다. 채팅은 한 머신의 사람들 사이에서만 이루어지며, 대화방은 다른 호스트와
+공유되지 않습니다.
 
 ## 알려진 제한 사항
 
