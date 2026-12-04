@@ -1,0 +1,5 @@
+There are screens on:
+	4242.agent	(Detached)
+	state	(Remote or dead)
+2 Sockets in /tmp/sb2679396153.
+

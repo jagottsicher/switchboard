@@ -371,8 +371,9 @@ func (m *Model) allowed(s sessions.Info, need guests.Access) bool {
 		return true
 	}
 	if m.guest != nil {
-		// The audit log is a file; writing it must not hold up the overview.
-		go m.guest.Host.Denied(s.ID, need)
+		// One short line in the audit log, only on a refused key: written right here, so that
+		// it is complete when the overview ends.
+		m.guest.Host.Denied(s.ID, need)
 	}
 	if got == guests.None {
 		m.setStatus(s.Key()+" is no longer shared with you.", true)

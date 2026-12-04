@@ -1,0 +1,4 @@
+There is a screen on:
+	state	(Remote or dead)
+1 Socket in /tmp/sb2679396153.
+

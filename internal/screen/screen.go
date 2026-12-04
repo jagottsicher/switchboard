@@ -109,6 +109,11 @@ func List() ([]Session, error) {
 		msg := strings.TrimSpace(string(stdout) + "\n" + string(stderr))
 		return nil, fmt.Errorf("unexpected output from screen -ls: %s", msg)
 	}
+	alive := make(map[string]bool, len(sessions))
+	for _, s := range sessions {
+		alive[s.ID] = true
+	}
+	forgetGone(alive)
 	return sessions, nil
 }
 
@@ -124,9 +129,23 @@ func parseList(text string) (sessions []Session, ok bool) {
 		if s, found := parseLine(line); found {
 			sessions = append(sessions, s)
 			ok = true
+		} else if isForeignEntry(line) {
+			ok = true
 		}
 	}
 	return withoutQuerySockets(sessions), ok
+}
+
+// isForeignEntry recognizes a line such as "\tstate\t(Remote or dead)": screen on macOS lists
+// every entry of its socket directory that is not a socket this way, without a PID. Such an
+// entry is no session, but the output is still a valid list.
+func isForeignEntry(line string) bool {
+	if !strings.HasPrefix(line, "\t") {
+		return false
+	}
+	fields := strings.Split(strings.TrimPrefix(line, "\t"), "\t")
+	last := strings.ToLower(strings.TrimSpace(fields[len(fields)-1]))
+	return len(fields) >= 2 && fields[0] != "" && last == "(remote or dead)"
 }
 
 // withoutQuerySockets removes the sockets that `screen -Q` creates for the answer. While a query

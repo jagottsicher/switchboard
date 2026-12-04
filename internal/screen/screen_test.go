@@ -39,6 +39,12 @@ func TestParseList(t *testing.T) {
 			{ID: "36593.sb-fix-att", PID: 36593, Name: "sb-fix-att", State: StateAttached},
 		}},
 		{"ls-4.09-none.txt", nil},
+		// macOS lists any entry of the socket directory that is not a socket, here a directory
+		// named "state", as "(Remote or dead)" without a PID. From a CI log of 2026-12-04.
+		{"ls-macos-foreign-entry.txt", nil},
+		{"ls-macos-foreign-entry-mixed.txt", []Session{
+			{ID: "4242.agent", PID: 4242, Name: "agent", State: StateDetached},
+		}},
 		{"ls-5.0.2-de.txt", []Session{
 			{ID: "3343442.bt-test-2", PID: 3343442, Name: "bt-test-2", State: StateDetached},
 			{ID: "3343440.bt-test-1", PID: 3343440, Name: "bt-test-1", State: StateDetached},
