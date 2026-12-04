@@ -146,6 +146,29 @@ func TestStalePeekIsDropped(t *testing.T) {
 	}
 }
 
+// A slow read of a session that is no longer selected must not stop the live view of the
+// selected session.
+func TestSlowOldPeekDoesNotFreezeTheView(t *testing.T) {
+	setup(t)
+	infos := []sessions.Info{agent("1.a", state.StatusIdle, ""), agent("2.b", state.StatusIdle, "")}
+	m := loaded(t, "", infos...)
+	m, _ = update(t, m, peekStartMsg{seq: m.peekSeq}) // the read of 1.a never comes back
+	m, _ = update(t, m, key("down"))
+	m, _ = update(t, m, peekStartMsg{seq: m.peekSeq})
+	m, _ = update(t, m, peekMsg{id: "2.b", seq: m.peekSeq, lines: []string{"first"}})
+	seq := m.peekSeq
+	m, cmd := update(t, m, sessionsMsg{infos: infos})
+	if cmd == nil || m.peekSeq == seq {
+		t.Fatal("the refresh started no new read of the selected session")
+	}
+	// While that read runs, the next refresh starts no second one.
+	seq = m.peekSeq
+	m, _ = update(t, m, sessionsMsg{infos: infos})
+	if m.peekSeq != seq {
+		t.Error("a second read started while one was running")
+	}
+}
+
 func TestPeekReadsTheAgentWindow(t *testing.T) {
 	setup(t)
 	var gotWindow = -1

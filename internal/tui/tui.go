@@ -186,6 +186,9 @@ type (
 		user      string // the user switchboard runs as on the host, if it reports one
 		infos     []sessions.Info
 		warn, err error
+		// access is what a guest may do with each session, read with the list so that drawing
+		// the overview reads no files; nil for the owner.
+		access map[string]guests.Access
 	}
 	peekStartMsg struct{ seq int }
 	peekMsg      struct {
@@ -272,7 +275,9 @@ type Model struct {
 	colors      bool // read screens with their colors
 	peekErr     error
 	peekSeq     int // number of the latest peek request; older answers are dropped
-	peekBusy    int // peek requests still running
+	// peekPending is true while the read with number peekSeq runs. Reads with older numbers
+	// are ignored, so a slow read of another session never holds up the selected one.
+	peekPending bool
 	// peekScroll is how many lines the view of the session is scrolled up. While it is above 0,
 	// the view keeps the screen it shows instead of following the session live.
 	peekScroll int
@@ -316,9 +321,11 @@ type Model struct {
 	relayBusy  *atomic.Bool
 	relayStore *talk.Store
 
-	reg    registry          // the hosts this overview reaches
-	guest  *Guest            // set in the overview of a guest of the SSH server
-	online []guests.Presence // guests connected to this machine, in the owner's overview
+	reg   registry // the hosts this overview reaches
+	guest *Guest   // set in the overview of a guest of the SSH server
+	// guestAccess is what the guest may do with each listed session, see sessionsMsg.access.
+	guestAccess map[string]guests.Access
+	online      []guests.Presence // guests connected to this machine, in the owner's overview
 	// restorable holds per host the sessions that ran before it restarted, see restore.go.
 	restorable map[string][]restore.Entry
 	restoring  bool // a restore runs; R waits for it
@@ -350,6 +357,9 @@ func (m Model) access(s sessions.Info) guests.Access {
 	if m.guest == nil {
 		return guests.Attach
 	}
+	if a, ok := m.guestAccess[s.ID]; ok {
+		return a
+	}
 	return m.guest.Host.Access(s.ID)
 }
 
@@ -361,7 +371,8 @@ func (m *Model) allowed(s sessions.Info, need guests.Access) bool {
 		return true
 	}
 	if m.guest != nil {
-		m.guest.Host.Denied(s.ID, need)
+		// The audit log is a file; writing it must not hold up the overview.
+		go m.guest.Host.Denied(s.ID, need)
 	}
 	if got == guests.None {
 		m.setStatus(s.Key()+" is no longer shared with you.", true)
@@ -676,6 +687,12 @@ func (m Model) refreshCmd(hostName string) tea.Cmd {
 		infos, warn, err := collect(reg, hostName)
 		msg := sessionsMsg{host: hostName, infos: infos, warn: warn, err: err}
 		if h, lookupErr := reg.lookup(hostName); lookupErr == nil {
+			if g, ok := h.(*guests.Host); ok {
+				msg.access = make(map[string]guests.Access, len(infos))
+				for _, info := range infos {
+					msg.access[info.ID] = g.Access(info.ID)
+				}
+			}
 			if u, ok := h.(interface{ User() string }); ok {
 				msg.user = u.User()
 			}
@@ -804,6 +821,7 @@ func (m *Model) selectionChanged(before string) tea.Cmd {
 	}
 	m.report(false)
 	m.peekSeq++
+	m.peekPending = false
 	m.peekID, m.peekLines, m.peekErr, m.peekColored = "", nil, nil, nil
 	m.peekScroll = 0
 	if m.selected == "" {
@@ -820,7 +838,7 @@ func (m *Model) startPeek() tea.Cmd {
 		return nil
 	}
 	m.peekSeq++
-	m.peekBusy++
+	m.peekPending = true
 	if m.showMessages {
 		hostName, id, key, seq := s.Host, s.ID, s.Key(), m.peekSeq
 		return func() tea.Msg {
@@ -855,6 +873,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.host == "" {
 			m.loaded = true
 			m.listErr = msg.err
+			m.guestAccess = msg.access
 		}
 		if msg.err != nil {
 			if msg.host == "" {
@@ -902,7 +921,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if cmd := m.selectionChanged(before); cmd != nil {
 			return m, tea.Batch(cmd, bell)
 		}
-		if m.peekBusy == 0 && m.peekScroll == 0 {
+		if !m.peekPending && m.peekScroll == 0 {
 			cmd := m.startPeek()
 			return m, tea.Batch(cmd, bell)
 		}
@@ -916,7 +935,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case peekMsg:
-		m.peekBusy = max(m.peekBusy-1, 0)
+		if msg.seq == m.peekSeq {
+			m.peekPending = false
+		}
 		if msg.seq != m.peekSeq || msg.id != m.selected || m.peekScroll > 0 {
 			return m, nil
 		}
@@ -1114,6 +1135,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.showHistory, m.showMessages = !m.showHistory, false
 		}
 		m.peekSeq++
+		m.peekPending = false
 		m.peekID, m.peekLines, m.peekErr, m.peekScroll, m.peekColored = "", nil, nil, 0, nil
 		cmd := m.startPeek()
 		return m, cmd
