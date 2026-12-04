@@ -75,13 +75,17 @@ func TestRestoreAgainstRealScreen(t *testing.T) {
 	if err != nil || !strings.Contains(out, "hand.made") || !strings.Contains(out, work) || !strings.Contains(out, "sleep 321") {
 		t.Fatalf("restore --dry-run: %v %q", err, out)
 	}
-	if out, err := run(t, "", "restore"); err != nil || !strings.Contains(out, ".hand-made") {
-		t.Fatalf("restore: %v %q", err, out)
+	restored, err := run(t, "", "restore")
+	if err != nil || !strings.Contains(restored, ".hand-made") {
+		t.Fatalf("restore: %v %q", err, restored)
 	}
-	waitUntil(t, "the command runs again", func() bool {
-		out, _ := run(t, "", "peek", "hand-made", "-n", "0")
-		return strings.Contains(out, "sleep 321")
-	})
+	var screen string
+	for end := time.Now().Add(5 * time.Second); !strings.Contains(screen, "sleep 321"); time.Sleep(100 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("the command was not typed again\nrestore: %q\nscreen: %q", restored, screen)
+		}
+		screen, _ = run(t, "", "peek", "hand-made", "-n", "0")
+	}
 	// The command runs in the old directory again, as the next listing finds.
 	run(t, "", "list")
 	if data, _ := os.ReadFile(file); !strings.Contains(string(data), `"dir": "`+work+`"`) ||
