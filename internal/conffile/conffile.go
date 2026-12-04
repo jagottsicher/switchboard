@@ -79,6 +79,12 @@ func Edit(path string, fn func() error) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
+	return Locked(path, fn)
+}
+
+// Locked runs fn while it holds the lock next to the file at path, as Edit does, but without
+// creating the directory: a directory that is missing is an error.
+func Locked(path string, fn func() error) error {
 	f, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return err

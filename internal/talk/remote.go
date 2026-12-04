@@ -406,7 +406,7 @@ func (s *Store) Bounce(session string, m Message, reason string) {
 
 // copyInto copies src into dir and returns the path of the copy.
 func (s *Store) copyInto(dir, src string) (string, error) {
-	data, err := os.ReadFile(src)
+	data, err := readAttachment(src, MaxFileSize)
 	if err != nil {
 		return "", err
 	}

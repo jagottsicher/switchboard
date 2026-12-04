@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -403,5 +404,43 @@ func TestEmptyWaits(t *testing.T) {
 	}
 	if n := s.EmptyWaits("2.web"); n != 0 {
 		t.Errorf("EmptyWaits of another session = %d", n)
+	}
+}
+
+// openAttachment is tested directly for what checkFiles cannot see: the path may be swapped for
+// a FIFO or a link after the check, and a file may hold more than its size says.
+func TestAttachmentsAreReadSafely(t *testing.T) {
+	dir := t.TempDir()
+	plain := filepath.Join(dir, "plain.txt")
+	os.WriteFile(plain, []byte("hello"), 0o600)
+	if data, err := readAttachment(plain, MaxFileSize); err != nil || string(data) != "hello" {
+		t.Errorf("plain file: %q, %v", data, err)
+	}
+	fifo := filepath.Join(dir, "fifo")
+	if err := syscall.Mkfifo(fifo, 0o600); err == nil {
+		done := make(chan error, 1)
+		go func() { _, err := readAttachment(fifo, MaxFileSize); done <- err }()
+		select {
+		case err := <-done:
+			if err == nil {
+				t.Error("a FIFO was attached")
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("reading a FIFO blocks")
+		}
+	}
+	link := filepath.Join(dir, "link")
+	os.Symlink(plain, link)
+	if _, err := readAttachment(link, MaxFileSize); err == nil {
+		t.Error("a link was followed")
+	}
+	if _, err := readAttachment(plain, 3); err == nil {
+		t.Error("a file over the limit was read")
+	}
+	// Files under /proc say they are empty and are not.
+	if _, err := os.Stat("/proc/self/status"); err == nil {
+		if _, err := readAttachment("/proc/self/status", MaxFileSize); err == nil {
+			t.Error("a file holding more than its size was read")
+		}
 	}
 }

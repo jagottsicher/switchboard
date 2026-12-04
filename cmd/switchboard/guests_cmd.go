@@ -23,6 +23,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/guestserver"
+	"github.com/jagottsicher/switchboard/internal/safetext"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -367,14 +368,7 @@ func dash(s string) string {
 }
 
 // oneLine keeps a logged text on one line of the terminal.
-func oneLine(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r < 0x20 || r == 0x7f {
-			return ' '
-		}
-		return r
-	}, s)
-}
+func oneLine(s string) string { return safetext.Line(s) }
 
 func newShareCmd() *cobra.Command {
 	var allow string

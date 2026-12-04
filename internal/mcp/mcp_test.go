@@ -201,3 +201,48 @@ func TestSchemaWithoutPropertiesIsAnObject(t *testing.T) {
 		t.Errorf("schema %v", s)
 	}
 }
+
+// Notifications get no answer, even for methods that answer requests (JSON-RPC 2.0, 4.1).
+func TestNotificationsGetNoAnswer(t *testing.T) {
+	c := start(t, testServer(make(chan struct{}), make(chan struct{})))
+	c.send(`{"jsonrpc":"2.0","method":"tools/list"}`)
+	c.send(`{"jsonrpc":"2.0","method":"initialize","params":{}}`)
+	c.send(`{"jsonrpc":"2.0","id":null,"method":"tools/call","params":{"name":"echo","arguments":{"text":"x"}}}`)
+	c.send(`{"jsonrpc":"2.0","id":9,"method":"ping"}`)
+	if m := c.recv(); m["id"] != float64(9) {
+		t.Errorf("a notification was answered: %v", m)
+	}
+}
+
+// A second call with the id of one still running is refused, and cancelling still reaches the
+// first one.
+func TestDuplicateIDIsRefused(t *testing.T) {
+	blocked, cancelled := make(chan struct{}), make(chan struct{})
+	c := start(t, testServer(blocked, cancelled))
+	c.send(`{"jsonrpc":"2.0","id":"w","method":"tools/call","params":{"name":"block"}}`)
+	<-blocked
+	c.send(`{"jsonrpc":"2.0","id":"w","method":"tools/call","params":{"name":"echo","arguments":{"text":"x"}}}`)
+	if m := c.recv(); errCode(m) != codeInvalidRequest || m["id"] != "w" {
+		t.Errorf("duplicate id: %v", m)
+	}
+	c.send(`{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":"w"}}`)
+	select {
+	case <-cancelled:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the first call can no longer be cancelled")
+	}
+}
+
+// One line that is too long is refused, and the server goes on: the agent keeps its tools.
+func TestTooLongLineIsRefused(t *testing.T) {
+	c := start(t, testServer(make(chan struct{}), make(chan struct{})))
+	long := `{"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":"` + strings.Repeat("x", maxLine) + `"}}` + "\n"
+	go io.WriteString(c.in, long)
+	if m := c.recv(); errCode(m) != codeInvalidRequest {
+		t.Errorf("too long line: %v", m)
+	}
+	c.send(`{"jsonrpc":"2.0","id":2,"method":"ping"}`)
+	if m := c.recv(); m["id"] != float64(2) {
+		t.Errorf("after a too long line: %v", m)
+	}
+}
