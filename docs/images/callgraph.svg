@@ -3262,7 +3262,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/relay.New -->
 <g id="node119" class="node">
 <title>github.com/jagottsicher/switchboard/internal/relay.New</title>
-<g id="a_node119"><a xlink:title="github.com/jagottsicher/switchboard/internal/relay.New | defined in relay.go:326">
+<g id="a_node119"><a xlink:title="github.com/jagottsicher/switchboard/internal/relay.New | defined in relay.go:334">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M66,-60C66,-60 36,-60 36,-60 30,-60 24,-54 24,-48 24,-48 24,-36 24,-36 24,-30 30,-24 36,-24 36,-24 66,-24 66,-24 72,-24 78,-30 78,-36 78,-36 78,-48 78,-48 78,-54 72,-60 66,-60"/>
 <text text-anchor="middle" x="51" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">New</text>
 </a>
@@ -3802,7 +3802,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd -->
 <g id="node60" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd</title>
-<g id="a_node60"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd | defined in talk_cmd.go:379&#10;at talk_cmd.go:437: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at talk_cmd.go:438: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at talk_cmd.go:438: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at talk_cmd.go:437: calling [(*github.com/spf13/pflag.FlagSet).DurationVar]">
+<g id="a_node60"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd | defined in talk_cmd.go:379&#10;at talk_cmd.go:441: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at talk_cmd.go:442: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at talk_cmd.go:442: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at talk_cmd.go:441: calling [(*github.com/spf13/pflag.FlagSet).DurationVar]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M7765.3627,-292.4C7765.3627,-292.4 7656.6373,-292.4 7656.6373,-292.4 7650.6373,-292.4 7644.6373,-286.4 7644.6373,-280.4 7644.6373,-280.4 7644.6373,-268.4 7644.6373,-268.4 7644.6373,-262.4 7650.6373,-256.4 7656.6373,-256.4 7656.6373,-256.4 7765.3627,-256.4 7765.3627,-256.4 7771.3627,-256.4 7777.3627,-262.4 7777.3627,-268.4 7777.3627,-268.4 7777.3627,-280.4 7777.3627,-280.4 7777.3627,-286.4 7771.3627,-292.4 7765.3627,-292.4"/>
 <text text-anchor="middle" x="7711" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">newTalkRelayCmd</text>
 </a>
@@ -3892,7 +3892,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge245" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge245"><a xlink:title="at talk_cmd.go:437: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at talk_cmd.go:438: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge245"><a xlink:title="at talk_cmd.go:441: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at talk_cmd.go:442: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M7777.7246,-258.7813C7781.8711,-257.9397 7785.9879,-257.1379 7790,-256.4 7906.0926,-235.0473 7935.9879,-234.9432 8053,-219.4 8081.4162,-215.6254 8090.1567,-221.4582 8117,-211.4 8134.9916,-204.6585 8152.926,-193.0768 8167.1486,-182.4376"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="8169.2888,-185.2071 8175.0661,-176.326 8165.0114,-179.6659 8169.2888,-185.2071"/>
 </a>
@@ -3901,7 +3901,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVar -->
 <g id="edge246" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVar</title>
-<g id="a_edge246"><a xlink:title="at talk_cmd.go:438: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]">
+<g id="a_edge246"><a xlink:title="at talk_cmd.go:442: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]">
 <path fill="none" stroke="#8b4513" d="M7644.34,-258.3832C7640.1775,-257.6403 7636.0395,-256.9692 7632,-256.4 7348.5742,-216.4659 7273.8865,-248.0514 6989,-220.4 6959.9719,-217.5825 6951.2721,-221.7344 6924,-211.4 6905.8767,-204.5324 6887.7242,-192.9391 6873.3026,-182.3248"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6875.3531,-179.4872 6865.2709,-176.2315 6871.1223,-185.064 6875.3531,-179.4872"/>
 </a>
@@ -3919,7 +3919,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).DurationVar -->
 <g id="edge247" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).DurationVar</title>
-<g id="a_edge247"><a xlink:title="at talk_cmd.go:437: calling [(*github.com/spf13/pflag.FlagSet).DurationVar]">
+<g id="a_edge247"><a xlink:title="at talk_cmd.go:441: calling [(*github.com/spf13/pflag.FlagSet).DurationVar]">
 <path fill="none" stroke="#8b4513" d="M7644.5168,-258.9283C7585.43,-244.7907 7503.786,-224.1954 7473,-211.4 7453.7511,-203.3997 7433.6158,-191.9865 7417.1936,-181.7813"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7418.8027,-178.6575 7408.4814,-176.2653 7415.0582,-184.5718 7418.8027,-178.6575"/>
 </a>
@@ -4270,7 +4270,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/relay.Name -->
 <g id="node118" class="node">
 <title>github.com/jagottsicher/switchboard/internal/relay.Name</title>
-<g id="a_node118"><a xlink:title="github.com/jagottsicher/switchboard/internal/relay.Name | defined in relay.go:345">
+<g id="a_node118"><a xlink:title="github.com/jagottsicher/switchboard/internal/relay.Name | defined in relay.go:353">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M148.928,-60C148.928,-60 115.072,-60 115.072,-60 109.072,-60 103.072,-54 103.072,-48 103.072,-48 103.072,-36 103.072,-36 103.072,-30 109.072,-24 115.072,-24 115.072,-24 148.928,-24 148.928,-24 154.928,-24 160.928,-30 160.928,-36 160.928,-36 160.928,-48 160.928,-48 160.928,-54 154.928,-60 148.928,-60"/>
 <text text-anchor="middle" x="132" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">Name</text>
 </a>

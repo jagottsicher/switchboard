@@ -188,13 +188,13 @@
     },
     {
       "path": "cmd/switchboard/talk_cmd.go",
-      "size": 13554,
-      "sha256": "070add888747e7cb4692f75232027c685c84ea88ee363ba23984eb57a9ab1bb4"
+      "size": 13751,
+      "sha256": "7fad24b089f6678484a1d83abf18290e3ad74d35fdb9947fd4ac891cc8ace0e4"
     },
     {
       "path": "cmd/switchboard/talk_relay_test.go",
-      "size": 1290,
-      "sha256": "674189aae7068c48c767fa345ecba85bc813bc07e3ede37f09a13793e4525a52"
+      "size": 1795,
+      "sha256": "bf0d3526c26fc342623993557a1f0184250fbee412298e9691a281e3feb53438"
     },
     {
       "path": "cmd/switchboard/version.go",
@@ -543,13 +543,13 @@
     },
     {
       "path": "internal/host/remote.go",
-      "size": 14411,
-      "sha256": "d4a522a9b811ffe2776370946b7d8a50331df0a7eb365c30bfd552373f2f12b0"
+      "size": 14377,
+      "sha256": "738909ca382f62420d9ff8db73e401ce4097fff5c3981ac270b1f5cf62a1fd36"
     },
     {
       "path": "internal/host/remote_test.go",
-      "size": 17324,
-      "sha256": "b1819c2baec9ecc24678d8c8c924cfbf4b246de53a1c36018be6093efa30c35a"
+      "size": 17517,
+      "sha256": "6fcd1ca4fde6de70e6061d04e35da9b751a19f75f17acb9de7ed827b51be2f4c"
     },
     {
       "path": "internal/host/restore.go",
@@ -583,13 +583,13 @@
     },
     {
       "path": "internal/relay/relay.go",
-      "size": 10621,
-      "sha256": "befa3002cebc42676f5deede5348d01ce7c6558e252607a6a5b2c70db7e1cce3"
+      "size": 11035,
+      "sha256": "9540780960d152d8ce0a50f06f35c0719b3b1a3bac1cf0504835042f9fe51cab"
     },
     {
       "path": "internal/relay/relay_test.go",
-      "size": 14565,
-      "sha256": "25b07a32123ba0b0412e3d3c715842f02e527768dbe74280c60d15f03c31cf32"
+      "size": 18095,
+      "sha256": "113c38f23a45f63472398fcf6caa8bd0881313d0e224747f3bc1e0c98b6239e4"
     },
     {
       "path": "internal/restore/plan.go",
@@ -738,8 +738,8 @@
     },
     {
       "path": "internal/talk/remote.go",
-      "size": 12933,
-      "sha256": "4be04fe0b254b5327fbe2a32d015cab1c3033cb0d0afd05fc29766425466e64e"
+      "size": 13298,
+      "sha256": "729ae7e6cfdb978f761f81f15fc70ab45e3f4105d161c025e93657408bf7d01a"
     },
     {
       "path": "internal/talk/remote_test.go",
@@ -2512,6 +2512,13 @@
       "name": "TestTalkNameIsValidated",
       "kind": "function",
       "line": 35
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/talk_relay_test.go",
+      "name": "TestRelayRefusesATooShortInterval",
+      "kind": "function",
+      "line": 44
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -7927,35 +7934,35 @@
       "file": "internal/host/remote_test.go",
       "name": "TestRemoteNoAnswerIsNotOffline",
       "kind": "function",
-      "line": 438
+      "line": 442
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/remote_test.go",
       "name": "TestRemoteSnapshot",
       "kind": "function",
-      "line": 451
+      "line": 455
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/remote_test.go",
       "name": "TestRemoteTalkOperations",
       "kind": "function",
-      "line": 461
+      "line": 465
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/remote_test.go",
       "name": "TestRemoteRestore",
       "kind": "function",
-      "line": 487
+      "line": 491
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/remote_test.go",
       "name": "TestRemoteRestoreOnAnOldServer",
       "kind": "function",
-      "line": 513
+      "line": 517
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -8551,42 +8558,42 @@
       "file": "internal/relay/relay.go",
       "name": "Endpoint",
       "kind": "type",
-      "line": 23
+      "line": 24
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "Host",
       "kind": "type",
-      "line": 32
+      "line": 33
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "GiveUpAfter",
       "kind": "var",
-      "line": 39
+      "line": 40
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "Relay",
       "kind": "type",
-      "line": 42
+      "line": 43
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "RecheckOld",
       "kind": "var",
-      "line": 59
+      "line": 60
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "tooOld",
       "kind": "function",
-      "line": 63
+      "line": 64
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8594,7 +8601,7 @@
       "name": "isOld",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 68
+      "line": 69
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8602,7 +8609,7 @@
       "name": "markOld",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 74
+      "line": 75
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8610,7 +8617,7 @@
       "name": "logf",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 84
+      "line": 85
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8618,14 +8625,14 @@
       "name": "now",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 90
+      "line": 91
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "Stats",
       "kind": "type",
-      "line": 98
+      "line": 99
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8633,7 +8640,7 @@
       "name": "addr",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 105
+      "line": 106
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8641,35 +8648,35 @@
       "name": "Cycle",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 113
+      "line": 114
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "outcome",
       "kind": "type",
-      "line": 172
+      "line": 173
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "delivered",
       "kind": "const",
-      "line": 175
+      "line": 176
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "bounced",
       "kind": "const",
-      "line": 176
+      "line": 177
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "waiting",
       "kind": "const",
-      "line": 177
+      "line": 178
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8677,7 +8684,7 @@
       "name": "host",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 180
+      "line": 181
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8685,7 +8692,7 @@
       "name": "forward",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 190
+      "line": 191
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8693,14 +8700,14 @@
       "name": "sendDirectories",
       "kind": "method",
       "receiver": "*Relay",
-      "line": 271
+      "line": 279
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "Local",
       "kind": "type",
-      "line": 311
+      "line": 319
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8708,7 +8715,7 @@
       "name": "List",
       "kind": "method",
       "receiver": "Local",
-      "line": 318
+      "line": 326
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8716,7 +8723,7 @@
       "name": "TalkOutbox",
       "kind": "method",
       "receiver": "Local",
-      "line": 319
+      "line": 327
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8724,7 +8731,7 @@
       "name": "TalkAck",
       "kind": "method",
       "receiver": "Local",
-      "line": 320
+      "line": 328
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8732,7 +8739,7 @@
       "name": "TalkDeliver",
       "kind": "method",
       "receiver": "Local",
-      "line": 321
+      "line": 329
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8740,28 +8747,28 @@
       "name": "TalkDirectory",
       "kind": "method",
       "receiver": "Local",
-      "line": 322
+      "line": 330
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "New",
       "kind": "function",
-      "line": 326
+      "line": 334
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "NamedHost",
       "kind": "type",
-      "line": 338
+      "line": 346
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay.go",
       "name": "Name",
       "kind": "function",
-      "line": 345
+      "line": 353
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
@@ -8974,9 +8981,98 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/relay",
       "file": "internal/relay/relay_test.go",
+      "name": "oldRemote",
+      "kind": "type",
+      "line": 383
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "errRemoteTooOld",
+      "kind": "var",
+      "line": 386
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "TalkOutbox",
+      "kind": "method",
+      "receiver": "oldRemote",
+      "line": 388
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "TalkAck",
+      "kind": "method",
+      "receiver": "oldRemote",
+      "line": 389
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "TalkDeliver",
+      "kind": "method",
+      "receiver": "oldRemote",
+      "line": 390
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "TalkDirectory",
+      "kind": "method",
+      "receiver": "oldRemote",
+      "line": 393
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
       "name": "TestHostTooOldToTalk",
       "kind": "function",
-      "line": 381
+      "line": 395
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "testHostTooOldToTalk",
+      "kind": "function",
+      "line": 404
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "flaky",
+      "kind": "type",
+      "line": 443
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "TalkDeliver",
+      "kind": "method",
+      "receiver": "*flaky",
+      "line": 449
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "TestLastingDeliveryErrorGivesUp",
+      "kind": "function",
+      "line": 457
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "TestBounceNoteComesOnce",
+      "kind": "function",
+      "line": 480
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/relay",
+      "file": "internal/relay/relay_test.go",
+      "name": "TestBounceWaitsForItsNote",
+      "kind": "function",
+      "line": 495
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/restore",
@@ -11101,9 +11197,16 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/remote.go",
+      "name": "ErrTooOld",
+      "kind": "var",
+      "line": 114
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/talk",
+      "file": "internal/talk/remote.go",
       "name": "ErrNoRelay",
       "kind": "var",
-      "line": 113
+      "line": 117
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11111,7 +11214,7 @@
       "name": "sendRemote",
       "kind": "method",
       "receiver": "*Store",
-      "line": 117
+      "line": 121
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11119,21 +11222,21 @@
       "name": "outboxDir",
       "kind": "method",
       "receiver": "*Store",
-      "line": 196
+      "line": 200
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/remote.go",
       "name": "File",
       "kind": "type",
-      "line": 199
+      "line": 203
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/remote.go",
       "name": "Outgoing",
       "kind": "type",
-      "line": 205
+      "line": 209
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11141,7 +11244,7 @@
       "name": "Outbox",
       "kind": "method",
       "receiver": "*Store",
-      "line": 211
+      "line": 215
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11149,14 +11252,14 @@
       "name": "AckOutbox",
       "kind": "method",
       "receiver": "*Store",
-      "line": 244
+      "line": 248
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/remote.go",
       "name": "seenLimit",
       "kind": "const",
-      "line": 255
+      "line": 259
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11164,7 +11267,7 @@
       "name": "Deliver",
       "kind": "method",
       "receiver": "*Store",
-      "line": 260
+      "line": 264
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11172,7 +11275,7 @@
       "name": "Bounce",
       "kind": "method",
       "receiver": "*Store",
-      "line": 335
+      "line": 339
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11180,7 +11283,7 @@
       "name": "copyInto",
       "kind": "method",
       "receiver": "*Store",
-      "line": 353
+      "line": 357
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11188,14 +11291,14 @@
       "name": "writeInto",
       "kind": "method",
       "receiver": "*Store",
-      "line": 362
+      "line": 366
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/remote.go",
       "name": "BounceNote",
       "kind": "function",
-      "line": 378
+      "line": 382
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11203,7 +11306,7 @@
       "name": "TryRelayLock",
       "kind": "method",
       "receiver": "*Store",
-      "line": 389
+      "line": 396
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -11211,7 +11314,7 @@
       "name": "FromRelay",
       "kind": "method",
       "receiver": "Message",
-      "line": 406
+      "line": 413
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -15060,5 +15163,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "f7a71125cfcb5555b76bc14bf3355d6517113c03bdce37725e167d64f43d9aa1"
+  "merkle_root": "f41786b31e6a28067c66b3eb45191feebe41863c053a23a4f536541fc1036910"
 }

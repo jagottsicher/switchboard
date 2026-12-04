@@ -109,6 +109,10 @@ func (d Directory) FindRemote(session, host, query string) (RemoteAgent, error) 
 	return RemoteAgent{}, fmt.Errorf("%s:%s names several sessions; use the full session ID", host, query)
 }
 
+// ErrTooOld means that the switchboard on another host does not know an operation yet, because
+// it is older than this one.
+var ErrTooOld = errors.New("the switchboard there is too old for this; update it")
+
 // ErrNoRelay means that no relay has told this machine about other hosts lately.
 var ErrNoRelay = errors.New("no relay has told this machine about other hosts lately; messages to other " +
 	"hosts need switchboard talk relay, or the overview, running on the machine that reaches all hosts")
@@ -379,6 +383,9 @@ func BounceNote(m Message, reason string) Outgoing {
 	note := Message{ID: newID(), Time: now(), From: Party{Name: systemName}, To: Party{Session: m.From.Session},
 		Text: fmt.Sprintf("Your message %s to %s could not be delivered: %s.", m.ID, m.To.Addr(), reason)}
 	note.Thread = note.ID
+	// A message bounced twice, because its acknowledgement got lost, gets one note: Deliver drops
+	// the second by this ID.
+	note.OrigID = "bounce:" + m.ID
 	// The sender may be waiting for an answer that will not come.
 	note.Wake = true
 	return Outgoing{Message: note}
