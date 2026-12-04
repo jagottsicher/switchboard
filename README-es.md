@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -38,10 +38,13 @@ línea de título contiene los límites de uso de la cuenta del agente como barr
 cada bloque representa un 20 %; naranja a partir del 80 % y rojo a partir del 90 %) y, cuando la
 pantalla contiene más de lo que cabe, la indicación de que `pgup` desplaza hacia atrás.
 
-En movimiento: salta al siguiente agente en espera con `tab`, rechaza un comando y di qué hacer en
-su lugar, consulta el historial con `h` e inicia un agente nuevo con `n`.
+En movimiento: una desarrolladora con doce agentes en tres máquinas. `tab` salta a un agente que
+espera y un dígito responde a su diálogo, con `t` para decir qué hacer en su lugar. `s` da su
+siguiente tarea a un agente que ha terminado, `m` muestra los mensajes que los agentes se envían
+entre sí, `h` el historial de un agente, `/` filtra, `M` desactiva el ratón de una sesión y `n`
+inicia un agente nuevo con un perfil de proxy.
 
-![La vista general en movimiento: tab, responder con un texto, el historial y un agente nuevo](docs/images/demo.svg)
+![La vista general en movimiento: una desarrolladora con doce agentes en tres máquinas responde a sus diálogos, les da nuevas tareas, lee los mensajes que se envían entre ellos e inicia un agente nuevo](docs/images/demo.svg)
 
 ## Contenido
 
@@ -420,16 +423,22 @@ mantener el seguimiento desactivado; inícialo con esa variable o defínela en l
 `n` y `N` proponen el directorio en el que se inició la vista general; en otro host, el directorio
 padre del agente seleccionado allí, o el directorio personal. `tab` completa el directorio en ese
 host como lo hace una shell: solo se ofrecen directorios, los ocultos cuando el nombre empieza por
-un punto, y cuando coinciden varios, un segundo `tab` los lista. La nueva sesión se nombra según
-el directorio y lo que se ejecuta en ella: el programa del comando para un agente, `sh` para una
-shell. En `~/src/billing.api`, `n` inicia `billing-api-claude` y `N` inicia `billing-api-sh`; un
-nombre que ya está ocupado recibe un número, como en `billing-api-claude-2`. Una sesión de agente
-ejecuta el comando a través de la shell de inicio de sesión de su host, para que el `PATH` quede
-configurado como en una terminal. La nueva ventana recibe el tamaño de la terminal en la que se
-ejecuta la vista general, en lugar de los 80×24 que screen da a una sesión desconectada, para que
-se muestre completa en la vista general y llene la terminal cuando te conectes. `switchboard new`
-hace lo mismo cuando se ejecuta en una terminal. La nueva sesión se selecciona en cuanto aparece.
-`~` representa el directorio personal en ese host.
+un punto, y cuando coinciden varios, un segundo `tab` los lista. La nueva sesión se nombra según el
+directorio y lo que se ejecuta en ella: el programa del comando para un agente, `sh` para una shell.
+En `~/src/billing.api`, `n` inicia `billing-api-claude` y `N` inicia `billing-api-sh`; un nombre que
+ya está ocupado recibe un número, como en `billing-api-claude-2`. Una sesión de agente ejecuta el
+comando a través de la shell de inicio de sesión de su host. Ese no es del todo el `PATH` de una
+terminal interactiva: una shell de inicio de sesión lee `/etc/profile` y `~/.profile` (o
+`~/.bash_profile`), no `~/.bashrc`, así que no se encuentra un comando cuyo directorio solo se añade
+allí, como ocurre con muchas herramientas instaladas con `nvm`. Si el comando falla, la sesión no
+termina sin más con él: muestra el código de salida y abre en su lugar una shell de inicio de
+sesión, para que el problema se vea y se pueda corregir ahí mismo, por ejemplo poniendo una ruta
+absoluta en la configuración (ver más abajo) o haciendo que `~/.profile` cargue `~/.bashrc`. La
+nueva ventana recibe el tamaño de la terminal en la que se ejecuta la vista general, en lugar de los
+80×24 que screen da a una sesión desconectada, para que se muestre completa en la vista general y
+llene la terminal cuando te conectes. `switchboard new` hace lo mismo cuando se ejecuta en una
+terminal. La nueva sesión se selecciona en cuanto aparece. `~` representa el directorio personal en
+ese host.
 
 Después del directorio, `n` pregunta por el comando del agente. Ofrece `claude` y
 `claude --resume`; `up` y `down` cambian entre ellos, y puedes editar la línea antes de pulsar
@@ -695,7 +704,7 @@ Lístalas en `~/.config/switchboard/config.toml` (o `$XDG_CONFIG_HOME/switchboar
 ```toml
 [[host]]
 name = "agents"                     # name in switchboard, as in agents:SESSION
-ssh = "agents.example.org"          # host alias for ssh; defaults to name
+ssh = "agents.example.org"          # host alias for ssh, e.g. "pi@192.168.1.50"; defaults to name
 binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 ```
 
