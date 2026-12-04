@@ -442,10 +442,13 @@ that is taken gets a number, as in `billing-api-claude-2`. An agent session runs
 through the login shell of its host. That is not quite the `PATH` of an interactive terminal: a
 login shell reads `/etc/profile` and `~/.profile` (or `~/.bash_profile`), not `~/.bashrc`, so a
 command whose directory is only added there, as many tools installed through `nvm` are, is not
-found. If the command fails, the session does not just end with it: it shows the exit status and
-drops into a login shell in its place, so the problem can be seen and fixed right there, for
-example by setting an absolute path in the configuration (see below) or by having `~/.profile`
-source `~/.bashrc`. The new window gets the size of the terminal the overview runs in, instead of
+found. When the agent ends, for example with `/exit`, the session does not end with it: it asks
+`Close this screen session? [y/N]`. `y` closes it; anything else, also `Enter` or `Ctrl-C`, keeps
+it open with a login shell in the same directory, and the agent is listed as `exited`. If the
+command failed, the session shows its exit status first, so the problem can be seen and fixed
+right there, for example by setting an absolute path in the configuration (see below) or by
+having `~/.profile` source `~/.bashrc`. `switchboard new` and `restore` start their sessions the
+same way. The new window gets the size of the terminal the overview runs in, instead of
 the 80×24 that screen gives a detached session, so that it shows in full in the overview and
 fills the terminal when you attach. `switchboard new` does the same when it runs in a terminal.
 The new session is selected as soon as it appears. `~` stands for the home directory on that

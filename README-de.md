@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 336e43bdf115449d7ce18c560f88fb38131862e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -470,10 +470,13 @@ vergebener Name bekommt eine Nummer, wie in `billing-api-claude-2`. Eine Agenten
 Befehl über die Login-Shell ihres Hosts aus. Das ist nicht ganz der `PATH` eines interaktiven
 Terminals: Eine Login-Shell liest `/etc/profile` und `~/.profile` (oder `~/.bash_profile`), nicht
 `~/.bashrc`. Ein Befehl, dessen Verzeichnis nur dort ergänzt wird, wie bei vielen über `nvm`
-installierten Werkzeugen, wird deshalb nicht gefunden. Schlägt der Befehl fehl, endet die Session
-nicht einfach mit ihm: Sie zeigt den Exit-Status und öffnet an seiner Stelle eine Login-Shell,
-sodass man das Problem gleich dort sieht und beheben kann, etwa mit einem absoluten Pfad in der
-Konfiguration (siehe unten) oder indem `~/.profile` die `~/.bashrc` einliest. Das neue Fenster
+installierten Werkzeugen, wird deshalb nicht gefunden. Endet der Agent, etwa mit `/exit`, endet die
+Session nicht mit ihm: Sie fragt `Close this screen session? [y/N]`. `y` schließt sie; jede
+andere Antwort, auch `Enter` oder `Ctrl-C`, hält sie mit einer Login-Shell im selben Verzeichnis
+offen, und der Agent wird als `exited` angezeigt. Ist der Befehl fehlgeschlagen, zeigt die Session
+zuerst den Exit-Status, sodass man das Problem gleich dort sieht und beheben kann, etwa mit einem absoluten Pfad in der
+Konfiguration (siehe unten) oder indem `~/.profile` die `~/.bashrc` einliest.
+`switchboard new` und `restore` starten ihre Sessions genauso. Das neue Fenster
 bekommt die Größe des Terminals, in dem die Übersicht läuft, statt der 80×24, die screen einer
 abgehängten Session gibt, damit es in der Übersicht vollständig zu sehen ist und das Terminal
 ausfüllt, wenn du dich anhängst. `switchboard new` macht dasselbe, wenn es in einem Terminal läuft.

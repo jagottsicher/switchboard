@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 336e43bdf115449d7ce18c560f88fb38131862e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -416,7 +416,7 @@ switchboard                                              # open the overview
 봅니다. 새 세션은 디렉터리와 그 안에서 실행되는 것을 따라 이름이 붙습니다. 에이전트는 명령의 프로그램 이름,
 셸은 `sh`입니다. `~/src/billing.api`에서 `n`은 `billing-api-claude`를, `N`은 `billing-api-sh`를 시작합니다.
 이미 사용 중인 이름에는 `billing-api-claude-2`처럼 번호가 붙습니다. 에이전트 세션은 해당 호스트의 로그인 셸을
-통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽으므로, `nvm`으로 설치한 많은 도구처럼 디렉터리가 `~/.bashrc`에서만 추가되는 명령은 찾지 못합니다. 명령이 실패해도 세션이 그대로 끝나지 않습니다. 종료 상태를 보여 주고 그 자리에서 로그인 셸을 열어 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. 새 창은 screen이 detach 상태의 세션에 주는
+통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽으므로, `nvm`으로 설치한 많은 도구처럼 디렉터리가 `~/.bashrc`에서만 추가되는 명령은 찾지 못합니다. 에이전트가 예를 들어 `/exit`로 종료되어도 세션은 함께 끝나지 않고 `Close this screen session? [y/N]`라고 묻습니다. `y`는 세션을 닫고, 그 밖의 입력은 `Enter`나 `Ctrl-C`를 포함해 같은 디렉터리의 로그인 셸로 세션을 열어 두며, 에이전트는 `exited`로 표시됩니다. 명령이 실패했다면 세션은 먼저 종료 상태를 보여 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. `switchboard new`와 `restore`도 같은 방식으로 세션을 시작합니다. 새 창은 screen이 detach 상태의 세션에 주는
 80×24 대신 개요 화면이 실행 중인 터미널의 크기를 받으므로, 개요 화면에 전체가 표시되고 attach하면 터미널을 가득
 채웁니다. `switchboard new`도 터미널에서 실행되면 같은 방식으로 동작합니다. 새 세션은 나타나자마자 선택됩니다.
 `~`는 해당 호스트의 홈 디렉터리를 뜻합니다.

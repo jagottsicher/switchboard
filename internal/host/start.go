@@ -10,6 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -149,16 +150,41 @@ func sessionName(dir, kind string) string {
 	return base + "-" + kind
 }
 
-// keepFailureVisible wraps command so that, if it exits with a status other than 0, the session
-// is not just torn down with it: screen ends a session the moment its one process exits, so a
-// command a login shell cannot find (common when its PATH entry lives in a file only an
-// interactive shell reads, such as .bashrc) vanishes without a trace. This prints the status and
-// starts an interactive login shell in its place, so the problem stays visible and can be fixed
-// from right there instead of losing the session.
-func keepFailureVisible(command, shell string) string {
-	return command + "\n" +
-		`status=$?; if [ "$status" -ne 0 ]; then ` +
-		`printf '\n[switchboard] exited with status %s\n' "$status"; exec '` + shell + `' -l; fi`
+// AskOnExit returns the command line that runs run in a new screen session and, once it ends,
+// asks whether to close the session. Without that, screen ends a session the moment its one
+// process exits, so quitting an agent also loses the terminal, and a command that fails at once
+// (common when its PATH entry lives in a file only an interactive shell reads, such as .bashrc)
+// vanishes without a trace. The answer y closes the session; anything else, also Ctrl-C, keeps
+// it open with an interactive login shell. The script runs in /bin/sh, so it works whatever the
+// user's shell is: zsh, for example, does not allow assigning to $status, and fish and csh use
+// another syntax altogether. Before asking, it reports the session as exited, so that the
+// overview does not wait for an agent that is gone.
+func AskOnExit(run []string, shell string) []string {
+	script := `"$@"` + "\n" +
+		`st=$?` + "\n" +
+		`if [ "$st" -ne 0 ]; then printf '\n[switchboard] The command exited with status %s.\n' "$st"; fi` + "\n"
+	if exe, err := executable(); err == nil {
+		if b := filepath.Base(exe); b == "switchboard" || b == "swb" {
+			script += restore.Join([]string{exe, "notify", "--status", "exited", "The agent has exited."}) +
+				" >/dev/null 2>&1 </dev/null || true\n"
+		}
+	}
+	script += `trap : INT` + "\n" +
+		`printf '\n[switchboard] Close this screen session? [y/N] '` + "\n" +
+		`answer=` + "\n" +
+		`read -r answer` + "\n" +
+		`case "$answer" in [yY]*) exit 0 ;; esac` + "\n" +
+		`trap - INT` + "\n" +
+		`exec ` + restore.Join([]string{shell}) + ` -l`
+	return append([]string{"/bin/sh", "-c", script, "sh"}, run...)
+}
+
+// UserShell returns the login shell of the user, or /bin/sh if $SHELL is not set.
+func UserShell() string {
+	if shell := os.Getenv("SHELL"); shell != "" {
+		return shell
+	}
+	return "/bin/sh"
 }
 
 // startAgent starts command through the login shell in a new detached session in dir on this
@@ -174,11 +200,10 @@ func startAgentNamed(base, dir, command string, size Size) (screen.Session, erro
 	command = AgentCommand(command)
 	s, dir, err := startSession(dir, base, commandKind(command), size, func(shell string) []string {
 		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
-			// csh and tcsh accept -l only as their only option, and have no POSIX $?/exec
-			// syntax, so a failure there still ends the session without a trace.
-			return []string{shell, "-c", command}
+			// csh and tcsh accept -l only as their only option.
+			return AskOnExit([]string{shell, "-c", command}, shell)
 		}
-		return []string{shell, "-lc", keepFailureVisible(command, shell)}
+		return AskOnExit([]string{shell, "-lc", command}, shell)
 	})
 	if err != nil {
 		return s, err
@@ -240,11 +265,7 @@ func startSession(dir, base, kind string, size Size, args func(shell string) []s
 	}
 	// The login shell sets up PATH as in a terminal; over ssh, switchboard itself runs with a
 	// minimal one.
-	shell := os.Getenv("SHELL")
-	if shell == "" {
-		shell = "/bin/sh"
-	}
-	s, err := newSession(name, dir, args(shell))
+	s, err := newSession(name, dir, args(UserShell()))
 	if err == nil && size.Cols > 0 && size.Rows > 0 {
 		// A session that keeps 80×24 looks shrunk in the overview and redraws when it is
 		// attached. A failure here leaves a working session, so it is only logged.

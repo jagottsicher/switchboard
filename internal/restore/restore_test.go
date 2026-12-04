@@ -17,9 +17,10 @@ import (
 )
 
 // procsLinux is the output of `ps -A -o pid=,ppid=,stat=,args=` with procps, cut down to the
-// processes of three screen sessions: a shell running a proxy in its foreground, an agent run
-// directly by screen with a tool shell of its own, and a login shell that runs an agent the way
-// switchboard starts one.
+// processes of a few screen sessions: a shell running a proxy in its foreground, an agent run
+// directly by screen with a tool shell of its own, a login shell that runs an agent the way
+// switchboard used to start one, the same through the script that asks before the session closes,
+// and that script asking after its agent ended.
 const procsLinux = `    1     0 Ss   /sbin/init
  2831     1 Ss   SCREEN -S proxy
  2834  2831 Ss   /usr/bin/zsh -l
@@ -36,6 +37,12 @@ const procsLinux = `    1     0 Ss   /sbin/init
  6001  6000 Ss   bash
  6002  6000 Ss   bash
  6003  6002 Sl+  codex
+ 7100     1 Ss   SCREEN -dmS web-claude
+ 7101  7100 Ss   /bin/sh -c "$@" st=$? sh /usr/bin/zsh -lc env X=1 claude
+ 7102  7101 S    /usr/bin/zsh -lc env X=1 claude
+ 7103  7102 Sl   claude
+ 7200     1 Ss   SCREEN -dmS done-claude
+ 7201  7200 Ss+  /bin/sh -c "$@" st=$? sh /usr/bin/zsh -lc claude
 `
 
 // procsMac is the same kind of list from the ps of macOS, which pads differently and shows the
@@ -72,8 +79,8 @@ func info(id string, rec *state.Record) sessions.Info {
 
 func TestParsePS(t *testing.T) {
 	procs := parsePS([]byte(procsLinux))
-	if len(procs) != 16 {
-		t.Fatalf("got %d processes, want 16", len(procs))
+	if len(procs) != 22 {
+		t.Fatalf("got %d processes, want 22", len(procs))
 	}
 	if p := procs[3]; p != (proc{PID: 3168, PPID: 2834, Stat: "Sl+", Args: "/usr/bin/python3 -E /home/u/.local/bin/headroom proxy --port 8787"}) {
 		t.Errorf("procs[3] = %+v", p)
@@ -86,7 +93,7 @@ func TestParsePS(t *testing.T) {
 
 func TestEntryFor(t *testing.T) {
 	fakeProcs(t, procsLinux+procsMac, map[int]string{3168: "/src/proxy", 2834: "/src", 3314: "/src/work",
-		4002: "/src/api", 5001: "/home/u", 6003: "/src/multi", 590: "/notes"})
+		4002: "/src/api", 7103: "/src/web", 7201: "/src/done", 5001: "/home/u", 6003: "/src/multi", 590: "/notes"})
 	procs, err := listProcs()
 	if err != nil {
 		t.Fatal(err)
@@ -103,6 +110,10 @@ func TestEntryFor(t *testing.T) {
 		{"3312.work", nil, Entry{Dir: "/src/work", Command: "claude --resume", Unquoted: true, Windows: 1}},
 		// A shell that only runs a command stands for its child.
 		{"4000.api-claude", agent, Entry{Dir: "/src/api", Command: "claude", Unquoted: true, Windows: 1}},
+		// Also through several of them.
+		{"7100.web-claude", agent, Entry{Dir: "/src/web", Command: "claude", Unquoted: true, Windows: 1}},
+		// Once the agent ended, the window only waits for the answer and then holds a shell.
+		{"7200.done-claude", agent, Entry{Dir: "/src/done", Shell: true, Windows: 1}},
 		{"5000.idle", nil, Entry{Dir: "/home/u", Shell: true, Windows: 1}},
 		// Of several windows, an agent's session restores the one with the agent.
 		{"6000.multi", agent, Entry{Dir: "/src/multi", Shell: true, Command: "codex", Unquoted: true, Windows: 2}},
