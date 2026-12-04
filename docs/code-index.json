@@ -563,13 +563,13 @@
     },
     {
       "path": "internal/host/start.go",
-      "size": 11415,
-      "sha256": "b359946434c781f13238fa3f4daa01c6a8dd2b4b21fd1383751a1e80ae5f2f60"
+      "size": 11580,
+      "sha256": "3effd6a507fe5ec5669e60c707e99049d9b125f4d8d1911762881020dc9103a1"
     },
     {
       "path": "internal/host/start_test.go",
-      "size": 11673,
-      "sha256": "3488b4c7173e06f99705741176d8063358961f2d54d96bd3daa78259526ddfe3"
+      "size": 11710,
+      "sha256": "01bd31cbe8856487f9c84fea49f4cbd9ee7ebc51dffc0b58aa298ffc70459d25"
     },
     {
       "path": "internal/mcp/mcp.go",
@@ -8146,49 +8146,49 @@
       "file": "internal/host/start.go",
       "name": "UserShell",
       "kind": "function",
-      "line": 183
+      "line": 185
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startAgent",
       "kind": "function",
-      "line": 193
+      "line": 195
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startAgentNamed",
       "kind": "function",
-      "line": 199
+      "line": 201
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startShell",
       "kind": "function",
-      "line": 219
+      "line": 221
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startShellNamed",
       "kind": "function",
-      "line": 225
+      "line": 227
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startSession",
       "kind": "function",
-      "line": 234
+      "line": 236
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "completeDir",
       "kind": "function",
-      "line": 284
+      "line": 286
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -15003,5 +15003,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "ca13ec351f3d6f6cdd6c2bad6a20465791fe2d939c9ec065aedd9cb061d1667b"
+  "merkle_root": "ef46a7f3b6a3def956bc33a3deb6f797d412f1681c2bc84cd471fb48c8770539"
 }

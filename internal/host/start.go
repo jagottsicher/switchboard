@@ -169,13 +169,15 @@ func AskOnExit(run []string, shell string) []string {
 				" >/dev/null 2>&1 </dev/null || true\n"
 		}
 	}
-	script += `trap : INT` + "\n" +
+	// Ctrl-C keeps the session from within the trap: some sh, such as bash on macOS, continue
+	// read after a trap instead of ending it.
+	script += `keep() { trap - INT; exec ` + restore.Join([]string{shell}) + ` -l; }` + "\n" +
+		`trap 'echo; keep' INT` + "\n" +
 		`printf '\n[switchboard] Close this screen session? [y/N] '` + "\n" +
 		`answer=` + "\n" +
 		`read -r answer` + "\n" +
 		`case "$answer" in [yY]*) exit 0 ;; esac` + "\n" +
-		`trap - INT` + "\n" +
-		`exec ` + restore.Join([]string{shell}) + ` -l`
+		`keep`
 	return append([]string{"/bin/sh", "-c", script, "sh"}, run...)
 }
 

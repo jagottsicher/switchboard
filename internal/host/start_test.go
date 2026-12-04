@@ -93,7 +93,7 @@ func TestAskOnExit(t *testing.T) {
 	// Without the switchboard binary, for example in a test binary, nothing is reported.
 	executable = func() (string, error) { return "/tmp/host.test", nil }
 	if s := strings.Join(AskOnExit([]string{"x"}, "/bin/zsh"), " "); strings.Contains(s, "notify") ||
-		!strings.HasSuffix(s, "exec /bin/zsh -l sh x") {
+		!strings.Contains(s, "exec /bin/zsh -l; }") || !strings.HasSuffix(s, "\nkeep sh x") {
 		t.Errorf("AskOnExit() = %q", s)
 	}
 }
