@@ -122,6 +122,9 @@ var codes = map[string]error{
 	"no_choices": answer.ErrNoChoices,
 	"changed":    answer.ErrChanged,
 	"text":       answer.ErrTextNotSent,
+	// For the relay; servers before they were added send the error without a code.
+	"refused":        talk.ErrRefused,
+	"relay_conflict": talk.ErrRelayConflict,
 }
 
 func errorCode(err error) string {

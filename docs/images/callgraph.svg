@@ -3262,7 +3262,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/relay.New -->
 <g id="node119" class="node">
 <title>github.com/jagottsicher/switchboard/internal/relay.New</title>
-<g id="a_node119"><a xlink:title="github.com/jagottsicher/switchboard/internal/relay.New | defined in relay.go:354">
+<g id="a_node119"><a xlink:title="github.com/jagottsicher/switchboard/internal/relay.New | defined in relay.go:368">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M66,-60C66,-60 36,-60 36,-60 30,-60 24,-54 24,-48 24,-48 24,-36 24,-36 24,-30 30,-24 36,-24 36,-24 66,-24 66,-24 72,-24 78,-30 78,-36 78,-36 78,-48 78,-48 78,-54 72,-60 66,-60"/>
 <text text-anchor="middle" x="51" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">New</text>
 </a>
@@ -4270,7 +4270,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/relay.Name -->
 <g id="node118" class="node">
 <title>github.com/jagottsicher/switchboard/internal/relay.Name</title>
-<g id="a_node118"><a xlink:title="github.com/jagottsicher/switchboard/internal/relay.Name | defined in relay.go:373">
+<g id="a_node118"><a xlink:title="github.com/jagottsicher/switchboard/internal/relay.Name | defined in relay.go:387">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M148.928,-60C148.928,-60 115.072,-60 115.072,-60 109.072,-60 103.072,-54 103.072,-48 103.072,-48 103.072,-36 103.072,-36 103.072,-30 109.072,-24 115.072,-24 115.072,-24 148.928,-24 148.928,-24 154.928,-24 160.928,-30 160.928,-36 160.928,-36 160.928,-48 160.928,-48 160.928,-54 154.928,-60 148.928,-60"/>
 <text text-anchor="middle" x="132" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">Name</text>
 </a>
