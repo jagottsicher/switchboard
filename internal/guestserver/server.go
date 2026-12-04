@@ -36,6 +36,7 @@ import (
 	"github.com/muesli/termenv"
 	"golang.org/x/crypto/ssh"
 
+	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/tui"
@@ -141,8 +142,14 @@ func LoadHostKey(path string) (ssh.Signer, error) {
 	if err != nil {
 		return nil, err
 	}
-	if info, err := os.Stat(path); err == nil && info.Mode().Perm()&0o077 != 0 {
-		return nil, fmt.Errorf("%s may be read by other users; run chmod 600 on it", path)
+	// Whoever can read the key can pose as this server; whoever owns it can replace it.
+	if info, err := os.Stat(path); err == nil {
+		switch {
+		case info.Mode().Perm()&0o077 != 0:
+			return nil, fmt.Errorf("%s may be read by other users; run chmod 600 on it", path)
+		case !conffile.OwnedByUser(info):
+			return nil, fmt.Errorf("%s belongs to another user; remove it, and a new key is made", path)
+		}
 	}
 	signer, err := ssh.ParsePrivateKey(data)
 	if err != nil {

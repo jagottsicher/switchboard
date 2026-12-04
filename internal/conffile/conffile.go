@@ -71,3 +71,22 @@ func Matches(pattern, id string) bool {
 	ok, _ := path.Match(pattern, SessionName(id))
 	return ok || pattern == id
 }
+
+// Edit runs fn, which loads, changes and saves the file at path, while it holds a lock next to the
+// file, so that two edits at the same time, for instance share and unshare, do not lose one of
+// them. Without the lock, both read the old file, and the later save wins.
+func Edit(path string, fn func() error) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+		return err
+	}
+	defer syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+	return fn()
+}
