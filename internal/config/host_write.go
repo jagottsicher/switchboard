@@ -127,19 +127,37 @@ func SetHostBinary(name, ssh, binary string) (string, error) {
 		return "", err
 	}
 	updated := setHostBinaryText(string(old), name, ssh, binary)
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+	// A configuration kept elsewhere and linked here, as dotfile managers do, stays a link: the
+	// file it points to is written.
+	target := path
+	if real, err := filepath.EvalSymlinks(path); err == nil {
+		target = real
+	}
+	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
 		return "", err
 	}
-	tmp := path + ".new"
-	if err := os.WriteFile(tmp, []byte(updated), 0o600); err != nil {
+	// A temporary file of its own, so that two installations at once do not write into the same
+	// one.
+	tmp, err := os.CreateTemp(filepath.Dir(target), ".config-*.toml")
+	if err != nil {
 		return "", err
 	}
-	if _, err := load(tmp); err != nil {
-		os.Remove(tmp)
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.WriteString(updated); err != nil {
+		tmp.Close()
 		return "", err
 	}
-	if err := os.Rename(tmp, path); err != nil {
-		os.Remove(tmp)
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return "", err
+	}
+	if err := tmp.Close(); err != nil {
+		return "", err
+	}
+	if _, err := load(tmp.Name()); err != nil {
+		return "", err
+	}
+	if err := os.Rename(tmp.Name(), target); err != nil {
 		return "", err
 	}
 	return path, nil

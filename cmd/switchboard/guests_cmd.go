@@ -19,6 +19,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/crypto/ssh"
 
+	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/guestserver"
@@ -56,20 +57,22 @@ func newGuestsCmd() *cobra.Command {
 	return cmd
 }
 
-// editGuests loads guests.toml, lets fn change it, and saves it.
+// editGuests loads guests.toml, lets fn change it, and saves it, under the lock of the file.
 func editGuests(fn func(f *guests.File) error) error {
 	p, err := guests.Path()
 	if err != nil {
 		return err
 	}
-	f, err := guests.Load(p)
-	if err != nil {
-		return err
-	}
-	if err := fn(f); err != nil {
-		return err
-	}
-	return guests.Save(p, f)
+	return conffile.Edit(p, func() error {
+		f, err := guests.Load(p)
+		if err != nil {
+			return err
+		}
+		if err := fn(f); err != nil {
+			return err
+		}
+		return guests.Save(p, f)
+	})
 }
 
 // Swappable for tests.

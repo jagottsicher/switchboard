@@ -16,6 +16,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/relay"
@@ -56,19 +57,22 @@ func newTeamCmd() *cobra.Command {
 	return cmd
 }
 
+// editTeams loads teams.toml, lets fn change it, and saves it, under the lock of the file.
 func editTeams(fn func(t *talk.Teams) error) error {
 	p, err := talk.TeamsPath()
 	if err != nil {
 		return err
 	}
-	t, err := talk.LoadTeams(p)
-	if err != nil {
-		return err
-	}
-	if err := fn(t); err != nil {
-		return err
-	}
-	return talk.SaveTeams(p, t)
+	return conffile.Edit(p, func() error {
+		t, err := talk.LoadTeams(p)
+		if err != nil {
+			return err
+		}
+		if err := fn(t); err != nil {
+			return err
+		}
+		return talk.SaveTeams(p, t)
+	})
 }
 
 func newTeamAddCmd() *cobra.Command {
