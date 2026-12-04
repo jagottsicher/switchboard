@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
@@ -56,8 +57,11 @@ func TestLocalRestore(t *testing.T) {
 
 	list := []screen.Session{{ID: "50.back", Name: "back", State: screen.StateDetached}}
 	var started, stuffed []string
-	oNew, oList, oStuff, oVisible := newSession, listSessions, stuffText, readVisible
-	t.Cleanup(func() { newSession, listSessions, stuffText, readVisible = oNew, oList, oStuff, oVisible })
+	oNew, oList, oStuff, oVisible, oPoll := newSession, listSessions, stuffText, readVisible, promptPoll
+	t.Cleanup(func() {
+		newSession, listSessions, stuffText, readVisible, promptPoll = oNew, oList, oStuff, oVisible, oPoll
+	})
+	promptPoll = time.Millisecond
 	listSessions = func() ([]screen.Session, error) { return list, nil }
 	newSession = func(name, dir string, command []string) (screen.Session, error) {
 		started = append(started, name+"|"+dir+"|"+strings.Join(command, " "))
@@ -106,5 +110,23 @@ func TestLocalRestore(t *testing.T) {
 	}
 	if res, _ := l.Restore([]string{"api-claude"}, Size{}); len(res) != 1 || res[0].Error == "" {
 		t.Errorf("restoring again: %+v", res)
+	}
+}
+
+// TestWaitForPrompt: typing waits until the screen shows something and stops changing.
+func TestWaitForPrompt(t *testing.T) {
+	oVisible, oPoll := readVisible, promptPoll
+	t.Cleanup(func() { readVisible, promptPoll = oVisible, oPoll })
+	promptPoll = time.Millisecond
+	screens := []string{"", "", "notice", "notice\n$ ", "notice\n$ ", "notice\n$ ", "notice\n$ "}
+	reads := 0
+	readVisible = func(string, int) ([]string, error) {
+		s := screens[min(reads, len(screens)-1)]
+		reads++
+		return []string{s}, nil
+	}
+	waitForPrompt("1.x")
+	if reads != 7 {
+		t.Errorf("returned after %d reads, want 7", reads)
 	}
 }

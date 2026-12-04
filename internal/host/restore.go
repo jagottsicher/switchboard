@@ -35,6 +35,7 @@ var (
 	readVisible = screen.Visible
 	// shellReady is how long Restore waits for a new shell to show its prompt before it types.
 	shellReady = 5 * time.Second
+	promptPoll = 150 * time.Millisecond
 )
 
 func storeDir() (string, error) {
@@ -141,15 +142,27 @@ func isDir(path string) bool {
 	return err == nil && info.IsDir()
 }
 
-// waitForPrompt waits until the shell in a new session shows something, its prompt, so that the
-// command typed into it is not lost while the shell starts.
+// waitForPrompt waits until the shell in a new session shows something and its screen has stopped
+// changing for a moment: its prompt. Some shells print a notice first and only then set up the
+// terminal, which drops what was typed before, as bash does on macOS.
 func waitForPrompt(id string) {
 	deadline := time.Now().Add(shellReady)
+	last, same := "", 0
 	for time.Now().Before(deadline) {
-		if lines, err := readVisible(id, 0); err == nil && strings.TrimSpace(strings.Join(lines, "")) != "" {
-			return
+		lines, err := readVisible(id, 0)
+		shown := strings.TrimSpace(strings.Join(lines, "\n"))
+		switch {
+		case err != nil || shown == "":
+			same = 0
+		case shown == last:
+			if same++; same >= 3 {
+				return
+			}
+		default:
+			same = 0
 		}
-		time.Sleep(100 * time.Millisecond)
+		last = shown
+		time.Sleep(promptPoll)
 	}
 }
 
