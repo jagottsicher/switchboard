@@ -26,9 +26,10 @@ var (
 const DefaultStartCommand = "claude"
 
 // MarkAgent marks a new session as an agent in the state store, so that it is listed as one
-// before it reports anything. It merges with a record that the agent's first hook may already
+// before it reports anything, and keeps the command it was started with, so that it can be
+// started again after a restart. It merges with a record that the agent's first hook may already
 // have written.
-func MarkAgent(id, dir string) error {
+func MarkAgent(id, dir, command string) error {
 	store, err := state.Open("")
 	if err != nil {
 		return err
@@ -41,6 +42,7 @@ func MarkAgent(id, dir string) error {
 		if r.Cwd == "" {
 			r.Cwd = dir
 		}
+		r.Command = command
 	})
 	return err
 }
@@ -163,8 +165,14 @@ func keepFailureVisible(command, shell string) string {
 // machine and marks the session as an agent. The session is named after the directory and the
 // program that command starts; a name that is in use gets a number: api-claude, api-claude-2.
 func startAgent(dir, command string, size Size) (screen.Session, error) {
+	return startAgentNamed("", dir, command, size)
+}
+
+// startAgentNamed is startAgent with the name base for the session; an empty base names it
+// after the directory and the program.
+func startAgentNamed(base, dir, command string, size Size) (screen.Session, error) {
 	command = AgentCommand(command)
-	s, dir, err := startSession(dir, commandKind(command), size, func(shell string) []string {
+	s, dir, err := startSession(dir, base, commandKind(command), size, func(shell string) []string {
 		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
 			// csh and tcsh accept -l only as their only option, and have no POSIX $?/exec
 			// syntax, so a failure there still ends the session without a trace.
@@ -175,7 +183,7 @@ func startAgent(dir, command string, size Size) (screen.Session, error) {
 	if err != nil {
 		return s, err
 	}
-	if err := MarkAgent(s.ID, dir); err != nil {
+	if err := MarkAgent(s.ID, dir, command); err != nil {
 		state.LogError("", "marking "+s.ID+" as an agent: "+err.Error())
 	}
 	return s, nil
@@ -184,14 +192,21 @@ func startAgent(dir, command string, size Size) (screen.Session, error) {
 // startShell starts an interactive login shell in a new detached session in dir on this machine,
 // without an agent. The session is named after the directory and "sh": api-sh, api-sh-2.
 func startShell(dir string, size Size) (screen.Session, error) {
-	s, _, err := startSession(dir, "sh", size, func(shell string) []string { return []string{shell, "-l"} })
+	return startShellNamed("", dir, size)
+}
+
+// startShellNamed is startShell with the name base for the session; an empty base names it
+// after the directory.
+func startShellNamed(base, dir string, size Size) (screen.Session, error) {
+	s, _, err := startSession(dir, base, "sh", size, func(shell string) []string { return []string{shell, "-l"} })
 	return s, err
 }
 
 // startSession starts the command that args returns for the user's login shell in a new detached
-// session in dir, named after the directory and kind, and gives its window size unless size is
-// zero. It also returns dir with the home directory expanded.
-func startSession(dir, kind string, size Size, args func(shell string) []string) (screen.Session, string, error) {
+// session in dir, named base, or after the directory and kind if base is empty, with a number if
+// that name is taken. It gives the window its size unless size is zero. It also returns dir with
+// the home directory expanded.
+func startSession(dir, base, kind string, size Size, args func(shell string) []string) (screen.Session, string, error) {
 	dir, err := expandHome(strings.TrimSpace(dir))
 	if err != nil {
 		return screen.Session{}, "", err
@@ -216,7 +231,9 @@ func startSession(dir, kind string, size Size, args func(shell string) []string)
 			taken[s.Name] = true
 		}
 	}
-	base := sessionName(dir, kind)
+	if base == "" {
+		base = sessionName(dir, kind)
+	}
 	name := base
 	for i := 2; taken[name]; i++ {
 		name = fmt.Sprintf("%s-%d", base, i)

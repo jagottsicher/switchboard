@@ -55,6 +55,7 @@ profile.
 - [Interactive overview](#interactive-overview)
 - [Commands](#commands)
 - [Agent status](#agent-status)
+- [Restoring after a restart](#restoring-after-a-restart)
 - [Notifications](#notifications)
 - [Several hosts](#several-hosts)
 - [Agents that talk to each other](#agents-that-talk-to-each-other)
@@ -91,6 +92,10 @@ profile.
   directory, then pick the agent's command, with flags and environment variables, from profiles
   or edit it. New sessions are named after the directory and what runs in them, and get the size
   of your terminal. `switchboard new` starts an agent on the command line.
+- **Pick up after a restart.** screen sessions do not survive a restart of the machine.
+  switchboard remembers what ran in them and starts them again with one key: each in its old
+  directory and under its old name, agents resuming their conversation, other commands typed into
+  a new shell. This also works for sessions started without switchboard and on other hosts.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
 - **Let agents work together.** Agents in a team see each other, exchange messages and files,
@@ -349,6 +354,7 @@ refreshes every two seconds.
 | `m` | Show the messages the selected session sent and received, and back |
 | `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of the selected session; `tab` completes the directory |
 | `N` | Start a new screen session with a login shell and no agent, the same way as `n` |
+| `R` | Start the sessions again that ran before a host restarted, after confirming with `y`; `f` forgets them instead (see [Restoring after a restart](#restoring-after-a-restart)) |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
 | `a` | Show only agents, or all sessions |
@@ -476,6 +482,7 @@ switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its la
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
+switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -625,6 +632,49 @@ A hook event less than five seconds old takes precedence over the screen, becaus
 behind; after that, a recognized screen wins. If the screen is not recognized, the status from
 hooks and `notify` stays. The recognition only uses plain text in the bottom lines and was tested
 with Claude Code 2.1; other versions may need adjustments.
+
+## Restoring after a restart
+
+screen sessions end when the machine restarts. switchboard remembers the sessions of each host
+whenever it lists them: in the overview, with `list`, or for an overview on another machine. An
+agent's hooks also keep its entry current. For each session, switchboard keeps the name, the
+directory and what runs in its main window, read from the processes of the session: a command
+that screen runs directly, or the job in the foreground of the shell in the window. This works the
+same for sessions that switchboard started and for those started by hand.
+
+When switchboard finds that the machine has restarted since then, the missing sessions become
+restorable. A session that ends while the machine keeps running was ended on purpose and is
+forgotten, and one whose name runs again is back; names that screen gives by default, such as
+`pts-0.host`, do not count, since the next screen on that terminal gets the same name. The overview then offers `R restore N` in its key help; on the command line,
+`switchboard restore` does the same:
+
+```sh
+switchboard restore -n                 # show what would be started
+switchboard restore                    # start all of them
+switchboard restore api-claude         # start one
+switchboard restore --all              # on this machine and all configured hosts
+switchboard restore --forget           # forget them instead
+```
+
+Each session gets its old name and directory. A name that screen does not take for a new session,
+such as `pts-0.host`, has its dots replaced: `pts-0-host`. Sessions without an agent start first,
+so that a proxy or server the agents use runs before them:
+
+- An agent resumes its conversation. Claude Code starts with `--resume` and the session ID its
+  hooks reported, or with `--continue` when there is none. Codex starts with `codex resume` and its
+  session ID, or with `codex resume --last`. A prompt the agent was started with is left out, so
+  that it does not get its first task again. Other agents start with their command as it was.
+- Any other session gets a login shell, into which the command that ran in it is typed with
+  Enter, so that it runs as before and the shell stays when it ends. A session that only ran a
+  shell gets the shell. When the old directory is gone, the session starts in the home directory
+  and the command is typed without Enter, for you to check first. The same happens where there is
+  no `/proc`, as on macOS: `ps` shows the arguments of a command without their quotes, so the line
+  may differ from the one that ran.
+
+An agent started from the overview or with `new` is restarted with the exact command line it was
+started with, including its environment variables. For a session started otherwise, switchboard
+only sees the command line of the process; variables set in front of the command are not part of
+it.
 
 ## Notifications
 
@@ -1035,6 +1085,12 @@ Share `send` and `attach` only with people you would let use your account; see
   because the hardcopy does not show it as typed; switchboard then stops before submitting it.
 - When the owner renames a session a guest is attached to, the attach goes on until the guest
   detaches, even if the new name is not shared.
+- Restoring after a restart starts only the main window of a session again, the one of its
+  agent or the first, and says so when there were more. A session is only known once switchboard
+  has listed its host after the session started; its agent's hooks keep it current after that.
+  Environment variables set in front of a command that switchboard did not start are
+  lost, see [Restoring after a restart](#restoring-after-a-restart). Resuming Codex follows its
+  documentation and has not been tried with a running Codex yet.
 - Agents on different hosts need one relay for all of them. If two machines list each other as
   hosts and both relay, each tells the hosts its own view, and the teams of either machine may
   decide about a message; set `relay = false` in `[talk]` on all but one.

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -38,6 +38,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - [対話型オーバービュー](#対話型オーバービュー)
 - [コマンド](#コマンド)
 - [エージェントのステータス](#エージェントのステータス)
+- [再起動後の復元](#再起動後の復元)
 - [通知](#通知)
 - [複数のホスト](#複数のホスト)
 - [互いに会話するエージェント](#互いに会話するエージェント)
@@ -59,6 +60,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **ダイアログに回答。** エージェントが許可を求めたり選択肢を提示したりしたら、オーバービューから選択できます。switchboard はラベルの確認を求め、その間にダイアログが変わっていた場合は何も送信しません。テキストを添えて、エージェントが代わりにすべきことを伝えたり、質問に自分の言葉で答えたりすることもできます。
 - **必要なときにアタッチ。** `enter` で `screen -x` によりアタッチし、`Ctrl-a d` でオーバービューに戻ります。
 - **エージェントを起動。** オーバービューで `n` を押すと、入力したディレクトリで新しいデタッチ状態のセッションにエージェントを起動します。どのホストでも可能で、`N` なら同じ場所で通常のシェルを起動します。`tab` でディレクトリを補完できます。続いて、フラグや環境変数を含むエージェントのコマンドをプロファイルから選ぶか、編集します。新しいセッションにはディレクトリと実行内容にちなんだ名前が付き、ターミナルのサイズが適用されます。コマンドラインでは `switchboard new` でエージェントを起動します。
+- **再起動後も作業を再開。** screen セッションはマシンの再起動を越えて残りません。switchboard はそこで動いていたものを記憶し、キー 1 つで再び起動します。それぞれ元のディレクトリで元の名前のまま、エージェントは会話を再開し、その他のコマンドは新しいシェルに入力されます。switchboard を使わずに起動したセッションや、他のホストのセッションでも機能します。
 - **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard hosts install` でホストを 1 ステップでセットアップできます。
 - **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。上限、ログ、一時停止によって全体を制御下に置けます。
 - **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
@@ -241,6 +243,7 @@ switchboard                                              # open the overview
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
 | `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、選択したセッションのホストで起動する。`tab` でディレクトリを補完 |
 | `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しい screen セッションを起動 |
+| `R` | ホストの再起動前に動いていたセッションを、`y` で確認した後に再び起動。`f` なら代わりにそれらを忘れる([再起動後の復元](#再起動後の復元)を参照) |
 | `1`–`9` | 待機中エージェントのダイアログにその選択肢で回答。`y` でラベルを確認するか、`t` でテキストを添える |
 | `/` | セッション名、ステータス、ディレクトリ、メッセージで絞り込み。`esc` で絞り込みを解除 |
 | `a` | エージェントのみ、またはすべてのセッションを表示 |
@@ -311,6 +314,7 @@ switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its la
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
+switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -401,6 +405,27 @@ switchboard notify --status idle "Build finished"
 これにより、フックでは報告できないことを補えます。Esc による中断や許可の拒否の後、エージェントはそれ以上イベントを送りませんが、画面には再び入力行が表示されます。また、フックがなく `switchboard new` で起動されたのでもないセッションのエージェントも見つけられます。`/config` や `/model` のようなエージェントのメニューが開いている間は、ステータスは unknown になります。これらのメニューはエージェントの作業中にも開けるためです。
 
 画面は遅れて更新されるので、5 秒未満のフックイベントは画面より優先されます。それを過ぎると、認識された画面が優先されます。画面が認識されない場合は、フックと `notify` によるステータスが維持されます。認識には画面下部の行のプレーンテキストだけを使い、Claude Code 2.1 でテストされています。他のバージョンでは調整が必要になる場合があります。
+
+## 再起動後の復元
+
+screen セッションはマシンの再起動で終了します。switchboard は、各ホストのセッションを一覧表示するたびにそれらを記憶します。オーバービューで、`list` で、あるいは別のマシンのオーバービューのために一覧表示したときです。エージェントのフックもそのエントリーを最新に保ちます。switchboard は各セッションについて、名前、ディレクトリ、メインウィンドウで動いているものを保持します。これはセッションのプロセスから読み取られ、screen が直接実行しているコマンド、またはウィンドウ内のシェルのフォアグラウンドジョブです。switchboard が起動したセッションでも、手動で起動したセッションでも同じように機能します。
+
+それ以降にマシンが再起動したことを switchboard が検出すると、見つからないセッションが復元可能になります。マシンが動き続けている間に終了したセッションは意図的に終了されたものとして忘れられ、同じ名前が再び動いているセッションは戻ってきたものとみなされます。`pts-0.host` のように screen がデフォルトで付ける名前は対象になりません。そのターミナルで次に起動する screen が同じ名前を得るためです。このときオーバービューはキーヘルプに `R restore N` を表示します。コマンドラインでは `switchboard restore` が同じことを行います。
+
+```sh
+switchboard restore -n                 # show what would be started
+switchboard restore                    # start all of them
+switchboard restore api-claude         # start one
+switchboard restore --all              # on this machine and all configured hosts
+switchboard restore --forget           # forget them instead
+```
+
+各セッションは元の名前とディレクトリを引き継ぎます。`pts-0.host` のように、screen が新しいセッションの名前として受け付けない名前は、ドットが置き換えられて `pts-0-host` になります。エージェントが使うプロキシやサーバーが先に動いているよう、エージェントのないセッションが先に起動します。
+
+- エージェントは会話を再開します。Claude Code は、フックが報告したセッション ID を付けて `--resume` で起動し、ID がなければ `--continue` で起動します。Codex は、セッション ID を付けて `codex resume` で、または `codex resume --last` で起動します。エージェントの起動時に渡されたプロンプトは、最初のタスクを再び受け取らないよう省かれます。その他のエージェントは元のコマンドのまま起動します。
+- その他のセッションはログインシェルを得て、そこで動いていたコマンドが Enter 付きで入力されます。これにより、コマンドは以前と同じように動き、終了してもシェルが残ります。シェルだけが動いていたセッションはシェルを得ます。元のディレクトリがなくなっている場合、セッションはホームディレクトリで起動し、コマンドは Enter なしで入力されるので、先に確認できます。macOS のように `/proc` がない環境でも同様です。`ps` はコマンドの引数を引用符なしで表示するため、その行は実際に動いていたものと異なる可能性があります。
+
+オーバービューから、または `new` で起動したエージェントは、環境変数を含め、起動時とまったく同じコマンドラインで再起動されます。それ以外の方法で起動したセッションについては、switchboard にはプロセスのコマンドラインしか見えません。コマンドの前で設定した変数はそれに含まれません。
 
 ## 通知
 
@@ -659,6 +684,7 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 - ハードコピーは、全体が有効な UTF-8 である場合にのみ UTF-8 として読み取られます。画面上に 1 バイトでもそれ以外のバイトがあると、switchboard は画面全体を Latin-1 として読み取ります。その場合、その行が消えるまでエージェントは認識されず、そのダイアログにも答えられません。
 - screen 4.09 では、ハードコピーに入力どおりに表示されないため、Latin-1 以外のテキストを "Type something." フィールドに回答として入力することはできません。その場合、switchboard は送信前に処理を止めます。
 - ゲストがアタッチしているセッションの名前を所有者が変更した場合、新しい名前が共有されていなくても、ゲストがデタッチするまでアタッチは続きます。
+- 再起動後の復元で再び起動するのは、セッションのメインウィンドウ(エージェントのウィンドウ、または最初のウィンドウ)だけで、ウィンドウが他にもあった場合はその旨を表示します。セッションが認識されるのは、セッションの起動後に switchboard がそのホストを一覧表示してからです。その後はエージェントのフックがそれを最新に保ちます。switchboard が起動したのではないコマンドの前で設定された環境変数は失われます。[再起動後の復元](#再起動後の復元)を参照してください。Codex の再開はドキュメントに沿ったもので、実際に動作中の Codex ではまだ試されていません。
 - 異なるホスト上のエージェントには、全体で 1 つのリレーが必要です。2 台のマシンが互いをホストとして登録し、両方がリレーを行うと、それぞれが自分の見方をホストに伝え、どちらのマシンのチームもメッセージについて判断しうることになります。1 台を除くすべてのマシンで、`[talk]` に `relay = false` を設定してください。
 
 ## コード構成

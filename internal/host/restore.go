@@ -1,0 +1,166 @@
+package host
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/jagottsicher/switchboard/internal/restore"
+	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/state"
+)
+
+// Restorer is a host that can start its sessions again after it restarted. Local and Remote are;
+// the host a guest sees is not.
+type Restorer interface {
+	// Restorable returns the sessions that ran before the host restarted and have not come back.
+	Restorable() ([]restore.Entry, error)
+	// Restore starts the restorable sessions named by keys, each a name or an old session ID,
+	// or all if keys is empty, in the given size, and forgets them. Sessions without an agent come first, so that what
+	// the agents need, such as a proxy, runs before them.
+	Restore(names []string, size Size) ([]restore.Result, error)
+	// Forget forgets the restorable sessions with the given names, or all if names is empty.
+	Forget(names []string) error
+}
+
+var (
+	_ Restorer = Local{}
+	_ Restorer = (*Remote)(nil)
+)
+
+// Swappable for tests.
+var (
+	stuffText   = screen.Stuff
+	readVisible = screen.Visible
+	// shellReady is how long Restore waits for a new shell to show its prompt before it types.
+	shellReady = 5 * time.Second
+)
+
+func storeDir() (string, error) {
+	store, err := state.Open("")
+	if err != nil {
+		return "", err
+	}
+	return store.Dir(), nil
+}
+
+func (Local) Restorable() ([]restore.Entry, error) {
+	dir, err := storeDir()
+	if err != nil {
+		return nil, err
+	}
+	running, err := listSessions()
+	if err != nil {
+		return nil, err
+	}
+	return restore.Pending(dir, running)
+}
+
+func (Local) Forget(names []string) error {
+	dir, err := storeDir()
+	if err != nil {
+		return err
+	}
+	return restore.Forget(dir, names)
+}
+
+func (l Local) Restore(keys []string, size Size) ([]restore.Result, error) {
+	dir, err := storeDir()
+	if err != nil {
+		return nil, err
+	}
+	// One restore at a time: a second one waits and then finds what the first started gone.
+	unlock, err := restore.RunLock(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	pending, err := l.Restorable()
+	if err != nil {
+		return nil, err
+	}
+	var out []restore.Result
+	for _, e := range restore.Select(pending, keys, &out) {
+		r := restoreOne(e, size)
+		if r.Error == "" {
+			if err := restore.Forget(dir, []string{e.ID}); err != nil {
+				return append(out, r), err
+			}
+		}
+		out = append(out, r)
+	}
+	return out, nil
+}
+
+// restoreOne starts e again under its old name, or with a number if that is taken.
+func restoreOne(e restore.Entry, size Size) restore.Result {
+	p := restore.PlanFor(e)
+	r := restore.Result{Name: e.Name, Plan: p}
+	var warnings []string
+	if e.Windows > 1 {
+		warnings = append(warnings, fmt.Sprintf("only the main window of %d was restored", e.Windows))
+	}
+	dir := p.Dir
+	// A command is typed without Enter, to be checked first, where it may not do what it did:
+	// in another directory, or when its arguments were not known exactly.
+	enter := !e.Unquoted
+	if d, err := expandHome(dir); err != nil || d == "" || !isDir(d) {
+		if dir != "" {
+			warnings = append(warnings, dir+" is gone, started in the home directory")
+			enter = false
+		}
+		dir = "~"
+	}
+	if p.How == restore.StartShell && p.Command != "" && !enter {
+		warnings = append(warnings, "the command was typed without Enter; check it and press Enter")
+	}
+	r.Warning = strings.Join(warnings, "; ")
+	base := restoreName(e.Name)
+	var s screen.Session
+	var err error
+	if p.How == restore.StartAgent {
+		s, err = startAgentNamed(base, dir, p.Command, size)
+	} else {
+		s, err = startShellNamed(base, dir, size)
+		if err == nil && p.Command != "" {
+			waitForPrompt(s.ID)
+			err = stuffText(s.ID, 0, p.Command, enter)
+		}
+	}
+	if err != nil {
+		r.Error = err.Error()
+		return r
+	}
+	r.Session = s.ID
+	return r
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
+// waitForPrompt waits until the shell in a new session shows something, its prompt, so that the
+// command typed into it is not lost while the shell starts.
+func waitForPrompt(id string) {
+	deadline := time.Now().Add(shellReady)
+	for time.Now().Before(deadline) {
+		if lines, err := readVisible(id, 0); err == nil && strings.TrimSpace(strings.Join(lines, "")) != "" {
+			return
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+// restoreName returns the name for a restored session: the old one, with the characters that a
+// new name must not contain replaced. Sessions started by hand often have names such as
+// "pts-0.host".
+func restoreName(old string) string {
+	name := cleanName(old)
+	if screen.ValidateName(name) != nil {
+		// Digits only, or nothing left: let the directory name it.
+		return ""
+	}
+	return name
+}

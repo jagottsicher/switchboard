@@ -17,6 +17,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 )
@@ -317,7 +318,7 @@ func newNewCmd() *cobra.Command {
 			}
 			fmt.Fprintln(cmd.OutOrStdout(), s.ID)
 			// Mark the session as an agent, so that it is listed as one before it reports.
-			err = host.MarkAgent(s.ID, dir)
+			err = host.MarkAgent(s.ID, dir, restore.Join(command))
 			if err != nil {
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning: could not mark the session as an agent:", err)
 			}
