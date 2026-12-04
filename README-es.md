@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -308,6 +308,31 @@ GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboar
 
 Ejecuta el mismo comando de nuevo para actualizar. `switchboard --version` muestra qué versión
 tienes.
+
+### Configurar los agentes
+
+Instalar switchboard no es el último paso. Un paquete se instala para toda la máquina, pero los
+hooks y el comando de la línea de estado están en la configuración de cada usuario, así que cada
+usuario los configura una vez en cada máquina donde se ejecutan agentes:
+
+```sh
+switchboard hooks install                  # Claude Code
+switchboard hooks install --agent codex    # Codex, if you use it
+```
+
+Muestra lo que va a cambiar, pregunta antes y escribe una copia de seguridad. Sin esto, switchboard
+sigue listando tus sesiones y lee el estado de la pantalla, pero:
+
+- la vista general no muestra límites de uso, porque vienen del comando de la línea de estado,
+- los agentes no se despiertan cuando llega un mensaje para ellos,
+- `restore` no puede reanudar la conversación exacta y recurre a la última del directorio,
+- el estado es menos preciso; por ejemplo, un diálogo de permisos se detecta más tarde.
+
+Vuelve a ejecutarlo después de mover switchboard a otra ruta y siempre que estas funciones dejen de
+funcionar: los hooks contienen la ruta absoluta del binario, y una herramienta que reescribe el
+archivo de configuración puede eliminarlos. `switchboard hooks print` muestra lo que debe estar ahí.
+Para otros hosts, `switchboard hosts install` configura los hooks por ti (consulta
+[Varios hosts](#varios-hosts)).
 
 ### Nombre corto `swb`
 

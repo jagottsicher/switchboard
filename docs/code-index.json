@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 75135,
-      "sha256": "52e5d44af87aeec4170f6e8f041aa287365574c1199caa150064dcf148471ccb"
+      "size": 76556,
+      "sha256": "310b26ed288c6f2ec01185860fdd9180e4e911484d5d881fd0e94e9a085b3440"
     },
     {
       "path": "README-es.md",
-      "size": 73618,
-      "sha256": "1b65544dda338c591484896a18069cd7d4a46a1091ce0a07aab3c0c9f9e8f4c5"
+      "size": 74985,
+      "sha256": "440b45f34d2be923b4c09ffe2b9ab43ebfb2b8f0d166dcaf39f2f9406da1ef35"
     },
     {
       "path": "README-fr.md",
-      "size": 77482,
-      "sha256": "60f99ebd38ffa1a825f3d26fe6ffafe0e7a1c52bcdf7074c4f627189feb71e82"
+      "size": 78949,
+      "sha256": "eeb322ef8c0564b9248458f10ed1401dd0302dfc4b8cf5634d50bdfab8e73218"
     },
     {
       "path": "README-ja.md",
-      "size": 93114,
-      "sha256": "d241a730971976ab9baac7b93283a4f6e8c2df2216d77d84018d73023cf5f7a4"
+      "size": 94841,
+      "sha256": "43c7b6dfb2d8d1be8ecdfee3e51ed022b7638312025685321543c7e28a47f777"
     },
     {
       "path": "README-ko.md",
-      "size": 82343,
-      "sha256": "6ca042263461934e97cd00680dab23ac7608382081f0d41d94d958ea341c38b8"
+      "size": 83893,
+      "sha256": "2e999a61cde37bcc0fb039366752fde9467390762725e76aab79fd54eb0a90ca"
     },
     {
       "path": "README-zh.md",
-      "size": 67248,
-      "sha256": "0626a79aeb818363c4efb0826332794799a08e5eae7a9d474705dc2b8a4103b0"
+      "size": 68459,
+      "sha256": "4c093ba5e827d5b91eb92cd369e9888a44fe404d76c632707c6cdc59f3a1086c"
     },
     {
       "path": "README.md",
-      "size": 66391,
-      "sha256": "ed07656bd5068acec7182fba2afff9bf0a69cec4f58276f69bed7e249ae1ca49"
+      "size": 67645,
+      "sha256": "e5730552ae231f593eada6a3b1120d890ef9ee8ba93ca55f72aa60b2f575b207"
     },
     {
       "path": "SECURITY.md",
@@ -14955,5 +14955,5 @@
       "line": 116
     }
   ],
-  "merkle_root": "47861c2fb6b11b654cc14aec2aef62e2ece5c7e824ff03302a55cc2f008045ff"
+  "merkle_root": "24666e4c86aae6d995e91cfd52743eb58076ddeaac7252b4f741d27698baad3f"
 }

@@ -292,6 +292,31 @@ GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboar
 
 Run the same command again to update. `switchboard --version` shows which version you have.
 
+### Setting up the agents
+
+Installing switchboard is not the last step. A package is installed for the whole machine, but the
+hooks and the status line command live in the settings of each user, so every user sets them up
+once on every machine where agents run:
+
+```sh
+switchboard hooks install                  # Claude Code
+switchboard hooks install --agent codex    # Codex, if you use it
+```
+
+It shows what it is going to change, asks first and writes a backup. Without it, switchboard still
+lists your sessions and reads the status from the screen, but:
+
+- the overview shows no usage limits, because they come from the status line command,
+- agents are not woken when a message for them arrives,
+- `restore` cannot resume the exact conversation and falls back to the latest one in the
+  directory,
+- the status is less precise, for example a permission dialog is noticed later.
+
+Run it again after moving switchboard to another path, and whenever these features stop working:
+the hooks contain the absolute path of the binary, and a tool that rewrites the settings file may
+drop them. `switchboard hooks print` shows what belongs there. For other hosts,
+`switchboard hosts install` sets up the hooks for you (see [Several hosts](#several-hosts)).
+
 ### Short name `swb`
 
 `swb` is the short name for switchboard. It is the same program: every command works the same

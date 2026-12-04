@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4170630c50c2df793d073200e8ebe6f69b641b5c. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -313,6 +313,32 @@ GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboar
 
 Führe denselben Befehl erneut aus, um zu aktualisieren. `switchboard --version` zeigt, welche
 Version du hast.
+
+### Die Agenten einrichten
+
+Mit der Installation ist es nicht getan. Ein Paket wird für den ganzen Rechner installiert, die
+Hooks und das Statuszeilen-Kommando stehen aber in den Einstellungen jedes Benutzers. Deshalb
+richtet jeder Benutzer sie einmal auf jedem Rechner ein, auf dem Agenten laufen:
+
+```sh
+switchboard hooks install                  # Claude Code
+switchboard hooks install --agent codex    # Codex, if you use it
+```
+
+Der Befehl zeigt, was er ändern wird, fragt vorher und legt eine Sicherungskopie an. Ohne ihn
+listet switchboard deine Sessions weiterhin und liest den Status vom Bildschirm, aber:
+
+- die Übersicht zeigt keine Nutzungslimits, denn die kommen vom Statuszeilen-Kommando,
+- Agenten werden nicht geweckt, wenn eine Nachricht für sie eintrifft,
+- `restore` kann nicht das genaue Gespräch fortsetzen und nimmt stattdessen das letzte im
+  Verzeichnis,
+- der Status ist ungenauer, zum Beispiel wird ein Berechtigungsdialog später bemerkt.
+
+Führe ihn erneut aus, nachdem du switchboard an einen anderen Pfad verschoben hast, und immer dann,
+wenn diese Funktionen nicht mehr gehen: Die Hooks enthalten den absoluten Pfad des Binaries, und
+ein Werkzeug, das die Einstellungsdatei neu schreibt, kann sie entfernen. `switchboard hooks print`
+zeigt, was dort hineingehört. Für andere Hosts richtet `switchboard hosts install` die Hooks für
+dich ein (siehe [Mehrere Hosts](#mehrere-hosts)).
 
 ### Kurzname `swb`
 
