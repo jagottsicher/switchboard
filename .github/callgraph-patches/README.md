@@ -19,7 +19,10 @@ which is what the `Verify committed callgraph` step in
 traversal's own node/edge slices (recursing into the per-package
 sub-clusters the default `-group=pkg` behavior creates) and the rendered
 attribute list, both by a stable string key, so a fixed source tree always
-produces byte-identical output.
+produces the same `.dot` text. Graphviz lays it out with floating point, so a
+spline can still take a slightly different route on another machine; the check
+(`scripts/callgraph-check.sh`) therefore ignores coordinates and sizes and
+compares every node, edge, label and tooltip.
 
 Regenerate this patch by re-running the same two edits against a fresh
 `git clone https://github.com/ofabry/go-callvis.git` and taking
