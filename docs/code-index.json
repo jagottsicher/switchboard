@@ -18,8 +18,8 @@
     },
     {
       "path": ".github/workflows/release.yml",
-      "size": 7918,
-      "sha256": "f2846e043f2cd3f6f55fcccdd6eb3ec2955d264be890d11dafa7d244b8f15946"
+      "size": 8084,
+      "sha256": "775a3953b2c1887894f72ad18ed5b050c8ba4b412cb6b1b4963eeeb406cb8148"
     },
     {
       "path": ".github/workflows/test-linux-arm.yml",
@@ -28,8 +28,8 @@
     },
     {
       "path": ".github/workflows/test-linux.yml",
-      "size": 1059,
-      "sha256": "7aeeecd55c3fb1e698da06e24a5506c932617f27d5edf41a24e7c1432be957dc"
+      "size": 1642,
+      "sha256": "86577085b526e36cd479c86402ecb45eff6351d8e95969945c8a1b0f703a9262"
     },
     {
       "path": ".github/workflows/test-macos.yml",
@@ -43,8 +43,8 @@
     },
     {
       "path": ".goreleaser.yaml",
-      "size": 7644,
-      "sha256": "1a94c7126bc730f346223fa03dc72285cc77fda0604badaaec5e8ebbf60106ba"
+      "size": 7608,
+      "sha256": "e2ff29af7662b8dd450c8b7c8f1dff0a577953c9a1233b98a35261986709a904"
     },
     {
       "path": "LICENSE",
@@ -103,8 +103,8 @@
     },
     {
       "path": "cmd/switchboard/cli_integration_test.go",
-      "size": 7314,
-      "sha256": "1160e592c616153dde286675ac109780258ea7854211f49539e8098453d7c511"
+      "size": 7318,
+      "sha256": "8f8e63a1f63f821912d543b4478b482ac5d719866e9d107c3c27e09cce16c5ef"
     },
     {
       "path": "cmd/switchboard/guests_cmd.go",
@@ -123,13 +123,13 @@
     },
     {
       "path": "cmd/switchboard/hook_cmds.go",
-      "size": 12328,
-      "sha256": "4b393af784f19f8898bab74007afbafc4fd024ce63124170ea3d2b6b550386aa"
+      "size": 12415,
+      "sha256": "6e8c2128acdeef116b24891be709bcf2a6680af290202e19033a60ecc04e28f4"
     },
     {
       "path": "cmd/switchboard/hook_cmds_test.go",
-      "size": 5735,
-      "sha256": "55e98c77a8f4cc75ff0f90689f7cd10accb34ce2ccd01f07bc1620dbe1e61e3f"
+      "size": 7431,
+      "sha256": "856b90c485644ed0f1b5d26d34866e05cf8f0930725d89ed9ad5b07e02e4ccd4"
     },
     {
       "path": "cmd/switchboard/hosts_cmd.go",
@@ -143,8 +143,8 @@
     },
     {
       "path": "cmd/switchboard/main.go",
-      "size": 203,
-      "sha256": "76ddd54e9f912d3765a6b623fca3da314a6908aafa39c431dda91b33de6df96f"
+      "size": 736,
+      "sha256": "3df80d5a596521140336a4137805693d87c4842225aac172868c24efdd9a1549"
     },
     {
       "path": "cmd/switchboard/mcp_cmd.go",
@@ -168,8 +168,8 @@
     },
     {
       "path": "cmd/switchboard/restore_integration_test.go",
-      "size": 3844,
-      "sha256": "49f15d1c786b51d76d5da66a78c0c8406bbc94470bd72f17d293ff0bd76e680f"
+      "size": 3846,
+      "sha256": "302308efb2a830c4f1c105ce118036427036fff67483e3f9e2c810a74eb9cc24"
     },
     {
       "path": "cmd/switchboard/root.go",
@@ -663,13 +663,13 @@
     },
     {
       "path": "internal/screen/integration_test.go",
-      "size": 6503,
-      "sha256": "a726bf1b9e5b43e721ab0179934684dd50c3d59174c6d0886eda19e877ee1b02"
+      "size": 6505,
+      "sha256": "fdbe428bfd92345eb7b41eef4daff371d040ea7891afa1cb4a8e0950fcfaf10f"
     },
     {
       "path": "internal/screen/mouse.go",
-      "size": 2475,
-      "sha256": "466437542ebc2c722a66280f6cb416a973c2c11fe00bd944f17bfcd9d9c4f304"
+      "size": 2538,
+      "sha256": "8d703c14c8463a965944a9133aa502eb7785338fc75250599fa394447e3e5b8e"
     },
     {
       "path": "internal/screen/screen.go",
@@ -1967,14 +1967,14 @@
       "file": "cmd/switchboard/hook_cmds.go",
       "name": "mailHook",
       "kind": "function",
-      "line": 45
+      "line": 47
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/hook_cmds.go",
       "name": "newStatusLineCmd",
       "kind": "function",
-      "line": 78
+      "line": 80
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -2037,49 +2037,49 @@
       "file": "cmd/switchboard/hook_cmds_test.go",
       "name": "TestHooksPrintForEveryAgent",
       "kind": "function",
-      "line": 12
+      "line": 15
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/hook_cmds_test.go",
       "name": "TestHooksInstallAndUninstallKeepOtherSettings",
       "kind": "function",
-      "line": 33
+      "line": 36
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/hook_cmds_test.go",
       "name": "TestHooksInstallForAiderShowsTheLines",
       "kind": "function",
-      "line": 84
+      "line": 87
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/hook_cmds_test.go",
       "name": "TestNotifyAndHistory",
       "kind": "function",
-      "line": 92
+      "line": 95
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/hook_cmds_test.go",
       "name": "TestUniquePath",
       "kind": "function",
-      "line": 114
+      "line": 117
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/hook_cmds_test.go",
       "name": "TestHooksCommandMustRunSwitchboard",
       "kind": "function",
-      "line": 127
+      "line": 130
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/hook_cmds_test.go",
       "name": "changingReader",
       "kind": "type",
-      "line": 140
+      "line": 143
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -2087,14 +2087,28 @@
       "name": "Read",
       "kind": "method",
       "receiver": "*changingReader",
-      "line": 145
+      "line": 148
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/hook_cmds_test.go",
       "name": "TestHooksInstallDoesNotOverwriteChangesMadeMeanwhile",
       "kind": "function",
-      "line": 154
+      "line": 157
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/hook_cmds_test.go",
+      "name": "TestAgentCommandsPrintNothingAndSucceed",
+      "kind": "function",
+      "line": 176
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/hook_cmds_test.go",
+      "name": "TestExitWith",
+      "kind": "function",
+      "line": 214
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -2122,7 +2136,29 @@
       "file": "cmd/switchboard/main.go",
       "name": "main",
       "kind": "function",
-      "line": 8
+      "line": 10
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "exitCode",
+      "kind": "type",
+      "line": 23
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "Error",
+      "kind": "method",
+      "receiver": "exitCode",
+      "line": 25
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "exitWith",
+      "kind": "function",
+      "line": 28
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -10469,7 +10505,7 @@
       "file": "internal/screen/mouse.go",
       "name": "ToggleMouse",
       "kind": "function",
-      "line": 65
+      "line": 66
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -16039,5 +16075,5 @@
       "line": 176
     }
   ],
-  "merkle_root": "b10194ae8ee3a5495d09713ec226947790cdc2916712add9c3ba4792738f6896"
+  "merkle_root": "51757afa841492a1b34b87dfe337371f0f987c46f409af108b41f3c5a59f2926"
 }

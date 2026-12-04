@@ -38,6 +38,10 @@ jobs:
           go-version-file: go.mod
       - name: go vet
         run: go vet ./...
+      - name: go.mod and go.sum are tidy
+        run: go mod tidy -diff
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - name: staticcheck
         run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
       - name: go test

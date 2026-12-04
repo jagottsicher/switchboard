@@ -47,7 +47,8 @@ func SetMouseTracking(id string, window int, on bool) error {
 	if err := run("", "-S", id, "-p", strconv.Itoa(window), "-X", "exec", "...", "printf", seq); err != nil {
 		return err
 	}
-	for i := 0; i < 20; i++ {
+	// Up to 3 s: on a busy machine, screen takes a while to run the printf.
+	for range 60 {
 		if got, err := MouseTracking(id, window); err == nil && got == on {
 			return nil
 		}
