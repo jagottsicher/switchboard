@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -39,10 +39,13 @@ de titre montre les limites d'utilisation du compte de l'agent sous forme de bar
 90 %) et, lorsque l'écran contient plus que ce qui tient, l'indication que `pgup` permet de
 remonter.
 
-En mouvement : passer à l'agent en attente suivant avec `tab`, refuser une commande et dire quoi
-faire à la place, consulter l'historique avec `h` et démarrer un nouvel agent avec `n`.
+En mouvement : un développeur fait tourner douze agents sur trois machines. `tab` passe à un agent
+qui attend et un chiffre répond à son dialogue, avec `t` pour dire quoi faire à la place. `s` confie
+sa tâche suivante à un agent qui a terminé, `m` affiche les messages que les agents s'échangent, `h`
+l'historique d'un agent, `/` filtre, `M` désactive la souris d'une session et `n` démarre un nouvel
+agent avec un profil de proxy.
 
-![La vue d'ensemble en mouvement : tab, réponse avec un texte, l'historique et un nouvel agent](docs/images/demo.svg)
+![La vue d'ensemble en mouvement : un développeur avec douze agents sur trois machines répond à leurs dialogues, leur confie de nouvelles tâches, lit les messages qu'ils s'échangent et lance un nouvel agent](docs/images/demo.svg)
 
 ## Sommaire
 
@@ -426,20 +429,25 @@ reçoivent donc `CLAUDE_CODE_DISABLE_MOUSE=1`, sauf si la commande ou `-e` défi
 Pour un agent lancé autrement, `M` ne peut pas maintenir le suivi désactivé ; lancez-le avec cette
 variable ou définissez-la dans la section `env` de `~/.claude/settings.json`.
 
-`n` et `N` proposent le répertoire depuis lequel la vue d'ensemble a été lancée ; sur un autre
-hôte, le répertoire parent de l'agent sélectionné sur cet hôte, ou le répertoire personnel. `tab`
-complète le répertoire sur cet hôte comme le fait un shell : seuls des répertoires sont proposés,
-les répertoires cachés lorsque le nom commence par un point, et lorsque plusieurs correspondent,
-un second `tab` les liste. La nouvelle session est nommée d'après le répertoire et ce qui y tourne :
-le programme de la commande pour un agent, `sh` pour un shell. Dans `~/src/billing.api`, `n`
-démarre `billing-api-claude` et `N` démarre `billing-api-sh` ; un nom déjà pris reçoit un numéro,
-comme dans `billing-api-claude-2`. Une session d'agent exécute la commande via le shell de
-connexion de son hôte, afin que le `PATH` soit configuré comme dans un terminal. La nouvelle
-fenêtre reçoit la taille du terminal dans lequel tourne la vue d'ensemble, au lieu du 80×24 que
-screen donne à une session détachée, afin qu'elle s'affiche en entier dans la vue d'ensemble et
-remplisse le terminal lorsque vous vous attachez. `switchboard new` fait de même lorsqu'il tourne
-dans un terminal. La nouvelle session est sélectionnée dès qu'elle apparaît. `~` désigne le
-répertoire personnel sur cet hôte.
+`n` et `N` proposent le répertoire depuis lequel la vue d'ensemble a été lancée ; sur un autre hôte,
+le répertoire parent de l'agent sélectionné sur cet hôte, ou le répertoire personnel. `tab` complète
+le répertoire sur cet hôte comme le fait un shell : seuls des répertoires sont proposés, les
+répertoires cachés lorsque le nom commence par un point, et lorsque plusieurs correspondent, un
+second `tab` les liste. La nouvelle session est nommée d'après le répertoire et ce qui y tourne : le
+programme de la commande pour un agent, `sh` pour un shell. Dans `~/src/billing.api`, `n` démarre
+`billing-api-claude` et `N` démarre `billing-api-sh` ; un nom déjà pris reçoit un numéro, comme dans
+`billing-api-claude-2`. Une session d'agent exécute la commande via le shell de connexion de son
+hôte. Ce n'est pas tout à fait le `PATH` d'un terminal interactif : un shell de connexion lit
+`/etc/profile` et `~/.profile` (ou `~/.bash_profile`), pas `~/.bashrc`, si bien qu'une commande dont
+le répertoire n'est ajouté que là, comme beaucoup d'outils installés via `nvm`, est introuvable. Si
+la commande échoue, la session ne se termine pas simplement avec elle : elle affiche le code de
+sortie et ouvre un shell de connexion à sa place, afin que le problème soit visible et puisse être
+corrigé sur place, par exemple en indiquant un chemin absolu dans la configuration (voir plus bas)
+ou en faisant charger `~/.bashrc` par `~/.profile`. La nouvelle fenêtre reçoit la taille du terminal
+dans lequel tourne la vue d'ensemble, au lieu du 80×24 que screen donne à une session détachée, afin
+qu'elle s'affiche en entier dans la vue d'ensemble et remplisse le terminal lorsque vous vous
+attachez. `switchboard new` fait de même lorsqu'il tourne dans un terminal. La nouvelle session est
+sélectionnée dès qu'elle apparaît. `~` désigne le répertoire personnel sur cet hôte.
 
 Après le répertoire, `n` demande la commande de l'agent. Elle propose `claude` et
 `claude --resume` ; `up` et `down` passent de l'une à l'autre, et vous pouvez modifier la ligne avant
@@ -710,7 +718,7 @@ Listez-les dans `~/.config/switchboard/config.toml` (ou `$XDG_CONFIG_HOME/switch
 ```toml
 [[host]]
 name = "agents"                     # name in switchboard, as in agents:SESSION
-ssh = "agents.example.org"          # host alias for ssh; defaults to name
+ssh = "agents.example.org"          # host alias for ssh, e.g. "pi@192.168.1.50"; defaults to name
 binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 ```
 

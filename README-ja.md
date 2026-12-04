@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -23,9 +23,9 @@ switchboard は GNU screen の上に構築されています。独自のター�
 
 リストにはすべてのセッションが表示されます。あなたを待っているエージェントが先頭に、続いて作業中またはアイドルのエージェント、最後に通常の screen セッションが並びます。`agents:` プレフィックスの付いたセッションは別のマシンで動いています。タイトルの `guests: anna (payment-gateway)` は、ゲストが接続してそのセッションを見ていることを示します。リストの下には、選択したセッションの画面が色付きで表示されます。そのタイトル行には、エージェントのアカウントの使用量上限がバーで表示されます(`5h ████▏ 84%`: ブロック 1 つが 20 % に相当し、80 % からオレンジ、90 % から赤になります)。画面に収まりきらない内容があるときは、`pgup` で遡れることを示すヒントも表示されます。
 
-動作の様子: `tab` で次の待機中エージェントへ移動し、コマンドを拒否して代わりにすべきことを伝え、`h` で履歴を確認し、`n` で新しいエージェントを起動します。
+動作の様子: 開発者が 3 台のマシンで 12 のエージェントを動かしています。`tab` で待機中のエージェントへ移動し、数字キーでダイアログに答え、`t` で代わりにすべきことを伝えます。`s` は作業を終えたエージェントに次のタスクを渡し、`m` はエージェント同士のメッセージを、`h` はエージェントの履歴を表示します。`/` で絞り込み、`M` でセッションのマウスをオフにし、`n` でプロキシのプロファイルを使って新しいエージェントを起動します。
 
-![動作中のオーバービュー: tab、テキスト付きの回答、履歴、新しいエージェント](docs/images/demo.svg)
+![動作中のオーバービュー: 3 台のマシンで 12 のエージェントを動かす開発者が、ダイアログに答え、新しいタスクを渡し、エージェント同士のメッセージを読み、新しいエージェントを起動します](docs/images/demo.svg)
 
 ## 目次
 
@@ -269,7 +269,7 @@ switchboard                                              # open the overview
 
 セッション内のプログラムはマウストラッキングをオンにできます。screen はその設定をセッションごとに保持し、アタッチするたびに端末でもオンにします。プログラムがオフにしないまま終了またはクラッシュすると、以後マウスを動かすたびに `35;28;55M` のようなテキストが表示されます。`M` はプログラムに何も送らずに外部からこれをオフにし、もう一度押すと再びオンにします。Claude Code は自分でマウストラッキングをオンにし、動作中は何度もオンに戻します。screen 4 はそのマウスレポートをこのようなテキストに変えてしまいます。そのため、switchboard が起動するエージェントには、コマンドや `-e` が変数を自分で設定していない限り `CLAUDE_CODE_DISABLE_MOUSE=1` が渡されます。別の方法で起動したエージェントでは、`M` でトラッキングをオフのまま保つことはできません。この変数を付けて起動するか、`~/.claude/settings.json` の `env` セクションで設定してください。
 
-`n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ターミナルと同じように `PATH` が設定されるよう、ホストのログインシェルを通じてコマンドを実行します。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。`~` はそのホストのホームディレクトリを表します。
+`n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ホストのログインシェルを通じてコマンドを実行します。これは対話型ターミナルの `PATH` と完全に同じではありません。ログインシェルは `~/.bashrc` ではなく `/etc/profile` と `~/.profile`（または `~/.bash_profile`）を読むため、`nvm` でインストールした多くのツールのように、ディレクトリが `~/.bashrc` でしか追加されないコマンドは見つかりません。コマンドが失敗しても、セッションはそのまま終了しません。終了ステータスを表示し、その場でログインシェルを開くので、問題をすぐに確認して直せます。たとえば設定で絶対パスを指定するか（後述）、`~/.profile` から `~/.bashrc` を読み込むようにします。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。`~` はそのホストのホームディレクトリを表します。
 
 ディレクトリの次に、`n` はエージェントのコマンドを尋ねます。`claude` と `claude --resume` が提示され、`up` と `down` で切り替えられます。`enter` を押す前に行を編集して、フラグを追加したり、前に環境変数を置いたりできます。`esc` でディレクトリに戻ります。次のエージェントは前回の選択で起動します。別のコマンドを提示するには、設定ファイルで 1 つ指定するか、それぞれ独自のフラグと環境変数を持つ複数のプロファイルとして指定します。
 
@@ -433,7 +433,7 @@ switchboard は、ssh で接続できる他のマシンのセッションも表�
 ```toml
 [[host]]
 name = "agents"                     # name in switchboard, as in agents:SESSION
-ssh = "agents.example.org"          # host alias for ssh; defaults to name
+ssh = "agents.example.org"          # host alias for ssh, e.g. "pi@192.168.1.50"; defaults to name
 binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 ```
 

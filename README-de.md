@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0a8f431d10bb599707530fda758ddb0845e85059. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfbf9268340aad3081a7ff61de887dd412253210. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -38,10 +38,13 @@ Titelzeile enthält die Nutzungslimits des Agentenkontos als Balken (`5h ██�
 steht für 20 %; orange ab 80 % und rot ab 90 %) und, wenn der Bildschirm mehr enthält, als
 hineinpasst, den Hinweis, dass `pgup` zurückblättert.
 
-In Aktion: mit `tab` zum nächsten wartenden Agenten springen, einen Befehl ablehnen und sagen, was
-stattdessen zu tun ist, mit `h` den Verlauf ansehen und mit `n` einen neuen Agenten starten.
+In Aktion: Ein Entwickler betreibt zwölf Agenten auf drei Rechnern. `tab` springt zu einem wartenden
+Agenten, eine Ziffer beantwortet seinen Dialog, mit `t` samt dem, was er stattdessen tun soll. `s`
+gibt einem fertigen Agenten seine nächste Aufgabe, `m` zeigt die Nachrichten der Agenten
+untereinander, `h` den Verlauf eines Agenten, `/` filtert, `M` schaltet die Maus einer Session ab,
+und `n` startet einen neuen Agenten über ein Proxy-Profil.
 
-![Die Übersicht in Aktion: tab, Antworten mit einem Text, der Verlauf und ein neuer Agent](docs/images/demo.svg)
+![Die Übersicht in Aktion: Ein Entwickler mit zwölf Agenten auf drei Rechnern beantwortet ihre Dialoge, gibt ihnen neue Aufgaben, liest ihre Nachrichten untereinander und startet einen neuen Agenten](docs/images/demo.svg)
 
 ## Inhalt
 
@@ -431,12 +434,18 @@ zweites `tab` sie auf. Die neue Session wird nach dem Verzeichnis und dem, was i
 benannt: dem Programm des Befehls bei einem Agenten, `sh` bei einer Shell. In `~/src/billing.api`
 startet `n` die Session `billing-api-claude` und `N` die Session `billing-api-sh`; ein bereits
 vergebener Name bekommt eine Nummer, wie in `billing-api-claude-2`. Eine Agenten-Session führt den
-Befehl über die Login-Shell ihres Hosts aus, damit der `PATH` so eingerichtet ist wie in einem
-Terminal. Das neue Fenster bekommt die Größe des Terminals, in dem die Übersicht läuft, statt der
-80×24, die screen einer abgehängten Session gibt, damit es in der Übersicht vollständig zu sehen
-ist und das Terminal ausfüllt, wenn du dich anhängst. `switchboard new` macht dasselbe, wenn es in
-einem Terminal läuft. Die neue Session wird ausgewählt, sobald sie erscheint. `~` steht für das
-Home-Verzeichnis auf diesem Host.
+Befehl über die Login-Shell ihres Hosts aus. Das ist nicht ganz der `PATH` eines interaktiven
+Terminals: Eine Login-Shell liest `/etc/profile` und `~/.profile` (oder `~/.bash_profile`), nicht
+`~/.bashrc`. Ein Befehl, dessen Verzeichnis nur dort ergänzt wird, wie bei vielen über `nvm`
+installierten Werkzeugen, wird deshalb nicht gefunden. Schlägt der Befehl fehl, endet die Session
+nicht einfach mit ihm: Sie zeigt den Exit-Status und öffnet an seiner Stelle eine Login-Shell,
+sodass man das Problem gleich dort sieht und beheben kann, etwa mit einem absoluten Pfad in der
+Konfiguration (siehe unten) oder indem `~/.profile` die `~/.bashrc` einliest. Das neue Fenster
+bekommt die Größe des Terminals, in dem die Übersicht läuft, statt der 80×24, die screen einer
+abgehängten Session gibt, damit es in der Übersicht vollständig zu sehen ist und das Terminal
+ausfüllt, wenn du dich anhängst. `switchboard new` macht dasselbe, wenn es in einem Terminal läuft.
+Die neue Session wird ausgewählt, sobald sie erscheint. `~` steht für das Home-Verzeichnis auf
+diesem Host.
 
 Nach dem Verzeichnis fragt `n` nach dem Befehl des Agenten. Angeboten werden `claude` und
 `claude --resume`; mit `up` und `down` wechselst du zwischen ihnen, und vor `enter` kannst du die
@@ -712,7 +721,7 @@ ein:
 ```toml
 [[host]]
 name = "agents"                     # name in switchboard, as in agents:SESSION
-ssh = "agents.example.org"          # host alias for ssh; defaults to name
+ssh = "agents.example.org"          # host alias for ssh, e.g. "pi@192.168.1.50"; defaults to name
 binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
 ```
 
