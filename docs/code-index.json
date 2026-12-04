@@ -13,8 +13,8 @@
     },
     {
       "path": ".github/workflows/callgraph.yml",
-      "size": 1318,
-      "sha256": "ca9d6261be3fbcea97748e00828dc3d9a7118f8cbfb41560f24dfa2c8810e48a"
+      "size": 1695,
+      "sha256": "bcbd343b055de1736b75797d4aa66a88a13b706a00fe4efb1c5fc812a6c3412c"
     },
     {
       "path": ".github/workflows/release.yml",
@@ -17077,5 +17077,5 @@
       "line": 176
     }
   ],
-  "merkle_root": "acf6aebc8adaa3551ab3e1af58c9f1e77f6e210f5cdf17e3118055960ea51667"
+  "merkle_root": "fcaaffdbdd2b159d4c248c9e7550bb3765ecbc1c8130fdac8e3ebbd4aef62d06"
 }
