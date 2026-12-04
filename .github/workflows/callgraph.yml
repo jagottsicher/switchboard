@@ -38,3 +38,12 @@ jobs:
             echo "::error::docs/code-index.json is out of date; run go run ./cmd/gen-context-index and commit the result"
             exit 1
           fi
+      # When a check fails, keep what this run generated, so that the difference can be inspected.
+      - name: Keep the generated files
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated
+          path: |
+            docs/images/callgraph.svg
+            docs/code-index.json
