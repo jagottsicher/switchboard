@@ -391,6 +391,10 @@ func newTalkRelayCmd() *cobra.Command {
 			"machine is named by [talk] name, or its host name.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if interval < time.Second && !once {
+				// Shorter rounds would only keep the hosts busy, and 0 would never pause.
+				return fmt.Errorf("--interval %s: it must be at least 1s", interval)
+			}
 			cfg, err := config.Load()
 			if err != nil {
 				return err

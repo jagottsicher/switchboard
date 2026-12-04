@@ -277,7 +277,7 @@ func (r *Remote) call(req request) (response, error) {
 	}
 	if resp.Error != "" {
 		if strings.HasPrefix(resp.Error, "unknown operation") {
-			return resp, fmt.Errorf("%s: the switchboard there is too old for this; update it", r.name)
+			return resp, fmt.Errorf("%s: %w", r.name, talk.ErrTooOld)
 		}
 		return resp, remoteError{msg: resp.Error, code: codes[resp.Code]}
 	}

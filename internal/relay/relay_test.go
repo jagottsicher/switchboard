@@ -378,12 +378,35 @@ func (oldMachine) TalkDirectory(talk.Directory) error {
 	return fmt.Errorf("unknown operation %q", "talk_directory")
 }
 
+// oldRemote is the same host as host.Remote reports it: the remote end answers "unknown
+// operation", and Remote turns that into its own error.
+type oldRemote struct{ *machine }
+
+// host.Remote wraps talk.ErrTooOld; TestRemoteWithoutTheOperation in internal/host checks that it does.
+var errRemoteTooOld = fmt.Errorf("boxb: %w", talk.ErrTooOld)
+
+func (oldRemote) TalkOutbox() ([]talk.Outgoing, error) { return nil, errRemoteTooOld }
+func (oldRemote) TalkAck([]string) error               { return errRemoteTooOld }
+func (oldRemote) TalkDeliver(talk.Outgoing) (talk.Message, error) {
+	return talk.Message{}, errRemoteTooOld
+}
+func (oldRemote) TalkDirectory(talk.Directory) error { return errRemoteTooOld }
+
 func TestHostTooOldToTalk(t *testing.T) {
+	for name, old := range map[string]func(*machine) Endpoint{
+		"server error":  func(m *machine) Endpoint { return oldMachine{m} },
+		"remote client": func(m *machine) Endpoint { return oldRemote{m} },
+	} {
+		t.Run(name, func(t *testing.T) { testHostTooOldToTalk(t, old) })
+	}
+}
+
+func testHostTooOldToTalk(t *testing.T, old func(*machine) Endpoint) {
 	w := newWorld(t)
 	w.cycle(t)
 	var logged []string
 	w.relay.Log = func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }
-	w.relay.Hosts[1].Endpoint = oldMachine{w.boxb}
+	w.relay.Hosts[1].Endpoint = old(w.boxb)
 	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
 	if st := w.cycle(t); st.Bounced != 1 {
 		t.Fatalf("stats %+v", st)
@@ -413,5 +436,80 @@ func TestHostTooOldToTalk(t *testing.T) {
 	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "now?", talk.SendOptions{})
 	if st := w.cycle(t); st.Delivered != 1 {
 		t.Errorf("after the update: %+v", st)
+	}
+}
+
+// flaky is a host whose deliveries fail with err, n times (forever for n < 0).
+type flaky struct {
+	*machine
+	err error
+	n   int
+}
+
+func (f *flaky) TalkDeliver(o talk.Outgoing) (talk.Message, error) {
+	if f.n != 0 {
+		f.n--
+		return talk.Message{}, f.err
+	}
+	return f.machine.TalkDeliver(o)
+}
+
+func TestLastingDeliveryErrorGivesUp(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.relay.Hosts[1].Endpoint = &flaky{machine: w.boxb, err: errors.New("no space left on device"), n: -1}
+	if st := w.cycle(t); st.Waiting != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	// The host is online but never takes the message: in the end it comes back, as for a host
+	// that cannot be reached.
+	w.relay.Now = func() time.Time { return time.Now().Add(GiveUpAfter + time.Hour) }
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !strings.Contains(notes[0].Text, "no space left on device") {
+		t.Errorf("notes %+v", notes)
+	}
+	if out, _ := w.laptop.store.Outbox(); len(out) != 0 {
+		t.Error("the message stayed in the outbox")
+	}
+}
+
+func TestBounceNoteComesOnce(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = []string{"8.other"}
+	// The acknowledgement gets lost: the next cycle bounces the message again.
+	w.laptop.ackFails = 1
+	w.cycle(t)
+	w.cycle(t)
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 {
+		t.Errorf("%d notes about one message, want 1: %+v", len(notes), notes)
+	}
+}
+
+func TestBounceWaitsForItsNote(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = []string{"8.other"}
+	// The note cannot be delivered this time: the message stays, so that the sender learns of it.
+	w.relay.Hosts[0].Endpoint = &flaky{machine: w.laptop, err: errors.New("connection lost"), n: 1}
+	if st := w.cycle(t); st.Bounced != 0 || st.Waiting != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	if out, _ := w.laptop.store.Outbox(); len(out) != 1 {
+		t.Fatal("the message left the outbox although its sender was not told")
+	}
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 {
+		t.Errorf("notes %+v", notes)
 	}
 }

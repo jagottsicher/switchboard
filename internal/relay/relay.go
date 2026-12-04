@@ -10,6 +10,7 @@
 package relay
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -59,9 +60,9 @@ type Relay struct {
 var RecheckOld = 10 * time.Minute
 
 // tooOld reports whether err comes from a switchboard that does not know an operation of the
-// relay.
+// relay: either as host.Remote reports it, or as the server error itself.
 func tooOld(err error) bool {
-	return err != nil && strings.Contains(err.Error(), "unknown operation")
+	return err != nil && (errors.Is(err, talk.ErrTooOld) || strings.Contains(err.Error(), "unknown operation"))
 }
 
 // isOld reports whether host h was found too old a short while ago.
@@ -196,6 +197,10 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 		if m.From.Session != "" {
 			if _, err := from.TalkDeliver(note); err != nil {
 				r.logf("%s: telling %s that a message could not be delivered: %v", from.Name, m.From.Session, err)
+				if !strings.Contains(err.Error(), "has ended") {
+					// The sender may be waiting for an answer: keep the message until it is told.
+					return waiting
+				}
 			}
 		}
 		r.logf("%s: message %s to %s not delivered: %s", from.Name, m.ID, m.To.Addr(), reason)
@@ -261,6 +266,9 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 			return bounce(err.Error())
 		}
 		r.logf("%s: delivering %s: %v", to.Name, m.ID, err)
+		if r.now().Sub(m.Time) > GiveUpAfter {
+			return bounce(fmt.Sprintf("host %s did not take it for %s: %v", to.Name, GiveUpAfter, err))
+		}
 		return waiting
 	}
 	return delivered

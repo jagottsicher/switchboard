@@ -431,6 +431,10 @@ func TestRemoteWithoutTheOperation(t *testing.T) {
 	if _, err := r.History("42.agent"); err == nil || !strings.Contains(err.Error(), "too old") {
 		t.Errorf("History() on an old server: %v", err)
 	}
+	// The relay recognises an old host by this error.
+	if _, err := r.TalkOutbox(); !errors.Is(err, talk.ErrTooOld) {
+		t.Errorf("TalkOutbox() on an old server: %v, want talk.ErrTooOld", err)
+	}
 }
 
 // TestRemoteNoAnswerIsNotOffline: a request that times out may still be carried out on the host,

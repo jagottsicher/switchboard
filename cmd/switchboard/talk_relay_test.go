@@ -40,3 +40,16 @@ func TestTalkNameIsValidated(t *testing.T) {
 		t.Error("a name with a colon was accepted")
 	}
 }
+
+func TestRelayRefusesATooShortInterval(t *testing.T) {
+	isolate(t)
+	for _, iv := range []string{"0", "-1s", "500ms"} {
+		if _, err := run(t, "", "talk", "relay", "--interval", iv); err == nil || !strings.Contains(err.Error(), "at least 1s") {
+			t.Errorf("--interval %s: %v, want a refusal", iv, err)
+		}
+	}
+	// One round does not pause, so the interval does not matter.
+	if _, err := run(t, "", "talk", "relay", "--once", "--interval", "0"); err != nil {
+		t.Errorf("--once --interval 0: %v", err)
+	}
+}
