@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -57,6 +57,7 @@ und `n` startet einen neuen Agenten über ein Proxy-Profil.
 - [Interaktive Übersicht](#interaktive-übersicht)
 - [Befehle](#befehle)
 - [Agentenstatus](#agentenstatus)
+- [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart)
 - [Benachrichtigungen](#benachrichtigungen)
 - [Mehrere Hosts](#mehrere-hosts)
 - [Agenten, die miteinander reden](#agenten-die-miteinander-reden)
@@ -97,6 +98,11 @@ und `n` startet einen neuen Agenten über ein Proxy-Profil.
   bearbeitest ihn. Neue Sessions werden nach dem Verzeichnis
   und dem, was in ihnen läuft, benannt und bekommen die Größe deines Terminals. `switchboard new`
   startet einen Agenten auf der Kommandozeile.
+- **Nach einem Neustart weitermachen.** screen-Sessions überleben keinen Neustart des Rechners.
+  switchboard merkt sich, was in ihnen lief, und startet sie mit einer Taste wieder: jede in ihrem
+  alten Verzeichnis und unter ihrem alten Namen, Agenten setzen ihre Unterhaltung fort, andere
+  Befehle werden in eine neue Shell getippt. Das funktioniert auch für Sessions, die ohne
+  switchboard gestartet wurden, und auf anderen Hosts.
 - **Mehrere Rechner beobachten.** Sessions auf anderen Hosts, die du per ssh erreichst, erscheinen
   in derselben Übersicht und lassen sich genauso bedienen. `switchboard hosts install` richtet
   einen Host in einem Schritt ein.
@@ -371,6 +377,7 @@ aktualisiert sich alle zwei Sekunden.
 | `m` | Die Nachrichten zeigen, die die ausgewählte Session gesendet und empfangen hat, und zurück |
 | `n` | Einen neuen Agenten starten: sein Verzeichnis eingeben, dann seinen Befehl wählen oder bearbeiten, und er startet auf dem Host der ausgewählten Session; `tab` vervollständigt das Verzeichnis |
 | `N` | Eine neue screen-Session mit einer Login-Shell und ohne Agent starten, genauso wie mit `n` |
+| `R` | Die Sessions wieder starten, die vor dem Neustart eines Hosts liefen, nachdem du mit `y` bestätigt hast; `f` vergisst sie stattdessen (siehe [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart)) |
 | `1`–`9` | Den Dialog eines wartenden Agenten mit dieser Auswahl beantworten, nachdem du ihre Beschriftung mit `y` bestätigt hast, oder mit `t`, um einen Text hinzuzufügen |
 | `/` | Nach Session-Name, Status, Verzeichnis oder Meldung filtern; `esc` löscht den Filter |
 | `a` | Nur Agenten oder alle Sessions zeigen |
@@ -505,6 +512,7 @@ switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its la
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
+switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -667,6 +675,53 @@ Bildschirm hinterherhinkt; danach gewinnt ein erkannter Bildschirm. Wird der Bil
 erkannt, bleibt der Status aus Hooks und `notify` bestehen. Die Erkennung nutzt nur reinen Text in
 den unteren Zeilen und wurde mit Claude Code 2.1 getestet; andere Versionen brauchen
 möglicherweise Anpassungen.
+
+## Wiederherstellen nach einem Neustart
+
+screen-Sessions enden, wenn der Rechner neu startet. switchboard merkt sich die Sessions jedes
+Hosts, sobald es sie auflistet: in der Übersicht, mit `list` oder für eine Übersicht auf einem
+anderen Rechner. Auch die Hooks eines Agenten halten seinen Eintrag aktuell. Für jede Session
+speichert switchboard den Namen, das Verzeichnis und das, was in ihrem Hauptfenster läuft,
+ausgelesen aus den Prozessen der Session: ein Befehl, den screen direkt ausführt, oder der Job im
+Vordergrund der Shell im Fenster. Das funktioniert gleich für Sessions, die switchboard gestartet
+hat, und für solche, die von Hand gestartet wurden.
+
+Stellt switchboard fest, dass der Rechner seitdem neu gestartet wurde, werden die fehlenden
+Sessions wiederherstellbar. Eine Session, die endet, während der Rechner weiterläuft, wurde mit
+Absicht beendet und wird vergessen, und eine, deren Name wieder läuft, ist zurück; Namen, die
+screen standardmäßig vergibt, etwa `pts-0.host`, zählen nicht, weil der nächste screen auf diesem
+Terminal denselben Namen bekommt. Die Übersicht bietet dann in ihrer Tastenhilfe `R restore N`
+an; auf der Kommandozeile macht `switchboard restore` dasselbe:
+
+```sh
+switchboard restore -n                 # show what would be started
+switchboard restore                    # start all of them
+switchboard restore api-claude         # start one
+switchboard restore --all              # on this machine and all configured hosts
+switchboard restore --forget           # forget them instead
+```
+
+Jede Session bekommt ihren alten Namen und ihr altes Verzeichnis. Bei einem Namen, den screen für
+eine neue Session nicht annimmt, etwa `pts-0.host`, werden die Punkte ersetzt: `pts-0-host`.
+Sessions ohne Agent starten zuerst, damit ein Proxy oder Server, den die Agenten nutzen, vor ihnen
+läuft:
+
+- Ein Agent setzt seine Unterhaltung fort. Claude Code startet mit `--resume` und der Session-ID,
+  die seine Hooks gemeldet haben, oder mit `--continue`, wenn es keine gibt. Codex startet mit
+  `codex resume` und seiner Session-ID oder mit `codex resume --last`. Ein Prompt, mit dem der
+  Agent gestartet wurde, wird weggelassen, damit er seine erste Aufgabe nicht noch einmal bekommt.
+  Andere Agenten starten mit ihrem Befehl, wie er war.
+- Jede andere Session bekommt eine Login-Shell, in die der Befehl, der in ihr lief, mit Enter
+  getippt wird, damit er wie vorher läuft und die Shell bleibt, wenn er endet. Eine Session, in der
+  nur eine Shell lief, bekommt die Shell. Gibt es das alte Verzeichnis nicht mehr, startet die
+  Session im Home-Verzeichnis, und der Befehl wird ohne Enter getippt, damit du ihn erst prüfen
+  kannst. Dasselbe passiert, wo es kein `/proc` gibt, wie unter macOS: `ps` zeigt die Argumente
+  eines Befehls ohne ihre Anführungszeichen, daher kann die Zeile von der abweichen, die lief.
+
+Ein Agent, der aus der Übersicht oder mit `new` gestartet wurde, wird mit genau der Befehlszeile
+neu gestartet, mit der er gestartet wurde, einschließlich seiner Umgebungsvariablen. Bei einer
+anders gestarteten Session sieht switchboard nur die Befehlszeile des Prozesses; Variablen, die vor
+den Befehl gesetzt wurden, gehören nicht dazu.
 
 ## Benachrichtigungen
 
@@ -1111,6 +1166,13 @@ die du auch dein Konto benutzen lassen würdest; siehe [SECURITY.md](SECURITY.md
   dem Absenden auf.
 - Benennt der Eigentümer eine Session um, an die ein Gast angehängt ist, bleibt der Gast
   angehängt, bis er sich abhängt, auch wenn der neue Name nicht freigegeben ist.
+- Das Wiederherstellen nach einem Neustart startet nur das Hauptfenster einer Session wieder, das
+  ihres Agenten oder das erste, und sagt es, wenn es mehr gab. Eine Session ist erst bekannt,
+  sobald switchboard ihren Host nach dem Start der Session aufgelistet hat; danach halten die Hooks
+  ihres Agenten sie aktuell. Umgebungsvariablen, die vor einen Befehl gesetzt wurden, den
+  switchboard nicht gestartet hat, gehen verloren, siehe
+  [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart). Das Fortsetzen
+  von Codex folgt dessen Dokumentation und wurde noch nicht mit einem laufenden Codex ausprobiert.
 - Agenten auf verschiedenen Hosts brauchen ein gemeinsames Relay für alle. Führen zwei Rechner
   einander als Hosts und betreiben beide ein Relay, teilt jeder den Hosts seine eigene Sicht mit,
   und die Teams beider Rechner können über eine Nachricht entscheiden; setze `relay = false` in

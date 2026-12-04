@@ -14,6 +14,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
@@ -173,6 +174,10 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 		return err
 	}
 	maybeAlert(store, prev, rec, p.Event)
+	// Keep what a restart needs to resume the agent current, also while no overview runs.
+	if err := restore.Touch(store.Dir(), sty, rec); err != nil {
+		state.LogError(store.Dir(), "hook: restore: "+err.Error())
+	}
 	switch p.Event {
 	case "SessionStart", "UserPromptSubmit", "PostToolUse", "Stop":
 		// Codex records the usage limits after each response in its session log.

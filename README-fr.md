@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -58,6 +58,7 @@ agent avec un profil de proxy.
 - [Vue d'ensemble interactive](#vue-densemble-interactive)
 - [Commandes](#commandes)
 - [Statut des agents](#statut-des-agents)
+- [Restauration après un redémarrage](#restauration-après-un-redémarrage)
 - [Notifications](#notifications)
 - [Plusieurs hôtes](#plusieurs-hôtes)
 - [Agents qui se parlent](#agents-qui-se-parlent)
@@ -99,6 +100,11 @@ agent avec un profil de proxy.
   des profils, ou vous la modifiez. Les nouvelles sessions sont nommées d'après le
   répertoire et ce qui y tourne, et reçoivent la taille de votre terminal. `switchboard new`
   démarre un agent en ligne de commande.
+- **Reprendre après un redémarrage.** Les sessions screen ne survivent pas au redémarrage de la
+  machine. switchboard retient ce qui y tournait et les redémarre d'une seule touche : chacune dans
+  son ancien répertoire et sous son ancien nom, les agents reprenant leur conversation, les autres
+  commandes saisies dans un nouveau shell. Cela fonctionne aussi pour les sessions démarrées sans
+  switchboard et sur d'autres hôtes.
 - **Surveiller plusieurs machines.** Les sessions sur d'autres hôtes que vous atteignez par ssh
   apparaissent dans la même vue d'ensemble et s'utilisent de la même manière.
   `switchboard hosts install` configure un hôte en une seule étape.
@@ -375,6 +381,7 @@ reste libre pour l'écran. La vue d'ensemble se rafraîchit toutes les deux seco
 | `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |
 | `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte de la session sélectionnée ; `tab` complète le répertoire |
 | `N` | Démarrer une nouvelle session screen avec un shell de connexion et sans agent, de la même manière que `n` |
+| `R` | Redémarrer les sessions qui tournaient avant le redémarrage d'un hôte, après confirmation avec `y` ; `f` les oublie à la place (voir [Restauration après un redémarrage](#restauration-après-un-redémarrage)) |
 | `1`–`9` | Répondre au dialogue d'un agent en attente avec ce choix, après avoir confirmé son libellé avec `y`, ou avec `t` pour ajouter un texte |
 | `/` | Filtrer par nom de session, statut, répertoire ou message ; `esc` efface le filtre |
 | `a` | Afficher uniquement les agents, ou toutes les sessions |
@@ -507,6 +514,7 @@ switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its la
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
+switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -666,6 +674,54 @@ Un événement de hook datant de moins de cinq secondes a priorité sur l'écran
 retard ; au-delà, un écran reconnu l'emporte. Si l'écran n'est pas reconnu, le statut issu des
 hooks et de `notify` reste. La reconnaissance n'utilise que du texte brut dans les lignes du bas et
 a été testée avec Claude Code 2.1 ; d'autres versions peuvent nécessiter des ajustements.
+
+## Restauration après un redémarrage
+
+Les sessions screen se terminent lorsque la machine redémarre. switchboard retient les sessions de
+chaque hôte chaque fois qu'il les liste : dans la vue d'ensemble, avec `list`, ou pour une vue
+d'ensemble sur une autre machine. Les hooks d'un agent tiennent aussi son entrée à jour. Pour
+chaque session, switchboard conserve le nom, le répertoire et ce qui tourne dans sa fenêtre
+principale, lu dans les processus de la session : une commande que screen exécute directement, ou
+la tâche au premier plan du shell de la fenêtre. Cela fonctionne de la même manière pour les
+sessions démarrées par switchboard et pour celles démarrées à la main.
+
+Lorsque switchboard constate que la machine a redémarré depuis, les sessions manquantes deviennent
+restaurables. Une session qui se termine alors que la machine continue de tourner a été terminée
+volontairement et est oubliée, et une session dont le nom tourne de nouveau est revenue ; les noms
+que screen attribue par défaut, comme `pts-0.host`, ne comptent pas, car le screen suivant sur ce
+terminal reçoit le même nom. La vue d'ensemble propose alors `R restore N` dans son aide des
+touches ; en ligne de commande, `switchboard restore` fait la même chose :
+
+```sh
+switchboard restore -n                 # show what would be started
+switchboard restore                    # start all of them
+switchboard restore api-claude         # start one
+switchboard restore --all              # on this machine and all configured hosts
+switchboard restore --forget           # forget them instead
+```
+
+Chaque session reçoit son ancien nom et son ancien répertoire. Un nom que screen n'accepte pas pour
+une nouvelle session, comme `pts-0.host`, voit ses points remplacés : `pts-0-host`. Les sessions
+sans agent démarrent en premier, afin qu'un proxy ou un serveur utilisé par les agents tourne avant
+eux :
+
+- Un agent reprend sa conversation. Claude Code démarre avec `--resume` et l'ID de session signalé
+  par ses hooks, ou avec `--continue` s'il n'y en a pas. Codex démarre avec `codex resume` et son ID
+  de session, ou avec `codex resume --last`. Un prompt avec lequel l'agent a été démarré est omis,
+  afin qu'il ne reçoive pas de nouveau sa première tâche. Les autres agents démarrent avec leur
+  commande telle qu'elle était.
+- Toute autre session reçoit un shell de connexion, dans lequel la commande qui y tournait est
+  saisie avec Entrée, afin qu'elle tourne comme avant et que le shell reste lorsqu'elle se termine.
+  Une session qui n'exécutait qu'un shell reçoit le shell. Lorsque l'ancien répertoire n'existe
+  plus, la session démarre dans le répertoire personnel et la commande est saisie sans Entrée, pour
+  que vous la vérifiiez d'abord. Il en va de même là où il n'y a pas de `/proc`, comme sur macOS :
+  `ps` affiche les arguments d'une commande sans leurs guillemets, la ligne peut donc différer de
+  celle qui a tourné.
+
+Un agent démarré depuis la vue d'ensemble ou avec `new` est redémarré avec exactement la ligne de
+commande avec laquelle il a été démarré, y compris ses variables d'environnement. Pour une session
+démarrée autrement, switchboard ne voit que la ligne de commande du processus ; les variables
+définies devant la commande n'en font pas partie.
 
 ## Notifications
 
@@ -1110,6 +1166,13 @@ session au terminal de l'invité, comme il le fait pour tout second affichage. N
   s'arrête alors avant de le soumettre.
 - Lorsque le propriétaire renomme une session à laquelle un invité est attaché, l'attachement se
   poursuit jusqu'à ce que l'invité se détache, même si le nouveau nom n'est pas partagé.
+- La restauration après un redémarrage ne redémarre que la fenêtre principale d'une session, celle
+  de son agent ou la première, et le signale lorsqu'il y en avait davantage. Une session n'est
+  connue qu'une fois que switchboard a listé son hôte après le démarrage de la session ; les hooks
+  de son agent la tiennent ensuite à jour. Les variables d'environnement définies devant une
+  commande que switchboard n'a pas démarrée sont perdues, voir
+  [Restauration après un redémarrage](#restauration-après-un-redémarrage). La reprise de Codex suit sa documentation et n'a pas
+  encore été essayée avec un Codex en cours d'exécution.
 - Les agents sur différents hôtes ont besoin d'un seul relais pour eux tous. Si deux machines se
   listent mutuellement comme hôtes et que les deux font office de relais, chacune transmet aux
   hôtes sa propre vue, et les équipes de l'une ou l'autre machine peuvent décider d'un message ;

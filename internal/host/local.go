@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -51,6 +52,10 @@ func (l Local) List() ([]sessions.Info, error, error) {
 				alive[s.ID] = true
 			}
 			ts.Prune(alive, listed)
+		}
+		// Remember what runs, to start it again after a restart.
+		if rerr := restore.Observe(store.Dir(), infos); rerr != nil {
+			state.LogError(store.Dir(), "restore: "+rerr.Error())
 		}
 	}
 	return infos, warn, err

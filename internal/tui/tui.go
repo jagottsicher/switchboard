@@ -26,6 +26,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/history"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/relay"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -167,6 +168,7 @@ const (
 	modeStart
 	modeStartCommand
 	modeAnswerText
+	modeRestore
 )
 
 type (
@@ -302,6 +304,9 @@ type Model struct {
 	reg    registry          // the hosts this overview reaches
 	guest  *Guest            // set in the overview of a guest of the SSH server
 	online []guests.Presence // guests connected to this machine, in the owner's overview
+	// restorable holds per host the sessions that ran before it restarted, see restore.go.
+	restorable map[string][]restore.Entry
+	restoring  bool // a restore runs; R waits for it
 }
 
 // Guest describes the overview of a guest of the SSH server. A guest sees only this machine, as
@@ -373,6 +378,7 @@ func New(self string, hosts ...string) Model {
 		hostErr:    map[string]error{},
 		refreshing: map[string]bool{},
 		listed:     map[string]bool{},
+		restorable: map[string][]restore.Entry{},
 		hostUser:   map[string]string{},
 	}
 }
@@ -845,10 +851,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.hostErr[msg.host] = msg.err
 			m.byHost[msg.host] = nil
+			// A host that comes back may have restarted: ask it again what it can restore.
+			delete(m.listed, msg.host)
 		} else {
 			delete(m.hostErr, msg.host)
+			if !m.listed[msg.host] {
+				// Once per host: what ran there before it restarted.
+				bell = m.restorableCmd(msg.host)
+			}
 			if m.notify.Bell && m.listed[msg.host] && alerts(m.byHost[msg.host], msg.infos, m.notify) {
-				bell = func() tea.Msg { ringBell(); return nil }
+				bell = tea.Batch(bell, func() tea.Msg { ringBell(); return nil })
 			}
 			m.listed[msg.host] = true
 			m.byHost[msg.host] = msg.infos
@@ -966,6 +978,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case completedMsg:
 		return m.completed(msg), nil
 
+	case restorableMsg:
+		m.restorable[msg.host] = msg.entries
+		return m, nil
+
+	case restoredMsg:
+		return m.restored(msg)
+
 	case attachedMsg:
 		if m.guest != nil {
 			m.guest.Host.Detached(msg.id)
@@ -988,15 +1007,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Over ssh, several keys typed quickly can arrive as one message. In the list, each
 		// of them is a command of its own; once one opens an input, the rest is typed there.
 		if m.mode == modeList && msg.Type == tea.KeyRunes && len(msg.Runes) > 1 && !msg.Paste {
-			// A choice must be confirmed with a key of its own, so the rest of the burst after a
-			// digit is dropped.
+			// A choice, and restoring, must be confirmed with a key of its own, so the rest of
+			// the burst after a digit or R is dropped.
 			var model tea.Model = m
 			var cmds []tea.Cmd
 			for _, r := range msg.Runes {
 				var cmd tea.Cmd
 				model, cmd = model.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
 				cmds = append(cmds, cmd)
-				if model.(Model).mode == modeAnswer {
+				if mode := model.(Model).mode; mode == modeAnswer || mode == modeRestore {
 					break
 				}
 			}
@@ -1015,6 +1034,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateStartCommand(msg)
 		case modeAnswerText:
 			return m.updateAnswerText(msg)
+		case modeRestore:
+			return m.updateRestore(msg)
 		}
 		return m.updateList(msg)
 	}
@@ -1134,6 +1155,20 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			on, err := toggleMouse(reg, hostName, id, window)
 			return mouseMsg{key: key, on: on, err: err}
 		}
+	case "R":
+		if m.guest != nil {
+			return m, nil
+		}
+		if m.restoring {
+			m.setStatus("A restore is still running.", false)
+			return m, nil
+		}
+		if m.restorableCount() == 0 {
+			m.setStatus("Nothing to restore: no session is missing since the last restart.", false)
+			return m, nil
+		}
+		m.mode = modeRestore
+		return m, nil
 	case "n", "N":
 		if m.guest != nil {
 			m.setStatus("Guests cannot start sessions.", true)

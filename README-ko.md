@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 229b58ecd5c35e918bfd7bfb5b1d98d785bc1eec. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4e65dc5d102fb29bf5b42188b2010aea3eb8c7b2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -51,6 +51,7 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 - [대화형 개요 화면](#대화형-개요-화면)
 - [명령어](#명령어)
 - [에이전트 상태](#에이전트-상태)
+- [재시작 후 복원](#재시작-후-복원)
 - [알림](#알림)
 - [여러 호스트](#여러-호스트)
 - [서로 대화하는 에이전트](#서로-대화하는-에이전트)
@@ -84,6 +85,10 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
   에이전트를 어느 호스트에서든 시작하고, `N`은 그곳에서 일반 셸을 시작합니다. `tab`은 디렉터리를 자동
   완성합니다. 이어서 플래그와 환경 변수를 포함한 에이전트 명령을 프로필에서 고르거나 편집합니다. 새 세션은 디렉터리와 그 안에서 실행되는 프로그램을 따라 이름이 붙고, 터미널 크기를 그대로
   받습니다. `switchboard new`는 명령줄에서 에이전트를 시작합니다.
+- **재시작 후에도 이어서 작업합니다.** screen 세션은 머신을 재시작하면 사라집니다. switchboard는 그 안에서
+  무엇이 실행되었는지 기억해 두었다가 키 하나로 다시 시작합니다. 각 세션은 예전 디렉터리에서 예전 이름으로
+  시작되며, 에이전트는 대화를 이어 가고, 그 밖의 명령은 새 셸에 입력됩니다. switchboard 없이 시작한 세션과 다른
+  호스트의 세션에서도 동작합니다.
 - **여러 머신을 지켜봅니다.** ssh로 접속할 수 있는 다른 호스트의 세션이 같은 개요 화면에 표시되며 같은 방식으로
   사용할 수 있습니다. `switchboard hosts install`은 호스트 하나를 한 단계로 설정합니다.
 - **에이전트끼리 협업하게 합니다.** 한 팀에 속한 에이전트는 서로를 보고, 메시지와 파일을 주고받으며, 서로를
@@ -332,6 +337,7 @@ switchboard                                              # open the overview
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
 | `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면 선택한 세션의 호스트에서 시작됩니다. `tab`은 디렉터리를 자동 완성합니다 |
 | `N` | 에이전트 없이 로그인 셸로 새 screen 세션을 `n`과 같은 방식으로 시작합니다 |
+| `R` | 호스트가 재시작되기 전에 실행되던 세션을 `y`로 확인한 뒤 다시 시작합니다. `f`는 대신 그 세션들을 잊습니다([재시작 후 복원](#재시작-후-복원) 참고) |
 | `1`–`9` | 대기 중인 에이전트의 대화 상자에 해당 선택지로 응답합니다. `y`로 레이블을 확인하거나 `t`로 텍스트를 덧붙입니다 |
 | `/` | 세션 이름, 상태, 디렉터리, 메시지로 필터링. `esc`는 필터를 지웁니다 |
 | `a` | 에이전트만 또는 모든 세션 표시 |
@@ -442,6 +448,7 @@ switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its la
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
+switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -578,6 +585,46 @@ unknown입니다. 이런 메뉴는 에이전트가 작업하는 도중에도 열
 5초가 지나지 않은 훅 이벤트는 화면보다 우선합니다. 화면은 실제보다 늦게 반영되기 때문입니다. 그 이후에는 인식된
 화면이 우선합니다. 화면을 인식하지 못하면 훅과 `notify`에서 온 상태가 유지됩니다. 인식에는 하단 줄의 일반
 텍스트만 사용하며, Claude Code 2.1에서 테스트되었습니다. 다른 버전에서는 조정이 필요할 수 있습니다.
+
+## 재시작 후 복원
+
+screen 세션은 머신이 재시작되면 끝납니다. switchboard는 각 호스트의 세션을 나열할 때마다 기억해 둡니다. 개요
+화면에서, `list`로, 또는 다른 머신의 개요 화면을 위해 나열할 때입니다. 에이전트의 훅도 그 항목을 최신 상태로
+유지합니다. switchboard는 세션마다 이름, 디렉터리, 그리고 메인 창에서 실행되는 것을 세션의 프로세스에서 읽어
+보관합니다. screen이 직접 실행하는 명령이거나, 창의 셸에서 포그라운드로 실행 중인 작업입니다. switchboard가
+시작한 세션이든 직접 시작한 세션이든 똑같이 동작합니다.
+
+switchboard가 그 이후 머신이 재시작되었음을 알아차리면, 사라진 세션은 복원할 수 있는 상태가 됩니다. 머신이 계속
+실행되는 동안 끝난 세션은 의도적으로 종료된 것으로 보고 잊으며, 같은 이름이 다시 실행 중인 세션은 돌아온 것으로
+봅니다. `pts-0.host`처럼 screen이 기본으로 붙이는 이름은 세지 않습니다. 그 터미널의 다음 screen이 같은 이름을
+받기 때문입니다. 그러면 개요 화면의 키 도움말에 `R restore N`이 나타나며, 명령줄에서는 `switchboard restore`가
+같은 일을 합니다.
+
+```sh
+switchboard restore -n                 # show what would be started
+switchboard restore                    # start all of them
+switchboard restore api-claude         # start one
+switchboard restore --all              # on this machine and all configured hosts
+switchboard restore --forget           # forget them instead
+```
+
+각 세션은 예전 이름과 디렉터리를 그대로 받습니다. `pts-0.host`처럼 screen이 새 세션에 받아들이지 않는 이름은
+점이 바뀝니다: `pts-0-host`. 에이전트가 없는 세션이 먼저 시작되므로, 에이전트가 사용하는 프록시나 서버가
+에이전트보다 먼저 실행됩니다.
+
+- 에이전트는 대화를 이어 갑니다. Claude Code는 훅이 보고한 세션 ID와 함께 `--resume`으로, 세션 ID가 없으면
+  `--continue`로 시작합니다. Codex는 세션 ID와 함께 `codex resume`으로, 또는 `codex resume --last`로
+  시작합니다. 에이전트를 시작할 때 준 프롬프트는 빼므로, 첫 작업을 다시 받지 않습니다. 그 밖의 에이전트는 원래
+  명령 그대로 시작합니다.
+- 그 밖의 세션은 로그인 셸을 받고, 그 안에서 실행되던 명령이 Enter와 함께 입력됩니다. 그래서 명령은 이전처럼
+  실행되고, 명령이 끝나도 셸은 남습니다. 셸만 실행하던 세션은 셸을 받습니다. 예전 디렉터리가 없어졌으면 세션은
+  홈 디렉터리에서 시작하고, 명령은 먼저 확인할 수 있도록 Enter 없이 입력됩니다. macOS처럼 `/proc`이 없는
+  곳에서도 마찬가지입니다. `ps`는 명령의 인수를 따옴표 없이 보여 주므로, 그 줄이 실제로 실행된 줄과 다를 수
+  있습니다.
+
+개요 화면이나 `new`로 시작한 에이전트는 환경 변수를 포함해 시작할 때와 정확히 같은 명령줄로 다시 시작됩니다.
+다른 방식으로 시작한 세션의 경우 switchboard는 프로세스의 명령줄만 볼 수 있으며, 명령 앞에 설정한 변수는 그
+일부가 아닙니다.
 
 ## 알림
 
@@ -973,6 +1020,11 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
   입력한 그대로 표시되지 않으므로, switchboard는 제출하기 전에 중단합니다.
 - 게스트가 attach해 있는 세션의 이름을 소유자가 바꾸면, 새 이름이 공유되지 않았더라도 게스트가 detach할 때까지
   attach가 유지됩니다.
+- 재시작 후 복원은 세션의 메인 창, 즉 에이전트가 있는 창이나 첫 번째 창만 다시 시작하며, 창이 더 있었다면
+  그렇다고 알려 줍니다. 세션은 시작된 뒤 switchboard가 그 호스트를 한 번 나열해야 알려지며, 그 이후에는
+  에이전트의 훅이 정보를 최신 상태로 유지합니다. switchboard가 시작하지 않은 명령 앞에 설정한 환경 변수는
+  사라집니다. [재시작 후 복원](#재시작-후-복원)을 참고하세요. Codex 재개는 문서를 따랐을 뿐 실제로 실행 중인
+  Codex로 시험해 보지는 않았습니다.
 - 서로 다른 호스트의 에이전트에는 그 모두를 위한 릴레이 하나가 필요합니다. 두 머신이 서로를 호스트로 등록하고
   둘 다 릴레이하면, 각자 자신의 관점을 호스트들에 알리게 되어 어느 쪽 머신의 팀이든 메시지에 대해 결정할 수
   있습니다. 하나를 제외한 모든 머신의 `[talk]`에 `relay = false`를 설정하세요.

@@ -16,6 +16,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/detect"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -136,6 +137,20 @@ func (fakeHost) CompleteDir(prefix string) ([]string, error) {
 }
 func (fakeHost) History(id string) ([]state.Event, error) {
 	return []state.Event{{Time: updated, Event: "Stop", Status: "idle"}}, nil
+}
+func (fakeHost) Restorable() ([]restore.Entry, error) {
+	return []restore.Entry{{ID: "1.api-claude", Name: "api-claude", Agent: true, Command: "claude"}, {ID: "2.proxy-sh", Name: "proxy-sh", Shell: true}}, nil
+}
+func (fakeHost) Restore(names []string, size Size) ([]restore.Result, error) {
+	var out []restore.Result
+	for _, n := range names {
+		_, name, _ := strings.Cut(n, ".")
+		out = append(out, restore.Result{Name: name, Session: "9." + name, Warning: fmt.Sprintf("%dx%d", size.Cols, size.Rows)})
+	}
+	return out, nil
+}
+func (h fakeHost) Forget(names []string) error {
+	return h.Stuff("forget", 0, strings.Join(names, ","), false)
 }
 func (fakeHost) AttachCmd(string) *exec.Cmd { return nil }
 func (fakeHost) Close() error               { return nil }
@@ -465,5 +480,41 @@ func TestRemoteTalkOperations(t *testing.T) {
 	_, err := r.TalkDeliver(talk.Outgoing{Message: talk.Message{ID: "m1", Text: "hi", To: talk.Party{Session: "7.web"}}})
 	if err == nil || !strings.Contains(err.Error(), "has ended") {
 		t.Errorf("TalkDeliver to a session that does not run: %v", err)
+	}
+}
+
+// TestRemoteRestore: the client restores one session per request, those without an agent first.
+func TestRemoteRestore(t *testing.T) {
+	log := fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	p, err := r.Restorable()
+	if err != nil || len(p) != 2 || p[0].Name != "api-claude" || !p[0].Agent {
+		t.Fatalf("Restorable() = %+v, %v", p, err)
+	}
+	res, err := r.Restore(nil, Size{Cols: 120, Rows: 40})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res) != 2 || res[0].Session != "9.proxy-sh" || res[1].Session != "9.api-claude" || res[0].Warning != "120x40" {
+		t.Errorf("Restore() = %+v", res)
+	}
+	if res, _ := r.Restore([]string{"nope"}, Size{}); len(res) != 1 || res[0].Error == "" {
+		t.Errorf("Restore(nope) = %+v", res)
+	}
+	if err := r.Forget([]string{"a", "b"}); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(log); !strings.Contains(string(data), "forget|0|a,b|false") {
+		t.Errorf("log = %q", data)
+	}
+}
+
+func TestRemoteRestoreOnAnOldServer(t *testing.T) {
+	fakeSSH(t, "oldops")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	if _, err := r.Restorable(); err == nil || !strings.Contains(err.Error(), "too old") {
+		t.Errorf("Restorable() on an old server: %v", err)
 	}
 }

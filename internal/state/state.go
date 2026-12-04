@@ -60,6 +60,9 @@ type Record struct {
 	// AgentSession is the agent's own session ID from the hook payload.
 	AgentSession string `json:"agent_session,omitempty"`
 	Cwd          string `json:"cwd,omitempty"`
+	// Command is the command line switchboard started the agent with, with its environment
+	// variables, so that it can be started again after the machine restarted.
+	Command string `json:"command,omitempty"`
 	// Limits is the use of the usage limits of the agent's account. All returns the latest report
 	// of any session of the same account here, not only this session's own.
 	Limits []Limit `json:"limits,omitempty"`
@@ -279,6 +282,13 @@ func (s *Store) prune(session string, before time.Time) error {
 	}
 	return errors.Join(errs...)
 }
+
+// LockFile takes an exclusive lock on the file at path, creating it, and returns the function
+// that releases it.
+func LockFile(path string) (func(), error) { return lockFile(path) }
+
+// WriteAtomic writes data to path through a temporary file, so that readers never see half of it.
+func WriteAtomic(path string, data []byte) error { return writeAtomic(path, data) }
 
 // writeAtomic writes data to a temporary file in the same directory and renames it.
 func writeAtomic(path string, data []byte) error {
