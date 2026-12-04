@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 79138,
-      "sha256": "0fa53fb5c9d1bc4c85e1149d81c32934ac92d6cfc26f6ccc260067029b41ea26"
+      "size": 79188,
+      "sha256": "c6fd1d0e3c372621de69b1b1911b6ae6f3a75e04ef72c915928b02986d2923a3"
     },
     {
       "path": "README-es.md",
-      "size": 77579,
-      "sha256": "a9f0adb6f3c05fa0247723e13054773a75553674c2287a421fd468c60521d153"
+      "size": 77627,
+      "sha256": "accf855fd15b73fbad67c5c25aae2057a81e4b2c474399e7df254720e262073c"
     },
     {
       "path": "README-fr.md",
-      "size": 81629,
-      "sha256": "f92d531207db0698e2acc95dfcb2426bb3145b69603b9a6da5a907d9b032028e"
+      "size": 81677,
+      "sha256": "7095a2ad0e115f340917e79161cdbcdba0828ca42fd8fd68523feeeb9959924e"
     },
     {
       "path": "README-ja.md",
-      "size": 97990,
-      "sha256": "0c6b9b918f05a11b6e8f9c52be379ffbc92d550f9199cf42d9ce9f089ad49c47"
+      "size": 98044,
+      "sha256": "73741bfd0b35160e780c14d3108e42712748790fc00b0c75847634c96c57c842"
     },
     {
       "path": "README-ko.md",
-      "size": 86777,
-      "sha256": "b2ccac1fa2fb76235bbda74de0e4e1735554bd96076c73f2bc8cd42265a5af52"
+      "size": 86840,
+      "sha256": "23e2761dc62c471625735519d3f641e6c88bc92463b32082b5b092f8f6ffd67c"
     },
     {
       "path": "README-zh.md",
-      "size": 71085,
-      "sha256": "39da196d3b39936a524a58a034caab9e57e85263192fa9fe149c3818c5956fe4"
+      "size": 71144,
+      "sha256": "37eb30dda00d502786ef3b9f63cc33ffec0c905674654da9aa10da2afdc9a27c"
     },
     {
       "path": "README.md",
-      "size": 70095,
-      "sha256": "c2f61ebbdbc902f8fab51bfeb518ae22404fe6e659851bb3bc13eb071aaf661e"
+      "size": 70139,
+      "sha256": "962a816b9e204c33cdf65e187602d048e4b3d4463bbdebc9f4fe239ae27d7766"
     },
     {
       "path": "SECURITY.md",
@@ -16075,5 +16075,5 @@
       "line": 176
     }
   ],
-  "merkle_root": "51757afa841492a1b34b87dfe337371f0f987c46f409af108b41f3c5a59f2926"
+  "merkle_root": "3d7eee0df0441a932eead0395eb8721560bfec0a592061bcac72155d01f3b546"
 }

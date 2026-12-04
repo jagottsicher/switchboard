@@ -374,7 +374,7 @@ refreshes every two seconds.
 | `tab`/`shift+tab` | Jump to the next or previous agent that waits for you, on any host |
 | `enter` | Attach with `screen -x`; detach with `Ctrl-a d` to come back to the overview |
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |
-| `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter. While the agent shows a dialog, nothing is sent, and the next `s` offers the line again (`switchboard send` refuses too, unless given `--force`) |
+| `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter. While the agent shows a dialog switchboard can read (those of Claude Code), nothing is sent, and the next `s` offers the line again (`switchboard send` refuses too, unless given `--force`) |
 | `M` | Switch the mouse tracking of the selected session off, or on again (see below) |
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
