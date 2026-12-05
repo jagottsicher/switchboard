@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -411,7 +411,7 @@ vista general se actualiza cada dos segundos.
 
 | Tecla | Acción |
 |---|---|
-| `↑`/`↓`, `k`/`j`, `g`/`G` | Seleccionar una sesión |
+| `↑`/`↓`, `k`/`j`, `g`/`G` | Seleccionar una sesión; `↑`/`↓` y `k`/`j` dan la vuelta en los extremos |
 | `tab`/`shift+tab` | Saltar al siguiente o al anterior agente que te espera, en cualquier host |
 | `enter` | Conectarse con `screen -x`; desconéctate con `Ctrl-a d` para volver a la vista general |
 | `PgUp`/`PgDn` | Desplazar la pantalla de la sesión seleccionada hacia atrás en su scrollback y de nuevo hacia delante; `esc` vuelve a la pantalla en vivo |

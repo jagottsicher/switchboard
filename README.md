@@ -391,7 +391,7 @@ refreshes every two seconds.
 
 | Key | Action |
 |---|---|
-| `↑`/`↓`, `k`/`j`, `g`/`G` | Select a session |
+| `↑`/`↓`, `k`/`j`, `g`/`G` | Select a session; `↑`/`↓` and `k`/`j` wrap around at the ends |
 | `tab`/`shift+tab` | Jump to the next or previous agent that waits for you, on any host |
 | `enter` | Attach with `screen -x`; detach with `Ctrl-a d` to come back to the overview |
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |

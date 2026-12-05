@@ -1155,3 +1155,19 @@ func TestToggleMouseHintsAtClaudeCode(t *testing.T) {
 		t.Errorf("remote: %q", st)
 	}
 }
+
+func TestListWrapsAround(t *testing.T) {
+	m := loaded(t, "",
+		agent("1.a", state.StatusIdle, ""),
+		agent("2.b", state.StatusIdle, ""),
+		agent("3.c", state.StatusIdle, ""))
+	first := m.selected
+	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyUp})
+	if m.cursor != len(m.visible)-1 {
+		t.Fatalf("up on the first row: cursor %d, want %d", m.cursor, len(m.visible)-1)
+	}
+	m, _ = update(t, m, key("down"))
+	if m.cursor != 0 || m.selected != first {
+		t.Fatalf("down on the last row: cursor %d selected %v, want 0 %v", m.cursor, m.selected, first)
+	}
+}
