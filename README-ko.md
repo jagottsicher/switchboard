@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1050,7 +1050,8 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
   글자로 입력되므로, 숫자가 대화 상자에 응답하는 일은 없습니다.
 - `/`로 시작하는 줄은 명령이며 전송되지 않습니다. `tab`은 명령 이름을 완성하고, `//`는 `/`로 시작하는 줄을
   그대로 보냅니다. `/help`(명령 목록), `/clear`(대화방의 메시지를 여러분에게서만 숨기며 다른 사람에게는 계속
-  보입니다), `/who`(대화방을 읽을 수 있는 사람과 그중 접속 중인 사람을 나열합니다)는 누구나 쓸 수 있습니다.
+  보입니다), `/who`(대화방을 읽을 수 있는 사람과 그중 접속 중인 사람을 나열합니다), `/exit`(`esc`처럼 채팅을
+  닫습니다)는 누구나 쓸 수 있습니다.
   소유자인 여러분만 `/reset`(두 번째 `/reset` 후에 대화방과 그 파일을 모두에게서 지우며, 여러분이 그렇게 했다는
   메모를 남깁니다), `/file PATH`(파일 공유), `/save [NAME]`(공유된 파일을 개요 화면의 디렉터리에 저장하며,
   `NAME`이 없으면 가장 최근 파일을 저장합니다)를 쓸 수 있습니다.

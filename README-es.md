@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1174,8 +1174,9 @@ para personas: nada de lo que contiene se escribe en una sesión, y los agentes 
   abierto, cualquier otra tecla escribe, así que un dígito nunca responde a un diálogo.
 - Una línea que empieza por `/` es un comando y no se envía; `tab` completa su nombre, y `//` envía
   una línea que empieza por `/`. Todos pueden usar `/help`, que lista los comandos, `/clear`, que
-  oculta para ti los mensajes de la sala mientras los demás siguen viéndolos, y `/who`, que lista
-  quién puede leer la sala y cuáles de ellos están conectados. Solo tú, el propietario, puedes usar
+  oculta para ti los mensajes de la sala mientras los demás siguen viéndolos, `/who`, que lista
+  quién puede leer la sala y cuáles de ellos están conectados, y `/exit`, que cierra el chat como
+  `esc`. Solo tú, el propietario, puedes usar
   `/reset`, que borra la sala y sus archivos para todos tras un segundo `/reset` y deja una nota de
   que lo hiciste, `/file PATH`, que comparte un archivo, y `/save [NAME]`, que guarda un archivo
   compartido, el más reciente si no das `NAME`, en el directorio de la vista general.

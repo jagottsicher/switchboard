@@ -1121,8 +1121,9 @@ only: nothing in it is typed into a session, and agents do not read it.
   every other key types, so a digit never answers a dialog.
 - A line that starts with `/` is a command and is not sent; `tab` completes its name, and `//`
   sends a line that starts with `/`. Everyone can use `/help`, which lists the commands, `/clear`,
-  which hides the messages of the room from you while the others still see them, and `/who`,
-  which lists who may read the room and who of them is online. Only you, the owner, can use
+  which hides the messages of the room from you while the others still see them, `/who`, which
+  lists who may read the room and who of them is online, and `/exit`, which closes the chat as
+  `esc` does. Only you, the owner, can use
   `/reset`, which clears the room and its files for everyone after a second `/reset` and leaves a
   note that you did, `/file PATH`, which shares a file, and `/save [NAME]`, which saves a shared
   file, the newest one without `NAME`, into the directory of the overview.

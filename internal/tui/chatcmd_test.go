@@ -226,3 +226,24 @@ func TestGuestCannotUseOwnerCommands(t *testing.T) {
 		t.Errorf("a guest is told to /save:\n%s", v)
 	}
 }
+
+func TestChatExitClosesLikeEsc(t *testing.T) {
+	m, store := chatModel(t, 120)
+	m = openChat(t, m)
+	m = typeLine(t, m, "/exit")
+	if m.chat.open || m.mode != modeList || m.chat.input.Value() != "" {
+		t.Errorf("after /exit: open %v mode %v input %q", m.chat.open, m.mode, m.chat.input.Value())
+	}
+	if msgs, _ := store.Read(chat.SessionRoom("1.a"), 0); len(msgs) != 0 {
+		t.Errorf("/exit was posted: %+v", msgs)
+	}
+	// Also where there is no room, and for a guest.
+	m.chat.direct = true
+	m, cmd := update(t, m, key("C"))
+	m = drain(t, m, cmd)
+	m.chat.peer = ""
+	m = typeLine(t, m, "/EXIT")
+	if m.chat.open {
+		t.Error("/EXIT without a room did not close the chat")
+	}
+}

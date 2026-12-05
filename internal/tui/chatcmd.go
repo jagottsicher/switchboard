@@ -29,6 +29,7 @@ var chatCommands = []chatCommand{
 	{name: "help", help: "show these commands"},
 	{name: "clear", help: "hide the messages from you; the others still see them"},
 	{name: "who", help: "list who may read this room"},
+	{name: "exit", help: "close the chat, as esc does"},
 	{name: "reset", help: "clear the room and its files for everyone", owner: true},
 	{name: "file", args: "PATH", help: "share a file", owner: true},
 	{name: "save", args: "[NAME]", help: "save a shared file, the newest without NAME, in this directory", owner: true},
@@ -94,6 +95,12 @@ func (m Model) chatRun(line string) (tea.Model, tea.Cmd) {
 	c := chatCommands[i]
 	if c.owner && !m.chatIsOwner() {
 		m.setStatus(fmt.Sprintf("Only the owner of this machine can use /%s.", name), true)
+		return m, nil
+	}
+	if name == "exit" {
+		m.chat.input.Reset()
+		m.setStatus("", false)
+		m.chatClose()
 		return m, nil
 	}
 	room := m.chatRoom()

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1203,8 +1203,8 @@ le lisent pas.
 - Une ligne qui commence par `/` est une commande et n'est pas envoyée ; `tab` complète son nom, et
   `//` envoie une ligne qui commence par `/`. Tout le monde peut utiliser `/help`, qui liste les
   commandes, `/clear`, qui masque pour vous les messages du salon alors que les autres les voient
-  toujours, et `/who`, qui liste les personnes autorisées à lire le salon et celles qui sont en
-  ligne. Vous seul, le propriétaire, pouvez utiliser `/reset`, qui efface le salon et ses fichiers
+  toujours, `/who`, qui liste les personnes autorisées à lire le salon et celles qui sont en
+  ligne, et `/exit`, qui ferme le chat comme `esc`. Vous seul, le propriétaire, pouvez utiliser `/reset`, qui efface le salon et ses fichiers
   pour tout le monde après un second `/reset` et laisse une note indiquant que vous l'avez fait,
   `/file PATH`, qui partage un fichier, et `/save [NAME]`, qui enregistre un fichier partagé, le
   plus récent sans `NAME`, dans le répertoire de la vue d'ensemble.
