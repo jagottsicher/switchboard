@@ -1079,3 +1079,79 @@ func TestToggleMouse(t *testing.T) {
 		t.Errorf("status %q", m.status)
 	}
 }
+
+// TestStartedSessionIsShown: a session started from the overview shows up even when "agents
+// only" or the filter would hide it.
+func TestStartedSessionIsShown(t *testing.T) {
+	setup(t)
+	m := loaded(t, "", agent("1.web", state.StatusIdle, ""))
+	m.agentsOnly, m.filter = true, "web"
+	m.applyView()
+	m, _ = update(t, m, startedMsg{dir: "/src/api", shell: true, s: screen.Session{ID: "98.api-sh", Name: "api-sh"}})
+	m, _ = update(t, m, sessionsMsg{infos: []sessions.Info{agent("1.web", state.StatusIdle, ""), plain("98.api-sh")}})
+	if m.agentsOnly || m.filter != "" || m.selected != "98.api-sh" {
+		t.Fatalf("agents only %v, filter %q, selected %q", m.agentsOnly, m.filter, m.selected)
+	}
+	if !strings.Contains(m.status, "Switched off agents only and the filter to show it.") {
+		t.Errorf("status %q", m.status)
+	}
+	if s, ok := m.current(); !ok || s.Key() != "98.api-sh" {
+		t.Errorf("current %v, %v", s.Key(), ok)
+	}
+
+	// A session that is shown anyway leaves both alone.
+	m.agentsOnly, m.filter = true, "api"
+	m.applyView()
+	m, _ = update(t, m, startedMsg{dir: "/src/api", s: screen.Session{ID: "99.api-claude", Name: "api-claude"}})
+	m, _ = update(t, m, sessionsMsg{infos: []sessions.Info{agent("1.web", state.StatusIdle, ""), plain("98.api-sh"), agent("99.api-claude", state.StatusUnknown, "")}})
+	if !m.agentsOnly || m.filter != "api" || m.selected != "99.api-claude" || strings.Contains(m.status, "Switched off") {
+		t.Errorf("agents only %v, filter %q, selected %q, status %q", m.agentsOnly, m.filter, m.selected, m.status)
+	}
+}
+
+// TestToggleMouseHintsAtClaudeCode: switching the mouse of Claude Code off says how to keep it
+// off, unless switchboard started the agent or the settings already set the variable.
+func TestToggleMouseHintsAtClaudeCode(t *testing.T) {
+	setup(t)
+	oToggle, oSettings := toggleMouse, claudeSettingsNoMouse
+	t.Cleanup(func() { toggleMouse, claudeSettingsNoMouse = oToggle, oSettings })
+	toggleMouse = func(registry, string, string, int) (bool, error) { return false, nil }
+	settings := false
+	claudeSettingsNoMouse = func() bool { return settings }
+
+	byHand := agent("1.a", state.StatusIdle, "")
+	byHand.Agent.Account = "claude:/h/.claude"
+	ours := agent("2.b", state.StatusIdle, "")
+	ours.Agent.Account = "claude:/h/.claude"
+	ours.Agent.Command = "env " + host.NoMouseEnv + "=1 claude"
+	other := agent("3.c", state.StatusIdle, "")
+	remote := agent("4.d", state.StatusIdle, "")
+	remote.Host, remote.Agent.Account = "box", "claude:/h/.claude"
+
+	off := func(s sessions.Info) string {
+		t.Helper()
+		m := loaded(t, "", s)
+		m.selected = s.Key()
+		m.applyView()
+		m, cmd := update(t, m, key("M"))
+		m, _ = update(t, m, cmd())
+		return m.status
+	}
+	const hint = "switchboard hooks install"
+	if st := off(byHand); !strings.Contains(st, hint) || !strings.Contains(st, host.NoMouseEnv+"=1") {
+		t.Errorf("Claude Code started by hand: %q", st)
+	}
+	for _, s := range []sessions.Info{ours, other} {
+		if st := off(s); strings.Contains(st, hint) {
+			t.Errorf("%s: %q", s.Key(), st)
+		}
+	}
+	settings = true
+	if st := off(byHand); strings.Contains(st, hint) {
+		t.Errorf("local settings set the variable: %q", st)
+	}
+	// The settings of this machine say nothing about another one.
+	if st := off(remote); !strings.Contains(st, hint) {
+		t.Errorf("remote: %q", st)
+	}
+}

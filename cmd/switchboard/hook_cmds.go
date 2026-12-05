@@ -298,6 +298,10 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 					fmt.Fprintf(w, "It also sets the status line command to %s statusline, which records\n", strings.TrimSuffix(c, " hook"))
 					fmt.Fprintln(w, "the usage limits of the account; an existing status line command keeps running through it.")
 				}
+				if a.SetsNoMouse(old) {
+					fmt.Fprintf(w, "It also sets %s=1 in the env section, so that %s does not switch on\n", hook.NoMouseEnv, a.Title)
+					fmt.Fprintln(w, "mouse tracking inside screen, where every mouse movement would reach it as text.")
+				}
 				fmt.Fprintln(w, "Existing hooks and other settings stay unchanged; older switchboard entries are replaced.")
 			}
 			backup := ""

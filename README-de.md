@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -349,6 +349,13 @@ listet switchboard deine Sessions weiterhin und liest den Status vom Bildschirm,
   Verzeichnis,
 - der Status ist ungenauer, zum Beispiel wird ein Berechtigungsdialog später bemerkt.
 
+Für Claude Code setzt es außerdem `CLAUDE_CODE_DISABLE_MOUSE=1` im Abschnitt `env` von
+`~/.claude/settings.json`, außer der Abschnitt nennt die Variable schon. Sonst schaltet Claude Code
+das Maus-Tracking ein und immer wieder ein, und in screen kommt dann jede Mausbewegung als Text wie
+`35;28;55M` beim Agenten an. Agenten, die switchboard startet, bekommen die Variable ohnehin; die
+Einstellung deckt die ab, die du selbst startest. `hooks uninstall` lässt sie stehen. Laufende
+Agenten übernehmen sie, wenn du sie neu startest.
+
 Führe ihn erneut aus, nachdem du switchboard an einen anderen Pfad verschoben hast, und immer dann,
 wenn diese Funktionen nicht mehr gehen: Die Hooks enthalten den absoluten Pfad des Binaries, und
 ein Werkzeug, das die Einstellungsdatei neu schreibt, kann sie entfernen. `switchboard hooks print`
@@ -473,8 +480,10 @@ außen aus, ohne dem Programm etwas zu schicken, und ein zweites `M` schaltet es
 Claude Code schaltet das Maus-Tracking selbst ein und schaltet es, solange es läuft, immer wieder
 ein, und screen 4 macht aus seinen Mausmeldungen solchen Text. Agenten, die switchboard startet,
 bekommen deshalb `CLAUDE_CODE_DISABLE_MOUSE=1`, außer der Befehl oder `-e` setzt die Variable
-selbst. Bei einem anders gestarteten Agenten kann `M` das Tracking nicht dauerhaft ausschalten;
-starte ihn mit dieser Variable oder setze sie im Abschnitt `env` von `~/.claude/settings.json`.
+selbst. Bei einem anders gestarteten Agenten kann `M` das Tracking nicht dauerhaft ausschalten:
+`switchboard hooks install` setzt die Variable in `~/.claude/settings.json` (siehe
+[Die Agenten einrichten](#die-agenten-einrichten)), und der Agent übernimmt sie erst nach einem
+Neustart. Schaltet `M` die Maus eines solchen Agenten aus, sagt die Statuszeile das dazu.
 
 `n` und `N` schlagen das Verzeichnis vor, in dem die Übersicht gestartet wurde; auf einem anderen
 Host das übergeordnete Verzeichnis des dort ausgewählten Agenten oder das Home-Verzeichnis. `tab`
@@ -497,7 +506,8 @@ Konfiguration (siehe unten) oder indem `~/.profile` die `~/.bashrc` einliest.
 bekommt die Größe des Terminals, in dem die Übersicht läuft, statt der 80×24, die screen einer
 abgehängten Session gibt, damit es in der Übersicht vollständig zu sehen ist und das Terminal
 ausfüllt, wenn du dich anhängst. `switchboard new` macht dasselbe, wenn es in einem Terminal läuft.
-Die neue Session wird ausgewählt, sobald sie erscheint. `~` steht für das Home-Verzeichnis auf
+Die neue Session wird ausgewählt, sobald sie erscheint; würden „agents only“ (`a`) oder der
+Filter sie ausblenden, schaltet die Übersicht beides ab und sagt das. `~` steht für das Home-Verzeichnis auf
 diesem Host.
 
 Nach dem Verzeichnis fragt `n` nach dem Befehl des Agenten. Angeboten werden `claude` und

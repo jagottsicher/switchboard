@@ -28,6 +28,9 @@ import (
 
 const claudeCodeName = "claude-code"
 
+// IsClaudeCode reports whether r comes from the detector of Claude Code.
+func (r Result) IsClaudeCode() bool { return r.Agent == claudeCodeName }
+
 func isInputLine(l string) bool {
 	l = strings.TrimLeft(l, " ")
 	return strings.HasPrefix(l, "o\u00a0") || strings.HasPrefix(l, "❯\u00a0")
