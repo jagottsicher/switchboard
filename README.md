@@ -36,13 +36,24 @@ line has the usage limits of the agent's account as bars (`5h ████▏ 84
 20 %; orange from 80 % and red from 90 %) and, when the screen holds more than fits, the hint
 that `pgup` scrolls back.
 
-In motion: a developer runs twelve agents on three machines. `tab` jumps to an agent that waits and
-a digit answers its dialog, with `t` for what to do instead. `s` gives an agent that has finished
+### In motion
+
+A developer runs twelve agents on three machines. `tab` jumps to an agent that waits and a
+digit answers its dialog, with `t` for what to do instead. `s` gives an agent that has finished
 its next task, `m` shows the messages the agents send each other, `h` the history of an agent, `/`
 filters, `M` switches the mouse of a session off, and `n` starts a new agent through a proxy
 profile.
 
 ![The overview in motion: a developer with twelve agents on three machines answers their dialogs, gives them new tasks, reads their messages to each other and starts a new agent](docs/images/demo.svg)
+
+### User chat
+
+You and your guests talk to each other right beside the screen of a session, without leaving the
+overview: `c` opens the room of the selected session and `C` a direct room for two. Every name has
+a color of its own, `/who` shows who reads along, and a line that starts with `/` is a command.
+Nothing in the chat is ever typed into a session or read by an agent. See [Chat](#chat).
+
+![The owner and two guests chat beside the screen of an agent at work in a feature branch](docs/images/chat-demo.svg)
 
 ## Contents
 

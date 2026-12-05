@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1699eb3c78d0ee476060a0834f723ab10c8587b4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -38,13 +38,25 @@ línea de título contiene los límites de uso de la cuenta del agente como barr
 cada bloque representa un 20 %; naranja a partir del 80 % y rojo a partir del 90 %) y, cuando la
 pantalla contiene más de lo que cabe, la indicación de que `pgup` desplaza hacia atrás.
 
-En movimiento: una desarrolladora con doce agentes en tres máquinas. `tab` salta a un agente que
+### En movimiento
+
+Una desarrolladora con doce agentes en tres máquinas. `tab` salta a un agente que
 espera y un dígito responde a su diálogo, con `t` para decir qué hacer en su lugar. `s` da su
 siguiente tarea a un agente que ha terminado, `m` muestra los mensajes que los agentes se envían
 entre sí, `h` el historial de un agente, `/` filtra, `M` desactiva el ratón de una sesión y `n`
 inicia un agente nuevo con un perfil de proxy.
 
 ![La vista general en movimiento: una desarrolladora con doce agentes en tres máquinas responde a sus diálogos, les da nuevas tareas, lee los mensajes que se envían entre ellos e inicia un agente nuevo](docs/images/demo.svg)
+
+### Chat entre usuarios
+
+Tú y tus invitados habláis justo al lado de la pantalla de una sesión, sin salir de la vista
+general: `c` abre la sala de la sesión seleccionada y `C` una sala directa para dos. Cada nombre
+tiene su propio color, `/who` muestra quién lee la conversación y una línea que empieza por `/` es
+un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. Consulta
+[Chat](#chat).
+
+![El propietario y dos invitados chatean junto a la pantalla de un agente que trabaja en una rama de funcionalidad](docs/images/chat-demo.svg)
 
 ## Contenido
 

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1699eb3c78d0ee476060a0834f723ab10c8587b4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -38,13 +38,25 @@ Titelzeile enthält die Nutzungslimits des Agentenkontos als Balken (`5h ██�
 steht für 20 %; orange ab 80 % und rot ab 90 %) und, wenn der Bildschirm mehr enthält, als
 hineinpasst, den Hinweis, dass `pgup` zurückblättert.
 
-In Aktion: Ein Entwickler betreibt zwölf Agenten auf drei Rechnern. `tab` springt zu einem wartenden
+### In Aktion
+
+Ein Entwickler betreibt zwölf Agenten auf drei Rechnern. `tab` springt zu einem wartenden
 Agenten, eine Ziffer beantwortet seinen Dialog, mit `t` samt dem, was er stattdessen tun soll. `s`
 gibt einem fertigen Agenten seine nächste Aufgabe, `m` zeigt die Nachrichten der Agenten
 untereinander, `h` den Verlauf eines Agenten, `/` filtert, `M` schaltet die Maus einer Session ab,
 und `n` startet einen neuen Agenten über ein Proxy-Profil.
 
 ![Die Übersicht in Aktion: Ein Entwickler mit zwölf Agenten auf drei Rechnern beantwortet ihre Dialoge, gibt ihnen neue Aufgaben, liest ihre Nachrichten untereinander und startet einen neuen Agenten](docs/images/demo.svg)
+
+### Chat zwischen Nutzern
+
+Du und deine Gäste schreibt euch direkt neben dem Bildschirm einer Session, ohne die Übersicht zu
+verlassen: `c` öffnet den Raum der ausgewählten Session und `C` einen direkten Raum zu zweit. Jeder
+Name hat seine eigene Farbe, `/who` zeigt, wer mitliest, und eine Zeile, die mit `/` beginnt, ist
+ein Befehl. Nichts aus dem Chat wird je in eine Session getippt oder von einem Agenten gelesen.
+Siehe [Chat](#chat).
+
+![Der Besitzer und zwei Gäste chatten neben dem Bildschirm eines Agenten, der in einem Feature-Branch arbeitet](docs/images/chat-demo.svg)
 
 ## Inhalt
 
