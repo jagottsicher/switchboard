@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e90f90c95e77b411b4826607e2e68144b323f051. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -556,6 +556,9 @@ switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts,
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
+switchboard chat clear ROOM                     # hide the messages of a room from yourself
+switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION` es el ID completo de screen (`12345.name`), el PID o un nombre de sesión único. Para una
@@ -1169,6 +1172,13 @@ para personas: nada de lo que contiene se escribe en una sesión, y los agentes 
   la terminal tiene al menos 120 columnas, en su lugar en caso contrario. `enter` envía, `↑`/`↓`
   seleccionan otra sesión y el chat la sigue, y `esc` cierra el chat. Mientras el chat está
   abierto, cualquier otra tecla escribe, así que un dígito nunca responde a un diálogo.
+- Una línea que empieza por `/` es un comando y no se envía; `tab` completa su nombre, y `//` envía
+  una línea que empieza por `/`. Todos pueden usar `/help`, que lista los comandos, `/clear`, que
+  oculta para ti los mensajes de la sala mientras los demás siguen viéndolos, y `/who`, que lista
+  quién puede leer la sala y cuáles de ellos están conectados. Solo tú, el propietario, puedes usar
+  `/reset`, que borra la sala y sus archivos para todos tras un segundo `/reset` y deja una nota de
+  que lo hiciste, `/file PATH`, que comparte un archivo, y `/save [NAME]`, que guarda un archivo
+  compartido, el más reciente si no das `NAME`, en el directorio de la vista general.
 - `C` abre las salas directas: tú con cada invitado, un invitado contigo. `tab` elige la persona.
 - `PgUp`/`PgDn` desplazan el chat mientras está abierto.
 - Los nombres tienen colores que no usa ningún estado, asignados en el orden en que cada persona
@@ -1184,11 +1194,24 @@ En la línea de comandos, `switchboard chat` lista las salas con el número de m
 `chat ROOM` muestra una sala (una sesión, o `@NAME` para una sala directa) y `chat post` escribe.
 `chat send-file` comparte un archivo de hasta 25 MB, que los lectores ven con su nombre y tamaño;
 `chat save ID` lo copia en un directorio tuyo y nunca sobrescribe un archivo. Los invitados aún no
-pueden descargar archivos.
+pueden descargar archivos. `chat clear`, `chat reset` (que pregunta antes, salvo que des `--yes`) y
+`chat who` hacen lo mismo que los comandos del mismo nombre. Cada reset queda en el registro de
+invitados.
 
-Los mensajes se guardan en `chat/` en el directorio de estado, hasta 1000 por sala durante 30 días,
-y cada persona puede escribir 30 mensajes por minuto en una sala. El chat es entre las personas de
-una máquina; sus salas no se comparten con otros hosts.
+Los mensajes se guardan en `chat/` en el directorio de estado, hasta 1000 por sala durante 30 días.
+Los mensajes más antiguos ya no se muestran, y se eliminan del archivo cuando alguien escribe en la
+sala. Otros límites se definen en la configuración; reinicia `switchboard serve --ssh` tras
+cambiarlos:
+
+```toml
+[chat]
+name = "dev"       # your name in the chat; defaults to your login name
+keep = 1000        # messages a room keeps; this is the default
+keep_days = 30     # days a room keeps messages; this is the default
+```
+
+Cada persona puede escribir 30 mensajes por minuto en una sala. El chat es entre las personas de una
+máquina; sus salas no se comparten con otros hosts.
 
 ## Limitaciones conocidas
 

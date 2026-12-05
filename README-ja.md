@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e90f90c95e77b411b4826607e2e68144b323f051. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -353,6 +353,9 @@ switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts,
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
+switchboard chat clear ROOM                     # hide the messages of a room from yourself
+switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION` は、screen の完全な ID(`12345.name`)、PID、または一意なセッション名です。設定済みのホスト上のセッションの場合は、`HOST:SESSION` のように先頭にホスト名を付けます。`peek`、`send`、`answer` は、`-w` を指定しない限り、エージェントが報告したウィンドウを使います。
@@ -712,15 +715,25 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 
 - 未読のメッセージがあると、タイトル行に `chat N` が表示され、セッションの行にはそのルームの `+N` が表示されます。チャットを開くまで、それ以外は何も変わりません。
 - `c` は選択したセッションのルームを、入力欄にフォーカスした状態で開きます。ターミナルの幅が 120 桁以上あれば画面の横に、そうでなければ画面の代わりに表示されます。`enter` で送信し、`↑`/`↓` で別のセッションを選ぶとチャットもそれに追従します。`esc` でチャットを閉じます。チャットを開いている間は、それ以外のすべてのキーが文字として入力されるので、数字キーでダイアログに回答してしまうことはありません。
+- `/` で始まる行はコマンドとして扱われ、送信されません。`tab` でコマンド名を補完でき、`/` で始まる行を送りたいときは `//` を使います。`/help`(コマンドの一覧を表示)、`/clear`(そのルームのメッセージを自分にだけ非表示にします。他の人には引き続き表示されます)、`/who`(そのルームを読める人と、そのうちオンラインの人を表示)は、誰でも使えます。`/reset`、`/file PATH`、`/save [NAME]` は、オーナーであるあなただけが使えます。`/reset` は、続けてもう一度 `/reset` を実行するとルームとそのファイルを全員分消去し、あなたが消去したことを記したメモを残します。`/file PATH` はファイルを共有し、`/save [NAME]` は共有されたファイル(`NAME` を省略すると最新のもの)をオーバービューのディレクトリに保存します。
 - `C` は直接のルームを開きます。あなたにとってはゲストごとのルーム、ゲストにとってはあなたとのルームです。`tab` で相手を選びます。
 - チャットを開いている間は、`PgUp`/`PgDn` でチャットをスクロールできます。
 - 名前には、どのステータスにも使われていない色が、ルームで最初に書き込んだ順に割り当てられます。自分の名前は太字で表示されます。ゲストには、オーナーが `(owner)` の印付きで表示されます。
 
 ゲストに見えるのは、閲覧、送信、アタッチのいずれかで共有されたセッションのルームだけで、それ以外は見えません。共有を取り消すと、そのルームはただちに閉じられます。ゲストのメッセージはすべてゲストログに記録されます。チャットでのあなたの名前は、設定の `[chat] name`、なければログイン名です。同じ名前をゲストに付けることはできません。
 
-コマンドラインでは、`switchboard chat` が未読数付きでルームを一覧表示し、`chat ROOM` がルーム(セッション、または直接のルームなら `@NAME`)を表示し、`chat post` が書き込みます。`chat send-file` は最大 25 MB のファイルを共有し、読み手にはその名前とサイズが表示されます。`chat save ID` はそのファイルを自分のディレクトリにコピーし、既存のファイルを上書きすることはありません。ゲストはまだファイルをダウンロードできません。
+コマンドラインでは、`switchboard chat` が未読数付きでルームを一覧表示し、`chat ROOM` がルーム(セッション、または直接のルームなら `@NAME`)を表示し、`chat post` が書き込みます。`chat send-file` は最大 25 MB のファイルを共有し、読み手にはその名前とサイズが表示されます。`chat save ID` はそのファイルを自分のディレクトリにコピーし、既存のファイルを上書きすることはありません。ゲストはまだファイルをダウンロードできません。`chat clear`、`chat reset`(`--yes` を付けない限り、先に確認します)、`chat who` は、同名のコマンドと同じ動作をします。リセットはすべてゲストログに記録されます。
 
-メッセージはステートディレクトリの `chat/` に、ルームごとに最大 1000 件、30 日間保存されます。各人が 1 つのルームに書き込めるのは 1 分あたり 30 件までです。チャットは 1 台のマシンの利用者同士のもので、そのルームが他のホストと共有されることはありません。
+メッセージはステートディレクトリの `chat/` に、ルームごとに最大 1000 件、30 日間保存されます。それより古いメッセージは表示されなくなり、そのルームで誰かが書き込んだときにファイルから削除されます。その他の上限は設定で変更できます。変更後は `switchboard serve --ssh` を再起動してください。
+
+```toml
+[chat]
+name = "dev"       # your name in the chat; defaults to your login name
+keep = 1000        # messages a room keeps; this is the default
+keep_days = 30     # days a room keeps messages; this is the default
+```
+
+各人が 1 つのルームに書き込めるのは 1 分あたり 30 件までです。チャットは 1 台のマシンの利用者同士のもので、そのルームが他のホストと共有されることはありません。
 
 ## 既知の制限
 

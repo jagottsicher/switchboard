@@ -38,7 +38,7 @@ func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 		switch msg := msg.(type) {
 		case tea.BatchMsg:
 			queue = append(queue, msg...)
-		case chatLoadedMsg, chatPostedMsg:
+		case chatLoadedMsg, chatPostedMsg, chatDoneMsg:
 			var next tea.Cmd
 			m, next = update(t, m, msg)
 			queue = append(queue, next)
@@ -52,9 +52,20 @@ func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 func chatModel(t *testing.T, width int) (Model, *chat.Store) {
 	t.Helper()
 	setup(t)
-	orig := chatGuestNames
+	orig, origViewers, origAudit, origDir := chatGuestNames, chatViewers, chatAudit, chatWorkDir
 	chatGuestNames = func() []string { return []string{"anna"} }
-	t.Cleanup(func() { chatGuestNames = orig })
+	chatViewers = func() (func(string) []string, error) {
+		return func(session string) []string {
+			if session == "1.a" {
+				return []string{"anna", "tom"}
+			}
+			return nil
+		}, nil
+	}
+	chatAudit = func(room, me string) { t.Errorf("audit of %s by %s without a test that expects it", room, me) }
+	work := t.TempDir()
+	chatWorkDir = func() (string, error) { return work, nil }
+	t.Cleanup(func() { chatGuestNames, chatViewers, chatAudit, chatWorkDir = orig, origViewers, origAudit, origDir })
 	store, err := chat.Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -417,5 +428,36 @@ func TestChatRoomsKeyIgnoresOrder(t *testing.T) {
 	m.chatLoad(false)
 	if m.chat.roomsKey != key {
 		t.Errorf("key changed with the order: %q -> %q", key, m.chat.roomsKey)
+	}
+}
+
+func TestChatShowsAResetAndHidesWhatIClearedOnly(t *testing.T) {
+	m, store := chatModel(t, 100)
+	room := chat.SessionRoom("1.a")
+	store.Post(room, "anna", chat.RoleGuest, "old news")
+	m, cmd := update(t, m, key("c"))
+	m = drain(t, m, cmd)
+	if !strings.Contains(ansi.Strip(m.View()), "old news") {
+		t.Fatalf("not shown:\n%s", ansi.Strip(m.View()))
+	}
+	// Cleared by the owner elsewhere (the command line): hidden here too.
+	if err := store.Clear("jens", room); err != nil {
+		t.Fatal(err)
+	}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	m.chat.changed = time.Time{}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	if v := ansi.Strip(m.View()); strings.Contains(v, "old news") {
+		t.Errorf("a cleared message is shown:\n%s", v)
+	}
+	if _, err := store.Reset(room, "jens"); err != nil {
+		t.Fatal(err)
+	}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens cleared the chat") || strings.Contains(v, "jens: ") {
+		t.Errorf("the reset is not shown as such:\n%s", v)
 	}
 }

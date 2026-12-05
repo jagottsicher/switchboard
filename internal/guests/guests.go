@@ -199,6 +199,18 @@ func (f *File) Access(guest, id string) Access {
 	return best
 }
 
+// Viewers returns the names of the guests who may see the session with the given screen ID,
+// sorted as in the file.
+func (f *File) Viewers(id string) []string {
+	var names []string
+	for _, g := range f.Guests {
+		if f.Access(g.Name, id) >= View {
+			names = append(names, g.Name)
+		}
+	}
+	return names
+}
+
 // Path returns the path of guests.toml.
 func Path() (string, error) {
 	dir, err := conffile.Dir()

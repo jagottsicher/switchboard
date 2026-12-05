@@ -89,7 +89,28 @@ type Config struct {
 type Chat struct {
 	// Name is the name of the owner in the chat; empty means the login name.
 	Name string `toml:"name"`
+	// Keep is how many messages a room keeps; 0 means the default of the chat.
+	Keep int `toml:"keep"`
+	// KeepDays is for how many days a room keeps messages; 0 means the default of the chat.
+	KeepDays int `toml:"keep_days"`
 }
+
+// maxChatKeep bounds Keep and KeepDays, so that a typo cannot make every reader load millions
+// of messages.
+const maxChatKeep = 100000
+
+func (c Chat) validate() error {
+	if c.Keep < 0 || c.Keep > maxChatKeep {
+		return fmt.Errorf("chat: keep %d must be between 1 and %d, or 0 for the default", c.Keep, maxChatKeep)
+	}
+	if c.KeepDays < 0 || c.KeepDays > maxChatKeep {
+		return fmt.Errorf("chat: keep_days %d must be between 1 and %d, or 0 for the default", c.KeepDays, maxChatKeep)
+	}
+	return nil
+}
+
+// KeepFor returns for how long a room keeps messages, or 0 for the default of the chat.
+func (c Chat) KeepFor() time.Duration { return time.Duration(c.KeepDays) * 24 * time.Hour }
 
 // Talk configures the relay of messages between hosts.
 type Talk struct {
@@ -355,6 +376,9 @@ func load(path string) (Config, error) {
 		if err := p.validate(); err != nil {
 			return Config{}, fmt.Errorf("%s: start profile %d: %w", path, i+1, err)
 		}
+	}
+	if err := c.Chat.validate(); err != nil {
+		return Config{}, fmt.Errorf("%s: %w", path, err)
 	}
 	if strings.ContainsAny(c.Talk.Name, ": \t/") {
 		return Config{}, fmt.Errorf("%s: talk: name %q must not contain colons, spaces or slashes", path, c.Talk.Name)
