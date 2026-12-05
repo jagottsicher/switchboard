@@ -220,10 +220,10 @@ func TestExampleCoversEverySetting(t *testing.T) {
 	for _, key := range []string{
 		"name", "ssh", "binary", // [[host]]
 		"on", "delay", "bell", "desktop", "ntfy", "ntfy_token", "command", // [notify]
-		"env",    // [[start.profile]], on top of name and command, already listed above
-		"colors", // [overview]
-		"listen", // [guests]
-		"relay",  // [talk], on top of name, already listed above
+		"env",               // [[start.profile]], on top of name and command, already listed above
+		"colors",            // [overview]
+		"listen",            // [guests]
+		"relay",             // [talk], on top of name, already listed above
 		"keep", "keep_days", // [chat]
 	} {
 		if !strings.Contains(Example, "#"+key+" = ") && !strings.Contains(Example, "#"+key+"=") {
@@ -285,10 +285,10 @@ func TestChatRetention(t *testing.T) {
 	path := filepath.Join(dir, "config.toml")
 	for text, want := range map[string]string{
 		"[chat]\nkeep = 50\nkeep_days = 7\n": "",
-		"[chat]\nkeep = 0\n":                  "",
-		"[chat]\nkeep = -1\n":                 "keep -1",
-		"[chat]\nkeep_days = -3\n":            "keep_days -3",
-		"[chat]\nkeep = 100001\n":             "keep 100001",
+		"[chat]\nkeep = 0\n":                 "",
+		"[chat]\nkeep = -1\n":                "keep -1",
+		"[chat]\nkeep_days = -3\n":           "keep_days -3",
+		"[chat]\nkeep = 100001\n":            "keep 100001",
 	} {
 		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 			t.Fatal(err)
