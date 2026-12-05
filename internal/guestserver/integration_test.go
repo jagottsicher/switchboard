@@ -324,8 +324,15 @@ func TestGuestChatThroughOpenSSH(t *testing.T) {
 			t.Fatalf("the answer did not arrive: %+v", msgs)
 		}
 	}
-	if ev := w.events(); !strings.Contains(ev, "chat") {
-		t.Errorf("audit log: %s", ev)
+	// The overview logs the message right after posting it, so the log may lag a moment.
+	for end := time.Now().Add(5 * time.Second); ; time.Sleep(50 * time.Millisecond) {
+		ev := w.events()
+		if strings.Contains(ev, "chat") {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatalf("audit log: %s", ev)
+		}
 	}
 	// The room of a session that is not shared stays closed to the guest.
 	w.chat.Post(chat.SessionRoom(w.hidden.ID), "jens", chat.RoleOwner, "secret")
