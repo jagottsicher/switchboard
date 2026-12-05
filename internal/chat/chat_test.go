@@ -433,3 +433,21 @@ func TestResetClearsForEveryone(t *testing.T) {
 		t.Error("reset of an invalid room")
 	}
 }
+
+func TestReadShowsNoMoreThanTheRoomKeeps(t *testing.T) {
+	s := testStore(t)
+	room := SessionRoom("1.a")
+	s.SetRetention(5, 0)
+	for i := range 10 {
+		if _, err := s.Post(room, "jens", RoleOwner, fmt.Sprint("m", i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	msgs, err := s.Read(room, 0)
+	if err != nil || len(msgs) != 5 || msgs[0].Text != "m5" || msgs[4].Text != "m9" {
+		t.Errorf("read %d messages, %+v, %v", len(msgs), msgs, err)
+	}
+	if n, _ := s.Unread("anna", []string{room}); n[room] != 5 {
+		t.Errorf("unread %v", n)
+	}
+}

@@ -377,7 +377,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom -->
 <g id="node3" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom</title>
-<g id="a_node3"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom | defined in chat_cmd.go:308&#10;at chat_cmd.go:320: calling [(github.com/jagottsicher/switchboard/internal/host.Local).Close]&#10;at chat_cmd.go:312: calling [fmt.Errorf]&#10;at chat_cmd.go:310: calling [github.com/jagottsicher/switchboard/internal/chat.CleanName]&#10;at chat_cmd.go:314: calling [github.com/jagottsicher/switchboard/internal/chat.DirectRoom]&#10;at chat_cmd.go:325: calling [github.com/jagottsicher/switchboard/internal/chat.SessionRoom]&#10;at chat_cmd.go:316: calling [github.com/jagottsicher/switchboard/internal/chat.ValidRoom]&#10;at chat_cmd.go:319: calling [github.com/jagottsicher/switchboard/internal/host.NewLocal]&#10;at chat_cmd.go:309: calling [strings.CutPrefix]&#10;at chat_cmd.go:321: calling [(github.com/jagottsicher/switchboard/internal/host.Local).Find]">
+<g id="a_node3"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom | defined in chat_cmd.go:312&#10;at chat_cmd.go:324: calling [(github.com/jagottsicher/switchboard/internal/host.Local).Close]&#10;at chat_cmd.go:316: calling [fmt.Errorf]&#10;at chat_cmd.go:314: calling [github.com/jagottsicher/switchboard/internal/chat.CleanName]&#10;at chat_cmd.go:318: calling [github.com/jagottsicher/switchboard/internal/chat.DirectRoom]&#10;at chat_cmd.go:329: calling [github.com/jagottsicher/switchboard/internal/chat.SessionRoom]&#10;at chat_cmd.go:320: calling [github.com/jagottsicher/switchboard/internal/chat.ValidRoom]&#10;at chat_cmd.go:323: calling [github.com/jagottsicher/switchboard/internal/host.NewLocal]&#10;at chat_cmd.go:313: calling [strings.CutPrefix]&#10;at chat_cmd.go:325: calling [(github.com/jagottsicher/switchboard/internal/host.Local).Find]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M7324.5483,-292.4C7324.5483,-292.4 7267.4517,-292.4 7267.4517,-292.4 7261.4517,-292.4 7255.4517,-286.4 7255.4517,-280.4 7255.4517,-280.4 7255.4517,-268.4 7255.4517,-268.4 7255.4517,-262.4 7261.4517,-256.4 7267.4517,-256.4 7267.4517,-256.4 7324.5483,-256.4 7324.5483,-256.4 7330.5483,-256.4 7336.5483,-262.4 7336.5483,-268.4 7336.5483,-268.4 7336.5483,-280.4 7336.5483,-280.4 7336.5483,-286.4 7330.5483,-292.4 7324.5483,-292.4"/>
 <text text-anchor="middle" x="7296" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">chatRoom</text>
 </a>
@@ -395,7 +395,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;fmt.Errorf -->
 <g id="edge6" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;fmt.Errorf</title>
-<g id="a_edge6"><a xlink:title="at chat_cmd.go:312: calling [fmt.Errorf]">
+<g id="a_edge6"><a xlink:title="at chat_cmd.go:316: calling [fmt.Errorf]">
 <path fill="none" stroke="#8b4513" d="M7264.9035,-256.3627C7257.9106,-253.1055 7250.372,-250.1814 7243,-248.4 7215.4548,-241.7437 5228.3883,-223.9888 5203,-211.4 5191.5028,-205.6991 5182.1793,-195.201 5175.2639,-185.0275"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="5178.0785,-182.9269 5169.8126,-176.2993 5172.1414,-186.6351 5178.0785,-182.9269"/>
 </a>
@@ -413,7 +413,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.CleanName -->
 <g id="edge7" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.CleanName</title>
-<g id="a_edge7"><a xlink:title="at chat_cmd.go:310: calling [github.com/jagottsicher/switchboard/internal/chat.CleanName]">
+<g id="a_edge7"><a xlink:title="at chat_cmd.go:314: calling [github.com/jagottsicher/switchboard/internal/chat.CleanName]">
 <path fill="none" stroke="#8b4513" d="M7269.8517,-256.3757C7252.5124,-244.1511 7229.457,-227.3689 7210,-211.4 7199.249,-202.5764 7187.8779,-192.3588 7178.0795,-183.2508"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7180.2875,-180.523 7170.6005,-176.232 7175.4973,-185.6273 7180.2875,-180.523"/>
 </a>
@@ -431,7 +431,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.DirectRoom -->
 <g id="edge8" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.DirectRoom</title>
-<g id="a_edge8"><a xlink:title="at chat_cmd.go:314: calling [github.com/jagottsicher/switchboard/internal/chat.DirectRoom]">
+<g id="a_edge8"><a xlink:title="at chat_cmd.go:318: calling [github.com/jagottsicher/switchboard/internal/chat.DirectRoom]">
 <path fill="none" stroke="#8b4513" d="M7291.7813,-256.2438C7287.4222,-237.4835 7280.5608,-207.9543 7275.5064,-186.2015"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7278.8617,-185.1771 7273.1891,-176.2288 7272.0433,-186.7614 7278.8617,-185.1771"/>
 </a>
@@ -449,7 +449,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.SessionRoom -->
 <g id="edge9" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.SessionRoom</title>
-<g id="a_edge9"><a xlink:title="at chat_cmd.go:325: calling [github.com/jagottsicher/switchboard/internal/chat.SessionRoom]">
+<g id="a_edge9"><a xlink:title="at chat_cmd.go:329: calling [github.com/jagottsicher/switchboard/internal/chat.SessionRoom]">
 <path fill="none" stroke="#8b4513" d="M7332.0942,-256.3299C7354.5678,-244.5413 7383.7174,-228.257 7408,-211.4 7420.3964,-202.7944 7433.2659,-192.2555 7444.1169,-182.8345"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7446.4384,-185.4539 7451.6259,-176.2158 7441.8097,-180.2026 7446.4384,-185.4539"/>
 </a>
@@ -467,7 +467,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.ValidRoom -->
 <g id="edge10" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.ValidRoom</title>
-<g id="a_edge10"><a xlink:title="at chat_cmd.go:316: calling [github.com/jagottsicher/switchboard/internal/chat.ValidRoom]">
+<g id="a_edge10"><a xlink:title="at chat_cmd.go:320: calling [github.com/jagottsicher/switchboard/internal/chat.ValidRoom]">
 <path fill="none" stroke="#8b4513" d="M7329.6613,-256.281C7335.9677,-253.3507 7342.5936,-250.571 7349,-248.4 7428.4145,-221.4881 7459.4002,-249.6856 7534,-211.4 7547.2435,-204.6033 7559.6271,-193.829 7569.4458,-183.7486"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7572.1726,-185.9563 7576.426,-176.2527 7567.0497,-181.1858 7572.1726,-185.9563"/>
 </a>
@@ -485,7 +485,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;(github.com/jagottsicher/switchboard/internal/host.Local).Close -->
 <g id="edge4" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;(github.com/jagottsicher/switchboard/internal/host.Local).Close</title>
-<g id="a_edge4"><a xlink:title="at chat_cmd.go:320: calling [(github.com/jagottsicher/switchboard/internal/host.Local).Close]">
+<g id="a_edge4"><a xlink:title="at chat_cmd.go:324: calling [(github.com/jagottsicher/switchboard/internal/host.Local).Close]">
 <path fill="none" stroke="#8b4513" d="M7264.9202,-256.2926C7257.9263,-253.0398 7250.383,-250.1352 7243,-248.4 7220.6909,-243.1567 664.469,-219.4169 643,-211.4 633.1239,-207.7121 623.7561,-201.681 615.4341,-194.9782"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="605.3729,-180.6063 595.7097,-176.2619 600.5546,-185.6841 605.3729,-180.6063"/>
 <polyline fill="none" stroke="#8b4513" points="602.9637,-183.1452 606.5907,-186.5868 "/>
@@ -505,7 +505,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;(github.com/jagottsicher/switchboard/internal/host.Local).Find -->
 <g id="edge5" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;(github.com/jagottsicher/switchboard/internal/host.Local).Find</title>
-<g id="a_edge5"><a xlink:title="at chat_cmd.go:321: calling [(github.com/jagottsicher/switchboard/internal/host.Local).Find]">
+<g id="a_edge5"><a xlink:title="at chat_cmd.go:325: calling [(github.com/jagottsicher/switchboard/internal/host.Local).Find]">
 <path fill="none" stroke="#8b4513" d="M7264.9153,-256.3136C7257.9216,-253.0595 7250.3798,-250.1491 7243,-248.4 7159.2605,-228.5529 4231.0578,-219.9045 4145,-219.4 4121.5003,-219.2622 782.89,-219.9486 761,-211.4 746.4566,-205.7205 733.3409,-194.5121 723.2758,-183.842"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="725.7771,-181.3882 716.5092,-176.2544 720.5528,-186.0473 725.7771,-181.3882"/>
 </a>
@@ -523,7 +523,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/host.NewLocal -->
 <g id="edge11" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;github.com/jagottsicher/switchboard/internal/host.NewLocal</title>
-<g id="a_edge11"><a xlink:title="at chat_cmd.go:319: calling [github.com/jagottsicher/switchboard/internal/host.NewLocal]">
+<g id="a_edge11"><a xlink:title="at chat_cmd.go:323: calling [github.com/jagottsicher/switchboard/internal/host.NewLocal]">
 <path fill="none" stroke="#8b4513" d="M7264.9211,-256.289C7257.9271,-253.0364 7250.3836,-250.1329 7243,-248.4 7166.7107,-230.4957 1679.3604,-220.92 1601,-220.4 1585.9581,-220.3002 531.8676,-217.2271 518,-211.4 504.4952,-205.7253 492.6352,-194.7836 483.5778,-184.2915"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="486.2351,-182.0115 477.217,-176.4505 480.7989,-186.4215 486.2351,-182.0115"/>
 </a>
@@ -541,7 +541,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;strings.CutPrefix -->
 <g id="edge12" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatRoom&#45;&gt;strings.CutPrefix</title>
-<g id="a_edge12"><a xlink:title="at chat_cmd.go:309: calling [strings.CutPrefix]">
+<g id="a_edge12"><a xlink:title="at chat_cmd.go:313: calling [strings.CutPrefix]">
 <path fill="none" stroke="#8b4513" d="M7262.9697,-256.3702C7256.4873,-253.3585 7249.6368,-250.527 7243,-248.4 7167.923,-224.3386 7146.4832,-226.876 7068,-219.4 7033.5888,-216.1221 6788.6847,-225.2187 6757,-211.4 6743.8288,-205.6556 6732.2844,-194.856 6723.4405,-184.4801"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6725.9242,-181.9816 6716.9473,-176.3543 6720.4557,-186.3515 6725.9242,-181.9816"/>
 </a>
@@ -550,7 +550,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatStore -->
 <g id="node4" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatStore</title>
-<g id="a_node4"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.chatStore | defined in chat_cmd.go:283&#10;at chat_cmd.go:293: calling [github.com/jagottsicher/switchboard/cmd/switchboard.ownerName]&#10;at chat_cmd.go:288: calling [github.com/jagottsicher/switchboard/internal/chat.Open]&#10;at chat_cmd.go:284: calling [github.com/jagottsicher/switchboard/internal/config.Load]&#10;at chat_cmd.go:292: calling [(*github.com/jagottsicher/switchboard/internal/chat.Store).SetRetention]&#10;at chat_cmd.go:292: calling [(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor]">
+<g id="a_node4"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.chatStore | defined in chat_cmd.go:287&#10;at chat_cmd.go:297: calling [github.com/jagottsicher/switchboard/cmd/switchboard.ownerName]&#10;at chat_cmd.go:292: calling [github.com/jagottsicher/switchboard/internal/chat.Open]&#10;at chat_cmd.go:288: calling [github.com/jagottsicher/switchboard/internal/config.Load]&#10;at chat_cmd.go:296: calling [(*github.com/jagottsicher/switchboard/internal/chat.Store).SetRetention]&#10;at chat_cmd.go:296: calling [(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M6193.3683,-408.6C6193.3683,-408.6 6140.6317,-408.6 6140.6317,-408.6 6134.6317,-408.6 6128.6317,-402.6 6128.6317,-396.6 6128.6317,-396.6 6128.6317,-384.6 6128.6317,-384.6 6128.6317,-378.6 6134.6317,-372.6 6140.6317,-372.6 6140.6317,-372.6 6193.3683,-372.6 6193.3683,-372.6 6199.3683,-372.6 6205.3683,-378.6 6205.3683,-384.6 6205.3683,-384.6 6205.3683,-396.6 6205.3683,-396.6 6205.3683,-402.6 6199.3683,-408.6 6193.3683,-408.6"/>
 <text text-anchor="middle" x="6167" y="-386.4" font-family="Verdana" font-size="14.00" fill="#000000">chatStore</text>
 </a>
@@ -559,7 +559,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.ownerName -->
 <g id="node80" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.ownerName</title>
-<g id="a_node80"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.ownerName | defined in chat_cmd.go:298&#10;at chat_cmd.go:301: calling [errors.New]&#10;at chat_cmd.go:299: calling [github.com/jagottsicher/switchboard/internal/chat.OwnerName]">
+<g id="a_node80"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.ownerName | defined in chat_cmd.go:302&#10;at chat_cmd.go:305: calling [errors.New]&#10;at chat_cmd.go:303: calling [github.com/jagottsicher/switchboard/internal/chat.OwnerName]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M6735.4091,-292.4C6735.4091,-292.4 6666.5909,-292.4 6666.5909,-292.4 6660.5909,-292.4 6654.5909,-286.4 6654.5909,-280.4 6654.5909,-280.4 6654.5909,-268.4 6654.5909,-268.4 6654.5909,-262.4 6660.5909,-256.4 6666.5909,-256.4 6666.5909,-256.4 6735.4091,-256.4 6735.4091,-256.4 6741.4091,-256.4 6747.4091,-262.4 6747.4091,-268.4 6747.4091,-268.4 6747.4091,-280.4 6747.4091,-280.4 6747.4091,-286.4 6741.4091,-292.4 6735.4091,-292.4"/>
 <text text-anchor="middle" x="6701" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">ownerName</text>
 </a>
@@ -568,7 +568,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.ownerName -->
 <g id="edge15" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.ownerName</title>
-<g id="a_edge15"><a xlink:title="at chat_cmd.go:293: calling [github.com/jagottsicher/switchboard/cmd/switchboard.ownerName]">
+<g id="a_edge15"><a xlink:title="at chat_cmd.go:297: calling [github.com/jagottsicher/switchboard/cmd/switchboard.ownerName]">
 <path fill="none" stroke="#000000" d="M6205.3799,-388.4417C6304.0433,-382.4319 6564.2176,-363.5372 6642,-327.6 6656.0044,-321.1297 6669.0342,-310.1575 6679.2677,-299.8526"/>
 <polygon fill="#000000" stroke="#000000" points="6681.8593,-302.2062 6686.199,-292.5409 6676.7791,-297.3904 6681.8593,-302.2062"/>
 </a>
@@ -586,7 +586,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;(*github.com/jagottsicher/switchboard/internal/chat.Store).SetRetention -->
 <g id="edge13" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;(*github.com/jagottsicher/switchboard/internal/chat.Store).SetRetention</title>
-<g id="a_edge13"><a xlink:title="at chat_cmd.go:292: calling [(*github.com/jagottsicher/switchboard/internal/chat.Store).SetRetention]">
+<g id="a_edge13"><a xlink:title="at chat_cmd.go:296: calling [(*github.com/jagottsicher/switchboard/internal/chat.Store).SetRetention]">
 <path fill="none" stroke="#8b4513" d="M6205.5498,-388.7895C6422.247,-378.6079 7479.1038,-328.8944 7483,-327.6 7575.0563,-297.016 7664.8056,-222.5162 7707.7501,-183.2949"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7710.2432,-185.7568 7715.2142,-176.4006 7705.4935,-180.6148 7710.2432,-185.7568"/>
 </a>
@@ -604,7 +604,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.Open -->
 <g id="edge16" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.Open</title>
-<g id="a_edge16"><a xlink:title="at chat_cmd.go:288: calling [github.com/jagottsicher/switchboard/internal/chat.Open]">
+<g id="a_edge16"><a xlink:title="at chat_cmd.go:292: calling [github.com/jagottsicher/switchboard/internal/chat.Open]">
 <path fill="none" stroke="#8b4513" d="M6205.6216,-386.841C6314.1211,-376.4628 6630.9918,-347.4014 6895,-335.6 6902.965,-335.244 7463.4017,-333.2769 7469,-327.6 7493.7161,-302.537 7486.2693,-279.0726 7469,-248.4 7453.4436,-220.7697 7431.5083,-232.6789 7408,-211.4 7399.4302,-203.6429 7391.4503,-193.8252 7384.9078,-184.7416"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7387.67,-182.5824 7379.1031,-176.3487 7381.9128,-186.5642 7387.67,-182.5824"/>
 </a>
@@ -622,7 +622,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor -->
 <g id="edge14" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor</title>
-<g id="a_edge14"><a xlink:title="at chat_cmd.go:292: calling [(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor]">
+<g id="a_edge14"><a xlink:title="at chat_cmd.go:296: calling [(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor]">
 <path fill="none" stroke="#8b4513" d="M6128.5146,-387.4964C6016.684,-378.5491 5682.067,-352.2799 5404,-335.6 5385.4565,-334.4877 5253.4674,-336.1978 5237,-327.6 5197.6148,-307.0366 5215.7043,-268.3404 5176,-248.4 5131.9827,-226.2936 3452.2532,-219.9808 3403,-219.4 3387.6257,-219.2187 2310.5357,-216.4117 2296,-211.4 2279.3425,-205.6567 2263.5581,-194.1255 2251.301,-183.2626"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="2253.4938,-180.5227 2243.782,-176.2882 2248.7334,-185.6549 2253.4938,-180.5227"/>
 </a>
@@ -640,7 +640,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;github.com/jagottsicher/switchboard/internal/config.Load -->
 <g id="edge17" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.chatStore&#45;&gt;github.com/jagottsicher/switchboard/internal/config.Load</title>
-<g id="a_edge17"><a xlink:title="at chat_cmd.go:284: calling [github.com/jagottsicher/switchboard/internal/config.Load]">
+<g id="a_edge17"><a xlink:title="at chat_cmd.go:288: calling [github.com/jagottsicher/switchboard/internal/config.Load]">
 <path fill="none" stroke="#8b4513" d="M6128.5587,-388.7929C5948.0377,-380.2291 5192.4312,-343.4857 5174,-327.6 5146.7295,-304.0958 5184.8684,-271.1921 5157,-248.4 5089.005,-192.7904 2073.1167,-251.5689 1995,-211.4 1983.8934,-205.6888 1975.1721,-195.1892 1968.8194,-185.0173"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="1971.8385,-183.2461 1963.846,-176.2913 1965.7569,-186.7123 1971.8385,-183.2461"/>
 </a>
@@ -1072,7 +1072,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat -->
 <g id="node13" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat</title>
-<g id="a_node13"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.formatChat | defined in chat_cmd.go:348&#10;at chat_cmd.go:353: calling [fmt.Sprintf]&#10;at chat_cmd.go:356: calling [fmt.Sprintf]&#10;at chat_cmd.go:359: calling [fmt.Sprintf]&#10;at chat_cmd.go:359: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sizeText]&#10;at chat_cmd.go:362: calling [strings.Repeat]&#10;at chat_cmd.go:361: calling [strings.Split]&#10;at chat_cmd.go:368: calling [(*strings.Builder).String]&#10;at chat_cmd.go:364: calling [(*strings.Builder).WriteString]&#10;at chat_cmd.go:366: calling [(*strings.Builder).WriteString]&#10;at chat_cmd.go:353: calling [(time.Time).Format]&#10;at chat_cmd.go:356: calling [(time.Time).Format]&#10;at chat_cmd.go:353: calling [(time.Time).Local]&#10;at chat_cmd.go:356: calling [(time.Time).Local]">
+<g id="a_node13"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.formatChat | defined in chat_cmd.go:352&#10;at chat_cmd.go:357: calling [fmt.Sprintf]&#10;at chat_cmd.go:360: calling [fmt.Sprintf]&#10;at chat_cmd.go:363: calling [fmt.Sprintf]&#10;at chat_cmd.go:363: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sizeText]&#10;at chat_cmd.go:366: calling [strings.Repeat]&#10;at chat_cmd.go:365: calling [strings.Split]&#10;at chat_cmd.go:372: calling [(*strings.Builder).String]&#10;at chat_cmd.go:368: calling [(*strings.Builder).WriteString]&#10;at chat_cmd.go:370: calling [(*strings.Builder).WriteString]&#10;at chat_cmd.go:357: calling [(time.Time).Format]&#10;at chat_cmd.go:360: calling [(time.Time).Format]&#10;at chat_cmd.go:357: calling [(time.Time).Local]&#10;at chat_cmd.go:360: calling [(time.Time).Local]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M6811.7591,-408.6C6811.7591,-408.6 6748.2409,-408.6 6748.2409,-408.6 6742.2409,-408.6 6736.2409,-402.6 6736.2409,-396.6 6736.2409,-396.6 6736.2409,-384.6 6736.2409,-384.6 6736.2409,-378.6 6742.2409,-372.6 6748.2409,-372.6 6748.2409,-372.6 6811.7591,-372.6 6811.7591,-372.6 6817.7591,-372.6 6823.7591,-378.6 6823.7591,-384.6 6823.7591,-384.6 6823.7591,-396.6 6823.7591,-396.6 6823.7591,-402.6 6817.7591,-408.6 6811.7591,-408.6"/>
 <text text-anchor="middle" x="6780" y="-386.4" font-family="Verdana" font-size="14.00" fill="#000000">formatChat</text>
 </a>
@@ -1081,7 +1081,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.sizeText -->
 <g id="node87" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.sizeText</title>
-<g id="a_node87"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.sizeText | defined in chat_cmd.go:372&#10;at chat_cmd.go:375: calling [fmt.Sprintf]&#10;at chat_cmd.go:377: calling [fmt.Sprintf]&#10;at chat_cmd.go:379: calling [fmt.Sprintf]">
+<g id="a_node87"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.sizeText | defined in chat_cmd.go:376&#10;at chat_cmd.go:379: calling [fmt.Sprintf]&#10;at chat_cmd.go:381: calling [fmt.Sprintf]&#10;at chat_cmd.go:383: calling [fmt.Sprintf]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M6858.9235,-292.4C6858.9235,-292.4 6811.0765,-292.4 6811.0765,-292.4 6805.0765,-292.4 6799.0765,-286.4 6799.0765,-280.4 6799.0765,-280.4 6799.0765,-268.4 6799.0765,-268.4 6799.0765,-262.4 6805.0765,-256.4 6811.0765,-256.4 6811.0765,-256.4 6858.9235,-256.4 6858.9235,-256.4 6864.9235,-256.4 6870.9235,-262.4 6870.9235,-268.4 6870.9235,-268.4 6870.9235,-280.4 6870.9235,-280.4 6870.9235,-286.4 6864.9235,-292.4 6858.9235,-292.4"/>
 <text text-anchor="middle" x="6835" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">sizeText</text>
 </a>
@@ -1090,7 +1090,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.sizeText -->
 <g id="edge45" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.sizeText</title>
-<g id="a_edge45"><a xlink:title="at chat_cmd.go:359: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sizeText]">
+<g id="a_edge45"><a xlink:title="at chat_cmd.go:363: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sizeText]">
 <path fill="none" stroke="#000000" d="M6779.8993,-372.3883C6780.4188,-361.3639 6782.1379,-347.2345 6787,-335.6 6792.3409,-322.8198 6801.1084,-310.4555 6809.6989,-300.2257"/>
 <polygon fill="#000000" stroke="#000000" points="6812.5066,-302.333 6816.4816,-292.512 6807.2498,-297.7106 6812.5066,-302.333"/>
 </a>
@@ -1099,7 +1099,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;fmt.Sprintf -->
 <g id="edge44" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;fmt.Sprintf</title>
-<g id="a_edge44"><a xlink:title="at chat_cmd.go:353: calling [fmt.Sprintf]&#10;at chat_cmd.go:356: calling [fmt.Sprintf]&#10;at chat_cmd.go:359: calling [fmt.Sprintf]">
+<g id="a_edge44"><a xlink:title="at chat_cmd.go:357: calling [fmt.Sprintf]&#10;at chat_cmd.go:360: calling [fmt.Sprintf]&#10;at chat_cmd.go:363: calling [fmt.Sprintf]">
 <path fill="none" stroke="#8b4513" d="M6780.1493,-372.5326C6780.0199,-338.0857 6777.6191,-264.9639 6760,-248.4 6729.8743,-220.0786 6430.3091,-221.1923 6389,-219.4 6363.523,-218.2946 5493.8997,-222.6207 5471,-211.4 5459.476,-205.7533 5450.1486,-195.2633 5443.2375,-185.0811"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="5446.0508,-182.9778 5437.7916,-176.3418 5440.1099,-186.6799 5446.0508,-182.9778"/>
 </a>
@@ -1117,7 +1117,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;(*strings.Builder).String -->
 <g id="edge40" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;(*strings.Builder).String</title>
-<g id="a_edge40"><a xlink:title="at chat_cmd.go:368: calling [(*strings.Builder).String]">
+<g id="a_edge40"><a xlink:title="at chat_cmd.go:372: calling [(*strings.Builder).String]">
 <path fill="none" stroke="#8b4513" d="M6823.8541,-381.1557C6871.266,-369.9515 6942.2003,-349.9521 6958,-327.6 6978.3179,-298.8559 6976.0668,-278.6098 6958,-248.4 6944.0178,-225.0201 6930.369,-226.241 6904,-219.4 6846.0238,-204.359 6421.8113,-230.3722 6365,-211.4 6347.5085,-205.5587 6330.6832,-193.8584 6317.6029,-182.9144"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6319.8069,-180.1924 6309.97,-176.257 6315.2057,-185.4678 6319.8069,-180.1924"/>
 </a>
@@ -1135,7 +1135,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;(*strings.Builder).WriteString -->
 <g id="edge41" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;(*strings.Builder).WriteString</title>
-<g id="a_edge41"><a xlink:title="at chat_cmd.go:364: calling [(*strings.Builder).WriteString]&#10;at chat_cmd.go:366: calling [(*strings.Builder).WriteString]">
+<g id="a_edge41"><a xlink:title="at chat_cmd.go:368: calling [(*strings.Builder).WriteString]&#10;at chat_cmd.go:370: calling [(*strings.Builder).WriteString]">
 <path fill="none" stroke="#8b4513" d="M6824.1685,-383.2824C6878.4676,-373.2812 6965.8063,-353.5782 6985,-327.6 7013.5763,-288.9227 7018.6963,-253.7089 6985,-219.4 6976.3565,-210.5994 6552.8519,-214.8194 6541,-211.4 6520.4486,-205.4706 6499.8584,-193.4384 6483.7674,-182.3146"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6485.4896,-179.2432 6475.3197,-176.2727 6481.4174,-184.9369 6485.4896,-179.2432"/>
 </a>
@@ -1153,7 +1153,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;strings.Repeat -->
 <g id="edge46" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;strings.Repeat</title>
-<g id="a_edge46"><a xlink:title="at chat_cmd.go:362: calling [strings.Repeat]">
+<g id="a_edge46"><a xlink:title="at chat_cmd.go:366: calling [strings.Repeat]">
 <path fill="none" stroke="#8b4513" d="M6823.7757,-375.7081C6845.7271,-365.7626 6870.29,-350.273 6883,-327.6 6900.2123,-296.8953 6906.343,-274.7466 6883,-248.4 6847.5209,-208.3556 6697.3758,-223.0526 6644,-219.4 6616.1172,-217.4919 6166.1919,-223.5019 6141,-211.4 6129.0989,-205.6829 6119.293,-195.0356 6111.9827,-184.7595"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6114.858,-182.7619 6106.4378,-176.3314 6109.0101,-186.6092 6114.858,-182.7619"/>
 </a>
@@ -1171,7 +1171,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;strings.Split -->
 <g id="edge47" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;strings.Split</title>
-<g id="a_edge47"><a xlink:title="at chat_cmd.go:361: calling [strings.Split]">
+<g id="a_edge47"><a xlink:title="at chat_cmd.go:365: calling [strings.Split]">
 <path fill="none" stroke="#8b4513" d="M6824.0747,-385.3786C6859.5926,-378.5927 6907.3736,-363.0577 6931,-327.6 6950.5186,-298.3072 6949.0668,-278.6098 6931,-248.4 6917.0178,-225.0201 6903.3781,-226.2056 6877,-219.4 6841.6009,-210.2669 6251.5079,-228.1255 6219,-211.4 6207.8947,-205.6862 6199.1736,-195.1863 6192.8207,-185.0148"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6195.8399,-183.2438 6187.847,-176.2893 6189.7585,-186.7103 6195.8399,-183.2438"/>
 </a>
@@ -1189,7 +1189,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;(time.Time).Format -->
 <g id="edge42" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;(time.Time).Format</title>
-<g id="a_edge42"><a xlink:title="at chat_cmd.go:353: calling [(time.Time).Format]&#10;at chat_cmd.go:356: calling [(time.Time).Format]">
+<g id="a_edge42"><a xlink:title="at chat_cmd.go:357: calling [(time.Time).Format]&#10;at chat_cmd.go:360: calling [(time.Time).Format]">
 <path fill="none" stroke="#8b4513" d="M6735.9728,-387.404C6644.5647,-380.4907 6427.6618,-362.6414 6247,-336.6 6225.5169,-333.5033 6214.5467,-342.7463 6199,-327.6 6173.213,-302.4772 6209.735,-271.3542 6182,-248.4 6155.4361,-226.415 4975.4739,-220.1319 4941,-219.4 4917.7232,-218.9058 4543.8804,-219.3562 4522,-211.4 4506.0421,-205.5974 4491.0625,-194.2193 4479.4207,-183.4699"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="4481.5403,-180.6502 4471.9232,-176.2047 4476.6691,-185.6772 4481.5403,-180.6502"/>
 </a>
@@ -1207,7 +1207,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;(time.Time).Local -->
 <g id="edge43" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.formatChat&#45;&gt;(time.Time).Local</title>
-<g id="a_edge43"><a xlink:title="at chat_cmd.go:353: calling [(time.Time).Local]&#10;at chat_cmd.go:356: calling [(time.Time).Local]">
+<g id="a_edge43"><a xlink:title="at chat_cmd.go:357: calling [(time.Time).Local]&#10;at chat_cmd.go:360: calling [(time.Time).Local]">
 <path fill="none" stroke="#8b4513" d="M6736.0141,-388.0686C6613.3545,-380.6583 6273.8753,-357.6275 6234,-327.6 6203.5378,-304.6609 6232.4349,-269.9869 6201,-248.4 6176.8559,-231.8198 5176.282,-220.0357 5147,-219.4 5119.0586,-218.7934 4670.0501,-221.5234 4644,-211.4 4629.277,-205.6785 4615.8187,-194.5784 4605.3962,-183.9913"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="4607.7492,-181.3825 4598.3688,-176.4571 4602.6302,-186.1572 4607.7492,-181.3825"/>
 </a>
@@ -1216,7 +1216,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.guestViewers -->
 <g id="node14" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.guestViewers</title>
-<g id="a_node14"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.guestViewers | defined in chat_cmd.go:262&#10;at chat_cmd.go:267: calling [github.com/jagottsicher/switchboard/internal/guests.Load]&#10;at chat_cmd.go:263: calling [github.com/jagottsicher/switchboard/internal/guests.Path]">
+<g id="a_node14"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.guestViewers | defined in chat_cmd.go:266&#10;at chat_cmd.go:271: calling [github.com/jagottsicher/switchboard/internal/guests.Load]&#10;at chat_cmd.go:267: calling [github.com/jagottsicher/switchboard/internal/guests.Path]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M1326.1882,-292.4C1326.1882,-292.4 1249.8118,-292.4 1249.8118,-292.4 1243.8118,-292.4 1237.8118,-286.4 1237.8118,-280.4 1237.8118,-280.4 1237.8118,-268.4 1237.8118,-268.4 1237.8118,-262.4 1243.8118,-256.4 1249.8118,-256.4 1249.8118,-256.4 1326.1882,-256.4 1326.1882,-256.4 1332.1882,-256.4 1338.1882,-262.4 1338.1882,-268.4 1338.1882,-268.4 1338.1882,-280.4 1338.1882,-280.4 1338.1882,-286.4 1332.1882,-292.4 1326.1882,-292.4"/>
 <text text-anchor="middle" x="1288" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">guestViewers</text>
 </a>
@@ -1234,7 +1234,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.guestViewers&#45;&gt;github.com/jagottsicher/switchboard/internal/guests.Load -->
 <g id="edge48" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.guestViewers&#45;&gt;github.com/jagottsicher/switchboard/internal/guests.Load</title>
-<g id="a_edge48"><a xlink:title="at chat_cmd.go:267: calling [github.com/jagottsicher/switchboard/internal/guests.Load]">
+<g id="a_edge48"><a xlink:title="at chat_cmd.go:271: calling [github.com/jagottsicher/switchboard/internal/guests.Load]">
 <path fill="none" stroke="#8b4513" d="M1287.5313,-256.2438C1287.0491,-237.5688 1286.2915,-208.2225 1285.7306,-186.4986"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="1289.2225,-186.1351 1285.4655,-176.2288 1282.2248,-186.3158 1289.2225,-186.1351"/>
 </a>
@@ -1243,7 +1243,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.guestViewers&#45;&gt;github.com/jagottsicher/switchboard/internal/guests.Path -->
 <g id="edge49" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.guestViewers&#45;&gt;github.com/jagottsicher/switchboard/internal/guests.Path</title>
-<g id="a_edge49"><a xlink:title="at chat_cmd.go:263: calling [github.com/jagottsicher/switchboard/internal/guests.Path]">
+<g id="a_edge49"><a xlink:title="at chat_cmd.go:267: calling [github.com/jagottsicher/switchboard/internal/guests.Path]">
 <path fill="none" stroke="#8b4513" d="M1338.0948,-261.5734C1370.1252,-251.617 1411.2707,-235.4103 1442,-211.4 1451.2321,-204.1865 1459.3137,-194.2423 1465.6901,-184.9019"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="1468.7954,-186.544 1471.2629,-176.2405 1462.9086,-182.7564 1468.7954,-186.544"/>
 </a>
@@ -1990,7 +1990,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset -->
 <g id="node24" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset</title>
-<g id="a_node24"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset | defined in chat_cmd.go:275&#10;at chat_cmd.go:277: calling [github.com/jagottsicher/switchboard/internal/guests.OpenLog]&#10;at chat_cmd.go:276: calling [github.com/jagottsicher/switchboard/internal/state.DefaultDir]&#10;at chat_cmd.go:277: calling [(*github.com/jagottsicher/switchboard/internal/guests.Log).Add]">
+<g id="a_node24"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset | defined in chat_cmd.go:279&#10;at chat_cmd.go:281: calling [github.com/jagottsicher/switchboard/internal/guests.OpenLog]&#10;at chat_cmd.go:280: calling [github.com/jagottsicher/switchboard/internal/state.DefaultDir]&#10;at chat_cmd.go:281: calling [(*github.com/jagottsicher/switchboard/internal/guests.Log).Add]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M1063.9343,-292.4C1063.9343,-292.4 988.0657,-292.4 988.0657,-292.4 982.0657,-292.4 976.0657,-286.4 976.0657,-280.4 976.0657,-280.4 976.0657,-268.4 976.0657,-268.4 976.0657,-262.4 982.0657,-256.4 988.0657,-256.4 988.0657,-256.4 1063.9343,-256.4 1063.9343,-256.4 1069.9343,-256.4 1075.9343,-262.4 1075.9343,-268.4 1075.9343,-268.4 1075.9343,-280.4 1075.9343,-280.4 1075.9343,-286.4 1069.9343,-292.4 1063.9343,-292.4"/>
 <text text-anchor="middle" x="1026" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">logChatReset</text>
 </a>
@@ -2008,7 +2008,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset&#45;&gt;(*github.com/jagottsicher/switchboard/internal/guests.Log).Add -->
 <g id="edge97" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset&#45;&gt;(*github.com/jagottsicher/switchboard/internal/guests.Log).Add</title>
-<g id="a_edge97"><a xlink:title="at chat_cmd.go:277: calling [(*github.com/jagottsicher/switchboard/internal/guests.Log).Add]">
+<g id="a_edge97"><a xlink:title="at chat_cmd.go:281: calling [(*github.com/jagottsicher/switchboard/internal/guests.Log).Add]">
 <path fill="none" stroke="#8b4513" d="M983.6704,-256.3527C977.4105,-253.6853 971.0375,-250.9705 965,-248.4 926.3399,-231.9401 913.3255,-234.1517 878,-211.4 865.8251,-203.5587 853.7901,-193.0917 843.8658,-183.517"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="846.2845,-180.9864 836.7207,-176.4274 841.3541,-185.9554 846.2845,-180.9864"/>
 </a>
@@ -2026,7 +2026,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset&#45;&gt;github.com/jagottsicher/switchboard/internal/guests.OpenLog -->
 <g id="edge98" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset&#45;&gt;github.com/jagottsicher/switchboard/internal/guests.OpenLog</title>
-<g id="a_edge98"><a xlink:title="at chat_cmd.go:277: calling [github.com/jagottsicher/switchboard/internal/guests.OpenLog]">
+<g id="a_edge98"><a xlink:title="at chat_cmd.go:281: calling [github.com/jagottsicher/switchboard/internal/guests.OpenLog]">
 <path fill="none" stroke="#8b4513" d="M1010.8438,-256.2438C994.6851,-236.8866 968.9556,-206.0643 950.6616,-184.1493"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="953.1451,-181.6626 944.0498,-176.2288 947.7713,-186.1485 953.1451,-181.6626"/>
 </a>
@@ -2035,7 +2035,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset&#45;&gt;github.com/jagottsicher/switchboard/internal/state.DefaultDir -->
 <g id="edge99" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.logChatReset&#45;&gt;github.com/jagottsicher/switchboard/internal/state.DefaultDir</title>
-<g id="a_edge99"><a xlink:title="at chat_cmd.go:276: calling [github.com/jagottsicher/switchboard/internal/state.DefaultDir]">
+<g id="a_edge99"><a xlink:title="at chat_cmd.go:280: calling [github.com/jagottsicher/switchboard/internal/state.DefaultDir]">
 <path fill="none" stroke="#8b4513" d="M1062.3586,-256.2706C1070.2986,-253.0638 1078.7875,-250.1833 1087,-248.4 1249.3778,-213.1401 2429.0415,-276.3115 2582,-211.4 2595.612,-205.6234 2607.6776,-194.6693 2616.9322,-184.1953"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="2619.735,-186.2989 2623.4403,-176.3731 2614.3539,-181.8218 2619.735,-186.2989"/>
 </a>
@@ -3045,7 +3045,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newChatResetCmd -->
 <g id="node38" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newChatResetCmd</title>
-<g id="a_node38"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newChatResetCmd | defined in chat_cmd.go:192&#10;at chat_cmd.go:200: calling [github.com/spf13/cobra.ExactArgs]&#10;at chat_cmd.go:227: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at chat_cmd.go:227: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
+<g id="a_node38"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newChatResetCmd | defined in chat_cmd.go:192&#10;at chat_cmd.go:200: calling [github.com/spf13/cobra.ExactArgs]&#10;at chat_cmd.go:231: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at chat_cmd.go:231: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M10652.0912,-176.2C10652.0912,-176.2 10543.9088,-176.2 10543.9088,-176.2 10537.9088,-176.2 10531.9088,-170.2 10531.9088,-164.2 10531.9088,-164.2 10531.9088,-152.2 10531.9088,-152.2 10531.9088,-146.2 10537.9088,-140.2 10543.9088,-140.2 10543.9088,-140.2 10652.0912,-140.2 10652.0912,-140.2 10658.0912,-140.2 10664.0912,-146.2 10664.0912,-152.2 10664.0912,-152.2 10664.0912,-164.2 10664.0912,-164.2 10664.0912,-170.2 10658.0912,-176.2 10652.0912,-176.2"/>
 <text text-anchor="middle" x="10598" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newChatResetCmd</text>
 </a>
@@ -3099,7 +3099,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newChatWhoCmd -->
 <g id="node41" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newChatWhoCmd</title>
-<g id="a_node41"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newChatWhoCmd | defined in chat_cmd.go:231&#10;at chat_cmd.go:235: calling [github.com/spf13/cobra.ExactArgs]">
+<g id="a_node41"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newChatWhoCmd | defined in chat_cmd.go:235&#10;at chat_cmd.go:239: calling [github.com/spf13/cobra.ExactArgs]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M9746.205,-176.2C9746.205,-176.2 9641.795,-176.2 9641.795,-176.2 9635.795,-176.2 9629.795,-170.2 9629.795,-164.2 9629.795,-164.2 9629.795,-152.2 9629.795,-152.2 9629.795,-146.2 9635.795,-140.2 9641.795,-140.2 9641.795,-140.2 9746.205,-140.2 9746.205,-140.2 9752.205,-140.2 9758.205,-146.2 9758.205,-152.2 9758.205,-152.2 9758.205,-164.2 9758.205,-164.2 9758.205,-170.2 9752.205,-176.2 9746.205,-176.2"/>
 <text text-anchor="middle" x="9694" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newChatWhoCmd</text>
 </a>
@@ -3180,7 +3180,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newChatResetCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge176" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newChatResetCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge176"><a xlink:title="at chat_cmd.go:227: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge176"><a xlink:title="at chat_cmd.go:231: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M10652.0576,-140.1906C10662.2573,-137.2137 10672.8951,-134.3894 10683,-132.2 10780.2485,-111.1294 10805.7495,-110.3111 10905,-103.2 10938.6943,-100.7859 11480.7572,-105.2767 11513,-95.2 11531.7343,-89.345 11550.0802,-77.4816 11564.37,-66.4406"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="11566.679,-69.0754 11572.2872,-60.0866 11562.2975,-63.6161 11566.679,-69.0754"/>
 </a>
@@ -3207,7 +3207,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newChatResetCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVarP -->
 <g id="edge177" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newChatResetCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVarP</title>
-<g id="a_edge177"><a xlink:title="at chat_cmd.go:227: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
+<g id="a_edge177"><a xlink:title="at chat_cmd.go:231: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
 <path fill="none" stroke="#8b4513" d="M10664.1276,-142.8207C10685.0759,-138.5838 10708.4021,-134.5185 10730,-132.2 11048.8948,-97.9665 11852.3344,-110.4756 12173,-104.2 12375.6673,-100.2337 12434.8833,-153.5821 12629,-95.2 12648.8058,-89.2433 12668.472,-77.2093 12683.7911,-66.0914"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="12685.9351,-68.8584 12691.8277,-60.0534 12681.7304,-63.2618 12685.9351,-68.8584"/>
 </a>
@@ -3243,7 +3243,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newChatWhoCmd&#45;&gt;github.com/spf13/cobra.ExactArgs -->
 <g id="edge181" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newChatWhoCmd&#45;&gt;github.com/spf13/cobra.ExactArgs</title>
-<g id="a_edge181"><a xlink:title="at chat_cmd.go:235: calling [github.com/spf13/cobra.ExactArgs]">
+<g id="a_edge181"><a xlink:title="at chat_cmd.go:239: calling [github.com/spf13/cobra.ExactArgs]">
 <path fill="none" stroke="#8b4513" d="M9741.1148,-140.1075C9750.8684,-136.9832 9761.169,-134.1258 9771,-132.2 9977.6888,-91.7123 10033.5222,-110.8554 10244,-103.2 10263.3496,-102.4962 10923.1264,-102.6456 10941,-95.2 10954.65,-89.5139 10966.7203,-78.5708 10975.9681,-68.0807"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="10978.7795,-70.1734 10982.4691,-60.2418 10973.3914,-65.7049 10978.7795,-70.1734"/>
 </a>
@@ -4845,7 +4845,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.ownerName&#45;&gt;errors.New -->
 <g id="edge308" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.ownerName&#45;&gt;errors.New</title>
-<g id="a_edge308"><a xlink:title="at chat_cmd.go:301: calling [errors.New]">
+<g id="a_edge308"><a xlink:title="at chat_cmd.go:305: calling [errors.New]">
 <path fill="none" stroke="#8b4513" d="M6666.1975,-256.3984C6658.4245,-253.139 6650.0842,-250.205 6642,-248.4 6621.3359,-243.7862 5136.7073,-221.3161 5118,-211.4 5107.1739,-205.6614 5098.721,-195.3025 5092.565,-185.2403"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="5095.4716,-183.2652 5087.555,-176.224 5089.3528,-186.6652 5095.4716,-183.2652"/>
 </a>
@@ -4854,7 +4854,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/chat.OwnerName -->
 <g id="node115" class="node">
 <title>github.com/jagottsicher/switchboard/internal/chat.OwnerName</title>
-<g id="a_node115"><a xlink:title="github.com/jagottsicher/switchboard/internal/chat.OwnerName | defined in chat.go:562">
+<g id="a_node115"><a xlink:title="github.com/jagottsicher/switchboard/internal/chat.OwnerName | defined in chat.go:566">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M7069.516,-176.2C7069.516,-176.2 6998.484,-176.2 6998.484,-176.2 6992.484,-176.2 6986.484,-170.2 6986.484,-164.2 6986.484,-164.2 6986.484,-152.2 6986.484,-152.2 6986.484,-146.2 6992.484,-140.2 6998.484,-140.2 6998.484,-140.2 7069.516,-140.2 7069.516,-140.2 7075.516,-140.2 7081.516,-146.2 7081.516,-152.2 7081.516,-152.2 7081.516,-164.2 7081.516,-164.2 7081.516,-170.2 7075.516,-176.2 7069.516,-176.2"/>
 <text text-anchor="middle" x="7034" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">OwnerName</text>
 </a>
@@ -4863,7 +4863,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.ownerName&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.OwnerName -->
 <g id="edge309" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.ownerName&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.OwnerName</title>
-<g id="a_edge309"><a xlink:title="at chat_cmd.go:299: calling [github.com/jagottsicher/switchboard/internal/chat.OwnerName]">
+<g id="a_edge309"><a xlink:title="at chat_cmd.go:303: calling [github.com/jagottsicher/switchboard/internal/chat.OwnerName]">
 <path fill="none" stroke="#8b4513" d="M6747.6315,-259.3823C6760.3312,-255.5447 6774.1343,-251.6025 6787,-248.4 6869.6368,-227.8305 6898.8469,-249.5137 6975,-211.4 6988.6962,-204.5452 7001.6118,-193.6271 7011.8469,-183.4606"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7014.3713,-185.8849 7018.7987,-176.2595 7009.3352,-181.0231 7014.3713,-185.8849"/>
 </a>
@@ -5061,7 +5061,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.roomLabel -->
 <g id="node84" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.roomLabel</title>
-<g id="a_node84"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.roomLabel | defined in chat_cmd.go:330&#10;at chat_cmd.go:334: calling [github.com/jagottsicher/switchboard/internal/chat.Members]&#10;at chat_cmd.go:331: calling [github.com/jagottsicher/switchboard/internal/chat.Session]">
+<g id="a_node84"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.roomLabel | defined in chat_cmd.go:334&#10;at chat_cmd.go:338: calling [github.com/jagottsicher/switchboard/internal/chat.Members]&#10;at chat_cmd.go:335: calling [github.com/jagottsicher/switchboard/internal/chat.Session]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M7942.9247,-292.4C7942.9247,-292.4 7881.0753,-292.4 7881.0753,-292.4 7875.0753,-292.4 7869.0753,-286.4 7869.0753,-280.4 7869.0753,-280.4 7869.0753,-268.4 7869.0753,-268.4 7869.0753,-262.4 7875.0753,-256.4 7881.0753,-256.4 7881.0753,-256.4 7942.9247,-256.4 7942.9247,-256.4 7948.9247,-256.4 7954.9247,-262.4 7954.9247,-268.4 7954.9247,-268.4 7954.9247,-280.4 7954.9247,-280.4 7954.9247,-286.4 7948.9247,-292.4 7942.9247,-292.4"/>
 <text text-anchor="middle" x="7912" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">roomLabel</text>
 </a>
@@ -5079,7 +5079,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.roomLabel&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.Members -->
 <g id="edge322" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.roomLabel&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.Members</title>
-<g id="a_edge322"><a xlink:title="at chat_cmd.go:334: calling [github.com/jagottsicher/switchboard/internal/chat.Members]">
+<g id="a_edge322"><a xlink:title="at chat_cmd.go:338: calling [github.com/jagottsicher/switchboard/internal/chat.Members]">
 <path fill="none" stroke="#8b4513" d="M7919.8125,-256.2438C7927.9583,-237.313 7940.8225,-207.4165 7950.2056,-185.6102"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7953.5048,-186.7979 7954.2424,-176.2288 7947.0748,-184.0311 7953.5048,-186.7979"/>
 </a>
@@ -5097,7 +5097,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.roomLabel&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.Session -->
 <g id="edge323" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.roomLabel&#45;&gt;github.com/jagottsicher/switchboard/internal/chat.Session</title>
-<g id="a_edge323"><a xlink:title="at chat_cmd.go:331: calling [github.com/jagottsicher/switchboard/internal/chat.Session]">
+<g id="a_edge323"><a xlink:title="at chat_cmd.go:335: calling [github.com/jagottsicher/switchboard/internal/chat.Session]">
 <path fill="none" stroke="#8b4513" d="M7904.6563,-256.2438C7896.9992,-237.313 7884.9069,-207.4165 7876.0867,-185.6102"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7879.2865,-184.1868 7872.2922,-176.2288 7872.7972,-186.8116 7879.2865,-184.1868"/>
 </a>
@@ -5580,7 +5580,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.sizeText&#45;&gt;fmt.Sprintf -->
 <g id="edge358" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.sizeText&#45;&gt;fmt.Sprintf</title>
-<g id="a_edge358"><a xlink:title="at chat_cmd.go:375: calling [fmt.Sprintf]&#10;at chat_cmd.go:377: calling [fmt.Sprintf]&#10;at chat_cmd.go:379: calling [fmt.Sprintf]">
+<g id="a_edge358"><a xlink:title="at chat_cmd.go:379: calling [fmt.Sprintf]&#10;at chat_cmd.go:381: calling [fmt.Sprintf]&#10;at chat_cmd.go:383: calling [fmt.Sprintf]">
 <path fill="none" stroke="#8b4513" d="M6800.021,-256.3042C6793.4815,-253.3716 6786.6195,-250.5851 6780,-248.4 6717.1776,-227.6625 6699.8162,-226.1019 6634,-219.4 6617.9299,-217.7636 5485.5119,-218.4942 5471,-211.4 5459.4709,-205.7639 5450.1426,-195.2754 5443.2324,-185.0915"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="5446.0454,-182.9877 5437.7876,-176.3501 5440.1038,-186.6886 5446.0454,-182.9877"/>
 </a>

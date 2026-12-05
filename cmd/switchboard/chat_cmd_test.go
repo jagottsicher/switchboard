@@ -110,7 +110,10 @@ func TestChatClearResetAndWho(t *testing.T) {
 		t.Errorf("after clear: %q", out)
 	}
 
-	// reset asks first; anything but y keeps the room.
+	// reset asks first; anything but y keeps the room, and no answer is an error.
+	if _, err := run(t, "", "chat", "reset", room); err == nil || !strings.Contains(err.Error(), "--yes") {
+		t.Errorf("reset without an answer: %v", err)
+	}
 	if out, _ := run(t, "n\n", "chat", "reset", room); !strings.Contains(out, "Nothing was cleared") {
 		t.Errorf("reset n: %q", out)
 	}

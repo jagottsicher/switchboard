@@ -103,13 +103,13 @@
     },
     {
       "path": "cmd/switchboard/chat_cmd.go",
-      "size": 10857,
-      "sha256": "6ecfb600fbfce7fd84b0edc14ba3d03b24c509820a1d5bda0534364eaf012ad0"
+      "size": 11050,
+      "sha256": "0df2355a9075867c0685460b799478553e1c2464a7f85662d24c7a3f2724621a"
     },
     {
       "path": "cmd/switchboard/chat_cmd_test.go",
-      "size": 6195,
-      "sha256": "8ee7dcfb73197a1500ad9a9acc4a56c213c1df09d8daa93e126b360671011e63"
+      "size": 6377,
+      "sha256": "ef975629bf72a4d1a3391f67182247eeada240a8082b990db039f0a9ebe275fc"
     },
     {
       "path": "cmd/switchboard/cli_integration_test.go",
@@ -273,13 +273,13 @@
     },
     {
       "path": "internal/chat/chat.go",
-      "size": 17026,
-      "sha256": "db49b8b553d9961f2f6eb61da9e41e2218bcfdf69beda96fffd48f10d539d554"
+      "size": 17195,
+      "sha256": "80e61737adf9410e9e00927a41a452c84f218dc5e132ea3ec840cb761ff54364"
     },
     {
       "path": "internal/chat/chat_test.go",
-      "size": 13466,
-      "sha256": "d8e64403e62e49a477709cc6a518ef793edabe9fa21b396f072f642376763cc8"
+      "size": 13989,
+      "sha256": "1a084844379e7c73011ad4991c711e1bc84f3d02ecaf4b9651f987527290379c"
     },
     {
       "path": "internal/chat/files.go",
@@ -1875,63 +1875,63 @@
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "newChatWhoCmd",
       "kind": "function",
-      "line": 231
+      "line": 235
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "guestViewers",
       "kind": "function",
-      "line": 262
+      "line": 266
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "logChatReset",
       "kind": "function",
-      "line": 275
+      "line": 279
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "chatStore",
       "kind": "function",
-      "line": 283
+      "line": 287
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "ownerName",
       "kind": "function",
-      "line": 298
+      "line": 302
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "chatRoom",
       "kind": "function",
-      "line": 308
+      "line": 312
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "roomLabel",
       "kind": "function",
-      "line": 330
+      "line": 334
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "formatChat",
       "kind": "function",
-      "line": 348
+      "line": 352
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/chat_cmd.go",
       "name": "sizeText",
       "kind": "function",
-      "line": 372
+      "line": 376
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -1959,7 +1959,7 @@
       "file": "cmd/switchboard/chat_cmd_test.go",
       "name": "TestChatRetentionFromTheConfiguration",
       "kind": "function",
-      "line": 132
+      "line": 135
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -3876,7 +3876,7 @@
       "name": "cleared",
       "kind": "method",
       "receiver": "*Store",
-      "line": 404
+      "line": 408
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -3884,7 +3884,7 @@
       "name": "Clear",
       "kind": "method",
       "receiver": "*Store",
-      "line": 417
+      "line": 421
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -3892,7 +3892,7 @@
       "name": "Reset",
       "kind": "method",
       "receiver": "*Store",
-      "line": 439
+      "line": 443
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -3900,7 +3900,7 @@
       "name": "Rooms",
       "kind": "method",
       "receiver": "*Store",
-      "line": 470
+      "line": 474
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -3908,7 +3908,7 @@
       "name": "MarkRead",
       "kind": "method",
       "receiver": "*Store",
-      "line": 495
+      "line": 499
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -3916,7 +3916,7 @@
       "name": "Unread",
       "kind": "method",
       "receiver": "*Store",
-      "line": 514
+      "line": 518
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -3924,21 +3924,21 @@
       "name": "Changed",
       "kind": "method",
       "receiver": "*Store",
-      "line": 543
+      "line": 547
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
       "file": "internal/chat/chat.go",
       "name": "OwnerName",
       "kind": "function",
-      "line": 562
+      "line": 566
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
       "file": "internal/chat/chat.go",
       "name": "Readers",
       "kind": "function",
-      "line": 579
+      "line": 583
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -3946,7 +3946,7 @@
       "name": "SetClock",
       "kind": "method",
       "receiver": "*Store",
-      "line": 591
+      "line": 595
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -4038,6 +4038,13 @@
       "name": "TestResetClearsForEveryone",
       "kind": "function",
       "line": 389
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/chat",
+      "file": "internal/chat/chat_test.go",
+      "name": "TestReadShowsNoMoreThanTheRoomKeeps",
+      "kind": "function",
+      "line": 437
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/chat",
@@ -17467,5 +17474,5 @@
       "line": 176
     }
   ],
-  "merkle_root": "e7fc5f560bd1447b536585e6a44053173a5c8f9b7ce5152decad0b1326c8f752"
+  "merkle_root": "7756bce53cd508065fa1b505850172d5e1f43c33d55ca3ea9dd1a528b1c2ca2a"
 }

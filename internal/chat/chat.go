@@ -367,8 +367,8 @@ func writeFile(path string, msgs []Msg) error {
 }
 
 // Read returns the last n messages of room, oldest first; all of them if n is 0 or less.
-// Messages older than the room keeps them are left out, even before a post removes them from
-// the file, so that a room nobody writes in does not show them either.
+// Messages older than the room keeps them, and more than it keeps, are left out, even before a
+// post removes them from the file, so that a room nobody writes in does not show them either.
 func (s *Store) Read(room string, n int) ([]Msg, error) {
 	return s.read(room, "", n)
 }
@@ -387,6 +387,10 @@ func (s *Store) read(room, after string, n int) ([]Msg, error) {
 		return nil, err
 	}
 	msgs = msgs[s.expired(msgs):]
+	// The file may hold a few more than the room keeps, until the next post cuts it.
+	if len(msgs) > s.keep {
+		msgs = msgs[len(msgs)-s.keep:]
+	}
 	if after != "" {
 		i := 0
 		for i < len(msgs) && msgs[i].ID <= after {

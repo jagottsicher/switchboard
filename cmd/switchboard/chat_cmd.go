@@ -210,7 +210,11 @@ func newChatResetCmd() *cobra.Command {
 			label := roomLabel(room, me)
 			if !yes {
 				fmt.Fprintf(cmd.OutOrStdout(), "Clear %s for everyone? [y/N] ", label)
-				answer, _ := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
+				answer, err := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
+				if err != nil && strings.TrimSpace(answer) == "" {
+					fmt.Fprintln(cmd.OutOrStdout())
+					return errors.New("no answer, nothing was cleared; give --yes to clear without asking")
+				}
 				if a := strings.ToLower(strings.TrimSpace(answer)); a != "y" && a != "yes" {
 					fmt.Fprintln(cmd.OutOrStdout(), "Nothing was cleared.")
 					return nil
