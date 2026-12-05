@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -34,11 +34,21 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 사용량 한도가 막대로 표시되고(`5h ████▏ 84%`: 블록 하나가 20 %를 나타내며, 80 %부터 주황색, 90 %부터
 빨간색), 화면 내용이 표시 영역보다 많으면 `pgup`으로 위로 스크롤할 수 있다는 안내가 표시됩니다.
 
-움직이는 모습: 한 개발자가 세 대의 머신에서 열두 개의 에이전트를 운영합니다. `tab`은 기다리는 에이전트로 이동하고 숫자 키는 그 대화 상자에 응답하며, `t`로 대신 할
+### 움직이는 모습
+
+한 개발자가 세 대의 머신에서 열두 개의 에이전트를 운영합니다. `tab`은 기다리는 에이전트로 이동하고 숫자 키는 그 대화 상자에 응답하며, `t`로 대신 할
 일을 덧붙입니다. `s`는 작업을 마친 에이전트에게 다음 작업을 주고, `m`은 에이전트끼리 주고받은 메시지를, `h`는 에이전트의 이력을 보여 줍니다. `/`는 필터링하고,
 `M`은 세션의 마우스를 끄며, `n`은 프록시 프로필로 새 에이전트를 시작합니다.
 
 ![움직이는 개요 화면: 세 대의 머신에서 열두 개의 에이전트를 운영하는 개발자가 대화 상자에 응답하고, 새 작업을 맡기고, 에이전트끼리 주고받은 메시지를 읽고, 새 에이전트를 시작합니다](docs/images/demo.svg)
+
+### 사용자 채팅
+
+여러분과 게스트는 개요 화면을 떠나지 않고 세션 화면 바로 옆에서 대화합니다. `c`는 선택한 세션의 대화방을, `C`는 두 사람만의
+대화방을 엽니다. 이름마다 고유한 색이 있고, `/who`는 누가 함께 읽는지 보여 주며, `/`로 시작하는 줄은 명령입니다. 채팅의 내용은
+세션에 입력되지 않으며 에이전트가 읽지도 않습니다. [채팅](#채팅)을 참고하세요.
+
+![소유자와 두 게스트가 기능 브랜치에서 작업 중인 에이전트의 화면 옆에서 채팅합니다](docs/images/chat-demo.svg)
 
 ## 목차
 
@@ -1040,7 +1050,7 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 모든 사람을 위한 대화방이 있고, 각 게스트는 여러분과의 일대일 대화방을 가집니다. 채팅은 사람끼리만 쓰는
 것입니다. 채팅의 내용은 세션에 입력되지 않으며, 에이전트도 읽지 않습니다.
 
-![세션의 screen 화면 옆에 표시된 billing-api의 채팅과 두 게스트의 메시지](docs/images/chat.svg)
+![소유자와 두 게스트가 기능 브랜치에서 작업 중인 에이전트의 화면 옆에서 채팅합니다](docs/images/chat-demo.svg)
 
 - 읽지 않은 메시지가 있으면 제목 줄에 `chat N`이, 세션의 행에는 그 대화방에 대해 `+N`이 표시됩니다. 채팅을 열기
   전까지는 그 밖에 아무것도 바뀌지 않습니다.

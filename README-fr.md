@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -39,13 +39,25 @@ de titre montre les limites d'utilisation du compte de l'agent sous forme de bar
 90 %) et, lorsque l'écran contient plus que ce qui tient, l'indication que `pgup` permet de
 remonter.
 
-En mouvement : un développeur fait tourner douze agents sur trois machines. `tab` passe à un agent
+### En mouvement
+
+Un développeur fait tourner douze agents sur trois machines. `tab` passe à un agent
 qui attend et un chiffre répond à son dialogue, avec `t` pour dire quoi faire à la place. `s` confie
 sa tâche suivante à un agent qui a terminé, `m` affiche les messages que les agents s'échangent, `h`
 l'historique d'un agent, `/` filtre, `M` désactive la souris d'une session et `n` démarre un nouvel
 agent avec un profil de proxy.
 
 ![La vue d'ensemble en mouvement : un développeur avec douze agents sur trois machines répond à leurs dialogues, leur confie de nouvelles tâches, lit les messages qu'ils s'échangent et lance un nouvel agent](docs/images/demo.svg)
+
+### Chat entre utilisateurs
+
+Vos invités et vous discutez juste à côté de l'écran d'une session, sans quitter la vue
+d'ensemble : `c` ouvre le salon de la session sélectionnée et `C` un salon direct à deux. Chaque
+nom a sa propre couleur, `/who` indique qui suit la conversation, et une ligne qui commence par `/`
+est une commande. Rien de ce qui est écrit dans le chat n'est jamais tapé dans une session ni lu
+par un agent. Voir [Chat](#chat).
+
+![Le propriétaire et deux invités discutent à côté de l'écran d'un agent qui travaille dans une branche de fonctionnalité](docs/images/chat-demo.svg)
 
 ## Sommaire
 
@@ -1191,7 +1203,7 @@ salon pour tous ceux qui peuvent la voir, et chaque invité a un salon direct av
 réservé aux personnes : rien de ce qui y est écrit n'est saisi dans une session, et les agents ne
 le lisent pas.
 
-![Le chat de billing-api à côté de l'écran de la session, avec les messages de deux invités](docs/images/chat.svg)
+![Le propriétaire et deux invités discutent à côté de l'écran d'un agent qui travaille dans une branche de fonctionnalité](docs/images/chat-demo.svg)
 
 - La ligne de titre affiche `chat N` lorsque des messages sont non lus, et la ligne d'une session
   `+N` pour son salon. Rien d'autre ne change tant que vous n'ouvrez pas le chat.
