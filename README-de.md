@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1192,8 +1192,8 @@ ist nur für Menschen: Nichts darin wird in eine Session getippt, und Agenten le
 - Eine Zeile, die mit `/` beginnt, ist ein Befehl und wird nicht gesendet; `tab` vervollständigt
   seinen Namen, und `//` sendet eine Zeile, die mit `/` beginnt. Alle können `/help` nutzen, das
   die Befehle auflistet, `/clear`, das die Nachrichten des Raums vor dir verbirgt, während die
-  anderen sie weiter sehen, und `/who`, das auflistet, wer den Raum lesen darf und wer davon online
-  ist. Nur du als Besitzer kannst `/reset` nutzen, das den Raum und seine Dateien nach einem
+  anderen sie weiter sehen, `/who`, das auflistet, wer den Raum lesen darf und wer davon online
+  ist, und `/exit`, das den Chat wie `esc` schließt. Nur du als Besitzer kannst `/reset` nutzen, das den Raum und seine Dateien nach einem
   zweiten `/reset` für alle leert und einen Hinweis hinterlässt, dass du es getan hast, außerdem
   `/file PATH`, das eine Datei teilt, und `/save [NAME]`, das eine geteilte Datei, ohne `NAME` die
   neueste, im Verzeichnis der Übersicht speichert.

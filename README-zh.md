@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -774,7 +774,7 @@ agent 转发以及没有终端的连接。停止响应的访客会被断开连�
 
 - 有未读消息时，标题行显示 `chat N`，会话所在行则为其房间显示 `+N`。在你打开聊天之前，其他一切都不会改变。
 - `c` 打开所选会话的房间，并让输入框获得焦点：终端宽度至少 120 列时显示在它的屏幕旁边，否则代替屏幕显示。`enter` 发送，`↑`/`↓` 选择另一个会话，聊天随之切换，`esc` 关闭聊天。聊天打开期间，其他每个按键都用于输入，因此数字永远不会回答对话框。
-- 以 `/` 开头的行是命令，不会被发送；`tab` 补全命令名，`//` 则发送一条以 `/` 开头的行。所有人都可以使用 `/help`（列出这些命令）、`/clear`（对你隐藏该房间的消息，其他人仍然可以看到）和 `/who`（列出谁可以阅读该房间，以及其中谁在线）。只有你这位所有者可以使用 `/reset`（再输入一次 `/reset` 后，为所有人清空该房间及其文件，并留下一条你执行了此操作的记录）、`/file PATH`（共享一个文件）和 `/save [NAME]`（把共享的文件保存到总览所在的目录中，不带 `NAME` 时保存最新的那个）。
+- 以 `/` 开头的行是命令，不会被发送；`tab` 补全命令名，`//` 则发送一条以 `/` 开头的行。所有人都可以使用 `/help`（列出这些命令）、`/clear`（对你隐藏该房间的消息，其他人仍然可以看到）、`/who`（列出谁可以阅读该房间，以及其中谁在线）和 `/exit`（像 `esc` 一样关闭聊天）。只有你这位所有者可以使用 `/reset`（再输入一次 `/reset` 后，为所有人清空该房间及其文件，并留下一条你执行了此操作的记录）、`/file PATH`（共享一个文件）和 `/save [NAME]`（把共享的文件保存到总览所在的目录中，不带 `NAME` 时保存最新的那个）。
 - `C` 打开私聊房间：你与每位访客，或访客与你。`tab` 选择这个人。
 - 聊天打开时，`PgUp`/`PgDn` 可以滚动聊天内容。
 - 名字以粗体显示，并带有任何状态都不使用的颜色，按各人在房间中首次发言的顺序分配：支持真彩色的终端上是明亮柔和的颜色，256 色终端上是最接近的颜色，16 色终端上是明亮的基本色。访客看到的所有者会标记为 `(owner)`。
