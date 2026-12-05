@@ -301,13 +301,14 @@ func (m *Model) chatRoomChanged() tea.Cmd {
 
 // updateChat handles the keys while the chat input is focused. Every key that is not one of
 // the few below goes to the input, so that typing can never answer a dialog, attach or quit.
+// esc closes the chat at once; up and down select another session, whose room the chat follows.
 func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.Type {
 	case tea.KeyEsc:
-		m.chat.focus = false
-		m.chat.input.Blur()
-		m.mode = modeList
+		m.chatClose()
 		return m, nil
+	case tea.KeyUp, tea.KeyDown:
+		return m.updateList(msg)
 	case tea.KeyEnter:
 		text := strings.TrimSpace(m.chat.input.Value())
 		if text == "" {
@@ -561,7 +562,10 @@ func sizeText(n int64) string {
 
 // chatFooter returns the keys of the footer while the chat input is focused.
 func (m Model) chatFooter() string {
-	keys := [][2]string{{"enter", "send"}, {"esc", "list"}, {"pgup/pgdn", "scroll"}}
+	keys := [][2]string{{"esc", "close"}, {"enter", "send"}, {"pgup/pgdn", "scroll"}}
+	if !m.chat.direct {
+		keys = append(keys, [2]string{"↑↓", "session"})
+	}
 	if m.chat.direct && len(m.chat.people) > 1 {
 		keys = append(keys, [2]string{"tab", "person"})
 	}

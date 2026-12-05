@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1183,10 +1183,9 @@ ist nur für Menschen: Nichts darin wird in eine Session getippt, und Agenten le
 - Die Titelzeile zeigt `chat N`, wenn Nachrichten ungelesen sind, und die Zeile einer Session `+N`
   für ihren Raum. Sonst ändert sich nichts, bis du den Chat öffnest.
 - `c` öffnet den Raum der ausgewählten Session mit fokussierter Eingabe: neben ihrem Bildschirm,
-  wenn das Terminal mindestens 120 Spalten breit ist, sonst an seiner Stelle. `enter` sendet, und
-  `esc` gibt die Tasten an die Liste zurück, wo der Chat der Auswahl folgt; `esc` dort schließt
-  ihn. Solange die Eingabe die Tasten hat, tippt jede Taste, sodass eine Ziffer nie einen Dialog
-  beantwortet.
+  wenn das Terminal mindestens 120 Spalten breit ist, sonst an seiner Stelle. `enter` sendet,
+  `↑`/`↓` wählen eine andere Session, der der Chat folgt, und `esc` schließt den Chat. Solange der
+  Chat offen ist, tippt jede andere Taste, sodass eine Ziffer nie einen Dialog beantwortet.
 - `C` öffnet die direkten Räume: du mit jedem Gast, ein Gast mit dir. `tab` wählt die Person.
 - `PgUp`/`PgDn` scrollen den Chat, solange er offen ist.
 - Namen haben Farben, die kein Status verwendet, vergeben in der Reihenfolge, in der Leute zuerst

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1193,10 +1193,10 @@ le lisent pas.
 - La ligne de titre affiche `chat N` lorsque des messages sont non lus, et la ligne d'une session
   `+N` pour son salon. Rien d'autre ne change tant que vous n'ouvrez pas le chat.
 - `c` ouvre le salon de la session sélectionnée avec le focus sur la saisie : à côté de son écran
-  lorsque le terminal fait au moins 120 colonnes de large, à sa place sinon. `enter` envoie, et
-  `esc` rend les touches à la liste, où le chat suit la sélection ; `esc` à cet endroit le ferme.
-  Tant que la saisie a les touches, chaque touche est tapée, de sorte qu'un chiffre ne répond
-  jamais à un dialogue.
+  lorsque le terminal fait au moins 120 colonnes de large, à sa place sinon. `enter` envoie,
+  `↑`/`↓` sélectionnent une autre session que le chat suit, et `esc` ferme le chat. Tant que le
+  chat est ouvert, toute autre touche est tapée, de sorte qu'un chiffre ne répond jamais à un
+  dialogue.
 - `C` ouvre les salons directs : vous avec chaque invité, un invité avec vous. `tab` choisit la
   personne.
 - `PgUp`/`PgDn` font défiler le chat tant qu'il est ouvert.
