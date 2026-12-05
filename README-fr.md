@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1699eb3c78d0ee476060a0834f723ab10c8587b4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1191,7 +1191,7 @@ salon pour tous ceux qui peuvent la voir, et chaque invité a un salon direct av
 réservé aux personnes : rien de ce qui y est écrit n'est saisi dans une session, et les agents ne
 le lisent pas.
 
-![Le chat de billing-api à côté de l'écran de la session, avec les messages de deux invités](docs/images/chat.svg)
+![Le propriétaire et deux invités discutent à côté de l'écran d'un agent qui travaille dans une branche de fonctionnalité](docs/images/chat-demo.svg)
 
 - La ligne de titre affiche `chat N` lorsque des messages sont non lus, et la ligne d'une session
   `+N` pour son salon. Rien d'autre ne change tant que vous n'ouvrez pas le chat.

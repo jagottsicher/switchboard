@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1699eb3c78d0ee476060a0834f723ab10c8587b4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1181,7 +1181,7 @@ Du und deine Gäste könnt einander schreiben, ohne die Übersicht zu verlassen.
 einen Raum für alle, die sie sehen dürfen, und jeder Gast hat einen direkten Raum mit dir. Der Chat
 ist nur für Menschen: Nichts darin wird in eine Session getippt, und Agenten lesen ihn nicht.
 
-![Der Chat von billing-api neben dem Bildschirm der Session, mit Nachrichten von zwei Gästen](docs/images/chat.svg)
+![Der Besitzer und zwei Gäste chatten neben dem Bildschirm eines Agenten, der in einem Feature-Branch arbeitet](docs/images/chat-demo.svg)
 
 - Die Titelzeile zeigt `chat N`, wenn Nachrichten ungelesen sind, und die Zeile einer Session `+N`
   für ihren Raum. Sonst ändert sich nichts, bis du den Chat öffnest.

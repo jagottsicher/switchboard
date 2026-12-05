@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1699eb3c78d0ee476060a0834f723ab10c8587b4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1040,7 +1040,7 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 모든 사람을 위한 대화방이 있고, 각 게스트는 여러분과의 일대일 대화방을 가집니다. 채팅은 사람끼리만 쓰는
 것입니다. 채팅의 내용은 세션에 입력되지 않으며, 에이전트도 읽지 않습니다.
 
-![세션의 screen 화면 옆에 표시된 billing-api의 채팅과 두 게스트의 메시지](docs/images/chat.svg)
+![소유자와 두 게스트가 기능 브랜치에서 작업 중인 에이전트의 화면 옆에서 채팅합니다](docs/images/chat-demo.svg)
 
 - 읽지 않은 메시지가 있으면 제목 줄에 `chat N`이, 세션의 행에는 그 대화방에 대해 `+N`이 표시됩니다. 채팅을 열기
   전까지는 그 밖에 아무것도 바뀌지 않습니다.

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1699eb3c78d0ee476060a0834f723ab10c8587b4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1164,7 +1164,7 @@ Tú y tus invitados podéis escribiros sin salir de la vista general. Cada sesi�
 para todos los que pueden verla, y cada invitado tiene una sala directa contigo. El chat es solo
 para personas: nada de lo que contiene se escribe en una sesión, y los agentes no lo leen.
 
-![El chat de billing-api junto a la pantalla de la sesión, con mensajes de dos invitados](docs/images/chat.svg)
+![El propietario y dos invitados chatean junto a la pantalla de un agente que trabaja en una rama de funcionalidad](docs/images/chat-demo.svg)
 
 - La línea de título muestra `chat N` cuando hay mensajes sin leer, y la fila de una sesión `+N`
   para su sala. No cambia nada más hasta que abres el chat.
