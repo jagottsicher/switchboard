@@ -613,6 +613,19 @@ adds a text as `t` does in the overview, for example
 | `exited` | The agent session has ended. |
 | `unknown` | The session is marked as an agent, but nothing has been reported yet, or one of its menus is open. |
 
+The commands end with one of these exit statuses, so that scripts can tell the cases apart:
+
+| Status | Meaning |
+|---|---|
+| `0` | Everything worked. |
+| `1` | The command failed. |
+| `2` | Wrong arguments or flags. |
+| `3` | A host could not be reached. |
+| `4` | Part of the work was done and the rest failed, as the messages on stderr say; for example, `list --all` printed the hosts that answered. |
+
+The commands that agents call, `hook`, `statusline` and `mcp`, keep their own statuses, since an agent
+reads some of them as a decision.
+
 ## Agent status
 
 switchboard combines three sources: hooks that the agent runs on its events, messages sent with

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -646,6 +646,19 @@ einer der folgenden:
 | `idle` | Der Agent hat seinen Durchlauf beendet. |
 | `exited` | Die Agenten-Session ist beendet. |
 | `unknown` | Die Session ist als Agent markiert, aber es wurde noch nichts gemeldet, oder eines ihrer Menüs ist offen. |
+
+Die Befehle enden mit einem dieser Exit-Status, damit Skripte die Fälle unterscheiden können:
+
+| Status | Bedeutung |
+|---|---|
+| `0` | Alles hat funktioniert. |
+| `1` | Der Befehl ist fehlgeschlagen. |
+| `2` | Falsche Argumente oder Flags. |
+| `3` | Ein Host war nicht erreichbar. |
+| `4` | Ein Teil der Arbeit wurde erledigt, der Rest ist fehlgeschlagen, wie die Meldungen auf stderr sagen; zum Beispiel hat `list --all` die Hosts ausgegeben, die geantwortet haben. |
+
+Die Befehle, die Agenten aufrufen, `hook`, `statusline` und `mcp`, behalten ihre eigenen Status, weil ein Agent
+einige davon als Entscheidung liest.
 
 ## Agentenstatus
 

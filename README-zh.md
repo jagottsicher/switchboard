@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -421,6 +421,18 @@ switchboard chat who ROOM                       # who may read a room
 | `idle` | 智能体已完成它的这一轮。 |
 | `exited` | 智能体会话已结束。 |
 | `unknown` | 会话已被标记为智能体，但尚未报告任何内容，或者它的某个菜单正处于打开状态。 |
+
+命令以以下退出状态之一结束，以便脚本区分各种情况：
+
+| 状态 | 含义 |
+|---|---|
+| `0` | 一切正常。 |
+| `1` | 命令失败。 |
+| `2` | 参数或选项错误。 |
+| `3` | 无法连接到某台主机。 |
+| `4` | 部分工作已完成，其余失败，详见 stderr 上的消息；例如 `list --all` 输出了已响应的主机。 |
+
+由智能体调用的命令 `hook`、`statusline` 和 `mcp` 保留各自的退出状态，因为智能体会把其中一些状态当作决定来读取。
 
 ## 智能体状态
 

@@ -39,6 +39,7 @@ func newRestoreCmd() *cobra.Command {
 			tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 			failed := false
 			found := false
+			done := false // something was started, shown or forgotten
 			for _, h := range hosts {
 				r, ok := h.(host.Restorer)
 				if !ok {
@@ -53,6 +54,8 @@ func newRestoreCmd() *cobra.Command {
 					if err := r.Forget(names); err != nil {
 						fmt.Fprintf(errOut, "%s%v\n", prefix, err)
 						failed = true
+					} else {
+						done = true
 					}
 				case dryRun:
 					pending, err := r.Restorable()
@@ -63,7 +66,7 @@ func newRestoreCmd() *cobra.Command {
 					}
 					var res []restore.Result
 					for _, e := range restore.Select(pending, names, &res) {
-						found = true
+						found, done = true, true
 						p := restore.PlanFor(e)
 						fmt.Fprintf(tw, "%s%s\t%s\t%s\t%s\n", prefix, e.Name, p.How, p.Dir, p.Command)
 					}
@@ -80,6 +83,7 @@ func newRestoreCmd() *cobra.Command {
 							fmt.Fprintf(errOut, "%s%s: %s\n", prefix, x.Name, x.Error)
 							failed = true
 						default:
+							done = true
 							fmt.Fprintf(tw, "%s%s\t%s\t%s\n", prefix, x.Session, x.Plan.How, x.Plan.Command)
 						}
 						if x.Warning != "" {
@@ -98,8 +102,11 @@ func newRestoreCmd() *cobra.Command {
 			if !found && !forget && !failed {
 				fmt.Fprintln(out, "Nothing to restore.")
 			}
-			if failed {
-				return errors.New("not everything could be done, see above")
+			switch {
+			case failed && done:
+				return partial("not everything could be done, see above")
+			case failed:
+				return errors.New("nothing could be done, see above")
 			}
 			return nil
 		},

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -398,6 +398,18 @@ switchboard chat who ROOM                       # who may read a room
 | `idle` | エージェントがターンを終えました。 |
 | `exited` | エージェントのセッションが終了しました。 |
 | `unknown` | セッションはエージェントとして印が付いていますが、まだ何も報告されていないか、メニューのいずれかが開いています。 |
+
+スクリプトが状況を区別できるように、コマンドは次のいずれかの終了ステータスで終わります。
+
+| ステータス | 意味 |
+|---|---|
+| `0` | すべて成功しました。 |
+| `1` | コマンドが失敗しました。 |
+| `2` | 引数またはフラグが誤っています。 |
+| `3` | ホストに接続できませんでした。 |
+| `4` | 作業の一部は完了し、残りは失敗しました。詳細は stderr のメッセージを参照してください。たとえば `list --all` が応答したホストだけを出力した場合です。 |
+
+エージェントが呼び出すコマンド `hook`、`statusline`、`mcp` は独自の終了ステータスを保ちます。エージェントがその一部を判断として読み取るためです。
 
 ## エージェントのステータス
 

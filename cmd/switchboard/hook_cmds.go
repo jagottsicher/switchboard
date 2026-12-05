@@ -253,8 +253,11 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 				if err != nil {
 					return err
 				}
-				return fmt.Errorf("aider has no hooks; add these lines to its configuration file yourself "+
-					"(remove them to uninstall):\n\n%s", aiderSnippet(c))
+				// Nothing failed: the lines are the answer, on stdout, and the note on stderr.
+				fmt.Fprintln(cmd.ErrOrStderr(), "aider has no hooks; add these lines to its configuration file "+
+					"yourself (remove them to uninstall):")
+				_, err = fmt.Fprint(cmd.OutOrStdout(), aiderSnippet(c))
+				return err
 			}
 			a, err := hook.AgentNamed(agent)
 			if err != nil {

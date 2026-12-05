@@ -54,6 +54,9 @@ func newListCmd() *cobra.Command {
 			// When no host could be listed, an empty list would hide that; when only some
 			// failed, the others are still worth printing, and the warnings name the rest.
 			if failed == len(hosts) {
+				if allOffline(problems) {
+					return fmt.Errorf("none of the %d hosts could be listed (%w)", len(hosts), host.ErrOffline)
+				}
 				return fmt.Errorf("none of the %d hosts could be listed", len(hosts))
 			}
 			if agentsOnly {
@@ -72,11 +75,14 @@ func newListCmd() *cobra.Command {
 				}
 				enc := json.NewEncoder(out)
 				enc.SetIndent("", "  ")
-				return enc.Encode(infos)
+				if err := enc.Encode(infos); err != nil {
+					return err
+				}
+				return partialList(failed)
 			}
 			if len(infos) == 0 {
 				fmt.Fprintln(out, "No screen sessions found.")
-				return nil
+				return partialList(failed)
 			}
 			tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 			fmt.Fprintln(tw, "SESSION\tSCREEN\tSTATUS\tAGE\tGIT\tMESSAGE")
@@ -99,7 +105,10 @@ func newListCmd() *cobra.Command {
 				msg := sessions.Shorten(s.Message, 60)
 				fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key(), screenState, status, since, git, msg)
 			}
-			return tw.Flush()
+			if err := tw.Flush(); err != nil {
+				return err
+			}
+			return partialList(failed)
 		},
 	}
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print JSON")
@@ -107,6 +116,28 @@ func newListCmd() *cobra.Command {
 	cmd.Flags().StringSliceVar(&hostNames, "host", nil, "list the sessions of this configured host (repeatable)")
 	cmd.Flags().BoolVar(&all, "all", false, "list the sessions of this machine and all configured hosts")
 	return cmd
+}
+
+// partialList is the error of a list that left out failed hosts, or nil when none failed.
+func partialList(failed int) error {
+	if failed == 0 {
+		return nil
+	}
+	noun := "hosts"
+	if failed == 1 {
+		noun = "host"
+	}
+	return partial(fmt.Sprintf("%d %s could not be listed, see the warnings above", failed, noun))
+}
+
+// allOffline reports whether every failure in problems is a host that could not be reached.
+func allOffline(problems []host.Problem) bool {
+	for _, p := range problems {
+		if !p.Warn && !errors.Is(p.Err, host.ErrOffline) {
+			return false
+		}
+	}
+	return true
 }
 
 // listHosts returns the hosts that list shows: this machine, the named hosts, or all.

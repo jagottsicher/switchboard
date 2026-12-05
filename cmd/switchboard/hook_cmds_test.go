@@ -86,9 +86,9 @@ func TestHooksInstallAndUninstallKeepOtherSettings(t *testing.T) {
 
 func TestHooksInstallForAiderShowsTheLines(t *testing.T) {
 	isolate(t)
-	_, err := run(t, "", "hooks", "install", "--agent", "aider", "--yes", "--command", "/opt/switchboard hook")
-	if err == nil || !strings.Contains(err.Error(), "notifications_command") {
-		t.Errorf("install --agent aider: %v", err)
+	out, err := run(t, "", "hooks", "install", "--agent", "aider", "--yes", "--command", "/opt/switchboard hook")
+	if err != nil || !strings.Contains(out, "notifications_command") {
+		t.Errorf("install --agent aider: %v\n%s", err, out)
 	}
 }
 

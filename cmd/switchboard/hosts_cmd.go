@@ -39,12 +39,13 @@ func newHostsCmd() *cobra.Command {
 			hosts := host.FromConfig(cfg)
 			defer closeAll(hosts)
 			results := make([]string, len(hosts))
-			failed := false
+			failed, offline := false, true
 			for i, h := range hosts {
 				infos, warn, err := h.List()
 				switch {
 				case err != nil:
 					results[i], failed = "error: "+strings.TrimPrefix(err.Error(), h.Name()+": "), true
+					offline = offline && errors.Is(err, host.ErrOffline)
 				case warn != nil:
 					results[i] = fmt.Sprintf("ok, %d sessions (warning: %v)", len(infos), warn)
 				default:
@@ -56,8 +57,11 @@ func newHostsCmd() *cobra.Command {
 				fmt.Fprintf(tw, "%s\t%s\n", h.Name, results[i])
 			}
 			tw.Flush()
-			if failed {
-				return errors.New("some hosts cannot be reached")
+			switch {
+			case failed && offline:
+				return fmt.Errorf("some hosts cannot be reached (%w)", host.ErrOffline)
+			case failed:
+				return errors.New("some hosts do not work, see above")
 			}
 			return nil
 		},
@@ -106,22 +110,27 @@ func newHostsInstallCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// The host is set up either way; only the configuration here could not be changed,
+			// which the message on stderr tells how to do by hand.
+			errOut := cmd.ErrOrStderr()
 			switch {
 			case !configured:
 				if cfgPath, werr := config.SetHostBinary(name, hc.SSH, target); werr == nil {
 					fmt.Fprintf(out, "\nAdded %s to %s, so its sessions show in the overview.\n", name, cfgPath)
 				} else {
 					cfgPath, _ := config.Path()
-					fmt.Fprintf(out, "\nCould not add it to %s (%v); add it yourself:\n\n"+
+					fmt.Fprintf(errOut, "\nCould not add it to %s (%v); add it yourself:\n\n"+
 						"[[host]]\nname = %q\nbinary = %q\n", cfgPath, werr, name, target)
+					return partial("the host is set up, but the configuration could not be changed")
 				}
 			case hc.Binary != target:
 				if cfgPath, werr := config.SetHostBinary(name, hc.SSH, target); werr == nil {
 					fmt.Fprintf(out, "\nSet binary = %q for %s in %s.\n", target, name, cfgPath)
 				} else {
-					fmt.Fprintf(out, "\nCould not update the configuration (%v); set binary = %q for %s there "+
+					fmt.Fprintf(errOut, "\nCould not update the configuration (%v); set binary = %q for %s there "+
 						"yourself, unless %s is in the PATH of non-interactive ssh sessions on that host.\n",
 						werr, target, name, path.Dir(target))
+					return partial("the host is set up, but the configuration could not be changed")
 				}
 			}
 			return nil
