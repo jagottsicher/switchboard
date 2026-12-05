@@ -12,6 +12,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
 )
@@ -63,7 +64,17 @@ func (s *Store) SetDirectory(d Directory) error {
 	if err != nil {
 		return err
 	}
-	return writeFile(s.directoryPath(), data)
+	old, fresh := s.Directory()
+	if err := writeFile(s.directoryPath(), data); err != nil {
+		return err
+	}
+	// Two relays that serve the same host may decide differently about the same message, and
+	// keep replacing each other's directory.
+	if fresh && old.Relay != "" && old.Relay != d.Relay {
+		return fmt.Errorf("%w: %s sent its directory %s ago", ErrRelayConflict, old.Relay,
+			now().Sub(old.Updated).Round(time.Second))
+	}
+	return nil
 }
 
 // Directory returns the directory the relay last sent, and whether there is a current one.
@@ -108,6 +119,18 @@ func (d Directory) FindRemote(session, host, query string) (RemoteAgent, error) 
 	}
 	return RemoteAgent{}, fmt.Errorf("%s:%s names several sessions; use the full session ID", host, query)
 }
+
+// ErrRefused means that a message from another host breaks a limit, so that it will never be
+// taken. The relay returns it to its sender at once instead of trying again.
+var ErrRefused = errors.New("refused")
+
+// ErrRelayConflict means that another relay sent this machine its directory a short while ago.
+// The new directory is stored all the same, so that a relay can move to another machine.
+var ErrRelayConflict = errors.New("another relay serves this host too")
+
+// ErrTooOld means that the switchboard on another host does not know an operation yet, because
+// it is older than this one.
+var ErrTooOld = errors.New("the switchboard there is too old for this; update it")
 
 // ErrNoRelay means that no relay has told this machine about other hosts lately.
 var ErrNoRelay = errors.New("no relay has told this machine about other hosts lately; messages to other " +
@@ -209,19 +232,39 @@ type Outgoing struct {
 
 // Outbox returns the messages waiting for the relay, oldest first.
 func (s *Store) Outbox() ([]Outgoing, error) {
+	out, _, err := s.OutboxPage("", 0)
+	return out, err
+}
+
+// encodedSize is about how many bytes n bytes of a file take in a protocol line: base64, and a
+// little JSON around it.
+func encodedSize(n int64) int64 { return (n+2)/3*4 + 64 }
+
+// OutboxPage returns the messages waiting for the relay whose ID sorts after after, oldest first,
+// as many as fit into maxBytes in the protocol, but always at least one. more reports that messages
+// were left out for lack of room. A maxBytes of 0 or less means no limit. Paging keeps a few large
+// messages, for instance for a host that is offline, from making the response too large to carry,
+// and from holding up the messages behind them.
+func (s *Store) OutboxPage(after string, maxBytes int64) (out []Outgoing, more bool, err error) {
 	entries, err := os.ReadDir(s.outboxDir())
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil, false, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	var out []Outgoing
+	// The names are the message IDs, which sort by time.
+	var names []string
 	for _, e := range entries {
-		if !strings.HasSuffix(e.Name(), ".json") {
-			continue
+		id, ok := strings.CutSuffix(e.Name(), ".json")
+		if ok && id > after {
+			names = append(names, e.Name())
 		}
-		data, err := os.ReadFile(filepath.Join(s.outboxDir(), e.Name()))
+	}
+	sort.Strings(names)
+	var used int64
+	for _, name := range names {
+		data, err := os.ReadFile(filepath.Join(s.outboxDir(), name))
 		if err != nil {
 			continue
 		}
@@ -229,6 +272,16 @@ func (s *Store) Outbox() ([]Outgoing, error) {
 		if json.Unmarshal(data, &o.Message) != nil {
 			continue
 		}
+		size := int64(len(data))
+		for _, f := range o.Message.Files {
+			if info, err := os.Stat(f); err == nil {
+				size += encodedSize(info.Size())
+			}
+		}
+		if maxBytes > 0 && len(out) > 0 && used+size > maxBytes {
+			return out, true, nil
+		}
+		used += size
 		for _, f := range o.Message.Files {
 			if b, err := os.ReadFile(f); err == nil {
 				o.Files = append(o.Files, File{Name: filepath.Base(f), Data: b})
@@ -236,8 +289,7 @@ func (s *Store) Outbox() ([]Outgoing, error) {
 		}
 		out = append(out, o)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Message.ID < out[j].Message.ID })
-	return out, nil
+	return out, false, nil
 }
 
 // AckOutbox removes the messages with the given IDs from the outbox.
@@ -261,6 +313,9 @@ func (s *Store) Deliver(o Outgoing) (Message, error) {
 	m := o.Message
 	if m.To.Session == "" {
 		return Message{}, errors.New("the message has no receiver")
+	}
+	if err := checkIncoming(o); err != nil {
+		return Message{}, err
 	}
 	list, err := ListSessions()
 	if err != nil {
@@ -351,7 +406,7 @@ func (s *Store) Bounce(session string, m Message, reason string) {
 
 // copyInto copies src into dir and returns the path of the copy.
 func (s *Store) copyInto(dir, src string) (string, error) {
-	data, err := os.ReadFile(src)
+	data, err := readAttachment(src, MaxFileSize)
 	if err != nil {
 		return "", err
 	}
@@ -376,12 +431,47 @@ func (s *Store) writeInto(dir, name string, data []byte) (string, error) {
 // BounceNote is the note for the sender of a message that could not be delivered, to be
 // delivered on the sender's machine.
 func BounceNote(m Message, reason string) Outgoing {
+	// The reason may come from another host: the note must keep the limits of Deliver itself.
+	reason = strings.ToValidUTF8(reason, "?")
+	if len(reason) > 500 {
+		cut := 500
+		for cut > 0 && !utf8.RuneStart(reason[cut]) {
+			cut--
+		}
+		reason = reason[:cut] + "…"
+	}
 	note := Message{ID: newID(), Time: now(), From: Party{Name: systemName}, To: Party{Session: m.From.Session},
 		Text: fmt.Sprintf("Your message %s to %s could not be delivered: %s.", m.ID, m.To.Addr(), reason)}
 	note.Thread = note.ID
+	// A message bounced twice, because its acknowledgement got lost, gets one note: Deliver drops
+	// the second by this ID.
+	note.OrigID = "bounce:" + m.ID
 	// The sender may be waiting for an answer that will not come.
 	note.Wake = true
 	return Outgoing{Message: note}
+}
+
+// checkIncoming checks a message from another host against the limits a message sent on this
+// machine has to keep. The sending host may belong to someone else.
+func checkIncoming(o Outgoing) error {
+	m := o.Message
+	var total int64
+	for _, f := range o.Files {
+		total += int64(len(f.Data))
+	}
+	switch {
+	case len(o.Files) > MaxFiles:
+		return fmt.Errorf("%w: %d files, at most %d may come with a message", ErrRefused, len(o.Files), MaxFiles)
+	case total > MaxRemoteFiles:
+		return fmt.Errorf("%w: files of %d bytes, at most %d may come from another host", ErrRefused, total, MaxRemoteFiles)
+	case len(m.Text) > MaxText:
+		return fmt.Errorf("%w: a text of %d bytes, at most %d are allowed", ErrRefused, len(m.Text), MaxText)
+	case !utf8.ValidString(m.Text):
+		return fmt.Errorf("%w: the text is not valid UTF-8", ErrRefused)
+	case m.Hop > MaxHops:
+		return fmt.Errorf("%w: %d hops, at most %d are allowed", ErrRefused, m.Hop, MaxHops)
+	}
+	return nil
 }
 
 // TryRelayLock takes the lock that lets one relay run on this machine, without waiting. It

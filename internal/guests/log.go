@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/jagottsicher/switchboard/internal/conffile"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -25,6 +26,7 @@ const (
 	EventAnswer     = "answer"     // a guest answered a dialog
 	EventAttach     = "attach"     // a guest attached to a session
 	EventDetach     = "detach"     // a guest detached from a session
+	EventChat       = "chat"       // a guest wrote in the chat
 	EventServer     = "server"     // the server started or stopped
 )
 
@@ -76,18 +78,22 @@ func (l *Log) add(e Entry) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if info, err := os.Stat(l.path); err == nil && info.Size() > maxLogSize {
-		os.Rename(l.path, l.path+".1")
-	}
-	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
-	if err != nil {
+	// The guest server and the commands write the log from processes of their own: the lock
+	// keeps two of them from rotating it at once and losing the older half.
+	return conffile.Locked(l.path, func() error {
+		if info, err := os.Stat(l.path); err == nil && info.Size() > maxLogSize {
+			os.Rename(l.path, l.path+".1")
+		}
+		f, err := os.OpenFile(l.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+		if err != nil {
+			return err
+		}
+		_, err = f.Write(append(line, '\n'))
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
 		return err
-	}
-	_, err = f.Write(append(line, '\n'))
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	return err
+	})
 }
 
 // ReadLog returns the last max entries of the audit log in the state directory dir, oldest

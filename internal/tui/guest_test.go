@@ -20,6 +20,13 @@ import (
 // attach to 3.attach, with these sessions listed.
 func guestModel(t *testing.T) (Model, *[]string) {
 	t.Helper()
+	m, reports, _ := guestModelWithFile(t)
+	return m, reports
+}
+
+// guestModelWithFile is guestModel that also returns the path of guests.toml.
+func guestModelWithFile(t *testing.T) (Model, *[]string, string) {
+	t.Helper()
 	setup(t)
 	pub, _, _ := ed25519.GenerateKey(rand.Reader)
 	k, _ := ssh.NewPublicKey(pub)
@@ -53,7 +60,7 @@ func guestModel(t *testing.T) (Model, *[]string) {
 	att := agent("3.attach", state.StatusIdle, "")
 	att.Name = "attach"
 	m, _ = update(t, m, sessionsMsg{infos: []sessions.Info{view, send, att}})
-	return m, &reports
+	return m, &reports, path
 }
 
 func TestGuestOverviewOffersOnlyWhatIsShared(t *testing.T) {
@@ -118,5 +125,19 @@ func TestOwnerSeesConnectedGuests(t *testing.T) {
 	}
 	if f := footer(m); !strings.Contains(f, "n/N new") || !strings.Contains(f, "enter attach") {
 		t.Errorf("owner footer %q", f)
+	}
+}
+
+// Drawing the overview of a guest uses the access read with the list instead of reading
+// guests.toml again.
+func TestGuestOverviewUsesAccessFromTheList(t *testing.T) {
+	m, _ := guestModel(t)
+	infos := append([]sessions.Info(nil), m.all...)
+	m, _ = update(t, m, sessionsMsg{infos: infos, access: map[string]guests.Access{"1.view": guests.Attach}})
+	if m.selected != "1.view" {
+		t.Fatalf("selected %q", m.selected)
+	}
+	if f := footer(m); !strings.Contains(f, "enter attach") {
+		t.Errorf("footer ignores the access from the list: %q", f)
 	}
 }

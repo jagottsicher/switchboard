@@ -265,3 +265,23 @@ func TestEscWhileTheDialogIsReadSendsNothing(t *testing.T) {
 		t.Errorf("after the late read: mode %v, sent %v", m.mode, f.sent)
 	}
 }
+
+// TestStaleDialogReadIsDropped: a read that was started before esc and a second press must not
+// be shown for confirmation, because the dialog may have changed in between.
+func TestStaleDialogReadIsDropped(t *testing.T) {
+	setupAnswer(t)
+	m := loaded(t, "", waiting("1.a", bashOptions...))
+	m, first := update(t, m, key("1"))
+	m, _ = update(t, m, key("esc"))
+	m, second := update(t, m, key("1"))
+	stale := first().(dialogMsg)
+	stale.d.Question, stale.d.Fingerprint = "An older dialog?", "old"
+	m, _ = update(t, m, stale)
+	if m.answerReady {
+		t.Fatalf("the older read is offered for confirmation: %q", footer(m))
+	}
+	m, _ = update(t, m, second())
+	if !m.answerReady || m.answerDialog.Fingerprint != "fp" {
+		t.Errorf("the current read is not offered: ready %v, dialog %+v", m.answerReady, m.answerDialog)
+	}
+}

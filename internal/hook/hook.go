@@ -21,11 +21,11 @@ import (
 // scheduleAlert starts the alert for a status change that alerts. It reads the configuration
 // only then, so that ordinary hook events stay fast. Swappable for tests.
 var scheduleAlert = func(kind string, rec state.Record) error {
-	cfg, err := config.Load()
+	notify, err := config.LoadNotify()
 	if err != nil {
 		return err
 	}
-	return alert.Schedule(cfg.Notify, kind, rec)
+	return alert.Schedule(notify, kind, rec)
 }
 
 // maybeAlert schedules an alert if the change from prev to rec alerts. Problems only go to the

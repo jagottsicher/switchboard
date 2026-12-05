@@ -47,6 +47,14 @@ var terminalSize = func() (cols, rows int, ok bool) {
 	return cols, rows, err == nil && cols > 0 && rows > 0
 }
 
+// machineCommand marks, as an annotation, a command that agents, hooks or ssh call rather than
+// people. It does not create the configuration file: that would appear on agent hosts without
+// anyone asking, and hooks run on every tool call.
+const machineCommand = "machine"
+
+// byMachine are the annotations of such a command.
+var byMachine = map[string]string{machineCommand: "true"}
+
 // newRootCmd builds the root command with all subcommands. Without a subcommand, it starts the
 // interactive overview.
 func newRootCmd() *cobra.Command {
@@ -62,8 +70,12 @@ func newRootCmd() *cobra.Command {
 		// Every command creates the configuration file with commented examples first, so that
 		// there is one to edit even if the first command run is not the overview; it continues
 		// without one if that fails.
-		PersistentPreRunE: func(*cobra.Command, []string) error {
-			_, _, _ = createConfig()
+		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+			// serve --stdio is called by a switchboard on another machine over ssh.
+			stdio := cmd.Flags().Lookup("stdio")
+			if cmd.Annotations[machineCommand] == "" && (stdio == nil || stdio.Value.String() != "true") {
+				_, _, _ = createConfig()
+			}
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -77,6 +89,6 @@ func newRootCmd() *cobra.Command {
 	root.SetVersionTemplate("{{.Name}} {{.Version}}\n")
 	root.AddCommand(newListCmd(), newPeekCmd(), newSendCmd(), newAnswerCmd(), newAttachCmd(), newNewCmd(), newHistoryCmd(),
 		newHookCmd(), newStatusLineCmd(), newNotifyCmd(), newNotificationsCmd(), newHooksCmd(), newHostsCmd(), newServeCmd(),
-		newGuestsCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd(), newMCPCmd(), newRestoreCmd())
+		newGuestsCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd(), newMCPCmd(), newRestoreCmd(), newChatCmd())
 	return root
 }

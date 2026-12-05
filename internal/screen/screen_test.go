@@ -39,6 +39,12 @@ func TestParseList(t *testing.T) {
 			{ID: "36593.sb-fix-att", PID: 36593, Name: "sb-fix-att", State: StateAttached},
 		}},
 		{"ls-4.09-none.txt", nil},
+		// macOS lists any entry of the socket directory that is not a socket, here a directory
+		// named "state", as "(Remote or dead)" without a PID. From a CI log of 2026-12-04.
+		{"ls-macos-foreign-entry.txt", nil},
+		{"ls-macos-foreign-entry-mixed.txt", []Session{
+			{ID: "4242.agent", PID: 4242, Name: "agent", State: StateDetached},
+		}},
 		{"ls-5.0.2-de.txt", []Session{
 			{ID: "3343442.bt-test-2", PID: 3343442, Name: "bt-test-2", State: StateDetached},
 			{ID: "3343440.bt-test-1", PID: 3343440, Name: "bt-test-1", State: StateDetached},
@@ -95,6 +101,8 @@ func stubScreen(t *testing.T, fn func(dir string, args ...string) ([]byte, []byt
 	orig := execScreen
 	t.Cleanup(func() { execScreen = orig })
 	execScreen = fn
+	// Stuff keeps its send locks in the state directory, which must not be the user's.
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
 }
 
 func TestListIgnoresExitCode(t *testing.T) {
@@ -181,6 +189,7 @@ func TestScreenThatDoesNotAnswer(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", bin)
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	old := screenTimeout
 	screenTimeout = 200 * time.Millisecond
 	t.Cleanup(func() { screenTimeout = old })
@@ -194,5 +203,39 @@ func TestScreenThatDoesNotAnswer(t *testing.T) {
 	}
 	if d := time.Since(start); d > 5*time.Second {
 		t.Errorf("took %s", d)
+	}
+}
+
+// screen creates the hardcopy file before it writes it, and may write a large one in parts. An
+// empty or half-written file must not be taken for the screen. The sizes the polls see are
+// played back, so that the test does not depend on timing.
+func TestWaitForFileWaitsForTheWholeHardcopy(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hardcopy")
+	os.WriteFile(path, []byte("first half\nsecond half\n"), 0o600)
+	orig, origPoll := fileSize, hardcopyPoll
+	t.Cleanup(func() { fileSize, hardcopyPoll = orig, origPoll })
+	hardcopyPoll = time.Millisecond
+	for name, tt := range map[string]struct {
+		sizes  []int64
+		stable int
+		polls  int
+	}{
+		// Empty for a while: an empty file is never the screen.
+		"empty first": {[]int64{0, 0, 0, 0, 0, 0, 24}, 2, 8},
+		// A pause in the middle of writing that lasts two polls.
+		"in parts": {[]int64{0, 11, 11, 11, 24}, 5, 9},
+	} {
+		polls := 0
+		fileSize = func(string) (int64, error) {
+			polls++
+			if polls <= len(tt.sizes) {
+				return tt.sizes[polls-1], nil
+			}
+			return tt.sizes[len(tt.sizes)-1], nil
+		}
+		data, err := waitForFile(path, tt.stable)
+		if err != nil || string(data) != "first half\nsecond half\n" || polls != tt.polls {
+			t.Errorf("%s: waitForFile() = %q, %v after %d polls, want the whole file after %d", name, data, err, polls, tt.polls)
+		}
 	}
 }

@@ -28,9 +28,17 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("SCREENDIR", dir)
+	// screen.Stuff keeps its send locks in the state directory, which must not be the user's.
+	// Not inside the socket directory: screen on macOS lists every entry there.
+	stateDir, err := os.MkdirTemp("", "sbstate")
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("XDG_STATE_HOME", stateDir)
 	code := m.Run()
 	exec.Command("screen", "-wipe").Run()
 	os.RemoveAll(dir)
+	os.RemoveAll(stateDir)
 	os.Exit(code)
 }
 

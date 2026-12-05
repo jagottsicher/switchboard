@@ -53,6 +53,13 @@ func TestMain(m *testing.M) {
 			fmt.Println(string(out))
 		}
 		os.Exit(0)
+	case "huge":
+		// A server whose answer is longer than the client accepts.
+		fmt.Printf(`{"switchboard":"switchboard","protocol":%d,"version":"test"}`+"\n", ProtocolVersion)
+		bufio.NewReader(os.Stdin).ReadString('\n')
+		fmt.Println(`{"id":1,"lines":["` + strings.Repeat("x", 2<<20) + `"]}`)
+		io.Copy(io.Discard, os.Stdin)
+		os.Exit(0)
 	case "silent":
 		// A server that says hello and then never answers.
 		fmt.Printf(`{"switchboard":"switchboard","protocol":%d,"version":"test"}`+"\n", ProtocolVersion)
@@ -431,6 +438,10 @@ func TestRemoteWithoutTheOperation(t *testing.T) {
 	if _, err := r.History("42.agent"); err == nil || !strings.Contains(err.Error(), "too old") {
 		t.Errorf("History() on an old server: %v", err)
 	}
+	// The relay recognises an old host by this error.
+	if _, err := r.TalkOutbox(); !errors.Is(err, talk.ErrTooOld) {
+		t.Errorf("TalkOutbox() on an old server: %v, want talk.ErrTooOld", err)
+	}
 }
 
 // TestRemoteNoAnswerIsNotOffline: a request that times out may still be carried out on the host,
@@ -516,5 +527,90 @@ func TestRemoteRestoreOnAnOldServer(t *testing.T) {
 	defer r.Close()
 	if _, err := r.Restorable(); err == nil || !strings.Contains(err.Error(), "too old") {
 		t.Errorf("Restorable() on an old server: %v", err)
+	}
+}
+
+func TestRemoteSaysWhenAnAnswerIsTooLong(t *testing.T) {
+	fakeSSH(t, "huge")
+	orig := maxLine
+	t.Cleanup(func() { maxLine = orig })
+	maxLine = 1 << 20
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	if _, err := r.Hardcopy("1.api", 0, true); err == nil || !strings.Contains(err.Error(), "longer than 1 MB") {
+		t.Errorf("Hardcopy() = %v, want the reason", err)
+	}
+}
+
+func TestRemoteOutboxPages(t *testing.T) {
+	fakeSSH(t, "serve")
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	screens := t.TempDir()
+	os.Chmod(screens, 0o700)
+	t.Setenv("SCREENDIR", screens)
+	orig := talk.ListSessions
+	t.Cleanup(func() { talk.ListSessions = orig })
+	talk.ListSessions = func() ([]screen.Session, error) {
+		return []screen.Session{{ID: "7.web", Name: "web"}}, nil
+	}
+	dir, _ := state.DefaultDir()
+	store, err := talk.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	store.SetDirectory(talk.Directory{Self: "box", Relay: "laptop", Updated: time.Now(),
+		Agents: []talk.RemoteAgent{{Host: "laptop", Session: "1.api", Name: "api", Access: map[string]string{"7.web": "talk"}}}})
+	big := filepath.Join(t.TempDir(), "big.bin")
+	os.WriteFile(big, make([]byte, 300<<10), 0o600)
+	for i := range 3 {
+		if _, err := store.Send(&talk.Teams{}, "7.web", "laptop:api", fmt.Sprint("m", i), talk.SendOptions{Files: []string{big}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	page, more, err := r.TalkOutboxPage("", 500<<10)
+	if err != nil || !more || len(page) != 1 || len(page[0].Files) != 1 || len(page[0].Files[0].Data) != 300<<10 {
+		t.Fatalf("first page: %d, more %v, %v", len(page), more, err)
+	}
+	var all []string
+	for after := ""; ; {
+		page, more, err := r.TalkOutboxPage(after, 500<<10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range page {
+			all = append(all, o.Message.Text)
+			after = o.Message.ID
+		}
+		if !more {
+			break
+		}
+	}
+	if strings.Join(all, ",") != "m0,m1,m2" {
+		t.Errorf("paged through %q", all)
+	}
+	// Without a budget the whole outbox comes at once, as from an older relay.
+	if out, err := r.TalkOutbox(); err != nil || len(out) != 3 {
+		t.Errorf("TalkOutbox() = %d, %v", len(out), err)
+	}
+}
+
+func TestRemoteTalkErrorsKeepTheirMeaning(t *testing.T) {
+	fakeSSH(t, "serve")
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	o := talk.Outgoing{Message: talk.Message{ID: "m1", Text: "hi", Hop: talk.MaxHops + 1, To: talk.Party{Session: "7.web"}}}
+	if _, err := r.TalkDeliver(o); !errors.Is(err, talk.ErrRefused) {
+		t.Errorf("TalkDeliver with too many hops: %v, want talk.ErrRefused", err)
+	}
+	d := talk.Directory{Self: "box", Relay: "laptop", Updated: time.Now()}
+	if err := r.TalkDirectory(d); err != nil {
+		t.Fatal(err)
+	}
+	d.Relay = "desktop"
+	if err := r.TalkDirectory(d); !errors.Is(err, talk.ErrRelayConflict) {
+		t.Errorf("TalkDirectory of a second relay: %v, want talk.ErrRelayConflict", err)
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"bytes"
 	"compress/gzip"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -27,6 +28,9 @@ var (
 	downloadClient = &http.Client{Timeout: 2 * time.Minute}
 	executable     = os.Executable
 	localPlatform  = Platform{OS: runtime.GOOS, Arch: runtime.GOARCH}
+	// outputTimeout is how long a short command for the installation may take, connecting
+	// included. A command that hangs on the host must not hang the installation.
+	outputTimeout = 2 * time.Minute
 )
 
 // DefaultInstallPath is where Install puts the binary unless the host has an explicit path.
@@ -35,10 +39,21 @@ const DefaultInstallPath = "~/.local/bin/switchboard"
 // Run runs command on the host through ssh, outside the connection for requests. With
 // interactive, ssh gets a terminal, so that the command can ask questions.
 func (r *Remote) Run(stdin io.Reader, stdout, stderr io.Writer, interactive bool, command string) error {
+	return r.run(context.Background(), stdin, stdout, stderr, interactive, command)
+}
+
+func (r *Remote) run(ctx context.Context, stdin io.Reader, stdout, stderr io.Writer, interactive bool, command string) error {
 	args := append(r.sshArgs(interactive), command)
-	cmd := exec.Command(sshCommand, args...)
+	cmd := exec.CommandContext(ctx, sshCommand, args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, stdout, stderr
+	// A background ssh master (ControlPersist), or another process left behind on the host,
+	// must not keep Run from returning by holding the output open after the command ended.
+	cmd.WaitDelay = 2 * time.Second
 	err := cmd.Run()
+	if errors.Is(err, exec.ErrWaitDelay) {
+		// The command itself ended without an error.
+		err = nil
+	}
 	var exit *exec.ExitError
 	if errors.As(err, &exit) && exit.ExitCode() == 255 {
 		return ErrOffline
@@ -49,7 +64,12 @@ func (r *Remote) Run(stdin io.Reader, stdout, stderr io.Writer, interactive bool
 // output runs command on the host and returns its trimmed output.
 func (r *Remote) output(command string) (string, error) {
 	var out, errOut bytes.Buffer
-	if err := r.Run(nil, &out, &errOut, false, command); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), outputTimeout)
+	defer cancel()
+	if err := r.run(ctx, nil, &out, &errOut, false, command); err != nil {
+		if ctx.Err() != nil {
+			return "", fmt.Errorf("%s: %q did not end within %s", r.name, command, outputTimeout)
+		}
 		if msg := strings.TrimSpace(errOut.String()); msg != "" {
 			return "", fmt.Errorf("%w: %s", err, msg)
 		}

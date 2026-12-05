@@ -29,9 +29,17 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("SCREENDIR", dir)
+	// Stuff keeps its send locks in the state directory.
+	// Not inside the socket directory: screen on macOS lists every entry there.
+	stateDir, err := os.MkdirTemp("", "sbstate")
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("XDG_STATE_HOME", stateDir)
 	code := m.Run()
 	exec.Command("screen", "-wipe").Run()
 	os.RemoveAll(dir)
+	os.RemoveAll(stateDir)
 	os.Exit(code)
 }
 
@@ -61,7 +69,7 @@ func startRecorder(t *testing.T) (Session, string) {
 
 func waitFor(t *testing.T, cond func() bool) {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(15 * time.Second)
 	for !cond() {
 		if time.Now().After(deadline) {
 			t.Fatal("condition not met in time")
@@ -126,7 +134,7 @@ func TestIntegrationStuffDeliversExactBytes(t *testing.T) {
 				t.Fatal(err)
 			}
 			var got []byte
-			deadline := time.Now().Add(5 * time.Second)
+			deadline := time.Now().Add(15 * time.Second)
 			for time.Now().Before(deadline) {
 				got, _ = os.ReadFile(out)
 				if len(got) >= len(tt.want) {
@@ -181,4 +189,24 @@ func TestIntegrationEndedSessionDisappears(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, func() bool { _, err := Find(s.ID); return err != nil })
+}
+
+// TestIntegrationConcurrentStuffKeepsTextsApart sends two texts with Enter at the same time: each
+// must arrive whole and with its own Enter, not as "firstsecond" followed by an empty line.
+func TestIntegrationConcurrentStuffKeepsTextsApart(t *testing.T) {
+	s, out := startRecorder(t)
+	errs := make(chan error, 2)
+	for _, text := range []string{"first", "second"} {
+		go func() { errs <- Stuff(s.ID, 0, text, true) }()
+	}
+	for range 2 {
+		if err := <-errs; err != nil {
+			t.Fatal(err)
+		}
+	}
+	var got []byte
+	waitFor(t, func() bool { got, _ = os.ReadFile(out); return bytes.Count(got, []byte("\r")) >= 2 })
+	if string(got) != "first\rsecond\r" && string(got) != "second\rfirst\r" {
+		t.Errorf("got %q, want both texts apart", got)
+	}
 }

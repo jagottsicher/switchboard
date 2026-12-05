@@ -21,18 +21,21 @@ import (
 
 func newHookCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "hook",
-		Short: "Handle an agent hook event (called by the agent, reads JSON on stdin)",
+		Use:         "hook",
+		Annotations: byMachine,
+		Short:       "Handle an agent hook event (called by the agent, reads JSON on stdin)",
 		Long: "Handles one agent hook event. The agent calls this command; it reads the event as\n" +
 			"JSON on stdin and stores it for the screen session in $STY. It never prints anything\n" +
 			"and always exits with status 0. Problems are logged to hook.log in the state directory.",
 		DisableFlagParsing: true,
 		SilenceErrors:      true,
-		Run: func(cmd *cobra.Command, args []string) {
+		SilenceUsage:       true,
+		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) > 0 && (args[0] == "wake" || args[0] == "remind") {
-				os.Exit(mailHook(args[0], os.Stdin, os.Stdout, os.Stderr))
+				return exitWith(mailHook(args[0], cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr()))
 			}
-			hook.Run(os.Stdin, os.Getenv)
+			hook.Run(cmd.InOrStdin(), os.Getenv)
+			return nil
 		},
 	}
 }
@@ -77,8 +80,9 @@ func mailHook(mode string, stdin io.Reader, stdout, stderr io.Writer) (code int)
 func newStatusLineCmd() *cobra.Command {
 	var then string
 	cmd := &cobra.Command{
-		Use:   "statusline [--then COMMAND]",
-		Short: "Record the agent's usage limits (called by the agent as its status line command)",
+		Use:         "statusline [--then COMMAND]",
+		Annotations: byMachine,
+		Short:       "Record the agent's usage limits (called by the agent as its status line command)",
 		Long: "Runs as the agent's status line command. It reads the status line input as JSON on\n" +
 			"stdin and stores the usage limits of the account for the screen session in $STY.\n" +
 			"With --then, it runs COMMAND with the same input and prints its output; otherwise it\n" +
@@ -87,10 +91,8 @@ func newStatusLineCmd() *cobra.Command {
 		Args:          cobra.NoArgs,
 		SilenceErrors: true,
 		SilenceUsage:  true,
-		Run: func(cmd *cobra.Command, _ []string) {
-			if code := hook.RunStatusLine(os.Stdin, os.Stdout, os.Stderr, os.Getenv, then); code != 0 {
-				os.Exit(code)
-			}
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return exitWith(hook.RunStatusLine(cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr(), os.Getenv, then))
 		},
 	}
 	cmd.Flags().StringVar(&then, "then", "", "status line command to run with the same input")

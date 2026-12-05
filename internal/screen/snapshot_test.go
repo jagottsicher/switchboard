@@ -79,3 +79,18 @@ func TestScreenrcRowsIgnoresAMissingFile(t *testing.T) {
 		t.Errorf("screenrcRows() = %d, want 0", got)
 	}
 }
+
+func TestScreenrcTopFindsAHardstatusLineOnTop(t *testing.T) {
+	for content, want := range map[string]int{
+		"":                             0,
+		"hardstatus alwaysfirstline\n": 1,
+		"hardstatus alwayslastline\n":  0,
+		"caption always\nhardstatus alwaysfirstline\n": 1,
+		"hardstatus alwaysfirstline\nhardstatus off\n": 0,
+	} {
+		withScreenrc(t, content)
+		if got := screenrcTop(); got != want {
+			t.Errorf("%q: screenrcTop() = %d, want %d", content, got, want)
+		}
+	}
+}

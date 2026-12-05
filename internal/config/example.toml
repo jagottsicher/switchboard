@@ -51,3 +51,7 @@
 #[talk]
 #name = "laptop"                       # this machine in teams; defaults to the host name
 #relay = true                          # the overview relays between hosts; this is the default
+
+# The chat between you and your guests (c and C in the overview, switchboard chat).
+#[chat]
+#name = "dev"                          # your name in the chat; defaults to your login name

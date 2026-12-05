@@ -376,3 +376,54 @@ func TestMergeKeepsTheTextOfOtherCommands(t *testing.T) {
 		t.Errorf("uninstall changed the user's commands:\n%s", back)
 	}
 }
+
+// A command of the user's that only ends in switchboard's must not count as switchboard's:
+// install and uninstall replace or remove switchboard's entries, and would take the user's part
+// with them. Everything switchboard writes, or ever wrote, must still count.
+func TestCompoundCommandsAreNotSwitchboards(t *testing.T) {
+	ours := []string{
+		"/home/u/go/bin/switchboard hook",
+		"'/home/u/my tools/switchboard' hook",
+		`"/opt/switchboard" hook`,
+		"swb hook",
+		"switchboard hook wake",
+		"/x/switchboard hook remind",
+	}
+	for _, c := range ours {
+		if !IsSwitchboardCommand(c) {
+			t.Errorf("%q is not recognized", c)
+		}
+	}
+	// What install writes is recognized, whatever the path.
+	for _, p := range []string{"/usr/bin/switchboard", "/home/u/my tools/switchboard", "/opt/it's/swb"} {
+		c := shellQuote(p) + " hook"
+		if !IsSwitchboardCommand(c) || !IsSwitchboardCommand(c+" wake") {
+			t.Errorf("written command %q is not recognized", c)
+		}
+		if _, ok := parseStatusLineCommand(StatusLineCommand(c, "my status | cut -c1-9")); !ok {
+			t.Errorf("written status line for %q is not recognized", c)
+		}
+	}
+	for _, c := range []string{
+		"/opt/x/pre.sh; ~/go/bin/switchboard hook",
+		"check && switchboard hook",
+		"check || switchboard hook",
+		"log | swb hook",
+		"sleep 1 & switchboard hook",
+		"$(which switchboard) hook",
+		"`which switchboard` hook",
+		"pre.sh\nswitchboard hook",
+	} {
+		if IsSwitchboardCommand(c) {
+			t.Errorf("compound command %q counts as switchboard's", c)
+		}
+	}
+	for _, c := range []string{"mystatus.sh | /usr/bin/switchboard statusline", "a; switchboard statusline"} {
+		if _, ok := parseStatusLineCommand(c); ok {
+			t.Errorf("compound status line %q counts as switchboard's", c)
+		}
+	}
+	if then, ok := parseStatusLineCommand("switchboard statusline --then 'a | b'"); !ok || then != "a | b" {
+		t.Errorf("--then with an operator inside quotes: %q, %v", then, ok)
+	}
+}

@@ -278,9 +278,42 @@ func IsSwitchboardCommand(cmd string) bool {
 		return false
 	}
 	rest = strings.TrimSpace(rest)
+	if hasShellOperator(rest) {
+		// A command of the user's that runs switchboard at its end, such as "pre.sh; switchboard
+		// hook", is not switchboard's: replacing or removing it would take the user's part too.
+		return false
+	}
 	rest = strings.Trim(rest, `'"`)
 	base := filepath.Base(rest)
 	return base == "switchboard" || base == "swb"
+}
+
+// hasShellOperator reports whether s, a part of a shell command, contains something outside
+// quotes that joins commands or substitutes one: ; & | a line break, $( or a backquote.
+func hasShellOperator(s string) bool {
+	var quote rune
+	prev := rune(0)
+	for _, r := range s {
+		switch {
+		case quote == '\'':
+			if r == '\'' {
+				quote = 0
+			}
+		case quote == '"':
+			if r == '"' && prev != '\\' {
+				quote = 0
+			}
+			if r == '`' || (r == '(' && prev == '$') {
+				return true
+			}
+		case r == '\'' || r == '"':
+			quote = r
+		case strings.ContainsRune(";&|\n`", r), r == '(' && prev == '$':
+			return true
+		}
+		prev = r
+	}
+	return false
 }
 
 // StatusLineCommand returns the status line command for the switchboard of hookCommand, a command
@@ -302,7 +335,11 @@ func parseStatusLineCommand(cmd string) (then string, ok bool) {
 	if i < 0 {
 		return "", false
 	}
-	base := filepath.Base(strings.Trim(strings.TrimSpace(cmd[:i]), `'"`))
+	prefix := strings.TrimSpace(cmd[:i])
+	if hasShellOperator(prefix) {
+		return "", false
+	}
+	base := filepath.Base(strings.Trim(prefix, `'"`))
 	if base != "switchboard" && base != "swb" {
 		return "", false
 	}

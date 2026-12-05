@@ -214,19 +214,31 @@ func (s *Store) lock(session string) (func(), error) {
 }
 
 // lockFile takes an exclusive lock on the file at path and returns the function that releases it.
+//
+// A lock file may be removed by its holder, as prune does for sessions that ended. Whoever
+// waited on the removed file then holds a lock nobody else can see, so the lock counts only
+// when the file is still the one at path; otherwise it is taken again on the new file.
 func lockFile(path string) (func(), error) {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
-	if err != nil {
-		return nil, err
-	}
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
-		f.Close()
-		return nil, err
-	}
-	return func() {
+	for attempt := 0; ; attempt++ {
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
+		if err != nil {
+			return nil, err
+		}
+		if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+			f.Close()
+			return nil, err
+		}
+		held, herr := f.Stat()
+		now, nerr := os.Stat(path)
+		if herr == nil && nerr == nil && os.SameFile(held, now) || attempt >= 100 {
+			return func() {
+				syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+				f.Close()
+			}, nil
+		}
 		syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
 		f.Close()
-	}, nil
+	}
 }
 
 func (s *Store) update(session string, fn func(*Record) bool, report bool) (Record, error) {
@@ -238,7 +250,13 @@ func (s *Store) update(session string, fn func(*Record) bool, report bool) (Reco
 
 	rec, ok, err := s.Get(session)
 	if err != nil {
-		// A damaged file must not block updates forever; start over.
+		// A damaged file must not block updates forever; start over. Any other error, such as
+		// a file that cannot be read now, must not wipe the record.
+		var syntax *json.SyntaxError
+		var typ *json.UnmarshalTypeError
+		if !errors.As(err, &syntax) && !errors.As(err, &typ) {
+			return Record{}, err
+		}
 		ok = false
 	}
 	if !ok {
@@ -523,6 +541,46 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) error {
 		if err := s.prune(session, before); err != nil {
 			errs = append(errs, err)
 		}
+	}
+	errs = append(errs, s.pruneSendLocks(alive, before))
+	return errors.Join(errs...)
+}
+
+// pruneSendLocks removes the send locks (see screen.Stuff) of sessions that are not in alive.
+// Locks created at or after before are kept, like records in Prune. A lock is removed only
+// while it is held, so that no sender is typing into the session at that moment.
+func (s *Store) pruneSendLocks(alive map[string]bool, before time.Time) error {
+	dir := filepath.Join(s.dir, "send")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	var errs []error
+	for _, e := range entries {
+		name, ok := strings.CutSuffix(e.Name(), ".lock")
+		if !ok || !e.Type().IsRegular() {
+			continue
+		}
+		session, err := url.PathUnescape(name)
+		if err != nil || alive[session] {
+			continue
+		}
+		path := filepath.Join(dir, e.Name())
+		if info, err := e.Info(); err != nil || (!before.IsZero() && !info.ModTime().Before(before)) {
+			continue
+		}
+		unlock, err := lockFile(path)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			errs = append(errs, err)
+		}
+		unlock()
 	}
 	return errors.Join(errs...)
 }

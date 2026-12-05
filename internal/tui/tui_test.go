@@ -42,10 +42,14 @@ type fakes struct {
 func setup(t *testing.T) *fakes {
 	t.Helper()
 	f := &fakes{}
-	oc, oh, os_, oa, og, op, osn := collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused, snapshot
+	oc, oh, os_, oa, og, op, osn, osp := collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused, snapshot, sendPrompt
 	t.Cleanup(func() {
-		collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused, snapshot = oc, oh, os_, oa, og, op, osn
+		collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused, snapshot, sendPrompt = oc, oh, os_, oa, og, op, osn, osp
 	})
+	// Sending goes through stuff, which the tests replace; the dialog check has its own tests.
+	sendPrompt = func(reg registry, hostName, id string, window int, text string) error {
+		return stuff(reg, hostName, id, window, text, true)
+	}
 	snapshot = func(registry, string, string, int) ([]string, error) { return nil, errors.New("no colors in tests") }
 	onlineGuests = func() []guests.Presence { return nil }
 	talkPaused = func() bool { return false }
@@ -142,6 +146,29 @@ func TestStalePeekIsDropped(t *testing.T) {
 	}
 }
 
+// A slow read of a session that is no longer selected must not stop the live view of the
+// selected session.
+func TestSlowOldPeekDoesNotFreezeTheView(t *testing.T) {
+	setup(t)
+	infos := []sessions.Info{agent("1.a", state.StatusIdle, ""), agent("2.b", state.StatusIdle, "")}
+	m := loaded(t, "", infos...)
+	m, _ = update(t, m, peekStartMsg{seq: m.peekSeq}) // the read of 1.a never comes back
+	m, _ = update(t, m, key("down"))
+	m, _ = update(t, m, peekStartMsg{seq: m.peekSeq})
+	m, _ = update(t, m, peekMsg{id: "2.b", seq: m.peekSeq, lines: []string{"first"}})
+	seq := m.peekSeq
+	m, cmd := update(t, m, sessionsMsg{infos: infos})
+	if cmd == nil || m.peekSeq == seq {
+		t.Fatal("the refresh started no new read of the selected session")
+	}
+	// While that read runs, the next refresh starts no second one.
+	seq = m.peekSeq
+	m, _ = update(t, m, sessionsMsg{infos: infos})
+	if m.peekSeq != seq {
+		t.Error("a second read started while one was running")
+	}
+}
+
 func TestPeekReadsTheAgentWindow(t *testing.T) {
 	setup(t)
 	var gotWindow = -1
@@ -234,6 +261,33 @@ func TestSendError(t *testing.T) {
 	m, _ = update(t, m, sentMsg{id: "1.a", err: errors.New("boom")})
 	if !m.statusErr || !strings.Contains(m.status, "boom") {
 		t.Errorf("status = %q", m.status)
+	}
+}
+
+func TestSendRefusedByAnOpenDialog(t *testing.T) {
+	f := setup(t)
+	sendPrompt = func(registry, string, string, int, string) error { return host.ErrDialogOpen }
+	m := loaded(t, "", agent("1.a", state.StatusWorking, ""))
+	m, _ = update(t, m, key("s"))
+	m = typeText(t, m, "1 then more")
+	m, cmd := update(t, m, key("enter"))
+	msg := cmd().(sentMsg)
+	if !errors.Is(msg.err, host.ErrDialogOpen) || len(f.sent) != 0 {
+		t.Fatalf("err %v, sent %v", msg.err, f.sent)
+	}
+	m, _ = update(t, m, msg)
+	if !m.statusErr || !strings.Contains(m.status, "shows a dialog") {
+		t.Errorf("status = %q", m.status)
+	}
+	// The text is offered again, once.
+	m, _ = update(t, m, key("s"))
+	if got := m.input.Value(); got != "1 then more" {
+		t.Errorf("input = %q, want the text that was not sent", got)
+	}
+	m, _ = update(t, m, key("esc"))
+	m, _ = update(t, m, key("s"))
+	if got := m.input.Value(); got != "" {
+		t.Errorf("input = %q the second time", got)
 	}
 }
 

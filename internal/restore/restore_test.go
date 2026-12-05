@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -356,5 +357,59 @@ func TestDamagedFileStartsOver(t *testing.T) {
 	f, _ := update(dir, func(*file) {})
 	if len(f.Live) != 1 {
 		t.Errorf("live = %+v", f.Live)
+	}
+}
+
+// Hooks fire on every tool call. A Touch that changes nothing must not take the lock or work out
+// the boot, which runs ps where there is no /proc.
+func TestTouchThatChangesNothingStaysCheap(t *testing.T) {
+	dir, _ := lifecycle(t)
+	rec := state.Record{Agent: true, Status: state.StatusWorking, AgentSession: "s-1", Cwd: "/src/api"}
+	Observe(dir, []sessions.Info{info("4000.api-claude", &rec)})
+	if err := Touch(dir, "4000.api-claude", rec); err != nil {
+		t.Fatal(err)
+	}
+	boots := 0
+	orig := currentBoot
+	currentBoot = func() string { boots++; return orig() }
+	for _, r := range []state.Record{rec, {Agent: true, Status: state.StatusIdle, AgentSession: "s-1", Cwd: "/src/api"}} {
+		if err := Touch(dir, "4000.api-claude", r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := Touch(dir, "9.other", rec); err != nil {
+		t.Fatal(err)
+	}
+	if boots != 0 {
+		t.Errorf("the boot was worked out %d times for touches that change nothing", boots)
+	}
+	// A change still goes through.
+	rec.AgentSession = "s-2"
+	if err := Touch(dir, "4000.api-claude", rec); err != nil || boots != 1 {
+		t.Fatalf("Touch with a change: %v, boots %d", err, boots)
+	}
+	f, _ := update(dir, func(*file) {})
+	if len(f.Live) != 1 || f.Live[0].AgentSession != "s-2" {
+		t.Errorf("live = %+v", f.Live)
+	}
+}
+
+func TestHangingPSIsStopped(t *testing.T) {
+	bin := t.TempDir()
+	sleep, err := exec.LookPath("sleep")
+	if err != nil {
+		t.Skip("no sleep")
+	}
+	os.WriteFile(filepath.Join(bin, "ps"), []byte("#!/bin/sh\nexec "+sleep+" 30\n"), 0o755)
+	t.Setenv("PATH", bin)
+	orig := procTimeout
+	t.Cleanup(func() { procTimeout = orig })
+	procTimeout = 200 * time.Millisecond
+	start := time.Now()
+	if _, err := runPS(); err == nil || !strings.Contains(err.Error(), "did not answer") {
+		t.Errorf("runPS() = %v", err)
+	}
+	if d := time.Since(start); d > 5*time.Second {
+		t.Errorf("runPS() took %s", d)
 	}
 }

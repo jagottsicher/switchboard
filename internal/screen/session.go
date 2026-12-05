@@ -4,9 +4,12 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // newTimeout limits how long New waits for the new session to appear in `screen -ls`.
@@ -69,6 +72,29 @@ func ValidateName(name string) error {
 // own default is only 100 lines, too little to scroll back through a run of any length.
 const defaultHistory = 1000
 
+// NameTakenError means that a session of that name already runs.
+type NameTakenError struct {
+	Name, ID string
+}
+
+func (e *NameTakenError) Error() string {
+	return fmt.Sprintf("a session named %q already exists (%s)", e.Name, e.ID)
+}
+
+// lockStart takes the lock that New holds while it starts a session, and returns the function
+// that releases it. Without a state directory, starts are not serialized.
+var lockStart = func() func() {
+	dir, err := state.DefaultDir()
+	if err != nil || os.MkdirAll(dir, 0o700) != nil {
+		return func() {}
+	}
+	unlock, err := state.LockFile(filepath.Join(dir, "start.lock"))
+	if err != nil {
+		return func() {}
+	}
+	return unlock
+}
+
 // New starts command in a new, detached session name in directory dir and returns the new
 // session. A name that is already in use is rejected.
 func New(name, dir string, command []string) (Session, error) {
@@ -78,6 +104,9 @@ func New(name, dir string, command []string) (Session, error) {
 	if len(command) == 0 {
 		return Session{}, fmt.Errorf("no command given")
 	}
+	// Two starts of the same name at the same time would both find it free and then both
+	// take the first new session of that name, so the check and the start go one at a time.
+	defer lockStart()()
 	before, err := List()
 	if err != nil {
 		return Session{}, err
@@ -85,7 +114,7 @@ func New(name, dir string, command []string) (Session, error) {
 	known := map[string]bool{}
 	for _, s := range before {
 		if s.Name == name && s.State != StateDead {
-			return Session{}, fmt.Errorf("a session named %q already exists (%s)", name, s.ID)
+			return Session{}, &NameTakenError{Name: name, ID: s.ID}
 		}
 		known[s.ID] = true
 	}

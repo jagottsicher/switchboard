@@ -3,6 +3,8 @@ package relay
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -31,7 +33,9 @@ func (m *machine) List() ([]sessions.Info, error, error) {
 	}
 	return out, nil, nil
 }
-func (m *machine) TalkOutbox() ([]talk.Outgoing, error) { return m.store.Outbox() }
+func (m *machine) TalkOutboxPage(after string, max int64) ([]talk.Outgoing, bool, error) {
+	return m.store.OutboxPage(after, max)
+}
 func (m *machine) TalkAck(ids []string) error {
 	if m.ackFails > 0 {
 		m.ackFails--
@@ -248,7 +252,9 @@ type outboxOverride struct {
 	out []talk.Outgoing
 }
 
-func (o outboxOverride) TalkOutbox() ([]talk.Outgoing, error) { return o.out, nil }
+func (o outboxOverride) TalkOutboxPage(string, int64) ([]talk.Outgoing, bool, error) {
+	return o.out, false, nil
+}
 
 func TestOfflineHostsAndRetries(t *testing.T) {
 	w := newWorld(t)
@@ -367,8 +373,8 @@ func TestTheTeamsOfTheRelayDecideAboutWaking(t *testing.T) {
 // oldMachine is a host whose switchboard knows nothing of talking across hosts.
 type oldMachine struct{ *machine }
 
-func (oldMachine) TalkOutbox() ([]talk.Outgoing, error) {
-	return nil, fmt.Errorf("unknown operation %q", "talk_outbox")
+func (oldMachine) TalkOutboxPage(string, int64) ([]talk.Outgoing, bool, error) {
+	return nil, false, fmt.Errorf("unknown operation %q", "talk_outbox")
 }
 func (oldMachine) TalkAck([]string) error { return fmt.Errorf("unknown operation %q", "talk_ack") }
 func (oldMachine) TalkDeliver(talk.Outgoing) (talk.Message, error) {
@@ -378,12 +384,37 @@ func (oldMachine) TalkDirectory(talk.Directory) error {
 	return fmt.Errorf("unknown operation %q", "talk_directory")
 }
 
+// oldRemote is the same host as host.Remote reports it: the remote end answers "unknown
+// operation", and Remote turns that into its own error.
+type oldRemote struct{ *machine }
+
+// host.Remote wraps talk.ErrTooOld; TestRemoteWithoutTheOperation in internal/host checks that it does.
+var errRemoteTooOld = fmt.Errorf("boxb: %w", talk.ErrTooOld)
+
+func (oldRemote) TalkOutboxPage(string, int64) ([]talk.Outgoing, bool, error) {
+	return nil, false, errRemoteTooOld
+}
+func (oldRemote) TalkAck([]string) error { return errRemoteTooOld }
+func (oldRemote) TalkDeliver(talk.Outgoing) (talk.Message, error) {
+	return talk.Message{}, errRemoteTooOld
+}
+func (oldRemote) TalkDirectory(talk.Directory) error { return errRemoteTooOld }
+
 func TestHostTooOldToTalk(t *testing.T) {
+	for name, old := range map[string]func(*machine) Endpoint{
+		"server error":  func(m *machine) Endpoint { return oldMachine{m} },
+		"remote client": func(m *machine) Endpoint { return oldRemote{m} },
+	} {
+		t.Run(name, func(t *testing.T) { testHostTooOldToTalk(t, old) })
+	}
+}
+
+func testHostTooOldToTalk(t *testing.T, old func(*machine) Endpoint) {
 	w := newWorld(t)
 	w.cycle(t)
 	var logged []string
 	w.relay.Log = func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }
-	w.relay.Hosts[1].Endpoint = oldMachine{w.boxb}
+	w.relay.Hosts[1].Endpoint = old(w.boxb)
 	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
 	if st := w.cycle(t); st.Bounced != 1 {
 		t.Fatalf("stats %+v", st)
@@ -413,5 +444,173 @@ func TestHostTooOldToTalk(t *testing.T) {
 	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "now?", talk.SendOptions{})
 	if st := w.cycle(t); st.Delivered != 1 {
 		t.Errorf("after the update: %+v", st)
+	}
+}
+
+// flaky is a host whose deliveries fail with err, n times (forever for n < 0).
+type flaky struct {
+	*machine
+	err error
+	n   int
+}
+
+func (f *flaky) TalkDeliver(o talk.Outgoing) (talk.Message, error) {
+	if f.n != 0 {
+		f.n--
+		return talk.Message{}, f.err
+	}
+	return f.machine.TalkDeliver(o)
+}
+
+func TestLastingDeliveryErrorGivesUp(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.relay.Hosts[1].Endpoint = &flaky{machine: w.boxb, err: errors.New("no space left on device"), n: -1}
+	if st := w.cycle(t); st.Waiting != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	// The host is online but never takes the message: in the end it comes back, as for a host
+	// that cannot be reached.
+	w.relay.Now = func() time.Time { return time.Now().Add(GiveUpAfter + time.Hour) }
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !strings.Contains(notes[0].Text, "no space left on device") {
+		t.Errorf("notes %+v", notes)
+	}
+	if out, _ := w.laptop.store.Outbox(); len(out) != 0 {
+		t.Error("the message stayed in the outbox")
+	}
+}
+
+func TestBounceNoteComesOnce(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = []string{"8.other"}
+	// The acknowledgement gets lost: the next cycle bounces the message again.
+	w.laptop.ackFails = 1
+	w.cycle(t)
+	w.cycle(t)
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 {
+		t.Errorf("%d notes about one message, want 1: %+v", len(notes), notes)
+	}
+}
+
+func TestBounceWaitsForItsNote(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = []string{"8.other"}
+	// The note cannot be delivered this time: the message stays, so that the sender learns of it.
+	w.relay.Hosts[0].Endpoint = &flaky{machine: w.laptop, err: errors.New("connection lost"), n: 1}
+	if st := w.cycle(t); st.Bounced != 0 || st.Waiting != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	if out, _ := w.laptop.store.Outbox(); len(out) != 1 {
+		t.Fatal("the message left the outbox although its sender was not told")
+	}
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 {
+		t.Errorf("notes %+v", notes)
+	}
+}
+
+// Large messages for a host that is offline come first in the outbox: they must not keep a small
+// one for a host that is online from being delivered in the same cycle.
+func TestPagesDoNotStarveLaterMessages(t *testing.T) {
+	w := newWorld(t)
+	w.teams.Teams = append(w.teams.Teams, talk.Team{Name: "z", Members: []string{"api", "boxc:db"}, Allow: "talk"})
+	w.cycle(t)
+	orig := PageBytes
+	t.Cleanup(func() { PageBytes = orig })
+	PageBytes = 400 << 10
+	big := filepath.Join(t.TempDir(), "big.bin")
+	os.WriteFile(big, make([]byte, 300<<10), 0o600)
+	for range 3 {
+		if _, err := w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "big", talk.SendOptions{Files: []string{big}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := w.laptop.store.Send(&talk.Teams{}, "1.api", "boxc:db", "small", talk.SendOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	w.boxb.offline = true
+	if st := w.cycle(t); st.Delivered != 1 || st.Waiting != 3 {
+		t.Errorf("stats %+v, want the small one delivered and three waiting", st)
+	}
+	if n, _, _ := w.boxc.store.Unread("9.db"); n != 1 {
+		t.Errorf("%d unread on boxc, want 1", n)
+	}
+	// Back online: all three arrive, page by page, in one cycle.
+	w.boxb.offline = false
+	if st := w.cycle(t); st.Delivered != 3 {
+		t.Errorf("stats %+v after boxb came back", st)
+	}
+}
+
+func TestRefusedMessageComesBackAtOnce(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.relay.Hosts[1].Endpoint = &flaky{machine: w.boxb, err: fmt.Errorf("%w: too many files", talk.ErrRefused), n: -1}
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	notes, _ := w.laptop.store.Messages("1.api", false, true)
+	if len(notes) != 1 || !strings.Contains(notes[0].Text, "too many files") {
+		t.Errorf("notes %+v", notes)
+	}
+}
+
+// A note that the sender's host refuses for good must not keep the message in the outbox.
+func TestRefusedNoteDoesNotWedgeTheOutbox(t *testing.T) {
+	w := newWorld(t)
+	w.cycle(t)
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	w.boxb.sessions = []string{"8.other"}
+	w.relay.Hosts[0].Endpoint = &flaky{machine: w.laptop, err: fmt.Errorf("%w: no", talk.ErrRefused), n: -1}
+	if st := w.cycle(t); st.Bounced != 1 {
+		t.Fatalf("stats %+v", st)
+	}
+	if out, _ := w.laptop.store.Outbox(); len(out) != 0 {
+		t.Error("the message stayed in the outbox")
+	}
+}
+
+// conflicting is a host that another relay serves too.
+type conflicting struct{ *machine }
+
+func (conflicting) TalkDirectory(talk.Directory) error {
+	return fmt.Errorf("%w: desktop sent its directory 2s ago", talk.ErrRelayConflict)
+}
+
+func TestSecondRelayIsLoggedOnce(t *testing.T) {
+	w := newWorld(t)
+	var logged []string
+	w.relay.Log = func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }
+	w.relay.Hosts[1].Endpoint = conflicting{w.boxb}
+	for range 3 {
+		w.cycle(t)
+	}
+	n := 0
+	for _, l := range logged {
+		if strings.Contains(l, "desktop") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("logged %d times, want once: %q", n, logged)
+	}
+	// Messages still flow.
+	w.laptop.store.Send(&talk.Teams{}, "1.api", "boxb:web", "hi", talk.SendOptions{})
+	if st := w.cycle(t); st.Delivered != 1 {
+		t.Errorf("stats %+v", st)
 	}
 }

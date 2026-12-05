@@ -19,9 +19,12 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/crypto/ssh"
 
+	"github.com/jagottsicher/switchboard/internal/chat"
+	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/guestserver"
+	"github.com/jagottsicher/switchboard/internal/safetext"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -56,20 +59,22 @@ func newGuestsCmd() *cobra.Command {
 	return cmd
 }
 
-// editGuests loads guests.toml, lets fn change it, and saves it.
+// editGuests loads guests.toml, lets fn change it, and saves it, under the lock of the file.
 func editGuests(fn func(f *guests.File) error) error {
 	p, err := guests.Path()
 	if err != nil {
 		return err
 	}
-	f, err := guests.Load(p)
-	if err != nil {
-		return err
-	}
-	if err := fn(f); err != nil {
-		return err
-	}
-	return guests.Save(p, f)
+	return conffile.Edit(p, func() error {
+		f, err := guests.Load(p)
+		if err != nil {
+			return err
+		}
+		if err := fn(f); err != nil {
+			return err
+		}
+		return guests.Save(p, f)
+	})
 }
 
 // Swappable for tests.
@@ -122,6 +127,10 @@ func newGuestsAddCmd() *cobra.Command {
 			name := args[0]
 			if err := guests.ValidName(name); err != nil {
 				return err
+			}
+			// In the chat, a guest must not have the owner's name.
+			if owner, err := ownerName(); err == nil && chat.CleanName(name) == owner {
+				return fmt.Errorf("%q is your own name in the chat; give the guest another name", name)
 			}
 			var keys []string
 			var err error
@@ -364,14 +373,7 @@ func dash(s string) string {
 }
 
 // oneLine keeps a logged text on one line of the terminal.
-func oneLine(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r < 0x20 || r == 0x7f {
-			return ' '
-		}
-		return r
-	}, s)
-}
+func oneLine(s string) string { return safetext.Line(s) }
 
 func newShareCmd() *cobra.Command {
 	var allow string

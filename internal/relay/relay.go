@@ -10,6 +10,7 @@
 package relay
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -22,7 +23,9 @@ import (
 // Endpoint is a host as the relay uses it.
 type Endpoint interface {
 	List() ([]sessions.Info, error, error)
-	TalkOutbox() ([]talk.Outgoing, error)
+	// TalkOutboxPage returns the messages after the ID after, as many as fit into maxBytes, see
+	// talk.Store.OutboxPage.
+	TalkOutboxPage(after string, maxBytes int64) (out []talk.Outgoing, more bool, err error)
 	TalkAck(ids []string) error
 	TalkDeliver(o talk.Outgoing) (talk.Message, error)
 	TalkDirectory(d talk.Directory) error
@@ -33,6 +36,10 @@ type Host struct {
 	Name string
 	Endpoint
 }
+
+// PageBytes is how much of an outbox the relay fetches at once, about. Larger outboxes come in
+// several pages, so that one response never grows too large for the connection.
+var PageBytes = int64(4 << 20)
 
 // GiveUpAfter is how long a message waits for a host that cannot be reached before it comes back
 // to its sender.
@@ -52,6 +59,9 @@ type Relay struct {
 	// old holds the hosts whose switchboard cannot talk across hosts yet, with when that was
 	// noticed; they are asked again after RecheckOld.
 	old map[string]time.Time
+	// conflicts holds, per host, the last report that another relay serves it too, so that it
+	// is logged once and not on every cycle.
+	conflicts map[string]string
 }
 
 // RecheckOld is how long the relay leaves alone a host whose switchboard is too old to talk
@@ -59,9 +69,9 @@ type Relay struct {
 var RecheckOld = 10 * time.Minute
 
 // tooOld reports whether err comes from a switchboard that does not know an operation of the
-// relay.
+// relay: either as host.Remote reports it, or as the server error itself.
 func tooOld(err error) bool {
-	return err != nil && strings.Contains(err.Error(), "unknown operation")
+	return err != nil && (errors.Is(err, talk.ErrTooOld) || strings.Contains(err.Error(), "unknown operation"))
 }
 
 // isOld reports whether host h was found too old a short while ago.
@@ -137,14 +147,23 @@ func (r *Relay) Cycle() (Stats, error) {
 		if _, ok := lists[from.Name]; !ok || r.isOld(from.Name) {
 			continue
 		}
-		out, err := from.TalkOutbox()
+		r.relayFrom(teams, lists, from, &st)
+	}
+	return st, nil
+}
+
+// relayFrom forwards the outbox of host from, page by page. The cursor moves past every message
+// of a page, delivered or not, so that messages that wait do not hold up those behind them.
+func (r *Relay) relayFrom(teams *talk.Teams, lists map[string][]sessions.Info, from Host, st *Stats) {
+	for after := ""; ; {
+		out, more, err := from.TalkOutboxPage(after, PageBytes)
 		if tooOld(err) {
 			r.markOld(from.Name)
-			continue
+			return
 		}
 		if err != nil {
 			r.logf("%s: reading the outbox: %v", from.Name, err)
-			continue
+			return
 		}
 		var done []string
 		for _, o := range out {
@@ -165,8 +184,11 @@ func (r *Relay) Cycle() (Stats, error) {
 				r.logf("%s: acknowledging %d messages: %v", from.Name, len(done), err)
 			}
 		}
+		if !more || len(out) == 0 {
+			return
+		}
+		after = out[len(out)-1].Message.ID
 	}
-	return st, nil
 }
 
 type outcome int
@@ -196,6 +218,10 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 		if m.From.Session != "" {
 			if _, err := from.TalkDeliver(note); err != nil {
 				r.logf("%s: telling %s that a message could not be delivered: %v", from.Name, m.From.Session, err)
+				if !strings.Contains(err.Error(), "has ended") && !errors.Is(err, talk.ErrRefused) {
+					// The sender may be waiting for an answer: keep the message until it is told.
+					return waiting
+				}
 			}
 		}
 		r.logf("%s: message %s to %s not delivered: %s", from.Name, m.ID, m.To.Addr(), reason)
@@ -257,10 +283,13 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 			r.markOld(to.Name)
 			return bounce(fmt.Sprintf("host %s runs a switchboard that cannot talk across hosts yet; it has to be updated there", to.Name))
 		}
-		if strings.Contains(err.Error(), "has ended") {
+		if strings.Contains(err.Error(), "has ended") || errors.Is(err, talk.ErrRefused) {
 			return bounce(err.Error())
 		}
 		r.logf("%s: delivering %s: %v", to.Name, m.ID, err)
+		if r.now().Sub(m.Time) > GiveUpAfter {
+			return bounce(fmt.Sprintf("host %s did not take it for %s: %v", to.Name, GiveUpAfter, err))
+		}
 		return waiting
 	}
 	return delivered
@@ -299,10 +328,21 @@ func (r *Relay) sendDirectories(teams *talk.Teams, lists map[string][]sessions.I
 		switch err := h.TalkDirectory(d); {
 		case tooOld(err):
 			r.markOld(h.Name)
+		case errors.Is(err, talk.ErrRelayConflict):
+			// The directory was taken; say once that two relays decide about this host.
+			delete(r.old, h.Name)
+			if r.conflicts == nil {
+				r.conflicts = map[string]string{}
+			}
+			if _, known := r.conflicts[h.Name]; !known {
+				r.logf("%s: %v; run only one relay for a host, or the two may decide differently", h.Name, err)
+			}
+			r.conflicts[h.Name] = err.Error()
 		case err != nil:
 			r.logf("%s: sending the directory: %v", h.Name, err)
 		default:
 			delete(r.old, h.Name)
+			delete(r.conflicts, h.Name)
 		}
 	}
 }
@@ -315,8 +355,10 @@ type Local struct {
 	Store *talk.Store
 }
 
-func (l Local) List() ([]sessions.Info, error, error)             { return l.Machine.List() }
-func (l Local) TalkOutbox() ([]talk.Outgoing, error)              { return l.Store.Outbox() }
+func (l Local) List() ([]sessions.Info, error, error) { return l.Machine.List() }
+func (l Local) TalkOutboxPage(after string, maxBytes int64) ([]talk.Outgoing, bool, error) {
+	return l.Store.OutboxPage(after, maxBytes)
+}
 func (l Local) TalkAck(ids []string) error                        { l.Store.AckOutbox(ids); return nil }
 func (l Local) TalkDeliver(o talk.Outgoing) (talk.Message, error) { return l.Store.Deliver(o) }
 func (l Local) TalkDirectory(d talk.Directory) error              { return l.Store.SetDirectory(d) }

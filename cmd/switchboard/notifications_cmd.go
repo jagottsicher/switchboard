@@ -66,6 +66,7 @@ func newNotificationsDeliverCmd() *cobra.Command {
 	var session, window, kind, since string
 	cmd := &cobra.Command{
 		Use:           "deliver",
+		Annotations:   byMachine,
 		Short:         "Send one alert after the delay (started by the hooks)",
 		Hidden:        true,
 		Args:          cobra.NoArgs,
@@ -97,7 +98,7 @@ func deliver(session, window, kind, since string) error {
 	if session == "" || (kind != config.AlertWaiting && kind != config.AlertDone) {
 		return fmt.Errorf("invalid alert for session %q, kind %q", session, kind)
 	}
-	cfg, err := config.Load()
+	notify, err := config.LoadNotify()
 	if err != nil {
 		return err
 	}
@@ -105,5 +106,5 @@ func deliver(session, window, kind, since string) error {
 	if err != nil {
 		return err
 	}
-	return alert.Deliver(store, cfg.Notify, session, window, kind, t)
+	return alert.Deliver(store, notify, session, window, kind, t)
 }

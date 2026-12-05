@@ -33,6 +33,28 @@ func isInputLine(l string) bool {
 	return strings.HasPrefix(l, "o\u00a0") || strings.HasPrefix(l, "❯\u00a0")
 }
 
+// spinner matches the status line of older versions above the input box, such as
+// "✻ Cogitating… (12s · ↑ 1.2k tokens · esc to interrupt)".
+var spinner = regexp.MustCompile(`\(.*esc to interrupt\)\s*$`)
+
+// working reports whether the footer shows that the agent works: "esc to interrupt" in the hint
+// line below the input line, or in a spinner line above it. Anywhere else it is text of the
+// transcript, which may well talk about pressing esc.
+func working(footer []string) bool {
+	below := false
+	for _, l := range footer {
+		switch {
+		case isInputLine(l):
+			below = true
+		case below && strings.Contains(l, "esc to interrupt"):
+			return true
+		case spinner.MatchString(l):
+			return true
+		}
+	}
+	return false
+}
+
 // placeholder matches the suggestion an empty input line shows, such as `Try "how do I log an
 // error?"`. A hardcopy has no colors, so it looks like typed text otherwise.
 var placeholder = regexp.MustCompile(`^Try ".*"$`)
@@ -66,7 +88,7 @@ func claudeCode(lines []string) (Result, bool) {
 		return Result{}, false
 	}
 
-	if input && strings.Contains(strings.Join(footer, "\n"), "esc to interrupt") {
+	if input && working(footer) {
 		return Result{Agent: claudeCodeName, Status: state.StatusWorking}, true
 	}
 	if strings.Contains(last, "Esc to cancel") {

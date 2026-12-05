@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/jagottsicher/switchboard/internal/conffile"
+	"github.com/jagottsicher/switchboard/internal/safetext"
 	"io"
 	"io/fs"
 	"net/url"
@@ -380,20 +382,51 @@ func (s *Store) copyFile(session, id, src string) (string, error) {
 		}
 		dst = filepath.Join(dir, fmt.Sprintf("%d-%s", i, name))
 	}
-	in, err := os.OpenFile(src, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	data, err := readAttachment(src, MaxFileSize)
 	if err != nil {
 		return "", err
 	}
-	defer in.Close()
 	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return "", err
 	}
-	if _, err := io.Copy(out, io.LimitReader(in, MaxFileSize+1)); err != nil {
+	if _, err := out.Write(data); err != nil {
 		out.Close()
+		os.Remove(dst)
 		return "", err
 	}
 	return dst, out.Close()
+}
+
+// readAttachment reads the file at path for a message. checkFiles looked at the path before; here
+// the file itself is checked once it is open, because the path may have been replaced since: a
+// link is not followed, and a FIFO or device neither blocks nor is read. A file that holds more
+// or less than its size says, such as one that grows or one under /proc, is refused, so that the
+// limits checked by size hold.
+func readAttachment(path string, max int64) ([]byte, error) {
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", path)
+	}
+	if info.Size() > max {
+		return nil, fmt.Errorf("%s is larger than %d MB", path, max>>20)
+	}
+	data, err := io.ReadAll(io.LimitReader(f, info.Size()+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) != info.Size() {
+		return nil, fmt.Errorf("%s changed while it was read", path)
+	}
+	return data, nil
 }
 
 // countSent records a message sent by session and fails when the session sent too many lately.
@@ -586,12 +619,7 @@ type LogEntry struct {
 
 const maxLogSize = 4 << 20
 
-func clip(s string) string {
-	if len(s) > 2000 {
-		return s[:2000] + "…"
-	}
-	return s
-}
+func clip(s string) string { return safetext.Clip(s, 2000) }
 
 func (s *Store) addLog(e LogEntry) {
 	if e.Time.IsZero() {
@@ -603,15 +631,19 @@ func (s *Store) addLog(e LogEntry) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if info, err := os.Stat(s.logPath); err == nil && info.Size() > maxLogSize {
-		os.Rename(s.logPath, s.logPath+".1")
-	}
-	f, err := os.OpenFile(s.logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
-	if err != nil {
-		return
-	}
-	f.Write(append(line, '\n'))
-	f.Close()
+	// Hooks, MCP servers and commands write the log from processes of their own: the lock keeps
+	// two of them from rotating it at once and losing the older half.
+	conffile.Locked(s.logPath, func() error {
+		if info, err := os.Stat(s.logPath); err == nil && info.Size() > maxLogSize {
+			os.Rename(s.logPath, s.logPath+".1")
+		}
+		f, err := os.OpenFile(s.logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+		if err != nil {
+			return err
+		}
+		f.Write(append(line, '\n'))
+		return f.Close()
+	})
 }
 
 // Log returns the last max entries of the talk log, oldest first. With session set, only those

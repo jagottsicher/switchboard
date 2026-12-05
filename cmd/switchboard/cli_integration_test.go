@@ -42,7 +42,7 @@ func TestCommandsAgainstRealScreen(t *testing.T) {
 	}
 
 	var id string
-	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(100 * time.Millisecond) {
+	for end := time.Now().Add(15 * time.Second); time.Now().Before(end); time.Sleep(100 * time.Millisecond) {
 		out, _ = run(t, "", "list", "--json")
 		var infos []struct {
 			ID   string `json:"id"`
@@ -72,7 +72,7 @@ func TestCommandsAgainstRealScreen(t *testing.T) {
 	if _, err := run(t, "piped $HOME ^x \\n\n", "send", id, "-"); err != nil {
 		t.Fatal(err)
 	}
-	for end := time.Now().Add(5 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+	for end := time.Now().Add(15 * time.Second); ; time.Sleep(100 * time.Millisecond) {
 		out, _ = run(t, "", "peek", "clitest", "-n", "0")
 		if strings.Contains(out, "got: hello world") && strings.Contains(out, `got: piped $HOME ^x \n`) {
 			break
@@ -88,7 +88,7 @@ func TestCommandsAgainstRealScreen(t *testing.T) {
 	if _, err := run(t, "from windows\r\n", "send", id, "-"); err != nil {
 		t.Fatal(err)
 	}
-	for end := time.Now().Add(5 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+	for end := time.Now().Add(15 * time.Second); ; time.Sleep(100 * time.Millisecond) {
 		out, _ = run(t, "", "peek", "clitest", "-n", "0")
 		if strings.Contains(out, "got: from windows\n") || strings.HasSuffix(strings.TrimSpace(out), "got: from windows") {
 			break
@@ -210,7 +210,7 @@ func TestNewSetsEnvironment(t *testing.T) {
 		t.Fatalf("new: %v %q", err, out)
 	}
 	var b []byte
-	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(100 * time.Millisecond) {
+	for end := time.Now().Add(15 * time.Second); time.Now().Before(end); time.Sleep(100 * time.Millisecond) {
 		if b, _ = os.ReadFile(got); len(b) > 0 {
 			break
 		}

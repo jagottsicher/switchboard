@@ -255,3 +255,25 @@ func TestCreate(t *testing.T) {
 		t.Errorf("Create() changed an existing file: %q", b)
 	}
 }
+
+// Alerts keep working when another part of the configuration has a problem, but not when
+// [notify] itself has one.
+func TestLoadNotifyIgnoresOtherParts(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.toml")
+	os.WriteFile(path, []byte("future = 1\n\n[notify]\ndesktop = true\n\n[[host]]\nname = \"a b\"\n"), 0o600)
+	if _, err := load(path); err == nil {
+		t.Fatal("the full load accepted the file")
+	}
+	n, err := loadNotify(path)
+	if err != nil || !n.Desktop {
+		t.Errorf("loadNotify() = %+v, %v", n, err)
+	}
+	os.WriteFile(path, []byte("[notify]\ndesktopp = true\n"), 0o600)
+	if _, err := loadNotify(path); err == nil || !strings.Contains(err.Error(), "notify.desktopp") {
+		t.Errorf("an unknown notify setting: %v", err)
+	}
+	if n, err := loadNotify(filepath.Join(dir, "missing.toml")); err != nil || n.HookChannels() {
+		t.Errorf("a missing file: %+v, %v", n, err)
+	}
+}

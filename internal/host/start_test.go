@@ -312,3 +312,24 @@ func TestWithEnv(t *testing.T) {
 		t.Errorf("kind = %q", k)
 	}
 }
+
+// TestStartTakesTheNextNameWhenTaken: when another start took the chosen name after the list was
+// read, the session gets the next free name instead of failing.
+func TestStartTakesTheNextNameWhenTaken(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_STATE_HOME", filepath.Join(home, "state"))
+	oNew, oList := newSession, listSessions
+	t.Cleanup(func() { newSession, listSessions = oNew, oList })
+	listSessions = func() ([]screen.Session, error) { return nil, nil }
+	newSession = func(name, dir string, command []string) (screen.Session, error) {
+		if name == "work" {
+			return screen.Session{}, &screen.NameTakenError{Name: name, ID: "8.work"}
+		}
+		return screen.Session{ID: "9." + name, Name: name}, nil
+	}
+	s, err := startShellNamed("work", home, Size{})
+	if err != nil || s.Name != "work-2" {
+		t.Errorf("startShellNamed() = %+v, %v", s, err)
+	}
+}

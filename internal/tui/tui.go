@@ -21,6 +21,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/history"
@@ -77,6 +78,14 @@ var (
 			return err
 		}
 		return h.Stuff(id, window, text, enter)
+	}
+	// sendPrompt types text and Enter, unless the agent shows a dialog, see host.SendPrompt.
+	sendPrompt = func(reg registry, hostName, id string, window int, text string) error {
+		h, err := reg.lookup(hostName)
+		if err != nil {
+			return err
+		}
+		return host.SendPrompt(h, id, window, text)
 	}
 	readDialog = func(reg registry, hostName, id string, window int) (answer.Dialog, error) {
 		h, err := reg.lookup(hostName)
@@ -169,6 +178,7 @@ const (
 	modeStartCommand
 	modeAnswerText
 	modeRestore
+	modeChat // the chat input has the keys
 )
 
 type (
@@ -178,6 +188,9 @@ type (
 		user      string // the user switchboard runs as on the host, if it reports one
 		infos     []sessions.Info
 		warn, err error
+		// access is what a guest may do with each session, read with the list so that drawing
+		// the overview reads no files; nil for the owner.
+		access map[string]guests.Access
 	}
 	peekStartMsg struct{ seq int }
 	peekMsg      struct {
@@ -189,8 +202,9 @@ type (
 		err     error
 	}
 	sentMsg struct {
-		id  string
-		err error
+		id   string
+		text string
+		err  error
 	}
 	mouseMsg struct {
 		key string
@@ -216,6 +230,7 @@ type (
 	dialogMsg struct {
 		id  string
 		n   int
+		seq int
 		d   answer.Dialog
 		err error
 	}
@@ -241,11 +256,16 @@ type Model struct {
 	mode       mode
 	input      textinput.Model
 	sendTarget sessions.Info
+	// unsentKey and unsentText keep text that could not be sent because a dialog was open, to
+	// offer it again on the next s for that session.
+	unsentKey, unsentText string
 
 	// Answering a dialog: the choice the user pressed, and the dialog as read from the screen
 	// right after the key press. answerReady is false while that read is still running.
 	answerTarget sessions.Info
 	answerN      int
+	// answerSeq counts the dialog reads, so that an older read that arrives late is dropped.
+	answerSeq    int
 	answerDialog answer.Dialog
 	answerReady  bool
 
@@ -257,7 +277,9 @@ type Model struct {
 	colors      bool // read screens with their colors
 	peekErr     error
 	peekSeq     int // number of the latest peek request; older answers are dropped
-	peekBusy    int // peek requests still running
+	// peekPending is true while the read with number peekSeq runs. Reads with older numbers
+	// are ignored, so a slow read of another session never holds up the selected one.
+	peekPending bool
 	// peekScroll is how many lines the view of the session is scrolled up. While it is above 0,
 	// the view keeps the screen it shows instead of following the session live.
 	peekScroll int
@@ -301,9 +323,12 @@ type Model struct {
 	relayBusy  *atomic.Bool
 	relayStore *talk.Store
 
-	reg    registry          // the hosts this overview reaches
-	guest  *Guest            // set in the overview of a guest of the SSH server
-	online []guests.Presence // guests connected to this machine, in the owner's overview
+	reg   registry // the hosts this overview reaches
+	guest *Guest   // set in the overview of a guest of the SSH server
+	chat  chatPane // the chat between people, see chat.go
+	// guestAccess is what the guest may do with each listed session, see sessionsMsg.access.
+	guestAccess map[string]guests.Access
+	online      []guests.Presence // guests connected to this machine, in the owner's overview
 	// restorable holds per host the sessions that ran before it restarted, see restore.go.
 	restorable map[string][]restore.Entry
 	restoring  bool // a restore runs; R waits for it
@@ -335,6 +360,9 @@ func (m Model) access(s sessions.Info) guests.Access {
 	if m.guest == nil {
 		return guests.Attach
 	}
+	if a, ok := m.guestAccess[s.ID]; ok {
+		return a
+	}
 	return m.guest.Host.Access(s.ID)
 }
 
@@ -346,6 +374,8 @@ func (m *Model) allowed(s sessions.Info, need guests.Access) bool {
 		return true
 	}
 	if m.guest != nil {
+		// One short line in the audit log, only on a refused key: written right here, so that
+		// it is complete when the overview ends.
 		m.guest.Host.Denied(s.ID, need)
 	}
 	if got == guests.None {
@@ -380,6 +410,7 @@ func New(self string, hosts ...string) Model {
 		listed:     map[string]bool{},
 		restorable: map[string][]restore.Entry{},
 		hostUser:   map[string]string{},
+		chat:       chatPane{input: newChatInput()},
 	}
 }
 
@@ -397,6 +428,14 @@ func Run() error {
 	return err
 }
 
+// ownerChat offers the owner the chat of this machine, as name, or the login name if name is
+// empty. Without a state directory, there is no chat.
+func (m *Model) ownerChat(name string) {
+	if store, err := chat.Open(""); err == nil {
+		m.SetChat(store, chat.OwnerName(name), chat.RoleOwner, "")
+	}
+}
+
 // newFromConfig returns the model for this machine and the configured hosts and registers the
 // hosts. A configuration that cannot be read leaves only this machine, with the error in the
 // status line, so a typo in the file never keeps the overview from starting.
@@ -404,6 +443,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	cfg, err := loadConfig()
 	if err != nil {
 		m := New(self)
+		m.ownerChat("")
 		m.setStatus(err.Error(), true)
 		return m, nil
 	}
@@ -414,6 +454,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 		names = append(names, h.Name())
 	}
 	m := New(self, names...)
+	m.ownerChat(cfg.Chat.Name)
 	m.notify = cfg.Notify
 	m.startCommand = cfg.Start.Command
 	m.startProfiles = cfg.Start.Profiles
@@ -661,6 +702,12 @@ func (m Model) refreshCmd(hostName string) tea.Cmd {
 		infos, warn, err := collect(reg, hostName)
 		msg := sessionsMsg{host: hostName, infos: infos, warn: warn, err: err}
 		if h, lookupErr := reg.lookup(hostName); lookupErr == nil {
+			if g, ok := h.(*guests.Host); ok {
+				msg.access = make(map[string]guests.Access, len(infos))
+				for _, info := range infos {
+					msg.access[info.ID] = g.Access(info.ID)
+				}
+			}
 			if u, ok := h.(interface{ User() string }); ok {
 				msg.user = u.User()
 			}
@@ -698,15 +745,15 @@ func (m Model) peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 func (m Model) sendCmd(s sessions.Info, text string) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
-		return sentMsg{id: key, err: stuff(reg, hostName, id, window, text, true)}
+		return sentMsg{id: key, text: text, err: sendPrompt(reg, hostName, id, window, text)}
 	}
 }
 
-func (m Model) readDialogCmd(s sessions.Info, n int) tea.Cmd {
+func (m Model) readDialogCmd(s sessions.Info, n, seq int) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
 		d, err := readDialog(reg, hostName, id, window)
-		return dialogMsg{id: key, n: n, d: d, err: err}
+		return dialogMsg{id: key, n: n, seq: seq, d: d, err: err}
 	}
 }
 
@@ -789,13 +836,15 @@ func (m *Model) selectionChanged(before string) tea.Cmd {
 	}
 	m.report(false)
 	m.peekSeq++
+	m.peekPending = false
 	m.peekID, m.peekLines, m.peekErr, m.peekColored = "", nil, nil, nil
 	m.peekScroll = 0
+	chatCmd := m.chatRoomChanged()
 	if m.selected == "" {
-		return nil
+		return chatCmd
 	}
 	seq := m.peekSeq
-	return tea.Tick(peekDelay, func(time.Time) tea.Msg { return peekStartMsg{seq: seq} })
+	return tea.Batch(tea.Tick(peekDelay, func(time.Time) tea.Msg { return peekStartMsg{seq: seq} }), chatCmd)
 }
 
 // startPeek reads the selected session now.
@@ -805,7 +854,7 @@ func (m *Model) startPeek() tea.Cmd {
 		return nil
 	}
 	m.peekSeq++
-	m.peekBusy++
+	m.peekPending = true
 	if m.showMessages {
 		hostName, id, key, seq := s.Host, s.ID, s.Key(), m.peekSeq
 		return func() tea.Msg {
@@ -824,7 +873,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tickMsg:
-		cmd := tea.Batch(tickCmd(), m.refreshAll(), m.onlineCmd(), m.relayCmd())
+		cmd := tea.Batch(tickCmd(), m.refreshAll(), m.onlineCmd(), m.relayCmd(), m.chatLoad(false))
+		return m, cmd
+
+	case chatLoadedMsg:
+		m.chatLoaded(msg)
+		return m, nil
+
+	case chatPostedMsg:
+		cmd := m.chatPosted(msg)
 		return m, cmd
 
 	case onlineMsg:
@@ -840,6 +897,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.host == "" {
 			m.loaded = true
 			m.listErr = msg.err
+			m.guestAccess = msg.access
 		}
 		if msg.err != nil {
 			if msg.host == "" {
@@ -887,7 +945,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if cmd := m.selectionChanged(before); cmd != nil {
 			return m, tea.Batch(cmd, bell)
 		}
-		if m.peekBusy == 0 && m.peekScroll == 0 {
+		if !m.peekPending && m.peekScroll == 0 {
 			cmd := m.startPeek()
 			return m, tea.Batch(cmd, bell)
 		}
@@ -901,7 +959,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case peekMsg:
-		m.peekBusy = max(m.peekBusy-1, 0)
+		if msg.seq == m.peekSeq {
+			m.peekPending = false
+		}
 		if msg.seq != m.peekSeq || msg.id != m.selected || m.peekScroll > 0 {
 			return m, nil
 		}
@@ -909,6 +969,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case sentMsg:
+		if errors.Is(msg.err, host.ErrDialogOpen) {
+			m.unsentKey, m.unsentText = msg.id, msg.text
+			m.setStatus(fmt.Sprintf("Nothing sent: %s shows a dialog. Answer it with 1-9; s offers the text again.", msg.id), true)
+			return m, m.startPeek()
+		}
 		if msg.err != nil {
 			m.setStatus(fmt.Sprintf("Sending to %s failed: %v", msg.id, msg.err), true)
 			return m, nil
@@ -918,7 +983,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case dialogMsg:
-		if m.mode != modeAnswer || m.answerReady || msg.id != m.answerTarget.Key() || msg.n != m.answerN {
+		if m.mode != modeAnswer || m.answerReady || msg.id != m.answerTarget.Key() || msg.n != m.answerN ||
+			msg.seq != m.answerSeq {
 			return m, nil
 		}
 		switch {
@@ -1036,6 +1102,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateAnswerText(msg)
 		case modeRestore:
 			return m.updateRestore(msg)
+		case modeChat:
+			return m.updateChat(msg)
 		}
 		return m.updateList(msg)
 	}
@@ -1061,10 +1129,21 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return move(m.cursor - 1)
 	case "down", "j":
 		return move(m.cursor + 1)
-	case "pgup":
-		return m.scrollPeek(m.peekPage())
-	case "pgdown":
+	case "pgup", "pgdown":
+		if m.chat.open {
+			// While the chat is open, it is what scrolls, as in its input.
+			return m.updateChat(msg)
+		}
+		if msg.String() == "pgup" {
+			return m.scrollPeek(m.peekPage())
+		}
 		return m.scrollPeek(-m.peekPage())
+	case "c", "C":
+		if !m.chatOn() {
+			return m, nil
+		}
+		cmd := m.chatOpen(msg.String() == "C")
+		return m, cmd
 	case "tab", "shift+tab":
 		step := 1
 		if msg.String() == "shift+tab" {
@@ -1093,6 +1172,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.showHistory, m.showMessages = !m.showHistory, false
 		}
 		m.peekSeq++
+		m.peekPending = false
 		m.peekID, m.peekLines, m.peekErr, m.peekScroll, m.peekColored = "", nil, nil, 0, nil
 		cmd := m.startPeek()
 		return m, cmd
@@ -1119,6 +1199,10 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			cmd := m.selectionChanged(before)
 			return m, cmd
 		}
+		if m.chat.open {
+			m.chatClose()
+			return m, nil
+		}
 		m.setStatus("", false)
 		return m, nil
 	case "s":
@@ -1136,6 +1220,11 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeSend
 		m.sendTarget = s
 		m.input.SetValue("")
+		if m.unsentKey == s.Key() {
+			m.input.SetValue(m.unsentText)
+			m.input.CursorEnd()
+			m.unsentKey, m.unsentText = "", ""
+		}
 		cmd := m.input.Focus()
 		return m, cmd
 	case "M":
@@ -1298,8 +1387,9 @@ func (m Model) startAnswer(n int) (tea.Model, tea.Cmd) {
 	m.mode = modeAnswer
 	m.answerTarget, m.answerN = s, n
 	m.answerDialog, m.answerReady = answer.Dialog{}, false
+	m.answerSeq++
 	m.setStatus("", false)
-	return m, m.readDialogCmd(s, n)
+	return m, m.readDialogCmd(s, n, m.answerSeq)
 }
 
 func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {

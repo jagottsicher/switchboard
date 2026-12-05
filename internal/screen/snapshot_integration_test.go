@@ -136,3 +136,39 @@ func TestIntegrationToggleMouse(t *testing.T) {
 		t.Errorf("the program received %q", b)
 	}
 }
+
+// TestSnapshotWithHardstatusOnTop: with "hardstatus alwaysfirstline" the extra line of the
+// display is at the top, and the window starts below it.
+func TestSnapshotWithHardstatusOnTop(t *testing.T) {
+	dir := t.TempDir()
+	rc := filepath.Join(dir, "screenrc")
+	os.WriteFile(rc, []byte("hardstatus alwaysfirstline\n"), 0o644)
+	orig := screenrcFiles
+	screenrcFiles = func() []string { return []string{rc} }
+	t.Cleanup(func() { screenrcFiles = orig })
+	script := filepath.Join(dir, "app.sh")
+	os.WriteFile(script, []byte("#!/bin/sh\nprintf 'first line\\n'\nwhile true; do sleep 0.1; done\n"), 0o755)
+	s, err := New("snaptop", dir, []string{script})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { exec.Command("screen", "-S", s.ID, "-X", "quit").Run() })
+	exec.Command("screen", "-S", s.ID, "-X", "hardstatus", "alwaysfirstline").Run()
+	time.Sleep(300 * time.Millisecond)
+	_, rows, err := WindowSize(s.ID, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines []string
+	for range 3 {
+		if lines, err = Snapshot(s.ID, 0); err == nil {
+			break
+		}
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != rows || !strings.Contains(lines[0], "first line") {
+		t.Errorf("%d lines (want %d), first %q", len(lines), rows, lines[0])
+	}
+}

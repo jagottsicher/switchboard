@@ -15,6 +15,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -85,7 +86,7 @@ func (m Model) View() string {
 	b.WriteString(m.titleLine())
 	b.WriteByte('\n')
 	b.WriteString(m.listView(listRows))
-	b.WriteString(m.peekView(peekRows))
+	b.WriteString(m.lowerView(peekRows))
 	b.WriteString(m.footer())
 	return b.String()
 }
@@ -122,6 +123,9 @@ func (m Model) titleLine() string {
 	}
 	if m.talkPaused {
 		parts = append(parts, styleLimitWarning.Render("talk paused"))
+	}
+	if hint := m.chatTitle(); hint != "" {
+		parts = append(parts, hint)
 	}
 	if summary := guests.Summary(m.online); summary != "" {
 		parts = append(parts, styleGuests.Render("guests: "+summary))
@@ -231,6 +235,9 @@ func (m Model) row(s sessions.Info, selected bool, sw, infoW int) string {
 		if info == "" && s.Agent.Cwd != "" {
 			info, infoStyle = homeShort(s.Agent.Cwd), styleDim
 		}
+	}
+	if n := m.chat.unread[chat.SessionRoom(s.Key())]; n > 0 {
+		info = strings.TrimSpace(fmt.Sprintf("+%d %s", n, info))
 	}
 	scr := string(s.State)
 	if s.Multi {
@@ -426,6 +433,8 @@ func statusText(msg string) string {
 
 func (m Model) footer() string {
 	switch m.mode {
+	case modeChat:
+		return m.chatFooter()
 	case modeFilter:
 		m.input.Width = max(m.width-12, 1)
 		return "Filter: " + m.input.View()
@@ -522,6 +531,12 @@ func (m Model) footer() string {
 	keys = append(keys, [2]string{"/", "filter"}, [2]string{"a", "agents"})
 	if access >= guests.Send {
 		keys = append(keys, [2]string{"M", "mouse"})
+	}
+	if m.chatOn() {
+		keys = append(keys, [2]string{"c", "chat"})
+		if len(m.chat.people) > 0 {
+			keys = append(keys, [2]string{"C", "direct"})
+		}
 	}
 	keys = append(keys, [2]string{"q", "quit"})
 	var parts []string

@@ -3,6 +3,7 @@ package guests
 import (
 	"errors"
 	"fmt"
+	"github.com/jagottsicher/switchboard/internal/safetext"
 	"os"
 	"os/exec"
 	"sync"
@@ -59,6 +60,11 @@ func (h *Host) record(event, session, detail string) {
 	if h.log != nil {
 		h.log.Add(Entry{Event: event, Guest: h.guest, Key: h.key, Addr: h.addr, Session: session, Detail: detail})
 	}
+}
+
+// Chatted records that the guest wrote text in the chat room room.
+func (h *Host) Chatted(room, text string) {
+	h.record(EventChat, room, clip(text))
 }
 
 // Denied records that the overview refused the guest something the shares do not allow, such
@@ -197,12 +203,7 @@ func (h *Host) Snapshot(id string, window int) ([]string, error) {
 // maxLogged is how much of a text a guest sent goes into the audit log.
 const maxLogged = 2000
 
-func clip(s string) string {
-	if len(s) > maxLogged {
-		return s[:maxLogged] + "…"
-	}
-	return s
-}
+func clip(s string) string { return safetext.Clip(s, maxLogged) }
 
 func (h *Host) Stuff(id string, window int, text string, enter bool) error {
 	if _, err := h.session(id, Send); err != nil {

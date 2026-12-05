@@ -2,11 +2,13 @@ package talk
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
 )
@@ -197,5 +199,103 @@ func TestWakingForMessagesFromOtherHosts(t *testing.T) {
 		{Host: "boxb", Session: "7.web", Access: map[string]string{"1.api": "talk"}}}})
 	if !s.wakesRemote("1.api") {
 		t.Error("a stale directory makes the waiter look rarely, so it misses the relay coming back")
+	}
+}
+
+func TestOutboxPages(t *testing.T) {
+	s, teams := world(t)
+	s.SetDirectory(directory("laptop",
+		RemoteAgent{Host: "boxb", Session: "7.web", Name: "web", Status: "idle", Access: map[string]string{"1.api": "talk"}}))
+	big := filepath.Join(t.TempDir(), "big.bin")
+	os.WriteFile(big, make([]byte, 300<<10), 0o644)
+	var ids []string
+	for i, files := range [][]string{{big}, {big}, nil, nil} {
+		m, err := s.Send(teams, "1.api", "boxb:web", fmt.Sprintf("message %d", i), SendOptions{Files: files})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, m.ID)
+	}
+	// A budget for one big message: the first page has only it, and says there is more.
+	page, more, err := s.OutboxPage("", 500<<10)
+	if err != nil || !more || len(page) != 1 || page[0].Message.ID != ids[0] || len(page[0].Files) != 1 {
+		t.Fatalf("first page: %d messages, more %v, %v", len(page), more, err)
+	}
+	// After the cursor: the second big one, which always fits as the first of a page, and the
+	// small ones do not fit with it.
+	page, more, _ = s.OutboxPage(ids[0], 300<<10)
+	if !more || len(page) != 1 || page[0].Message.ID != ids[1] {
+		t.Fatalf("second page: %+v, more %v", page, more)
+	}
+	page, more, _ = s.OutboxPage(ids[1], 500<<10)
+	if more || len(page) != 2 || page[0].Message.ID != ids[2] || page[1].Message.ID != ids[3] {
+		t.Fatalf("last page: %d messages, more %v", len(page), more)
+	}
+	// Without a budget, everything, as Outbox.
+	if page, more, _ := s.OutboxPage("", 0); more || len(page) != 4 {
+		t.Errorf("no budget: %d messages, more %v", len(page), more)
+	}
+}
+
+// A message from another host is checked against the same limits as one sent here, before
+// anything is written: the sending host may belong to someone else.
+func TestDeliverRefusesWhatSendWouldRefuse(t *testing.T) {
+	s, _ := world(t)
+	base := Message{ID: "x1", Text: "hi", From: Party{Host: "boxb", Session: "7.web"}, To: Party{Session: "2.web"}}
+	many := make([]File, MaxFiles+1)
+	for i := range many {
+		many[i] = File{Name: fmt.Sprint("f", i), Data: []byte("x")}
+	}
+	tests := map[string]Outgoing{
+		"too many files": {Message: base, Files: many},
+		"too much data":  {Message: base, Files: []File{{Name: "a", Data: make([]byte, MaxRemoteFiles/2+1)}, {Name: "b", Data: make([]byte, MaxRemoteFiles/2+1)}}},
+		"too long text":  {Message: func() Message { m := base; m.Text = strings.Repeat("x", MaxText+1); return m }()},
+		"invalid text":   {Message: func() Message { m := base; m.Text = "bad \xff"; return m }()},
+		"too many hops":  {Message: func() Message { m := base; m.Hop = MaxHops + 1; return m }()},
+	}
+	for name, o := range tests {
+		if _, err := s.Deliver(o); !errors.Is(err, ErrRefused) {
+			t.Errorf("%s: %v, want ErrRefused", name, err)
+		}
+	}
+	if n, _, _ := s.Unread("2.web"); n != 0 {
+		t.Errorf("%d messages stored after refusals", n)
+	}
+	if _, err := os.Stat(filepath.Join(s.boxDir("2.web"), "files")); err == nil {
+		t.Error("files were written for a refused message")
+	}
+	// Within the limits it is delivered.
+	if _, err := s.Deliver(Outgoing{Message: base, Files: []File{{Name: "a", Data: []byte("x")}}}); err != nil {
+		t.Errorf("a message within the limits: %v", err)
+	}
+}
+
+func TestBounceNoteIsAlwaysDeliverable(t *testing.T) {
+	m := Message{ID: "m1", From: Party{Session: "1.api"}, To: Party{Host: "boxb", Session: "7.web"}}
+	note := BounceNote(m, "bad \xff "+strings.Repeat("reason ", 1000))
+	if !utf8.ValidString(note.Message.Text) || len(note.Message.Text) > 1000 {
+		t.Errorf("note text: valid %v, %d bytes", utf8.ValidString(note.Message.Text), len(note.Message.Text))
+	}
+}
+
+func TestSecondRelayIsReported(t *testing.T) {
+	s, _ := world(t)
+	if err := s.SetDirectory(directory("box")); err != nil {
+		t.Fatal(err)
+	}
+	other := directory("box")
+	other.Relay = "desktop"
+	if err := s.SetDirectory(other); !errors.Is(err, ErrRelayConflict) || !strings.Contains(err.Error(), "laptop") {
+		t.Errorf("second relay: %v", err)
+	}
+	if d, ok := s.Directory(); !ok || d.Relay != "desktop" {
+		t.Errorf("the directory of the second relay was not stored: %+v", d)
+	}
+	// A relay that moved: the old one stopped long enough ago.
+	old := directory("box")
+	old.Updated = time.Now().Add(-DirectoryStale - time.Minute)
+	s.SetDirectory(old)
+	if err := s.SetDirectory(other); err != nil {
+		t.Errorf("after the old relay stopped: %v", err)
 	}
 }

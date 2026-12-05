@@ -36,8 +36,11 @@ import (
 	"github.com/muesli/termenv"
 	"golang.org/x/crypto/ssh"
 
+	"github.com/jagottsicher/switchboard/internal/chat"
+	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/safetext"
 	"github.com/jagottsicher/switchboard/internal/tui"
 )
 
@@ -73,6 +76,11 @@ type Options struct {
 	Name string
 	// Log receives what the server reports for its operator.
 	Log *log.Logger
+	// Chat is the chat of this machine, offered to guests; nil offers none.
+	Chat *chat.Store
+	// Owner is the name of the owner in the chat. A guest of the same name gets no chat, so
+	// that nobody can write under the owner's name.
+	Owner string
 }
 
 // Server is the SSH server for guests.
@@ -141,8 +149,14 @@ func LoadHostKey(path string) (ssh.Signer, error) {
 	if err != nil {
 		return nil, err
 	}
-	if info, err := os.Stat(path); err == nil && info.Mode().Perm()&0o077 != 0 {
-		return nil, fmt.Errorf("%s may be read by other users; run chmod 600 on it", path)
+	// Whoever can read the key can pose as this server; whoever owns it can replace it.
+	if info, err := os.Stat(path); err == nil {
+		switch {
+		case info.Mode().Perm()&0o077 != 0:
+			return nil, fmt.Errorf("%s may be read by other users; run chmod 600 on it", path)
+		case !conffile.OwnedByUser(info):
+			return nil, fmt.Errorf("%s belongs to another user; remove it, and a new key is made", path)
+		}
 	}
 	signer, err := ssh.ParsePrivateKey(data)
 	if err != nil {
@@ -328,7 +342,7 @@ func (s *Server) handle(ctx context.Context, nc net.Conn) {
 		return
 	}
 	s.audit.Add(guests.Entry{Event: guests.EventConnect, Guest: c.guest, Key: c.key, Addr: addr,
-		Detail: "client " + string(sconn.ClientVersion())})
+		Detail: "client " + shorten(string(sconn.ClientVersion()))})
 	s.opts.Log.Printf("%s connected from %s", c.guest, addr)
 	start := time.Now()
 	defer func() {
@@ -564,18 +578,7 @@ func (s *Server) session(ctx context.Context, c *conn, ch ssh.Channel, reqs <-ch
 	}
 }
 
-func shorten(s string) string {
-	s = strings.Map(func(r rune) rune {
-		if r < 0x20 || r == 0x7f {
-			return ' '
-		}
-		return r
-	}, s)
-	if len(s) > 80 {
-		return s[:80] + "…"
-	}
-	return s
-}
+func shorten(s string) string { return safetext.Clip(safetext.Line(s), 80) }
 
 func clampSize(cols, rows uint32) winsize {
 	return winsize{cols: int(min(max(cols, 20), 1000)), rows: int(min(max(rows, 5), 1000))}
@@ -625,6 +628,9 @@ func (s *Server) start(c *conn, ch ssh.Channel, term string, size winsize) (*gue
 		},
 	}
 	model := tui.NewGuest(tui.Guest{Name: c.guest, Server: s.opts.Name, Host: h, Report: gs.report})
+	if s.opts.Chat != nil && s.opts.Owner != "" && chat.CleanName(c.guest) != s.opts.Owner {
+		model.SetChat(s.opts.Chat, c.guest, chat.RoleGuest, s.opts.Owner)
+	}
 	guestTTY := ttyFile{File: tty, fd: tty.Fd()}
 	gs.prog = tea.NewProgram(model,
 		tea.WithInput(guestTTY), tea.WithOutput(guestTTY), tea.WithAltScreen(), tea.WithoutSignalHandler(),

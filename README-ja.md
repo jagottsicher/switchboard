@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2b6cb839fd8ed2c54ecad02ab925d6956fea0da9. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -43,6 +43,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - [複数のホスト](#複数のホスト)
 - [互いに会話するエージェント](#互いに会話するエージェント)
 - [ゲスト](#ゲスト)
+- [チャット](#チャット)
 - [既知の制限](#既知の制限)
 - [コード構成](#コード構成)
 - [ロードマップ](#ロードマップ)
@@ -64,6 +65,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard hosts install` でホストを 1 ステップでセットアップできます。
 - **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。上限、ログ、一時停止によって全体を制御下に置けます。
 - **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
+- **チャットする。** あなたとゲストは、オーバービューの中で互いにメッセージを書けます。セッションのルームで画面の横に書くことも、相手に直接書くこともできます。チャットの内容がエージェントに届くことはありません。
 - **複数のエージェントに対応。** Claude Code、Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はフック経由で、aider は通知コマンド経由で、その他のスクリプトやエージェントは `switchboard notify` でステータスを報告します。
 
 ## screen での作業
@@ -255,10 +257,12 @@ switchboard                                              # open the overview
 | `tab`/`shift+tab` | あなたを待っている次または前のエージェントへ移動(どのホストでも) |
 | `enter` | `screen -x` でアタッチ。`Ctrl-a d` でデタッチするとオーバービューに戻る |
 | `PgUp`/`PgDn` | 選択したセッションの画面をスクロールバックへ遡り、また進める。`esc` でライブ画面に戻る |
-| `s` | 1 行入力し、Enter 付きで選択したセッションに送る。空行なら Enter だけを送る |
+| `s` | 1 行入力し、Enter 付きで選択したセッションに送る。空行なら Enter だけを送る。エージェントが switchboard の読み取れるダイアログ(Claude Code のもの)を表示している間は何も送らず、次の `s` でその行をもう一度提示する(`switchboard send` も `--force` なしでは拒否する) |
 | `M` | 選択したセッションのマウストラッキングをオフにする、または再びオンにする(下記参照) |
 | `h` | 選択したエージェントの画面の代わりに履歴を表示、もう一度押すと戻る |
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
+| `c` | 選択したセッションのチャットを開いて書き込む。画面の横に、幅の狭いターミナルでは画面の代わりに表示される([チャット](#チャット)を参照) |
+| `C` | 1 人の相手との直接のチャットを開く。`tab` で相手を選ぶ |
 | `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、選択したセッションのホストで起動する。`tab` でディレクトリを補完 |
 | `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しい screen セッションを起動 |
 | `R` | ホストの再起動前に動いていたセッションを、`y` で確認した後に再び起動。`f` なら代わりにそれらを忘れる([再起動後の復元](#再起動後の復元)を参照) |
@@ -345,6 +349,10 @@ switchboard guests [add|remove|list|log]        # manage guests, see who is conn
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
 switchboard unshare SESSION [GUEST...]          # take shares back
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
+switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
+switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
+switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
+switchboard chat save ID [DEST]                 # save a file shared in the chat
 ```
 
 `SESSION` は、screen の完全な ID(`12345.name`)、PID、または一意なセッション名です。設定済みのホスト上のセッションの場合は、`HOST:SESSION` のように先頭にホスト名を付けます。`peek`、`send`、`answer` は、`-w` を指定しない限り、エージェントが報告したウィンドウを使います。
@@ -690,11 +698,29 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 
 ### 記録されるものと拒否されるもの
 
-`switchboard guests log` は、ゲストが行ったことを表示します。接続、送信されたすべてのテキスト、すべての回答、すべてのアタッチとデタッチ、そして未知の鍵による接続を含む、拒否された試みです。ログはステートディレクトリの `guests.jsonl` です。
+`switchboard guests log` は、ゲストが行ったことを表示します。接続、送信されたすべてのテキスト、すべての回答、すべてのアタッチとデタッチ、そして未知の鍵による接続を含む、拒否された試みです。ログはステートディレクトリの `guests.jsonl` です。ゲストが[チャット](#チャット)に書いたすべてのメッセージもここに記録されます。
 
 サーバーはオーバービューに必要なものしか提供しません。公開鍵だけを受け付けてパスワードは受け付けず、コマンド(`ssh host ls`)、sftp と scp、双方向のポート転送、エージェント転送、ターミナルなしの接続を拒否します。応答しなくなったゲストは切断されます。認証を済ませていない接続には 10 秒の猶予と専用の小さなプールが割り当てられ、それがいっぱいになると最も古い接続が切られるので、無言の接続によってゲストが締め出されることはありません。
 
 共有が意味することに注意してください。`send` と `attach` は、ゲストがあなたとしてコマンドを実行できることを意味します。エージェントは言われたことを実行しますし、アタッチしたセッションで `Ctrl-a c` を押すとシェルが開きます。ゲストがアタッチしている間、screen は 2 つ目のディスプレイに対するのと同様に、セッションのウィンドウをゲストのターミナルに合わせることもあります。`send` と `attach` は、自分のアカウントを使わせてもよい相手とだけ共有してください。[SECURITY.md](SECURITY.md) を参照してください。
+
+## チャット
+
+あなたとゲストは、オーバービューを離れずに互いにメッセージを書けます。各セッションには、そのセッションを見られる全員のためのルームがあり、各ゲストにはあなたとの直接のルームがあります。チャットは人のためのものです。その内容がセッションに入力されることはなく、エージェントがそれを読むこともありません。
+
+![セッションの画面の横に表示された billing-api のチャットと、2 人のゲストのメッセージ](docs/images/chat.svg)
+
+- 未読のメッセージがあると、タイトル行に `chat N` が表示され、セッションの行にはそのルームの `+N` が表示されます。チャットを開くまで、それ以外は何も変わりません。
+- `c` は選択したセッションのルームを、入力欄にフォーカスした状態で開きます。ターミナルの幅が 120 桁以上あれば画面の横に、そうでなければ画面の代わりに表示されます。`enter` で送信し、`esc` でキー操作をリストに戻します。リストではチャットが選択に追従し、そこでもう一度 `esc` を押すとチャットが閉じます。入力欄がキー操作を受け取っている間はすべてのキーが文字として入力されるので、数字キーでダイアログに回答してしまうことはありません。
+- `C` は直接のルームを開きます。あなたにとってはゲストごとのルーム、ゲストにとってはあなたとのルームです。`tab` で相手を選びます。
+- チャットを開いている間は、`PgUp`/`PgDn` でチャットをスクロールできます。
+- 名前には、どのステータスにも使われていない色が、ルームで最初に書き込んだ順に割り当てられます。自分の名前は太字で表示されます。ゲストには、オーナーが `(owner)` の印付きで表示されます。
+
+ゲストに見えるのは、閲覧、送信、アタッチのいずれかで共有されたセッションのルームだけで、それ以外は見えません。共有を取り消すと、そのルームはただちに閉じられます。ゲストのメッセージはすべてゲストログに記録されます。チャットでのあなたの名前は、設定の `[chat] name`、なければログイン名です。同じ名前をゲストに付けることはできません。
+
+コマンドラインでは、`switchboard chat` が未読数付きでルームを一覧表示し、`chat ROOM` がルーム(セッション、または直接のルームなら `@NAME`)を表示し、`chat post` が書き込みます。`chat send-file` は最大 25 MB のファイルを共有し、読み手にはその名前とサイズが表示されます。`chat save ID` はそのファイルを自分のディレクトリにコピーし、既存のファイルを上書きすることはありません。ゲストはまだファイルをダウンロードできません。
+
+メッセージはステートディレクトリの `chat/` に、ルームごとに最大 1000 件、30 日間保存されます。各人が 1 つのルームに書き込めるのは 1 分あたり 30 件までです。チャットは 1 台のマシンの利用者同士のもので、そのルームが他のホストと共有されることはありません。
 
 ## 既知の制限
 
