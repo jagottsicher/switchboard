@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -277,7 +277,7 @@ switchboard                                              # open the overview
 
 | 按键 | 操作 |
 |---|---|
-| `↑`/`↓`、`k`/`j`、`g`/`G` | 选择会话 |
+| `↑`/`↓`、`k`/`j`、`g`/`G` | 选择会话；`↑`/`↓` 和 `k`/`j` 在列表两端循环 |
 | `tab`/`shift+tab` | 跳到下一个或上一个等待你的智能体，不限主机 |
 | `enter` | 用 `screen -x` attach；用 `Ctrl-a d` detach 后回到总览 |
 | `PgUp`/`PgDn` | 将所选会话的屏幕向回滚动到其回滚缓冲区中，再向前滚动；`esc` 返回实时屏幕 |

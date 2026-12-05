@@ -1184,8 +1184,17 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "q", "ctrl+c":
 		return m, tea.Quit
 	case "up", "k":
+		// The list wraps around like a carousel: up on the first row
+		// selects the last one.
+		if m.cursor <= 0 {
+			return move(len(m.visible) - 1)
+		}
 		return move(m.cursor - 1)
 	case "down", "j":
+		// Down on the last row selects the first one.
+		if m.cursor >= len(m.visible)-1 {
+			return move(0)
+		}
 		return move(m.cursor + 1)
 	case "pgup", "pgdown":
 		if m.chat.open {

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -370,7 +370,7 @@ switchboard                                              # open the overview
 
 | 키 | 동작 |
 |---|---|
-| `↑`/`↓`, `k`/`j`, `g`/`G` | 세션 선택 |
+| `↑`/`↓`, `k`/`j`, `g`/`G` | 세션 선택. `↑`/`↓`와 `k`/`j`는 목록 끝에서 반대쪽 끝으로 이어집니다 |
 | `tab`/`shift+tab` | 여러분을 기다리는 다음 또는 이전 에이전트로 이동(호스트 무관) |
 | `enter` | `screen -x`로 attach. `Ctrl-a d`로 detach하면 개요 화면으로 돌아옵니다 |
 | `PgUp`/`PgDn` | 선택한 세션의 화면을 스크롤백으로 거슬러 올라가거나 다시 내려갑니다. `esc`는 실시간 화면으로 돌아갑니다 |
