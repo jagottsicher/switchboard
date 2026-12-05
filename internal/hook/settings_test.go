@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -425,5 +426,70 @@ func TestCompoundCommandsAreNotSwitchboards(t *testing.T) {
 	}
 	if then, ok := parseStatusLineCommand("switchboard statusline --then 'a | b'"); !ok || then != "a | b" {
 		t.Errorf("--then with an operator inside quotes: %q, %v", then, ok)
+	}
+}
+
+func TestMergeSetsNoMouseEnv(t *testing.T) {
+	env := func(t *testing.T, out []byte) map[string]any {
+		t.Helper()
+		var v struct {
+			Env map[string]any `json:"env"`
+		}
+		if err := json.Unmarshal(out, &v); err != nil {
+			t.Fatal(err)
+		}
+		return v.Env
+	}
+	for _, tc := range []struct {
+		name, old string
+		want      map[string]any
+		sets      bool
+	}{
+		{"no file", ``, map[string]any{NoMouseEnv: "1"}, true},
+		{"no env", `{"model":"x"}`, map[string]any{NoMouseEnv: "1"}, true},
+		{"other variables", `{"env":{"FOO":"bar"}}`, map[string]any{"FOO": "bar", NoMouseEnv: "1"}, true},
+		{"user's own value", `{"env":{"` + NoMouseEnv + `":"0"}}`, map[string]any{NoMouseEnv: "0"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ClaudeCode.SetsNoMouse([]byte(tc.old)); got != tc.sets {
+				t.Errorf("SetsNoMouse = %v, want %v", got, tc.sets)
+			}
+			out, _, err := ClaudeCode.Merge([]byte(tc.old), cmd, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := env(t, out); !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("env = %v, want %v", got, tc.want)
+			}
+			if ClaudeCode.SetsNoMouse(out) {
+				t.Error("SetsNoMouse is still true after the merge")
+			}
+			again, changed, err := ClaudeCode.Merge(out, cmd, false)
+			if err != nil || changed || string(again) != string(out) {
+				t.Errorf("second merge changed = %v, err = %v", changed, err)
+			}
+			back, _, err := ClaudeCode.Merge(out, "", true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := env(t, back); !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("env after uninstall = %v, want it kept as %v", got, tc.want)
+			}
+		})
+	}
+	if _, _, err := ClaudeCode.Merge([]byte(`{"env":[1]}`), cmd, false); err == nil {
+		t.Error("an env that is not an object was accepted")
+	}
+	for _, a := range []Agent{Codex, Gemini} {
+		if a.SetsNoMouse(nil) {
+			t.Errorf("%s gets %s", a.Name, NoMouseEnv)
+		}
+	}
+	snip, err := ClaudeCode.Snippet(cmd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := env(t, snip); !reflect.DeepEqual(got, map[string]any{NoMouseEnv: "1"}) {
+		t.Errorf("snippet env = %v", got)
 	}
 }

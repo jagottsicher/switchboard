@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -239,6 +239,8 @@ switchboard hooks install --agent codex    # Codex, if you use it
 - `restore` 无法恢复确切的对话，只能退而使用该目录中最近的一次对话；
 - 状态不够精确，例如权限对话框会被较晚发现。
 
+对于 Claude Code，它还会在 `~/.claude/settings.json` 的 `env` 部分设置 `CLAUDE_CODE_DISABLE_MOUSE=1`，除非该部分已经写有这个变量。否则 Claude Code 会打开鼠标跟踪并不断重新打开，在 screen 中每次移动鼠标都会以 `35;28;55M` 这样的文本到达智能体。switchboard 启动的智能体本来就会得到该变量；这项设置针对的是你自己启动的智能体。`hooks uninstall` 会保留它。已在运行的智能体在你重新启动它们时生效。
+
 将 switchboard 移动到其他路径后，以及这些功能失效时，请再次运行它：钩子中包含二进制文件的绝对路径，而重写设置文件的工具可能会把它们删掉。`switchboard hooks print` 会显示应当写入的内容。对于其他主机，`switchboard hosts install` 会替你设置钩子（参见[多台主机](#多台主机)）。
 
 ### 简称 `swb`
@@ -317,11 +319,11 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 
 每一行是处于某一状态的一段时间，包括开始时间、持续时长（仍在持续时带 `+`），以及智能体使用的工具或它问的内容。历史来自 hooks 和 `notify` 报告的事件，因此不发送 hook 事件的变化（例如用 Esc 中断）不会出现在其中。它涵盖会话最近的 2000 个事件；会话结束时事件日志会被删除。
 
-会话中的程序可以打开鼠标跟踪。screen 会为该会话保留这一设置，并在你每次 attach 时在你的终端里重新打开它。如果程序退出或崩溃时没有关闭它，之后每次移动鼠标都会以 `35;28;55M` 这样的文本出现在那里。`M` 从外部关闭鼠标跟踪，不会向程序发送任何内容；再按一次则重新打开。Claude Code 会自行打开鼠标跟踪，并在运行期间不断重新打开，而 screen 4 会把它的鼠标报告变成这样的文本。因此，switchboard 启动的智能体会得到 `CLAUDE_CODE_DISABLE_MOUSE=1`，除非命令或 `-e` 已自行设置该变量。对于以其他方式启动的智能体，`M` 无法让跟踪保持关闭；请用该变量启动它，或在 `~/.claude/settings.json` 的 `env` 部分设置它。
+会话中的程序可以打开鼠标跟踪。screen 会为该会话保留这一设置，并在你每次 attach 时在你的终端里重新打开它。如果程序退出或崩溃时没有关闭它，之后每次移动鼠标都会以 `35;28;55M` 这样的文本出现在那里。`M` 从外部关闭鼠标跟踪，不会向程序发送任何内容；再按一次则重新打开。Claude Code 会自行打开鼠标跟踪，并在运行期间不断重新打开，而 screen 4 会把它的鼠标报告变成这样的文本。因此，switchboard 启动的智能体会得到 `CLAUDE_CODE_DISABLE_MOUSE=1`，除非命令或 `-e` 已自行设置该变量。对于以其他方式启动的智能体，`M` 无法让跟踪保持关闭：`switchboard hooks install` 会在 `~/.claude/settings.json` 中设置该变量（参见[设置智能体](#设置智能体)），智能体需要重新启动才会生效。当 `M` 关闭这类智能体的鼠标时，状态行会提示这一点。
 
 `n` 和 `N` 会建议总览启动时所在的目录；在其他主机上，则建议那里所选智能体所在目录的上级目录，或者主目录。
 `tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令。这与交互式终端的 `PATH` 并不完全相同：登录 shell 读取 `/etc/profile` 和 `~/.profile`（或 `~/.bash_profile`），而不读取 `~/.bashrc`，因此如果某个命令的目录只在那里添加（许多通过 `nvm` 安装的工具就是如此），就会找不到它。智能体结束时（例如通过 `/exit`），会话不会随之结束，而是询问 `Close this screen session? [y/N]`。`y` 关闭会话；其他任何输入（包括 `Enter` 或 `Ctrl-C`）都会让会话保持打开，并在同一目录中提供一个登录 shell，智能体显示为 `exited`。如果命令失败，会话会先显示退出状态，这样就能当场看到并解决问题，例如在配置中设置绝对路径（见下文），或者让 `~/.profile` 加载 `~/.bashrc`。`switchboard new` 和 `restore` 也以同样方式启动会话。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
-`switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中。`~` 代表该主机上的主目录。
+`switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中；如果 "agents only"（`a`）或过滤器会把它隐藏，概览会关闭它们并给出提示。`~` 代表该主机上的主目录。
 
 输入目录之后，`n` 会询问智能体的命令。它提供 `claude` 和 `claude --resume`；用 `up` 和 `down` 在两者之间切换，按 `enter` 之前还可以编辑这一行，添加参数，或在前面设置环境变量。`esc` 返回目录。下一个智能体会沿用你上次的选择。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的参数和环境变量：
 

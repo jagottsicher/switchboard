@@ -326,6 +326,13 @@ lists your sessions and reads the status from the screen, but:
   directory,
 - the status is less precise, for example a permission dialog is noticed later.
 
+For Claude Code, it also sets `CLAUDE_CODE_DISABLE_MOUSE=1` in the `env` section of
+`~/.claude/settings.json`, unless that section names the variable already. Claude Code otherwise
+switches on mouse tracking and keeps switching it on, and inside screen every mouse movement then
+reaches the agent as text such as `35;28;55M`. Agents that switchboard starts get the variable
+anyway; the setting covers those you start yourself. `hooks uninstall` leaves it in place. Agents
+that already run pick it up when you start them again.
+
 Run it again after moving switchboard to another path, and whenever these features stop working:
 the hooks contain the absolute path of the binary, and a tool that rewrites the settings file may
 drop them. `switchboard hooks print` shows what belongs there. For other hosts,
@@ -446,8 +453,10 @@ from outside, without sending anything to the program, and switches it on again 
 more. Claude Code switches mouse tracking on by itself and keeps switching it on while it runs, and
 screen 4 turns its mouse reports into such text. Agents that switchboard starts therefore get
 `CLAUDE_CODE_DISABLE_MOUSE=1`, unless the command or `-e` sets the variable itself. For an agent
-started otherwise, `M` cannot keep tracking off; start it with that variable or set it in the
-`env` section of `~/.claude/settings.json`.
+started otherwise, `M` cannot keep tracking off: `switchboard hooks install` sets the variable in
+`~/.claude/settings.json` (see [Setting up the agents](#setting-up-the-agents)), and the agent
+needs a restart to pick it up. When `M` switches off the mouse of such an agent, the status line
+says so.
 
 `n` and `N` suggest the directory the overview was started in; on another host, the parent
 directory of the selected agent there, or the home directory. `tab` completes the directory on
@@ -468,7 +477,8 @@ having `~/.profile` source `~/.bashrc`. `switchboard new` and `restore` start th
 same way. The new window gets the size of the terminal the overview runs in, instead of
 the 80×24 that screen gives a detached session, so that it shows in full in the overview and
 fills the terminal when you attach. `switchboard new` does the same when it runs in a terminal.
-The new session is selected as soon as it appears. `~` stands for the home directory on that
+The new session is selected as soon as it appears; if "agents only" (`a`) or the filter would
+hide it, the overview switches them off and says so. `~` stands for the home directory on that
 host.
 
 After the directory, `n` asks for the command of the agent. It offers `claude` and

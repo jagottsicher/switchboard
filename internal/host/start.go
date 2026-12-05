@@ -11,6 +11,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/jagottsicher/switchboard/internal/hook"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -75,10 +76,8 @@ func WithEnv(line string) string {
 	return line
 }
 
-// NoMouseEnv switches off the mouse support of Claude Code. Its full-screen interface switches on
-// mouse tracking, and screen 4 passes the reports of modern terminals on in pieces, so every mouse
-// movement ends up as text such as "35;28;55M" in the agent's input.
-const NoMouseEnv = "CLAUDE_CODE_DISABLE_MOUSE"
+// NoMouseEnv switches off the mouse support of Claude Code, see hook.NoMouseEnv.
+const NoMouseEnv = hook.NoMouseEnv
 
 // AgentCommand returns the command line for a new agent: line with NoMouseEnv=1 in front, unless
 // line sets it already, and with env in front of the variables, see WithEnv.

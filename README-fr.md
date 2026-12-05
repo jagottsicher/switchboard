@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -357,6 +357,14 @@ switchboard liste toujours vos sessions et lit l'état à l'écran, mais :
 - l'état est moins précis ; par exemple, une boîte de dialogue d'autorisation est remarquée plus
   tard.
 
+Pour Claude Code, elle définit aussi `CLAUDE_CODE_DISABLE_MOUSE=1` dans la section `env` de
+`~/.claude/settings.json`, sauf si cette section nomme déjà la variable. Sinon, Claude Code active
+le suivi de la souris et le réactive sans cesse, et dans screen chaque mouvement de la souris
+arrive alors chez l'agent sous forme de texte, par exemple `35;28;55M`. Les agents lancés par
+switchboard reçoivent la variable de toute façon ; le réglage couvre ceux que vous lancez
+vous-même. `hooks uninstall` la laisse en place. Les agents déjà en cours d'exécution la prennent
+en compte lorsque vous les relancez.
+
 Relancez-la après avoir déplacé switchboard vers un autre chemin, et chaque fois que ces fonctions
 cessent de marcher : les hooks contiennent le chemin absolu du binaire, et un outil qui réécrit le
 fichier de paramètres peut les supprimer. `switchboard hooks print` montre ce qui doit s'y trouver.
@@ -481,8 +489,10 @@ désactiver, chaque mouvement de la souris y apparaît ensuite sous forme de tex
 Claude Code active lui-même le suivi de la souris et le réactive sans cesse tant qu'il tourne, et
 screen 4 transforme ses rapports de souris en un tel texte. Les agents lancés par switchboard
 reçoivent donc `CLAUDE_CODE_DISABLE_MOUSE=1`, sauf si la commande ou `-e` définit déjà la variable.
-Pour un agent lancé autrement, `M` ne peut pas maintenir le suivi désactivé ; lancez-le avec cette
-variable ou définissez-la dans la section `env` de `~/.claude/settings.json`.
+Pour un agent lancé autrement, `M` ne peut pas maintenir le suivi désactivé : `switchboard hooks
+install` définit la variable dans `~/.claude/settings.json` (voir
+[Configurer les agents](#configurer-les-agents)), et l'agent doit être relancé pour la prendre en
+compte. Quand `M` désactive la souris d'un tel agent, la ligne d'état le signale.
 
 `n` et `N` proposent le répertoire depuis lequel la vue d'ensemble a été lancée ; sur un autre hôte,
 le répertoire parent de l'agent sélectionné sur cet hôte, ou le répertoire personnel. `tab` complète
@@ -504,8 +514,8 @@ ou en faisant charger `~/.bashrc` par `~/.profile`.
 `switchboard new` et `restore` démarrent leurs sessions de la même façon. La nouvelle fenêtre reçoit la taille du terminal
 dans lequel tourne la vue d'ensemble, au lieu du 80×24 que screen donne à une session détachée, afin
 qu'elle s'affiche en entier dans la vue d'ensemble et remplisse le terminal lorsque vous vous
-attachez. `switchboard new` fait de même lorsqu'il tourne dans un terminal. La nouvelle session est
-sélectionnée dès qu'elle apparaît. `~` désigne le répertoire personnel sur cet hôte.
+attachez. `switchboard new` fait de même lorsqu'il tourne dans un terminal. La nouvelle session est sélectionnée dès qu'elle apparaît ; si « agents only » (`a`) ou le filtre
+la masqueraient, la vue d'ensemble les désactive et le signale. `~` désigne le répertoire personnel sur cet hôte.
 
 Après le répertoire, `n` demande la commande de l'agent. Elle propose `claude` et
 `claude --resume` ; `up` et `down` passent de l'une à l'autre, et vous pouvez modifier la ligne avant

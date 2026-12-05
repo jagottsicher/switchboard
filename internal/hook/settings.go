@@ -44,7 +44,17 @@ type Agent struct {
 	// OwnFile marks agents that read hooks from every file in a directory. switchboard writes a
 	// file of its own there, in the format of GitHub Copilot CLI, instead of merging.
 	OwnFile bool
+	// NoMouse marks agents whose settings get NoMouseEnv in their "env" section, see
+	// mergeNoMouse.
+	NoMouse bool
 }
+
+// NoMouseEnv switches off the mouse support of Claude Code. Its full-screen interface switches
+// mouse tracking on and keeps switching it on while it runs, and screen 4 passes the reports of
+// modern terminals on in pieces, so every mouse movement ends up as text such as "35;28;55M" in
+// the agent's input. Agents that switchboard starts get it anyway; the settings bring it to
+// agents started by hand.
+const NoMouseEnv = "CLAUDE_CODE_DISABLE_MOUSE"
 
 // Events lists the hook events switchboard installs for Claude Code, in the order they are
 // written.
@@ -69,7 +79,7 @@ var Events = []hookEvent{
 // hooks in its settings.json.
 var (
 	ClaudeCode = Agent{Name: "claude", Title: "Claude Code", Events: Events, Timeout: 10, StatusLine: true,
-		Settings: SettingsPath}
+		NoMouse: true, Settings: SettingsPath}
 	Codex = Agent{Name: "codex", Title: "Codex", Timeout: 10, Settings: codexPath, Events: []hookEvent{
 		{Name: "SessionStart"},
 		{Name: "UserPromptSubmit"},
@@ -466,14 +476,64 @@ func (a Agent) Snippet(command string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !a.StatusLine {
-		return indent(object{{Key: "hooks", Value: hooksRaw}})
+	root := object{{Key: "hooks", Value: hooksRaw}}
+	if a.StatusLine {
+		sl, err := marshalJSON(statusLine{Type: "command", Command: StatusLineCommand(command, "")})
+		if err != nil {
+			return nil, err
+		}
+		root = root.set("statusLine", sl)
 	}
-	sl, err := marshalJSON(statusLine{Type: "command", Command: StatusLineCommand(command, "")})
+	if a.NoMouse {
+		if root, err = mergeNoMouse(root); err != nil {
+			return nil, err
+		}
+	}
+	return indent(root)
+}
+
+// mergeNoMouse sets NoMouseEnv to "1" in the "env" section of root, unless the section names
+// it already: a value the user chose, such as "0", stays. Removing the hooks leaves the
+// variable alone, since it is a setting of its own that the user may want to keep.
+func mergeNoMouse(root object) (object, error) {
+	env := object{}
+	if raw, ok := root.get("env"); ok {
+		var err error
+		if env, err = parseObject(raw); err != nil {
+			return nil, fmt.Errorf(`"env" is not a JSON object: %w`, err)
+		}
+		if _, ok := env.get(NoMouseEnv); ok {
+			return root, nil
+		}
+	}
+	raw, err := env.set(NoMouseEnv, json.RawMessage(`"1"`)).marshal()
 	if err != nil {
 		return nil, err
 	}
-	return indent(object{{Key: "hooks", Value: hooksRaw}, {Key: "statusLine", Value: sl}})
+	return root.set("env", raw), nil
+}
+
+// SetsNoMouse reports whether merging the hooks into settings adds NoMouseEnv to them.
+func (a Agent) SetsNoMouse(settings []byte) bool {
+	if !a.NoMouse {
+		return false
+	}
+	root := object{}
+	if len(bytes.TrimSpace(settings)) > 0 {
+		var err error
+		if root, err = parseObject(settings); err != nil {
+			return false
+		}
+	}
+	if raw, ok := root.get("env"); ok {
+		env, err := parseObject(raw)
+		if err != nil {
+			return false
+		}
+		_, ok := env.get(NoMouseEnv)
+		return !ok
+	}
+	return true
 }
 
 // statusLine is the status line setting as switchboard writes it.
@@ -595,6 +655,11 @@ func (a Agent) Merge(settings []byte, command string, remove bool) (out []byte, 
 
 	if a.StatusLine {
 		if root, err = mergeStatusLine(root, command, remove); err != nil {
+			return nil, false, err
+		}
+	}
+	if a.NoMouse && !remove {
+		if root, err = mergeNoMouse(root); err != nil {
 			return nil, false, err
 		}
 	}

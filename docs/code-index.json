@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 84891,
-      "sha256": "ad2b3e965f14b103f501f3df01b4923544ee77f5e861f34558a6cdad7eec171b"
+      "size": 85713,
+      "sha256": "dcbe47a8cad76e16170916a8afe7be9bfc59caa0d1d628fb187bd72cd7079c01"
     },
     {
       "path": "README-es.md",
-      "size": 83237,
-      "sha256": "7c45b125a0b9f6c9a09ced7d892eef85a0fd6b823ff37f3a7def5727dff55223"
+      "size": 84103,
+      "sha256": "65ef5b1590e0b861e17308b545e1bfa675957e5c8a11c44ae975ba34c0e7b2fc"
     },
     {
       "path": "README-fr.md",
-      "size": 87671,
-      "sha256": "3f0ceaeaff669dcdfea65c5a7fed5292afd1fded89768ce108896745d6dbea9d"
+      "size": 88564,
+      "sha256": "75afcc6e723bc758db237fac306fd24dfb578fa5f6ed1e5105b65d25153615e7"
     },
     {
       "path": "README-ja.md",
-      "size": 105574,
-      "sha256": "839e6d35ca1d4a26ee567c6fe44045e99a6595c412321b2046ef3b55499bae2f"
+      "size": 106734,
+      "sha256": "7b011acfc413d0988cad83371f1efa7d43608c04077807a10a0ddb1740ac8637"
     },
     {
       "path": "README-ko.md",
-      "size": 93534,
-      "sha256": "460ac07ffa940d1e274f493156db1744b2fe689f196c4d550aef09fccdd55065"
+      "size": 94496,
+      "sha256": "5839098177ab3fed62016505840d8ce53e10dbd78119eaed9bb6542efef93876"
     },
     {
       "path": "README-zh.md",
-      "size": 76440,
-      "sha256": "f04f88f62b9c3dfa06c5b76a1de8d6cb699c9cfd7e972d386e7dbdd291b9b8a2"
+      "size": 77212,
+      "sha256": "3e05d96cef02d591a6a3b47e6ed1d87e6963b742ddb39148cd523e2dbdc5895a"
     },
     {
       "path": "README.md",
-      "size": 75253,
-      "sha256": "27ba1184718803d48c6581b3c3b311654d5eb441c3c86c708d3cbfc51d70dfcb"
+      "size": 76038,
+      "sha256": "03b62559ed0b2eed6bdb8151c8a43874c0d76aa0e505517c06522dc4eb15522d"
     },
     {
       "path": "SECURITY.md",
@@ -133,8 +133,8 @@
     },
     {
       "path": "cmd/switchboard/hook_cmds.go",
-      "size": 12415,
-      "sha256": "6e8c2128acdeef116b24891be709bcf2a6680af290202e19033a60ecc04e28f4"
+      "size": 12673,
+      "sha256": "e303c40ce925ebdef9cd17a50e323d20a78ba67cd77e21642618294727174a69"
     },
     {
       "path": "cmd/switchboard/hook_cmds_test.go",
@@ -333,8 +333,8 @@
     },
     {
       "path": "internal/detect/claude.go",
-      "size": 4386,
-      "sha256": "a57d98104b3edd3c587e1b2181304cfadb30ce6efb8ddcb30aaa8d7bd54e7224"
+      "size": 4534,
+      "sha256": "4ef7fb43097e2f21ad8fdf49ff1fdf22722aa994d2fae2c3bbab8504b00953ea"
     },
     {
       "path": "internal/detect/detect.go",
@@ -528,13 +528,13 @@
     },
     {
       "path": "internal/hook/settings.go",
-      "size": 27840,
-      "sha256": "9892a13d5b0fba6f86c749275b5b4600a02099296d4a97075e6f00c9d0bb842f"
+      "size": 29799,
+      "sha256": "30fb71c7f8c13955aef28740715e9c1147bf6c816db90bd75d34496253ed2905"
     },
     {
       "path": "internal/hook/settings_test.go",
-      "size": 15326,
-      "sha256": "ee64d57279d21f64ff8d3f720479de24cf77493376938b9e5cf42ac69d53bbf8"
+      "size": 17412,
+      "sha256": "cc0a13124775a6b255f833eb24adf12de5d8918b68d18d3d1ff952071719a048"
     },
     {
       "path": "internal/hook/statusline.go",
@@ -613,8 +613,8 @@
     },
     {
       "path": "internal/host/start.go",
-      "size": 11819,
-      "sha256": "b736e37bf700c8cedbf71ae929c2b28878fe3a5a4bb5f3c98141bd7d28e7173f"
+      "size": 11673,
+      "sha256": "6c2e6aa644bcea766bfd04e5d9a70419871651fb148bd9e0f266a7b9fd30619b"
     },
     {
       "path": "internal/host/start_test.go",
@@ -923,13 +923,13 @@
     },
     {
       "path": "internal/tui/tui.go",
-      "size": 48485,
-      "sha256": "75787ca7e0b176a767c4028a3cf23ccaa6a988fb6ef2f1d382fab0fcde3ca445"
+      "size": 50578,
+      "sha256": "40ff042345279e95c5dd7a011aa978329c728aaa378a9511803939f17fc7cb7f"
     },
     {
       "path": "internal/tui/tui_test.go",
-      "size": 39296,
-      "sha256": "8b5c2d86dd9a61d7ffbd736b7d51128da760f2a416f1d9795772e3186e2485c3"
+      "size": 42586,
+      "sha256": "9d09acf40334ebd09811a74390a634b25b626c7f7e793d748060fca58f6263d5"
     },
     {
       "path": "internal/tui/view.go",
@@ -1438,6 +1438,7 @@
         "os",
         "os/exec",
         "path/filepath",
+        "reflect",
         "strconv",
         "strings",
         "testing",
@@ -1479,6 +1480,7 @@
         "github.com/jagottsicher/switchboard/internal/answer",
         "github.com/jagottsicher/switchboard/internal/config",
         "github.com/jagottsicher/switchboard/internal/detect",
+        "github.com/jagottsicher/switchboard/internal/hook",
         "github.com/jagottsicher/switchboard/internal/restore",
         "github.com/jagottsicher/switchboard/internal/screen",
         "github.com/jagottsicher/switchboard/internal/sessions",
@@ -1803,6 +1805,7 @@
         "github.com/jagottsicher/switchboard/internal/detect",
         "github.com/jagottsicher/switchboard/internal/guests",
         "github.com/jagottsicher/switchboard/internal/history",
+        "github.com/jagottsicher/switchboard/internal/hook",
         "github.com/jagottsicher/switchboard/internal/host",
         "github.com/jagottsicher/switchboard/internal/relay",
         "github.com/jagottsicher/switchboard/internal/restore",
@@ -2321,7 +2324,7 @@
       "file": "cmd/switchboard/hook_cmds.go",
       "name": "uniqueEvents",
       "kind": "function",
-      "line": 345
+      "line": 349
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -4892,51 +4895,59 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
+      "name": "IsClaudeCode",
+      "kind": "method",
+      "receiver": "Result",
+      "line": 32
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/detect",
+      "file": "internal/detect/claude.go",
       "name": "isInputLine",
       "kind": "function",
-      "line": 31
+      "line": 34
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "spinner",
       "kind": "var",
-      "line": 38
+      "line": 41
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "working",
       "kind": "function",
-      "line": 43
+      "line": 46
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "placeholder",
       "kind": "var",
-      "line": 60
+      "line": 63
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "draft",
       "kind": "function",
-      "line": 63
+      "line": 66
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "claudeCode",
       "kind": "function",
-      "line": 73
+      "line": 76
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "isMenuLine",
       "kind": "function",
-      "line": 112
+      "line": 115
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
@@ -7301,184 +7312,191 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
+      "name": "NoMouseEnv",
+      "kind": "const",
+      "line": 57
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/hook",
+      "file": "internal/hook/settings.go",
       "name": "Events",
       "kind": "var",
-      "line": 51
+      "line": 61
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "ClaudeCode",
       "kind": "var",
-      "line": 71
+      "line": 81
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "Codex",
       "kind": "var",
-      "line": 73
+      "line": 83
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "Gemini",
       "kind": "var",
-      "line": 85
+      "line": 95
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "Qwen",
       "kind": "var",
-      "line": 98
+      "line": 108
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "Copilot",
       "kind": "var",
-      "line": 114
+      "line": 124
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "Agents",
       "kind": "var",
-      "line": 129
+      "line": 139
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "AgentNamed",
       "kind": "function",
-      "line": 133
+      "line": 143
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "codexPath",
       "kind": "function",
-      "line": 145
+      "line": 155
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "qwenPath",
       "kind": "function",
-      "line": 157
+      "line": 167
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "CopilotHome",
       "kind": "function",
-      "line": 166
+      "line": 176
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "copilotPath",
       "kind": "function",
-      "line": 178
+      "line": 188
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "geminiPath",
       "kind": "function",
-      "line": 187
+      "line": 197
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "SettingsPath",
       "kind": "function",
-      "line": 197
+      "line": 207
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "lookPath",
       "kind": "var",
-      "line": 210
+      "line": 220
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "executable",
       "kind": "var",
-      "line": 211
+      "line": 221
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "Command",
       "kind": "function",
-      "line": 217
+      "line": 227
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "BinaryPath",
       "kind": "function",
-      "line": 227
+      "line": 237
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "shellQuote",
       "kind": "function",
-      "line": 255
+      "line": 265
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "IsSwitchboardCommand",
       "kind": "function",
-      "line": 271
+      "line": 281
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "hasShellOperator",
       "kind": "function",
-      "line": 293
+      "line": 303
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "StatusLineCommand",
       "kind": "function",
-      "line": 322
+      "line": 332
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "parseStatusLineCommand",
       "kind": "function",
-      "line": 332
+      "line": 342
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "shellUnquote",
       "kind": "function",
-      "line": 359
+      "line": 369
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "hookEntry",
       "kind": "type",
-      "line": 377
+      "line": 387
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "matcherGroup",
       "kind": "type",
-      "line": 386
+      "line": 396
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -7486,14 +7504,14 @@
       "name": "ourGroup",
       "kind": "method",
       "receiver": "Agent",
-      "line": 391
+      "line": 401
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "copilotEntry",
       "kind": "type",
-      "line": 405
+      "line": 415
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -7501,14 +7519,14 @@
       "name": "ownFile",
       "kind": "method",
       "receiver": "Agent",
-      "line": 412
+      "line": 422
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "Snippet",
       "kind": "function",
-      "line": 441
+      "line": 451
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -7516,28 +7534,43 @@
       "name": "Snippet",
       "kind": "method",
       "receiver": "Agent",
-      "line": 445
+      "line": 455
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/hook",
+      "file": "internal/hook/settings.go",
+      "name": "mergeNoMouse",
+      "kind": "function",
+      "line": 498
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/hook",
+      "file": "internal/hook/settings.go",
+      "name": "SetsNoMouse",
+      "kind": "method",
+      "receiver": "Agent",
+      "line": 517
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "statusLine",
       "kind": "type",
-      "line": 480
+      "line": 540
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "mergeStatusLine",
       "kind": "function",
-      "line": 489
+      "line": 549
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "Merge",
       "kind": "function",
-      "line": 531
+      "line": 591
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -7545,42 +7578,42 @@
       "name": "Merge",
       "kind": "method",
       "receiver": "Agent",
-      "line": 536
+      "line": 596
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "withoutSwitchboard",
       "kind": "function",
-      "line": 620
+      "line": 685
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "sameJSON",
       "kind": "function",
-      "line": 676
+      "line": 741
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "member",
       "kind": "type",
-      "line": 696
+      "line": 761
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "object",
       "kind": "type",
-      "line": 702
+      "line": 767
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "parseObject",
       "kind": "function",
-      "line": 704
+      "line": 769
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -7588,7 +7621,7 @@
       "name": "get",
       "kind": "method",
       "receiver": "object",
-      "line": 738
+      "line": 803
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -7596,7 +7629,7 @@
       "name": "set",
       "kind": "method",
       "receiver": "object",
-      "line": 747
+      "line": 812
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -7604,7 +7637,7 @@
       "name": "del",
       "kind": "method",
       "receiver": "object",
-      "line": 758
+      "line": 823
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -7612,168 +7645,175 @@
       "name": "marshal",
       "kind": "method",
       "receiver": "object",
-      "line": 768
+      "line": 833
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "marshalJSON",
       "kind": "function",
-      "line": 789
+      "line": 854
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "indent",
       "kind": "function",
-      "line": 799
+      "line": 864
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "WriteSettings",
       "kind": "function",
-      "line": 815
+      "line": 880
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "MergeAllow",
       "kind": "function",
-      "line": 859
+      "line": 924
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "MCPServer",
       "kind": "type",
-      "line": 918
+      "line": 983
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "MergeMCPServer",
       "kind": "function",
-      "line": 929
+      "line": 994
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings.go",
       "name": "nonEmpty",
       "kind": "function",
-      "line": 968
+      "line": 1033
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "cmd",
       "kind": "const",
-      "line": 12
+      "line": 13
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestSnippetIsValidAndComplete",
       "kind": "function",
-      "line": 14
+      "line": 15
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "names",
       "kind": "function",
-      "line": 44
+      "line": 45
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestMergeKeepsOtherContentAndOrder",
       "kind": "function",
-      "line": 52
+      "line": 53
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestMergeIsIdempotentAndReplacesOldPath",
       "kind": "function",
-      "line": 89
+      "line": 90
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestMergeRemove",
       "kind": "function",
-      "line": 110
+      "line": 111
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestMergeRejectsInvalidSettings",
       "kind": "function",
-      "line": 126
+      "line": 127
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestIsSwitchboardCommand",
       "kind": "function",
-      "line": 134
+      "line": 135
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestShellQuote",
       "kind": "function",
-      "line": 149
+      "line": 150
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestCommandRejectsTemporaryBuilds",
       "kind": "function",
-      "line": 162
+      "line": 163
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestWriteSettingsFollowsSymlinkKeepsModeAndBacksUp",
       "kind": "function",
-      "line": 178
+      "line": 179
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestAgentSettings",
       "kind": "function",
-      "line": 210
+      "line": 211
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestAgentPaths",
       "kind": "function",
-      "line": 313
+      "line": 314
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestCommandKeepsTheLinkOfAPackageManager",
       "kind": "function",
-      "line": 340
+      "line": 341
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestMergeKeepsTheTextOfOtherCommands",
       "kind": "function",
-      "line": 359
+      "line": 360
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
       "file": "internal/hook/settings_test.go",
       "name": "TestCompoundCommandsAreNotSwitchboards",
       "kind": "function",
-      "line": 383
+      "line": 384
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/hook",
+      "file": "internal/hook/settings_test.go",
+      "name": "TestMergeSetsNoMouseEnv",
+      "kind": "function",
+      "line": 432
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/hook",
@@ -9480,161 +9520,161 @@
       "file": "internal/host/start.go",
       "name": "newSession",
       "kind": "var",
-      "line": 21
+      "line": 22
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "listSessions",
       "kind": "var",
-      "line": 22
+      "line": 23
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "resizeWindow",
       "kind": "var",
-      "line": 23
+      "line": 24
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "DefaultStartCommand",
       "kind": "const",
-      "line": 28
+      "line": 29
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "MarkAgent",
       "kind": "function",
-      "line": 34
+      "line": 35
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "expandHome",
       "kind": "function",
-      "line": 53
+      "line": 54
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "assignment",
       "kind": "var",
-      "line": 65
+      "line": 66
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "WithEnv",
       "kind": "function",
-      "line": 70
+      "line": 71
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "NoMouseEnv",
       "kind": "const",
-      "line": 81
+      "line": 80
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "AgentCommand",
       "kind": "function",
-      "line": 85
+      "line": 84
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "maxKind",
       "kind": "const",
-      "line": 98
+      "line": 97
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "cleanName",
       "kind": "function",
-      "line": 102
+      "line": 101
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "cut",
       "kind": "function",
-      "line": 114
+      "line": 113
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "commandKind",
       "kind": "function",
-      "line": 125
+      "line": 124
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "sessionName",
       "kind": "function",
-      "line": 141
+      "line": 140
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "AskOnExit",
       "kind": "function",
-      "line": 163
+      "line": 162
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "UserShell",
       "kind": "function",
-      "line": 186
+      "line": 185
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startAgent",
       "kind": "function",
-      "line": 196
+      "line": 195
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startAgentNamed",
       "kind": "function",
-      "line": 202
+      "line": 201
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startShell",
       "kind": "function",
-      "line": 222
+      "line": 221
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startShellNamed",
       "kind": "function",
-      "line": 228
+      "line": 227
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "startSession",
       "kind": "function",
-      "line": 237
+      "line": 236
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/start.go",
       "name": "completeDir",
       "kind": "function",
-      "line": 296
+      "line": 295
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -15878,14 +15918,14 @@
       "file": "internal/tui/tui.go",
       "name": "registry",
       "kind": "type",
-      "line": 38
+      "line": 39
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "ownHosts",
       "kind": "var",
-      "line": 42
+      "line": 43
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -15893,301 +15933,301 @@
       "name": "lookup",
       "kind": "method",
       "receiver": "registry",
-      "line": 44
+      "line": 45
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "collect",
       "kind": "var",
-      "line": 54
+      "line": 55
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "snapshot",
       "kind": "var",
-      "line": 61
+      "line": 62
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "hardcopy",
       "kind": "var",
-      "line": 68
+      "line": 69
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "stuff",
       "kind": "var",
-      "line": 75
+      "line": 76
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "sendPrompt",
       "kind": "var",
-      "line": 83
+      "line": 84
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "readDialog",
       "kind": "var",
-      "line": 90
+      "line": 91
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "sendChoice",
       "kind": "var",
-      "line": 97
+      "line": 98
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "sendText",
       "kind": "var",
-      "line": 104
+      "line": 105
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "toggleMouse",
       "kind": "var",
-      "line": 111
+      "line": 112
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "historyOf",
       "kind": "var",
-      "line": 118
+      "line": 119
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "startAgent",
       "kind": "var",
-      "line": 125
+      "line": 126
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "startShell",
       "kind": "var",
-      "line": 132
+      "line": 133
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "completeDir",
       "kind": "var",
-      "line": 139
+      "line": 140
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "attachCmd",
       "kind": "var",
-      "line": 146
+      "line": 147
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "refreshInterval",
       "kind": "const",
-      "line": 157
+      "line": 158
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "peekDelay",
       "kind": "const",
-      "line": 160
+      "line": 161
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "now",
       "kind": "var",
-      "line": 164
+      "line": 165
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "ringBell",
       "kind": "var",
-      "line": 168
+      "line": 169
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "mode",
       "kind": "type",
-      "line": 170
+      "line": 171
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeList",
       "kind": "const",
-      "line": 173
+      "line": 174
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeFilter",
       "kind": "const",
-      "line": 174
+      "line": 175
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeSend",
       "kind": "const",
-      "line": 175
+      "line": 176
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeAnswer",
       "kind": "const",
-      "line": 176
+      "line": 177
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeStart",
       "kind": "const",
-      "line": 177
+      "line": 178
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeStartCommand",
       "kind": "const",
-      "line": 178
+      "line": 179
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeAnswerText",
       "kind": "const",
-      "line": 179
+      "line": 180
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeRestore",
       "kind": "const",
-      "line": 180
+      "line": 181
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "modeChat",
       "kind": "const",
-      "line": 181
+      "line": 182
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "tickMsg",
       "kind": "type",
-      "line": 185
+      "line": 186
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "sessionsMsg",
       "kind": "type",
-      "line": 186
+      "line": 187
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "peekStartMsg",
       "kind": "type",
-      "line": 195
+      "line": 196
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "peekMsg",
       "kind": "type",
-      "line": 196
+      "line": 197
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "sentMsg",
       "kind": "type",
-      "line": 204
+      "line": 205
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "mouseMsg",
       "kind": "type",
-      "line": 209
+      "line": 210
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "startedMsg",
       "kind": "type",
-      "line": 214
+      "line": 217
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "completedMsg",
       "kind": "type",
-      "line": 221
+      "line": 224
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "attachedMsg",
       "kind": "type",
-      "line": 226
+      "line": 229
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "dialogMsg",
       "kind": "type",
-      "line": 230
+      "line": 233
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "answeredMsg",
       "kind": "type",
-      "line": 237
+      "line": 240
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "Model",
       "kind": "type",
-      "line": 247
+      "line": 250
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "Guest",
       "kind": "type",
-      "line": 339
+      "line": 342
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "NewGuest",
       "kind": "function",
-      "line": 350
+      "line": 353
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16195,7 +16235,7 @@
       "name": "access",
       "kind": "method",
       "receiver": "Model",
-      "line": 359
+      "line": 362
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16203,7 +16243,7 @@
       "name": "allowed",
       "kind": "method",
       "receiver": "*Model",
-      "line": 371
+      "line": 374
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16211,28 +16251,28 @@
       "name": "report",
       "kind": "method",
       "receiver": "Model",
-      "line": 390
+      "line": 393
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "New",
       "kind": "function",
-      "line": 398
+      "line": 401
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "loadConfig",
       "kind": "var",
-      "line": 418
+      "line": 421
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "Run",
       "kind": "function",
-      "line": 422
+      "line": 425
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16240,14 +16280,14 @@
       "name": "ownerChat",
       "kind": "method",
       "receiver": "*Model",
-      "line": 434
+      "line": 437
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "newFromConfig",
       "kind": "function",
-      "line": 444
+      "line": 447
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16255,7 +16295,7 @@
       "name": "Init",
       "kind": "method",
       "receiver": "Model",
-      "line": 490
+      "line": 493
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16263,7 +16303,7 @@
       "name": "refreshAll",
       "kind": "method",
       "receiver": "*Model",
-      "line": 500
+      "line": 503
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16271,14 +16311,14 @@
       "name": "merge",
       "kind": "method",
       "receiver": "*Model",
-      "line": 512
+      "line": 515
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "alerts",
       "kind": "function",
-      "line": 523
+      "line": 526
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16286,14 +16326,14 @@
       "name": "isSelf",
       "kind": "method",
       "receiver": "Model",
-      "line": 546
+      "line": 549
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "runRelay",
       "kind": "var",
-      "line": 552
+      "line": 555
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16301,42 +16341,42 @@
       "name": "relayCmd",
       "kind": "method",
       "receiver": "Model",
-      "line": 562
+      "line": 565
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "onlineGuests",
       "kind": "var",
-      "line": 575
+      "line": 578
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "onlineMsg",
       "kind": "type",
-      "line": 585
+      "line": 588
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "talkPaused",
       "kind": "var",
-      "line": 591
+      "line": 594
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "talkLines",
       "kind": "var",
-      "line": 602
+      "line": 605
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "formatTalk",
       "kind": "function",
-      "line": 623
+      "line": 626
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16344,14 +16384,14 @@
       "name": "onlineCmd",
       "kind": "method",
       "receiver": "Model",
-      "line": 654
+      "line": 657
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "execCmd",
       "kind": "type",
-      "line": 664
+      "line": 667
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16359,7 +16399,7 @@
       "name": "Run",
       "kind": "method",
       "receiver": "execCmd",
-      "line": 669
+      "line": 672
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16367,7 +16407,7 @@
       "name": "SetStdin",
       "kind": "method",
       "receiver": "execCmd",
-      "line": 679
+      "line": 682
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16375,7 +16415,7 @@
       "name": "SetStdout",
       "kind": "method",
       "receiver": "execCmd",
-      "line": 685
+      "line": 688
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16383,14 +16423,14 @@
       "name": "SetStderr",
       "kind": "method",
       "receiver": "execCmd",
-      "line": 691
+      "line": 694
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "tickCmd",
       "kind": "function",
-      "line": 697
+      "line": 700
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16398,7 +16438,7 @@
       "name": "refreshCmd",
       "kind": "method",
       "receiver": "Model",
-      "line": 701
+      "line": 704
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16406,7 +16446,7 @@
       "name": "peekCmd",
       "kind": "method",
       "receiver": "Model",
-      "line": 722
+      "line": 725
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16414,7 +16454,7 @@
       "name": "sendCmd",
       "kind": "method",
       "receiver": "Model",
-      "line": 747
+      "line": 750
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16422,7 +16462,7 @@
       "name": "readDialogCmd",
       "kind": "method",
       "receiver": "Model",
-      "line": 754
+      "line": 757
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16430,7 +16470,7 @@
       "name": "answerCmd",
       "kind": "method",
       "receiver": "Model",
-      "line": 762
+      "line": 765
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16438,14 +16478,14 @@
       "name": "answerTextCmd",
       "kind": "method",
       "receiver": "Model",
-      "line": 769
+      "line": 772
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "choices",
       "kind": "function",
-      "line": 778
+      "line": 781
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16453,7 +16493,7 @@
       "name": "current",
       "kind": "method",
       "receiver": "Model",
-      "line": 786
+      "line": 789
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16461,7 +16501,29 @@
       "name": "setStatus",
       "kind": "method",
       "receiver": "*Model",
-      "line": 793
+      "line": 796
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/tui.go",
+      "name": "mayRestoreMouse",
+      "kind": "function",
+      "line": 803
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/tui.go",
+      "name": "claudeSettingsNoMouse",
+      "kind": "var",
+      "line": 816
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/tui.go",
+      "name": "reveal",
+      "kind": "method",
+      "receiver": "*Model",
+      "line": 827
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16469,14 +16531,14 @@
       "name": "applyView",
       "kind": "method",
       "receiver": "*Model",
-      "line": 799
+      "line": 844
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "searchText",
       "kind": "function",
-      "line": 826
+      "line": 871
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16484,7 +16546,7 @@
       "name": "selectionChanged",
       "kind": "method",
       "receiver": "*Model",
-      "line": 835
+      "line": 880
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16492,7 +16554,7 @@
       "name": "startPeek",
       "kind": "method",
       "receiver": "*Model",
-      "line": 853
+      "line": 898
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16500,7 +16562,7 @@
       "name": "Update",
       "kind": "method",
       "receiver": "Model",
-      "line": 870
+      "line": 915
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16508,7 +16570,7 @@
       "name": "updateList",
       "kind": "method",
       "receiver": "Model",
-      "line": 1119
+      "line": 1171
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16516,7 +16578,7 @@
       "name": "nextWaiting",
       "kind": "method",
       "receiver": "Model",
-      "line": 1328
+      "line": 1384
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16524,7 +16586,7 @@
       "name": "peekBody",
       "kind": "method",
       "receiver": "Model",
-      "line": 1340
+      "line": 1396
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16532,7 +16594,7 @@
       "name": "peekPage",
       "kind": "method",
       "receiver": "Model",
-      "line": 1347
+      "line": 1403
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16540,7 +16602,7 @@
       "name": "scrollPeek",
       "kind": "method",
       "receiver": "Model",
-      "line": 1353
+      "line": 1409
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16548,7 +16610,7 @@
       "name": "startAnswer",
       "kind": "method",
       "receiver": "Model",
-      "line": 1368
+      "line": 1424
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16556,7 +16618,7 @@
       "name": "updateAnswer",
       "kind": "method",
       "receiver": "Model",
-      "line": 1401
+      "line": 1457
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16564,7 +16626,7 @@
       "name": "updateAnswerText",
       "kind": "method",
       "receiver": "Model",
-      "line": 1432
+      "line": 1488
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16572,7 +16634,7 @@
       "name": "canAttach",
       "kind": "method",
       "receiver": "Model",
-      "line": 1459
+      "line": 1515
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16580,7 +16642,7 @@
       "name": "updateFilter",
       "kind": "method",
       "receiver": "Model",
-      "line": 1469
+      "line": 1525
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16588,7 +16650,7 @@
       "name": "updateStart",
       "kind": "method",
       "receiver": "Model",
-      "line": 1499
+      "line": 1555
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16596,7 +16658,7 @@
       "name": "profiles",
       "kind": "method",
       "receiver": "Model",
-      "line": 1544
+      "line": 1600
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16604,7 +16666,7 @@
       "name": "updateStartCommand",
       "kind": "method",
       "receiver": "Model",
-      "line": 1561
+      "line": 1617
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16612,7 +16674,7 @@
       "name": "startCmd",
       "kind": "method",
       "receiver": "*Model",
-      "line": 1598
+      "line": 1654
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16620,14 +16682,14 @@
       "name": "completed",
       "kind": "method",
       "receiver": "Model",
-      "line": 1622
+      "line": 1678
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "commonPrefix",
       "kind": "function",
-      "line": 1640
+      "line": 1696
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16635,7 +16697,7 @@
       "name": "updateSend",
       "kind": "method",
       "receiver": "Model",
-      "line": 1651
+      "line": 1707
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16944,6 +17006,20 @@
       "name": "TestToggleMouse",
       "kind": "function",
       "line": 1053
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/tui_test.go",
+      "name": "TestStartedSessionIsShown",
+      "kind": "function",
+      "line": 1085
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/tui_test.go",
+      "name": "TestToggleMouseHintsAtClaudeCode",
+      "kind": "function",
+      "line": 1114
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -17783,5 +17859,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "a9938b48e770d552e7a88c3f2205f3937edbdce8cd7167cc40a606c2b9794b63"
+  "merkle_root": "7f08c86f249b2c158b636accb80a82d4337615d405b55e564cd6307fcdf8f68c"
 }

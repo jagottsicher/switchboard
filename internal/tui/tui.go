@@ -25,6 +25,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/history"
+	"github.com/jagottsicher/switchboard/internal/hook"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/relay"
 	"github.com/jagottsicher/switchboard/internal/restore"
@@ -210,6 +211,8 @@ type (
 		key string
 		on  bool
 		err error
+		// claude marks a Claude Code agent that may switch mouse tracking on again.
+		claude bool
 	}
 	startedMsg struct {
 		host  string
@@ -794,6 +797,48 @@ func (m *Model) setStatus(msg string, isErr bool) {
 	m.status, m.statusErr = msg, isErr
 }
 
+// mayRestoreMouse reports whether s runs Claude Code that may switch mouse tracking on again by
+// itself: it was not started by switchboard, which gives it host.NoMouseEnv. Whether the
+// variable comes from its settings is not known here.
+func mayRestoreMouse(s sessions.Info) bool {
+	claude := s.Detected != nil && s.Detected.IsClaudeCode()
+	if a := s.Agent; a != nil {
+		if strings.Contains(" "+a.Command, " "+host.NoMouseEnv+"=") {
+			return false
+		}
+		claude = claude || strings.HasPrefix(a.Account, "claude:")
+	}
+	return claude
+}
+
+// claudeSettingsNoMouse reports whether the settings of Claude Code on this machine set
+// host.NoMouseEnv. Swappable for tests.
+var claudeSettingsNoMouse = func() bool {
+	path, err := hook.SettingsPath()
+	if err != nil {
+		return false
+	}
+	data, err := os.ReadFile(path)
+	return err == nil && !hook.ClaudeCode.SetsNoMouse(data)
+}
+
+// reveal makes s visible after it was started from the overview: a new shell is no agent, and
+// its name may not match the filter. Without this, the session would run unseen.
+func (m *Model) reveal(s sessions.Info) {
+	var undone []string
+	if m.agentsOnly && !s.IsAgent() {
+		m.agentsOnly = false
+		undone = append(undone, "agents only")
+	}
+	if m.filter != "" && !strings.Contains(strings.ToLower(searchText(s)), strings.ToLower(m.filter)) {
+		m.filter = ""
+		undone = append(undone, "the filter")
+	}
+	if len(undone) > 0 && !m.statusErr {
+		m.setStatus(m.status+" Switched off "+strings.Join(undone, " and ")+" to show it.", false)
+	}
+}
+
 // applyView recomputes the visible rows and keeps the selection on the same session if it is
 // still there.
 func (m *Model) applyView() {
@@ -942,6 +987,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			for _, s := range m.all {
 				if s.Key() == m.pendingKey {
 					m.selected, m.pendingKey = s.Key(), ""
+					m.reveal(s)
 					break
 				}
 			}
@@ -1043,7 +1089,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.on {
 			m.setStatus("Mouse tracking of "+msg.key+" is on: the program there gets clicks.", false)
 		} else {
-			m.setStatus("Mouse tracking of "+msg.key+" is off: mouse moves no longer reach it.", false)
+			text := "Mouse tracking of " + msg.key + " is off: mouse moves no longer reach it."
+			if msg.claude {
+				text = "Mouse tracking of " + msg.key + " is off for now. Claude Code switches it on again " +
+					"unless it runs with " + host.NoMouseEnv + "=1; switchboard hooks install sets that in " +
+					"~/.claude/settings.json, then restart the agent."
+			}
+			m.setStatus(text, false)
 		}
 		return m, nil
 
@@ -1246,9 +1298,13 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
+		claude := mayRestoreMouse(s)
 		return m, func() tea.Msg {
 			on, err := toggleMouse(reg, hostName, id, window)
-			return mouseMsg{key: key, on: on, err: err}
+			if claude && hostName == "" {
+				claude = !claudeSettingsNoMouse()
+			}
+			return mouseMsg{key: key, on: on, err: err, claude: claude}
 		}
 	case "R":
 		if m.guest != nil {

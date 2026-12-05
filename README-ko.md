@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -312,6 +312,12 @@ switchboard는 세션을 계속 나열하고 화면에서 상태를 읽지만 �
 - `restore`가 정확한 대화를 재개하지 못하고 디렉터리의 가장 최근 대화로 대체합니다.
 - 상태가 덜 정확합니다. 예를 들어 권한 대화 상자를 더 늦게 알아차립니다.
 
+Claude Code의 경우, 해당 섹션에 변수가 이미 없으면 `~/.claude/settings.json`의 `env` 섹션에
+`CLAUDE_CODE_DISABLE_MOUSE=1`도 설정합니다. 그렇지 않으면 Claude Code가 마우스 추적을 켜고 계속 다시 켜며, screen
+안에서는 마우스를 움직일 때마다 `35;28;55M` 같은 텍스트가 에이전트에 전달됩니다. switchboard가 시작하는 에이전트는
+어차피 이 변수를 받으며, 이 설정은 직접 시작하는 에이전트를 위한 것입니다. `hooks uninstall`은 이 변수를 그대로
+둡니다. 이미 실행 중인 에이전트는 다시 시작할 때 이를 적용합니다.
+
 switchboard를 다른 경로로 옮긴 뒤, 그리고 이 기능들이 작동하지 않을 때마다 다시 실행하세요. 훅에는
 바이너리의 절대 경로가 들어 있으며, 설정 파일을 다시 쓰는 도구가 훅을 지울 수 있습니다.
 `switchboard hooks print`는 거기에 들어가야 할 내용을 보여 줍니다. 다른 호스트에서는
@@ -423,7 +429,8 @@ switchboard                                              # open the overview
 누르면 다시 켭니다. Claude Code는 마우스 추적을 스스로 켜고 실행되는 동안 계속 다시 켜며, screen 4는 그 마우스
 보고를 이런 텍스트로 바꿉니다. 그래서 switchboard가 시작하는 에이전트는 명령이나 `-e`가 변수를 직접 설정하지
 않는 한 `CLAUDE_CODE_DISABLE_MOUSE=1`을 받습니다. 다른 방법으로 시작한 에이전트에서는 `M`으로 추적을 계속 꺼 둘
-수 없습니다. 이 변수와 함께 시작하거나 `~/.claude/settings.json`의 `env` 섹션에 설정하십시오.
+수 없습니다. `switchboard hooks install`이 `~/.claude/settings.json`에 이 변수를 설정하며([에이전트 설정](#에이전트-설정) 참고),
+에이전트는 다시 시작해야 이를 적용합니다. `M`으로 이런 에이전트의 마우스를 끄면 상태 줄에 그 사실이 표시됩니다.
 
 `n`과 `N`은 개요 화면을 시작한 디렉터리를 제안합니다. 다른 호스트에서는 그곳에서 선택한 에이전트의 상위 디렉터리나
 홈 디렉터리를 제안합니다. `tab`은 셸과 마찬가지로 해당 호스트에서 디렉터리를 자동 완성합니다. 디렉터리만
@@ -433,7 +440,8 @@ switchboard                                              # open the overview
 이미 사용 중인 이름에는 `billing-api-claude-2`처럼 번호가 붙습니다. 에이전트 세션은 해당 호스트의 로그인 셸을
 통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽으므로, `nvm`으로 설치한 많은 도구처럼 디렉터리가 `~/.bashrc`에서만 추가되는 명령은 찾지 못합니다. 에이전트가 예를 들어 `/exit`로 종료되어도 세션은 함께 끝나지 않고 `Close this screen session? [y/N]`라고 묻습니다. `y`는 세션을 닫고, 그 밖의 입력은 `Enter`나 `Ctrl-C`를 포함해 같은 디렉터리의 로그인 셸로 세션을 열어 두며, 에이전트는 `exited`로 표시됩니다. 명령이 실패했다면 세션은 먼저 종료 상태를 보여 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. `switchboard new`와 `restore`도 같은 방식으로 세션을 시작합니다. 새 창은 screen이 detach 상태의 세션에 주는
 80×24 대신 개요 화면이 실행 중인 터미널의 크기를 받으므로, 개요 화면에 전체가 표시되고 attach하면 터미널을 가득
-채웁니다. `switchboard new`도 터미널에서 실행되면 같은 방식으로 동작합니다. 새 세션은 나타나자마자 선택됩니다.
+채웁니다. `switchboard new`도 터미널에서 실행되면 같은 방식으로 동작합니다. 새 세션은 나타나자마자 선택됩니다. "agents only"(`a`)나 필터 때문에 가려질 경우, 개요는 이를 끄고 그 사실을
+알려 줍니다.
 `~`는 해당 호스트의 홈 디렉터리를 뜻합니다.
 
 디렉터리 다음에 `n`은 에이전트의 명령을 묻습니다. `claude`와 `claude --resume`을 제안하며, `up`과
