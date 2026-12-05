@@ -461,14 +461,14 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <text id="r371"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">❯</tspan><tspan x="1099.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">│10:41</tspan><tspan x="1158.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d75fd7">anna</tspan><tspan x="1192.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">:</tspan><tspan x="1208.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="1242.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">staging</tspan><tspan x="1309.6" textLength="67.2" lengthAdjust="spacingAndGlyphs">database</tspan><tspan x="1385.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">is</tspan><tspan x="1410.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">down</tspan><tspan x="1452.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">until</tspan><tspan x="1502.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">3,</tspan><tspan x="1528.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">so</tspan><tspan x="1553.2" textLength="50.4" lengthAdjust="spacingAndGlyphs">verify</tspan><tspan x="1612.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">will</tspan><tspan x="1654.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">fail</tspan></text>
 <text id="r372"><tspan x="16.0" textLength="1083.6" lengthAdjust="spacingAndGlyphs" fill="#585858">─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</tspan><tspan x="1099.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">│10:43</tspan><tspan x="1158.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d7af00">bob</tspan><tspan x="1183.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">:</tspan><tspan x="1200.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">I</tspan><tspan x="1217.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">am</tspan><tspan x="1242.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">on</tspan><tspan x="1267.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="1301.2" textLength="75.6" lengthAdjust="spacingAndGlyphs">changelog</tspan><tspan x="1385.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">for</tspan><tspan x="1418.8" textLength="92.4" lengthAdjust="spacingAndGlyphs">billing-api</tspan></text>
 <text id="r373"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="1099.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">│</tspan><tspan x="1108.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">&gt;</tspan></text>
-<text id="r374"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="b">enter</tspan><tspan x="91.6" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">send</tspan><tspan x="142.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">esc</tspan><tspan x="175.6" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">list</tspan><tspan x="226.0" textLength="75.6" lengthAdjust="spacingAndGlyphs" class="b">pgup/pgdn</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">scroll</tspan><tspan x="368.8" textLength="756.0" lengthAdjust="spacingAndGlyphs" class="f">──────────────────────────────────────────────────────────────────────────────────────────</tspan><tspan x="1133.2" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">answered</tspan><tspan x="1208.8" textLength="151.2" lengthAdjust="spacingAndGlyphs" class="f">41207.billing-api:</tspan><tspan x="1368.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">3.</tspan><tspan x="1393.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">No,</tspan><tspan x="1427.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">with</tspan><tspan x="1469.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">"run</tspan><tspan x="1511.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">only</tspan><tspan x="1553.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">the</tspan><tspan x="1586.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">unit</tspan><tspan x="1628.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">tests,</tspan><tspan x="1687.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">verify</tspan><tspan x="1746.4" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">needs</tspan><tspan x="1796.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">the</tspan><tspan x="1830.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">staging</tspan><tspan x="1897.6" textLength="75.6" lengthAdjust="spacingAndGlyphs" class="f">database"</tspan><tspan x="1981.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan></text>
+<text id="r374"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">esc</tspan><tspan x="74.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">close</tspan><tspan x="133.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="b">enter</tspan><tspan x="184.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">send</tspan><tspan x="234.4" textLength="75.6" lengthAdjust="spacingAndGlyphs" class="b">pgup/pgdn</tspan><tspan x="318.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">scroll</tspan><tspan x="385.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="b">↑↓</tspan><tspan x="410.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">session</tspan><tspan x="478.0" textLength="646.8" lengthAdjust="spacingAndGlyphs" class="f">─────────────────────────────────────────────────────────────────────────────</tspan><tspan x="1133.2" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">answered</tspan><tspan x="1208.8" textLength="151.2" lengthAdjust="spacingAndGlyphs" class="f">41207.billing-api:</tspan><tspan x="1368.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">3.</tspan><tspan x="1393.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">No,</tspan><tspan x="1427.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">with</tspan><tspan x="1469.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">"run</tspan><tspan x="1511.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">only</tspan><tspan x="1553.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">the</tspan><tspan x="1586.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">unit</tspan><tspan x="1628.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">tests,</tspan><tspan x="1687.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">verify</tspan><tspan x="1746.4" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">needs</tspan><tspan x="1796.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">the</tspan><tspan x="1830.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">staging</tspan><tspan x="1897.6" textLength="75.6" lengthAdjust="spacingAndGlyphs" class="f">database"</tspan><tspan x="1981.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan></text>
 <text id="r375"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="1099.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">│</tspan><tspan x="1108.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">&gt;</tspan><tspan x="1124.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">thanks</tspan><tspan x="1183.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">anna,</tspan><tspan x="1234.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan></text>
 <text id="r376"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="1099.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">│</tspan><tspan x="1108.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">&gt;</tspan><tspan x="1124.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">thanks</tspan><tspan x="1183.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">anna,</tspan><tspan x="1234.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan><tspan x="1259.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">runs</tspan><tspan x="1301.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">only</tspan><tspan x="1343.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan></text>
 <text id="r377"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="1099.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">│</tspan><tspan x="1108.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">&gt;</tspan><tspan x="1124.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">thanks</tspan><tspan x="1183.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">anna,</tspan><tspan x="1234.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan><tspan x="1259.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">runs</tspan><tspan x="1301.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">only</tspan><tspan x="1343.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="1376.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">unit</tspan><tspan x="1418.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">tests</tspan><tspan x="1469.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">now</tspan></text>
 <text id="r378"><tspan x="16.0" textLength="1083.6" lengthAdjust="spacingAndGlyphs" fill="#585858">─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</tspan><tspan x="1099.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">│10:41</tspan><tspan x="1158.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d75fd7">anna</tspan><tspan x="1192.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">:</tspan><tspan x="1208.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="1242.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">staging</tspan><tspan x="1309.6" textLength="67.2" lengthAdjust="spacingAndGlyphs">database</tspan><tspan x="1385.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">is</tspan><tspan x="1410.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">down</tspan><tspan x="1452.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">until</tspan><tspan x="1502.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">3,</tspan><tspan x="1528.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">so</tspan><tspan x="1553.2" textLength="50.4" lengthAdjust="spacingAndGlyphs">verify</tspan><tspan x="1612.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">will</tspan><tspan x="1654.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">fail</tspan></text>
 <text id="r379"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">❯</tspan><tspan x="1099.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">│10:43</tspan><tspan x="1158.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d7af00">bob</tspan><tspan x="1183.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">:</tspan><tspan x="1200.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">I</tspan><tspan x="1217.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">am</tspan><tspan x="1242.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">on</tspan><tspan x="1267.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="1301.2" textLength="75.6" lengthAdjust="spacingAndGlyphs">changelog</tspan><tspan x="1385.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">for</tspan><tspan x="1418.8" textLength="92.4" lengthAdjust="spacingAndGlyphs">billing-api</tspan></text>
 <text id="r380"><tspan x="16.0" textLength="1083.6" lengthAdjust="spacingAndGlyphs" fill="#585858">─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</tspan><tspan x="1099.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">│10:45</tspan><tspan x="1158.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">dev</tspan><tspan x="1183.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">:</tspan><tspan x="1200.4" textLength="50.4" lengthAdjust="spacingAndGlyphs">thanks</tspan><tspan x="1259.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">anna,</tspan><tspan x="1309.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan><tspan x="1334.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">runs</tspan><tspan x="1376.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">only</tspan><tspan x="1418.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="1452.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">unit</tspan><tspan x="1494.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">tests</tspan><tspan x="1544.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">now</tspan></text>
-<text id="r381"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="1099.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">│c</tspan><tspan x="1124.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">write</tspan><tspan x="1175.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="1192.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">esc</tspan><tspan x="1225.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">close</tspan></text>
+<text id="r381"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="b">enter</tspan><tspan x="91.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">attach</tspan><tspan x="158.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">s</tspan><tspan x="175.6" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">send</tspan><tspan x="226.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">n/N</tspan><tspan x="259.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">new</tspan><tspan x="301.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">/</tspan><tspan x="318.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">filter</tspan><tspan x="385.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">a</tspan><tspan x="402.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">agents</tspan><tspan x="469.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">M</tspan><tspan x="486.4" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">mouse</tspan><tspan x="545.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">c</tspan><tspan x="562.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">chat</tspan><tspan x="612.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">C</tspan><tspan x="629.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">direct</tspan><tspan x="696.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">q</tspan><tspan x="713.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">quit</tspan><tspan x="763.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">(back:</tspan><tspan x="822.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">Ctrl-a</tspan><tspan x="881.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">d)</tspan><tspan x="906.4" textLength="1092.0" lengthAdjust="spacingAndGlyphs" class="f">──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</tspan></text>
 <text id="r382"><tspan x="32.8" textLength="142.8" lengthAdjust="spacingAndGlyphs">41207.billing-api</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="343.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">0s</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="478.0" textLength="142.8" lengthAdjust="spacingAndGlyphs" class="f">~/src/billing-api</tspan></text>
 <text id="r383"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="32.8" textLength="176.4" lengthAdjust="spacingAndGlyphs" class="b">52310.payment-gateway</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="343.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">14s</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="478.0" textLength="176.4" lengthAdjust="spacingAndGlyphs" class="f">~/src/payment-gateway</tspan></text>
 <text id="r384"><tspan x="32.8" textLength="151.2" lengthAdjust="spacingAndGlyphs">52977.k8s-operator</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="343.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">33s</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="478.0" textLength="151.2" lengthAdjust="spacingAndGlyphs" class="f">~/src/k8s-operator</tspan></text>
@@ -2456,48 +2456,38 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r11" xlink:href="#r11" y="229"/>
 <use href="#r12" xlink:href="#r12" y="247"/>
 <use href="#r13" xlink:href="#r13" y="265"/>
-<use href="#r341" xlink:href="#r341" y="283"/>
-<use href="#r342" xlink:href="#r342" y="301"/>
-<use href="#r343" xlink:href="#r343" y="319"/>
-<use href="#r344" xlink:href="#r344" y="337"/>
-<use href="#r345" xlink:href="#r345" y="355"/>
-<use href="#r346" xlink:href="#r346" y="373"/>
-<use href="#r347" xlink:href="#r347" y="391"/>
-<use href="#r348" xlink:href="#r348" y="409"/>
-<use href="#r349" xlink:href="#r349" y="427"/>
-<use href="#r350" xlink:href="#r350" y="445"/>
-<use href="#r351" xlink:href="#r351" y="463"/>
-<use href="#r342" xlink:href="#r342" y="481"/>
-<use href="#r352" xlink:href="#r352" y="499"/>
-<use href="#r353" xlink:href="#r353" y="517"/>
-<use href="#r354" xlink:href="#r354" y="535"/>
-<use href="#r355" xlink:href="#r355" y="553"/>
-<use href="#r356" xlink:href="#r356" y="571"/>
-<use href="#r357" xlink:href="#r357" y="589"/>
-<use href="#r358" xlink:href="#r358" y="607"/>
-<use href="#r342" xlink:href="#r342" y="625"/>
-<use href="#r359" xlink:href="#r359" y="643"/>
-<use href="#r360" xlink:href="#r360" y="661"/>
-<use href="#r342" xlink:href="#r342" y="679"/>
-<use href="#r361" xlink:href="#r361" y="697"/>
-<use href="#r362" xlink:href="#r362" y="715"/>
-<use href="#r342" xlink:href="#r342" y="733"/>
-<use href="#r363" xlink:href="#r363" y="751"/>
-<use href="#r364" xlink:href="#r364" y="769"/>
-<use href="#r342" xlink:href="#r342" y="787"/>
-<use href="#r365" xlink:href="#r365" y="805"/>
-<use href="#r342" xlink:href="#r342" y="823"/>
-<use href="#r366" xlink:href="#r366" y="841"/>
-<use href="#r342" xlink:href="#r342" y="859"/>
-<use href="#r367" xlink:href="#r367" y="877"/>
-<use href="#r368" xlink:href="#r368" y="895"/>
-<use href="#r342" xlink:href="#r342" y="913"/>
-<use href="#r369" xlink:href="#r369" y="931"/>
-<use href="#r342" xlink:href="#r342" y="949"/>
-<use href="#r378" xlink:href="#r378" y="967"/>
-<use href="#r379" xlink:href="#r379" y="985"/>
-<use href="#r380" xlink:href="#r380" y="1003"/>
-<use href="#r381" xlink:href="#r381" y="1021"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r18" xlink:href="#r18" y="319"/>
+<use href="#r19" xlink:href="#r19" y="337"/>
+<use href="#r20" xlink:href="#r20" y="355"/>
+<use href="#r21" xlink:href="#r21" y="373"/>
+<use href="#r22" xlink:href="#r22" y="391"/>
+<use href="#r23" xlink:href="#r23" y="409"/>
+<use href="#r24" xlink:href="#r24" y="427"/>
+<use href="#r25" xlink:href="#r25" y="445"/>
+<use href="#r26" xlink:href="#r26" y="463"/>
+<use href="#r27" xlink:href="#r27" y="499"/>
+<use href="#r28" xlink:href="#r28" y="517"/>
+<use href="#r29" xlink:href="#r29" y="535"/>
+<use href="#r30" xlink:href="#r30" y="553"/>
+<use href="#r31" xlink:href="#r31" y="571"/>
+<use href="#r32" xlink:href="#r32" y="589"/>
+<use href="#r33" xlink:href="#r33" y="607"/>
+<use href="#r34" xlink:href="#r34" y="643"/>
+<use href="#r35" xlink:href="#r35" y="661"/>
+<use href="#r36" xlink:href="#r36" y="697"/>
+<use href="#r37" xlink:href="#r37" y="715"/>
+<use href="#r331" xlink:href="#r331" y="751"/>
+<use href="#r332" xlink:href="#r332" y="769"/>
+<use href="#r333" xlink:href="#r333" y="805"/>
+<use href="#r334" xlink:href="#r334" y="841"/>
+<use href="#r335" xlink:href="#r335" y="877"/>
+<use href="#r96" xlink:href="#r96" y="895"/>
+<use href="#r336" xlink:href="#r336" y="931"/>
+<use href="#r38" xlink:href="#r38" y="967"/>
+<use href="#r98" xlink:href="#r98" y="985"/>
+<use href="#r38" xlink:href="#r38" y="1003"/>
+<use href="#r337" xlink:href="#r337" y="1021"/>
 <use href="#r338" xlink:href="#r338" y="1039"/>
 </g>
 <g class="fr" id="f34">
@@ -2547,7 +2537,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r337" xlink:href="#r337" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f35">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2599,7 +2589,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r197" xlink:href="#r197" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f36">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2651,7 +2641,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r197" xlink:href="#r197" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f37">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2703,7 +2693,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r166" xlink:href="#r166" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f38">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2754,7 +2744,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r133" xlink:href="#r133" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f39">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2785,7 +2775,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r416" xlink:href="#r416" y="481"/>
 <use href="#r417" xlink:href="#r417" y="499"/>
 <use href="#r418" xlink:href="#r418" y="517"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f40">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2836,7 +2826,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r133" xlink:href="#r133" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f41">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2883,7 +2873,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r99" xlink:href="#r99" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f42">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2931,7 +2921,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r314" xlink:href="#r314" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f43">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -2981,7 +2971,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r284" xlink:href="#r284" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f44">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -3028,7 +3018,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r246" xlink:href="#r246" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f45">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -3078,7 +3068,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r459" xlink:href="#r459" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f46">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -3129,7 +3119,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r492" xlink:href="#r492" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f47">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -3159,7 +3149,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r503" xlink:href="#r503" y="463"/>
 <use href="#r504" xlink:href="#r504" y="481"/>
 <use href="#r505" xlink:href="#r505" y="499"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f48">
 <use href="#r339" xlink:href="#r339" y="31"/>
@@ -3210,7 +3200,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","
 <use href="#r98" xlink:href="#r98" y="985"/>
 <use href="#r38" xlink:href="#r38" y="1003"/>
 <use href="#r492" xlink:href="#r492" y="1021"/>
-<use href="#r338" xlink:href="#r338" y="1039"/>
+<use href="#r381" xlink:href="#r381" y="1039"/>
 </g>
 <g class="fr" id="f49">
 <use href="#r339" xlink:href="#r339" y="31"/>

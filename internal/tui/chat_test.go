@@ -96,20 +96,45 @@ func TestChatOpensPostsAndFollowsTheSelection(t *testing.T) {
 		t.Errorf("after posting: %q, input %q", v, m.chat.input.Value())
 	}
 
-	// esc gives the keys back to the list; the chat stays and follows the selection.
-	m, _ = update(t, m, key("esc"))
-	if m.mode != modeList || !m.chat.open || m.chat.focus {
-		t.Fatalf("esc: mode %v open %v focus %v", m.mode, m.chat.open, m.chat.focus)
-	}
+	// Down selects the next session while writing; the chat follows it.
 	m, cmd = update(t, m, key("down"))
 	m = drain(t, m, cmd)
-	if m.selected != "2.b" || m.chat.room != chat.SessionRoom("2.b") || strings.Contains(m.View(), "hello there") {
-		t.Errorf("room did not follow: selected %q room %q", m.selected, m.chat.room)
+	if m.mode != modeChat || m.selected != "2.b" || m.chat.room != chat.SessionRoom("2.b") || strings.Contains(m.View(), "hello there") {
+		t.Errorf("room did not follow: mode %v selected %q room %q", m.mode, m.selected, m.chat.room)
 	}
-	// esc in the list closes the chat.
+	// One esc closes the chat and gives the keys back to the list.
 	m, _ = update(t, m, key("esc"))
-	if m.chat.open {
-		t.Error("esc in the list did not close the chat")
+	if m.mode != modeList || m.chat.open || m.chat.focus {
+		t.Fatalf("esc: mode %v open %v focus %v", m.mode, m.chat.open, m.chat.focus)
+	}
+	if v := ansi.Strip(m.View()); strings.Contains(v, "esc close") || strings.Contains(v, "> ") {
+		t.Errorf("the chat is still shown after esc:\n%s", v)
+	}
+	// q quits again.
+	if _, cmd = update(t, m, key("q")); cmd == nil {
+		t.Error("q does nothing after closing the chat")
+	}
+}
+
+func TestChatClosesWithOneEscEverywhere(t *testing.T) {
+	m, _ := chatModel(t, 100)
+	// A filter and a scrolled peek must not keep the chat open.
+	m.filter = "a"
+	m.applyView()
+	for _, k := range []string{"c", "C"} {
+		var cmd tea.Cmd
+		m, cmd = update(t, m, key(k))
+		m = drain(t, m, cmd)
+		if !m.chat.open || m.mode != modeChat {
+			t.Fatalf("%s did not open the chat", k)
+		}
+		m, _ = update(t, m, key("esc"))
+		if m.chat.open || m.mode != modeList {
+			t.Fatalf("esc after %s: open %v mode %v", k, m.chat.open, m.mode)
+		}
+		if m.filter != "a" {
+			t.Errorf("esc closing the chat also cleared the filter")
+		}
 	}
 }
 
