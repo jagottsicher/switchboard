@@ -16,6 +16,7 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/gitinfo"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -491,5 +492,25 @@ func TestLoadAcceptsTheUsersOwnGroup(t *testing.T) {
 	t.Cleanup(func() { os.Chmod(dir, 0o700) })
 	if _, err := Load(path); err != nil {
 		t.Errorf("Load with write access for the user's own group: %v", err)
+	}
+}
+
+func TestGuestsSeeNoChangedFiles(t *testing.T) {
+	orig := innerSessions
+	t.Cleanup(func() { innerSessions = orig })
+	innerSessions = []sessions.Info{{
+		Session: screen.Session{ID: "1.api", Name: "api"},
+		Git:     &gitinfo.Info{Branch: "main", Modified: 2, Repo: "github.com/a/private", Files: []string{"secret.go"}},
+	}}
+	h, _, _, _ := guestHost(t, Share{Session: "api", Guest: "anna", Allow: "view"})
+	infos, _, err := h.List()
+	if err != nil || len(infos) != 1 || infos[0].Git == nil {
+		t.Fatalf("List = %v, %v", infos, err)
+	}
+	if g := infos[0].Git; g.Branch != "main" || g.Modified != 2 || g.Files != nil || g.Repo != "" {
+		t.Errorf("guest sees %+v", g)
+	}
+	if orig := innerSessions[0].Git; len(orig.Files) != 1 {
+		t.Error("the owner's list was changed")
 	}
 }

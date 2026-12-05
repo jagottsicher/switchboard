@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -94,6 +94,10 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
 - **Vigila los límites de uso.** La vista general muestra cuánto se ha consumido del límite de uso
   de cinco horas y del semanal de la cuenta del agente seleccionado, en naranja a partir del 80 % y
   en rojo a partir del 90 %.
+- **Vigila git.** Una columna muestra la rama del directorio de cada sesión, cuántos commits lleva
+  de adelanto o de retraso respecto a su upstream y qué ha cambiado. Cuando dos agentes modifican el
+  mismo archivo en clones distintos de un repositorio, en esta máquina o en otras, ambos se marcan
+  en rojo antes de que su trabajo se encuentre en un merge.
 - **Recibe avisos.** Cuando un agente empieza a esperarte o termina su turno, switchboard puede
   enviar un mensaje push a través de ntfy, mostrar una notificación de escritorio, ejecutar un
   comando tuyo o hacer sonar la campana en la vista general.
@@ -551,6 +555,34 @@ Por ssh, inicia la vista general con `ssh -t host switchboard`; sin terminal ter
 Un comando pasado a ssh se ejecuta sin la configuración de tu shell interactiva, así que los
 alias no se aplican ahí y el binario tiene que estar en el `PATH` de una shell no interactiva, o
 lo llamas con su ruta completa.
+
+### Git
+
+Cuando el directorio de una sesión está en un repositorio git, la columna `GIT` muestra su estado,
+por ejemplo `feature/rounding ↑2 ~3 !1`:
+
+| Marca | Significado |
+|---|---|
+| branch | la rama activa, o `@` y el commit cuando HEAD está desacoplado |
+| `↑2` `↓1` | commits de adelanto y de retraso respecto a la rama upstream |
+| `+1` `~3` `=1` `?2` | rutas en staging, modificadas, con conflicto de merge y sin seguimiento |
+| `!1` | archivos que un agente de otro clon del mismo repositorio también ha modificado |
+| `git?` | git no respondió en dos segundos |
+
+El directorio es el que el agente comunicó mediante sus hooks o, si no, el último que switchboard
+vio para la sesión. La línea de título de la sesión seleccionada nombra al otro agente y los
+archivos, por ejemplo `! Money.java also changed in payment-gateway`, y muestra el upstream cuando
+no es la rama del mismo nombre en `origin`. Los archivos modificados son los que difieren del
+upstream: los que no están confirmados y los de commits que aún no se han enviado. Los clones cuentan
+como el mismo repositorio cuando coinciden sus URL de `origin`, estén escritas para ssh o https; sin
+`origin`, solo cuentan los worktrees de un mismo repositorio en la misma máquina. Dos agentes en el
+mismo árbol de trabajo no se comparan, ya que comparten sus cambios de todos modos.
+
+switchboard lee git como máximo cada diez segundos por directorio, nunca hace fetch y nunca toma el
+bloqueo del índice, así que no estorba a los agentes. La columna se omite cuando el terminal es
+demasiado estrecho para ella. `switchboard list` muestra el mismo estado en una columna `GIT`, y
+`list --json` lo incluye completo. Los invitados ven la rama y los contadores, pero no qué archivos
+han cambiado ni dónde está el repositorio.
 
 ## Comandos
 
@@ -1240,6 +1272,10 @@ máquina; sus salas no se comparten con otros hosts.
 
 ## Limitaciones conocidas
 
+- Adelanto y retraso en la columna `GIT` se comparan con la rama upstream tal como estaba en el
+  último fetch; switchboard nunca hace fetch. Los archivos que cambió otro clon solo se detectan
+  mientras su agente está en ejecución, y se comparan como máximo 200 archivos modificados por árbol
+  de trabajo.
 - `peek`, el estado a partir de la pantalla y el scrollback de la vista general dependen de
   `screen -X hardcopy`. screen 4.09 guarda en un hardcopy solo el byte bajo de cada carácter, así
   que las diéresis y otros caracteres Latin-1 salen bien, pero los caracteres de dibujo de cuadros y

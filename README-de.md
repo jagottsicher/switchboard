@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -91,6 +91,10 @@ Siehe [Chat](#chat).
 - **Sehen, was passiert ist, während du weg warst.** `h` zeigt den Verlauf eines Agenten: wann er
   gearbeitet, gewartet und nichts zu tun hatte, wie lange, welche Tools er benutzt und was er
   gefragt hat.
+- **Git im Auge behalten.** Eine Spalte zeigt den Branch des Verzeichnisses jeder Session, wie weit
+  er dem Upstream voraus ist oder hinterherhinkt und was geändert ist. Ändern zwei Agenten in
+  verschiedenen Clones eines Repositorys, auf diesem Rechner oder auf anderen, dieselbe Datei, sind
+  beide rot markiert, bevor ihre Arbeit in einem Merge aufeinandertrifft.
 - **In eine Session tippen.** Eine Textzeile oder nur Enter senden, ohne dich anzuhängen.
 - **Nutzungslimits im Blick behalten.** Die Übersicht zeigt, wie viel vom Fünf-Stunden- und vom
   Wochenlimit des Kontos des ausgewählten Agenten verbraucht ist, orange ab 80 % und rot ab 90 %.
@@ -557,6 +561,34 @@ colors = false
 mit einem Fehler. Ein an ssh übergebener Befehl läuft ohne deine interaktive Shell-Einrichtung,
 daher greifen dort keine Aliase, und das Binary muss im `PATH` einer nicht interaktiven Shell
 liegen, oder du rufst es mit vollem Pfad auf.
+
+### Git
+
+Liegt das Verzeichnis einer Session in einem git-Repository, zeigt die Spalte `GIT` dessen Zustand,
+zum Beispiel `feature/rounding ↑2 ~3 !1`:
+
+| Zeichen | Bedeutung |
+|---|---|
+| branch | der ausgecheckte Branch, oder `@` und der Commit bei losgelöstem HEAD |
+| `↑2` `↓1` | Commits vor und hinter dem Upstream-Branch |
+| `+1` `~3` `=1` `?2` | gestagte, geänderte, nicht zusammengeführte und unversionierte Pfade |
+| `!1` | Dateien, die ein Agent in einem anderen Clone desselben Repositorys ebenfalls geändert hat |
+| `git?` | git hat nicht innerhalb von zwei Sekunden geantwortet |
+
+Das Verzeichnis ist das, das der Agent über seine Hooks gemeldet hat, sonst das, das switchboard
+zuletzt für die Session gesehen hat. Die Titelzeile der ausgewählten Session nennt den anderen
+Agenten und die Dateien, zum Beispiel `! Money.java also changed in payment-gateway`, und zeigt den
+Upstream, wenn er nicht der gleichnamige Branch auf `origin` ist. Geänderte Dateien sind die, die
+sich vom Upstream unterscheiden: nicht committete und die in Commits, die noch nicht gepusht sind.
+Clones gelten als dasselbe Repository, wenn ihre `origin`-URLs übereinstimmen, egal ob für ssh oder
+https geschrieben; ohne `origin` zählen nur Worktrees eines Repositorys auf demselben Rechner. Zwei
+Agenten im selben Arbeitsverzeichnis werden nicht verglichen, da sie ihre Änderungen ohnehin teilen.
+
+switchboard liest git höchstens alle zehn Sekunden pro Verzeichnis, führt nie ein fetch aus und
+nimmt nie die Index-Sperre, sodass es den Agenten nicht in die Quere kommt. Die Spalte entfällt,
+wenn das Terminal dafür zu schmal ist. `switchboard list` zeigt denselben Zustand in einer Spalte
+`GIT`, und `list --json` enthält ihn vollständig. Gäste sehen den Branch und die Zähler, aber nicht,
+welche Dateien sich geändert haben oder wo das Repository liegt.
 
 ## Befehle
 
@@ -1256,6 +1288,10 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
 
 ## Bekannte Einschränkungen
 
+- „Ahead“ und „behind“ in der Spalte `GIT` vergleichen mit dem Upstream-Branch, wie er zuletzt
+  geholt wurde; switchboard führt nie ein fetch aus. Dateien, die ein anderer Clone geändert hat,
+  werden nur bemerkt, solange dessen Agent läuft, und pro Arbeitsverzeichnis werden höchstens 200
+  geänderte Dateien verglichen.
 - `peek`, der Status vom Bildschirm und der Scrollback der Übersicht beruhen auf
   `screen -X hardcopy`. screen 4.09 speichert in einer hardcopy nur das niederwertige Byte jedes
   Zeichens; Umlaute und andere Latin-1-Zeichen kommen daher richtig heraus, aber

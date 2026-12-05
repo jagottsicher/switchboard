@@ -90,6 +90,10 @@ Nothing in the chat is ever typed into a session or read by an agent. See [Chat]
 - **Type into a session.** Send a line of text, or just Enter, without attaching.
 - **Watch usage limits.** The overview shows how much of the five-hour and the weekly usage limit
   of the selected agent's account is used, in orange from 80 % and in red from 90 %.
+- **Keep an eye on git.** A column shows the branch of each session's directory, how far it is
+  ahead of or behind its upstream, and what is changed. When two agents change the same file in
+  different clones of one repository, on this machine or on others, both are marked in red before
+  their work meets in a merge.
 - **Get alerted.** When an agent starts to wait for you or finishes its turn, switchboard can send
   a push message through ntfy, show a desktop notification, run a command of your own, or ring
   the bell in the overview.
@@ -526,6 +530,34 @@ Over ssh, start the overview with `ssh -t host switchboard`; without a terminal 
 error. A command given to ssh runs without your interactive shell setup, so aliases do not apply
 there and the binary has to be in the `PATH` of a non-interactive shell, or you call it with its
 full path.
+
+### Git
+
+When the directory of a session is in a git repository, the `GIT` column shows its state, such as
+`feature/rounding ↑2 ~3 !1`:
+
+| Mark | Meaning |
+|---|---|
+| branch | the checked-out branch, or `@` and the commit when HEAD is detached |
+| `↑2` `↓1` | commits ahead of and behind the upstream branch |
+| `+1` `~3` `=1` `?2` | staged, modified, unmerged and untracked paths |
+| `!1` | files that an agent in another clone of the same repository changed too |
+| `git?` | git did not answer within two seconds |
+
+The directory is the one the agent reported through its hooks, or else the one switchboard last
+saw for the session. The title line of the selected session names the other agent and the files,
+for example `! Money.java also changed in payment-gateway`, and shows the upstream when it is not
+the branch of the same name on `origin`. Changed files are those that differ from the upstream:
+uncommitted ones and those in commits that are not pushed yet. Clones count as the same repository
+when their `origin` URLs match, whether written for ssh or https; without an `origin`, only
+worktrees of one repository on the same machine do. Two agents in the same working tree are not
+compared, since they share their changes anyway.
+
+switchboard reads git at most every ten seconds per directory, never fetches and never takes the
+index lock, so it does not get in the way of the agents. The column is left out when the terminal
+is too narrow for it. `switchboard list` shows the same state in a `GIT` column, and
+`list --json` includes it in full. Guests see the branch and the counts, but not which files
+changed or where the repository is.
 
 ## Commands
 
@@ -1182,6 +1214,9 @@ machine; its rooms are not shared with other hosts.
 
 ## Known limitations
 
+- Ahead and behind in the `GIT` column compare with the upstream branch as it was last fetched;
+  switchboard never fetches. Files that another clone changed are only noticed while its agent
+  runs, and at most 200 changed files per working tree are compared.
 - `peek`, the status from the screen and the scrollback of the overview rely on
   `screen -X hardcopy`. screen 4.09 stores only the low byte of each character in a hardcopy, so
   umlauts and other Latin-1 characters come out right, but box-drawing characters and other

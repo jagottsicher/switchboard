@@ -116,6 +116,12 @@ func (h *Host) List() ([]sessions.Info, error, error) {
 	var shared []sessions.Info
 	for _, s := range infos {
 		if h.Access(s.ID) >= View {
+			// Guests see the branch and the counts, not which files changed or where the
+			// repository lives.
+			if s.Git != nil {
+				g := s.Git.Public()
+				s.Git = &g
+			}
 			shared = append(shared, s)
 		}
 	}
