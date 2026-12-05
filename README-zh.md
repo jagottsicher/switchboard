@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -66,6 +66,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - **了解你离开期间发生了什么。** `h` 显示智能体的历史：它何时在工作、何时在等待、何时空闲，各持续了多久，用了哪些工具，以及问了什么。
 - **向会话中输入。** 无需 attach，即可发送一行文字，或者只发送 Enter。
 - **关注用量限额。** 总览显示所选智能体账户的五小时用量限额和每周用量限额已用掉多少，从 80 % 起显示为橙色，从 90 % 起显示为红色。
+- **留意 git。** 一列显示每个会话所在目录的分支、它领先或落后上游多少，以及有哪些改动。当两个智能体在同一仓库的不同克隆中（无论在本机还是其他主机上）修改了同一个文件时，两者都会被标红，提醒你在它们的工作于合并中相遇之前处理。
 - **接收提醒。** 当智能体开始等待你或结束了它的一轮工作时，switchboard 可以通过 ntfy 发送推送消息、显示桌面通知、运行你自己的命令，或在总览中响铃。
 - **回答对话框。** 当智能体请求权限或给出选项时，直接在总览中选择一个。switchboard 会让你确认选项的标签，如果对话框在此期间发生了变化，则什么也不发送。你还可以附加一段文字，告诉智能体应该改做什么，或者用自己的话回答问题。
 - **需要时再 attach。** `enter` 用 `screen -x` attach；`Ctrl-a d` 带你回到总览。
@@ -356,6 +357,22 @@ colors = false
 
 通过 ssh 使用时，请用 `ssh -t host switchboard` 启动总览；没有终端时它会报错退出。交给 ssh 执行的命令不会加载你的交互式
 shell 设置，因此别名在那里不起作用，二进制文件必须位于非交互式 shell 的 `PATH` 中，或者用完整路径调用它。
+
+### Git
+
+当会话的目录位于 git 仓库中时，`GIT` 列会显示其状态，例如 `feature/rounding ↑2 ~3 !1`：
+
+| 标记 | 含义 |
+|---|---|
+| branch | 当前检出的分支；HEAD 处于分离状态时为 `@` 加提交 |
+| `↑2` `↓1` | 领先和落后上游分支的提交数 |
+| `+1` `~3` `=1` `?2` | 已暂存、已修改、未合并和未跟踪的路径数 |
+| `!1` | 同一仓库另一克隆中的智能体也改动过的文件数 |
+| `git?` | git 在两秒内没有响应 |
+
+该目录是智能体通过其 hooks 报告的目录，否则是 switchboard 最后一次看到该会话所在的目录。所选会话的标题行会写出另一个智能体和相关文件，例如 `! Money.java also changed in payment-gateway`，并在上游不是 `origin` 上的同名分支时显示该上游。已更改的文件是指与上游不同的文件：未提交的，以及位于尚未推送的提交中的。如果各克隆的 `origin` URL 一致（无论写成 ssh 还是 https 形式），它们就算同一个仓库；没有 `origin` 时，只有同一台机器上同一仓库的工作树才算。同一工作树中的两个智能体不会相互比较，因为它们本来就共享各自的改动。
+
+switchboard 对每个目录最多每十秒读取一次 git，从不执行 fetch，也从不占用索引锁，因此不会妨碍智能体。终端太窄放不下时，该列会被省略。`switchboard list` 在 `GIT` 列中显示相同的状态，`list --json` 则包含完整信息。访客能看到分支和数量，但看不到哪些文件被更改，也看不到仓库在哪里。
 
 ## 命令
 
@@ -806,6 +823,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## 已知限制
 
+- `GIT` 列中的领先与落后，是与上游分支最近一次获取时的状态相比；switchboard 从不执行 fetch。其他克隆中修改的文件只有在对应智能体运行期间才会被发现，且每个工作树最多比较 200 个已更改文件。
 - `peek`、从屏幕识别状态以及总览的回滚都依赖 `screen -X hardcopy`。screen 4.09 在 hardcopy 中只保存每个字符的低字节，因此变音字母和其他 Latin-1 字符能正确显示，但框线字符以及 Latin-1 之外的其他符号会显示为乱码。总览中的实时屏幕以另一种方式带颜色读取，能正确显示它们。
 - `send` 会转义 screen 会解释的字符（`\`、`^`、`$`），并把长文本拆分成多块发送，因为 screen 会静默丢弃长度超过约
   760 字节的 `stuff` 参数。

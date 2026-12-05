@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/gitinfo"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -57,8 +58,36 @@ func (l Local) List() ([]sessions.Info, error, error) {
 		if rerr := restore.Observe(store.Dir(), infos); rerr != nil {
 			state.LogError(store.Dir(), "restore: "+rerr.Error())
 		}
+		addGit(store.Dir(), infos)
 	}
 	return infos, warn, err
+}
+
+// gitCache keeps the git state of the sessions' directories between lists, so that git runs at
+// most every few seconds per directory and never holds up the list for long.
+var gitCache gitinfo.Cache
+
+// addGit sets the git state of each session whose directory is known: the one its agent reported,
+// or else the one last seen for the restore file.
+func addGit(stateDir string, infos []sessions.Info) {
+	var observed map[string]string
+	dirs := make([]string, len(infos))
+	for i, s := range infos {
+		if s.Agent != nil && s.Agent.Cwd != "" {
+			dirs[i] = s.Agent.Cwd
+			continue
+		}
+		if observed == nil {
+			observed = restore.Dirs(stateDir)
+		}
+		dirs[i] = observed[s.ID]
+	}
+	got := gitCache.Lookup(dirs)
+	for i := range infos {
+		if g, ok := got[dirs[i]]; ok {
+			infos[i].Git = &g
+		}
+	}
 }
 
 func (Local) Find(query string) (screen.Session, int, error) {

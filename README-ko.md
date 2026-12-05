@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -85,6 +85,9 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 - **세션에 입력합니다.** attach하지 않고 텍스트 한 줄이나 Enter만 보낼 수 있습니다.
 - **사용량 한도를 확인합니다.** 개요 화면은 선택한 에이전트 계정의 5시간 한도와 주간 한도가 얼마나 사용되었는지
   보여 주며, 80 %부터는 주황색, 90 %부터는 빨간색으로 표시합니다.
+- **git을 지켜봅니다.** 열 하나에 각 세션 디렉터리의 브랜치, 업스트림보다 얼마나 앞서거나 뒤처졌는지, 무엇이
+  변경되었는지가 표시됩니다. 같은 저장소의 서로 다른 클론(이 머신이든 다른 머신이든)에서 두 에이전트가 같은
+  파일을 변경하면, 작업이 머지에서 만나기 전에 두 세션이 빨간색으로 표시됩니다.
 - **알림을 받습니다.** 에이전트가 여러분을 기다리기 시작하거나 차례를 마치면, switchboard는 ntfy로 푸시
   메시지를 보내거나, 데스크톱 알림을 띄우거나, 직접 지정한 명령을 실행하거나, 개요 화면에서 벨을 울릴 수
   있습니다.
@@ -484,6 +487,30 @@ colors = false
 ssh로 접속할 때는 `ssh -t host switchboard`로 개요 화면을 시작하세요. 터미널이 없으면 오류와 함께 종료됩니다.
 ssh에 전달한 명령은 대화형 셸 설정 없이 실행되므로, 별칭이 적용되지 않으며 바이너리가 비대화형 셸의 `PATH`에
 있어야 합니다. 그렇지 않으면 전체 경로로 호출하세요.
+
+### Git
+
+세션의 디렉터리가 git 저장소 안에 있으면 `GIT` 열에 `feature/rounding ↑2 ~3 !1` 같은 상태가 표시됩니다.
+
+| 표시 | 의미 |
+|---|---|
+| 브랜치 | 체크아웃된 브랜치, HEAD가 분리된 경우에는 `@`와 커밋 |
+| `↑2` `↓1` | 업스트림 브랜치보다 앞선 커밋 수와 뒤처진 커밋 수 |
+| `+1` `~3` `=1` `?2` | 스테이징된, 수정된, 병합되지 않은, 추적되지 않는 경로 수 |
+| `!1` | 같은 저장소의 다른 클론에 있는 에이전트도 변경한 파일 |
+| `git?` | git이 2초 안에 응답하지 않음 |
+
+디렉터리는 에이전트가 훅으로 보고한 디렉터리이며, 없으면 switchboard가 그 세션에서 마지막으로 본 디렉터리입니다.
+선택한 세션의 제목 줄에는 상대 에이전트와 파일이 표시되며(예: `! Money.java also changed in payment-gateway`),
+업스트림이 `origin`의 같은 이름 브랜치가 아닐 때는 업스트림도 표시됩니다. 변경된 파일은 업스트림과 다른
+파일입니다. 커밋하지 않은 파일과 아직 push하지 않은 커밋에 있는 파일이 해당합니다. 클론은 `origin` URL이 같으면
+(ssh용으로 쓰였든 https용으로 쓰였든) 같은 저장소로 간주하며, `origin`이 없으면 같은 머신에 있는 한 저장소의
+워크트리만 해당합니다. 같은 작업 트리에 있는 두 에이전트는 어차피 변경 사항을 공유하므로 비교하지 않습니다.
+
+switchboard는 디렉터리마다 최대 10초에 한 번만 git을 읽고, fetch하지 않으며, 인덱스 잠금도 잡지 않으므로
+에이전트의 작업을 방해하지 않습니다. 터미널이 너무 좁으면 이 열은 생략됩니다. `switchboard list`도 같은 상태를
+`GIT` 열에 표시하고, `list --json`에는 전체 내용이 포함됩니다. 게스트에게는 브랜치와 개수는 보이지만, 어떤
+파일이 변경되었는지나 저장소가 어디에 있는지는 보이지 않습니다.
 
 ## 명령어
 
@@ -1107,6 +1134,9 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## 알려진 제한 사항
 
+- `GIT` 열의 앞섬과 뒤처짐은 마지막으로 fetch한 시점의 업스트림 브랜치와 비교한 값이며, switchboard는 절대
+  fetch하지 않습니다. 다른 클론이 변경한 파일은 그 에이전트가 실행 중일 때만 감지되고, 작업 트리마다 변경된
+  파일은 최대 200개까지만 비교합니다.
 - `peek`, 화면에서 읽는 상태, 개요 화면의 스크롤백은
   `screen -X hardcopy`에 의존합니다. screen 4.09는 hardcopy에 각 문자의 하위 바이트만 저장하므로, 움라우트와
   다른 Latin-1 문자는 올바르게 나오지만 박스 그리기 문자와 Latin-1 밖의 다른 기호는 깨집니다. 개요 화면의

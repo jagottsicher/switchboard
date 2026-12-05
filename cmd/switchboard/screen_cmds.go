@@ -79,7 +79,7 @@ func newListCmd() *cobra.Command {
 				return nil
 			}
 			tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-			fmt.Fprintln(tw, "SESSION\tSCREEN\tSTATUS\tAGE\tMESSAGE")
+			fmt.Fprintln(tw, "SESSION\tSCREEN\tSTATUS\tAGE\tGIT\tMESSAGE")
 			for _, s := range infos {
 				screenState := string(s.State)
 				if s.Multi {
@@ -92,8 +92,12 @@ func newListCmd() *cobra.Command {
 				if s.Agent != nil {
 					since = sessions.Age(s.Agent.UpdatedAt)
 				}
+				git := "-"
+				if s.Git != nil {
+					git = s.Git.Summary()
+				}
 				msg := sessions.Shorten(s.Message, 60)
-				fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", s.Key(), screenState, status, since, msg)
+				fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key(), screenState, status, since, git, msg)
 			}
 			return tw.Flush()
 		},

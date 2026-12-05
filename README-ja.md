@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -65,6 +65,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **離席中に起きたことを確認。** `h` はエージェントの履歴を表示します。いつ作業し、待機し、アイドルだったのか、それがどれだけ続いたのか、どのツールを使い、何を尋ねたのかがわかります。
 - **セッションに入力。** アタッチせずに、1 行のテキストや Enter だけを送れます。
 - **使用量上限を監視。** オーバービューは、選択したエージェントのアカウントについて 5 時間と週単位の使用量上限がどれだけ使われているかを表示します。80 % からはオレンジ、90 % からは赤で表示されます。
+- **git に目を配る。** 1 列に、各セッションのディレクトリのブランチ、上流ブランチに対して何コミット進んでいる・遅れているか、何が変更されているかが表示されます。同じリポジトリの別々のクローン(このマシン上でも他のマシン上でも)で 2 つのエージェントが同じファイルを変更すると、作業がマージでぶつかる前に、両方が赤で表示されます。
 - **アラートを受け取る。** エージェントがあなたを待ち始めたとき、またはターンを終えたときに、switchboard は ntfy 経由のプッシュメッセージ送信、デスクトップ通知の表示、任意のコマンドの実行、オーバービューでのベル鳴動を行えます。
 - **ダイアログに回答。** エージェントが許可を求めたり選択肢を提示したりしたら、オーバービューから選択できます。switchboard はラベルの確認を求め、その間にダイアログが変わっていた場合は何も送信しません。テキストを添えて、エージェントが代わりにすべきことを伝えたり、質問に自分の言葉で答えたりすることもできます。
 - **必要なときにアタッチ。** `enter` で `screen -x` によりアタッチし、`Ctrl-a d` でオーバービューに戻ります。
@@ -335,6 +336,22 @@ colors = false
 ```
 
 ssh 経由では、`ssh -t host switchboard` でオーバービューを起動します。ターミナルがないとエラーで終了します。ssh に渡したコマンドは対話シェルの設定なしで実行されるため、そこではエイリアスが使えません。バイナリが非対話シェルの `PATH` に含まれている必要があり、そうでなければフルパスで呼び出してください。
+
+### Git
+
+セッションのディレクトリが git リポジトリ内にあると、`GIT` 列にその状態が `feature/rounding ↑2 ~3 !1` のように表示されます。
+
+| 表示 | 意味 |
+|---|---|
+| ブランチ | チェックアウト中のブランチ。HEAD が切り離されている場合は `@` とコミット |
+| `↑2` `↓1` | 上流ブランチに対して進んでいる・遅れているコミット数 |
+| `+1` `~3` `=1` `?2` | ステージ済み、変更済み、未マージ、未追跡のパスの数 |
+| `!1` | 同じリポジトリの別のクローンのエージェントも変更したファイルの数 |
+| `git?` | git が 2 秒以内に応答しなかった |
+
+ディレクトリは、エージェントがフック経由で報告したものです。報告がなければ、switchboard がそのセッションで最後に確認したものを使います。選択したセッションのタイトル行には、もう一方のエージェントとファイルが、たとえば `! Money.java also changed in payment-gateway` のように表示されます。上流が `origin` の同名ブランチでない場合は、上流も表示されます。変更されたファイルとは、上流と異なるファイルのことで、コミットされていないものと、まだプッシュされていないコミットに含まれるものが該当します。クローンは、`origin` の URL が一致すれば、ssh 形式でも https 形式でも同じリポジトリと見なされます。`origin` がない場合は、同じマシン上の同一リポジトリのワークツリーだけが対象です。同じ作業ツリー内の 2 つのエージェントは、そもそも変更を共有しているので比較されません。
+
+switchboard は git をディレクトリごとに最大でも 10 秒に 1 回だけ読み取り、fetch は行わず、インデックスのロックも取得しないので、エージェントの邪魔をしません。ターミナルの幅が足りない場合、この列は省略されます。`switchboard list` も同じ状態を `GIT` 列に表示し、`list --json` にはすべてが含まれます。ゲストにはブランチと件数は見えますが、どのファイルが変更されたか、リポジトリがどこにあるかは見えません。
 
 ## コマンド
 
@@ -747,6 +764,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## 既知の制限
 
+- `GIT` 列の進みと遅れは、最後に fetch された状態の上流ブランチとの比較です。switchboard は fetch を行いません。別のクローンが変更したファイルは、そのエージェントが動いている間にしか検知されず、比較されるのは 1 つの作業ツリーあたり最大 200 個の変更ファイルです。
 - `peek`、画面から読み取るステータス、オーバービューのスクロールバックは `screen -X hardcopy` に依存しています。screen 4.09 はハードコピーに各文字の下位バイトしか保存しないため、ウムラウトなどの Latin-1 の文字は正しく出力されますが、罫線文字など Latin-1 以外の記号はそこで文字化けします。オーバービューのライブ画面は別の方法で色付きで読み取られるので、正しく表示されます。
 - `send` は screen が解釈する文字(`\`、`^`、`$`)をエスケープし、長いテキストをチャンクに分割します。screen は約 760 バイトを超える `stuff` の引数を黙って破棄するためです。
 - 使用量上限は、サブスクリプションアカウントの Claude Code から、セッションログ経由で Codex から、そして `notify --limit` で報告するその他のエージェントから得られます。Gemini CLI、Qwen Code、GitHub Copilot CLI、aider は上限を他のプログラムに提供していません。値の新しさは、そのアカウントのいずれかのセッションの最後のリクエスト時点のものです。

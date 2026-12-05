@@ -180,8 +180,15 @@ func (m Model) listView(rows int) string {
 	var b strings.Builder
 	sw := m.sessionWidth()
 	infoW := max(m.width-colMarker-sw-colStatus-colAge-colScreen-4*gap, 0)
+	gw := m.gitWidth(infoW)
+	gitHeader := ""
+	if gw > 0 {
+		infoW -= gw + gap
+		gitHeader = pad("GIT", gw) + spaces(gap)
+	}
 	header := strings.Repeat(" ", colMarker) + pad("SESSION", sw) + spaces(gap) + pad("STATUS", colStatus) +
-		spaces(gap) + pad("AGE", colAge) + spaces(gap) + pad("SCREEN", colScreen) + spaces(gap) + "MESSAGE / DIRECTORY"
+		spaces(gap) + pad("AGE", colAge) + spaces(gap) + pad("SCREEN", colScreen) + spaces(gap) + gitHeader +
+		"MESSAGE / DIRECTORY"
 	b.WriteString(styleHeader.Render(fit(header, m.width)))
 	b.WriteByte('\n')
 
@@ -205,7 +212,7 @@ func (m Model) listView(rows int) string {
 		lines++
 	}
 	for i := m.offset; i < len(m.visible) && lines < rows; i++ {
-		b.WriteString(m.row(m.visible[i], i == m.cursor, sw, infoW))
+		b.WriteString(m.row(m.visible[i], i == m.cursor, sw, gw, infoW))
 		b.WriteByte('\n')
 		lines++
 	}
@@ -215,7 +222,7 @@ func (m Model) listView(rows int) string {
 	return b.String()
 }
 
-func (m Model) row(s sessions.Info, selected bool, sw, infoW int) string {
+func (m Model) row(s sessions.Info, selected bool, sw, gw, infoW int) string {
 	marker := "  "
 	if selected {
 		marker = "› "
@@ -243,12 +250,16 @@ func (m Model) row(s sessions.Info, selected bool, sw, infoW int) string {
 	if s.Multi {
 		scr = "multi"
 	}
+	gitCol := ""
+	if gw > 0 {
+		gitCol = gitCell(s.Git, len(m.overlapFiles(s)), gw) + spaces(gap)
+	}
 	name := pad(m.sessionLabel(s), sw)
 	if selected {
 		name = styleSelected.Render(name)
 	}
 	return fit(marker+name+spaces(gap)+statusStyle.Render(pad(status, colStatus))+spaces(gap)+
-		pad(since, colAge)+spaces(gap)+styleDim.Render(pad(scr, colScreen))+spaces(gap)+
+		pad(since, colAge)+spaces(gap)+styleDim.Render(pad(scr, colScreen))+spaces(gap)+gitCol+
 		infoStyle.Render(fit(sessions.Shorten(info, max(infoW, 1)), infoW)), m.width)
 }
 
@@ -336,6 +347,20 @@ func (m Model) peekView(rows int) string {
 		title += styleDim.Render(fmt.Sprintf("%s · window %d ", m.displayKey(s), s.Window()))
 		if s.Agent != nil {
 			title += limitsText(s.Agent.Limits) + limitsAge(s.Agent.Limits, s.Agent.LimitsAt)
+		}
+		// Agents changing the same files come next, in the long form if it fits, then the
+		// branch, which the list shows too.
+		long, short := overlapTitles(m.overlap[s.Key()])
+		for i := range long {
+			for _, t := range []string{long[i], short[i]} {
+				if ansi.StringWidth(title)+ansi.StringWidth(t)+3 <= m.width {
+					title += t
+					break
+				}
+			}
+		}
+		if t := gitTitle(s.Git); ansi.StringWidth(title)+ansi.StringWidth(t)+3 <= m.width {
+			title += t
 		}
 	}
 	if ok {

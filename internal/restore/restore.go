@@ -90,6 +90,17 @@ func fileHost() string {
 	return h
 }
 
+// Dirs returns the working directory of each live session by its screen ID, as last observed.
+func Dirs(dir string) map[string]string {
+	out := map[string]string{}
+	for _, e := range read(dir).Live {
+		if e.Dir != "" {
+			out[e.ID] = e.Dir
+		}
+	}
+	return out
+}
+
 // read returns the content of the restore file without taking its lock, for a decision that
 // update makes again under the lock.
 func read(dir string) file {

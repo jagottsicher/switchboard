@@ -329,6 +329,9 @@ type Model struct {
 	reg   registry // the hosts this overview reaches
 	guest *Guest   // set in the overview of a guest of the SSH server
 	chat  chatPane // the chat between people, see chat.go
+	// overlap holds, by session key, the agents in other working trees of the same repository
+	// that changed some of the same files; see findOverlaps.
+	overlap map[string][]gitOverlap
 	// guestAccess is what the guest may do with each listed session, see sessionsMsg.access.
 	guestAccess map[string]guests.Access
 	online      []guests.Presence // guests connected to this machine, in the owner's overview
@@ -518,6 +521,7 @@ func (m *Model) merge() {
 		m.all = append(m.all, m.byHost[h]...)
 	}
 	sessions.Sort(m.all)
+	m.overlap = findOverlaps(m.all, m.shortLabel)
 }
 
 // alerts reports whether an agent in the new list of a host started to wait or finished its turn

@@ -51,8 +51,29 @@ jobs:
       - name: integration tests
         run: go test -race -tags integration -count=1 -timeout 20m ./...
 
+  # GoReleaser also ships macOS binaries, so the tagged commit is tested on macOS as well, against
+  # the current GNU screen from Homebrew.
+  test-macos:
+    if: github.event_name == 'push'
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -race -cover -timeout 20m ./...
+      - name: install screen
+        run: brew install screen && screen -v
+      - name: integration tests
+        run: go test -race -tags integration -count=1 -timeout 20m ./...
+
   goreleaser:
-    needs: test
+    needs: [test, test-macos]
     # Skipped when only the packages are republished: release --clean against a released tag
     # would replace assets that people may already have downloaded.
     if: github.event_name == 'push'
@@ -67,7 +88,9 @@ jobs:
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
           distribution: goreleaser
-          version: "~> v2"
+          # Pinned, so that a new GoReleaser release cannot change what a tag produces. Raise it
+          # on purpose after checking its changelog.
+          version: "v2.20.4"
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
