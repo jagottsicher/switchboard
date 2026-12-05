@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -770,7 +770,7 @@ agent 转发以及没有终端的连接。停止响应的访客会被断开连�
 ![billing-api 的聊天显示在该会话屏幕旁边，其中有两位访客的消息](docs/images/chat.svg)
 
 - 有未读消息时，标题行显示 `chat N`，会话所在行则为其房间显示 `+N`。在你打开聊天之前，其他一切都不会改变。
-- `c` 打开所选会话的房间，并让输入框获得焦点：终端宽度至少 120 列时显示在它的屏幕旁边，否则代替屏幕显示。`enter` 发送，`esc` 把按键交还给列表，此时聊天会跟随选中项变化；在那里再按 `esc` 则关闭聊天。输入框持有按键期间，每个按键都用于输入，因此数字永远不会回答对话框。
+- `c` 打开所选会话的房间，并让输入框获得焦点：终端宽度至少 120 列时显示在它的屏幕旁边，否则代替屏幕显示。`enter` 发送，`↑`/`↓` 选择另一个会话，聊天随之切换，`esc` 关闭聊天。聊天打开期间，其他每个按键都用于输入，因此数字永远不会回答对话框。
 - `C` 打开私聊房间：你与每位访客，或访客与你。`tab` 选择这个人。
 - 聊天打开时，`PgUp`/`PgDn` 可以滚动聊天内容。
 - 名字带有任何状态都不使用的颜色，按各人在房间中首次发言的顺序分配；你自己的名字以粗体显示。访客看到的所有者会标记为 `(owner)`。

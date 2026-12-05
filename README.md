@@ -1113,9 +1113,9 @@ only: nothing in it is typed into a session, and agents do not read it.
 - The title line shows `chat N` when messages are unread, and the row of a session `+N` for its
   room. Nothing else changes until you open the chat.
 - `c` opens the room of the selected session with the input focused: beside its screen when the
-  terminal is at least 120 columns wide, in its place otherwise. `enter` sends, and `esc` gives
-  the keys back to the list, where the chat follows the selection; `esc` there closes it. While
-  the input has the keys, every key types, so a digit never answers a dialog.
+  terminal is at least 120 columns wide, in its place otherwise. `enter` sends, `↑`/`↓` select
+  another session and the chat follows it, and `esc` closes the chat. While the chat is open,
+  every other key types, so a digit never answers a dialog.
 - `C` opens the direct rooms: you with each guest, a guest with you. `tab` picks the person.
 - `PgUp`/`PgDn` scroll the chat while it is open.
 - Names have colors that no status uses, given in the order people first wrote in a room; your

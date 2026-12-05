@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -711,7 +711,7 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 ![セッションの画面の横に表示された billing-api のチャットと、2 人のゲストのメッセージ](docs/images/chat.svg)
 
 - 未読のメッセージがあると、タイトル行に `chat N` が表示され、セッションの行にはそのルームの `+N` が表示されます。チャットを開くまで、それ以外は何も変わりません。
-- `c` は選択したセッションのルームを、入力欄にフォーカスした状態で開きます。ターミナルの幅が 120 桁以上あれば画面の横に、そうでなければ画面の代わりに表示されます。`enter` で送信し、`esc` でキー操作をリストに戻します。リストではチャットが選択に追従し、そこでもう一度 `esc` を押すとチャットが閉じます。入力欄がキー操作を受け取っている間はすべてのキーが文字として入力されるので、数字キーでダイアログに回答してしまうことはありません。
+- `c` は選択したセッションのルームを、入力欄にフォーカスした状態で開きます。ターミナルの幅が 120 桁以上あれば画面の横に、そうでなければ画面の代わりに表示されます。`enter` で送信し、`↑`/`↓` で別のセッションを選ぶとチャットもそれに追従します。`esc` でチャットを閉じます。チャットを開いている間は、それ以外のすべてのキーが文字として入力されるので、数字キーでダイアログに回答してしまうことはありません。
 - `C` は直接のルームを開きます。あなたにとってはゲストごとのルーム、ゲストにとってはあなたとのルームです。`tab` で相手を選びます。
 - チャットを開いている間は、`PgUp`/`PgDn` でチャットをスクロールできます。
 - 名前には、どのステータスにも使われていない色が、ルームで最初に書き込んだ順に割り当てられます。自分の名前は太字で表示されます。ゲストには、オーナーが `(owner)` の印付きで表示されます。

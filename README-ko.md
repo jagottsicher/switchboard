@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1042,9 +1042,9 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 - 읽지 않은 메시지가 있으면 제목 줄에 `chat N`이, 세션의 행에는 그 대화방에 대해 `+N`이 표시됩니다. 채팅을 열기
   전까지는 그 밖에 아무것도 바뀌지 않습니다.
 - `c`는 선택한 세션의 대화방을 입력란에 포커스를 둔 채 엽니다. 터미널 너비가 120열 이상이면 그 세션의 화면
-  옆에, 그렇지 않으면 화면 대신 표시됩니다. `enter`는 메시지를 보내고, `esc`는 키 입력을 목록으로 돌려줍니다.
-  목록에서는 채팅이 선택을 따라가며, 거기서 다시 `esc`를 누르면 채팅이 닫힙니다. 입력란이 키 입력을 받는
-  동안에는 모든 키가 글자로 입력되므로, 숫자가 대화 상자에 응답하는 일은 없습니다.
+  옆에, 그렇지 않으면 화면 대신 표시됩니다. `enter`는 메시지를 보내고, `↑`/`↓`는 다른 세션을
+  선택하며 채팅이 그 세션을 따라갑니다. `esc`는 채팅을 닫습니다. 채팅이 열려 있는 동안에는 그 밖의 모든 키가
+  글자로 입력되므로, 숫자가 대화 상자에 응답하는 일은 없습니다.
 - `C`는 일대일 대화방을 엽니다. 여러분은 각 게스트와, 게스트는 여러분과 대화합니다. `tab`으로 상대를 고릅니다.
 - 채팅이 열려 있는 동안 `PgUp`/`PgDn`으로 채팅을 스크롤합니다.
 - 이름에는 어떤 상태에도 쓰이지 않는 색이 대화방에 처음 글을 쓴 순서대로 주어지며, 여러분 자신의 이름은 굵게

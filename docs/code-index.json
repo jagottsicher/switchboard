@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 82528,
-      "sha256": "d08f0ce85cfc071109b1118c407cc78bcbc8966c33cfff842cc12ff72049da93"
+      "size": 82511,
+      "sha256": "6df8013472bbe049e17b80272af99913b0962e99ee1d505649a75956bf39e35d"
     },
     {
       "path": "README-es.md",
-      "size": 80924,
-      "sha256": "c98da6eec84dadc2f68231fd33355be7f7534fdc99a6e64604d467c48a9b54f3"
+      "size": 80907,
+      "sha256": "b3b47dd0cba4a178df75157c1e07de4b96bc2ab8c3b842128f22a797d8dd499a"
     },
     {
       "path": "README-fr.md",
-      "size": 85157,
-      "sha256": "6f0ee5984f45ddb6688c63f99b0cb4497b539b1eb07dce623bfa75a05cfa72f8"
+      "size": 85141,
+      "sha256": "d9383fd59dc1e3c052c2fb40f55974458df8904366141ceb21b2adc445bc6b0c"
     },
     {
       "path": "README-ja.md",
-      "size": 102637,
-      "sha256": "34d6a94ff3720a73463c9d2250fa991a1206d70244f6400a7cd066267e90f8ff"
+      "size": 102594,
+      "sha256": "ecef106af017a3231cd42836864f776d717d8da20606c1ab2a79b04465231d15"
     },
     {
       "path": "README-ko.md",
-      "size": 90961,
-      "sha256": "32b9f13cd8e15b7a3e42cb96faee13a83ec776e6c80e00bf97b89d19e0a079d5"
+      "size": 90918,
+      "sha256": "5f65adad95f97a318a7cc23aa341084da4fec236e21307cca5a1423594c769f0"
     },
     {
       "path": "README-zh.md",
-      "size": 74331,
-      "sha256": "d186d12fb369cc7bdf0819e38d8faa60d7409d294f636f83b47acabaa33f5d03"
+      "size": 74294,
+      "sha256": "c6359a44751292670da6dadd7a1557c70459ad6a8ae479097aaf0d5465b3291e"
     },
     {
       "path": "README.md",
-      "size": 73091,
-      "sha256": "584a3b8ca35ffb9fda711df0eb714e33057fd6cfdd1bcdd2dccf015b640629db"
+      "size": 73074,
+      "sha256": "0fe2acb15ed043937a6f680c6f18a21c476966e1bf9c460cb617fbd0e44cbe83"
     },
     {
       "path": "SECURITY.md",
@@ -858,13 +858,13 @@
     },
     {
       "path": "internal/tui/chat.go",
-      "size": 17150,
-      "sha256": "4814b109c8fc6763e0efc1199bbe8b49cc7a9c22c6bda85f83412669c9c9ce67"
+      "size": 17334,
+      "sha256": "b7a9a1e36b8f882b11ba411848cb6498e195c25f0a23d4d1750c683d3274277d"
     },
     {
       "path": "internal/tui/chat_test.go",
-      "size": 14735,
-      "sha256": "4311f0d4e17729caee20761fbeff0b8c134bc7025d86d2be0183a9acb26dcf84"
+      "size": 15577,
+      "sha256": "cd345884be14d741731de358deccf7dedf84bd5da3c51cd6514be6b3f8d5cda3"
     },
     {
       "path": "internal/tui/demo_render_test.go",
@@ -14394,7 +14394,7 @@
       "name": "updateChat",
       "kind": "method",
       "receiver": "Model",
-      "line": 304
+      "line": 305
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14402,7 +14402,7 @@
       "name": "chatPosted",
       "kind": "method",
       "receiver": "*Model",
-      "line": 363
+      "line": 364
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14410,7 +14410,7 @@
       "name": "chatUnreadTotal",
       "kind": "method",
       "receiver": "Model",
-      "line": 376
+      "line": 377
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14418,7 +14418,7 @@
       "name": "chatTitle",
       "kind": "method",
       "receiver": "Model",
-      "line": 385
+      "line": 386
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14426,7 +14426,7 @@
       "name": "lowerView",
       "kind": "method",
       "receiver": "Model",
-      "line": 394
+      "line": 395
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14434,14 +14434,14 @@
       "name": "chatLines",
       "kind": "method",
       "receiver": "Model",
-      "line": 427
+      "line": 428
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat.go",
       "name": "nameColors",
       "kind": "function",
-      "line": 499
+      "line": 500
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14449,14 +14449,14 @@
       "name": "chatMessage",
       "kind": "method",
       "receiver": "Model",
-      "line": 514
+      "line": 515
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat.go",
       "name": "sizeText",
       "kind": "function",
-      "line": 552
+      "line": 553
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14464,7 +14464,7 @@
       "name": "chatFooter",
       "kind": "method",
       "receiver": "Model",
-      "line": 563
+      "line": 564
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14490,79 +14490,86 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
+      "name": "TestChatClosesWithOneEscEverywhere",
+      "kind": "function",
+      "line": 119
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/chat_test.go",
       "name": "TestChatUnreadHints",
       "kind": "function",
-      "line": 116
+      "line": 141
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestChatInputTakesEveryKey",
       "kind": "function",
-      "line": 150
+      "line": 175
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestChatLayout",
       "kind": "function",
-      "line": 192
+      "line": 217
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestChatNameColorsAreStable",
       "kind": "function",
-      "line": 222
+      "line": 247
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestChatSurvivesTinyTerminals",
       "kind": "function",
-      "line": 249
+      "line": 274
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestChatPostErrorKeepsTheText",
       "kind": "function",
-      "line": 260
+      "line": 285
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestChatCountsRoomsOfNewSessions",
       "kind": "function",
-      "line": 270
+      "line": 295
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestGuestChat",
       "kind": "function",
-      "line": 288
+      "line": 313
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "hasEvent",
       "kind": "function",
-      "line": 352
+      "line": 377
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestChatIsForSessionsOfThisMachine",
       "kind": "function",
-      "line": 362
+      "line": 387
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chat_test.go",
       "name": "TestChatRoomsKeyIgnoresOrder",
       "kind": "function",
-      "line": 387
+      "line": 412
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -17082,5 +17089,5 @@
       "line": 176
     }
   ],
-  "merkle_root": "5217722918dd66144663be86e5a25be931d4ffbf617179d0475d0f6a5ca82053"
+  "merkle_root": "8ab9a0e820ee8362485a2f267695c5dc6979c39344b87dad8acfbe484b55fa8e"
 }

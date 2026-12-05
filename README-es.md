@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cdb1194c5c3b70c7172cefb440e99248cf683ef8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1166,10 +1166,9 @@ para personas: nada de lo que contiene se escribe en una sesión, y los agentes 
 - La línea de título muestra `chat N` cuando hay mensajes sin leer, y la fila de una sesión `+N`
   para su sala. No cambia nada más hasta que abres el chat.
 - `c` abre la sala de la sesión seleccionada con el foco en la entrada: junto a su pantalla cuando
-  la terminal tiene al menos 120 columnas, en su lugar en caso contrario. `enter` envía, y `esc`
-  devuelve las teclas a la lista, donde el chat sigue a la selección; allí `esc` lo cierra.
-  Mientras la entrada tiene las teclas, cada tecla escribe, así que un dígito nunca responde a un
-  diálogo.
+  la terminal tiene al menos 120 columnas, en su lugar en caso contrario. `enter` envía, `↑`/`↓`
+  seleccionan otra sesión y el chat la sigue, y `esc` cierra el chat. Mientras el chat está
+  abierto, cualquier otra tecla escribe, así que un dígito nunca responde a un diálogo.
 - `C` abre las salas directas: tú con cada invitado, un invitado contigo. `tab` elige la persona.
 - `PgUp`/`PgDn` desplazan el chat mientras está abierto.
 - Los nombres tienen colores que no usa ningún estado, asignados en el orden en que cada persona
