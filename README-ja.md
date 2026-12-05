@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1699eb3c78d0ee476060a0834f723ab10c8587b4. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -23,9 +23,17 @@ switchboard は GNU screen の上に構築されています。独自のター�
 
 リストにはすべてのセッションが表示されます。あなたを待っているエージェントが先頭に、続いて作業中またはアイドルのエージェント、最後に通常の screen セッションが並びます。`agents:` プレフィックスの付いたセッションは別のマシンで動いています。タイトルの `guests: anna (payment-gateway)` は、ゲストが接続してそのセッションを見ていることを示します。リストの下には、選択したセッションの画面が色付きで表示されます。そのタイトル行には、エージェントのアカウントの使用量上限がバーで表示されます(`5h ████▏ 84%`: ブロック 1 つが 20 % に相当し、80 % からオレンジ、90 % から赤になります)。画面に収まりきらない内容があるときは、`pgup` で遡れることを示すヒントも表示されます。
 
-動作の様子: 開発者が 3 台のマシンで 12 のエージェントを動かしています。`tab` で待機中のエージェントへ移動し、数字キーでダイアログに答え、`t` で代わりにすべきことを伝えます。`s` は作業を終えたエージェントに次のタスクを渡し、`m` はエージェント同士のメッセージを、`h` はエージェントの履歴を表示します。`/` で絞り込み、`M` でセッションのマウスをオフにし、`n` でプロキシのプロファイルを使って新しいエージェントを起動します。
+### 動作の様子
+
+開発者が 3 台のマシンで 12 のエージェントを動かしています。`tab` で待機中のエージェントへ移動し、数字キーでダイアログに答え、`t` で代わりにすべきことを伝えます。`s` は作業を終えたエージェントに次のタスクを渡し、`m` はエージェント同士のメッセージを、`h` はエージェントの履歴を表示します。`/` で絞り込み、`M` でセッションのマウスをオフにし、`n` でプロキシのプロファイルを使って新しいエージェントを起動します。
 
 ![動作中のオーバービュー: 3 台のマシンで 12 のエージェントを動かす開発者が、ダイアログに答え、新しいタスクを渡し、エージェント同士のメッセージを読み、新しいエージェントを起動します](docs/images/demo.svg)
+
+### ユーザー同士のチャット
+
+あなたとゲストは、オーバービューを離れずにセッションの画面のすぐ横で話せます。`c` で選択中のセッションのルームを、`C` で 2 人だけの直接のルームを開きます。名前にはそれぞれ固有の色が付き、`/who` で一緒に読んでいる人がわかり、`/` で始まる行はコマンドになります。チャットの内容がセッションに入力されたり、エージェントに読まれたりすることはありません。[チャット](#チャット)を参照してください。
+
+![フィーチャーブランチで作業中のエージェントの画面の横で、オーナーと 2 人のゲストがチャットしています](docs/images/chat-demo.svg)
 
 ## 目次
 
