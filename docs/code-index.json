@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 85713,
-      "sha256": "dcbe47a8cad76e16170916a8afe7be9bfc59caa0d1d628fb187bd72cd7079c01"
+      "size": 85781,
+      "sha256": "8a6157315923291dfce2017b44945de4ae754446e059bae600a0963114e1b6a8"
     },
     {
       "path": "README-es.md",
-      "size": 84103,
-      "sha256": "65ef5b1590e0b861e17308b545e1bfa675957e5c8a11c44ae975ba34c0e7b2fc"
+      "size": 84156,
+      "sha256": "a75caf61cfdb261371b805fa82a5dce821756677d7554cc670db22925f52cf91"
     },
     {
       "path": "README-fr.md",
-      "size": 88564,
-      "sha256": "75afcc6e723bc758db237fac306fd24dfb578fa5f6ed1e5105b65d25153615e7"
+      "size": 88640,
+      "sha256": "63788c6e06b925dcc26083121f76778ed94ae5409a331dcdb19cbddecc4e393b"
     },
     {
       "path": "README-ja.md",
-      "size": 106734,
-      "sha256": "7b011acfc413d0988cad83371f1efa7d43608c04077807a10a0ddb1740ac8637"
+      "size": 106812,
+      "sha256": "a46472c79000838bb27517dbeefadfc751b4640d8cb0a70d143b1f2d438c044a"
     },
     {
       "path": "README-ko.md",
-      "size": 94496,
-      "sha256": "5839098177ab3fed62016505840d8ce53e10dbd78119eaed9bb6542efef93876"
+      "size": 94576,
+      "sha256": "6b0541128ba34800fbb75173ca77ef45f3fa6ab005d5405aeb62ebe06bbc5938"
     },
     {
       "path": "README-zh.md",
-      "size": 77212,
-      "sha256": "3e05d96cef02d591a6a3b47e6ed1d87e6963b742ddb39148cd523e2dbdc5895a"
+      "size": 77260,
+      "sha256": "6938a0bf6f148469cd504c975cad674fb313d7a8b43b76d363c2677f73b16183"
     },
     {
       "path": "README.md",
-      "size": 76038,
-      "sha256": "03b62559ed0b2eed6bdb8151c8a43874c0d76aa0e505517c06522dc4eb15522d"
+      "size": 76087,
+      "sha256": "14a1f23a7f6d9d3c42d5f059d70af335b1047de8044ab7fd52b80c80a3ba8051"
     },
     {
       "path": "SECURITY.md",
@@ -923,13 +923,13 @@
     },
     {
       "path": "internal/tui/tui.go",
-      "size": 50578,
-      "sha256": "40ff042345279e95c5dd7a011aa978329c728aaa378a9511803939f17fc7cb7f"
+      "size": 50836,
+      "sha256": "b37adf80b04363a4237ea7ac53f52d123bfcd84491044cb904b6ab824917bdbf"
     },
     {
       "path": "internal/tui/tui_test.go",
-      "size": 42586,
-      "sha256": "9d09acf40334ebd09811a74390a634b25b626c7f7e793d748060fca58f6263d5"
+      "size": 43133,
+      "sha256": "6238092f9402e4a5e643d6151edea03da2ec31ed5addc5dcd0e99826effbc0f0"
     },
     {
       "path": "internal/tui/view.go",
@@ -16578,7 +16578,7 @@
       "name": "nextWaiting",
       "kind": "method",
       "receiver": "Model",
-      "line": 1384
+      "line": 1393
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16586,7 +16586,7 @@
       "name": "peekBody",
       "kind": "method",
       "receiver": "Model",
-      "line": 1396
+      "line": 1405
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16594,7 +16594,7 @@
       "name": "peekPage",
       "kind": "method",
       "receiver": "Model",
-      "line": 1403
+      "line": 1412
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16602,7 +16602,7 @@
       "name": "scrollPeek",
       "kind": "method",
       "receiver": "Model",
-      "line": 1409
+      "line": 1418
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16610,7 +16610,7 @@
       "name": "startAnswer",
       "kind": "method",
       "receiver": "Model",
-      "line": 1424
+      "line": 1433
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16618,7 +16618,7 @@
       "name": "updateAnswer",
       "kind": "method",
       "receiver": "Model",
-      "line": 1457
+      "line": 1466
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16626,7 +16626,7 @@
       "name": "updateAnswerText",
       "kind": "method",
       "receiver": "Model",
-      "line": 1488
+      "line": 1497
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16634,7 +16634,7 @@
       "name": "canAttach",
       "kind": "method",
       "receiver": "Model",
-      "line": 1515
+      "line": 1524
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16642,7 +16642,7 @@
       "name": "updateFilter",
       "kind": "method",
       "receiver": "Model",
-      "line": 1525
+      "line": 1534
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16650,7 +16650,7 @@
       "name": "updateStart",
       "kind": "method",
       "receiver": "Model",
-      "line": 1555
+      "line": 1564
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16658,7 +16658,7 @@
       "name": "profiles",
       "kind": "method",
       "receiver": "Model",
-      "line": 1600
+      "line": 1609
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16666,7 +16666,7 @@
       "name": "updateStartCommand",
       "kind": "method",
       "receiver": "Model",
-      "line": 1617
+      "line": 1626
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16674,7 +16674,7 @@
       "name": "startCmd",
       "kind": "method",
       "receiver": "*Model",
-      "line": 1654
+      "line": 1663
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16682,14 +16682,14 @@
       "name": "completed",
       "kind": "method",
       "receiver": "Model",
-      "line": 1678
+      "line": 1687
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/tui.go",
       "name": "commonPrefix",
       "kind": "function",
-      "line": 1696
+      "line": 1705
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -16697,7 +16697,7 @@
       "name": "updateSend",
       "kind": "method",
       "receiver": "Model",
-      "line": 1707
+      "line": 1716
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -17020,6 +17020,13 @@
       "name": "TestToggleMouseHintsAtClaudeCode",
       "kind": "function",
       "line": 1114
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/tui_test.go",
+      "name": "TestListWrapsAround",
+      "kind": "function",
+      "line": 1159
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -17859,5 +17866,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "7f08c86f249b2c158b636accb80a82d4337615d405b55e564cd6307fcdf8f68c"
+  "merkle_root": "b3a207ddcb8e131b1d16d567c902bec318067473284c8c353e18fb674cadfad3"
 }

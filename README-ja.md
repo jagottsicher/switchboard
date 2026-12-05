@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -263,7 +263,7 @@ switchboard                                              # open the overview
 
 | キー | 操作 |
 |---|---|
-| `↑`/`↓`, `k`/`j`, `g`/`G` | セッションを選択 |
+| `↑`/`↓`, `k`/`j`, `g`/`G` | セッションを選択。`↑`/`↓` と `k`/`j` はリストの端で反対側に回り込みます |
 | `tab`/`shift+tab` | あなたを待っている次または前のエージェントへ移動(どのホストでも) |
 | `enter` | `screen -x` でアタッチ。`Ctrl-a d` でデタッチするとオーバービューに戻る |
 | `PgUp`/`PgDn` | 選択したセッションの画面をスクロールバックへ遡り、また進める。`esc` でライブ画面に戻る |
