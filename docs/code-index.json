@@ -693,8 +693,13 @@
     },
     {
       "path": "internal/screen/mouse.go",
-      "size": 2538,
-      "sha256": "8d703c14c8463a965944a9133aa502eb7785338fc75250599fa394447e3e5b8e"
+      "size": 3138,
+      "sha256": "90da309151a6ed91a3e34a59f4b24b3a0b13cdc1135d7cc62e0123f2ef350876"
+    },
+    {
+      "path": "internal/screen/mouse_test.go",
+      "size": 2069,
+      "sha256": "60ba1e8fb57903213bd5a555d4b4dad097f430f4f35a4cf7f155507427f9c712"
     },
     {
       "path": "internal/screen/screen.go",
@@ -1576,6 +1581,7 @@
         "internal/screen/hardcopy.go",
         "internal/screen/integration_test.go",
         "internal/screen/mouse.go",
+        "internal/screen/mouse_test.go",
         "internal/screen/screen.go",
         "internal/screen/screen_test.go",
         "internal/screen/session.go",
@@ -11366,23 +11372,66 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/mouse.go",
+      "name": "mouseSends",
+      "kind": "const",
+      "line": 29
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/mouse.go",
+      "name": "mousePolls",
+      "kind": "const",
+      "line": 30
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/mouse.go",
       "name": "MouseTracking",
       "kind": "function",
-      "line": 27
+      "line": 34
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/mouse.go",
       "name": "SetMouseTracking",
       "kind": "function",
-      "line": 42
+      "line": 54
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/mouse.go",
       "name": "ToggleMouse",
       "kind": "function",
-      "line": 66
+      "line": 80
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/mouse_test.go",
+      "name": "fakeScreen",
+      "kind": "type",
+      "line": 11
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/mouse_test.go",
+      "name": "install",
+      "kind": "method",
+      "receiver": "*fakeScreen",
+      "line": 18
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/mouse_test.go",
+      "name": "TestToggleMouseRightAfterAnotherIsNotLost",
+      "kind": "function",
+      "line": 49
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/mouse_test.go",
+      "name": "TestSetMouseTrackingGivesUp",
+      "kind": "function",
+      "line": 65
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -17488,5 +17537,5 @@
       "line": 176
     }
   ],
-  "merkle_root": "10277f6fd3538b5d8b19c232fa1d43e14cbba53dc59562ff975fcac5adf41176"
+  "merkle_root": "be96933d2f56424c718e906db65564f6c91986528686c4d3effc239f3a4ff66b"
 }
