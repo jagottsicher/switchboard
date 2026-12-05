@@ -886,6 +886,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd := m.chatPosted(msg)
 		return m, cmd
 
+	case chatDoneMsg:
+		cmd := m.chatDone(msg)
+		return m, cmd
+
 	case onlineMsg:
 		m.online, m.talkPaused = msg.guests, msg.paused
 		return m, nil

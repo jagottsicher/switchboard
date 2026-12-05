@@ -69,6 +69,10 @@ type chatPane struct {
 	room   string // the room msgs belong to
 	msgs   []chat.Msg
 	scroll int // messages scrolled up
+	// notice is what a command shows below the messages, until the next message or room.
+	notice []string
+	// confirmReset is the room a first /reset asked about; a second one clears it.
+	confirmReset string
 
 	unread  map[string]int
 	changed time.Time // of the store, when it was last read
@@ -284,6 +288,7 @@ func (m *Model) chatOpen(direct bool) tea.Cmd {
 // chatClose closes the chat; what was typed stays for the next time.
 func (m *Model) chatClose() {
 	m.chat.open, m.chat.focus = false, false
+	m.chat.notice, m.chat.confirmReset = nil, ""
 	m.chat.input.Blur()
 	if m.mode == modeChat {
 		m.mode = modeList
@@ -296,6 +301,7 @@ func (m *Model) chatRoomChanged() tea.Cmd {
 		return nil
 	}
 	m.chat.msgs, m.chat.room, m.chat.scroll = nil, "", 0
+	m.chat.notice, m.chat.confirmReset = nil, ""
 	return m.chatLoad(true)
 }
 
@@ -314,6 +320,14 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if text == "" {
 			return m, nil
 		}
+		if strings.HasPrefix(text, "/") && !strings.HasPrefix(text, "//") {
+			return m.chatRun(text)
+		}
+		// "//" sends a line that starts with "/".
+		if strings.HasPrefix(text, "//") {
+			text = text[1:]
+		}
+		m.chat.notice, m.chat.confirmReset = nil, ""
 		room := m.chatRoom()
 		if room == "" {
 			m.setStatus("There is no room to write to.", true)
@@ -343,6 +357,10 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.chat.scroll = max(m.chat.scroll-5, 0)
 		return m, nil
 	case tea.KeyTab, tea.KeyShiftTab:
+		if v := m.chat.input.Value(); msg.Type == tea.KeyTab && strings.HasPrefix(v, "/") && !strings.Contains(v, " ") {
+			m.chatComplete()
+			return m, nil
+		}
 		if m.chat.direct && len(m.chat.people) > 1 {
 			i := slices.Index(m.chat.people, m.chat.peer)
 			step := 1
@@ -351,6 +369,7 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 			m.chat.peer = m.chat.people[(i+step+len(m.chat.people))%len(m.chat.people)]
 			m.chat.msgs, m.chat.room, m.chat.scroll = nil, "", 0
+			m.chat.notice, m.chat.confirmReset = nil, ""
 			return m, m.chatLoad(true)
 		}
 		return m, nil
@@ -472,6 +491,12 @@ func (m Model) chatLines(rows, width int) []string {
 			lines = append(lines, m.chatMessage(msg, colors, width)...)
 		}
 	}
+	// Notices are wrapped, not cut, so that a path someone must find is shown whole.
+	for _, l := range m.chat.notice {
+		for _, w := range strings.Split(ansi.Hardwrap(l, width, true), "\n") {
+			lines = append(lines, fit(styleDim.Render(w), width))
+		}
+	}
 	if len(lines) > body {
 		lines = lines[len(lines)-body:]
 	}
@@ -527,7 +552,11 @@ func (m Model) chatMessage(msg chat.Msg, colors map[string]lipgloss.Style, width
 	}
 	text := msg.Text
 	if msg.File != nil {
-		text = styleDim.Render(fmt.Sprintf("file: %s (%s)", msg.File.Name, sizeText(msg.File.Size)))
+		file := fmt.Sprintf("file: %s (%s)", msg.File.Name, sizeText(msg.File.Size))
+		if m.chatIsOwner() {
+			file += " · /save " + msg.File.Name
+		}
+		text = styleDim.Render(file)
 	}
 	const indent = 6
 	stamp := styleDim.Render(msg.Time.Local().Format("15:04")) + " "
@@ -565,7 +594,7 @@ func sizeText(n int64) string {
 
 // chatFooter returns the keys of the footer while the chat input is focused.
 func (m Model) chatFooter() string {
-	keys := [][2]string{{"esc", "close"}, {"enter", "send"}, {"pgup/pgdn", "scroll"}}
+	keys := [][2]string{{"esc", "close"}, {"enter", "send"}, {"/help", "commands"}, {"pgup/pgdn", "scroll"}}
 	if !m.chat.direct {
 		keys = append(keys, [2]string{"↑↓", "session"})
 	}

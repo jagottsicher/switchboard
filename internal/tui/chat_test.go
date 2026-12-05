@@ -38,7 +38,7 @@ func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 		switch msg := msg.(type) {
 		case tea.BatchMsg:
 			queue = append(queue, msg...)
-		case chatLoadedMsg, chatPostedMsg:
+		case chatLoadedMsg, chatPostedMsg, chatDoneMsg:
 			var next tea.Cmd
 			m, next = update(t, m, msg)
 			queue = append(queue, next)
@@ -52,9 +52,20 @@ func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 func chatModel(t *testing.T, width int) (Model, *chat.Store) {
 	t.Helper()
 	setup(t)
-	orig := chatGuestNames
+	orig, origViewers, origAudit, origDir := chatGuestNames, chatViewers, chatAudit, chatWorkDir
 	chatGuestNames = func() []string { return []string{"anna"} }
-	t.Cleanup(func() { chatGuestNames = orig })
+	chatViewers = func() (func(string) []string, error) {
+		return func(session string) []string {
+			if session == "1.a" {
+				return []string{"anna", "tom"}
+			}
+			return nil
+		}, nil
+	}
+	chatAudit = func(room, me string) { t.Errorf("audit of %s by %s without a test that expects it", room, me) }
+	work := t.TempDir()
+	chatWorkDir = func() (string, error) { return work, nil }
+	t.Cleanup(func() { chatGuestNames, chatViewers, chatAudit, chatWorkDir = orig, origViewers, origAudit, origDir })
 	store, err := chat.Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
