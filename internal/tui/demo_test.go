@@ -32,6 +32,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/detect"
+	"github.com/jagottsicher/switchboard/internal/gitinfo"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
@@ -141,29 +142,49 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 		return i
 	}
 
+	// git gives a session the state of its working tree. billing-api and payment-gateway are two
+	// clones of the same repository whose agents both changed Money.java.
+	git := func(i sessions.Info, repo, branch string, ahead, behind, staged, modified, untracked int, files ...string) sessions.Info {
+		i.Git = &gitinfo.Info{Branch: branch, Commit: "3f9c2e1", Upstream: "origin/" + branch, Ahead: ahead, Behind: behind,
+			Staged: staged, Modified: modified, Untracked: untracked, Repo: "github.com/acme/" + repo, Root: i.Agent.Cwd, Files: files}
+		return i
+	}
+	money := "src/main/java/com/acme/payments/Money.java"
+
 	billing := limits(waiting(mk("", "41207.billing-api", state.StatusWaiting, "/src/billing-api", 4*time.Second),
 		"Do you want to proceed?", "Yes", "Yes, and don't ask again for ./mvnw commands in ~/src/billing-api", "No"), 84.2, 61.5)
-	batch := mk("", "49876.spring-batch", state.StatusIdle, "/src/spring-batch", 17*time.Minute)
+	billing = git(billing, "payments", "feature/rounding", 2, 0, 0, 3, 0, money, "src/main/java/com/acme/billing/Invoice.java")
+	batch := git(mk("", "49876.spring-batch", state.StatusIdle, "/src/spring-batch", 17*time.Minute),
+		"spring-batch", "perf/chunk-size", 0, 4, 0, 1, 0, "src/main/resources/application.yml")
 	batch.State = screen.StateAttached
 	w.infos[""] = []sessions.Info{
 		billing,
-		limits(mk("", "52310.payment-gateway", state.StatusWorking, "/src/payment-gateway", 12*time.Second), 84.2, 61.5),
-		limits(mk("", "52977.k8s-operator", state.StatusWorking, "/src/k8s-operator", 31*time.Second), 84.2, 61.5),
-		limits(mk("", "53311.web-frontend", state.StatusWorking, "/src/web-frontend", 6*time.Second), 84.2, 61.5),
-		limits(mk("", "53001.grpc-gateway", state.StatusIdle, "/src/grpc-gateway", 50*time.Minute), 84.2, 61.5),
+		git(limits(mk("", "52310.payment-gateway", state.StatusWorking, "/src/payment-gateway", 12*time.Second), 84.2, 61.5),
+			"payments", "feature/idempotency", 1, 0, 0, 2, 1, money, "src/main/java/com/acme/gateway/IdempotencyKey.java"),
+		git(limits(mk("", "52977.k8s-operator", state.StatusWorking, "/src/k8s-operator", 31*time.Second), 84.2, 61.5),
+			"k8s-operator", "feature/backup-retry", 0, 0, 0, 1, 0, "controllers/backup_controller.go"),
+		git(limits(mk("", "53311.web-frontend", state.StatusWorking, "/src/web-frontend", 6*time.Second), 84.2, 61.5),
+			"web-frontend", "feature/checkout-retry", 3, 0, 1, 2, 0, "src/checkout/retry.ts"),
+		git(limits(mk("", "53001.grpc-gateway", state.StatusIdle, "/src/grpc-gateway", 50*time.Minute), 84.2, 61.5),
+			"grpc-gateway", "main", 0, 0, 0, 0, 0),
 		batch,
 		{Session: screen.Session{ID: "40011.notes", State: screen.StateDetached}},
 	}
 	w.infos["agents"] = []sessions.Info{
-		limits(waiting(mk("agents", "8812.inventory-svc", state.StatusWaiting, "/src/inventory-svc", 52*time.Second),
+		git(limits(waiting(mk("agents", "8812.inventory-svc", state.StatusWaiting, "/src/inventory-svc", 52*time.Second),
 			"Do you want to create ReorderPolicy.java?", "Yes", "No"), 37.0, 22.4),
-		limits(mk("agents", "9120.legacy-erp", state.StatusWorking, "/work/legacy-erp", 8*time.Second), 37.0, 22.4),
-		limits(mk("agents", "9177.db-migrations", state.StatusIdle, "/work/db-migrations", 9*time.Minute), 37.0, 22.4),
+			"inventory-svc", "feature/reorder", 1, 0, 0, 4, 2, "src/main/java/com/acme/inventory/Stock.java"),
+		git(limits(mk("agents", "9120.legacy-erp", state.StatusWorking, "/work/legacy-erp", 8*time.Second), 37.0, 22.4),
+			"legacy-erp", "migrate/invoices", 5, 2, 0, 7, 0, "src/invoices/posting.cbl"),
+		git(limits(mk("agents", "9177.db-migrations", state.StatusIdle, "/work/db-migrations", 9*time.Minute), 37.0, 22.4),
+			"db-migrations", "main", 0, 0, 0, 0, 1, "V42__reorder_policy.sql"),
 	}
 	w.infos["gpu"] = []sessions.Info{
-		waiting(mk("gpu", "3342.eval-harness", state.StatusWaiting, "/ml/eval", 95*time.Second),
+		git(waiting(mk("gpu", "3342.eval-harness", state.StatusWaiting, "/ml/eval", 95*time.Second),
 			"Which metric should decide whether the new ranker is released?", "NDCG@10", "MRR", "Recall@50", "Type something."),
-		mk("gpu", "3301.ranker-train", state.StatusWorking, "/ml/ranker", 2*time.Second),
+			"eval", "main", 0, 0, 0, 1, 0, "metrics.py"),
+		git(mk("gpu", "3301.ranker-train", state.StatusWorking, "/ml/ranker", 2*time.Second),
+			"ranker", "exp/listwise", 12, 0, 0, 1, 0, "train.py"),
 	}
 
 	turn := func(start time.Time, steps ...any) []state.Event {

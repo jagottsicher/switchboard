@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/detect"
+	"github.com/jagottsicher/switchboard/internal/gitinfo"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -26,6 +27,8 @@ type Info struct {
 	Detected *detect.Result `json:"detected,omitempty"`
 	Status   state.Status   `json:"status,omitempty"`
 	Message  string         `json:"message,omitempty"`
+	// Git is the git state of the session's working directory, when that is in a repository.
+	Git *gitinfo.Info `json:"git,omitempty"`
 }
 
 // IsAgent reports whether the session is known to run an agent.

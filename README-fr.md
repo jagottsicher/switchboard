@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 53c55f5b1921f42ca1da0d2f54a1ed9cb83159ea. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -89,6 +89,10 @@ par un agent. Voir [Chat](#chat).
   attendent apparaissent en premier, et `tab` passe de l'un à l'autre.
 - **Regarder sans s'attacher.** L'écran de la session sélectionnée s'affiche en direct sous la
   liste. `peek` fait la même chose en ligne de commande.
+- **Garder un œil sur git.** Une colonne montre la branche du répertoire de chaque session, son
+  avance ou son retard par rapport à la branche amont, et ce qui est modifié. Lorsque deux agents
+  modifient le même fichier dans des clones différents d'un même dépôt, sur cette machine ou sur
+  d'autres, les deux sont marqués en rouge avant que leur travail se rejoigne dans un merge.
 - **Voir ce qui s'est passé pendant votre absence.** `h` affiche l'historique d'un agent : quand il
   a travaillé, attendu et été inactif, pendant combien de temps, quels outils il a utilisés et ce
   qu'il a demandé.
@@ -564,6 +568,35 @@ Via ssh, lancez la vue d'ensemble avec `ssh -t host switchboard` ; sans terminal
 avec une erreur. Une commande passée à ssh s'exécute sans la configuration de votre shell
 interactif ; les alias ne s'y appliquent donc pas et le binaire doit se trouver dans le `PATH` d'un
 shell non interactif, ou vous l'appelez avec son chemin complet.
+
+### Git
+
+Lorsque le répertoire d'une session se trouve dans un dépôt git, la colonne `GIT` en montre l'état,
+par exemple `feature/rounding ↑2 ~3 !1` :
+
+| Marque | Signification |
+|---|---|
+| branch | la branche extraite, ou `@` et le commit lorsque HEAD est détaché |
+| `↑2` `↓1` | commits en avance et en retard par rapport à la branche amont |
+| `+1` `~3` `=1` `?2` | chemins indexés, modifiés, en conflit et non suivis |
+| `!1` | fichiers qu'un agent d'un autre clone du même dépôt a aussi modifiés |
+| `git?` | git n'a pas répondu en deux secondes |
+
+Le répertoire est celui que l'agent a signalé par ses hooks, ou sinon celui que switchboard a vu en
+dernier pour la session. La ligne de titre de la session sélectionnée nomme l'autre agent et les
+fichiers, par exemple `! Money.java also changed in payment-gateway`, et indique la branche amont
+lorsqu'il ne s'agit pas de la branche du même nom sur `origin`. Les fichiers modifiés sont ceux qui
+diffèrent de la branche amont : ceux qui ne sont pas encore validés et ceux des commits qui ne sont
+pas encore poussés. Des clones comptent comme le même dépôt lorsque leurs URL `origin`
+correspondent, qu'elles soient écrites pour ssh ou pour https ; sans `origin`, seuls les worktrees
+d'un même dépôt sur la même machine comptent. Deux agents dans le même arbre de travail ne sont pas
+comparés, puisqu'ils partagent déjà leurs modifications.
+
+switchboard lit git au plus toutes les dix secondes par répertoire, ne fait jamais de fetch et ne
+prend jamais le verrou de l'index, de sorte qu'il ne gêne pas les agents. La colonne est omise
+lorsque le terminal est trop étroit pour elle. `switchboard list` montre le même état dans une
+colonne `GIT`, et `list --json` l'inclut en entier. Les invités voient la branche et les nombres,
+mais pas quels fichiers ont changé ni où se trouve le dépôt.
 
 ## Commandes
 
@@ -1268,6 +1301,10 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
 
 ## Limitations connues
 
+- Dans la colonne `GIT`, l'avance et le retard se mesurent par rapport à la branche amont telle
+  qu'elle a été récupérée la dernière fois ; switchboard ne fait jamais de fetch. Les fichiers qu'un
+  autre clone a modifiés ne sont remarqués que tant que son agent tourne, et au plus 200 fichiers
+  modifiés par arbre de travail sont comparés.
 - `peek`, le statut lu à l'écran et l'historique de défilement de la vue d'ensemble reposent sur
   `screen -X hardcopy`. screen 4.09 ne stocke que l'octet de poids faible de chaque caractère dans
   un hardcopy ; les trémas et autres caractères Latin-1 sortent donc correctement, mais les
