@@ -483,8 +483,8 @@
     },
     {
       "path": "internal/guestserver/integration_test.go",
-      "size": 10501,
-      "sha256": "639cdf8e3014e9bf9f8463ea2bf45bbe53e8278a2e3dcf8f444e56798d166612"
+      "size": 10719,
+      "sha256": "8ff9ece19f4ba40cd6ef3fe287cd2e74fb2a3e64a416976384d3aa1cbc91f8e2"
     },
     {
       "path": "internal/guestserver/server.go",
@@ -18378,5 +18378,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "b9f3d077cc484d78122565dd9290180faf4c9297379a880e552523ff15156700"
+  "merkle_root": "53fb86ebe97e11fdb1d3fb7a34f674d1fc3cce283304895c6496c3dbd7aeaf84"
 }
