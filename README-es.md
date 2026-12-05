@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e90f90c95e77b411b4826607e2e68144b323f051. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1181,9 +1181,10 @@ para personas: nada de lo que contiene se escribe en una sesión, y los agentes 
   compartido, el más reciente si no das `NAME`, en el directorio de la vista general.
 - `C` abre las salas directas: tú con cada invitado, un invitado contigo. `tab` elige la persona.
 - `PgUp`/`PgDn` desplazan el chat mientras está abierto.
-- Los nombres tienen colores que no usa ningún estado, asignados en el orden en que cada persona
-  escribió por primera vez en una sala; tu propio nombre aparece en negrita. Los invitados ven al
-  propietario marcado como `(owner)`.
+- Los nombres aparecen en negrita y tienen colores que no usa ningún estado, asignados en el orden
+  en que cada persona escribió por primera vez en una sala: colores claros y apagados en terminales
+  con color verdadero, el más cercano de 256 colores, o los colores básicos claros en terminales
+  con 16. Los invitados ven al propietario marcado como `(owner)`.
 
 Los invitados ven las salas de las sesiones compartidas con ellos, ya sea para view, send o attach,
 y ninguna otra; una compartición retirada cierra su sala al instante. Cada mensaje de un invitado

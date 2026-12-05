@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e90f90c95e77b411b4826607e2e68144b323f051. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -718,7 +718,7 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 - `/` で始まる行はコマンドとして扱われ、送信されません。`tab` でコマンド名を補完でき、`/` で始まる行を送りたいときは `//` を使います。`/help`(コマンドの一覧を表示)、`/clear`(そのルームのメッセージを自分にだけ非表示にします。他の人には引き続き表示されます)、`/who`(そのルームを読める人と、そのうちオンラインの人を表示)は、誰でも使えます。`/reset`、`/file PATH`、`/save [NAME]` は、オーナーであるあなただけが使えます。`/reset` は、続けてもう一度 `/reset` を実行するとルームとそのファイルを全員分消去し、あなたが消去したことを記したメモを残します。`/file PATH` はファイルを共有し、`/save [NAME]` は共有されたファイル(`NAME` を省略すると最新のもの)をオーバービューのディレクトリに保存します。
 - `C` は直接のルームを開きます。あなたにとってはゲストごとのルーム、ゲストにとってはあなたとのルームです。`tab` で相手を選びます。
 - チャットを開いている間は、`PgUp`/`PgDn` でチャットをスクロールできます。
-- 名前には、どのステータスにも使われていない色が、ルームで最初に書き込んだ順に割り当てられます。自分の名前は太字で表示されます。ゲストには、オーナーが `(owner)` の印付きで表示されます。
+- 名前は太字で表示され、どのステータスにも使われていない色が、ルームで最初に書き込んだ順に割り当てられます。トゥルーカラーのターミナルでは明るく落ち着いた色、256 色のターミナルでは最も近い色、16 色のターミナルでは明るい基本色になります。ゲストには、オーナーが `(owner)` の印付きで表示されます。
 
 ゲストに見えるのは、閲覧、送信、アタッチのいずれかで共有されたセッションのルームだけで、それ以外は見えません。共有を取り消すと、そのルームはただちに閉じられます。ゲストのメッセージはすべてゲストログに記録されます。チャットでのあなたの名前は、設定の `[chat] name`、なければログイン名です。同じ名前をゲストに付けることはできません。
 

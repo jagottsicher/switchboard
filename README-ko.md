@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e90f90c95e77b411b4826607e2e68144b323f051. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1056,8 +1056,9 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
   `NAME`이 없으면 가장 최근 파일을 저장합니다)를 쓸 수 있습니다.
 - `C`는 일대일 대화방을 엽니다. 여러분은 각 게스트와, 게스트는 여러분과 대화합니다. `tab`으로 상대를 고릅니다.
 - 채팅이 열려 있는 동안 `PgUp`/`PgDn`으로 채팅을 스크롤합니다.
-- 이름에는 어떤 상태에도 쓰이지 않는 색이 대화방에 처음 글을 쓴 순서대로 주어지며, 여러분 자신의 이름은 굵게
-  표시됩니다. 게스트에게는 소유자가 `(owner)`로 표시됩니다.
+- 이름은 굵게 표시되며, 어떤 상태에도 쓰이지 않는 색이 대화방에 처음 글을 쓴 순서대로 주어집니다. 트루 컬러
+  터미널에서는 밝고 차분한 색, 256색 터미널에서는 가장 가까운 색, 16색 터미널에서는 밝은 기본색이 쓰입니다.
+  게스트에게는 소유자가 `(owner)`로 표시됩니다.
 
 게스트는 자신에게 공유된 세션의 대화방을 볼 수 있으며(view, send, attach 중 어느 권한이든), 그 밖의 대화방은 볼
 수 없습니다. 공유를 철회하면 그 대화방은 즉시 닫힙니다. 게스트가 쓴 모든 메시지는 게스트 로그에 남습니다.
