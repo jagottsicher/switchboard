@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -564,6 +564,19 @@ switchboard chat who ROOM                       # who may read a room
 | `idle` | 에이전트가 자기 차례를 마쳤습니다. |
 | `exited` | 에이전트 세션이 종료되었습니다. |
 | `unknown` | 세션이 에이전트로 표시되어 있지만 아직 아무것도 보고되지 않았거나, 에이전트의 메뉴 중 하나가 열려 있습니다. |
+
+스크립트가 각 경우를 구분할 수 있도록 명령은 다음 종료 상태 중 하나로 끝납니다:
+
+| 상태 | 의미 |
+|---|---|
+| `0` | 모두 성공했습니다. |
+| `1` | 명령이 실패했습니다. |
+| `2` | 인수나 플래그가 잘못되었습니다. |
+| `3` | 호스트에 연결할 수 없습니다. |
+| `4` | 작업의 일부는 완료되었고 나머지는 실패했습니다. 자세한 내용은 stderr의 메시지를 참고하세요. 예를 들어 `list --all`이 응답한 호스트만 출력한 경우입니다. |
+
+에이전트가 호출하는 명령인 `hook`, `statusline`, `mcp`는 고유한 종료 상태를 유지합니다. 에이전트가 그중 일부를
+결정으로 해석하기 때문입니다.
 
 ## 에이전트 상태
 

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -637,6 +637,19 @@ pregunta. `--text` añade un texto como hace `t` en la vista general, por ejempl
 | `idle` | El agente ha terminado su turno. |
 | `exited` | La sesión del agente ha terminado. |
 | `unknown` | La sesión está marcada como agente, pero aún no se ha informado de nada, o hay uno de sus menús abierto. |
+
+Los comandos terminan con uno de estos códigos de salida, para que los scripts puedan distinguir los casos:
+
+| Estado | Significado |
+|---|---|
+| `0` | Todo ha funcionado. |
+| `1` | El comando ha fallado. |
+| `2` | Argumentos u opciones incorrectos. |
+| `3` | No se ha podido conectar con un host. |
+| `4` | Se ha hecho parte del trabajo y el resto ha fallado, como indican los mensajes en stderr; por ejemplo, `list --all` ha mostrado los hosts que respondieron. |
+
+Los comandos que llaman los agentes, `hook`, `statusline` y `mcp`, mantienen sus propios códigos, ya que un agente
+interpreta algunos de ellos como una decisión.
 
 ## Estado de los agentes
 

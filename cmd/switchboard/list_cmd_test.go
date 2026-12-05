@@ -26,4 +26,11 @@ func TestListFailsWhenNoHostAnswers(t *testing.T) {
 	if strings.Contains(out, "No screen sessions found") {
 		t.Errorf("an empty list was printed: %q", out)
 	}
+	if got := status(t, "list", "--host", "one", "--host", "two"); got != exitOffline {
+		t.Errorf("exit %d, want %d", got, exitOffline)
+	}
+	// This machine still answers, so the list is printed and only part of it is missing.
+	if got := status(t, "list", "--all"); got != exitPartial {
+		t.Errorf("list --all with offline hosts: exit %d, want %d", got, exitPartial)
+	}
 }
