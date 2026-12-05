@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 88356,
-      "sha256": "5787aacb396b80c55534dbcecf3ea83e9ccd14ad002cc5e4eba411946038da20"
+      "size": 88979,
+      "sha256": "69787e8061ab93542577b2f594cfe17f28f99fe2461dd5a7a28e6fe6b58016d0"
     },
     {
       "path": "README-es.md",
-      "size": 86643,
-      "sha256": "8e9a34241f7d635c7e3d9179443c30b24ac6797a2347d6e847f0eede35628348"
+      "size": 87276,
+      "sha256": "ffc08ee6f095fccbb05834af81eb4afd8cfd7dbad589f1f27306ca8f4936cd6c"
     },
     {
       "path": "README-fr.md",
-      "size": 91280,
-      "sha256": "50816bdb30809c80ce43235874378f3874dfa1b3ca1f07114f31c55e4752d96e"
+      "size": 91927,
+      "sha256": "fed1773a07b982167aa4fd61bac33f79dcf91100acb420ebdb0dd9225d292016"
     },
     {
       "path": "README-ja.md",
-      "size": 110022,
-      "sha256": "b2f0f5915dad0ba1b8eb6968cbdf0f28d90d7990daf7df938692cc822ed5db41"
+      "size": 110828,
+      "sha256": "51f54487a0076042867bd4875e686d2133d9e6dc13dd43fdc8ff7d430508508b"
     },
     {
       "path": "README-ko.md",
-      "size": 97356,
-      "sha256": "3e26198094973ae6aa641ad13a480caa769f3ebf0c598edf20209c09ef0b52e3"
+      "size": 98095,
+      "sha256": "72f5ee42a1e07f35cb37b00a354526e59e51387fedd2d5c2e7d3eab4971c98d2"
     },
     {
       "path": "README-zh.md",
-      "size": 79459,
-      "sha256": "41eeb530fd53fe5a0712e278d74b3e1915f1080fa7fe63bede276cf74854bd45"
+      "size": 79979,
+      "sha256": "f131780926c601b2d7267e1b75740f25f31e485a7356d782445a2c89cb3d7800"
     },
     {
       "path": "README.md",
-      "size": 78326,
-      "sha256": "8a2b97e30757ff6fcccea1ce8980a236a1909e2652de79a2f883fb4fd8ac2f94"
+      "size": 78870,
+      "sha256": "8b10c865a594b14488598a3a237102ecedafdb6079de6e655b13344d877078c3"
     },
     {
       "path": "SECURITY.md",
@@ -117,6 +117,11 @@
       "sha256": "8f8e63a1f63f821912d543b4478b482ac5d719866e9d107c3c27e09cce16c5ef"
     },
     {
+      "path": "cmd/switchboard/exit_test.go",
+      "size": 2531,
+      "sha256": "5807360cb261a7fc24da2867616d42a5aaf5fd80bb40750afae156eb84413bd3"
+    },
+    {
       "path": "cmd/switchboard/guests_cmd.go",
       "size": 14701,
       "sha256": "2a34593f5a708bd2f71e692b87af69f4156c88385bc1b641106e15e25107f6ea"
@@ -133,28 +138,28 @@
     },
     {
       "path": "cmd/switchboard/hook_cmds.go",
-      "size": 12673,
-      "sha256": "e303c40ce925ebdef9cd17a50e323d20a78ba67cd77e21642618294727174a69"
+      "size": 12823,
+      "sha256": "309012188669bd622c583ef536d9b12b49303713b889111f78212199ed09c624"
     },
     {
       "path": "cmd/switchboard/hook_cmds_test.go",
-      "size": 7431,
-      "sha256": "856b90c485644ed0f1b5d26d34866e05cf8f0930725d89ed9ad5b07e02e4ccd4"
+      "size": 7434,
+      "sha256": "be05b6ee4776a6d4f344c399facb5a85d364975ad94da31c4dd773ff27568764"
     },
     {
       "path": "cmd/switchboard/hosts_cmd.go",
-      "size": 4520,
-      "sha256": "ca3abed0001208fb9116346e0bee34b102ece5cbe966eaf4aef34f3742723ffb"
+      "size": 5069,
+      "sha256": "857e221c090a9834912ad81a78f58f4bb8389ddfe2296edb25040c4c59f9afeb"
     },
     {
       "path": "cmd/switchboard/list_cmd_test.go",
-      "size": 1037,
-      "sha256": "0a0ae25694ff7038b2c76ed60692ebadc366826a4bccd6ebe35d094f4e21385a"
+      "size": 1404,
+      "sha256": "d76ad83189fbc5b70c6c0b5c57f9edae035c07195868e4fd8ef019bfe828c496"
     },
     {
       "path": "cmd/switchboard/main.go",
-      "size": 736,
-      "sha256": "3df80d5a596521140336a4137805693d87c4842225aac172868c24efdd9a1549"
+      "size": 3228,
+      "sha256": "8c81adf7c779652ff19b6e1fa6a2d045b83ef7a15b325c72a6d999770312be01"
     },
     {
       "path": "cmd/switchboard/mcp_cmd.go",
@@ -173,8 +178,8 @@
     },
     {
       "path": "cmd/switchboard/restore_cmd.go",
-      "size": 3678,
-      "sha256": "47acdad7cba6ec9287ea02a4203854f12564e315467b60e7c066a5eb3b4b109b"
+      "size": 3895,
+      "sha256": "0b73f767380bb824425921b53138a76e947a59d346512f8c214c28d2566a923a"
     },
     {
       "path": "cmd/switchboard/restore_integration_test.go",
@@ -183,8 +188,8 @@
     },
     {
       "path": "cmd/switchboard/root.go",
-      "size": 3528,
-      "sha256": "dc6e80aa8cab398a68ec3472b2a9840b390d61390efa1135f8fbbd09af1c8949"
+      "size": 3551,
+      "sha256": "655444000ebb2aabc9af284a2a11b63144349ceb61d7fe7c398bff4eba35b0b3"
     },
     {
       "path": "cmd/switchboard/root_test.go",
@@ -193,8 +198,8 @@
     },
     {
       "path": "cmd/switchboard/screen_cmds.go",
-      "size": 11416,
-      "sha256": "e6d38fe537146ceb778902885ba470c18631353a8de3fffe691209f0eb7816d2"
+      "size": 12280,
+      "sha256": "df10f1812833a0a2c7423e3ae63388da23075e55a63c80d3be153f9dabdeab67"
     },
     {
       "path": "cmd/switchboard/send_dialog_integration_test.go",
@@ -1043,6 +1048,7 @@
         "cmd/switchboard/chat_cmd.go",
         "cmd/switchboard/chat_cmd_test.go",
         "cmd/switchboard/cli_integration_test.go",
+        "cmd/switchboard/exit_test.go",
         "cmd/switchboard/guests_cmd.go",
         "cmd/switchboard/guests_cmd_test.go",
         "cmd/switchboard/history_cmd.go",
@@ -2097,6 +2103,41 @@
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/exit_test.go",
+      "name": "status",
+      "kind": "function",
+      "line": 16
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/exit_test.go",
+      "name": "TestUsageErrorsExitWithTwo",
+      "kind": "function",
+      "line": 28
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/exit_test.go",
+      "name": "TestAgentCommandsKeepTheirStatus",
+      "kind": "function",
+      "line": 44
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/exit_test.go",
+      "name": "TestExitStatus",
+      "kind": "function",
+      "line": 57
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/exit_test.go",
+      "name": "TestPartialList",
+      "kind": "function",
+      "line": 81
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/guests_cmd.go",
       "name": "guestsLong",
       "kind": "const",
@@ -2373,7 +2414,7 @@
       "file": "cmd/switchboard/hook_cmds.go",
       "name": "uniqueEvents",
       "kind": "function",
-      "line": 349
+      "line": 352
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -2465,7 +2506,7 @@
       "file": "cmd/switchboard/hosts_cmd.go",
       "name": "newHostsInstallCmd",
       "kind": "function",
-      "line": 68
+      "line": 72
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -2477,16 +2518,102 @@
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/main.go",
+      "name": "exitError",
+      "kind": "const",
+      "line": 17
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "exitUsage",
+      "kind": "const",
+      "line": 18
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "exitOffline",
+      "kind": "const",
+      "line": 19
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "exitPartial",
+      "kind": "const",
+      "line": 20
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
       "name": "main",
       "kind": "function",
-      "line": 10
+      "line": 23
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "exitStatus",
+      "kind": "function",
+      "line": 30
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "cobraUsage",
+      "kind": "function",
+      "line": 53
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "usageError",
+      "kind": "type",
+      "line": 65
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "Unwrap",
+      "kind": "method",
+      "receiver": "usageError",
+      "line": 67
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "partialError",
+      "kind": "type",
+      "line": 70
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "Unwrap",
+      "kind": "method",
+      "receiver": "partialError",
+      "line": 72
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "partial",
+      "kind": "function",
+      "line": 75
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/main.go",
+      "name": "markUsageErrors",
+      "kind": "function",
+      "line": 79
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/main.go",
       "name": "exitCode",
       "kind": "type",
-      "line": 23
+      "line": 100
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -2494,14 +2621,14 @@
       "name": "Error",
       "kind": "method",
       "receiver": "exitCode",
-      "line": 25
+      "line": 102
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/main.go",
       "name": "exitWith",
       "kind": "function",
-      "line": 28
+      "line": 105
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -2786,79 +2913,93 @@
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
+      "name": "partialList",
+      "kind": "function",
+      "line": 122
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/screen_cmds.go",
+      "name": "allOffline",
+      "kind": "function",
+      "line": 134
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/screen_cmds.go",
       "name": "listHosts",
       "kind": "function",
-      "line": 113
+      "line": 144
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "unknownHost",
       "kind": "function",
-      "line": 135
+      "line": 166
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "closeAll",
       "kind": "function",
-      "line": 140
+      "line": 171
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "target",
       "kind": "function",
-      "line": 149
+      "line": 180
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "newPeekCmd",
       "kind": "function",
-      "line": 171
+      "line": 202
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "newSendCmd",
       "kind": "function",
-      "line": 199
+      "line": 230
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "execAttach",
       "kind": "var",
-      "line": 246
+      "line": 277
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "newAttachCmd",
       "kind": "function",
-      "line": 260
+      "line": 291
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "envAssignment",
       "kind": "var",
-      "line": 282
+      "line": 313
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "resizeNew",
       "kind": "var",
-      "line": 285
+      "line": 316
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/screen_cmds.go",
       "name": "newNewCmd",
       "kind": "function",
-      "line": 287
+      "line": 318
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -18378,5 +18519,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "53fb86ebe97e11fdb1d3fb7a34f674d1fc3cce283304895c6496c3dbd7aeaf84"
+  "merkle_root": "0b1240774951f0d06d1e3614d282fcaddec1e2928f90c78ad79e77db419bca7d"
 }

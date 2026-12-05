@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b9ee8eb1cb4306722585cbbc46955ac81a58b249. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -652,6 +652,19 @@ des suivants :
 | `idle` | L'agent a terminé son tour. |
 | `exited` | La session de l'agent est terminée. |
 | `unknown` | La session est marquée comme agent, mais rien n'a encore été signalé, ou l'un de ses menus est ouvert. |
+
+Les commandes se terminent avec l'un de ces codes de sortie, afin que les scripts puissent distinguer les cas :
+
+| Code | Signification |
+|---|---|
+| `0` | Tout a fonctionné. |
+| `1` | La commande a échoué. |
+| `2` | Arguments ou options incorrects. |
+| `3` | Un hôte n'a pas pu être joint. |
+| `4` | Une partie du travail a été faite et le reste a échoué, comme l'indiquent les messages sur stderr ; par exemple, `list --all` a affiché les hôtes qui ont répondu. |
+
+Les commandes appelées par les agents, `hook`, `statusline` et `mcp`, gardent leurs propres codes, car un agent
+interprète certains d'entre eux comme une décision.
 
 ## Statut des agents
 
