@@ -23,6 +23,13 @@ const mouseOn = `\033[?1000h\033[?1002h\033[?1006h`
 // Swappable for tests.
 var mouseSettle = 50 * time.Millisecond
 
+// mouseSends is how often SetMouseTracking sends the sequence, and mousePolls how often it looks
+// for the new state after each send.
+const (
+	mouseSends = 6
+	mousePolls = 20
+)
+
 // MouseTracking reports whether mouse tracking is on in a window.
 func MouseTracking(id string, window int) (bool, error) {
 	out, stderr, err := execScreen("", "-S", id, "-p", strconv.Itoa(window), "-Q", "info")
@@ -39,20 +46,27 @@ func MouseTracking(id string, window int) (bool, error) {
 
 // SetMouseTracking switches mouse tracking in a window on or off and waits until screen shows
 // the new state.
+//
+// screen runs one exec per window at a time and silently drops another one while the previous
+// process has not been reaped, even though its output already took effect. A toggle right after
+// another one can therefore be lost. Both sequences can be sent any number of times, so the exec
+// is sent again when the state does not change for a while.
 func SetMouseTracking(id string, window int, on bool) error {
 	seq := mouseOff
 	if on {
 		seq = mouseOn
 	}
-	if err := run("", "-S", id, "-p", strconv.Itoa(window), "-X", "exec", "...", "printf", seq); err != nil {
-		return err
-	}
-	// Up to 3 s: on a busy machine, screen takes a while to run the printf.
-	for range 60 {
-		if got, err := MouseTracking(id, window); err == nil && got == on {
-			return nil
+	// Up to 6 s in all: on a busy machine, screen takes a while to run the printf and to reap it.
+	for range mouseSends {
+		if err := run("", "-S", id, "-p", strconv.Itoa(window), "-X", "exec", "...", "printf", seq); err != nil {
+			return err
 		}
-		sleep(mouseSettle)
+		for range mousePolls {
+			if got, err := MouseTracking(id, window); err == nil && got == on {
+				return nil
+			}
+			sleep(mouseSettle)
+		}
 	}
 	if !on {
 		return fmt.Errorf("the program in window %d of %s switches mouse tracking on again by itself; "+
