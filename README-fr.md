@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e90f90c95e77b411b4826607e2e68144b323f051. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1211,9 +1211,10 @@ le lisent pas.
 - `C` ouvre les salons directs : vous avec chaque invité, un invité avec vous. `tab` choisit la
   personne.
 - `PgUp`/`PgDn` font défiler le chat tant qu'il est ouvert.
-- Les noms ont des couleurs qu'aucun statut n'utilise, attribuées dans l'ordre où les personnes ont
-  écrit pour la première fois dans un salon ; votre propre nom est en gras. Les invités voient le
-  propriétaire marqué `(owner)`.
+- Les noms sont en gras et ont des couleurs qu'aucun statut n'utilise, attribuées dans l'ordre où
+  les personnes ont écrit pour la première fois dans un salon : des couleurs claires et douces sur
+  les terminaux en couleurs vraies, la plus proche parmi 256 couleurs, ou les couleurs de base
+  claires sur les terminaux à 16 couleurs. Les invités voient le propriétaire marqué `(owner)`.
 
 Les invités voient les salons des sessions partagées avec eux, que ce soit pour view, send ou
 attach, et aucun autre ; un partage retiré ferme son salon immédiatement. Chaque message d'un

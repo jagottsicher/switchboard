@@ -9,6 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
 
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/guests"
@@ -258,25 +259,36 @@ func TestChatLayout(t *testing.T) {
 func TestChatNameColorsAreStable(t *testing.T) {
 	msgs := []chat.Msg{{From: "anna", Role: chat.RoleGuest}, {From: "jens", Role: chat.RoleOwner}, {From: "bob", Role: chat.RoleGuest}, {From: "anna", Role: chat.RoleGuest}}
 	c := nameColors(msgs, "jens")
-	if len(c) != 2 {
+	if len(c) != 3 {
 		t.Fatalf("%d colors", len(c))
 	}
-	a, b := c["guest:anna"].GetForeground(), c["guest:bob"].GetForeground()
-	if a == b {
-		t.Error("two people got the same color")
+	// Every name, also the user's own, is bold and has a color of its own.
+	seen := map[lipgloss.TerminalColor]string{}
+	for k, style := range c {
+		if !style.GetBold() {
+			t.Errorf("%s is not bold", k)
+		}
+		if other, ok := seen[style.GetForeground()]; ok {
+			t.Errorf("%s and %s got the same color", k, other)
+		}
+		seen[style.GetForeground()] = k
 	}
+	a := c["guest:anna"].GetForeground()
 	if again := nameColors(msgs, "jens"); again["guest:anna"].GetForeground() != a {
 		t.Error("colors change between draws")
 	}
 	for _, color := range namePalette {
+		if color.TrueColor == "" || color.ANSI256 == "" || color.ANSI == "" {
+			t.Errorf("name color %+v lacks a level", color)
+		}
 		for st, style := range statusStyles {
-			if fg, ok := style.GetForeground().(lipgloss.Color); ok && string(fg) == color {
-				t.Errorf("name color %s is the color of status %s", color, st)
+			if fg, ok := style.GetForeground().(lipgloss.Color); ok && (string(fg) == color.ANSI256 || string(fg) == color.ANSI) {
+				t.Errorf("name color %+v is the color of status %s", color, st)
 			}
 		}
 		for _, style := range []lipgloss.Style{styleError, styleGuests, styleLimitWarning} {
-			if fg, ok := style.GetForeground().(lipgloss.Color); ok && string(fg) == color {
-				t.Errorf("name color %s is a color of the overview", color)
+			if fg, ok := style.GetForeground().(lipgloss.Color); ok && (string(fg) == color.ANSI256 || string(fg) == color.ANSI) {
+				t.Errorf("name color %+v is a color of the overview", color)
 			}
 		}
 	}
@@ -459,5 +471,27 @@ func TestChatShowsAResetAndHidesWhatIClearedOnly(t *testing.T) {
 	m = drain(t, m, cmd)
 	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens cleared the chat") || strings.Contains(v, "jens: ") {
 		t.Errorf("the reset is not shown as such:\n%s", v)
+	}
+}
+
+// Each terminal gets the colors it can show: true color, 256 colors, or the 16 basic ones.
+func TestChatNameColorsFollowTheTerminal(t *testing.T) {
+	defer lipgloss.SetColorProfile(lipgloss.ColorProfile())
+	msgs := []chat.Msg{{From: "anna", Role: chat.RoleGuest}}
+	for profile, want := range map[termenv.Profile]string{
+		termenv.TrueColor: "38;2;247;162;162",
+		termenv.ANSI256:   "38;5;217",
+		termenv.ANSI:      "91",
+	} {
+		lipgloss.SetColorProfile(profile)
+		got := nameColors(msgs, "jens")["guest:anna"].Render("anna")
+		if !strings.Contains(got, want) || !strings.Contains(got, "1;") && !strings.Contains(got, "[1m") {
+			t.Errorf("profile %v: %q, want %s and bold", profile, got, want)
+		}
+	}
+	lipgloss.SetColorProfile(termenv.Ascii)
+	// Without colors, as with NO_COLOR, the overview has no styles at all.
+	if got := nameColors(msgs, "jens")["guest:anna"].Render("anna"); got != "anna" {
+		t.Errorf("without colors: %q", got)
 	}
 }

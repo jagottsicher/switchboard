@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e90f90c95e77b411b4826607e2e68144b323f051. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1199,9 +1199,10 @@ ist nur für Menschen: Nichts darin wird in eine Session getippt, und Agenten le
   neueste, im Verzeichnis der Übersicht speichert.
 - `C` öffnet die direkten Räume: du mit jedem Gast, ein Gast mit dir. `tab` wählt die Person.
 - `PgUp`/`PgDn` scrollen den Chat, solange er offen ist.
-- Namen haben Farben, die kein Status verwendet, vergeben in der Reihenfolge, in der Leute zuerst
-  in einem Raum geschrieben haben; dein eigener Name ist fett. Gäste sehen den Besitzer als
-  `(owner)` markiert.
+- Namen sind fett und haben Farben, die kein Status verwendet, vergeben in der Reihenfolge, in der
+  Leute zuerst in einem Raum geschrieben haben: helle, matte Farben auf Terminals mit True Color,
+  die nächstliegende von 256 Farben oder die hellen Grundfarben auf Terminals mit 16. Gäste sehen
+  den Besitzer als `(owner)` markiert.
 
 Gäste sehen die Räume der Sessions, die für sie freigegeben sind, ob zum Zusehen, Senden oder
 Anhängen, und keine anderen; eine zurückgenommene Freigabe schließt ihren Raum sofort. Jede

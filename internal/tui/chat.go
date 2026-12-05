@@ -29,9 +29,20 @@ const chatSplitWidth = 120
 // chatLoadMessages is how many messages of a room the overview reads.
 const chatLoadMessages = 300
 
-// namePalette colors the names of the writers of a room. None of them is a color of a status,
-// so that a name never looks like one.
-var namePalette = []string{"170", "178", "99", "73", "168", "180", "133", "144"}
+// namePalette colors the names of the writers of a room: muted, light colors for terminals with
+// true color, the nearest of 256 colors, and the light basic colors for terminals with 16. The
+// orange, green and blue of the statuses are left out, so that a name never looks like one. The
+// set is the one breakthrough gives the authors of commits.
+var namePalette = []lipgloss.CompleteColor{
+	{TrueColor: "#f7a2a2", ANSI256: "217", ANSI: "9"},  // rose
+	{TrueColor: "#bfbf0f", ANSI256: "142", ANSI: "11"}, // olive yellow
+	{TrueColor: "#10cdcd", ANSI256: "44", ANSI: "14"},  // teal
+	{TrueColor: "#cfa8f7", ANSI256: "183", ANSI: "13"}, // purple
+	{TrueColor: "#85bdf5", ANSI256: "111", ANSI: "12"}, // light blue
+	{TrueColor: "#f79dca", ANSI256: "218", ANSI: "13"}, // pink
+	{TrueColor: "#11d472", ANSI256: "42", ANSI: "14"},  // green teal
+	{TrueColor: "#b2b2f8", ANSI256: "147", ANSI: "12"}, // blue purple
+}
 
 // chatGuestNames returns the names of the guests of this machine, the people the owner can
 // chat with directly. Swappable for tests.
@@ -521,15 +532,15 @@ func (m Model) chatLines(rows, width int) []string {
 
 // nameColors assigns the colors of namePalette to the writers of msgs in the order of their
 // first message, so that the people of one room get different colors as far as there are
-// colors. The user's own name gets none: it is shown in bold.
+// colors. Every name is bold as well, the user's own too, so that names stand out from the text.
 func nameColors(msgs []chat.Msg, me string) map[string]lipgloss.Style {
 	colors := map[string]lipgloss.Style{}
 	for _, m := range msgs {
 		k := string(m.Role) + ":" + m.From
-		if _, ok := colors[k]; ok || m.From == me {
+		if _, ok := colors[k]; ok {
 			continue
 		}
-		colors[k] = lipgloss.NewStyle().Foreground(lipgloss.Color(namePalette[len(colors)%len(namePalette)]))
+		colors[k] = lipgloss.NewStyle().Bold(true).Foreground(namePalette[len(colors)%len(namePalette)])
 	}
 	return colors
 }
@@ -540,11 +551,8 @@ func nameColors(msgs []chat.Msg, me string) map[string]lipgloss.Style {
 func (m Model) chatMessage(msg chat.Msg, colors map[string]lipgloss.Style, width int) []string {
 	name := msg.From
 	style, ok := colors[string(msg.Role)+":"+msg.From]
-	if msg.From == m.chat.me && msg.Role == m.chat.role {
-		style, ok = styleSelected, true
-	}
 	if !ok {
-		style = lipgloss.NewStyle()
+		style = styleSelected
 	}
 	head := style.Render(name)
 	if msg.Role == chat.RoleOwner && m.chat.role == chat.RoleGuest {

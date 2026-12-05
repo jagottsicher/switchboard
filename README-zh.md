@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e90f90c95e77b411b4826607e2e68144b323f051. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -777,7 +777,7 @@ agent 转发以及没有终端的连接。停止响应的访客会被断开连�
 - 以 `/` 开头的行是命令，不会被发送；`tab` 补全命令名，`//` 则发送一条以 `/` 开头的行。所有人都可以使用 `/help`（列出这些命令）、`/clear`（对你隐藏该房间的消息，其他人仍然可以看到）和 `/who`（列出谁可以阅读该房间，以及其中谁在线）。只有你这位所有者可以使用 `/reset`（再输入一次 `/reset` 后，为所有人清空该房间及其文件，并留下一条你执行了此操作的记录）、`/file PATH`（共享一个文件）和 `/save [NAME]`（把共享的文件保存到总览所在的目录中，不带 `NAME` 时保存最新的那个）。
 - `C` 打开私聊房间：你与每位访客，或访客与你。`tab` 选择这个人。
 - 聊天打开时，`PgUp`/`PgDn` 可以滚动聊天内容。
-- 名字带有任何状态都不使用的颜色，按各人在房间中首次发言的顺序分配；你自己的名字以粗体显示。访客看到的所有者会标记为 `(owner)`。
+- 名字以粗体显示，并带有任何状态都不使用的颜色，按各人在房间中首次发言的顺序分配：支持真彩色的终端上是明亮柔和的颜色，256 色终端上是最接近的颜色，16 色终端上是明亮的基本色。访客看到的所有者会标记为 `(owner)`。
 
 访客能看到与他们共享的会话的房间，无论共享的是 view、send 还是 attach，看不到其他房间；收回共享会立即关闭对应的房间。访客的每条消息都记录在访客日志中。你在聊天中的名字是配置中的 `[chat] name`，未设置时使用你的登录名，并且不能给任何访客起同样的名字。
 

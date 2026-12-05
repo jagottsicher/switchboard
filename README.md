@@ -1128,8 +1128,9 @@ only: nothing in it is typed into a session, and agents do not read it.
   file, the newest one without `NAME`, into the directory of the overview.
 - `C` opens the direct rooms: you with each guest, a guest with you. `tab` picks the person.
 - `PgUp`/`PgDn` scroll the chat while it is open.
-- Names have colors that no status uses, given in the order people first wrote in a room; your
-  own name is bold. Guests see the owner marked as `(owner)`.
+- Names are bold and have colors that no status uses, given in the order people first wrote in a
+  room: muted, light colors on terminals with true color, the nearest of 256 colors, or the light
+  basic colors on terminals with 16. Guests see the owner marked as `(owner)`.
 
 Guests see the rooms of the sessions shared with them, whether to view, send or attach, and no
 others; a share taken back closes its room at once. Every message of a guest is in the guest log.
