@@ -428,11 +428,13 @@ func Run() error {
 	return err
 }
 
-// ownerChat offers the owner the chat of this machine, as name, or the login name if name is
-// empty. Without a state directory, there is no chat.
-func (m *Model) ownerChat(name string) {
+// ownerChat offers the owner the chat of this machine as configured in cfg: under its name, or
+// the login name if it has none, and with its retention. Without a state directory, there is no
+// chat.
+func (m *Model) ownerChat(cfg config.Chat) {
 	if store, err := chat.Open(""); err == nil {
-		m.SetChat(store, chat.OwnerName(name), chat.RoleOwner, "")
+		store.SetRetention(cfg.Keep, cfg.KeepFor())
+		m.SetChat(store, chat.OwnerName(cfg.Name), chat.RoleOwner, "")
 	}
 }
 
@@ -443,7 +445,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	cfg, err := loadConfig()
 	if err != nil {
 		m := New(self)
-		m.ownerChat("")
+		m.ownerChat(config.Chat{})
 		m.setStatus(err.Error(), true)
 		return m, nil
 	}
@@ -454,7 +456,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 		names = append(names, h.Name())
 	}
 	m := New(self, names...)
-	m.ownerChat(cfg.Chat.Name)
+	m.ownerChat(cfg.Chat)
 	m.notify = cfg.Notify
 	m.startCommand = cfg.Start.Command
 	m.startProfiles = cfg.Start.Profiles

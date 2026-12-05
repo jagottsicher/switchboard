@@ -49,11 +49,11 @@ var (
 	MaxName = 64
 	// RateLimit is how many messages one writer may post to a room per minute.
 	RateLimit = 30
-	// Keep is how many messages a room keeps; older ones are removed when it grows past
-	// Keep+keepSlack.
-	Keep = 1000
-	// KeepFor is how long a room keeps messages.
-	KeepFor = 30 * 24 * time.Hour
+	// DefaultKeep is how many messages a room keeps unless the store is told otherwise; older
+	// ones are removed when it grows past the limit and keepSlack.
+	DefaultKeep = 1000
+	// DefaultKeepFor is how long a room keeps messages unless the store is told otherwise.
+	DefaultKeepFor = 30 * 24 * time.Hour
 	// MaxFile is the largest file that can be shared in a room.
 	MaxFile int64 = 25 << 20
 )
@@ -82,7 +82,13 @@ type Msg struct {
 	Text string    `json:"text,omitempty"`
 	// File is set for a message that shares a file.
 	File *File `json:"file,omitempty"`
+	// Event is set for a message that tells what happened to the room instead of carrying text,
+	// such as EventReset.
+	Event string `json:"event,omitempty"`
 }
+
+// EventReset marks the message that is left when the owner clears a room for everyone.
+const EventReset = "reset"
 
 // File describes a file shared in a room.
 type File struct {
@@ -164,8 +170,10 @@ func CleanText(text string) string {
 
 // Store holds the rooms of one machine.
 type Store struct {
-	dir string
-	now func() time.Time
+	dir     string
+	now     func() time.Time
+	keep    int
+	keepFor time.Duration
 }
 
 // Open returns the store in dir, or in the chat directory under the state directory if dir is
@@ -178,7 +186,19 @@ func Open(dir string) (*Store, error) {
 		}
 		dir = filepath.Join(base, "chat")
 	}
-	return &Store{dir: dir, now: time.Now}, nil
+	return &Store{dir: dir, now: time.Now, keep: DefaultKeep, keepFor: DefaultKeepFor}, nil
+}
+
+// SetRetention sets how many messages a room keeps and for how long; 0 keeps the default.
+// Every process that posts must set the same values, since the one that posts cuts the room.
+func (s *Store) SetRetention(keep int, keepFor time.Duration) {
+	s.keep, s.keepFor = DefaultKeep, DefaultKeepFor
+	if keep > 0 {
+		s.keep = keep
+	}
+	if keepFor > 0 {
+		s.keepFor = keepFor
+	}
 }
 
 // Dir returns the directory of the store.
@@ -190,6 +210,10 @@ func (s *Store) roomPath(room string) string {
 
 func (s *Store) cursorPath(reader, room string) string {
 	return filepath.Join(s.dir, "read", url.PathEscape(reader), url.PathEscape(room))
+}
+
+func (s *Store) clearPath(reader, room string) string {
+	return filepath.Join(s.dir, "clear", url.PathEscape(reader), url.PathEscape(room))
 }
 
 // newID returns an ID that sorts after the IDs made before it on this machine.
@@ -276,18 +300,24 @@ func (s *Store) add(room string, m Msg) (Msg, error) {
 	return m, nil
 }
 
-// retain returns the messages a room keeps: those of the last KeepFor, at most Keep of them,
-// once the room has grown past Keep+keepSlack or holds old messages.
+// retain returns the messages a room keeps: those of the time it keeps messages for, at most as
+// many as it keeps, once the room has grown past that number and keepSlack or holds old ones.
 func (s *Store) retain(msgs []Msg) []Msg {
+	cut := s.expired(msgs)
+	if len(msgs)-cut > s.keep+keepSlack {
+		cut = len(msgs) - s.keep
+	}
+	return msgs[cut:]
+}
+
+// expired returns how many of msgs, oldest first, are older than the room keeps messages.
+func (s *Store) expired(msgs []Msg) int {
+	limit := s.now().Add(-s.keepFor)
 	cut := 0
-	limit := s.now().Add(-KeepFor)
 	for cut < len(msgs) && msgs[cut].Time.Before(limit) {
 		cut++
 	}
-	if len(msgs)-cut > Keep+keepSlack {
-		cut = len(msgs) - Keep
-	}
-	return msgs[cut:]
+	return cut
 }
 
 // readFile reads the messages of a room file. Lines that cannot be read are skipped: one
@@ -337,7 +367,18 @@ func writeFile(path string, msgs []Msg) error {
 }
 
 // Read returns the last n messages of room, oldest first; all of them if n is 0 or less.
+// Messages older than the room keeps them are left out, even before a post removes them from
+// the file, so that a room nobody writes in does not show them either.
 func (s *Store) Read(room string, n int) ([]Msg, error) {
+	return s.read(room, "", n)
+}
+
+// ReadFor returns what Read does, without the messages reader has cleared for themselves.
+func (s *Store) ReadFor(reader, room string, n int) ([]Msg, error) {
+	return s.read(room, s.cleared(reader, room), n)
+}
+
+func (s *Store) read(room, after string, n int) ([]Msg, error) {
 	if err := ValidRoom(room); err != nil {
 		return nil, err
 	}
@@ -345,10 +386,84 @@ func (s *Store) Read(room string, n int) ([]Msg, error) {
 	if err != nil {
 		return nil, err
 	}
+	msgs = msgs[s.expired(msgs):]
+	if after != "" {
+		i := 0
+		for i < len(msgs) && msgs[i].ID <= after {
+			i++
+		}
+		msgs = msgs[i:]
+	}
 	if n > 0 && len(msgs) > n {
 		msgs = msgs[len(msgs)-n:]
 	}
 	return msgs, nil
+}
+
+// cleared returns the ID of the last message reader cleared in room, or "".
+func (s *Store) cleared(reader, room string) string {
+	if reader = CleanName(reader); reader == "" || ValidRoom(room) != nil {
+		return ""
+	}
+	data, err := os.ReadFile(s.clearPath(reader, room))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(data))
+}
+
+// Clear hides the messages room holds now from reader, and only from reader: the others still
+// see them. It also marks them read.
+func (s *Store) Clear(reader, room string) error {
+	msgs, err := s.Read(room, 1)
+	if err != nil || len(msgs) == 0 {
+		return err
+	}
+	if reader = CleanName(reader); reader == "" {
+		return ErrNoName
+	}
+	id := msgs[0].ID
+	path := s.clearPath(reader, room)
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	if err := state.WriteAtomic(path, []byte(id+"\n")); err != nil {
+		return err
+	}
+	return s.MarkRead(reader, room, id)
+}
+
+// Reset removes every message of room, and the files shared in it, for everyone. One message of
+// by, the owner, is left, which says that by cleared the room, so that nobody wonders where the
+// messages went. Only the owner may reset a room; callers check that.
+func (s *Store) Reset(room, by string) (Msg, error) {
+	if err := ValidRoom(room); err != nil {
+		return Msg{}, err
+	}
+	m := Msg{From: CleanName(by), Role: RoleOwner, Event: EventReset}
+	if m.From == "" {
+		return Msg{}, ErrNoName
+	}
+	if err := os.MkdirAll(s.dir, 0o700); err != nil {
+		return Msg{}, err
+	}
+	path := s.roomPath(room)
+	err := conffile.Locked(path, func() error {
+		msgs, err := readFile(path)
+		if err != nil {
+			return err
+		}
+		last := ""
+		if len(msgs) > 0 {
+			last = msgs[len(msgs)-1].ID
+		}
+		m.ID, m.Time = s.newID(last), s.now()
+		return writeFile(path, []Msg{m})
+	})
+	if err != nil {
+		return Msg{}, err
+	}
+	return m, s.PruneFiles()
 }
 
 // Rooms returns the rooms that have messages, sorted.
@@ -457,6 +572,18 @@ func OwnerName(configured string) string {
 		return clean(u.Username)
 	}
 	return ""
+}
+
+// Readers returns who may read room: for the room of a session, owner and the guests viewers
+// returns for the session; for a direct room, its two people.
+func Readers(room, owner string, viewers func(session string) []string) []string {
+	if key, ok := Session(room); ok {
+		return append([]string{owner}, viewers(key)...)
+	}
+	if a, b, ok := Members(room); ok {
+		return []string{a, b}
+	}
+	return nil
 }
 
 // SetClock makes the store take the time of new messages from now instead of the system clock;

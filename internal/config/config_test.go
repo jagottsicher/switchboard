@@ -200,7 +200,8 @@ func TestExampleIsEmptyAndValidWhenUncommented(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load(uncommented example) = %v", err)
 	}
-	if len(c.Hosts) != 1 || len(c.Start.Profiles) != 3 || c.Talk.Name != "laptop" || !c.Notify.Bell {
+	if len(c.Hosts) != 1 || len(c.Start.Profiles) != 3 || c.Talk.Name != "laptop" || !c.Notify.Bell ||
+		c.Chat.Keep != 1000 || c.Chat.KeepFor() != 30*24*time.Hour {
 		t.Errorf("uncommented example = %+v", c)
 	}
 }
@@ -210,7 +211,7 @@ func TestExampleIsEmptyAndValidWhenUncommented(t *testing.T) {
 // everything there is to set, and a new setting is not forgotten there.
 func TestExampleCoversEverySetting(t *testing.T) {
 	for _, section := range []string{
-		"[[host]]", "[notify]", "[start]", "[[start.profile]]", "[overview]", "[guests]", "[talk]",
+		"[[host]]", "[notify]", "[start]", "[[start.profile]]", "[overview]", "[guests]", "[talk]", "[chat]",
 	} {
 		if !strings.Contains(Example, "#"+section) {
 			t.Errorf("the example does not show %s", section)
@@ -223,6 +224,7 @@ func TestExampleCoversEverySetting(t *testing.T) {
 		"colors", // [overview]
 		"listen", // [guests]
 		"relay",  // [talk], on top of name, already listed above
+		"keep", "keep_days", // [chat]
 	} {
 		if !strings.Contains(Example, "#"+key+" = ") && !strings.Contains(Example, "#"+key+"=") {
 			t.Errorf("the example does not show %q", key)
@@ -275,5 +277,30 @@ func TestLoadNotifyIgnoresOtherParts(t *testing.T) {
 	}
 	if n, err := loadNotify(filepath.Join(dir, "missing.toml")); err != nil || n.HookChannels() {
 		t.Errorf("a missing file: %+v, %v", n, err)
+	}
+}
+
+func TestChatRetention(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.toml")
+	for text, want := range map[string]string{
+		"[chat]\nkeep = 50\nkeep_days = 7\n": "",
+		"[chat]\nkeep = 0\n":                  "",
+		"[chat]\nkeep = -1\n":                 "keep -1",
+		"[chat]\nkeep_days = -3\n":            "keep_days -3",
+		"[chat]\nkeep = 100001\n":             "keep 100001",
+	} {
+		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		c, err := load(path)
+		switch {
+		case want == "" && err != nil:
+			t.Errorf("%q: %v", text, err)
+		case want != "" && (err == nil || !strings.Contains(err.Error(), want)):
+			t.Errorf("%q: error %v, want %q", text, err, want)
+		case text == "[chat]\nkeep = 50\nkeep_days = 7\n" && (c.Chat.Keep != 50 || c.Chat.KeepFor() != 7*24*time.Hour):
+			t.Errorf("read %+v", c.Chat)
+		}
 	}
 }

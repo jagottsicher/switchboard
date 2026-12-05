@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -112,6 +113,22 @@ func TestAccess(t *testing.T) {
 		if got := f.Access(tt.guest, tt.id); got != tt.want {
 			t.Errorf("Access(%s, %s) = %v, want %v", tt.guest, tt.id, got, tt.want)
 		}
+	}
+}
+
+func TestViewers(t *testing.T) {
+	f := File{
+		Guests: []Guest{{Name: "anna"}, {Name: "tom"}, {Name: "zoe"}},
+		Shares: []Share{
+			{Session: "api-*", Guest: "anna", Allow: "view"},
+			{Session: "api-users", Guest: "tom", Allow: "send"},
+		},
+	}
+	if got := f.Viewers("1.api-users"); !slices.Equal(got, []string{"anna", "tom"}) {
+		t.Errorf("Viewers(api-users) = %v", got)
+	}
+	if got := f.Viewers("2.web"); len(got) != 0 {
+		t.Errorf("Viewers(web) = %v", got)
 	}
 }
 

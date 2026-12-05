@@ -419,3 +419,34 @@ func TestChatRoomsKeyIgnoresOrder(t *testing.T) {
 		t.Errorf("key changed with the order: %q -> %q", key, m.chat.roomsKey)
 	}
 }
+
+func TestChatShowsAResetAndHidesWhatIClearedOnly(t *testing.T) {
+	m, store := chatModel(t, 100)
+	room := chat.SessionRoom("1.a")
+	store.Post(room, "anna", chat.RoleGuest, "old news")
+	m, cmd := update(t, m, key("c"))
+	m = drain(t, m, cmd)
+	if !strings.Contains(ansi.Strip(m.View()), "old news") {
+		t.Fatalf("not shown:\n%s", ansi.Strip(m.View()))
+	}
+	// Cleared by the owner elsewhere (the command line): hidden here too.
+	if err := store.Clear("jens", room); err != nil {
+		t.Fatal(err)
+	}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	m.chat.changed = time.Time{}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	if v := ansi.Strip(m.View()); strings.Contains(v, "old news") {
+		t.Errorf("a cleared message is shown:\n%s", v)
+	}
+	if _, err := store.Reset(room, "jens"); err != nil {
+		t.Fatal(err)
+	}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens cleared the chat") || strings.Contains(v, "jens: ") {
+		t.Errorf("the reset is not shown as such:\n%s", v)
+	}
+}

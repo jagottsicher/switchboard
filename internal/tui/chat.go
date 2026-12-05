@@ -219,7 +219,7 @@ func (m *Model) chatLoad(force bool) tea.Cmd {
 			res.room, room = "", ""
 		}
 		if room != "" {
-			msgs, err := store.Read(room, chatLoadMessages)
+			msgs, err := store.ReadFor(me, room, chatLoadMessages)
 			if err != nil {
 				res.err = err
 			} else {
@@ -531,6 +531,9 @@ func (m Model) chatMessage(msg chat.Msg, colors map[string]lipgloss.Style, width
 	}
 	const indent = 6
 	stamp := styleDim.Render(msg.Time.Local().Format("15:04")) + " "
+	if msg.Event == chat.EventReset {
+		return []string{fit(stamp+styleDim.Render(msg.From+" cleared the chat"), width)}
+	}
 	room := max(width-indent, 4)
 	var out []string
 	for i, para := range strings.Split(text, "\n") {

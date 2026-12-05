@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -10,7 +11,9 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 func newChatCmd() *cobra.Command {
@@ -57,7 +60,7 @@ func newChatCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			msgs, err := store.Read(room, lines)
+			msgs, err := store.ReadFor(me, room, lines)
 			if err != nil {
 				return err
 			}
@@ -72,7 +75,8 @@ func newChatCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVarP(&lines, "lines", "n", 50, "number of messages to print (0 for all)")
-	cmd.AddCommand(newChatPostCmd(), newChatSendFileCmd(), newChatSaveCmd())
+	cmd.AddCommand(newChatPostCmd(), newChatSendFileCmd(), newChatSaveCmd(), newChatClearCmd(),
+		newChatResetCmd(), newChatWhoCmd())
 	return cmd
 }
 
@@ -160,22 +164,138 @@ func newChatSaveCmd() *cobra.Command {
 	}
 }
 
-// chatStore returns the chat of this machine and the name of its owner in it.
+func newChatClearCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "clear ROOM",
+		Short: "Hide the messages of a chat room from yourself",
+		Long: "Hides the messages the room holds now from you; the others still see them. New\n" +
+			"messages show as before.",
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			store, me, err := chatStore()
+			if err != nil {
+				return err
+			}
+			room, err := chatRoom(args[0], me)
+			if err != nil {
+				return err
+			}
+			if err := store.Clear(me, room); err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "Cleared %s for you; the others still see it.\n", roomLabel(room, me))
+			return nil
+		},
+	}
+}
+
+func newChatResetCmd() *cobra.Command {
+	var yes bool
+	cmd := &cobra.Command{
+		Use:   "reset ROOM",
+		Short: "Clear a chat room for everyone",
+		Long: "Removes every message of the room and the files shared in it, for everyone who reads\n" +
+			"it. One message is left that says you cleared the room. It asks first unless --yes is\n" +
+			"given, and the guest log records it.",
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			store, me, err := chatStore()
+			if err != nil {
+				return err
+			}
+			room, err := chatRoom(args[0], me)
+			if err != nil {
+				return err
+			}
+			label := roomLabel(room, me)
+			if !yes {
+				fmt.Fprintf(cmd.OutOrStdout(), "Clear %s for everyone? [y/N] ", label)
+				answer, _ := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
+				if a := strings.ToLower(strings.TrimSpace(answer)); a != "y" && a != "yes" {
+					fmt.Fprintln(cmd.OutOrStdout(), "Nothing was cleared.")
+					return nil
+				}
+			}
+			if _, err := store.Reset(room, me); err != nil {
+				return err
+			}
+			logChatReset(room, me)
+			fmt.Fprintf(cmd.OutOrStdout(), "Cleared %s for everyone.\n", label)
+			return nil
+		},
+	}
+	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "do not ask")
+	return cmd
+}
+
+func newChatWhoCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "who ROOM",
+		Short: "List who may read a chat room",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			_, me, err := chatStore()
+			if err != nil {
+				return err
+			}
+			room, err := chatRoom(args[0], me)
+			if err != nil {
+				return err
+			}
+			viewers, err := guestViewers()
+			if err != nil {
+				return err
+			}
+			for _, name := range chat.Readers(room, me, viewers) {
+				if name == me {
+					name += " (owner)"
+				}
+				fmt.Fprintln(cmd.OutOrStdout(), name)
+			}
+			return nil
+		},
+	}
+}
+
+// guestViewers returns the function that lists the guests who may see a session, read from the
+// guests file now.
+func guestViewers() (func(session string) []string, error) {
+	path, err := guests.Path()
+	if err != nil {
+		return nil, err
+	}
+	f, err := guests.Load(path)
+	if err != nil {
+		return nil, err
+	}
+	return f.Viewers, nil
+}
+
+// logChatReset records in the guest log that the owner me cleared room for everyone.
+func logChatReset(room, me string) {
+	if dir, err := state.DefaultDir(); err == nil {
+		guests.OpenLog(dir).Add(guests.Entry{Event: guests.EventChatReset, Session: room, Detail: "by " + me})
+	}
+}
+
+// chatStore returns the chat of this machine, with the retention of the configuration, and the
+// name of its owner in it.
 func chatStore() (*chat.Store, string, error) {
+	cfg, err := config.Load()
+	if err != nil {
+		return nil, "", err
+	}
 	store, err := chat.Open("")
 	if err != nil {
 		return nil, "", err
 	}
-	name, err := ownerName()
+	store.SetRetention(cfg.Chat.Keep, cfg.Chat.KeepFor())
+	name, err := ownerName(cfg)
 	return store, name, err
 }
 
 // ownerName returns the name of the owner in the chat: [chat] name, or the login name.
-func ownerName() (string, error) {
-	cfg, err := config.Load()
-	if err != nil {
-		return "", err
-	}
+func ownerName(cfg config.Config) (string, error) {
 	name := chat.OwnerName(cfg.Chat.Name)
 	if name == "" {
 		return "", errors.New("no name for the chat; set [chat] name in the configuration")
@@ -232,6 +352,9 @@ func formatChat(m chat.Msg) string {
 	}
 	head := fmt.Sprintf("%s %s: ", m.Time.Local().Format("01-02 15:04"), who)
 	text := m.Text
+	if m.Event == chat.EventReset {
+		return fmt.Sprintf("%s %s cleared the chat.\n", m.Time.Local().Format("01-02 15:04"), who)
+	}
 	if m.File != nil {
 		text = fmt.Sprintf("file: %s (%s), save with: switchboard chat save %s", m.File.Name, sizeText(m.File.Size), m.ID)
 	}

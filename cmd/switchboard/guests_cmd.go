@@ -129,7 +129,7 @@ func newGuestsAddCmd() *cobra.Command {
 				return err
 			}
 			// In the chat, a guest must not have the owner's name.
-			if owner, err := ownerName(); err == nil && chat.CleanName(name) == owner {
+			if _, owner, err := chatStore(); err == nil && chat.CleanName(name) == owner {
 				return fmt.Errorf("%q is your own name in the chat; give the guest another name", name)
 			}
 			var keys []string
