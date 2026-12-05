@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1699eb3c78d0ee476060a0834f723ab10c8587b4. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -770,7 +770,7 @@ agent 转发以及没有终端的连接。停止响应的访客会被断开连�
 
 你和你的访客无需离开总览就能互相写消息。每个会话都有一个房间，供所有可以看到该会话的人使用；每位访客还有一个与你的私聊房间。聊天只供人使用：其中的任何内容都不会被输入到会话中，智能体也不会读取它。
 
-![billing-api 的聊天显示在该会话屏幕旁边，其中有两位访客的消息](docs/images/chat.svg)
+![所有者和两位访客在一个正在功能分支中工作的代理的屏幕旁边聊天](docs/images/chat-demo.svg)
 
 - 有未读消息时，标题行显示 `chat N`，会话所在行则为其房间显示 `+N`。在你打开聊天之前，其他一切都不会改变。
 - `c` 打开所选会话的房间，并让输入框获得焦点：终端宽度至少 120 列时显示在它的屏幕旁边，否则代替屏幕显示。`enter` 发送，`↑`/`↓` 选择另一个会话，聊天随之切换，`esc` 关闭聊天。聊天打开期间，其他每个按键都用于输入，因此数字永远不会回答对话框。

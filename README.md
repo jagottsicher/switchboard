@@ -1111,7 +1111,7 @@ You and your guests can write to each other without leaving the overview. Every 
 room for everyone who may see it, and each guest has a direct room with you. Chat is for people
 only: nothing in it is typed into a session, and agents do not read it.
 
-![The chat of billing-api beside the screen of the session, with messages of two guests](docs/images/chat.svg)
+![The owner and two guests chat beside the screen of an agent at work in a feature branch](docs/images/chat-demo.svg)
 
 - The title line shows `chat N` when messages are unread, and the row of a session `+N` for its
   room. Nothing else changes until you open the chat.

@@ -3,7 +3,9 @@
 package tui
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -358,4 +360,58 @@ func colorize(lines []string) []string {
 		}
 	}
 	return out
+}
+
+// cellRun is a run of cells of one style in a row of the frames that writeCells writes.
+type cellRun struct {
+	X     int    `json:"x"`
+	Text  string `json:"text"`
+	FG    string `json:"fg,omitempty"`
+	Bold  bool   `json:"bold,omitempty"`
+	Faint bool   `json:"faint,omitempty"`
+}
+
+type cellFrame struct {
+	MS   int         `json:"ms"`
+	Rows [][]cellRun `json:"rows"`
+}
+
+// writeCells writes frames as the cells of a cols×rows terminal, as JSON, for the GIF tool in
+// tools/demogif, which needs no parser of escape sequences that way.
+func writeCells(path string, frames []frame, cols, rows int) error {
+	out := struct {
+		Cols   int         `json:"cols"`
+		Rows   int         `json:"rows"`
+		BG     string      `json:"bg"`
+		FG     string      `json:"fg"`
+		Frames []cellFrame `json:"frames"`
+	}{Cols: cols, Rows: rows, BG: "#1e1e1e", FG: "#d4d4d4"}
+	for _, f := range frames {
+		cf := cellFrame{MS: int(f.dur / time.Millisecond)}
+		for y, row := range parseANSI(f.view) {
+			if y >= rows {
+				break
+			}
+			var runs []cellRun
+			for x := 0; x < len(row) && x < cols; {
+				j := x
+				var text strings.Builder
+				for j < len(row) && j < cols && row[j].fg == row[x].fg && row[j].bold == row[x].bold && row[j].faint == row[x].faint {
+					text.WriteRune(row[j].r)
+					j++
+				}
+				if strings.TrimSpace(text.String()) != "" {
+					runs = append(runs, cellRun{X: x, Text: text.String(), FG: row[x].fg, Bold: row[x].bold, Faint: row[x].faint})
+				}
+				x = j
+			}
+			cf.Rows = append(cf.Rows, runs)
+		}
+		out.Frames = append(out.Frames, cf)
+	}
+	data, err := json.Marshal(out)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o644)
 }

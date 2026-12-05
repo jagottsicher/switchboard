@@ -5,7 +5,9 @@
 //
 //	go test -tags demo ./internal/tui -run 'TestDemo|TestScreenshots' -count=1
 //
-// which writes docs/images/demo.svg, overview.svg and guest.svg. With DEMO_DEBUG=1, TestDemo logs
+// which writes docs/images/demo.svg, chat-demo.svg, overview.svg, guest.svg and chat.svg.
+// scripts/chat-demo-gif.sh also makes docs/images/chat-demo.gif from the frames of the chat
+// demo, for places that change SVGs on upload. With DEMO_DEBUG=1, TestDemo logs
 // the selected session and the footer of every frame; with DEMO_FRAMES=DIR, it also writes every
 // frame as a picture of its own into DIR, to look at one scene.
 package tui
