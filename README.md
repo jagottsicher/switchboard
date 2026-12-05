@@ -533,6 +533,9 @@ switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts,
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
+switchboard chat clear ROOM                     # hide the messages of a room from yourself
+switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION` is the full screen ID (`12345.name`), the PID, or a unique session name. For a session
@@ -1116,10 +1119,18 @@ only: nothing in it is typed into a session, and agents do not read it.
   terminal is at least 120 columns wide, in its place otherwise. `enter` sends, `↑`/`↓` select
   another session and the chat follows it, and `esc` closes the chat. While the chat is open,
   every other key types, so a digit never answers a dialog.
+- A line that starts with `/` is a command and is not sent; `tab` completes its name, and `//`
+  sends a line that starts with `/`. Everyone can use `/help`, which lists the commands, `/clear`,
+  which hides the messages of the room from you while the others still see them, and `/who`,
+  which lists who may read the room and who of them is online. Only you, the owner, can use
+  `/reset`, which clears the room and its files for everyone after a second `/reset` and leaves a
+  note that you did, `/file PATH`, which shares a file, and `/save [NAME]`, which saves a shared
+  file, the newest one without `NAME`, into the directory of the overview.
 - `C` opens the direct rooms: you with each guest, a guest with you. `tab` picks the person.
 - `PgUp`/`PgDn` scroll the chat while it is open.
-- Names have colors that no status uses, given in the order people first wrote in a room; your
-  own name is bold. Guests see the owner marked as `(owner)`.
+- Names are bold and have colors that no status uses, given in the order people first wrote in a
+  room: muted, light colors on terminals with true color, the nearest of 256 colors, or the light
+  basic colors on terminals with 16. Guests see the owner marked as `(owner)`.
 
 Guests see the rooms of the sessions shared with them, whether to view, send or attach, and no
 others; a share taken back closes its room at once. Every message of a guest is in the guest log.
@@ -1129,11 +1140,23 @@ be given the same name.
 On the command line, `switchboard chat` lists the rooms with unread counts, `chat ROOM` prints a
 room (a session, or `@NAME` for a direct room) and `chat post` writes. `chat send-file` shares a
 file of up to 25 MB, which readers see with its name and size; `chat save ID` copies it into a
-directory of yours and never overwrites a file. Guests cannot download files yet.
+directory of yours and never overwrites a file. Guests cannot download files yet. `chat clear`,
+`chat reset` (which asks first, unless `--yes` is given) and `chat who` do what the commands of
+the same names do. Every reset is in the guest log.
 
-Messages are kept in `chat/` in the state directory, up to 1000 per room for 30 days, and each
-person can write 30 messages a minute to a room. The chat is between the people of one machine;
-its rooms are not shared with other hosts.
+Messages are kept in `chat/` in the state directory, up to 1000 per room for 30 days. Older
+messages are no longer shown, and they are removed from the file when someone writes in the room.
+Other limits are set in the configuration; restart `switchboard serve --ssh` after changing them:
+
+```toml
+[chat]
+name = "dev"       # your name in the chat; defaults to your login name
+keep = 1000        # messages a room keeps; this is the default
+keep_days = 30     # days a room keeps messages; this is the default
+```
+
+Each person can write 30 messages a minute to a room. The chat is between the people of one
+machine; its rooms are not shared with other hosts.
 
 ## Known limitations
 

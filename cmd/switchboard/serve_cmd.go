@@ -105,6 +105,7 @@ func serveSSH(cmd *cobra.Command, listen string) error {
 	if err != nil {
 		return err
 	}
+	chatStore.SetRetention(cfg.Chat.Keep, cfg.Chat.KeepFor())
 	srv, err := guestserver.New(guestserver.Options{
 		HostKey: keyPath, GuestsFile: guestsPath, StateDir: stateDir,
 		Local: host.NewLocal(), Name: machineName(), Log: logger,

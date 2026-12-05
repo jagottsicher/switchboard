@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -494,6 +494,9 @@ switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts,
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
+switchboard chat clear ROOM                     # hide the messages of a room from yourself
+switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION`은 전체 screen ID(`12345.name`), PID, 또는 고유한 세션 이름입니다. 설정된 호스트의 세션이라면 앞에
@@ -1045,10 +1048,17 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
   옆에, 그렇지 않으면 화면 대신 표시됩니다. `enter`는 메시지를 보내고, `↑`/`↓`는 다른 세션을
   선택하며 채팅이 그 세션을 따라갑니다. `esc`는 채팅을 닫습니다. 채팅이 열려 있는 동안에는 그 밖의 모든 키가
   글자로 입력되므로, 숫자가 대화 상자에 응답하는 일은 없습니다.
+- `/`로 시작하는 줄은 명령이며 전송되지 않습니다. `tab`은 명령 이름을 완성하고, `//`는 `/`로 시작하는 줄을
+  그대로 보냅니다. `/help`(명령 목록), `/clear`(대화방의 메시지를 여러분에게서만 숨기며 다른 사람에게는 계속
+  보입니다), `/who`(대화방을 읽을 수 있는 사람과 그중 접속 중인 사람을 나열합니다)는 누구나 쓸 수 있습니다.
+  소유자인 여러분만 `/reset`(두 번째 `/reset` 후에 대화방과 그 파일을 모두에게서 지우며, 여러분이 그렇게 했다는
+  메모를 남깁니다), `/file PATH`(파일 공유), `/save [NAME]`(공유된 파일을 개요 화면의 디렉터리에 저장하며,
+  `NAME`이 없으면 가장 최근 파일을 저장합니다)를 쓸 수 있습니다.
 - `C`는 일대일 대화방을 엽니다. 여러분은 각 게스트와, 게스트는 여러분과 대화합니다. `tab`으로 상대를 고릅니다.
 - 채팅이 열려 있는 동안 `PgUp`/`PgDn`으로 채팅을 스크롤합니다.
-- 이름에는 어떤 상태에도 쓰이지 않는 색이 대화방에 처음 글을 쓴 순서대로 주어지며, 여러분 자신의 이름은 굵게
-  표시됩니다. 게스트에게는 소유자가 `(owner)`로 표시됩니다.
+- 이름은 굵게 표시되며, 어떤 상태에도 쓰이지 않는 색이 대화방에 처음 글을 쓴 순서대로 주어집니다. 트루 컬러
+  터미널에서는 밝고 차분한 색, 256색 터미널에서는 가장 가까운 색, 16색 터미널에서는 밝은 기본색이 쓰입니다.
+  게스트에게는 소유자가 `(owner)`로 표시됩니다.
 
 게스트는 자신에게 공유된 세션의 대화방을 볼 수 있으며(view, send, attach 중 어느 권한이든), 그 밖의 대화방은 볼
 수 없습니다. 공유를 철회하면 그 대화방은 즉시 닫힙니다. 게스트가 쓴 모든 메시지는 게스트 로그에 남습니다.
@@ -1058,11 +1068,23 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 명령줄에서는 `switchboard chat`이 대화방과 읽지 않은 메시지 수를 나열하고, `chat ROOM`은 대화방(세션, 또는
 일대일 대화방이면 `@NAME`)을 출력하며, `chat post`는 글을 씁니다. `chat send-file`은 최대 25 MB의 파일을
 공유하며, 읽는 사람에게는 파일 이름과 크기가 표시됩니다. `chat save ID`는 파일을 여러분의 디렉터리로 복사하며,
-기존 파일을 덮어쓰지 않습니다. 게스트는 아직 파일을 내려받을 수 없습니다.
+기존 파일을 덮어쓰지 않습니다. 게스트는 아직 파일을 내려받을 수 없습니다. `chat clear`, `chat reset`(`--yes`를
+지정하지 않으면 먼저 확인을 요청합니다), `chat who`는 같은 이름의 명령과 같은 일을 합니다. 모든 초기화는 게스트
+로그에 남습니다.
 
-메시지는 상태 디렉터리의 `chat/`에 대화방마다 최대 1000개까지 30일 동안 보관되며, 각 사람은 한 대화방에 1분에
-30개까지 메시지를 쓸 수 있습니다. 채팅은 한 머신의 사람들 사이에서만 이루어지며, 대화방은 다른 호스트와
-공유되지 않습니다.
+메시지는 상태 디렉터리의 `chat/`에 대화방마다 최대 1000개까지 30일 동안 보관됩니다. 그보다 오래된 메시지는 더 이상
+표시되지 않으며, 누군가 그 대화방에 글을 쓰면 파일에서 삭제됩니다. 그 밖의 제한은 설정에서 지정하며, 값을 바꾼 뒤에는
+`switchboard serve --ssh`를 다시 시작하세요.
+
+```toml
+[chat]
+name = "dev"       # your name in the chat; defaults to your login name
+keep = 1000        # messages a room keeps; this is the default
+keep_days = 30     # days a room keeps messages; this is the default
+```
+
+각 사람은 한 대화방에 1분에 30개까지 메시지를 쓸 수 있습니다. 채팅은 한 머신의 사람들 사이에서만 이루어지며,
+대화방은 다른 호스트와 공유되지 않습니다.
 
 ## 알려진 제한 사항
 

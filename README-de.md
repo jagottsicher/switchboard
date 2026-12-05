@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -563,6 +563,9 @@ switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts,
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
+switchboard chat clear ROOM                     # hide the messages of a room from yourself
+switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION` ist die vollständige screen-ID (`12345.name`), die PID oder ein eindeutiger
@@ -1186,11 +1189,20 @@ ist nur für Menschen: Nichts darin wird in eine Session getippt, und Agenten le
   wenn das Terminal mindestens 120 Spalten breit ist, sonst an seiner Stelle. `enter` sendet,
   `↑`/`↓` wählen eine andere Session, der der Chat folgt, und `esc` schließt den Chat. Solange der
   Chat offen ist, tippt jede andere Taste, sodass eine Ziffer nie einen Dialog beantwortet.
+- Eine Zeile, die mit `/` beginnt, ist ein Befehl und wird nicht gesendet; `tab` vervollständigt
+  seinen Namen, und `//` sendet eine Zeile, die mit `/` beginnt. Alle können `/help` nutzen, das
+  die Befehle auflistet, `/clear`, das die Nachrichten des Raums vor dir verbirgt, während die
+  anderen sie weiter sehen, und `/who`, das auflistet, wer den Raum lesen darf und wer davon online
+  ist. Nur du als Besitzer kannst `/reset` nutzen, das den Raum und seine Dateien nach einem
+  zweiten `/reset` für alle leert und einen Hinweis hinterlässt, dass du es getan hast, außerdem
+  `/file PATH`, das eine Datei teilt, und `/save [NAME]`, das eine geteilte Datei, ohne `NAME` die
+  neueste, im Verzeichnis der Übersicht speichert.
 - `C` öffnet die direkten Räume: du mit jedem Gast, ein Gast mit dir. `tab` wählt die Person.
 - `PgUp`/`PgDn` scrollen den Chat, solange er offen ist.
-- Namen haben Farben, die kein Status verwendet, vergeben in der Reihenfolge, in der Leute zuerst
-  in einem Raum geschrieben haben; dein eigener Name ist fett. Gäste sehen den Besitzer als
-  `(owner)` markiert.
+- Namen sind fett und haben Farben, die kein Status verwendet, vergeben in der Reihenfolge, in der
+  Leute zuerst in einem Raum geschrieben haben: helle, matte Farben auf Terminals mit True Color,
+  die nächstliegende von 256 Farben oder die hellen Grundfarben auf Terminals mit 16. Gäste sehen
+  den Besitzer als `(owner)` markiert.
 
 Gäste sehen die Räume der Sessions, die für sie freigegeben sind, ob zum Zusehen, Senden oder
 Anhängen, und keine anderen; eine zurückgenommene Freigabe schließt ihren Raum sofort. Jede
@@ -1201,11 +1213,24 @@ Auf der Kommandozeile listet `switchboard chat` die Räume mit der Zahl ungelese
 auf, `chat ROOM` gibt einen Raum aus (eine Session oder `@NAME` für einen direkten Raum), und
 `chat post` schreibt. `chat send-file` teilt eine Datei von bis zu 25 MB, die Leser mit Namen und
 Größe sehen; `chat save ID` kopiert sie in ein Verzeichnis deiner Wahl und überschreibt nie eine
-Datei. Gäste können noch keine Dateien herunterladen.
+Datei. Gäste können noch keine Dateien herunterladen. `chat clear`, `chat reset` (das vorher
+nachfragt, außer mit `--yes`) und `chat who` tun dasselbe wie die gleichnamigen Befehle. Jedes
+Zurücksetzen steht im Gastprotokoll.
 
-Nachrichten werden in `chat/` im State-Verzeichnis aufbewahrt, bis zu 1000 pro Raum für 30 Tage,
-und jede Person kann 30 Nachrichten pro Minute in einen Raum schreiben. Der Chat findet zwischen
-den Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt.
+Nachrichten werden in `chat/` im State-Verzeichnis aufbewahrt, bis zu 1000 pro Raum für 30 Tage.
+Ältere Nachrichten werden nicht mehr angezeigt und aus der Datei entfernt, sobald jemand im Raum
+schreibt. Andere Grenzen legst du in der Konfiguration fest; starte `switchboard serve --ssh`
+nach einer Änderung neu:
+
+```toml
+[chat]
+name = "dev"       # your name in the chat; defaults to your login name
+keep = 1000        # messages a room keeps; this is the default
+keep_days = 30     # days a room keeps messages; this is the default
+```
+
+Jede Person kann 30 Nachrichten pro Minute in einen Raum schreiben. Der Chat findet zwischen den
+Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt.
 
 ## Bekannte Einschränkungen
 

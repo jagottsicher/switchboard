@@ -29,9 +29,20 @@ const chatSplitWidth = 120
 // chatLoadMessages is how many messages of a room the overview reads.
 const chatLoadMessages = 300
 
-// namePalette colors the names of the writers of a room. None of them is a color of a status,
-// so that a name never looks like one.
-var namePalette = []string{"170", "178", "99", "73", "168", "180", "133", "144"}
+// namePalette colors the names of the writers of a room: muted, light colors for terminals with
+// true color, the nearest of 256 colors, and the light basic colors for terminals with 16. The
+// orange, green and blue of the statuses are left out, so that a name never looks like one. The
+// set is the one breakthrough gives the authors of commits.
+var namePalette = []lipgloss.CompleteColor{
+	{TrueColor: "#f7a2a2", ANSI256: "217", ANSI: "9"},  // rose
+	{TrueColor: "#bfbf0f", ANSI256: "142", ANSI: "11"}, // olive yellow
+	{TrueColor: "#10cdcd", ANSI256: "44", ANSI: "14"},  // teal
+	{TrueColor: "#cfa8f7", ANSI256: "183", ANSI: "13"}, // purple
+	{TrueColor: "#85bdf5", ANSI256: "111", ANSI: "12"}, // light blue
+	{TrueColor: "#f79dca", ANSI256: "218", ANSI: "13"}, // pink
+	{TrueColor: "#11d472", ANSI256: "42", ANSI: "14"},  // green teal
+	{TrueColor: "#b2b2f8", ANSI256: "147", ANSI: "12"}, // blue purple
+}
 
 // chatGuestNames returns the names of the guests of this machine, the people the owner can
 // chat with directly. Swappable for tests.
@@ -69,6 +80,10 @@ type chatPane struct {
 	room   string // the room msgs belong to
 	msgs   []chat.Msg
 	scroll int // messages scrolled up
+	// notice is what a command shows below the messages, until the next message or room.
+	notice []string
+	// confirmReset is the room a first /reset asked about; a second one clears it.
+	confirmReset string
 
 	unread  map[string]int
 	changed time.Time // of the store, when it was last read
@@ -219,7 +234,7 @@ func (m *Model) chatLoad(force bool) tea.Cmd {
 			res.room, room = "", ""
 		}
 		if room != "" {
-			msgs, err := store.Read(room, chatLoadMessages)
+			msgs, err := store.ReadFor(me, room, chatLoadMessages)
 			if err != nil {
 				res.err = err
 			} else {
@@ -284,6 +299,7 @@ func (m *Model) chatOpen(direct bool) tea.Cmd {
 // chatClose closes the chat; what was typed stays for the next time.
 func (m *Model) chatClose() {
 	m.chat.open, m.chat.focus = false, false
+	m.chat.notice, m.chat.confirmReset = nil, ""
 	m.chat.input.Blur()
 	if m.mode == modeChat {
 		m.mode = modeList
@@ -296,6 +312,7 @@ func (m *Model) chatRoomChanged() tea.Cmd {
 		return nil
 	}
 	m.chat.msgs, m.chat.room, m.chat.scroll = nil, "", 0
+	m.chat.notice, m.chat.confirmReset = nil, ""
 	return m.chatLoad(true)
 }
 
@@ -314,6 +331,14 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if text == "" {
 			return m, nil
 		}
+		if strings.HasPrefix(text, "/") && !strings.HasPrefix(text, "//") {
+			return m.chatRun(text)
+		}
+		// "//" sends a line that starts with "/".
+		if strings.HasPrefix(text, "//") {
+			text = text[1:]
+		}
+		m.chat.notice, m.chat.confirmReset = nil, ""
 		room := m.chatRoom()
 		if room == "" {
 			m.setStatus("There is no room to write to.", true)
@@ -343,6 +368,10 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.chat.scroll = max(m.chat.scroll-5, 0)
 		return m, nil
 	case tea.KeyTab, tea.KeyShiftTab:
+		if v := m.chat.input.Value(); msg.Type == tea.KeyTab && strings.HasPrefix(v, "/") && !strings.Contains(v, " ") {
+			m.chatComplete()
+			return m, nil
+		}
 		if m.chat.direct && len(m.chat.people) > 1 {
 			i := slices.Index(m.chat.people, m.chat.peer)
 			step := 1
@@ -351,6 +380,7 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 			m.chat.peer = m.chat.people[(i+step+len(m.chat.people))%len(m.chat.people)]
 			m.chat.msgs, m.chat.room, m.chat.scroll = nil, "", 0
+			m.chat.notice, m.chat.confirmReset = nil, ""
 			return m, m.chatLoad(true)
 		}
 		return m, nil
@@ -472,6 +502,12 @@ func (m Model) chatLines(rows, width int) []string {
 			lines = append(lines, m.chatMessage(msg, colors, width)...)
 		}
 	}
+	// Notices are wrapped, not cut, so that a path someone must find is shown whole.
+	for _, l := range m.chat.notice {
+		for _, w := range strings.Split(ansi.Hardwrap(l, width, true), "\n") {
+			lines = append(lines, fit(styleDim.Render(w), width))
+		}
+	}
 	if len(lines) > body {
 		lines = lines[len(lines)-body:]
 	}
@@ -496,15 +532,15 @@ func (m Model) chatLines(rows, width int) []string {
 
 // nameColors assigns the colors of namePalette to the writers of msgs in the order of their
 // first message, so that the people of one room get different colors as far as there are
-// colors. The user's own name gets none: it is shown in bold.
+// colors. Every name is bold as well, the user's own too, so that names stand out from the text.
 func nameColors(msgs []chat.Msg, me string) map[string]lipgloss.Style {
 	colors := map[string]lipgloss.Style{}
 	for _, m := range msgs {
 		k := string(m.Role) + ":" + m.From
-		if _, ok := colors[k]; ok || m.From == me {
+		if _, ok := colors[k]; ok {
 			continue
 		}
-		colors[k] = lipgloss.NewStyle().Foreground(lipgloss.Color(namePalette[len(colors)%len(namePalette)]))
+		colors[k] = lipgloss.NewStyle().Bold(true).Foreground(namePalette[len(colors)%len(namePalette)])
 	}
 	return colors
 }
@@ -515,11 +551,8 @@ func nameColors(msgs []chat.Msg, me string) map[string]lipgloss.Style {
 func (m Model) chatMessage(msg chat.Msg, colors map[string]lipgloss.Style, width int) []string {
 	name := msg.From
 	style, ok := colors[string(msg.Role)+":"+msg.From]
-	if msg.From == m.chat.me && msg.Role == m.chat.role {
-		style, ok = styleSelected, true
-	}
 	if !ok {
-		style = lipgloss.NewStyle()
+		style = styleSelected
 	}
 	head := style.Render(name)
 	if msg.Role == chat.RoleOwner && m.chat.role == chat.RoleGuest {
@@ -527,10 +560,17 @@ func (m Model) chatMessage(msg chat.Msg, colors map[string]lipgloss.Style, width
 	}
 	text := msg.Text
 	if msg.File != nil {
-		text = styleDim.Render(fmt.Sprintf("file: %s (%s)", msg.File.Name, sizeText(msg.File.Size)))
+		file := fmt.Sprintf("file: %s (%s)", msg.File.Name, sizeText(msg.File.Size))
+		if m.chatIsOwner() {
+			file += " · /save " + msg.File.Name
+		}
+		text = styleDim.Render(file)
 	}
 	const indent = 6
 	stamp := styleDim.Render(msg.Time.Local().Format("15:04")) + " "
+	if msg.Event == chat.EventReset {
+		return []string{fit(stamp+styleDim.Render(msg.From+" cleared the chat"), width)}
+	}
 	room := max(width-indent, 4)
 	var out []string
 	for i, para := range strings.Split(text, "\n") {
@@ -562,7 +602,7 @@ func sizeText(n int64) string {
 
 // chatFooter returns the keys of the footer while the chat input is focused.
 func (m Model) chatFooter() string {
-	keys := [][2]string{{"esc", "close"}, {"enter", "send"}, {"pgup/pgdn", "scroll"}}
+	keys := [][2]string{{"esc", "close"}, {"enter", "send"}, {"/help", "commands"}, {"pgup/pgdn", "scroll"}}
 	if !m.chat.direct {
 		keys = append(keys, [2]string{"↑↓", "session"})
 	}

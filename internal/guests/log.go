@@ -27,6 +27,7 @@ const (
 	EventAttach     = "attach"     // a guest attached to a session
 	EventDetach     = "detach"     // a guest detached from a session
 	EventChat       = "chat"       // a guest wrote in the chat
+	EventChatReset  = "chat-reset" // the owner cleared a chat room for everyone
 	EventServer     = "server"     // the server started or stopped
 )
 

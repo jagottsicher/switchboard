@@ -151,12 +151,11 @@ func TestRateLimitAndRetention(t *testing.T) {
 		t.Error(err)
 	}
 
-	// Old messages go, and a long room is cut back to Keep.
-	oldKeep := Keep
-	Keep = 5
-	t.Cleanup(func() { Keep = oldKeep })
+	// Old messages go, and a long room is cut back to what it keeps.
+	const Keep = 5
+	s.SetRetention(Keep, 0)
 	RateLimit = 1000
-	now = now.Add(KeepFor + time.Hour)
+	now = now.Add(DefaultKeepFor + time.Hour)
 	for i := range Keep + keepSlack + 1 {
 		now = now.Add(time.Millisecond)
 		if _, err := s.Post(room, "jens", RoleOwner, fmt.Sprint("n", i)); err != nil {
@@ -317,5 +316,138 @@ func TestConcurrentPostsFromProcesses(t *testing.T) {
 func TestOwnerNameHasNoPlus(t *testing.T) {
 	if got := OwnerName("a+b"); got != "a-b" || ValidRoom(DirectRoom(got, "anna")) != nil {
 		t.Errorf("OwnerName(a+b) = %q", got)
+	}
+}
+
+func TestRetentionIsSetPerStoreAndHidesOldMessages(t *testing.T) {
+	s := testStore(t)
+	room := SessionRoom("1.a")
+	now := time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC)
+	s.now = func() time.Time { return now }
+	s.SetRetention(0, 2*24*time.Hour)
+	if s.keep != DefaultKeep || s.keepFor != 2*24*time.Hour {
+		t.Fatalf("retention %d %v", s.keep, s.keepFor)
+	}
+	if _, err := s.Post(room, "jens", RoleOwner, "old"); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(24 * time.Hour)
+	if _, err := s.Post(room, "jens", RoleOwner, "new"); err != nil {
+		t.Fatal(err)
+	}
+	// Nobody posts any more: the old message is hidden when it is too old, still in the file.
+	now = now.Add(36 * time.Hour)
+	msgs, err := s.Read(room, 0)
+	if err != nil || len(msgs) != 1 || msgs[0].Text != "new" {
+		t.Errorf("read %+v %v", msgs, err)
+	}
+	if n, _ := s.Unread("anna", []string{room}); n[room] != 1 {
+		t.Errorf("unread %v", n)
+	}
+	// Another store of the same directory with other values reads by its own.
+	other, _ := Open(s.Dir())
+	other.now = s.now
+	if msgs, _ := other.Read(room, 0); len(msgs) != 2 {
+		t.Errorf("default retention read %d messages", len(msgs))
+	}
+}
+
+func TestClearIsForOneReader(t *testing.T) {
+	s := testStore(t)
+	room := SessionRoom("1.a")
+	for _, text := range []string{"one", "two"} {
+		if _, err := s.Post(room, "anna", RoleGuest, text); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.Clear("jens", room); err != nil {
+		t.Fatal(err)
+	}
+	if msgs, _ := s.ReadFor("jens", room, 0); len(msgs) != 0 {
+		t.Errorf("jens still sees %+v", msgs)
+	}
+	if n, _ := s.Unread("jens", []string{room}); n[room] != 0 {
+		t.Errorf("cleared messages are unread: %v", n)
+	}
+	if msgs, _ := s.ReadFor("anna", room, 0); len(msgs) != 2 {
+		t.Errorf("anna sees %d messages", len(msgs))
+	}
+	s.Post(room, "anna", RoleGuest, "three")
+	if msgs, _ := s.ReadFor("jens", room, 0); len(msgs) != 1 || msgs[0].Text != "three" {
+		t.Errorf("after a new message jens sees %+v", msgs)
+	}
+	// Clearing is not a room: the room list stays as it was.
+	if rooms, _ := s.Rooms(); len(rooms) != 1 {
+		t.Errorf("rooms %v", rooms)
+	}
+	// An empty room has nothing to clear.
+	if err := s.Clear("jens", SessionRoom("2.b")); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestResetClearsForEveryone(t *testing.T) {
+	s := testStore(t)
+	room, other := SessionRoom("1.a"), SessionRoom("2.b")
+	s.Post(room, "anna", RoleGuest, "hello")
+	src := filepath.Join(t.TempDir(), "notes.txt")
+	os.WriteFile(src, []byte("notes"), 0o600)
+	shared, err := s.PostFile(room, "jens", RoleOwner, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept, err := s.PostFile(other, "jens", RoleOwner, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.MarkRead("anna", room, shared.ID)
+	before := s.Changed()
+	time.Sleep(10 * time.Millisecond)
+
+	m, err := s.Reset(room, "jens")
+	if err != nil {
+		t.Fatal(err)
+	}
+	msgs, _ := s.Read(room, 0)
+	if len(msgs) != 1 || msgs[0].Event != EventReset || msgs[0].From != "jens" || msgs[0].Role != RoleOwner || msgs[0].ID != m.ID {
+		t.Fatalf("after reset %+v", msgs)
+	}
+	if m.ID <= shared.ID {
+		t.Errorf("the reset message %q does not sort after %q", m.ID, shared.ID)
+	}
+	// The others learn about it as about any new message.
+	if n, _ := s.Unread("anna", []string{room}); n[room] != 1 {
+		t.Errorf("unread for anna %v", n)
+	}
+	if !s.Changed().After(before) {
+		t.Error("Changed did not move")
+	}
+	// The file of the room is gone, the one of the other room stays.
+	if _, _, _, err := s.FilePath(shared.ID); err == nil {
+		t.Error("the shared file of the cleared room is still there")
+	}
+	if _, _, _, err := s.FilePath(kept.ID); err != nil {
+		t.Errorf("the file of the other room: %v", err)
+	}
+	if _, err := s.Reset("bad", "jens"); err == nil {
+		t.Error("reset of an invalid room")
+	}
+}
+
+func TestReadShowsNoMoreThanTheRoomKeeps(t *testing.T) {
+	s := testStore(t)
+	room := SessionRoom("1.a")
+	s.SetRetention(5, 0)
+	for i := range 10 {
+		if _, err := s.Post(room, "jens", RoleOwner, fmt.Sprint("m", i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	msgs, err := s.Read(room, 0)
+	if err != nil || len(msgs) != 5 || msgs[0].Text != "m5" || msgs[4].Text != "m9" {
+		t.Errorf("read %d messages, %+v, %v", len(msgs), msgs, err)
+	}
+	if n, _ := s.Unread("anna", []string{room}); n[room] != 5 {
+		t.Errorf("unread %v", n)
 	}
 }

@@ -9,6 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
 
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/guests"
@@ -38,7 +39,7 @@ func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 		switch msg := msg.(type) {
 		case tea.BatchMsg:
 			queue = append(queue, msg...)
-		case chatLoadedMsg, chatPostedMsg:
+		case chatLoadedMsg, chatPostedMsg, chatDoneMsg:
 			var next tea.Cmd
 			m, next = update(t, m, msg)
 			queue = append(queue, next)
@@ -52,9 +53,20 @@ func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 func chatModel(t *testing.T, width int) (Model, *chat.Store) {
 	t.Helper()
 	setup(t)
-	orig := chatGuestNames
+	orig, origViewers, origAudit, origDir := chatGuestNames, chatViewers, chatAudit, chatWorkDir
 	chatGuestNames = func() []string { return []string{"anna"} }
-	t.Cleanup(func() { chatGuestNames = orig })
+	chatViewers = func() (func(string) []string, error) {
+		return func(session string) []string {
+			if session == "1.a" {
+				return []string{"anna", "tom"}
+			}
+			return nil
+		}, nil
+	}
+	chatAudit = func(room, me string) { t.Errorf("audit of %s by %s without a test that expects it", room, me) }
+	work := t.TempDir()
+	chatWorkDir = func() (string, error) { return work, nil }
+	t.Cleanup(func() { chatGuestNames, chatViewers, chatAudit, chatWorkDir = orig, origViewers, origAudit, origDir })
 	store, err := chat.Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -247,25 +259,36 @@ func TestChatLayout(t *testing.T) {
 func TestChatNameColorsAreStable(t *testing.T) {
 	msgs := []chat.Msg{{From: "anna", Role: chat.RoleGuest}, {From: "jens", Role: chat.RoleOwner}, {From: "bob", Role: chat.RoleGuest}, {From: "anna", Role: chat.RoleGuest}}
 	c := nameColors(msgs, "jens")
-	if len(c) != 2 {
+	if len(c) != 3 {
 		t.Fatalf("%d colors", len(c))
 	}
-	a, b := c["guest:anna"].GetForeground(), c["guest:bob"].GetForeground()
-	if a == b {
-		t.Error("two people got the same color")
+	// Every name, also the user's own, is bold and has a color of its own.
+	seen := map[lipgloss.TerminalColor]string{}
+	for k, style := range c {
+		if !style.GetBold() {
+			t.Errorf("%s is not bold", k)
+		}
+		if other, ok := seen[style.GetForeground()]; ok {
+			t.Errorf("%s and %s got the same color", k, other)
+		}
+		seen[style.GetForeground()] = k
 	}
+	a := c["guest:anna"].GetForeground()
 	if again := nameColors(msgs, "jens"); again["guest:anna"].GetForeground() != a {
 		t.Error("colors change between draws")
 	}
 	for _, color := range namePalette {
+		if color.TrueColor == "" || color.ANSI256 == "" || color.ANSI == "" {
+			t.Errorf("name color %+v lacks a level", color)
+		}
 		for st, style := range statusStyles {
-			if fg, ok := style.GetForeground().(lipgloss.Color); ok && string(fg) == color {
-				t.Errorf("name color %s is the color of status %s", color, st)
+			if fg, ok := style.GetForeground().(lipgloss.Color); ok && (string(fg) == color.ANSI256 || string(fg) == color.ANSI) {
+				t.Errorf("name color %+v is the color of status %s", color, st)
 			}
 		}
 		for _, style := range []lipgloss.Style{styleError, styleGuests, styleLimitWarning} {
-			if fg, ok := style.GetForeground().(lipgloss.Color); ok && string(fg) == color {
-				t.Errorf("name color %s is a color of the overview", color)
+			if fg, ok := style.GetForeground().(lipgloss.Color); ok && (string(fg) == color.ANSI256 || string(fg) == color.ANSI) {
+				t.Errorf("name color %+v is a color of the overview", color)
 			}
 		}
 	}
@@ -417,5 +440,58 @@ func TestChatRoomsKeyIgnoresOrder(t *testing.T) {
 	m.chatLoad(false)
 	if m.chat.roomsKey != key {
 		t.Errorf("key changed with the order: %q -> %q", key, m.chat.roomsKey)
+	}
+}
+
+func TestChatShowsAResetAndHidesWhatIClearedOnly(t *testing.T) {
+	m, store := chatModel(t, 100)
+	room := chat.SessionRoom("1.a")
+	store.Post(room, "anna", chat.RoleGuest, "old news")
+	m, cmd := update(t, m, key("c"))
+	m = drain(t, m, cmd)
+	if !strings.Contains(ansi.Strip(m.View()), "old news") {
+		t.Fatalf("not shown:\n%s", ansi.Strip(m.View()))
+	}
+	// Cleared by the owner elsewhere (the command line): hidden here too.
+	if err := store.Clear("jens", room); err != nil {
+		t.Fatal(err)
+	}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	m.chat.changed = time.Time{}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	if v := ansi.Strip(m.View()); strings.Contains(v, "old news") {
+		t.Errorf("a cleared message is shown:\n%s", v)
+	}
+	if _, err := store.Reset(room, "jens"); err != nil {
+		t.Fatal(err)
+	}
+	m, cmd = update(t, m, tickMsg{})
+	m = drain(t, m, cmd)
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens cleared the chat") || strings.Contains(v, "jens: ") {
+		t.Errorf("the reset is not shown as such:\n%s", v)
+	}
+}
+
+// Each terminal gets the colors it can show: true color, 256 colors, or the 16 basic ones.
+func TestChatNameColorsFollowTheTerminal(t *testing.T) {
+	defer lipgloss.SetColorProfile(lipgloss.ColorProfile())
+	msgs := []chat.Msg{{From: "anna", Role: chat.RoleGuest}}
+	for profile, want := range map[termenv.Profile]string{
+		termenv.TrueColor: "38;2;247;162;162",
+		termenv.ANSI256:   "38;5;217",
+		termenv.ANSI:      "91",
+	} {
+		lipgloss.SetColorProfile(profile)
+		got := nameColors(msgs, "jens")["guest:anna"].Render("anna")
+		if !strings.Contains(got, want) || !strings.Contains(got, "1;") && !strings.Contains(got, "[1m") {
+			t.Errorf("profile %v: %q, want %s and bold", profile, got, want)
+		}
+	}
+	lipgloss.SetColorProfile(termenv.Ascii)
+	// Without colors, as with NO_COLOR, the overview has no styles at all.
+	if got := nameColors(msgs, "jens")["guest:anna"].Render("anna"); got != "anna" {
+		t.Errorf("without colors: %q", got)
 	}
 }

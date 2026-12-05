@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 586d98fa69e33cff75386a31cf8c9c491c890489. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -374,6 +374,9 @@ switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts,
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
+switchboard chat clear ROOM                     # hide the messages of a room from yourself
+switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION` 是完整的 screen ID（`12345.name`）、PID 或唯一的会话名。对于已配置主机上的会话，在前面加上主机名：
@@ -771,15 +774,25 @@ agent 转发以及没有终端的连接。停止响应的访客会被断开连�
 
 - 有未读消息时，标题行显示 `chat N`，会话所在行则为其房间显示 `+N`。在你打开聊天之前，其他一切都不会改变。
 - `c` 打开所选会话的房间，并让输入框获得焦点：终端宽度至少 120 列时显示在它的屏幕旁边，否则代替屏幕显示。`enter` 发送，`↑`/`↓` 选择另一个会话，聊天随之切换，`esc` 关闭聊天。聊天打开期间，其他每个按键都用于输入，因此数字永远不会回答对话框。
+- 以 `/` 开头的行是命令，不会被发送；`tab` 补全命令名，`//` 则发送一条以 `/` 开头的行。所有人都可以使用 `/help`（列出这些命令）、`/clear`（对你隐藏该房间的消息，其他人仍然可以看到）和 `/who`（列出谁可以阅读该房间，以及其中谁在线）。只有你这位所有者可以使用 `/reset`（再输入一次 `/reset` 后，为所有人清空该房间及其文件，并留下一条你执行了此操作的记录）、`/file PATH`（共享一个文件）和 `/save [NAME]`（把共享的文件保存到总览所在的目录中，不带 `NAME` 时保存最新的那个）。
 - `C` 打开私聊房间：你与每位访客，或访客与你。`tab` 选择这个人。
 - 聊天打开时，`PgUp`/`PgDn` 可以滚动聊天内容。
-- 名字带有任何状态都不使用的颜色，按各人在房间中首次发言的顺序分配；你自己的名字以粗体显示。访客看到的所有者会标记为 `(owner)`。
+- 名字以粗体显示，并带有任何状态都不使用的颜色，按各人在房间中首次发言的顺序分配：支持真彩色的终端上是明亮柔和的颜色，256 色终端上是最接近的颜色，16 色终端上是明亮的基本色。访客看到的所有者会标记为 `(owner)`。
 
 访客能看到与他们共享的会话的房间，无论共享的是 view、send 还是 attach，看不到其他房间；收回共享会立即关闭对应的房间。访客的每条消息都记录在访客日志中。你在聊天中的名字是配置中的 `[chat] name`，未设置时使用你的登录名，并且不能给任何访客起同样的名字。
 
-在命令行上，`switchboard chat` 列出房间及其未读数，`chat ROOM` 输出一个房间的内容（会话，或用 `@NAME` 表示私聊房间），`chat post` 用于写消息。`chat send-file` 共享一个最大 25 MB 的文件，读者会看到它的名称和大小；`chat save ID` 把它复制到你的某个目录中，并且从不覆盖已有文件。访客目前还不能下载文件。
+在命令行上，`switchboard chat` 列出房间及其未读数，`chat ROOM` 输出一个房间的内容（会话，或用 `@NAME` 表示私聊房间），`chat post` 用于写消息。`chat send-file` 共享一个最大 25 MB 的文件，读者会看到它的名称和大小；`chat save ID` 把它复制到你的某个目录中，并且从不覆盖已有文件。访客目前还不能下载文件。`chat clear`、`chat reset`（除非给出 `--yes`，否则会先询问）和 `chat who` 的作用与同名命令相同。每次 reset 都会记录在访客日志中。
 
-消息保存在状态目录的 `chat/` 中，每个房间最多 1000 条，保留 30 天；每个人在一个房间中每分钟最多可以写 30 条消息。聊天只在同一台机器上的人之间进行；它的房间不会与其他主机共享。
+消息保存在状态目录的 `chat/` 中，每个房间最多 1000 条，保留 30 天。更早的消息不再显示，并在有人在该房间写消息时从文件中删除。其他限制在配置中设置；修改后请重启 `switchboard serve --ssh`：
+
+```toml
+[chat]
+name = "dev"       # your name in the chat; defaults to your login name
+keep = 1000        # messages a room keeps; this is the default
+keep_days = 30     # days a room keeps messages; this is the default
+```
+
+每个人在一个房间中每分钟最多可以写 30 条消息。聊天只在同一台机器上的人之间进行；它的房间不会与其他主机共享。
 
 ## 已知限制
 
