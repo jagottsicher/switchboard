@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e39faffb85ff6ac07e0bcd82747486c9531d1f69. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 82c22166e5550ce5d73a1f3b80584bb2d9581463. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -343,6 +343,14 @@ sigue listando tus sesiones y lee el estado de la pantalla, pero:
 - `restore` no puede reanudar la conversación exacta y recurre a la última del directorio,
 - el estado es menos preciso; por ejemplo, un diálogo de permisos se detecta más tarde.
 
+Para Claude Code, además define `CLAUDE_CODE_DISABLE_MOUSE=1` en la sección `env` de
+`~/.claude/settings.json`, salvo que esa sección ya nombre la variable. De lo contrario, Claude Code
+activa el seguimiento del ratón y lo vuelve a activar una y otra vez, y dentro de screen cada
+movimiento del ratón llega entonces al agente como texto, por ejemplo `35;28;55M`. Los agentes que
+inicia switchboard reciben la variable de todos modos; el ajuste cubre los que inicias tú. `hooks
+uninstall` la deja en su sitio. Los agentes que ya se están ejecutando la toman cuando los vuelves
+a iniciar.
+
 Vuelve a ejecutarlo después de mover switchboard a otra ruta y siempre que estas funciones dejen de
 funcionar: los hooks contienen la ruta absoluta del binario, y una herramienta que reescribe el
 archivo de configuración puede eliminarlos. `switchboard hooks print` muestra lo que debe estar ahí.
@@ -467,8 +475,10 @@ enviar nada al programa, y lo vuelve a activar si la pulsas otra vez. Claude Cod
 mismo y lo vuelve a activar mientras se ejecuta, y screen 4 convierte sus informes de ratón en ese
 texto. Por eso, los agentes que inicia switchboard reciben `CLAUDE_CODE_DISABLE_MOUSE=1`, salvo que
 el comando o `-e` ya definan la variable. Para un agente iniciado de otra forma, `M` no puede
-mantener el seguimiento desactivado; inícialo con esa variable o defínela en la sección `env` de
-`~/.claude/settings.json`.
+mantener el seguimiento desactivado: `switchboard hooks install` define la variable en
+`~/.claude/settings.json` (consulta [Configurar los agentes](#configurar-los-agentes)), y el agente
+necesita reiniciarse para tomarla. Cuando `M` desactiva el ratón de un agente así, la línea de
+estado lo indica.
 
 `n` y `N` proponen el directorio en el que se inició la vista general; en otro host, el directorio
 padre del agente seleccionado allí, o el directorio personal. `tab` completa el directorio en ese
@@ -490,7 +500,8 @@ absoluta en la configuración (ver más abajo) o haciendo que `~/.profile` cargu
 nueva ventana recibe el tamaño de la terminal en la que se ejecuta la vista general, en lugar de los
 80×24 que screen da a una sesión desconectada, para que se muestre completa en la vista general y
 llene la terminal cuando te conectes. `switchboard new` hace lo mismo cuando se ejecuta en una
-terminal. La nueva sesión se selecciona en cuanto aparece. `~` representa el directorio personal en
+terminal. La nueva sesión se selecciona en cuanto aparece; si "agents only" (`a`) o el filtro la
+ocultarían, la vista general los desactiva y lo indica. `~` representa el directorio personal en
 ese host.
 
 Después del directorio, `n` pregunta por el comando del agente. Ofrece `claude` y
