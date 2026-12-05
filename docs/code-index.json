@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 84235,
-      "sha256": "cbab8cb6f704a6c201a372d52976d917b0b319b2d0519cb3b84ec99350a55c26"
+      "size": 84278,
+      "sha256": "e1232fb3586116e72c5ec5ecfe8ec57065478bdead247b6a17a84571ee17433a"
     },
     {
       "path": "README-es.md",
-      "size": 82592,
-      "sha256": "f0dd611fcc0bdfadce3cd33a8ae662fad3cf3ded3eb0e0f8e9032f330554dd50"
+      "size": 82634,
+      "sha256": "02bf27b87a1669bc358f4e18dde79b826840cbe2c4fa6eee08ef8fabb9eb51fd"
     },
     {
       "path": "README-fr.md",
-      "size": 86977,
-      "sha256": "37ed2ef8e5ec69745442db22e1c89faf365576c0171e2f3ace5b2e5f5718fb0e"
+      "size": 87017,
+      "sha256": "3e05b5471960e55bcd10d0ad23718e3561ef8931e89d08e5aef634b0bb3c7bee"
     },
     {
       "path": "README-ja.md",
-      "size": 104688,
-      "sha256": "11a52ba46dc5b79d57276a3d05522908b2a2f7c3a51163905c669908c3606a6d"
+      "size": 104745,
+      "sha256": "deb8bae801b5b639aa4c26585395d8f2e157e218c59daec73f0e91295c3ff394"
     },
     {
       "path": "README-ko.md",
-      "size": 92826,
-      "sha256": "c5f81f7eeb7e9182b60f62769070dbbc3e5bf7f57817e4ba40ec8c5269f7521b"
+      "size": 92873,
+      "sha256": "28cb8054ae4dd245b15397e25f7c8a6b6f586fa5d6e770054f104825c719f342"
     },
     {
       "path": "README-zh.md",
-      "size": 75879,
-      "sha256": "f65e4ec04952de4a65ce4f76a4e8fed06b7bbdcc98e5b74386ff63f529eab2ae"
+      "size": 75923,
+      "sha256": "275193266ff4cde7aea7d1faafeaebefe44c0d283322ee082344610e24657025"
     },
     {
       "path": "README.md",
-      "size": 74678,
-      "sha256": "839d450a505de973a0a5c5c2d22dfe7d4d09654568da2234dc55df84e4198e07"
+      "size": 74726,
+      "sha256": "c3804be36c362c34b39aa4f3c5ddcb7d26a138dd07d31b4398c9de3a18edcf38"
     },
     {
       "path": "SECURITY.md",
@@ -868,13 +868,13 @@
     },
     {
       "path": "internal/tui/chatcmd.go",
-      "size": 8594,
-      "sha256": "bf2cdc75cc3e752319654a21ae2582c2c90f6c2a823308feaa924f4e11ab5f20"
+      "size": 8752,
+      "sha256": "51e374056df18024859b8808dd19450e8bf8edf6bd36f9d868a88a8f6c15f317"
     },
     {
       "path": "internal/tui/chatcmd_test.go",
-      "size": 7695,
-      "sha256": "79d677c08bf32b7ce6187b3131030ee80af6e9ad4c80f7cbc18560dcd1eaadba"
+      "size": 8363,
+      "sha256": "928c31324570492c26054809540ce83f5027297a70b055592da8c45de641b08b"
     },
     {
       "path": "internal/tui/demo_render_test.go",
@@ -14823,28 +14823,28 @@
       "file": "internal/tui/chatcmd.go",
       "name": "chatViewers",
       "kind": "var",
-      "line": 39
+      "line": 40
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chatcmd.go",
       "name": "chatAudit",
       "kind": "var",
-      "line": 53
+      "line": 54
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chatcmd.go",
       "name": "chatWorkDir",
       "kind": "var",
-      "line": 61
+      "line": 62
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chatcmd.go",
       "name": "chatDoneMsg",
       "kind": "type",
-      "line": 64
+      "line": 65
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14852,7 +14852,7 @@
       "name": "chatIsOwner",
       "kind": "method",
       "receiver": "Model",
-      "line": 71
+      "line": 72
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14860,7 +14860,7 @@
       "name": "chatAllowedCommands",
       "kind": "method",
       "receiver": "Model",
-      "line": 74
+      "line": 75
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14868,21 +14868,21 @@
       "name": "chatRun",
       "kind": "method",
       "receiver": "Model",
-      "line": 86
+      "line": 87
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chatcmd.go",
       "name": "chatPath",
       "kind": "function",
-      "line": 218
+      "line": 225
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/chatcmd.go",
       "name": "chatFindFile",
       "kind": "function",
-      "line": 238
+      "line": 245
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14890,7 +14890,7 @@
       "name": "chatDone",
       "kind": "method",
       "receiver": "*Model",
-      "line": 249
+      "line": 256
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14898,7 +14898,7 @@
       "name": "chatComplete",
       "kind": "method",
       "receiver": "*Model",
-      "line": 263
+      "line": 270
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -14962,6 +14962,13 @@
       "name": "TestGuestCannotUseOwnerCommands",
       "kind": "function",
       "line": 182
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/chatcmd_test.go",
+      "name": "TestChatExitClosesLikeEsc",
+      "kind": "function",
+      "line": 230
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -17481,5 +17488,5 @@
       "line": 176
     }
   ],
-  "merkle_root": "ad2864a2295a508a4ea1003c1062828dcf77c419656a297aeea6a8251ec6c204"
+  "merkle_root": "10277f6fd3538b5d8b19c232fa1d43e14cbba53dc59562ff975fcac5adf41176"
 }

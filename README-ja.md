@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 99044aa33a92cb0fc80974578fa041e5790dbe51. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob c0388c1f744de96743191ab03b7bad4a626f2281. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -715,7 +715,7 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 
 - 未読のメッセージがあると、タイトル行に `chat N` が表示され、セッションの行にはそのルームの `+N` が表示されます。チャットを開くまで、それ以外は何も変わりません。
 - `c` は選択したセッションのルームを、入力欄にフォーカスした状態で開きます。ターミナルの幅が 120 桁以上あれば画面の横に、そうでなければ画面の代わりに表示されます。`enter` で送信し、`↑`/`↓` で別のセッションを選ぶとチャットもそれに追従します。`esc` でチャットを閉じます。チャットを開いている間は、それ以外のすべてのキーが文字として入力されるので、数字キーでダイアログに回答してしまうことはありません。
-- `/` で始まる行はコマンドとして扱われ、送信されません。`tab` でコマンド名を補完でき、`/` で始まる行を送りたいときは `//` を使います。`/help`(コマンドの一覧を表示)、`/clear`(そのルームのメッセージを自分にだけ非表示にします。他の人には引き続き表示されます)、`/who`(そのルームを読める人と、そのうちオンラインの人を表示)は、誰でも使えます。`/reset`、`/file PATH`、`/save [NAME]` は、オーナーであるあなただけが使えます。`/reset` は、続けてもう一度 `/reset` を実行するとルームとそのファイルを全員分消去し、あなたが消去したことを記したメモを残します。`/file PATH` はファイルを共有し、`/save [NAME]` は共有されたファイル(`NAME` を省略すると最新のもの)をオーバービューのディレクトリに保存します。
+- `/` で始まる行はコマンドとして扱われ、送信されません。`tab` でコマンド名を補完でき、`/` で始まる行を送りたいときは `//` を使います。`/help`(コマンドの一覧を表示)、`/clear`(そのルームのメッセージを自分にだけ非表示にします。他の人には引き続き表示されます)、`/who`(そのルームを読める人と、そのうちオンラインの人を表示)、`/exit`(`esc` と同じくチャットを閉じます)は、誰でも使えます。`/reset`、`/file PATH`、`/save [NAME]` は、オーナーであるあなただけが使えます。`/reset` は、続けてもう一度 `/reset` を実行するとルームとそのファイルを全員分消去し、あなたが消去したことを記したメモを残します。`/file PATH` はファイルを共有し、`/save [NAME]` は共有されたファイル(`NAME` を省略すると最新のもの)をオーバービューのディレクトリに保存します。
 - `C` は直接のルームを開きます。あなたにとってはゲストごとのルーム、ゲストにとってはあなたとのルームです。`tab` で相手を選びます。
 - チャットを開いている間は、`PgUp`/`PgDn` でチャットをスクロールできます。
 - 名前は太字で表示され、どのステータスにも使われていない色が、ルームで最初に書き込んだ順に割り当てられます。トゥルーカラーのターミナルでは明るく落ち着いた色、256 色のターミナルでは最も近い色、16 色のターミナルでは明るい基本色になります。ゲストには、オーナーが `(owner)` の印付きで表示されます。
