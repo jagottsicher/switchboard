@@ -51,7 +51,7 @@ type fakes struct {
 	toggleMouse func(hostName, id string, window int) (bool, error)
 	history     func(hostName, id string) ([]state.Event, error)
 	start       func(hostName, dir, command string, size host.Size) (screen.Session, error)
-	startShell  func(hostName, dir string, size host.Size) (screen.Session, error)
+	shell       func(hostName, dir string, size host.Size) (screen.Session, error)
 	completeDir func(hostName, prefix string) ([]string, error)
 	attach      func(hostName, id string) *exec.Cmd
 	restorable  func(hostName string) ([]restore.Entry, error)
@@ -132,10 +132,10 @@ func (h fakeHost) Start(dir, command string, size host.Size) (screen.Session, er
 	return h.f.start(h.name, dir, command, size)
 }
 func (h fakeHost) StartShell(dir string, size host.Size) (screen.Session, error) {
-	if h.f.startShell == nil {
+	if h.f.shell == nil {
 		return screen.Session{}, errNotFaked
 	}
-	return h.f.startShell(h.name, dir, size)
+	return h.f.shell(h.name, dir, size)
 }
 func (h fakeHost) CompleteDir(prefix string) ([]string, error) {
 	if h.f.completeDir == nil {
@@ -260,18 +260,18 @@ func TestSelectionFollowsSessionAcrossRefresh(t *testing.T) {
 func TestStalePeekIsDropped(t *testing.T) {
 	setup(t)
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""), agent("2.b", state.StatusIdle, ""))
-	m, _ = update(t, m, peekStartMsg{seq: m.peekSeq})
-	oldSeq := m.peekSeq
+	m, _ = update(t, m, peekStartMsg{seq: m.peek.seq})
+	oldSeq := m.peek.seq
 	m, _ = update(t, m, key("down"))
 	// The answer for 1.a arrives after the selection moved to 2.b.
 	m, _ = update(t, m, peekMsg{id: "1.a", seq: oldSeq, lines: []string{"old screen"}})
-	if m.peekID != "" || m.peekLines != nil {
-		t.Errorf("stale peek shown: %q %v", m.peekID, m.peekLines)
+	if m.peek.id != "" || m.peek.lines != nil {
+		t.Errorf("stale peek shown: %q %v", m.peek.id, m.peek.lines)
 	}
 	if strings.Contains(m.View(), "old screen") {
 		t.Error("view shows the previous session's screen")
 	}
-	m, _ = update(t, m, peekMsg{id: "2.b", seq: m.peekSeq, lines: []string{"new screen"}})
+	m, _ = update(t, m, peekMsg{id: "2.b", seq: m.peek.seq, lines: []string{"new screen"}})
 	if !strings.Contains(m.View(), "new screen") {
 		t.Error("view does not show the current peek")
 	}
@@ -283,19 +283,19 @@ func TestSlowOldPeekDoesNotFreezeTheView(t *testing.T) {
 	setup(t)
 	infos := []sessions.Info{agent("1.a", state.StatusIdle, ""), agent("2.b", state.StatusIdle, "")}
 	m := loaded(t, "", infos...)
-	m, _ = update(t, m, peekStartMsg{seq: m.peekSeq}) // the read of 1.a never comes back
+	m, _ = update(t, m, peekStartMsg{seq: m.peek.seq}) // the read of 1.a never comes back
 	m, _ = update(t, m, key("down"))
-	m, _ = update(t, m, peekStartMsg{seq: m.peekSeq})
-	m, _ = update(t, m, peekMsg{id: "2.b", seq: m.peekSeq, lines: []string{"first"}})
-	seq := m.peekSeq
+	m, _ = update(t, m, peekStartMsg{seq: m.peek.seq})
+	m, _ = update(t, m, peekMsg{id: "2.b", seq: m.peek.seq, lines: []string{"first"}})
+	seq := m.peek.seq
 	m, cmd := update(t, m, sessionsMsg{infos: infos})
-	if cmd == nil || m.peekSeq == seq {
+	if cmd == nil || m.peek.seq == seq {
 		t.Fatal("the refresh started no new read of the selected session")
 	}
 	// While that read runs, the next refresh starts no second one.
-	seq = m.peekSeq
+	seq = m.peek.seq
 	m, _ = update(t, m, sessionsMsg{infos: infos})
-	if m.peekSeq != seq {
+	if m.peek.seq != seq {
 		t.Error("a second read started while one was running")
 	}
 }
@@ -469,7 +469,7 @@ func TestViewFitsTheTerminal(t *testing.T) {
 		infos = append(infos, plain("1000"+string(rune('a'+i%26))+".shell"))
 	}
 	m := loaded(t, "", infos...)
-	m, _ = update(t, m, peekMsg{id: m.selected, seq: m.peekSeq, lines: []string{strings.Repeat("界", 80), "\x1b[31mred"}})
+	m, _ = update(t, m, peekMsg{id: m.selected, seq: m.peek.seq, lines: []string{strings.Repeat("界", 80), "\x1b[31mred"}})
 	for _, size := range [][2]int{{100, 20}, {40, 10}, {20, 5}} {
 		m, _ = update(t, m, tea.WindowSizeMsg{Width: size[0], Height: size[1]})
 		lines := strings.Split(strings.TrimSuffix(m.View(), "\n"), "\n")
@@ -564,15 +564,15 @@ func TestSessionViewScrolls(t *testing.T) {
 	for i := 1; i <= 100; i++ {
 		lines = append(lines, fmt.Sprintf("line %03d", i))
 	}
-	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peekSeq, lines: lines})
+	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peek.seq, lines: lines})
 	if v := m.View(); !strings.Contains(v, "line 100") || strings.Contains(v, "line 050") {
 		t.Fatalf("view does not end at the bottom:\n%s", v)
 	}
 
 	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyPgUp})
 	page := m.peekPage()
-	if m.peekScroll != page {
-		t.Fatalf("peekScroll = %d, want %d", m.peekScroll, page)
+	if m.peek.scroll != page {
+		t.Fatalf("peekScroll = %d, want %d", m.peek.scroll, page)
 	}
 	last := fmt.Sprintf("line %03d", 100-page)
 	if v := m.View(); !strings.Contains(v, last) || strings.Contains(v, "line 100") ||
@@ -581,7 +581,7 @@ func TestSessionViewScrolls(t *testing.T) {
 	}
 
 	// While scrolled, new screens do not move the view.
-	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peekSeq, lines: []string{"fresh screen line"}})
+	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peek.seq, lines: []string{"fresh screen line"}})
 	if strings.Contains(m.View(), "fresh screen line") {
 		t.Error("a new screen replaced the scrolled view")
 	}
@@ -590,31 +590,31 @@ func TestSessionViewScrolls(t *testing.T) {
 	for i := 0; i < 20; i++ {
 		m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyPgUp})
 	}
-	if v := m.View(); !strings.Contains(v, "line 001") || m.peekScroll != 100-m.peekBody() {
-		t.Errorf("peekScroll = %d at the top:\n%s", m.peekScroll, v)
+	if v := m.View(); !strings.Contains(v, "line 001") || m.peek.scroll != 100-m.peekBody() {
+		t.Errorf("peekScroll = %d at the top:\n%s", m.peek.scroll, v)
 	}
 
 	// esc returns to the live view and reads the screen again.
 	m, cmd := update(t, m, key("esc"))
-	if m.peekScroll != 0 || cmd == nil {
-		t.Errorf("esc: peekScroll = %d, cmd = %v", m.peekScroll, cmd)
+	if m.peek.scroll != 0 || cmd == nil {
+		t.Errorf("esc: peekScroll = %d, cmd = %v", m.peek.scroll, cmd)
 	}
 
 	// Another session starts at the bottom.
 	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyPgUp})
 	m, _ = update(t, m, key("down"))
-	if m.peekScroll != 0 {
-		t.Errorf("peekScroll = %d after changing the session", m.peekScroll)
+	if m.peek.scroll != 0 {
+		t.Errorf("peekScroll = %d after changing the session", m.peek.scroll)
 	}
 }
 
 func TestShortScreenDoesNotScroll(t *testing.T) {
 	setup(t)
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
-	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peekSeq, lines: []string{"only line"}})
+	m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peek.seq, lines: []string{"only line"}})
 	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyPgUp})
-	if m.peekScroll != 0 {
-		t.Errorf("peekScroll = %d for a screen that fits", m.peekScroll)
+	if m.peek.scroll != 0 {
+		t.Errorf("peekScroll = %d for a screen that fits", m.peek.scroll)
 	}
 }
 
@@ -762,12 +762,12 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	remote.Host = "box"
 	remote.Agent.Cwd = "/srv/src/web"
 	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 100, Height: 20})
-	m.startCommand = "agent --resume"
+	m.start.command = "agent --resume"
 	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
 
 	m, _ = update(t, m, key("n"))
-	if m.mode != modeStart || m.input.Value() != "/srv/src/" || m.startHost != "box" {
-		t.Fatalf("mode %v, input %q, host %q", m.mode, m.input.Value(), m.startHost)
+	if m.mode != modeStart || m.input.Value() != "/srv/src/" || m.start.host != "box" {
+		t.Fatalf("mode %v, input %q, host %q", m.mode, m.input.Value(), m.start.host)
 	}
 	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent on box in /srv/src/") {
 		t.Errorf("footer:\n%s", v)
@@ -823,8 +823,8 @@ func TestStartAgentWithProfiles(t *testing.T) {
 		return screen.Session{ID: "9.x"}, nil
 	}
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
-	m.startDir = "/src"
-	m.startProfiles = []config.Profile{
+	m.start.dir = "/src"
+	m.start.profiles = []config.Profile{
 		{Command: "claude"},
 		{Name: "via proxy", Command: "claude --resume", Env: map[string]string{"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"}},
 	}
@@ -870,7 +870,7 @@ func TestStartShellWithCompletion(t *testing.T) {
 	f := setup(t)
 	home, _ := os.UserHomeDir()
 	var started, completed []string
-	f.startShell = func(hostName, dir string, _ host.Size) (screen.Session, error) {
+	f.shell = func(hostName, dir string, _ host.Size) (screen.Session, error) {
 		started = append(started, hostName+"|"+dir)
 		return screen.Session{ID: "98.api", Name: "api"}, nil
 	}
@@ -884,11 +884,11 @@ func TestStartShellWithCompletion(t *testing.T) {
 		return dirs[prefix], nil
 	}
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
-	m.startDir = home + "/dev"
+	m.start.dir = home + "/dev"
 
 	m, _ = update(t, m, key("N"))
-	if m.mode != modeStart || !m.startShell || m.input.Value() != "~/dev/" || m.startHost != "" {
-		t.Fatalf("mode %v, shell %v, input %q, host %q", m.mode, m.startShell, m.input.Value(), m.startHost)
+	if m.mode != modeStart || !m.start.shell || m.input.Value() != "~/dev/" || m.start.host != "" {
+		t.Fatalf("mode %v, shell %v, input %q, host %q", m.mode, m.start.shell, m.input.Value(), m.start.host)
 	}
 	if v := ansi.Strip(m.View()); !strings.Contains(v, "New screen in ~/dev/") || !strings.Contains(v, "tab complete") {
 		t.Errorf("footer:\n%s", v)
@@ -905,8 +905,8 @@ func TestStartShellWithCompletion(t *testing.T) {
 	}
 	// The common part of all matches is filled in.
 	tab()
-	if m.input.Value() != "~/dev/switchboard" || len(m.completions) != 0 {
-		t.Fatalf("after the first tab: %q, %v", m.input.Value(), m.completions)
+	if m.input.Value() != "~/dev/switchboard" || len(m.start.completions) != 0 {
+		t.Fatalf("after the first tab: %q, %v", m.input.Value(), m.start.completions)
 	}
 	// Nothing more in common: the matches are listed.
 	tab()
@@ -917,7 +917,7 @@ func TestStartShellWithCompletion(t *testing.T) {
 		t.Errorf("footer does not list the matches:\n%s", v)
 	}
 	m = typeText(t, m, "/")
-	if len(m.completions) != 0 {
+	if len(m.start.completions) != 0 {
 		t.Error("typing did not clear the listed matches")
 	}
 	// A single match is completed with its slash.
@@ -938,8 +938,8 @@ func TestStartShellWithCompletion(t *testing.T) {
 
 	// n on this machine also starts in the directory of the overview, not next to the agent.
 	m, _ = update(t, m, key("n"))
-	if m.startShell || m.input.Value() != "~/dev/" {
-		t.Errorf("n: shell %v, input %q", m.startShell, m.input.Value())
+	if m.start.shell || m.input.Value() != "~/dev/" {
+		t.Errorf("n: shell %v, input %q", m.start.shell, m.input.Value())
 	}
 	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent in ~/dev/") {
 		t.Errorf("footer:\n%s", v)
@@ -1046,7 +1046,7 @@ func TestColoredScreen(t *testing.T) {
 		return []string{"\x1b[38;5;1mred " + id + "\x1b[0m plain", "\x1b[2Jevil\x07", "", ""}, nil
 	}
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
-	m, cmd := update(t, m, peekStartMsg{seq: m.peekSeq})
+	m, cmd := update(t, m, peekStartMsg{seq: m.peek.seq})
 	if cmd == nil {
 		t.Fatal("no peek started")
 	}
@@ -1059,9 +1059,9 @@ func TestColoredScreen(t *testing.T) {
 		t.Errorf("a control sequence other than SGR got through:\n%q", v)
 	}
 	// Scrolled back, the plain scrollback shows.
-	m.peekLines = make([]string, 100)
-	for i := range m.peekLines {
-		m.peekLines[i] = fmt.Sprintf("old line %d", i)
+	m.peek.lines = make([]string, 100)
+	for i := range m.peek.lines {
+		m.peek.lines[i] = fmt.Sprintf("old line %d", i)
 	}
 	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyPgUp})
 	if v := ansi.Strip(m.View()); !strings.Contains(v, "old line") || strings.Contains(v, "red 1.a") {
@@ -1071,9 +1071,9 @@ func TestColoredScreen(t *testing.T) {
 	// Without colors in the configuration, only the hardcopy is read.
 	m2 := loaded(t, "", agent("1.a", state.StatusIdle, ""))
 	m2.colors = false
-	m2, cmd = update(t, m2, peekStartMsg{seq: m2.peekSeq})
+	m2, cmd = update(t, m2, peekStartMsg{seq: m2.peek.seq})
 	m2, _ = update(t, m2, cmd())
-	if m2.peekColored != nil {
+	if m2.peek.colored != nil {
 		t.Error("colors read although switched off")
 	}
 }

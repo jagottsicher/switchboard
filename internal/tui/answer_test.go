@@ -83,15 +83,15 @@ func TestAnswerBurstDoesNotConfirm(t *testing.T) {
 	f := setupAnswer(t)
 	m := loaded(t, "", waiting("1.a", bashOptions...))
 	m, cmd := update(t, m, key("4y"))
-	if m.mode != modeAnswer || m.answerReady {
-		t.Fatalf("mode %v ready %v", m.mode, m.answerReady)
+	if m.mode != modeAnswer || m.answering.ready {
+		t.Fatalf("mode %v ready %v", m.mode, m.answering.ready)
 	}
 	var read Model = m
 	for _, msg := range collectMsgs(cmd) {
 		read, _ = update(t, read, msg)
 	}
-	if !read.answerReady || read.mode != modeAnswer || len(f.sent) != 0 {
-		t.Errorf("burst confirmed: mode %v ready %v sent %q", read.mode, read.answerReady, f.sent)
+	if !read.answering.ready || read.mode != modeAnswer || len(f.sent) != 0 {
+		t.Errorf("burst confirmed: mode %v ready %v sent %q", read.mode, read.answering.ready, f.sent)
 	}
 }
 
@@ -273,11 +273,11 @@ func TestStaleDialogReadIsDropped(t *testing.T) {
 	stale := first().(dialogMsg)
 	stale.d.Question, stale.d.Fingerprint = "An older dialog?", "old"
 	m, _ = update(t, m, stale)
-	if m.answerReady {
+	if m.answering.ready {
 		t.Fatalf("the older read is offered for confirmation: %q", footer(m))
 	}
 	m, _ = update(t, m, second())
-	if !m.answerReady || m.answerDialog.Fingerprint != "fp" {
-		t.Errorf("the current read is not offered: ready %v, dialog %+v", m.answerReady, m.answerDialog)
+	if !m.answering.ready || m.answering.dialog.Fingerprint != "fp" {
+		t.Errorf("the current read is not offered: ready %v, dialog %+v", m.answering.ready, m.answering.dialog)
 	}
 }
