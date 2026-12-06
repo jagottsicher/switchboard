@@ -60,6 +60,35 @@ type Remote struct {
 	failedAt time.Time // when the connection last failed
 	lastErr  error
 	user     string // the user switchboard runs as there, from the hello line
+	mode     string // the mode of the server there, from the hello line
+
+	// relayOnly marks a host that is reached only for the relay, see config.Host.RelayOnly.
+	relayOnly bool
+}
+
+// NewRelayRemote returns a host that is reached only to carry messages between agents. It asks
+// for serve --stdio --relay-only, and its ssh connection is kept apart from that of a host of
+// the same machine and user that is reached with another key.
+func NewRelayRemote(name, alias, binary string) *Remote {
+	r := NewRemote(name, alias, binary)
+	r.relayOnly = true
+	return r
+}
+
+// RelayOnly reports whether the host is reached only for the relay: configured so, or because
+// its server said so.
+func (r *Remote) RelayOnly() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.relayOnly || r.mode == ModeRelayOnly
+}
+
+// ServerMode returns the mode the server reported, ModeRelayOnly or "", once it has been
+// connected to.
+func (r *Remote) ServerMode() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.mode
 }
 
 // NewRemote returns the host called name, reached with `ssh alias`. binary is the path of
@@ -107,8 +136,14 @@ func (r *Remote) sshArgs(interactive bool) []string {
 		args = append([]string{"-T", "-o", "BatchMode=yes"}, args...)
 	}
 	if dir, err := controlDirFor(); err == nil {
+		// %C hashes the real host, port and user, not the alias: a relay key for the same
+		// account must not share the connection of the full one, either way round.
+		name := "%C"
+		if r.relayOnly {
+			name = "r-%C"
+		}
 		args = append(args, "-o", "ControlMaster=auto", "-o", "ControlPersist=10m",
-			"-o", "ControlPath="+filepath.Join(dir, "%C"))
+			"-o", "ControlPath="+filepath.Join(dir, name))
 	}
 	return append(args, "--", r.alias)
 }
@@ -138,6 +173,11 @@ func (r *Remote) AttachCmd(id string) *exec.Cmd {
 // start opens the connection and reads the hello line. r.mu is held.
 func (r *Remote) start() error {
 	args := append(r.sshArgs(false), remoteBinary(r.binary), "serve", "--stdio")
+	if r.relayOnly {
+		// With a forced command, sshd runs that one instead; without, the server restricts
+		// itself all the same.
+		args = append(args, "--relay-only")
+	}
 	cmd := exec.Command(sshCommand, args...)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
@@ -187,7 +227,7 @@ func (r *Remote) start() error {
 		return r.fail(fmt.Errorf("%s runs switchboard %s with protocol %d, this one speaks protocol %d; "+
 			"install the same version on both machines", r.name, h.Version, h.Protocol, ProtocolVersion))
 	}
-	r.user = h.User
+	r.user, r.mode = h.User, h.Mode
 	return nil
 }
 
@@ -339,6 +379,13 @@ func (r *Remote) List() ([]sessions.Info, error, error) {
 	var warn error
 	if resp.Warn != "" {
 		warn = errors.New(resp.Warn)
+	}
+	r.mu.Lock()
+	mismatch := r.mode == ModeRelayOnly && !r.relayOnly
+	r.mu.Unlock()
+	if mismatch {
+		warn = fmt.Errorf("%s only serves the relay of messages between agents; set relay_only = true "+
+			"for it in the configuration", r.name)
 	}
 	for i := range resp.Infos {
 		resp.Infos[i].Host = r.name

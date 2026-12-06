@@ -219,7 +219,7 @@ func newTalkCmd() *cobra.Command {
 			"for scripts. Run inside a screen session, they act as that session; outside of one,\n" +
 			"messages come from \"a shell outside any agent session\".",
 	}
-	cmd.AddCommand(newTalkSendCmd(), newTalkInboxCmd(), newTalkLogCmd(), newTalkRelayCmd(),
+	cmd.AddCommand(newTalkSendCmd(), newTalkInboxCmd(), newTalkLogCmd(), newTalkRelayCmd(), newTalkRelayKeyCmd(),
 		&cobra.Command{
 			Use:   "pause",
 			Short: "Stop all messages between agents and all waking, until resume",
@@ -403,7 +403,7 @@ func newTalkRelayCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			hosts := host.FromConfig(cfg)
+			hosts := append(host.FromConfig(cfg), host.RelayOnlyFromConfig(cfg)...)
 			defer closeAll(hosts)
 			r, store, err := newRelay(cfg, hosts)
 			if err != nil {

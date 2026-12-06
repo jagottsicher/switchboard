@@ -24,8 +24,9 @@ import (
 )
 
 func newServeCmd() *cobra.Command {
-	var stdio, sshServer bool
+	var stdio, sshServer, relayOnly bool
 	var listen string
+	var relaySessions []string
 	cmd := &cobra.Command{
 		Use:   "serve --stdio | --ssh [--listen ADDR]",
 		Short: "Answer another switchboard (--stdio) or run the SSH server for guests (--ssh)",
@@ -36,23 +37,38 @@ func newServeCmd() *cobra.Command {
 			"them, until it is stopped. It listens on the address of --listen, or of listen in the\n" +
 			"[guests] section of the configuration, or on " + config.DefaultGuestsListen + ". Its host key is created on\n" +
 			"first start. Guests and shares are managed with `switchboard guests` and\n" +
-			"`switchboard share`; changes apply at once, also to connected guests.",
+			"`switchboard share`; changes apply at once, also to connected guests.\n\n" +
+			"With --stdio --relay-only, answers only what the relay of another machine needs to carry\n" +
+			"messages between agents: the agents' names, status, message and directory, and their\n" +
+			"mailboxes. It refuses to show, type into, start or attach to sessions. It is meant as the\n" +
+			"forced command of an ssh key; `switchboard talk relay-key` writes that line. --sessions\n" +
+			"limits it further to agents whose session names match the patterns.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			switch {
 			case stdio && sshServer:
-				return errors.New("serve takes either --stdio or --ssh")
+				return usageError{errors.New("serve takes either --stdio or --ssh")}
+			case (relayOnly || len(relaySessions) > 0) && !stdio:
+				return usageError{errors.New("--relay-only and --sessions go with --stdio")}
+			case len(relaySessions) > 0 && !relayOnly:
+				return usageError{errors.New("--sessions needs --relay-only")}
 			case stdio:
-				return host.Serve(cmd.InOrStdin(), cmd.OutOrStdout(), host.NewLocal(), version)
+				if err := host.ValidSessionPatterns(relaySessions); err != nil {
+					return usageError{err}
+				}
+				return host.ServeWith(cmd.InOrStdin(), cmd.OutOrStdout(), host.NewLocal(), version,
+					host.ServeOptions{RelayOnly: relayOnly, Sessions: relaySessions})
 			case sshServer:
 				return serveSSH(cmd, listen)
 			}
-			return errors.New("serve needs --stdio or --ssh")
+			return usageError{errors.New("serve needs --stdio or --ssh")}
 		},
 	}
 	cmd.Flags().BoolVar(&stdio, "stdio", false, "talk over standard input and output")
 	cmd.Flags().BoolVar(&sshServer, "ssh", false, "run the SSH server for guests")
 	cmd.Flags().StringVar(&listen, "listen", "", "address for --ssh, such as :2222 or 100.64.0.1:2222")
+	cmd.Flags().BoolVar(&relayOnly, "relay-only", false, "with --stdio, serve only the relay of messages between agents")
+	cmd.Flags().StringSliceVar(&relaySessions, "sessions", nil, "with --relay-only, only agents in sessions matching these name patterns")
 	return cmd
 }
 

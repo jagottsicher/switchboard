@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -72,7 +72,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **エージェントを起動。** オーバービューで `n` を押すと、入力したディレクトリで新しいデタッチ状態のセッションにエージェントを起動します。どのホストでも可能で、`N` なら同じ場所で通常のシェルを起動します。`tab` でディレクトリを補完できます。続いて、フラグや環境変数を含むエージェントのコマンドをプロファイルから選ぶか、編集します。新しいセッションにはディレクトリと実行内容にちなんだ名前が付き、ターミナルのサイズが適用されます。コマンドラインでは `switchboard new` でエージェントを起動します。
 - **再起動後も作業を再開。** screen セッションはマシンの再起動を越えて残りません。switchboard はそこで動いていたものを記憶し、キー 1 つで再び起動します。それぞれ元のディレクトリで元の名前のまま、エージェントは会話を再開し、その他のコマンドは新しいシェルに入力されます。switchboard を使わずに起動したセッションや、他のホストのセッションでも機能します。
 - **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard hosts install` でホストを 1 ステップでセットアップできます。
-- **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。上限、ログ、一時停止によって全体を制御下に置けます。
+- **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。これはマシンをまたいでも機能し、その場合はリレーだけに使える鍵があれば足ります。上限、ログ、一時停止によって全体を制御下に置けます。
 - **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
 - **チャットする。** あなたとゲストは、オーバービューの中で互いにメッセージを書けます。セッションのルームで画面の横に書くことも、相手に直接書くこともできます。チャットの内容がエージェントに届くことはありません。
 - **複数のエージェントに対応。** Claude Code、Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はフック経由で、aider は通知コマンド経由で、その他のスクリプトやエージェントは `switchboard notify` でステータスを報告します。
@@ -370,7 +370,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
-switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
@@ -670,6 +670,39 @@ systemctl --user enable --now switchboard-relay
 - 他のホストへのファイルは、メッセージあたり合計 8 MB までです。
 - すべてのホストに同じバージョンの switchboard が必要で、そこで `hooks install` と `mcp install` を済ませておく必要があります。switchboard が古すぎるホスト宛てのメッセージはメモ付きで送信者に戻され、リレーはそのホストに更新が必要であることを一度だけ知らせます。リレーのマシンで `switchboard talk pause` を実行すると、ホスト間のすべてのメッセージが止まります。
 
+### リレーにシェルを与えない
+
+リレーは ssh で他のホストに接続するため、デフォルトではそのホストへのフルログインが必要です。他の人のマシンにいて、あなたのエージェントと会話させたいエージェントがある場合、それはどちらの側も望む以上のものです。リレーだけに使える ssh 鍵があれば十分です。アクセスを許可する側のマシンで、リレーの公開鍵を `~/.ssh/authorized_keys` 用の行に変換します。
+
+```sh
+switchboard talk relay-key anna-relay.pub --sessions 'api,web-*' --add
+```
+
+この行は、相手側が何を要求しても `switchboard serve --stdio --relay-only` を `restrict` 付きで実行します。シェルも、ターミナルも、転送もありません。サーバーが答えるのはリレーに必要なものだけで、セッションの表示、入力、起動、アタッチに当たるものはすべて拒否します。`--add` を付けない場合、コマンドは行を表示するだけなので、自分で追加します。この用途専用に作った鍵を使ってください。同じ鍵が制限なしで `authorized_keys` にある場合、sshd はそちらの行を使い、`--add` は拒否します。
+
+リレーのマシンでは、鍵に専用の ssh エイリアスを付け、ホストをリレー専用としてマークします。
+
+```sshconfig
+# ~/.ssh/config
+Host bob-relay
+  HostName bob.example.org
+  User bob
+  IdentityFile ~/.ssh/anna-relay
+  IdentitiesOnly yes
+```
+
+```toml
+# ~/.config/switchboard/config.toml
+[[host]]
+name = "bob"
+ssh = "bob-relay"
+relay_only = true
+```
+
+リレー専用のホストはリレーには参加しますが、そのセッションはオーバービューにも `list` にも表示されず、`peek`、`send`、`attach` はそのホストを拒否します。その ssh 接続は、同じアカウントへのフルログインの接続とは別に保たれます。`switchboard hosts check` はそのホストをリレー専用として報告します。
+
+それでも通過するのは、リレーに必要なものです。そこにあるエージェントの名前、ステータス、現在のメッセージ、ディレクトリと、それらとの間のメッセージやファイルです。`--sessions` を指定すると、セッション名が一致するエージェントだけが参加します。それ以外はリストに表示されず、リレーからメッセージを受け取れず、そのメッセージはアウトボックスに残ります。どのエージェントが会話するかは、引き続きリレーのチームが決めます。メッセージは、同僚のためにエージェントがすることなら何でもエージェントに頼めるので、どのみち作業を共有してよいエージェントにだけ許可してください。
+
 ### チームが守るもの
 
 チーム、上限、ログは、ミス、ループ、不注意な指示から守るためのものです。エージェント同士を隔離するものではありません。すべてのエージェントは同じユーザーとして動いており、その気になったプロセスは `$STY` を設定して別のセッションになりすますことができます。メッセージは仲間からの依頼であり、よくできたエージェントはそのように扱いますが、1 つのチームには、互いの作業を一緒に信頼できるエージェントだけを入れてください。[SECURITY.md](SECURITY.md) を参照してください。
@@ -811,7 +844,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## セキュリティ
 
-エージェントのターミナルにアクセスできることは、そのエージェントのユーザーとしてコードを実行できることを意味します。セッションに入力を送れる人は誰でも、そのユーザーにできることは何でもできます。これには `send` または `attach` 権限を持つゲストも含まれます。詳細と脆弱性の報告方法については [SECURITY.md](SECURITY.md) を参照してください。
+エージェントのターミナルにアクセスできることは、そのエージェントのユーザーとしてコードを実行できることを意味します。セッションに入力を送れる人は誰でも、そのユーザーにできることは何でもできます。これには `send` または `attach` 権限を持つゲストも含まれます。[リレー専用の鍵](#リレーにシェルを与えない)はターミナルを与えませんが、メッセージは引き続きエージェントに届き、エージェントはそれに従って動きます。詳細と脆弱性の報告方法については [SECURITY.md](SECURITY.md) を参照してください。
 
 ## ライセンス
 

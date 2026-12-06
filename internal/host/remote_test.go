@@ -30,6 +30,15 @@ func TestMain(m *testing.M) {
 	case "serve":
 		Serve(os.Stdin, os.Stdout, fakeHost{log: os.Getenv("SB_LOG")}, "test")
 		os.Exit(0)
+	case "forced-relay":
+		// sshd runs the forced command of the key, whatever the client asked for.
+		ServeWith(os.Stdin, os.Stdout, fakeHost{log: os.Getenv("SB_LOG")}, "test", ServeOptions{RelayOnly: true})
+		os.Exit(0)
+	case "args":
+		// Records the command line the client asked for, then serves.
+		os.WriteFile(os.Getenv("SB_LOG"), []byte(strings.Join(os.Args[1:], " ")), 0o600)
+		Serve(os.Stdin, os.Stdout, fakeHost{}, "test")
+		os.Exit(0)
 	case "old":
 		fmt.Fprintln(os.Stderr, `Error: unknown command "serve" for "switchboard"`)
 		os.Exit(1)
