@@ -56,8 +56,12 @@ func newServeCmd() *cobra.Command {
 				if err := host.ValidSessionPatterns(relaySessions); err != nil {
 					return usageError{err}
 				}
-				return host.ServeWith(cmd.InOrStdin(), cmd.OutOrStdout(), backgroundLocal(), version,
+				err := host.ServeWith(cmd.InOrStdin(), cmd.OutOrStdout(), backgroundLocal(), version,
 					host.ServeOptions{RelayOnly: relayOnly, Sessions: relaySessions})
+				// A client such as list --host asks once and goes; the sessions it listed are
+				// still to be recorded for restore.
+				host.WaitObservations(observeWait)
+				return err
 			case sshServer:
 				return serveSSH(cmd, listen)
 			}
@@ -161,9 +165,14 @@ func serveSSH(cmd *cobra.Command, listen string) error {
 		}
 	}()
 	err = srv.Serve(ctx, ln)
+	host.WaitObservations(observeWait)
 	logger.Printf("SSH server for guests stopped")
 	return err
 }
+
+// observeWait is how long serve waits at its end for the recording of the sessions for restore:
+// a little longer than ps and lsof may take.
+const observeWait = 6 * time.Second
 
 // backgroundLocal is this machine for serve, which lists again and again: it records the sessions
 // for restore in the background.

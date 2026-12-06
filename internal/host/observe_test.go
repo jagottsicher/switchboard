@@ -30,12 +30,12 @@ func TestObserveInBackground(t *testing.T) {
 	observe(dir, nil, true) // skipped: one is still running
 	observe(dir, nil, true)
 	close(release)
-	waitObserved(t, func() bool { return !observing.Load() })
+	waitObserved(t, func() bool { return !observeRunning() })
 	if calls.Load() != 1 {
 		t.Fatalf("observations while one runs must be skipped; calls = %d", calls.Load())
 	}
 	observe(dir, nil, true)
-	waitObserved(t, func() bool { return calls.Load() == 2 && !observing.Load() })
+	waitObserved(t, func() bool { return calls.Load() == 2 && !observeRunning() })
 }
 
 func waitObserved(t *testing.T, ok func() bool) {
@@ -46,4 +46,34 @@ func waitObserved(t *testing.T, ok func() bool) {
 		}
 	}
 	t.Fatal("timed out")
+}
+
+// TestWaitObservations: a process about to end waits for the recording that runs in the
+// background, but not longer than it says.
+func TestWaitObservations(t *testing.T) {
+	release := make(chan struct{})
+	old := observeSessions
+	t.Cleanup(func() { observeSessions = old })
+	observeSessions = func(string, []sessions.Info) error { <-release; return nil }
+
+	if !WaitObservations(time.Second) {
+		t.Fatal("waiting with nothing running must return at once")
+	}
+	observe(t.TempDir(), nil, true)
+	if WaitObservations(20 * time.Millisecond) {
+		t.Fatal("the recording still runs, yet the wait reports it finished")
+	}
+	go func() {
+		time.Sleep(20 * time.Millisecond)
+		close(release)
+	}()
+	if !WaitObservations(5 * time.Second) {
+		t.Fatal("the recording finished, yet the wait timed out")
+	}
+}
+
+func observeRunning() bool {
+	observeMu.Lock()
+	defer observeMu.Unlock()
+	return observeDone != nil
 }
