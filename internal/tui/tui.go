@@ -163,6 +163,50 @@ type (
 	}
 )
 
+// answerState is a dialog being answered: the choice the user pressed, and the dialog as read
+// from the screen right after the key press.
+type answerState struct {
+	target sessions.Info
+	n      int
+	// seq counts the dialog reads, so that an older read that arrives late is dropped.
+	seq    int
+	dialog answer.Dialog
+	ready  bool // false while the read of the dialog still runs
+}
+
+// peekState is what the lower part of the overview shows of the selected session.
+type peekState struct {
+	id    string // key of the session the view shows
+	lines []string
+	// colored is the visible screen of the session with its colors, shown while the view is not
+	// scrolled back; nil when it could not be read.
+	colored []string
+	err     error
+	seq     int // number of the latest peek request; older answers are dropped
+	// pending is true while the read with number seq runs. Reads with older numbers are ignored,
+	// so a slow read of another session never holds up the selected one.
+	pending bool
+	// scroll is how many lines the view of the session is scrolled up. While it is above 0, the
+	// view keeps the screen it shows instead of following the session live.
+	scroll int
+}
+
+// reset empties the view and drops the answers of the reads still running.
+func (p *peekState) reset() { *p = peekState{seq: p.seq + 1} }
+
+// startState is the start of a new agent or shell, and what it starts from.
+type startState struct {
+	host    string // host to start a new agent or shell on
+	shell   bool   // n starts an agent, N a plain shell
+	command string // command for new agents; empty means the host's default
+	// profiles are the commands offered after the directory; see profiles.
+	profiles    []config.Profile
+	profile     int      // the profile chosen last
+	dirValue    string   // the directory typed in the first step
+	dir         string   // working directory of the overview, the first suggestion on this machine
+	completions []string // directories offered by the last tab that did not complete further
+}
+
 // Model is the Bubble Tea model of the overview.
 type Model struct {
 	all        []sessions.Info // as collected, sorted
@@ -180,29 +224,9 @@ type Model struct {
 	// offer it again on the next s for that session.
 	unsentKey, unsentText string
 
-	// Answering a dialog: the choice the user pressed, and the dialog as read from the screen
-	// right after the key press. answerReady is false while that read is still running.
-	answerTarget sessions.Info
-	answerN      int
-	// answerSeq counts the dialog reads, so that an older read that arrives late is dropped.
-	answerSeq    int
-	answerDialog answer.Dialog
-	answerReady  bool
-
-	peekID    string // key of the session the view shows
-	peekLines []string
-	// peekColored is the visible screen of the session with its colors, shown while the view is
-	// not scrolled back; nil when it could not be read.
-	peekColored []string
-	colors      bool // read screens with their colors
-	peekErr     error
-	peekSeq     int // number of the latest peek request; older answers are dropped
-	// peekPending is true while the read with number peekSeq runs. Reads with older numbers
-	// are ignored, so a slow read of another session never holds up the selected one.
-	peekPending bool
-	// peekScroll is how many lines the view of the session is scrolled up. While it is above 0,
-	// the view keeps the screen it shows instead of following the session live.
-	peekScroll int
+	answering answerState // the dialog being answered
+	peek      peekState   // the screen of the selected session in the lower part
+	colors    bool        // read screens with their colors
 	// showHistory makes the lower part show the history of the session instead of its screen.
 	showHistory bool
 	// showMessages makes it show the messages the session sent and received instead.
@@ -227,16 +251,8 @@ type Model struct {
 	// remote user that differs from the one of this machine is shown as user@host.
 	hostUser map[string]string
 
-	startHost    string // host to start a new agent or shell on
-	startShell   bool   // n starts an agent, N a plain shell
-	startCommand string // command for new agents; empty means the host's default
-	// startProfiles are the commands offered after the directory; see profiles.
-	startProfiles []config.Profile
-	startProfile  int      // the profile chosen last
-	startDirValue string   // the directory typed in the first step
-	startDir      string   // working directory of the overview, the first suggestion on this machine
-	completions   []string // directories offered by the last tab that did not complete further
-	pendingKey    string   // session to select once it appears in the list
+	start      startState // starting a new agent or shell, see n and N
+	pendingKey string     // session to select once it appears in the list
 
 	// relay carries messages between the agents of different hosts while the overview runs.
 	relay      *relay.Relay
@@ -396,10 +412,10 @@ func newFromConfig(self string) (Model, []host.Host) {
 	}
 	m.ownerChat(cfg.Chat)
 	m.notify = cfg.Notify
-	m.startCommand = cfg.Start.Command
-	m.startProfiles = cfg.Start.Profiles
+	m.start.command = cfg.Start.Command
+	m.start.profiles = cfg.Start.Profiles
 	if wd, err := os.Getwd(); err == nil {
-		m.startDir = wd
+		m.start.dir = wd
 	}
 	m.colors = cfg.Overview.ColorsOn()
 	// Relay-only hosts take part in the relay but are not shown.
@@ -826,15 +842,12 @@ func (m *Model) selectionChanged(before string) tea.Cmd {
 		return nil
 	}
 	m.report(false)
-	m.peekSeq++
-	m.peekPending = false
-	m.peekID, m.peekLines, m.peekErr, m.peekColored = "", nil, nil, nil
-	m.peekScroll = 0
+	m.peek.reset()
 	chatCmd := m.chatRoomChanged()
 	if m.selected == "" {
 		return chatCmd
 	}
-	seq := m.peekSeq
+	seq := m.peek.seq
 	return tea.Batch(tea.Tick(peekDelay, func(time.Time) tea.Msg { return peekStartMsg{seq: seq} }), chatCmd)
 }
 
@@ -844,16 +857,16 @@ func (m *Model) startPeek() tea.Cmd {
 	if !ok || m.isSelf(s) {
 		return nil
 	}
-	m.peekSeq++
-	m.peekPending = true
+	m.peek.seq++
+	m.peek.pending = true
 	if m.showMessages {
-		hostName, id, key, seq := s.Host, s.ID, s.Key(), m.peekSeq
+		hostName, id, key, seq := s.Host, s.ID, s.Key(), m.peek.seq
 		return func() tea.Msg {
 			lines, err := talkLines(hostName, id)
 			return peekMsg{id: key, seq: seq, lines: lines, err: err}
 		}
 	}
-	return m.peekCmd(s, m.peekSeq, m.showHistory)
+	return m.peekCmd(s, m.peek.seq, m.showHistory)
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -941,27 +954,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if cmd := m.selectionChanged(before); cmd != nil {
 			return m, tea.Batch(cmd, bell)
 		}
-		if !m.peekPending && m.peekScroll == 0 {
+		if !m.peek.pending && m.peek.scroll == 0 {
 			cmd := m.startPeek()
 			return m, tea.Batch(cmd, bell)
 		}
 		return m, bell
 
 	case peekStartMsg:
-		if msg.seq != m.peekSeq {
+		if msg.seq != m.peek.seq {
 			return m, nil
 		}
 		cmd := m.startPeek()
 		return m, cmd
 
 	case peekMsg:
-		if msg.seq == m.peekSeq {
-			m.peekPending = false
+		if msg.seq == m.peek.seq {
+			m.peek.pending = false
 		}
-		if msg.seq != m.peekSeq || msg.id != m.selected || m.peekScroll > 0 {
+		if msg.seq != m.peek.seq || msg.id != m.selected || m.peek.scroll > 0 {
 			return m, nil
 		}
-		m.peekID, m.peekLines, m.peekErr, m.peekColored = msg.id, msg.lines, msg.err, msg.colored
+		m.peek.id, m.peek.lines, m.peek.err, m.peek.colored = msg.id, msg.lines, msg.err, msg.colored
 		return m, nil
 
 	case sentMsg:
@@ -979,8 +992,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case dialogMsg:
-		if m.mode != modeAnswer || m.answerReady || msg.id != m.answerTarget.Key() || msg.n != m.answerN ||
-			msg.seq != m.answerSeq {
+		if m.mode != modeAnswer || m.answering.ready || msg.id != m.answering.target.Key() || msg.n != m.answering.n ||
+			msg.seq != m.answering.seq {
 			return m, nil
 		}
 		switch {
@@ -991,7 +1004,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.mode = modeList
 			m.setStatus(fmt.Sprintf("%s: the dialog has only %d choices.", msg.id, len(msg.d.Options)), true)
 		default:
-			m.answerDialog, m.answerReady = msg.d, true
+			m.answering.dialog, m.answering.ready = msg.d, true
 		}
 		return m, nil
 
@@ -1182,9 +1195,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		} else {
 			m.showHistory, m.showMessages = !m.showHistory, false
 		}
-		m.peekSeq++
-		m.peekPending = false
-		m.peekID, m.peekLines, m.peekErr, m.peekScroll, m.peekColored = "", nil, nil, 0, nil
+		m.peek.reset()
 		cmd := m.startPeek()
 		return m, cmd
 	case "a":
@@ -1200,8 +1211,8 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		cmd := m.input.Focus()
 		return m, cmd
 	case "esc":
-		if m.peekScroll > 0 {
-			return m.scrollPeek(-m.peekScroll)
+		if m.peek.scroll > 0 {
+			return m.scrollPeek(-m.peek.scroll)
 		}
 		if m.filter != "" {
 			m.filter = ""
@@ -1278,11 +1289,11 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setStatus("Guests cannot start sessions.", true)
 			return m, nil
 		}
-		m.startShell = msg.String() == "N"
-		m.startHost = ""
+		m.start.shell = msg.String() == "N"
+		m.start.host = ""
 		var cwd string
 		if s, ok := m.current(); ok {
-			m.startHost = s.Host
+			m.start.host = s.Host
 			if s.Agent != nil {
 				cwd = s.Agent.Cwd
 			}
@@ -1291,12 +1302,12 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		// next to the selected agent, or in the home directory.
 		dir := "~/"
 		switch {
-		case m.startHost == "" && m.startDir != "":
-			dir = strings.TrimSuffix(homeShort(m.startDir), "/") + "/"
+		case m.start.host == "" && m.start.dir != "":
+			dir = strings.TrimSuffix(homeShort(m.start.dir), "/") + "/"
 		case cwd != "":
 			dir = strings.TrimSuffix(homeShort(filepath.Dir(cwd)), "/") + "/"
 		}
-		m.completions = nil
+		m.start.completions = nil
 		m.mode = modeStart
 		m.input.SetValue(dir)
 		m.input.CursorEnd()
@@ -1364,12 +1375,12 @@ func (m Model) peekPage() int {
 // scrollPeek scrolls the view of the selected session by n lines, up for n > 0. Scrolled back to
 // the bottom, the view follows the session live again.
 func (m Model) scrollPeek(n int) (tea.Model, tea.Cmd) {
-	if m.peekID == "" || m.peekID != m.selected {
+	if m.peek.id == "" || m.peek.id != m.selected {
 		return m, nil
 	}
-	before := m.peekScroll
-	m.peekScroll = min(max(m.peekScroll+n, 0), max(len(m.peekLines)-m.peekBody(), 0))
-	if before > 0 && m.peekScroll == 0 {
+	before := m.peek.scroll
+	m.peek.scroll = min(max(m.peek.scroll+n, 0), max(len(m.peek.lines)-m.peekBody(), 0))
+	if before > 0 && m.peek.scroll == 0 {
 		cmd := m.startPeek()
 		return m, cmd
 	}
@@ -1404,11 +1415,9 @@ func (m Model) startAnswer(n int) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.mode = modeAnswer
-	m.answerTarget, m.answerN = s, n
-	m.answerDialog, m.answerReady = answer.Dialog{}, false
-	m.answerSeq++
+	m.answering = answerState{target: s, n: n, seq: m.answering.seq + 1}
 	m.setStatus("", false)
-	return m, m.readDialogCmd(s, n, m.answerSeq)
+	return m, m.readDialogCmd(s, n, m.answering.seq)
 }
 
 func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
@@ -1416,7 +1425,7 @@ func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if key == "ctrl+c" {
 		return m, tea.Quit
 	}
-	if !m.answerReady {
+	if !m.answering.ready {
 		// The dialog is still being read: only esc does something, and there is no label yet.
 		if key == "esc" {
 			m.mode = modeList
@@ -1425,7 +1434,7 @@ func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.mode = modeList
-	label := m.answerDialog.Options[m.answerN-1]
+	label := m.answering.dialog.Options[m.answering.n-1]
 	// A text choice only makes sense with its text, so y asks for it as t does.
 	if key == "t" || (key == "y" && answer.IsTextChoice(label)) {
 		m.mode = modeAnswerText
@@ -1437,8 +1446,8 @@ func (m Model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.setStatus("Nothing sent.", false)
 		return m, nil
 	}
-	m.setStatus(fmt.Sprintf("Answering %s: %d. %s …", m.answerTarget.Key(), m.answerN, label), false)
-	return m, m.answerCmd(m.answerTarget, m.answerN, label, m.answerDialog.Fingerprint)
+	m.setStatus(fmt.Sprintf("Answering %s: %d. %s …", m.answering.target.Key(), m.answering.n, label), false)
+	return m, m.answerCmd(m.answering.target, m.answering.n, label, m.answering.dialog.Fingerprint)
 }
 
 // updateAnswerText reads the text that goes with the confirmed choice.
@@ -1459,9 +1468,9 @@ func (m Model) updateAnswerText(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setStatus("Nothing sent: no text given.", false)
 			return m, nil
 		}
-		label := m.answerDialog.Options[m.answerN-1]
-		m.setStatus(fmt.Sprintf("Answering %s: %d. %s, with %q …", m.answerTarget.Key(), m.answerN, label, text), false)
-		return m, m.answerTextCmd(m.answerTarget, m.answerN, label, m.answerDialog.Fingerprint, text)
+		label := m.answering.dialog.Options[m.answering.n-1]
+		m.setStatus(fmt.Sprintf("Answering %s: %d. %s, with %q …", m.answering.target.Key(), m.answering.n, label, text), false)
+		return m, m.answerTextCmd(m.answering.target, m.answering.n, label, m.answering.dialog.Fingerprint, text)
 	}
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
@@ -1510,7 +1519,7 @@ func (m Model) updateFilter(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 // that was selected when n or N was pressed. Tab completes the directory on that host. For an
 // agent, enter leads to the command, see updateStartCommand.
 func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	m.completions = nil
+	m.start.completions = nil
 	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
@@ -1520,7 +1529,7 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.setStatus("Nothing started.", false)
 		return m, nil
 	case "tab":
-		reg, hostName, prefix := m.reg, m.startHost, m.input.Value()
+		reg, hostName, prefix := m.reg, m.start.host, m.input.Value()
 		return m, func() tea.Msg {
 			dirs, err := onHost(reg, hostName, func(h host.Host) ([]string, error) { return h.CompleteDir(prefix) })
 			return completedMsg{prefix: prefix, dirs: dirs, err: err}
@@ -1533,13 +1542,13 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setStatus("Nothing started: no directory given.", true)
 			return m, nil
 		}
-		if !m.startShell {
+		if !m.start.shell {
 			// An agent: choose or edit its command in a second step.
 			profiles := m.profiles()
-			m.startProfile = min(m.startProfile, len(profiles)-1)
-			m.startDirValue = dir
+			m.start.profile = min(m.start.profile, len(profiles)-1)
+			m.start.dirValue = dir
 			m.mode = modeStartCommand
-			m.input.SetValue(profiles[m.startProfile].Line())
+			m.input.SetValue(profiles[m.start.profile].Line())
 			m.input.CursorEnd()
 			return m, nil
 		}
@@ -1555,10 +1564,10 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 // profiles returns the commands that the overview offers for a new agent: the configured
 // profiles, or the configured command, and for the default command also its --resume variant.
 func (m Model) profiles() []config.Profile {
-	if len(m.startProfiles) > 0 {
-		return m.startProfiles
+	if len(m.start.profiles) > 0 {
+		return m.start.profiles
 	}
-	command := strings.TrimSpace(m.startCommand)
+	command := strings.TrimSpace(m.start.command)
 	if command == "" {
 		command = host.DefaultStartCommand
 	}
@@ -1579,7 +1588,7 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "esc":
 		// Back to the directory.
 		m.mode = modeStart
-		m.input.SetValue(m.startDirValue)
+		m.input.SetValue(m.start.dirValue)
 		m.input.CursorEnd()
 		return m, nil
 	case "up", "down":
@@ -1587,8 +1596,8 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if msg.String() == "up" {
 			step = len(profiles) - 1
 		}
-		m.startProfile = (m.startProfile + step) % len(profiles)
-		m.input.SetValue(profiles[m.startProfile].Line())
+		m.start.profile = (m.start.profile + step) % len(profiles)
+		m.input.SetValue(profiles[m.start.profile].Line())
 		m.input.CursorEnd()
 		return m, nil
 	case "enter":
@@ -1599,7 +1608,7 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setStatus("Nothing started: no command given.", true)
 			return m, nil
 		}
-		return m, m.startCmd(m.startDirValue, host.AgentCommand(line))
+		return m, m.startCmd(m.start.dirValue, host.AgentCommand(line))
 	}
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
@@ -1610,10 +1619,10 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 // the host of the dialog.
 func (m *Model) startCmd(dir, command string) tea.Cmd {
 	what := "an agent"
-	if m.startShell {
+	if m.start.shell {
 		what = "a session"
 	}
-	reg, hostName, shell := m.reg, m.startHost, m.startShell
+	reg, hostName, shell := m.reg, m.start.host, m.start.shell
 	// The new window gets the size of this terminal, so that it fills it when attached and shows
 	// in full in the overview right away.
 	size := host.Size{Cols: m.width, Rows: m.height}
@@ -1645,7 +1654,7 @@ func (m Model) completed(msg completedMsg) Model {
 		m.input.CursorEnd()
 		return m
 	}
-	m.completions = msg.dirs
+	m.start.completions = msg.dirs
 	return m
 }
 

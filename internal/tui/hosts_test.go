@@ -72,7 +72,7 @@ func TestCallsGoToTheSessionsHost(t *testing.T) {
 	if m.selected != "box:1.here" {
 		t.Fatalf("selected = %q", m.selected)
 	}
-	m, cmd := update(t, m, peekStartMsg{seq: m.peekSeq})
+	m, cmd := update(t, m, peekStartMsg{seq: m.peek.seq})
 	m, _ = update(t, m, cmd())
 	m, _ = update(t, m, key("s"))
 	m = typeText(t, m, "hi")

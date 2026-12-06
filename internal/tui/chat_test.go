@@ -234,7 +234,7 @@ func TestChatLayout(t *testing.T) {
 		store.Post(chat.SessionRoom("1.a"), "jens", chat.RoleOwner, "mine\nsecond line")
 		m, cmd := update(t, m, key("c"))
 		m = drain(t, m, cmd)
-		m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peekSeq, lines: []string{"screen line"}})
+		m, _ = update(t, m, peekMsg{id: "1.a", seq: m.peek.seq, lines: []string{"screen line"}})
 		view := m.View()
 		lines := strings.Split(view, "\n")
 		if len(lines) != 24 {

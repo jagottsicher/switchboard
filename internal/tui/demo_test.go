@@ -345,9 +345,9 @@ func demoModel(t *testing.T, cols, rows int) Model {
 	m, _ := update(t, New("", "agents", "gpu"), tea.WindowSizeMsg{Width: cols, Height: rows})
 	// A cursor that does not blink, so that typing takes no time.
 	m.input.Cursor.SetMode(cursor.CursorStatic)
-	m.startDir = "/home/dev/src"
-	m.startCommand = "agent"
-	m.startProfiles = []config.Profile{
+	m.start.dir = "/home/dev/src"
+	m.start.command = "agent"
+	m.start.profiles = []config.Profile{
 		{Name: "new", Command: "agent"},
 		{Name: "resume", Command: "agent --resume"},
 		{Name: "new via proxy", Command: "agent", Env: map[string]string{"AGENT_BASE_URL": "http://127.0.0.1:8787"}},
