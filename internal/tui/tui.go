@@ -52,10 +52,10 @@ func (r registry) lookup(name string) (host.Host, error) {
 // Calls into the hosts. They are package variables so that tests can replace them; none of them
 // runs inside Update.
 var (
-	collect = func(reg registry, hostName string) ([]sessions.Info, error, error) {
+	collect = func(reg registry, hostName string) (sessions.Listing, error) {
 		h, err := reg.lookup(hostName)
 		if err != nil {
-			return nil, nil, err
+			return sessions.Listing{}, err
 		}
 		return h.List()
 	}
@@ -714,8 +714,9 @@ func tickCmd() tea.Cmd {
 func (m Model) refreshCmd(hostName string) tea.Cmd {
 	reg := m.reg
 	return func() tea.Msg {
-		infos, warn, err := collect(reg, hostName)
-		msg := sessionsMsg{host: hostName, infos: infos, warn: warn, err: err}
+		list, err := collect(reg, hostName)
+		infos := list.Sessions
+		msg := sessionsMsg{host: hostName, infos: infos, warn: list.Warn, err: err}
 		if h, lookupErr := reg.lookup(hostName); lookupErr == nil {
 			if g, ok := h.(*guests.Host); ok {
 				msg.access = make(map[string]guests.Access, len(infos))

@@ -196,10 +196,11 @@ func handle(h Host, req request) response {
 	var err error
 	switch req.Op {
 	case opList:
-		var warn error
-		resp.Infos, warn, err = h.List()
-		if warn != nil {
-			resp.Warn = warn.Error()
+		var list sessions.Listing
+		list, err = h.List()
+		resp.Infos = list.Sessions
+		if list.Warn != nil {
+			resp.Warn = list.Warn.Error()
 		}
 	case opFind:
 		var s screen.Session

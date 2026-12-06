@@ -253,8 +253,8 @@ var innerSessions = []sessions.Info{
 
 func (*inner) Name() string                                { return "" }
 func (*inner) Snapshot(id string, _ int) ([]string, error) { return []string{"colored " + id}, nil }
-func (*inner) List() ([]sessions.Info, error, error) {
-	return innerSessions, errors.New("pruning failed"), nil
+func (*inner) List() (sessions.Listing, error) {
+	return sessions.Listing{Sessions: innerSessions, Warn: errors.New("pruning failed")}, nil
 }
 func (*inner) Find(string) (screen.Session, int, error) { return screen.Session{}, 0, nil }
 func (*inner) Hardcopy(id string, _ int, _ bool) ([]string, error) {
@@ -302,7 +302,8 @@ func guestHost(t *testing.T, shares ...Share) (*Host, *inner, string, string) {
 
 func TestHostShowsOnlySharedSessions(t *testing.T) {
 	h, _, _, _ := guestHost(t, Share{Session: "api", Guest: "anna", Allow: "view"}, Share{Session: "web", Guest: "anna", Allow: "send"})
-	infos, warn, err := h.List()
+	list, err := h.List()
+	infos, warn := list.Sessions, list.Warn
 	if err != nil || warn != nil || len(infos) != 2 || infos[0].ID != "1.api" || infos[1].ID != "2.web" {
 		t.Fatalf("List = %v, %v, %v", infos, warn, err)
 	}
@@ -378,8 +379,8 @@ func TestHostFollowsChanges(t *testing.T) {
 	if err := h.Stuff("1.api", 0, "x", true); !errors.Is(err, ErrNotShared) {
 		t.Errorf("after the share was taken back: %v", err)
 	}
-	if infos, _, _ := h.List(); len(infos) != 0 {
-		t.Errorf("List after unsharing = %v", infos)
+	if list, _ := h.List(); len(list.Sessions) != 0 {
+		t.Errorf("List after unsharing = %v", list.Sessions)
 	}
 	if err := h.Enforce(); err != nil {
 		t.Errorf("Enforce without shares: %v", err)
@@ -390,7 +391,7 @@ func TestHostFollowsChanges(t *testing.T) {
 	if err := h.Enforce(); !errors.Is(err, ErrGone) {
 		t.Errorf("Enforce after the guest was removed: %v", err)
 	}
-	if _, _, err := h.List(); !errors.Is(err, ErrGone) {
+	if _, err := h.List(); !errors.Is(err, ErrGone) {
 		t.Errorf("List after the guest was removed: %v", err)
 	}
 }
@@ -503,7 +504,8 @@ func TestGuestsSeeNoChangedFiles(t *testing.T) {
 		Git:     &gitinfo.Info{Branch: "main", Modified: 2, Repo: "github.com/a/private", Files: []string{"secret.go"}},
 	}}
 	h, _, _, _ := guestHost(t, Share{Session: "api", Guest: "anna", Allow: "view"})
-	infos, _, err := h.List()
+	list, err := h.List()
+	infos := list.Sessions
 	if err != nil || len(infos) != 1 || infos[0].Git == nil {
 		t.Fatalf("List = %v, %v", infos, err)
 	}

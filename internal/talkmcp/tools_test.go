@@ -42,7 +42,7 @@ func info(id string, st state.Status) sessions.Info {
 
 func (m *machine) Name() string                                { return "" }
 func (m *machine) Snapshot(id string, _ int) ([]string, error) { return []string{"line of " + id}, nil }
-func (m *machine) List() ([]sessions.Info, error, error) {
+func (m *machine) List() (sessions.Listing, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	var out []sessions.Info
@@ -54,7 +54,7 @@ func (m *machine) List() ([]sessions.Info, error, error) {
 		}
 		out = append(out, i)
 	}
-	return out, nil, nil
+	return sessions.Listing{Sessions: out}, nil
 }
 func (m *machine) Find(string) (screen.Session, int, error) {
 	return screen.Session{}, 0, errors.New("no")

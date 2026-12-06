@@ -40,7 +40,9 @@ func TestCollectMergesSortsAndPrunes(t *testing.T) {
 	t.Cleanup(func() { now = origNow })
 	now = func() time.Time { return time.Now().Add(time.Second) }
 
-	infos, warn, err := Collect(store, Options{Prune: true})
+	list, err := Collect(store, Options{Prune: true})
+
+	infos, warn := list.Sessions, list.Warn
 	if err != nil || warn != nil {
 		t.Fatal(err, warn)
 	}
@@ -68,7 +70,7 @@ func TestCollectWithoutPruneKeepsRecords(t *testing.T) {
 		t.Fatal(err)
 	}
 	fakeScreens(t, nil, nil)
-	if _, _, err := Collect(store, Options{}); err != nil {
+	if _, err := Collect(store, Options{}); err != nil {
 		t.Fatal(err)
 	}
 	if _, ok, _ := store.Get("3.gone"); !ok {
@@ -82,7 +84,7 @@ func TestCollectKeepsStateWhenScreenFails(t *testing.T) {
 		t.Fatal(err)
 	}
 	fakeScreens(t, nil, errors.New("boom"))
-	if _, _, err := Collect(store, Options{Prune: true}); err == nil {
+	if _, err := Collect(store, Options{Prune: true}); err == nil {
 		t.Fatal("no error")
 	}
 	if _, ok, _ := store.Get("1.x"); !ok {
@@ -193,7 +195,8 @@ func TestCollectDetectsAgentsOnScreen(t *testing.T) {
 		}
 		return []string{"$ "}, nil
 	}
-	infos, _, err := Collect(store, Options{Detect: true, Self: "4.self"})
+	list, err := Collect(store, Options{Detect: true, Self: "4.self"})
+	infos := list.Sessions
 	if err != nil {
 		t.Fatal(err)
 	}

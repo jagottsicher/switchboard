@@ -26,8 +26,8 @@ type Host interface {
 	// Name is the configured name of the host, empty for this machine.
 	Name() string
 	// List returns the sessions with the status of their agents. A problem that leaves the
-	// list valid is returned as warn.
-	List() (infos []sessions.Info, warn error, err error)
+	// list valid is returned in Listing.Warn.
+	List() (sessions.Listing, error)
 	// Find resolves a session ID, PID or unique name. window is the window an agent reported,
 	// or 0.
 	Find(query string) (s screen.Session, window int, err error)

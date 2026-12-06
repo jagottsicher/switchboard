@@ -22,16 +22,16 @@ type machine struct {
 	ackFails int
 }
 
-func (m *machine) List() ([]sessions.Info, error, error) {
+func (m *machine) List() (sessions.Listing, error) {
 	if m.offline {
-		return nil, nil, errors.New("host is offline")
+		return sessions.Listing{}, errors.New("host is offline")
 	}
 	var out []sessions.Info
 	for _, id := range m.sessions {
 		name := strings.SplitN(id, ".", 2)[1]
 		out = append(out, sessions.Info{Session: screen.Session{ID: id, Name: name}, Status: "idle"})
 	}
-	return out, nil, nil
+	return sessions.Listing{Sessions: out}, nil
 }
 func (m *machine) TalkOutboxPage(after string, max int64) ([]talk.Outgoing, bool, error) {
 	return m.store.OutboxPage(after, max)
@@ -318,7 +318,7 @@ func TestEndedSessionBounces(t *testing.T) {
 // fakeLocal is this machine for New.
 type fakeLocal struct{}
 
-func (fakeLocal) List() ([]sessions.Info, error, error) { return nil, nil, nil }
+func (fakeLocal) List() (sessions.Listing, error) { return sessions.Listing{}, nil }
 
 func TestNew(t *testing.T) {
 	store, err := talk.Open(t.TempDir())

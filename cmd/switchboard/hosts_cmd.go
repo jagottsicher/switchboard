@@ -44,7 +44,8 @@ func newHostsCmd() *cobra.Command {
 			results := make([]string, len(hosts))
 			failed, offline := false, true
 			for i, h := range hosts {
-				infos, warn, err := h.List()
+				list, err := h.List()
+				infos, warn := list.Sessions, list.Warn
 				switch {
 				case err != nil:
 					results[i], failed = "error: "+strings.TrimPrefix(err.Error(), h.Name()+": "), true
