@@ -39,6 +39,9 @@ func TestMain(m *testing.M) {
 		os.WriteFile(os.Getenv("SB_LOG"), []byte(strings.Join(os.Args[1:], " ")), 0o600)
 		Serve(os.Stdin, os.Stdout, fakeHost{}, "test")
 		os.Exit(0)
+	case "old-relay":
+		fmt.Fprintln(os.Stderr, "Error: unknown flag: --relay-only")
+		os.Exit(1)
 	case "old":
 		fmt.Fprintln(os.Stderr, `Error: unknown command "serve" for "switchboard"`)
 		os.Exit(1)

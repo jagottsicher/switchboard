@@ -76,6 +76,9 @@ func newTalkRelayKeyCmd() *cobra.Command {
 			case found == line:
 				fmt.Fprintf(out, "%s already has this line.\n", path)
 				return nil
+			case found != "" && strings.HasPrefix(found, "restrict,command=") && strings.Contains(found, "--relay-only"):
+				return fmt.Errorf("%s already has this key for the relay, with other settings:\n  %s\n"+
+					"remove that line and run this again, or edit it by hand", path, found)
 			case found != "":
 				return fmt.Errorf("%s already has this key in another line:\n  %s\nsshd uses the first line "+
 					"of a key, so the restriction would have no effect; make a new key for the relay", path, found)

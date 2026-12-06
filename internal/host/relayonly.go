@@ -95,11 +95,34 @@ func handleRelayOnly(h Host, req request, o ServeOptions) response {
 	if req.Op == opTalkOutbox && len(o.Sessions) > 0 {
 		return relayOutbox(h, req, o)
 	}
+	if req.Op == opTalkAck && len(o.Sessions) > 0 {
+		// The relay may only remove what it was shown.
+		req.IDs = allowedIDs(req.IDs, o)
+	}
 	resp := handle(h, req)
 	if req.Op == opList && resp.Error == "" {
 		resp.Infos, resp.Warn = relayList(resp.Infos, o), ""
 	}
 	return resp
+}
+
+// allowedIDs returns the IDs of ids whose messages come from sessions that o allows.
+func allowedIDs(ids []string, o ServeOptions) []string {
+	stateStore, err := state.Open("")
+	if err != nil {
+		return nil
+	}
+	store, err := talk.Open(stateStore.Dir())
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, id := range ids {
+		if from, ok := store.OutboxSender(id); ok && from != "" && o.allows(from) {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 // relayOutbox answers talk_outbox with only the messages of sessions that o allows. Messages of

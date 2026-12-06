@@ -101,6 +101,16 @@ func TestRelayOnlyOutboxKeepsOtherSessionsBack(t *testing.T) {
 	if resp.Error != "" || len(resp.Outbox) != 0 || resp.More {
 		t.Errorf("after m3: %+v", resp)
 	}
+	// The relay may only acknowledge what it was shown, and never the outbox itself.
+	handleRelayOnly(fakeHost{}, request{Op: opTalkAck, IDs: []string{"m0", "m1", "m3", "..", "."}}, o)
+	var left []string
+	entries, _ := os.ReadDir(box)
+	for _, e := range entries {
+		left = append(left, e.Name())
+	}
+	if strings.Join(left, " ") != "m0.json m1.json m2.json m4.json" {
+		t.Errorf("left in the outbox: %q", left)
+	}
 }
 
 func TestValidSessionPatterns(t *testing.T) {
@@ -150,6 +160,15 @@ func TestRemoteAgainstAForcedRelayCommand(t *testing.T) {
 	}
 	if !IsRelayOnly(full) {
 		t.Error("IsRelayOnly after the hello")
+	}
+}
+
+func TestRelayRemoteAgainstAnOldServer(t *testing.T) {
+	fakeSSH(t, "old-relay")
+	r := NewRelayRemote("box", "", self(t))
+	defer r.Close()
+	if _, _, err := r.List(); err == nil || !strings.Contains(err.Error(), "too old for relay_only") {
+		t.Errorf("List: %v", err)
 	}
 }
 

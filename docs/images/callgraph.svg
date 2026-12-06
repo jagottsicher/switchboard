@@ -404,7 +404,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey -->
 <g id="node4" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey</title>
-<g id="a_node4"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey | defined in relaykey_cmd.go:166&#10;at relaykey_cmd.go:175: calling [bytes.HasSuffix]&#10;at relaykey_cmd.go:167: calling [os.MkdirAll]&#10;at relaykey_cmd.go:170: calling [os.OpenFile]&#10;at relaykey_cmd.go:167: calling [path/filepath.Dir]&#10;at relaykey_cmd.go:179: calling [(*os.File).Close]&#10;at relaykey_cmd.go:182: calling [(*os.File).Close]&#10;at relaykey_cmd.go:178: calling [(*os.File).WriteString]">
+<g id="a_node4"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey | defined in relaykey_cmd.go:169&#10;at relaykey_cmd.go:178: calling [bytes.HasSuffix]&#10;at relaykey_cmd.go:170: calling [os.MkdirAll]&#10;at relaykey_cmd.go:173: calling [os.OpenFile]&#10;at relaykey_cmd.go:170: calling [path/filepath.Dir]&#10;at relaykey_cmd.go:182: calling [(*os.File).Close]&#10;at relaykey_cmd.go:185: calling [(*os.File).Close]&#10;at relaykey_cmd.go:181: calling [(*os.File).WriteString]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M1014.2282,-292.4C1014.2282,-292.4 887.7718,-292.4 887.7718,-292.4 881.7718,-292.4 875.7718,-286.4 875.7718,-280.4 875.7718,-280.4 875.7718,-268.4 875.7718,-268.4 875.7718,-262.4 881.7718,-256.4 887.7718,-256.4 887.7718,-256.4 1014.2282,-256.4 1014.2282,-256.4 1020.2282,-256.4 1026.2282,-262.4 1026.2282,-268.4 1026.2282,-268.4 1026.2282,-280.4 1026.2282,-280.4 1026.2282,-286.4 1020.2282,-292.4 1014.2282,-292.4"/>
 <text text-anchor="middle" x="951" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">appendAuthorizedKey</text>
 </a>
@@ -422,7 +422,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;bytes.HasSuffix -->
 <g id="edge7" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;bytes.HasSuffix</title>
-<g id="a_edge7"><a xlink:title="at relaykey_cmd.go:175: calling [bytes.HasSuffix]">
+<g id="a_edge7"><a xlink:title="at relaykey_cmd.go:178: calling [bytes.HasSuffix]">
 <path fill="none" stroke="#8b4513" d="M1018.3957,-256.3353C1033.3065,-253.0572 1049.103,-250.1315 1064,-248.4 1160.7804,-237.151 7989.4844,-249.8698 8079,-211.4 8092.0784,-205.7795 8103.4218,-194.996 8112.0681,-184.5989"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="8115.0296,-186.492 8118.4056,-176.4494 8109.5038,-182.1948 8115.0296,-186.492"/>
 </a>
@@ -440,7 +440,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;(*os.File).Close -->
 <g id="edge5" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;(*os.File).Close</title>
-<g id="a_edge5"><a xlink:title="at relaykey_cmd.go:179: calling [(*os.File).Close]&#10;at relaykey_cmd.go:182: calling [(*os.File).Close]">
+<g id="a_edge5"><a xlink:title="at relaykey_cmd.go:182: calling [(*os.File).Close]&#10;at relaykey_cmd.go:185: calling [(*os.File).Close]">
 <path fill="none" stroke="#8b4513" d="M886.8506,-256.3845C876.8707,-253.6604 866.6668,-250.9206 857,-248.4 790.1392,-230.9658 767.4556,-242.9837 706,-211.4 692.0931,-204.2528 678.6661,-193.3956 667.8847,-183.3491"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="670.155,-180.6757 660.5327,-176.2415 665.2896,-185.7085 670.155,-180.6757"/>
 </a>
@@ -458,7 +458,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;(*os.File).WriteString -->
 <g id="edge6" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;(*os.File).WriteString</title>
-<g id="a_edge6"><a xlink:title="at relaykey_cmd.go:178: calling [(*os.File).WriteString]">
+<g id="a_edge6"><a xlink:title="at relaykey_cmd.go:181: calling [(*os.File).WriteString]">
 <path fill="none" stroke="#8b4513" d="M924.9063,-256.2438C896.2288,-236.2897 850.0418,-204.1524 818.4174,-182.1479"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="820.118,-179.0673 809.9105,-176.2288 816.1199,-184.8133 820.118,-179.0673"/>
 </a>
@@ -476,7 +476,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;os.MkdirAll -->
 <g id="edge8" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;os.MkdirAll</title>
-<g id="a_edge8"><a xlink:title="at relaykey_cmd.go:167: calling [os.MkdirAll]">
+<g id="a_edge8"><a xlink:title="at relaykey_cmd.go:170: calling [os.MkdirAll]">
 <path fill="none" stroke="#8b4513" d="M891.6878,-256.3366C880.258,-253.3281 868.3196,-250.5063 857,-248.4 691.9153,-217.6822 631.6686,-285.5318 481,-211.4 468.4364,-205.2185 457.4052,-194.4655 448.9234,-184.2376"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="451.5981,-181.9759 442.6871,-176.2448 446.0792,-186.282 451.5981,-181.9759"/>
 </a>
@@ -494,7 +494,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;os.OpenFile -->
 <g id="edge9" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;os.OpenFile</title>
-<g id="a_edge9"><a xlink:title="at relaykey_cmd.go:170: calling [os.OpenFile]">
+<g id="a_edge9"><a xlink:title="at relaykey_cmd.go:173: calling [os.OpenFile]">
 <path fill="none" stroke="#8b4513" d="M890.614,-256.3991C879.4988,-253.4568 867.9479,-250.6425 857,-248.4 736.6164,-223.7416 692.5382,-267.0922 583,-211.4 570.4909,-205.04 559.339,-194.3645 550.6776,-184.2387"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="553.2939,-181.9077 544.2869,-176.3288 547.849,-186.3069 553.2939,-181.9077"/>
 </a>
@@ -512,7 +512,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;path/filepath.Dir -->
 <g id="edge10" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.appendAuthorizedKey&#45;&gt;path/filepath.Dir</title>
-<g id="a_edge10"><a xlink:title="at relaykey_cmd.go:167: calling [path/filepath.Dir]">
+<g id="a_edge10"><a xlink:title="at relaykey_cmd.go:170: calling [path/filepath.Dir]">
 <path fill="none" stroke="#8b4513" d="M1019.3275,-256.3847C1033.9703,-253.1702 1049.4225,-250.2577 1064,-248.4 1101.2682,-243.6506 2382.8326,-229.0465 2416,-211.4 2426.8172,-205.6447 2435.2687,-195.2831 2441.4261,-185.2235"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="2444.6368,-186.6514 2446.438,-176.2108 2438.5191,-183.2494 2444.6368,-186.6514"/>
 </a>
@@ -1261,7 +1261,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.findKey -->
 <g id="node16" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.findKey</title>
-<g id="a_node16"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.findKey | defined in relaykey_cmd.go:146&#10;at relaykey_cmd.go:157: calling [golang.org/x/crypto/ssh.MarshalAuthorizedKey]&#10;at relaykey_cmd.go:156: calling [golang.org/x/crypto/ssh.ParseAuthorizedKey]&#10;at relaykey_cmd.go:147: calling [strings.Fields]&#10;at relaykey_cmd.go:153: calling [strings.HasPrefix]&#10;at relaykey_cmd.go:151: calling [strings.Split]&#10;at relaykey_cmd.go:152: calling [strings.TrimSpace]&#10;at relaykey_cmd.go:157: calling [strings.TrimSpace]">
+<g id="a_node16"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.findKey | defined in relaykey_cmd.go:149&#10;at relaykey_cmd.go:160: calling [golang.org/x/crypto/ssh.MarshalAuthorizedKey]&#10;at relaykey_cmd.go:159: calling [golang.org/x/crypto/ssh.ParseAuthorizedKey]&#10;at relaykey_cmd.go:150: calling [strings.Fields]&#10;at relaykey_cmd.go:156: calling [strings.HasPrefix]&#10;at relaykey_cmd.go:154: calling [strings.Split]&#10;at relaykey_cmd.go:155: calling [strings.TrimSpace]&#10;at relaykey_cmd.go:160: calling [strings.TrimSpace]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M9653.8725,-292.4C9653.8725,-292.4 9608.1275,-292.4 9608.1275,-292.4 9602.1275,-292.4 9596.1275,-286.4 9596.1275,-280.4 9596.1275,-280.4 9596.1275,-268.4 9596.1275,-268.4 9596.1275,-262.4 9602.1275,-256.4 9608.1275,-256.4 9608.1275,-256.4 9653.8725,-256.4 9653.8725,-256.4 9659.8725,-256.4 9665.8725,-262.4 9665.8725,-268.4 9665.8725,-268.4 9665.8725,-280.4 9665.8725,-280.4 9665.8725,-286.4 9659.8725,-292.4 9653.8725,-292.4"/>
 <text text-anchor="middle" x="9631" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">findKey</text>
 </a>
@@ -1279,7 +1279,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;golang.org/x/crypto/ssh.MarshalAuthorizedKey -->
 <g id="edge50" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;golang.org/x/crypto/ssh.MarshalAuthorizedKey</title>
-<g id="a_edge50"><a xlink:title="at relaykey_cmd.go:157: calling [golang.org/x/crypto/ssh.MarshalAuthorizedKey]">
+<g id="a_edge50"><a xlink:title="at relaykey_cmd.go:160: calling [golang.org/x/crypto/ssh.MarshalAuthorizedKey]">
 <path fill="none" stroke="#8b4513" d="M9599.9894,-256.2988C9594.435,-253.435 9588.6233,-250.6733 9583,-248.4 9538.5123,-230.415 9526.5275,-226.0145 9479,-219.4 9431.4577,-212.7834 7797.2712,-224.1683 7751,-211.4 7729.8426,-205.5617 7708.5923,-193.3692 7692.0573,-182.1278"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7694.0609,-179.258 7683.8659,-176.3747 7690.0376,-184.9863 7694.0609,-179.258"/>
 </a>
@@ -1297,7 +1297,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;golang.org/x/crypto/ssh.ParseAuthorizedKey -->
 <g id="edge51" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;golang.org/x/crypto/ssh.ParseAuthorizedKey</title>
-<g id="a_edge51"><a xlink:title="at relaykey_cmd.go:156: calling [golang.org/x/crypto/ssh.ParseAuthorizedKey]">
+<g id="a_edge51"><a xlink:title="at relaykey_cmd.go:159: calling [golang.org/x/crypto/ssh.ParseAuthorizedKey]">
 <path fill="none" stroke="#8b4513" d="M9617.1848,-256.2852C9606.0564,-243.2874 9589.1493,-226.8114 9570,-219.4 9527.1782,-202.8265 7961.0336,-224.4165 7917,-211.4 7897.5166,-205.6406 7878.2562,-193.7842 7863.2011,-182.7231"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7864.9264,-179.6371 7854.8528,-176.3546 7860.6807,-185.2026 7864.9264,-179.6371"/>
 </a>
@@ -1315,7 +1315,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;strings.Fields -->
 <g id="edge52" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;strings.Fields</title>
-<g id="a_edge52"><a xlink:title="at relaykey_cmd.go:147: calling [strings.Fields]">
+<g id="a_edge52"><a xlink:title="at relaykey_cmd.go:150: calling [strings.Fields]">
 <path fill="none" stroke="#8b4513" d="M9600.9117,-256.3279C9595.1094,-253.3571 9588.9744,-250.5511 9583,-248.4 9520.3449,-225.841 9502.263,-226.0171 9436,-219.4 9410.1975,-216.8233 7592.1753,-223.0323 7569,-211.4 7557.7372,-205.7469 7548.8114,-195.2559 7542.2752,-185.0747"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7545.2276,-183.1902 7537.1479,-176.3367 7539.1902,-186.7329 7545.2276,-183.1902"/>
 </a>
@@ -1324,7 +1324,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;strings.HasPrefix -->
 <g id="edge53" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;strings.HasPrefix</title>
-<g id="a_edge53"><a xlink:title="at relaykey_cmd.go:153: calling [strings.HasPrefix]">
+<g id="a_edge53"><a xlink:title="at relaykey_cmd.go:156: calling [strings.HasPrefix]">
 <path fill="none" stroke="#8b4513" d="M9602.7234,-256.2986C9596.453,-253.0899 9589.6798,-250.2016 9583,-248.4 9480.8241,-220.8426 8736.8098,-221.3016 8631,-219.4 8610.753,-219.0361 7191.6802,-219.2183 7173,-211.4 7159.3913,-205.7043 7147.4581,-194.6496 7138.378,-184.0863"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7141.0159,-181.782 7132.0101,-176.2012 7135.5701,-186.18 7141.0159,-181.782"/>
 </a>
@@ -1342,7 +1342,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;strings.Split -->
 <g id="edge54" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;strings.Split</title>
-<g id="a_edge54"><a xlink:title="at relaykey_cmd.go:151: calling [strings.Split]">
+<g id="a_edge54"><a xlink:title="at relaykey_cmd.go:154: calling [strings.Split]">
 <path fill="none" stroke="#8b4513" d="M9601.5273,-256.3128C9595.5642,-253.2682 9589.2132,-250.4394 9583,-248.4 9493.8981,-219.1542 9467.5422,-226.0581 9374,-219.4 9347.8576,-217.5392 7510.3522,-223.2981 7487,-211.4 7475.8721,-205.7303 7467.1477,-195.2368 7460.7984,-185.0583"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7463.8164,-183.285 7455.8294,-176.3237 7457.732,-186.7463 7463.8164,-183.285"/>
 </a>
@@ -1360,7 +1360,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;strings.TrimSpace -->
 <g id="edge55" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.findKey&#45;&gt;strings.TrimSpace</title>
-<g id="a_edge55"><a xlink:title="at relaykey_cmd.go:152: calling [strings.TrimSpace]&#10;at relaykey_cmd.go:157: calling [strings.TrimSpace]">
+<g id="a_edge55"><a xlink:title="at relaykey_cmd.go:155: calling [strings.TrimSpace]&#10;at relaykey_cmd.go:160: calling [strings.TrimSpace]">
 <path fill="none" stroke="#8b4513" d="M9602.7059,-256.3624C9596.4368,-253.1494 9589.6684,-250.2432 9583,-248.4 9438.2882,-208.3997 9058.0954,-222.9924 8908,-219.4 8885.4367,-218.86 7303.9019,-219.9148 7283,-211.4 7269.0784,-205.7288 7256.7182,-194.677 7247.2589,-184.1092"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7249.7324,-181.6128 7240.6131,-176.2195 7244.3786,-186.1226 7249.7324,-181.6128"/>
 </a>
@@ -4908,7 +4908,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd -->
 <g id="node80" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd</title>
-<g id="a_node80"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd | defined in relaykey_cmd.go:19&#10;at relaykey_cmd.go:37: calling [github.com/spf13/cobra.ExactArgs]&#10;at relaykey_cmd.go:100: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:101: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:102: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:101: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at relaykey_cmd.go:102: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at relaykey_cmd.go:100: calling [(*github.com/spf13/pflag.FlagSet).StringSliceVar]">
+<g id="a_node80"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd | defined in relaykey_cmd.go:19&#10;at relaykey_cmd.go:37: calling [github.com/spf13/cobra.ExactArgs]&#10;at relaykey_cmd.go:103: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:104: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:105: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:104: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at relaykey_cmd.go:105: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at relaykey_cmd.go:103: calling [(*github.com/spf13/pflag.FlagSet).StringSliceVar]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M9212.1839,-176.2C9212.1839,-176.2 9079.8161,-176.2 9079.8161,-176.2 9073.8161,-176.2 9067.8161,-170.2 9067.8161,-164.2 9067.8161,-164.2 9067.8161,-152.2 9067.8161,-152.2 9067.8161,-146.2 9073.8161,-140.2 9079.8161,-140.2 9079.8161,-140.2 9212.1839,-140.2 9212.1839,-140.2 9218.1839,-140.2 9224.1839,-146.2 9224.1839,-152.2 9224.1839,-152.2 9224.1839,-164.2 9224.1839,-164.2 9224.1839,-170.2 9218.1839,-176.2 9212.1839,-176.2"/>
 <text text-anchor="middle" x="9146" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newTalkRelayKeyCmd</text>
 </a>
@@ -5034,7 +5034,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge316" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge316"><a xlink:title="at relaykey_cmd.go:100: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:101: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:102: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge316"><a xlink:title="at relaykey_cmd.go:103: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:104: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at relaykey_cmd.go:105: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M9200.8499,-140.148C9212.6537,-136.9359 9225.1465,-134.0338 9237,-132.2 9451.4272,-99.0266 9996.1497,-111.6473 10213,-104.2 10224.1134,-103.8183 10226.8835,-103.4779 10238,-103.2 10260.2164,-102.6447 11016.778,-101.7957 11038,-95.2 11056.7435,-89.3746 11075.0901,-77.5134 11089.378,-66.4662"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="11091.6894,-69.0988 11097.2938,-60.1076 11087.3056,-63.6415 11091.6894,-69.0988"/>
 </a>
@@ -5052,7 +5052,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVar -->
 <g id="edge317" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVar</title>
-<g id="a_edge317"><a xlink:title="at relaykey_cmd.go:101: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at relaykey_cmd.go:102: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]">
+<g id="a_edge317"><a xlink:title="at relaykey_cmd.go:104: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at relaykey_cmd.go:105: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]">
 <path fill="none" stroke="#8b4513" d="M9169.9063,-140.0438C9196.0674,-120.175 9238.1333,-88.2269 9267.0957,-66.2306"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="9269.4149,-68.8643 9275.2616,-60.0288 9265.1811,-63.2897 9269.4149,-68.8643"/>
 </a>
@@ -5061,7 +5061,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringSliceVar -->
 <g id="edge318" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newTalkRelayKeyCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringSliceVar</title>
-<g id="a_edge318"><a xlink:title="at relaykey_cmd.go:100: calling [(*github.com/spf13/pflag.FlagSet).StringSliceVar]">
+<g id="a_edge318"><a xlink:title="at relaykey_cmd.go:103: calling [(*github.com/spf13/pflag.FlagSet).StringSliceVar]">
 <path fill="none" stroke="#8b4513" d="M9085.4984,-140.1116C9075.3554,-137.3101 9064.9087,-134.5654 9055,-132.2 8970.4718,-112.0212 8944.8161,-124.4971 8863,-95.2 8841.7369,-87.586 8819.5012,-75.8631 8801.5952,-65.3576"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="8803.0318,-62.1383 8792.6543,-60.0031 8799.4352,-68.1438 8803.0318,-62.1383"/>
 </a>
@@ -5475,7 +5475,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine -->
 <g id="node92" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine</title>
-<g id="a_node92"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine | defined in relaykey_cmd.go:108&#10;at relaykey_cmd.go:109: calling [bytes.TrimSpace]&#10;at relaykey_cmd.go:111: calling [fmt.Errorf]&#10;at relaykey_cmd.go:113: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote]&#10;at relaykey_cmd.go:115: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote]&#10;at relaykey_cmd.go:117: calling [golang.org/x/crypto/ssh.MarshalAuthorizedKey]&#10;at relaykey_cmd.go:109: calling [golang.org/x/crypto/ssh.ParseAuthorizedKey]&#10;at relaykey_cmd.go:115: calling [strings.Join]&#10;at relaykey_cmd.go:119: calling [strings.Map]&#10;at relaykey_cmd.go:118: calling [strings.NewReplacer]&#10;at relaykey_cmd.go:117: calling [strings.TrimSpace]&#10;at relaykey_cmd.go:118: calling [(*strings.Replacer).Replace]">
+<g id="a_node92"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine | defined in relaykey_cmd.go:111&#10;at relaykey_cmd.go:112: calling [bytes.TrimSpace]&#10;at relaykey_cmd.go:114: calling [fmt.Errorf]&#10;at relaykey_cmd.go:116: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote]&#10;at relaykey_cmd.go:118: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote]&#10;at relaykey_cmd.go:120: calling [golang.org/x/crypto/ssh.MarshalAuthorizedKey]&#10;at relaykey_cmd.go:112: calling [golang.org/x/crypto/ssh.ParseAuthorizedKey]&#10;at relaykey_cmd.go:118: calling [strings.Join]&#10;at relaykey_cmd.go:122: calling [strings.Map]&#10;at relaykey_cmd.go:121: calling [strings.NewReplacer]&#10;at relaykey_cmd.go:120: calling [strings.TrimSpace]&#10;at relaykey_cmd.go:121: calling [(*strings.Replacer).Replace]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M9022.4594,-408.6C9022.4594,-408.6 8945.5406,-408.6 8945.5406,-408.6 8939.5406,-408.6 8933.5406,-402.6 8933.5406,-396.6 8933.5406,-396.6 8933.5406,-384.6 8933.5406,-384.6 8933.5406,-378.6 8939.5406,-372.6 8945.5406,-372.6 8945.5406,-372.6 9022.4594,-372.6 9022.4594,-372.6 9028.4594,-372.6 9034.4594,-378.6 9034.4594,-384.6 9034.4594,-384.6 9034.4594,-396.6 9034.4594,-396.6 9034.4594,-402.6 9028.4594,-408.6 9022.4594,-408.6"/>
 <text text-anchor="middle" x="8984" y="-386.4" font-family="Verdana" font-size="14.00" fill="#000000">relayKeyLine</text>
 </a>
@@ -5484,7 +5484,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote -->
 <g id="node99" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote</title>
-<g id="a_node99"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote | defined in relaykey_cmd.go:131&#10;at relaykey_cmd.go:134: calling [strings.ContainsRune]&#10;at relaykey_cmd.go:142: calling [strings.ReplaceAll]">
+<g id="a_node99"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote | defined in relaykey_cmd.go:134&#10;at relaykey_cmd.go:137: calling [strings.ContainsRune]&#10;at relaykey_cmd.go:145: calling [strings.ReplaceAll]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M8639.1011,-292.4C8639.1011,-292.4 8586.8989,-292.4 8586.8989,-292.4 8580.8989,-292.4 8574.8989,-286.4 8574.8989,-280.4 8574.8989,-280.4 8574.8989,-268.4 8574.8989,-268.4 8574.8989,-262.4 8580.8989,-256.4 8586.8989,-256.4 8586.8989,-256.4 8639.1011,-256.4 8639.1011,-256.4 8645.1011,-256.4 8651.1011,-262.4 8651.1011,-268.4 8651.1011,-268.4 8651.1011,-280.4 8651.1011,-280.4 8651.1011,-286.4 8645.1011,-292.4 8639.1011,-292.4"/>
 <text text-anchor="middle" x="8613" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">sshQuote</text>
 </a>
@@ -5493,7 +5493,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote -->
 <g id="edge353" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote</title>
-<g id="a_edge353"><a xlink:title="at relaykey_cmd.go:113: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote]&#10;at relaykey_cmd.go:115: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote]">
+<g id="a_edge353"><a xlink:title="at relaykey_cmd.go:116: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote]&#10;at relaykey_cmd.go:118: calling [github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote]">
 <path fill="none" stroke="#000000" d="M8933.2778,-384.4938C8854.9456,-374.4259 8708.7866,-352.9172 8663,-327.6 8650.9215,-320.9213 8640.072,-310.299 8631.5913,-300.2962"/>
 <polygon fill="#000000" stroke="#000000" points="8634.3127,-298.0954 8625.3195,-292.4942 8628.8569,-302.4811 8634.3127,-298.0954"/>
 </a>
@@ -5511,7 +5511,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;bytes.TrimSpace -->
 <g id="edge351" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;bytes.TrimSpace</title>
-<g id="a_edge351"><a xlink:title="at relaykey_cmd.go:109: calling [bytes.TrimSpace]">
+<g id="a_edge351"><a xlink:title="at relaykey_cmd.go:112: calling [bytes.TrimSpace]">
 <path fill="none" stroke="#8b4513" d="M9034.6039,-388.7996C9215.5319,-382.1211 9821.1086,-357.5967 9849,-327.6 9872.9691,-301.8217 9871.2611,-275.6669 9849,-248.4 9808.2636,-198.5033 9771.0687,-226.0585 9707,-219.4 9687.466,-217.3699 8311.1852,-218.8159 8293,-211.4 8279.0805,-205.7237 8266.7205,-194.6712 8257.2609,-184.1044"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="8259.7344,-181.6082 8250.6146,-176.2156 8254.3811,-186.1184 8259.7344,-181.6082"/>
 </a>
@@ -5520,7 +5520,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;fmt.Errorf -->
 <g id="edge352" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;fmt.Errorf</title>
-<g id="a_edge352"><a xlink:title="at relaykey_cmd.go:111: calling [fmt.Errorf]">
+<g id="a_edge352"><a xlink:title="at relaykey_cmd.go:114: calling [fmt.Errorf]">
 <path fill="none" stroke="#8b4513" d="M8933.457,-388.8548C8641.3537,-378.7662 7182.202,-328.3358 7181,-327.6 7146.6566,-306.5764 7171.5437,-269.0928 7137,-248.4 7094.5546,-222.9738 5405.4709,-221.2566 5356,-220.4 5352.6943,-220.3428 4882.9614,-212.8698 4880,-211.4 4868.505,-205.6947 4859.1818,-195.196 4852.2661,-185.0231"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="4855.0808,-182.9227 4846.8143,-176.2959 4849.144,-186.6314 4855.0808,-182.9227"/>
 </a>
@@ -5529,7 +5529,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;golang.org/x/crypto/ssh.MarshalAuthorizedKey -->
 <g id="edge354" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;golang.org/x/crypto/ssh.MarshalAuthorizedKey</title>
-<g id="a_edge354"><a xlink:title="at relaykey_cmd.go:117: calling [golang.org/x/crypto/ssh.MarshalAuthorizedKey]">
+<g id="a_edge354"><a xlink:title="at relaykey_cmd.go:120: calling [golang.org/x/crypto/ssh.MarshalAuthorizedKey]">
 <path fill="none" stroke="#8b4513" d="M9034.6248,-389.8524C9187.1967,-387.0797 9634.7582,-374.945 9678,-327.6 9701.7384,-301.6091 9700.9357,-275.102 9678,-248.4 9622.3404,-183.6004 9573.1625,-226.0591 9488,-219.4 9439.8963,-215.6386 7797.5123,-224.2342 7751,-211.4 7729.8426,-205.562 7708.5922,-193.3694 7692.0573,-182.128"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7694.0608,-179.2582 7683.8658,-176.3749 7690.0375,-184.9865 7694.0608,-179.2582"/>
 </a>
@@ -5538,7 +5538,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;golang.org/x/crypto/ssh.ParseAuthorizedKey -->
 <g id="edge355" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;golang.org/x/crypto/ssh.ParseAuthorizedKey</title>
-<g id="a_edge355"><a xlink:title="at relaykey_cmd.go:109: calling [golang.org/x/crypto/ssh.ParseAuthorizedKey]">
+<g id="a_edge355"><a xlink:title="at relaykey_cmd.go:112: calling [golang.org/x/crypto/ssh.ParseAuthorizedKey]">
 <path fill="none" stroke="#8b4513" d="M9034.6602,-388.7073C9212.9005,-381.8064 9801.8377,-356.8628 9829,-327.6 9852.947,-301.8011 9851.0144,-275.8664 9829,-248.4 9791.977,-202.2081 9757.8271,-226.0155 9699,-219.4 9649.8096,-213.8682 7964.4724,-225.4239 7917,-211.4 7897.5156,-205.6441 7878.2552,-193.7878 7863.2002,-182.7261"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7864.9255,-179.6401 7854.8521,-176.357 7860.6795,-185.2053 7864.9255,-179.6401"/>
 </a>
@@ -5556,7 +5556,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;(*strings.Replacer).Replace -->
 <g id="edge350" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;(*strings.Replacer).Replace</title>
-<g id="a_edge350"><a xlink:title="at relaykey_cmd.go:118: calling [(*strings.Replacer).Replace]">
+<g id="a_edge350"><a xlink:title="at relaykey_cmd.go:121: calling [(*strings.Replacer).Replace]">
 <path fill="none" stroke="#8b4513" d="M8933.1441,-387.6678C8828.7547,-381.2971 8582.8728,-364.4816 8378,-336.6 8356.0602,-333.6142 8347.4888,-339.7834 8329,-327.6 8280.7676,-295.8168 8307.8517,-246.7979 8257,-219.4 8236.3114,-208.2534 6587.5182,-218.1227 6565,-211.4 6545.6982,-205.6375 6526.666,-193.7808 6511.8034,-182.7204"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6513.6165,-179.6982 6503.5638,-176.3524 6509.3358,-185.2369 6513.6165,-179.6982"/>
 </a>
@@ -5565,7 +5565,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;strings.Join -->
 <g id="edge356" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;strings.Join</title>
-<g id="a_edge356"><a xlink:title="at relaykey_cmd.go:115: calling [strings.Join]">
+<g id="a_edge356"><a xlink:title="at relaykey_cmd.go:118: calling [strings.Join]">
 <path fill="none" stroke="#8b4513" d="M8933.4178,-388.3753C8793.8211,-381.8316 8410.4664,-360.9849 8365,-327.6 8334.1234,-304.928 8359.737,-273.7292 8331,-248.4 8295.9643,-217.519 8276.2304,-226.0246 8230,-219.4 8208.1947,-216.2754 6663.6835,-221.2891 6644,-211.4 6632.7394,-205.7426 6623.8138,-195.251 6617.2774,-185.0705"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6620.2298,-183.1862 6612.1496,-176.3334 6614.1927,-186.7294 6620.2298,-183.1862"/>
 </a>
@@ -5583,7 +5583,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;strings.Map -->
 <g id="edge357" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;strings.Map</title>
-<g id="a_edge357"><a xlink:title="at relaykey_cmd.go:119: calling [strings.Map]">
+<g id="a_edge357"><a xlink:title="at relaykey_cmd.go:122: calling [strings.Map]">
 <path fill="none" stroke="#8b4513" d="M8933.3676,-389.4663C8833.8355,-386.2325 8617.5328,-373.9226 8562,-327.6 8533.4419,-303.7783 8561.4744,-274.5179 8535,-248.4 8505.3839,-219.1827 8487.0713,-226.0268 8446,-219.4 8423.8144,-215.8204 6848.0812,-221.4876 6828,-211.4 6816.7391,-205.7432 6807.8135,-195.2516 6801.2771,-185.071"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6804.2295,-183.1867 6796.1494,-176.3338 6798.1924,-186.7298 6804.2295,-183.1867"/>
 </a>
@@ -5601,7 +5601,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;strings.NewReplacer -->
 <g id="edge358" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;strings.NewReplacer</title>
-<g id="a_edge358"><a xlink:title="at relaykey_cmd.go:118: calling [strings.NewReplacer]">
+<g id="a_edge358"><a xlink:title="at relaykey_cmd.go:121: calling [strings.NewReplacer]">
 <path fill="none" stroke="#8b4513" d="M9034.647,-388.7305C9119.4274,-384.4197 9284.3238,-370.5871 9320,-327.6 9342.48,-300.5133 9344.0004,-274.1492 9320,-248.4 9288.7101,-214.8302 8953.8583,-221.1345 8908,-219.4 8887.1951,-218.6131 7428.5338,-218.6035 7409,-211.4 7393.5036,-205.6854 7379.1788,-194.316 7368.1172,-183.5495"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7370.4974,-180.9774 7361.0062,-176.2691 7365.4897,-185.8685 7370.4974,-180.9774"/>
 </a>
@@ -5610,7 +5610,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;strings.TrimSpace -->
 <g id="edge359" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.relayKeyLine&#45;&gt;strings.TrimSpace</title>
-<g id="a_edge359"><a xlink:title="at relaykey_cmd.go:117: calling [strings.TrimSpace]">
+<g id="a_edge359"><a xlink:title="at relaykey_cmd.go:120: calling [strings.TrimSpace]">
 <path fill="none" stroke="#8b4513" d="M9034.5582,-388.067C9115.1414,-382.8542 9267.0045,-367.823 9300,-327.6 9322.3247,-300.3851 9324.0691,-274.085 9300,-248.4 9283.0216,-230.2818 8878.8149,-220.2692 8854,-219.4 8832.1936,-218.6362 7303.2067,-219.6336 7283,-211.4 7269.0789,-205.7276 7256.7187,-194.6756 7247.2594,-184.1081"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7249.7329,-181.6118 7240.6134,-176.2186 7244.3792,-186.1216 7249.7329,-181.6118"/>
 </a>
@@ -6183,7 +6183,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote&#45;&gt;strings.ContainsRune -->
 <g id="edge399" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote&#45;&gt;strings.ContainsRune</title>
-<g id="a_edge399"><a xlink:title="at relaykey_cmd.go:134: calling [strings.ContainsRune]">
+<g id="a_edge399"><a xlink:title="at relaykey_cmd.go:137: calling [strings.ContainsRune]">
 <path fill="none" stroke="#8b4513" d="M8588.7371,-256.1499C8569.7753,-243.0811 8542.1629,-226.5758 8515,-219.4 8473.1303,-208.339 6996.6907,-226.2219 6956,-211.4 6940.3367,-205.6945 6925.7924,-194.326 6914.5399,-183.5578"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="6916.8342,-180.9012 6907.3023,-176.2758 6911.8693,-185.8358 6916.8342,-180.9012"/>
 </a>
@@ -6192,7 +6192,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote&#45;&gt;strings.ReplaceAll -->
 <g id="edge400" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.sshQuote&#45;&gt;strings.ReplaceAll</title>
-<g id="a_edge400"><a xlink:title="at relaykey_cmd.go:142: calling [strings.ReplaceAll]">
+<g id="a_edge400"><a xlink:title="at relaykey_cmd.go:145: calling [strings.ReplaceAll]">
 <path fill="none" stroke="#8b4513" d="M8596.3092,-256.2347C8583.0365,-243.2105 8563.2247,-226.7236 8542,-219.4 8503.2943,-206.0446 7105.9847,-226.686 7068,-211.4 7053.9229,-205.735 7041.3492,-194.6839 7031.7002,-184.115"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="7034.0889,-181.5247 7024.9153,-176.2241 7028.7812,-186.0885 7034.0889,-181.5247"/>
 </a>

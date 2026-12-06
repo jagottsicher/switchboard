@@ -265,6 +265,8 @@ func (r *Remote) fail(err error) error {
 			"in the config, for example ~/.local/bin/switchboard", r.name, r.binary)
 	case strings.Contains(msg, `unknown command "serve"`):
 		return fmt.Errorf("%s: the switchboard there is too old for remote use; update it", r.name)
+	case strings.Contains(msg, "unknown flag: --relay-only"):
+		return fmt.Errorf("%s: the switchboard there is too old for relay_only; update it there", r.name)
 	case msg != "":
 		return fmt.Errorf("%s: connection ended: %s", r.name, msg)
 	}

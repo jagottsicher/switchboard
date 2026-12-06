@@ -57,6 +57,11 @@ func TestRelayKeyAdd(t *testing.T) {
 	if out, err := run(t, "", "talk", "relay-key", pub, "--add", "--yes"); err != nil || !strings.Contains(out, "already has this line") {
 		t.Errorf("again: %v %s", err, out)
 	}
+	// Other settings for the same relay key: change the line, the key is fine.
+	if _, err := run(t, "", "talk", "relay-key", pub, "--sessions", "api", "--add", "--yes"); err == nil ||
+		!strings.Contains(err.Error(), "already has this key for the relay") {
+		t.Errorf("other --sessions: %v", err)
+	}
 	// The same key unrestricted in front would void the restriction.
 	os.WriteFile(auth, []byte(testKey+" laptop\n"), 0o600)
 	if _, err := run(t, "", "talk", "relay-key", pub, "--add", "--yes"); err == nil || !strings.Contains(err.Error(), "new key") {
