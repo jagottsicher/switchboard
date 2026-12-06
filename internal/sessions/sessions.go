@@ -72,21 +72,29 @@ type Options struct {
 	Self string
 }
 
+// Listing is the result of listing the sessions of a host.
+type Listing struct {
+	// Sessions are sorted so that sessions needing attention come first.
+	Sessions []Info
+	// Warn is a problem that leaves Sessions valid, such as failing to clean up old state.
+	Warn error
+}
+
 // Collect lists the screen sessions together with their stored state, sorted so that sessions
-// needing attention come first. A problem with pruning is returned as warn while the list
-// itself is still valid.
-func Collect(store *state.Store, opts Options) (infos []Info, warn error, err error) {
+// needing attention come first. A problem with pruning is returned in Listing.Warn while the
+// list itself is still valid.
+func Collect(store *state.Store, opts Options) (Listing, error) {
 	listed := now()
 	list, err := listScreens()
 	if err != nil {
-		return nil, nil, err
+		return Listing{}, err
 	}
 	records, err := store.All()
 	if err != nil {
-		return nil, nil, err
+		return Listing{}, err
 	}
 	alive := map[string]bool{}
-	infos = make([]Info, 0, len(list))
+	infos := make([]Info, 0, len(list))
 	for _, s := range list {
 		alive[s.ID] = true
 		info := Info{Session: s}
@@ -108,13 +116,14 @@ func Collect(store *state.Store, opts Options) (infos []Info, warn error, err er
 	}
 	// Pruning only follows a successful screen -ls, so a broken screen setup never wipes state.
 	// Records written after the listing started belong to sessions that may be too new for it.
+	var warn error
 	if opts.Prune {
 		if err := store.Prune(alive, listed); err != nil {
 			warn = fmt.Errorf("cleaning up old state: %w", err)
 		}
 	}
 	Sort(infos)
-	return infos, warn, nil
+	return Listing{Sessions: infos, Warn: warn}, nil
 }
 
 // detectAll reads the visible screen of every live session and runs the detector on it. Read

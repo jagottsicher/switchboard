@@ -102,8 +102,8 @@ func (fakeHost) Name() string { return "" }
 func (fakeHost) Snapshot(id string, _ int) ([]string, error) {
 	return []string{"\x1b[38;5;1mcolored " + id + "\x1b[0m"}, nil
 }
-func (fakeHost) List() ([]sessions.Info, error, error) {
-	return []sessions.Info{fakeInfo}, errors.New("cleanup failed"), nil
+func (fakeHost) List() (sessions.Listing, error) {
+	return sessions.Listing{Sessions: []sessions.Info{fakeInfo}, Warn: errors.New("cleanup failed")}, nil
 }
 func (fakeHost) Find(q string) (screen.Session, int, error) {
 	if q != "agent" {
@@ -225,7 +225,9 @@ func TestRemoteRoundTrip(t *testing.T) {
 	r := NewRemote("box", "", self(t))
 	defer r.Close()
 
-	infos, warn, err := r.List()
+	list, err := r.List()
+
+	infos, warn := list.Sessions, list.Warn
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -280,11 +282,11 @@ func TestRemoteReconnectsAfterClose(t *testing.T) {
 	fakeSSH(t, "serve")
 	r := NewRemote("box", "", self(t))
 	defer r.Close()
-	if _, _, err := r.List(); err != nil {
+	if _, err := r.List(); err != nil {
 		t.Fatal(err)
 	}
 	r.Close()
-	if _, _, err := r.List(); err != nil {
+	if _, err := r.List(); err != nil {
 		t.Fatalf("after Close: %v", err)
 	}
 }
@@ -310,7 +312,7 @@ func TestRemoteConnectionErrors(t *testing.T) {
 			}
 			r := NewRemote("box", tt.alias, binary)
 			defer r.Close()
-			_, _, err := r.List()
+			_, err := r.List()
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Fatalf("err = %v, want %q", err, tt.want)
 			}
@@ -349,8 +351,8 @@ func TestRemoteBacksOffAfterFailure(t *testing.T) {
 	log := fakeSSH(t, "serve")
 	r := NewRemote("box", "down", self(t))
 	defer r.Close()
-	_, _, err1 := r.List()
-	_, _, err2 := r.List()
+	_, err1 := r.List()
+	_, err2 := r.List()
 	if !errors.Is(err1, ErrOffline) || err2 != err1 {
 		t.Errorf("errors = %v, %v", err1, err2)
 	}
@@ -397,7 +399,7 @@ func TestRemoteReportsItsUser(t *testing.T) {
 	if u := r.User(); u != "" {
 		t.Errorf("User() before connecting = %q", u)
 	}
-	if _, _, err := r.List(); err != nil {
+	if _, err := r.List(); err != nil {
 		t.Fatal(err)
 	}
 	if u := r.User(); u == "" || u != CurrentUser() {

@@ -23,6 +23,7 @@ func waiting(id string, options ...string) sessions.Info {
 }
 
 type answerFakes struct {
+	*fakes
 	reads int
 	sent  []string
 	err   error
@@ -30,18 +31,15 @@ type answerFakes struct {
 
 func setupAnswer(t *testing.T) *answerFakes {
 	t.Helper()
-	setup(t)
-	f := &answerFakes{}
-	or, os_ := readDialog, sendChoice
-	t.Cleanup(func() { readDialog, sendChoice = or, os_ })
-	readDialog = func(_ registry, hostName, id string, window int) (answer.Dialog, error) {
+	f := &answerFakes{fakes: setup(t)}
+	f.readDialog = func(hostName, id string, window int) (answer.Dialog, error) {
 		f.reads++
 		if f.err != nil {
 			return answer.Dialog{}, f.err
 		}
 		return answer.Dialog{Question: "Do you want to proceed?", Options: bashOptions, Fingerprint: "fp"}, nil
 	}
-	sendChoice = func(_ registry, hostName, id string, window int, n int, label, fingerprint string) error {
+	f.sendChoice = func(hostName, id string, window int, n int, label, fingerprint string) error {
 		f.sent = append(f.sent, strings.Join([]string{id, string(rune('0' + n)), label, fingerprint}, "|"))
 		return nil
 	}
@@ -85,15 +83,15 @@ func TestAnswerBurstDoesNotConfirm(t *testing.T) {
 	f := setupAnswer(t)
 	m := loaded(t, "", waiting("1.a", bashOptions...))
 	m, cmd := update(t, m, key("4y"))
-	if m.mode != modeAnswer || m.answerReady {
-		t.Fatalf("mode %v ready %v", m.mode, m.answerReady)
+	if m.mode != modeAnswer || m.answering.ready {
+		t.Fatalf("mode %v ready %v", m.mode, m.answering.ready)
 	}
 	var read Model = m
 	for _, msg := range collectMsgs(cmd) {
 		read, _ = update(t, read, msg)
 	}
-	if !read.answerReady || read.mode != modeAnswer || len(f.sent) != 0 {
-		t.Errorf("burst confirmed: mode %v ready %v sent %q", read.mode, read.answerReady, f.sent)
+	if !read.answering.ready || read.mode != modeAnswer || len(f.sent) != 0 {
+		t.Errorf("burst confirmed: mode %v ready %v sent %q", read.mode, read.answering.ready, f.sent)
 	}
 }
 
@@ -179,12 +177,10 @@ func TestAnswerHelpOnlyWithChoices(t *testing.T) {
 	}
 }
 
-func swapSendText(t *testing.T) *[]string {
+func swapSendText(t *testing.T, f *answerFakes) *[]string {
 	t.Helper()
 	var sent []string
-	orig := sendText
-	t.Cleanup(func() { sendText = orig })
-	sendText = func(_ registry, hostName, id string, window, n int, label, fingerprint, text string) error {
+	f.sendText = func(hostName, id string, window, n int, label, fingerprint, text string) error {
 		sent = append(sent, strings.Join([]string{id, string(rune('0' + n)), label, fingerprint, text}, "|"))
 		return nil
 	}
@@ -193,7 +189,7 @@ func swapSendText(t *testing.T) *[]string {
 
 func TestAnswerWithText(t *testing.T) {
 	f := setupAnswer(t)
-	texts := swapSendText(t)
+	texts := swapSendText(t, f)
 	m := loaded(t, "", waiting("1.a", bashOptions...))
 	m, cmd := update(t, m, key("4"))
 	m, _ = update(t, m, cmd())
@@ -227,8 +223,8 @@ func TestAnswerWithText(t *testing.T) {
 
 func TestTypeSomethingAsksForTheText(t *testing.T) {
 	f := setupAnswer(t)
-	texts := swapSendText(t)
-	readDialog = func(_ registry, hostName, id string, window int) (answer.Dialog, error) {
+	texts := swapSendText(t, f)
+	f.readDialog = func(hostName, id string, window int) (answer.Dialog, error) {
 		return answer.Dialog{Question: "Tea or coffee?", Options: []string{"Tea", "Coffee", "Type something."}, Fingerprint: "fq"}, nil
 	}
 	m := loaded(t, "", waiting("1.a", "Tea", "Coffee", "Type something."))
@@ -277,11 +273,11 @@ func TestStaleDialogReadIsDropped(t *testing.T) {
 	stale := first().(dialogMsg)
 	stale.d.Question, stale.d.Fingerprint = "An older dialog?", "old"
 	m, _ = update(t, m, stale)
-	if m.answerReady {
+	if m.answering.ready {
 		t.Fatalf("the older read is offered for confirmation: %q", footer(m))
 	}
 	m, _ = update(t, m, second())
-	if !m.answerReady || m.answerDialog.Fingerprint != "fp" {
-		t.Errorf("the current read is not offered: ready %v, dialog %+v", m.answerReady, m.answerDialog)
+	if !m.answering.ready || m.answering.dialog.Fingerprint != "fp" {
+		t.Errorf("the current read is not offered: ready %v, dialog %+v", m.answering.ready, m.answering.dialog)
 	}
 }

@@ -56,8 +56,8 @@ type Problem struct {
 // ListAll lists the sessions of all hosts at the same time and sorts them together.
 func ListAll(hosts []Host) ([]sessions.Info, []Problem) {
 	type result struct {
-		infos     []sessions.Info
-		warn, err error
+		list sessions.Listing
+		err  error
 	}
 	results := make([]result, len(hosts))
 	var wg sync.WaitGroup
@@ -65,8 +65,8 @@ func ListAll(hosts []Host) ([]sessions.Info, []Problem) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			infos, warn, err := h.List()
-			results[i] = result{infos, warn, err}
+			list, err := h.List()
+			results[i] = result{list, err}
 		}()
 	}
 	wg.Wait()
@@ -78,10 +78,10 @@ func ListAll(hosts []Host) ([]sessions.Info, []Problem) {
 			problems = append(problems, Problem{Host: name, Err: r.err})
 			continue
 		}
-		if r.warn != nil {
-			problems = append(problems, Problem{Host: name, Err: r.warn, Warn: true})
+		if r.list.Warn != nil {
+			problems = append(problems, Problem{Host: name, Err: r.list.Warn, Warn: true})
 		}
-		all = append(all, r.infos...)
+		all = append(all, r.list.Sessions...)
 	}
 	sessions.Sort(all)
 	return all, problems

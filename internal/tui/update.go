@@ -1,0 +1,267 @@
+package tui
+
+import (
+	"errors"
+	"fmt"
+
+	tea "github.com/charmbracelet/bubbletea"
+
+	"github.com/jagottsicher/switchboard/internal/guests"
+	"github.com/jagottsicher/switchboard/internal/host"
+)
+
+func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.width, m.height = msg.Width, msg.Height
+		m.clampOffset()
+		return m, nil
+
+	case tickMsg:
+		cmd := tea.Batch(tickCmd(), m.refreshAll(), m.onlineCmd(), m.relayCmd(), m.chatLoad(false))
+		return m, cmd
+
+	case chatLoadedMsg:
+		m.chatLoaded(msg)
+		return m, nil
+
+	case chatPostedMsg:
+		cmd := m.chatPosted(msg)
+		return m, cmd
+
+	case chatDoneMsg:
+		cmd := m.chatDone(msg)
+		return m, cmd
+
+	case onlineMsg:
+		m.online, m.talkPaused = msg.guests, msg.paused
+		return m, nil
+
+	case sessionsMsg:
+		var bell tea.Cmd
+		m.refreshing[msg.host] = false
+		if msg.user != "" {
+			m.hostUser[msg.host] = msg.user
+		}
+		if msg.host == "" {
+			m.loaded = true
+			m.listErr = msg.err
+			m.guestAccess = msg.access
+		}
+		if msg.err != nil {
+			if msg.host == "" {
+				m.hostErr[msg.host] = msg.err
+				return m, nil
+			}
+			if m.hostErr[msg.host] == nil {
+				m.setStatus(msg.err.Error(), true)
+			}
+			m.hostErr[msg.host] = msg.err
+			m.byHost[msg.host] = nil
+			// A host that comes back may have restarted: ask it again what it can restore.
+			delete(m.listed, msg.host)
+		} else {
+			delete(m.hostErr, msg.host)
+			if !m.listed[msg.host] {
+				// Once per host: what ran there before it restarted.
+				bell = m.restorableCmd(msg.host)
+			}
+			if m.notify.Bell && m.listed[msg.host] && alerts(m.byHost[msg.host], msg.infos, m.notify) {
+				bell = tea.Batch(bell, func() tea.Msg { ringBell(); return nil })
+			}
+			m.listed[msg.host] = true
+			m.byHost[msg.host] = msg.infos
+		}
+		if msg.warn != nil {
+			prefix := "Warning: "
+			if msg.host != "" {
+				prefix += msg.host + ": "
+			}
+			m.setStatus(prefix+msg.warn.Error(), true)
+		}
+		before := m.selected
+		m.merge()
+		if m.pendingKey != "" {
+			for _, s := range m.all {
+				if s.Key() == m.pendingKey {
+					m.selected, m.pendingKey = s.Key(), ""
+					m.reveal(s)
+					break
+				}
+			}
+		}
+		m.applyView()
+		m.clampOffset()
+		if cmd := m.selectionChanged(before); cmd != nil {
+			return m, tea.Batch(cmd, bell)
+		}
+		if !m.peek.pending && m.peek.scroll == 0 {
+			cmd := m.startPeek()
+			return m, tea.Batch(cmd, bell)
+		}
+		return m, bell
+
+	case peekStartMsg:
+		if msg.seq != m.peek.seq {
+			return m, nil
+		}
+		cmd := m.startPeek()
+		return m, cmd
+
+	case peekMsg:
+		if msg.seq == m.peek.seq {
+			m.peek.pending = false
+		}
+		if msg.seq != m.peek.seq || msg.id != m.selected || m.peek.scroll > 0 {
+			return m, nil
+		}
+		m.peek.id, m.peek.lines, m.peek.err, m.peek.colored = msg.id, msg.lines, msg.err, msg.colored
+		return m, nil
+
+	case sentMsg:
+		if errors.Is(msg.err, host.ErrDialogOpen) {
+			m.unsentKey, m.unsentText = msg.id, msg.text
+			m.setStatus(fmt.Sprintf("Nothing sent: %s shows a dialog. Answer it with 1-9; s offers the text again.", msg.id), true)
+			return m, m.startPeek()
+		}
+		if msg.err != nil {
+			m.setStatus(fmt.Sprintf("Sending to %s failed: %v", msg.id, msg.err), true)
+			return m, nil
+		}
+		m.setStatus("Sent to "+msg.id+".", false)
+		cmd := tea.Batch(m.refreshAll(), m.startPeek())
+		return m, cmd
+
+	case dialogMsg:
+		if m.mode != modeAnswer || m.answering.ready || msg.id != m.answering.target.Key() || msg.n != m.answering.n ||
+			msg.seq != m.answering.seq {
+			return m, nil
+		}
+		switch {
+		case msg.err != nil:
+			m.mode = modeList
+			m.setStatus(fmt.Sprintf("%s: %v", msg.id, msg.err), true)
+		case msg.n > len(msg.d.Options):
+			m.mode = modeList
+			m.setStatus(fmt.Sprintf("%s: the dialog has only %d choices.", msg.id, len(msg.d.Options)), true)
+		default:
+			m.answering.dialog, m.answering.ready = msg.d, true
+		}
+		return m, nil
+
+	case answeredMsg:
+		if msg.err != nil {
+			m.setStatus(fmt.Sprintf("Answering %s failed: %v", msg.id, msg.err), true)
+		} else {
+			text := fmt.Sprintf("Answered %s: %d. %s", msg.id, msg.n, msg.label)
+			if msg.text != "" {
+				text += fmt.Sprintf(", with %q", msg.text)
+			}
+			m.setStatus(text, false)
+		}
+		cmd := tea.Batch(m.refreshAll(), m.startPeek())
+		return m, cmd
+
+	case startedMsg:
+		if msg.err != nil {
+			what := "an agent"
+			if msg.shell {
+				what = "a session"
+			}
+			m.setStatus("Starting "+what+" failed: "+msg.err.Error(), true)
+			return m, nil
+		}
+		key := msg.s.ID
+		if msg.host != "" {
+			key = msg.host + ":" + key
+		}
+		m.pendingKey = key
+		m.setStatus(fmt.Sprintf("Started %s in %s.", key, msg.dir), false)
+		return m, m.refreshAll()
+
+	case mouseMsg:
+		if msg.err != nil {
+			m.setStatus("Switching the mouse of "+msg.key+" failed: "+msg.err.Error(), true)
+			return m, nil
+		}
+		if msg.on {
+			m.setStatus("Mouse tracking of "+msg.key+" is on: the program there gets clicks.", false)
+		} else {
+			text := "Mouse tracking of " + msg.key + " is off: mouse moves no longer reach it."
+			if msg.claude {
+				text = "Mouse tracking of " + msg.key + " is off for now. Claude Code switches it on again " +
+					"unless it runs with " + host.NoMouseEnv + "=1; switchboard hooks install sets that in " +
+					"~/.claude/settings.json, then restart the agent."
+			}
+			m.setStatus(text, false)
+		}
+		return m, nil
+
+	case completedMsg:
+		return m.completed(msg), nil
+
+	case restorableMsg:
+		m.restorable[msg.host] = msg.entries
+		return m, nil
+
+	case restoredMsg:
+		return m.restored(msg)
+
+	case attachedMsg:
+		if m.guest != nil {
+			m.guest.Host.Detached(msg.id)
+			m.report(false)
+			if msg.err == nil && m.guest.Host.Access(msg.id) < guests.Attach {
+				m.setStatus("Detached from "+msg.id+": attaching is no longer shared with you.", true)
+				cmd := tea.Batch(m.refreshAll(), m.startPeek())
+				return m, cmd
+			}
+		}
+		if msg.err != nil {
+			m.setStatus(fmt.Sprintf("Attaching to %s failed: %v", msg.id, msg.err), true)
+		} else {
+			m.setStatus("Back from "+msg.id+".", false)
+		}
+		cmd := tea.Batch(m.refreshAll(), m.startPeek())
+		return m, cmd
+
+	case tea.KeyMsg:
+		// Over ssh, several keys typed quickly can arrive as one message. In the list, each
+		// of them is a command of its own; once one opens an input, the rest is typed there.
+		if m.mode == modeList && msg.Type == tea.KeyRunes && len(msg.Runes) > 1 && !msg.Paste {
+			// A choice, and restoring, must be confirmed with a key of its own, so the rest of
+			// the burst after a digit or R is dropped.
+			var model tea.Model = m
+			var cmds []tea.Cmd
+			for _, r := range msg.Runes {
+				var cmd tea.Cmd
+				model, cmd = model.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+				cmds = append(cmds, cmd)
+				if mode := model.(Model).mode; mode == modeAnswer || mode == modeRestore {
+					break
+				}
+			}
+			return model, tea.Batch(cmds...)
+		}
+		switch m.mode {
+		case modeFilter:
+			return m.updateFilter(msg)
+		case modeSend:
+			return m.updateSend(msg)
+		case modeAnswer:
+			return m.updateAnswer(msg)
+		case modeStart:
+			return m.updateStart(msg)
+		case modeStartCommand:
+			return m.updateStartCommand(msg)
+		case modeAnswerText:
+			return m.updateAnswerText(msg)
+		case modeRestore:
+			return m.updateRestore(msg)
+		case modeChat:
+			return m.updateChat(msg)
+		}
+		return m.updateList(msg)
+	}
+	return m, nil
+}

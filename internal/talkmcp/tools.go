@@ -140,7 +140,8 @@ func (t *Tools) visible() ([]sessions.Info, *talk.Teams, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	infos, _, err := t.Host.List()
+	list, err := t.Host.List()
+	infos := list.Sessions
 	if err != nil {
 		return nil, nil, err
 	}
@@ -507,7 +508,8 @@ func (t *Tools) waitForAgent(ctx context.Context, args json.RawMessage) (mcp.Res
 	d := waitTime(a.TimeoutSeconds)
 	deadline := time.Now().Add(d)
 	for {
-		infos, _, err := t.Host.List()
+		list, err := t.Host.List()
+		infos := list.Sessions
 		if err == nil {
 			i := slices.IndexFunc(infos, func(x sessions.Info) bool { return x.ID == s.ID })
 			if i < 0 {

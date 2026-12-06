@@ -4,7 +4,9 @@ import (
 	"os"
 	"os/exec"
 	"os/user"
+	"slices"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
@@ -20,6 +22,12 @@ import (
 type Local struct {
 	// Self is the screen session switchboard runs in ($STY), if any. Its screen is not read.
 	Self string
+	// ObserveInBackground makes List record the running sessions for restore in the background,
+	// so that a slow ps or lsof never holds up the list. Processes that list again and again, such
+	// as the overview and serve, set it; for one-off commands the record is written before List
+	// returns, as the process may end right after. While one observation runs, lists do not start
+	// another; the next list after it catches up.
+	ObserveInBackground bool
 }
 
 // NewLocal returns this machine, with Self taken from $STY.
@@ -38,29 +46,83 @@ func CurrentUser() string {
 	return os.Getenv("USER")
 }
 
-func (l Local) List() ([]sessions.Info, error, error) {
+func (l Local) List() (sessions.Listing, error) {
 	store, err := state.Open("")
 	if err != nil {
-		return nil, nil, err
+		return sessions.Listing{}, err
 	}
 	listed := time.Now()
-	infos, warn, err := sessions.Collect(store, sessions.Options{Prune: true, Detect: true, Self: l.Self})
+	list, err := sessions.Collect(store, sessions.Options{Prune: true, Detect: true, Self: l.Self})
 	if err == nil {
 		// The mailboxes of ended sessions go with their records.
 		if ts, terr := talk.Open(store.Dir()); terr == nil {
 			alive := map[string]bool{}
-			for _, s := range infos {
+			for _, s := range list.Sessions {
 				alive[s.ID] = true
 			}
 			ts.Prune(alive, listed)
 		}
 		// Remember what runs, to start it again after a restart.
-		if rerr := restore.Observe(store.Dir(), infos); rerr != nil {
-			state.LogError(store.Dir(), "restore: "+rerr.Error())
-		}
-		addGit(store.Dir(), infos)
+		observe(store.Dir(), list.Sessions, l.ObserveInBackground)
+		addGit(store.Dir(), list.Sessions)
 	}
-	return infos, warn, err
+	return list, err
+}
+
+var (
+	observeMu sync.Mutex
+	// observeDone is closed when the observation in the background ends; nil while none runs.
+	observeDone     chan struct{}
+	observeSessions = restore.Observe // replaced in tests
+)
+
+// observe records infos for restore, in the background if background is set.
+func observe(dir string, infos []sessions.Info, background bool) {
+	record := func(infos []sessions.Info) {
+		if err := observeSessions(dir, infos); err != nil {
+			state.LogError(dir, "restore: "+err.Error())
+		}
+	}
+	if !background {
+		record(infos)
+		return
+	}
+	observeMu.Lock()
+	if observeDone != nil {
+		observeMu.Unlock()
+		return
+	}
+	done := make(chan struct{})
+	observeDone = done
+	observeMu.Unlock()
+	infos = slices.Clone(infos)
+	go func() {
+		defer func() {
+			observeMu.Lock()
+			observeDone = nil
+			observeMu.Unlock()
+			close(done)
+		}()
+		record(infos)
+	}()
+}
+
+// WaitObservations waits up to d for a recording for restore that runs in the background, so that
+// a process about to end, such as serve after a single list, does not cut it off. It reports
+// whether the recording finished in time.
+func WaitObservations(d time.Duration) bool {
+	observeMu.Lock()
+	done := observeDone
+	observeMu.Unlock()
+	if done == nil {
+		return true
+	}
+	select {
+	case <-done:
+		return true
+	case <-time.After(d):
+		return false
+	}
 }
 
 // gitCache keeps the git state of the sessions' directories between lists, so that git runs at

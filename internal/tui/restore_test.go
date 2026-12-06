@@ -16,20 +16,18 @@ import (
 )
 
 func TestRestoreFromTheOverview(t *testing.T) {
-	setup(t)
+	f := setup(t)
 	pending := map[string][]restore.Entry{
 		"":    {{Name: "api-claude", Agent: true}, {Name: "proxy-sh"}},
 		"box": {{Name: "web"}},
 	}
 	var restored []string
-	oR, oDo, oF := restorableOf, restoreOn, forgetOn
-	t.Cleanup(func() { restorableOf, restoreOn, forgetOn = oR, oDo, oF })
 	asked := 0
-	restorableOf = func(_ registry, h string) ([]restore.Entry, error) {
+	f.restorable = func(h string) ([]restore.Entry, error) {
 		asked++
 		return pending[h], nil
 	}
-	restoreOn = func(_ registry, h string, size host.Size) ([]restore.Result, error) {
+	f.restore = func(h string, size host.Size) ([]restore.Result, error) {
 		var out []restore.Result
 		for _, e := range pending[h] {
 			restored = append(restored, fmt.Sprintf("%s:%s|%dx%d", h, e.Name, size.Cols, size.Rows))
@@ -42,7 +40,7 @@ func TestRestoreFromTheOverview(t *testing.T) {
 		delete(pending, h)
 		return out, nil
 	}
-	forgetOn = func(registry, string) error { return errors.New("no forgetting here") }
+	f.forget = func(string) error { return errors.New("no forgetting here") }
 
 	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 160, Height: 20})
 	// R without anything to restore only says so.
@@ -127,11 +125,9 @@ func TestGuestsCannotRestore(t *testing.T) {
 
 // TestHostThatComesBackIsAskedAgain: a host that was unreachable may have restarted.
 func TestHostThatComesBackIsAskedAgain(t *testing.T) {
-	setup(t)
-	o := restorableOf
-	t.Cleanup(func() { restorableOf = o })
+	f := setup(t)
 	asked := 0
-	restorableOf = func(registry, string) ([]restore.Entry, error) { asked++; return nil, nil }
+	f.restorable = func(string) ([]restore.Entry, error) { asked++; return nil, nil }
 	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 100, Height: 20})
 	list := sessionsMsg{host: "box", infos: []sessions.Info{agent("1.x", state.StatusIdle, "")}}
 	for _, msg := range []sessionsMsg{list, list, {host: "box", err: errors.New("offline")}, list, list} {

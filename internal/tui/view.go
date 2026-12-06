@@ -367,10 +367,10 @@ func (m Model) peekView(rows int) string {
 		// Hints that do not fit are left out whole, instead of being cut in the middle.
 		var hints []string
 		switch {
-		case m.peekID != s.Key():
-		case m.peekScroll > 0:
-			hints = append(hints, fmt.Sprintf("· %d lines up, paused (pgdn, esc: live) ", m.peekScroll))
-		case len(m.peekLines) > rows-1:
+		case m.peek.id != s.Key():
+		case m.peek.scroll > 0:
+			hints = append(hints, fmt.Sprintf("· %d lines up, paused (pgdn, esc: live) ", m.peek.scroll))
+		case len(m.peek.lines) > rows-1:
 			hints = append(hints, "· pgup scroll ")
 		}
 		if !m.showHistory && !m.showMessages {
@@ -394,16 +394,16 @@ func (m Model) peekView(rows int) string {
 	case !ok:
 	case m.isSelf(s):
 		lines = []string{styleDim.Render("This is the session the overview runs in.")}
-	case m.peekID != s.Key() && m.showHistory:
+	case m.peek.id != s.Key() && m.showHistory:
 		lines = []string{styleDim.Render("Reading the history …")}
-	case m.peekID != s.Key() && m.showMessages:
+	case m.peek.id != s.Key() && m.showMessages:
 		lines = []string{styleDim.Render("Reading the messages …")}
-	case m.peekID != s.Key():
+	case m.peek.id != s.Key():
 		lines = []string{styleDim.Render("Reading the screen …")}
-	case m.peekErr != nil:
-		lines = []string{styleError.Render(fit(m.peekErr.Error(), m.width))}
-	case m.peekScroll == 0 && m.peekColored != nil && !m.showHistory && !m.showMessages:
-		colored := m.peekColored
+	case m.peek.err != nil:
+		lines = []string{styleError.Render(fit(m.peek.err.Error(), m.width))}
+	case m.peek.scroll == 0 && m.peek.colored != nil && !m.showHistory && !m.showMessages:
+		colored := m.peek.colored
 		for len(colored) > 0 && ansi.Strip(colored[len(colored)-1]) == "" {
 			colored = colored[:len(colored)-1]
 		}
@@ -411,7 +411,7 @@ func (m Model) peekView(rows int) string {
 			lines = append(lines, fitColored(cleanSGR(l), m.width))
 		}
 	default:
-		shown := m.peekLines[:max(len(m.peekLines)-m.peekScroll, 0)]
+		shown := m.peek.lines[:max(len(m.peek.lines)-m.peek.scroll, 0)]
 		for _, l := range screen.Tail(shown, body) {
 			lines = append(lines, fit(clean(l), m.width))
 		}
@@ -470,18 +470,18 @@ func (m Model) footer() string {
 		return fit(prefix+m.input.View()+hint, m.width)
 	case modeStart:
 		prefix := "New agent"
-		if m.startShell {
+		if m.start.shell {
 			prefix = "New screen"
 		}
-		if m.startHost != "" {
-			prefix += " on " + m.hostLabel(m.startHost)
+		if m.start.host != "" {
+			prefix += " on " + m.hostLabel(m.start.host)
 		}
 		prefix += " in "
-		if len(m.completions) > 0 {
+		if len(m.start.completions) > 0 {
 			// Like a shell, list the names of the directories that the input could become. The input is
 			// as wide as its text; the cursor takes one more cell.
-			names := make([]string, len(m.completions))
-			for i, d := range m.completions {
+			names := make([]string, len(m.start.completions))
+			for i, d := range m.start.completions {
 				names[i] = path.Base(d) + "/"
 			}
 			value := m.input.Value()
@@ -495,32 +495,32 @@ func (m Model) footer() string {
 		// "Command 2/3 resume via proxy ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · esc back"
 		profiles := m.profiles()
 		label := "edited"
-		if p := profiles[m.startProfile]; m.input.Value() == p.Line() {
+		if p := profiles[m.start.profile]; m.input.Value() == p.Line() {
 			label = p.Label()
 		}
 		prefix := "Command"
 		if len(profiles) > 1 {
-			prefix += fmt.Sprintf(" %d/%d %s ↑↓", m.startProfile+1, len(profiles), label)
+			prefix += fmt.Sprintf(" %d/%d %s ↑↓", m.start.profile+1, len(profiles), label)
 		}
 		prefix += ": "
 		hint := styleDim.Render("  enter start · esc back")
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
 	case modeAnswer:
-		if !m.answerReady {
-			return fit("Reading the dialog of "+m.answerTarget.Key()+" …", m.width)
+		if !m.answering.ready {
+			return fit("Reading the dialog of "+m.answering.target.Key()+" …", m.width)
 		}
-		label := m.answerDialog.Options[m.answerN-1]
+		label := m.answering.dialog.Options[m.answering.n-1]
 		hint := " with y, t adds text (other key cancels)"
 		if answer.IsTextChoice(label) {
 			hint = ": y types the text (other key cancels)"
 		}
 		// The label comes last, so that a narrow terminal cuts its tail and not the key hint.
-		return fit("Answer "+m.answerTarget.Key()+styleDim.Render(hint)+
-			fmt.Sprintf(": %d %q", m.answerN, label), m.width)
+		return fit("Answer "+m.answering.target.Key()+styleDim.Render(hint)+
+			fmt.Sprintf(": %d %q", m.answering.n, label), m.width)
 	case modeAnswerText:
-		label := m.answerDialog.Options[m.answerN-1]
-		prefix := fmt.Sprintf("Text for %d %q to %s: ", m.answerN, label, m.answerTarget.Key())
+		label := m.answering.dialog.Options[m.answering.n-1]
+		prefix := fmt.Sprintf("Text for %d %q to %s: ", m.answering.n, label, m.answering.target.Key())
 		hint := styleDim.Render("  enter send · esc cancel")
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)

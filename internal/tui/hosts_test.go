@@ -10,6 +10,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/relay"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -48,23 +49,21 @@ func TestSessionsOfAllHostsAreMerged(t *testing.T) {
 }
 
 func TestCallsGoToTheSessionsHost(t *testing.T) {
-	setup(t)
+	f := setup(t)
 	var calls []string
-	hardcopy = func(_ registry, hostName, id string, window int) ([]string, error) {
+	f.hardcopy = func(hostName, id string, window int) ([]string, error) {
 		calls = append(calls, "peek "+hostName+":"+id)
 		return nil, nil
 	}
-	stuff = func(_ registry, hostName, id string, window int, text string, enter bool) error {
+	f.stuff = func(hostName, id string, window int, text string, enter bool) error {
 		calls = append(calls, "send "+hostName+":"+id+" "+text)
 		return nil
 	}
-	or, os_ := readDialog, sendChoice
-	t.Cleanup(func() { readDialog, sendChoice = or, os_ })
-	readDialog = func(_ registry, hostName, id string, window int) (answer.Dialog, error) {
+	f.readDialog = func(hostName, id string, window int) (answer.Dialog, error) {
 		calls = append(calls, "read "+hostName+":"+id)
 		return answer.Dialog{Options: bashOptions, Fingerprint: "fp"}, nil
 	}
-	sendChoice = func(_ registry, hostName, id string, window, n int, label, fp string) error {
+	f.sendChoice = func(hostName, id string, window, n int, label, fp string) error {
 		calls = append(calls, "choose "+hostName+":"+id+" "+label)
 		return nil
 	}
@@ -73,7 +72,7 @@ func TestCallsGoToTheSessionsHost(t *testing.T) {
 	if m.selected != "box:1.here" {
 		t.Fatalf("selected = %q", m.selected)
 	}
-	m, cmd := update(t, m, peekStartMsg{seq: m.peekSeq})
+	m, cmd := update(t, m, peekStartMsg{seq: m.peek.seq})
 	m, _ = update(t, m, cmd())
 	m, _ = update(t, m, key("s"))
 	m = typeText(t, m, "hi")
@@ -83,7 +82,8 @@ func TestCallsGoToTheSessionsHost(t *testing.T) {
 	m, _ = update(t, m, cmd())
 	_, cmd = update(t, m, key("y"))
 	cmd()
-	want := []string{"peek box:1.here", "send box:1.here hi", "read box:1.here", "choose box:1.here No"}
+	// Sending reads the screen first, so that a dialog that opened meanwhile is not answered.
+	want := []string{"peek box:1.here", "peek box:1.here", "send box:1.here hi", "read box:1.here", "choose box:1.here No"}
 	if strings.Join(calls, "|") != strings.Join(want, "|") {
 		t.Errorf("calls = %q", calls)
 	}
@@ -110,11 +110,11 @@ func TestOfflineHost(t *testing.T) {
 }
 
 func TestRefreshSkipsHostsStillReading(t *testing.T) {
-	setup(t)
+	f := setup(t)
 	var asked []string
-	collect = func(_ registry, hostName string) ([]sessions.Info, error, error) {
+	f.list = func(hostName string) (sessions.Listing, error) {
 		asked = append(asked, hostName)
-		return nil, nil, nil
+		return sessions.Listing{}, nil
 	}
 	m := New("", "box", "lab")
 	m.refreshing["box"] = true
@@ -147,7 +147,7 @@ func TestRelayOnlyHostsOnlyRelay(t *testing.T) {
 		return config.Config{Hosts: []config.Host{{Name: "bob", RelayOnly: true}}}, nil
 	}
 	m, hosts := newFromConfig("")
-	if len(hosts) != 0 || len(m.hosts) != 1 || ownHosts["bob"] != nil {
+	if len(hosts) != 0 || len(m.hosts) != 1 || m.reg["bob"] != nil {
 		t.Errorf("shown hosts %v, model hosts %q", hosts, m.hosts)
 	}
 	if m.relay == nil {
@@ -170,7 +170,6 @@ func TestConfiguredHostsAreRegistered(t *testing.T) {
 	orig := loadConfig
 	t.Cleanup(func() {
 		loadConfig = orig
-		delete(ownHosts, "box")
 	})
 	loadConfig = func() (config.Config, error) {
 		return config.Config{Hosts: []config.Host{{Name: "box"}}}, nil
@@ -179,8 +178,35 @@ func TestConfiguredHostsAreRegistered(t *testing.T) {
 	if len(hosts) != 1 || strings.Join(m.hosts, ",") != ",box" {
 		t.Fatalf("hosts = %v, model hosts = %q", hosts, m.hosts)
 	}
-	if h, err := ownHosts.lookup("box"); err != nil || h.Name() != "box" {
+	if h, err := m.reg.lookup("box"); err != nil || h.Name() != "box" {
 		t.Errorf("lookup(box) = %v, %v", h, err)
+	}
+}
+
+// TestOverviewObservesInBackground: the overview lists again and again, so this machine records
+// its sessions for restore in the background, with or without a readable configuration, and the
+// relay uses the same host.
+func TestOverviewObservesInBackground(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	orig := loadConfig
+	t.Cleanup(func() { loadConfig = orig })
+	for _, cfgErr := range []error{nil, errors.New("config.toml: broken")} {
+		loadConfig = func() (config.Config, error) {
+			return config.Config{Hosts: []config.Host{{Name: "bob", RelayOnly: true}}}, cfgErr
+		}
+		m, _ := newFromConfig("7.self")
+		l, ok := m.reg[""].(host.Local)
+		if !ok || !l.ObserveInBackground || l.Self != "7.self" {
+			t.Errorf("config error %v: this machine is %#v", cfgErr, m.reg[""])
+		}
+		if m.relay != nil {
+			if rl, ok := m.relay.Hosts[0].Endpoint.(relay.Local); !ok || rl.Machine != m.reg[""] {
+				t.Errorf("the relay does not use the overview's host: %#v", m.relay.Hosts[0].Endpoint)
+			}
+		}
+		for _, h := range m.relayOnlyHosts {
+			h.Close()
+		}
 	}
 }
 
@@ -189,7 +215,6 @@ func TestOverviewRelaysWithHosts(t *testing.T) {
 	orig, origRun := loadConfig, runRelay
 	t.Cleanup(func() {
 		loadConfig, runRelay = orig, origRun
-		delete(ownHosts, "box")
 	})
 	loadConfig = func() (config.Config, error) {
 		return config.Config{Hosts: []config.Host{{Name: "box"}}}, nil

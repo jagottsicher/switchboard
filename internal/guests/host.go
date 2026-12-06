@@ -105,16 +105,16 @@ const listTTL = 5 * time.Second
 // Name is empty: guests only ever see this machine.
 func (h *Host) Name() string { return "" }
 
-func (h *Host) List() ([]sessions.Info, error, error) {
+func (h *Host) List() (sessions.Listing, error) {
 	if err := h.Check(); err != nil {
-		return nil, nil, err
+		return sessions.Listing{}, err
 	}
-	infos, _, err := h.inner.List()
+	list, err := h.inner.List()
 	if err != nil {
-		return nil, nil, err
+		return sessions.Listing{}, err
 	}
 	var shared []sessions.Info
-	for _, s := range infos {
+	for _, s := range list.Sessions {
 		if h.Access(s.ID) >= View {
 			// Guests see the branch and the counts, not which files changed or where the
 			// repository lives.
@@ -129,7 +129,7 @@ func (h *Host) List() ([]sessions.Info, error, error) {
 	h.listed, h.listedAt = shared, time.Now()
 	h.mu.Unlock()
 	// Warnings are about this machine's own bookkeeping, which is none of the guest's business.
-	return shared, nil, nil
+	return sessions.Listing{Sessions: shared}, nil
 }
 
 // session returns the shared session id if the guest has at least access need to it. Only
@@ -162,7 +162,7 @@ func (h *Host) session(id string, need Access) (sessions.Info, error) {
 	if s, ok := find(); ok {
 		return s, nil
 	}
-	if _, _, err := h.List(); err != nil {
+	if _, err := h.List(); err != nil {
 		return sessions.Info{}, err
 	}
 	if s, ok := find(); ok {
@@ -172,10 +172,11 @@ func (h *Host) session(id string, need Access) (sessions.Info, error) {
 }
 
 func (h *Host) Find(query string) (screen.Session, int, error) {
-	infos, _, err := h.List()
+	listed, err := h.List()
 	if err != nil {
 		return screen.Session{}, 0, err
 	}
+	infos := listed.Sessions
 	list := make([]screen.Session, len(infos))
 	for i, s := range infos {
 		list[i] = s.Session

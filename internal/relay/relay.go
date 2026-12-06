@@ -22,7 +22,7 @@ import (
 
 // Endpoint is a host as the relay uses it.
 type Endpoint interface {
-	List() ([]sessions.Info, error, error)
+	List() (sessions.Listing, error)
 	// TalkOutboxPage returns the messages after the ID after, as many as fit into maxBytes, see
 	// talk.Store.OutboxPage.
 	TalkOutboxPage(after string, maxBytes int64) (out []talk.Outgoing, more bool, err error)
@@ -132,7 +132,8 @@ func (r *Relay) Cycle() (Stats, error) {
 	teams.Self = r.Hosts[0].Name
 	lists := map[string][]sessions.Info{}
 	for _, h := range r.Hosts {
-		infos, _, err := h.List()
+		list, err := h.List()
+		infos := list.Sessions
 		if err != nil {
 			st.Offline = append(st.Offline, h.Name)
 			continue
@@ -350,12 +351,12 @@ func (r *Relay) sendDirectories(teams *talk.Teams, lists map[string][]sessions.I
 // Local is this machine as an endpoint of the relay.
 type Local struct {
 	Machine interface {
-		List() ([]sessions.Info, error, error)
+		List() (sessions.Listing, error)
 	}
 	Store *talk.Store
 }
 
-func (l Local) List() ([]sessions.Info, error, error) { return l.Machine.List() }
+func (l Local) List() (sessions.Listing, error) { return l.Machine.List() }
 func (l Local) TalkOutboxPage(after string, maxBytes int64) ([]talk.Outgoing, bool, error) {
 	return l.Store.OutboxPage(after, maxBytes)
 }
