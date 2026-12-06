@@ -4,7 +4,9 @@ import (
 	"os"
 	"os/exec"
 	"os/user"
+	"slices"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
@@ -20,6 +22,12 @@ import (
 type Local struct {
 	// Self is the screen session switchboard runs in ($STY), if any. Its screen is not read.
 	Self string
+	// ObserveInBackground makes List record the running sessions for restore in the background,
+	// so that a slow ps or lsof never holds up the list. Processes that list again and again, such
+	// as the overview and serve, set it; for one-off commands the record is written before List
+	// returns, as the process may end right after. While one observation runs, lists do not start
+	// another; the next list after it catches up.
+	ObserveInBackground bool
 }
 
 // NewLocal returns this machine, with Self taken from $STY.
@@ -55,12 +63,36 @@ func (l Local) List() ([]sessions.Info, error, error) {
 			ts.Prune(alive, listed)
 		}
 		// Remember what runs, to start it again after a restart.
-		if rerr := restore.Observe(store.Dir(), infos); rerr != nil {
-			state.LogError(store.Dir(), "restore: "+rerr.Error())
-		}
+		observe(store.Dir(), infos, l.ObserveInBackground)
 		addGit(store.Dir(), infos)
 	}
 	return infos, warn, err
+}
+
+var (
+	observing       atomic.Bool       // an observation runs in the background
+	observeSessions = restore.Observe // replaced in tests
+)
+
+// observe records infos for restore, in the background if background is set.
+func observe(dir string, infos []sessions.Info, background bool) {
+	record := func(infos []sessions.Info) {
+		if err := observeSessions(dir, infos); err != nil {
+			state.LogError(dir, "restore: "+err.Error())
+		}
+	}
+	if !background {
+		record(infos)
+		return
+	}
+	if !observing.CompareAndSwap(false, true) {
+		return
+	}
+	infos = slices.Clone(infos)
+	go func() {
+		defer observing.Store(false)
+		record(infos)
+	}()
 }
 
 // gitCache keeps the git state of the sessions' directories between lists, so that git runs at

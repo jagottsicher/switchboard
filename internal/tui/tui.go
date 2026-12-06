@@ -428,6 +428,7 @@ var loadConfig = config.Load
 // Run starts the overview on the terminal with this machine and the configured hosts, and
 // returns when the user quits.
 func Run() error {
+	ownHosts[""] = host.Local{Self: os.Getenv("STY"), ObserveInBackground: true}
 	m, hosts := newFromConfig(os.Getenv("STY"))
 	for _, h := range append(hosts, m.relayOnlyHosts...) {
 		defer h.Close()
