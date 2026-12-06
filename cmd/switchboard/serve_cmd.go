@@ -56,7 +56,7 @@ func newServeCmd() *cobra.Command {
 				if err := host.ValidSessionPatterns(relaySessions); err != nil {
 					return usageError{err}
 				}
-				return host.ServeWith(cmd.InOrStdin(), cmd.OutOrStdout(), host.NewLocal(), version,
+				return host.ServeWith(cmd.InOrStdin(), cmd.OutOrStdout(), backgroundLocal(), version,
 					host.ServeOptions{RelayOnly: relayOnly, Sessions: relaySessions})
 			case sshServer:
 				return serveSSH(cmd, listen)
@@ -124,7 +124,7 @@ func serveSSH(cmd *cobra.Command, listen string) error {
 	chatStore.SetRetention(cfg.Chat.Keep, cfg.Chat.KeepFor())
 	srv, err := guestserver.New(guestserver.Options{
 		HostKey: keyPath, GuestsFile: guestsPath, StateDir: stateDir,
-		Local: host.NewLocal(), Name: machineName(), Log: logger,
+		Local: backgroundLocal(), Name: machineName(), Log: logger,
 		Chat: chatStore, Owner: chat.OwnerName(cfg.Chat.Name),
 	})
 	if err != nil {
@@ -163,4 +163,12 @@ func serveSSH(cmd *cobra.Command, listen string) error {
 	err = srv.Serve(ctx, ln)
 	logger.Printf("SSH server for guests stopped")
 	return err
+}
+
+// backgroundLocal is this machine for serve, which lists again and again: it records the sessions
+// for restore in the background.
+func backgroundLocal() host.Local {
+	l := host.NewLocal()
+	l.ObserveInBackground = true
+	return l
 }
