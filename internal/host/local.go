@@ -46,27 +46,27 @@ func CurrentUser() string {
 	return os.Getenv("USER")
 }
 
-func (l Local) List() ([]sessions.Info, error, error) {
+func (l Local) List() (sessions.Listing, error) {
 	store, err := state.Open("")
 	if err != nil {
-		return nil, nil, err
+		return sessions.Listing{}, err
 	}
 	listed := time.Now()
-	infos, warn, err := sessions.Collect(store, sessions.Options{Prune: true, Detect: true, Self: l.Self})
+	list, err := sessions.Collect(store, sessions.Options{Prune: true, Detect: true, Self: l.Self})
 	if err == nil {
 		// The mailboxes of ended sessions go with their records.
 		if ts, terr := talk.Open(store.Dir()); terr == nil {
 			alive := map[string]bool{}
-			for _, s := range infos {
+			for _, s := range list.Sessions {
 				alive[s.ID] = true
 			}
 			ts.Prune(alive, listed)
 		}
 		// Remember what runs, to start it again after a restart.
-		observe(store.Dir(), infos, l.ObserveInBackground)
-		addGit(store.Dir(), infos)
+		observe(store.Dir(), list.Sessions, l.ObserveInBackground)
+		addGit(store.Dir(), list.Sessions)
 	}
-	return infos, warn, err
+	return list, err
 }
 
 var (

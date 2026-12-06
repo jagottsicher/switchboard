@@ -373,10 +373,10 @@ func (r *Remote) callFor(req request, timeout time.Duration) (response, error) {
 	return resp, nil
 }
 
-func (r *Remote) List() ([]sessions.Info, error, error) {
+func (r *Remote) List() (sessions.Listing, error) {
 	resp, err := r.call(request{Op: opList})
 	if err != nil {
-		return nil, nil, err
+		return sessions.Listing{}, err
 	}
 	var warn error
 	if resp.Warn != "" {
@@ -392,7 +392,7 @@ func (r *Remote) List() ([]sessions.Info, error, error) {
 	for i := range resp.Infos {
 		resp.Infos[i].Host = r.name
 	}
-	return resp.Infos, warn, nil
+	return sessions.Listing{Sessions: resp.Infos, Warn: warn}, nil
 }
 
 func (r *Remote) Find(query string) (screen.Session, int, error) {

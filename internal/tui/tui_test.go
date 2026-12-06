@@ -53,7 +53,7 @@ func setup(t *testing.T) *fakes {
 	snapshot = func(registry, string, string, int) ([]string, error) { return nil, errors.New("no colors in tests") }
 	onlineGuests = func() []guests.Presence { return nil }
 	talkPaused = func() bool { return false }
-	collect = func(registry, string) ([]sessions.Info, error, error) { return nil, nil, nil }
+	collect = func(registry, string) (sessions.Listing, error) { return sessions.Listing{}, nil }
 	hardcopy = func(_ registry, hostName, id string, window int) ([]string, error) {
 		return []string{"screen of " + id}, nil
 	}

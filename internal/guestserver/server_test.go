@@ -33,11 +33,11 @@ type machine struct{}
 
 func (machine) Name() string                                { return "" }
 func (machine) Snapshot(id string, _ int) ([]string, error) { return []string{"screen of " + id}, nil }
-func (machine) List() ([]sessions.Info, error, error) {
-	return []sessions.Info{
+func (machine) List() (sessions.Listing, error) {
+	return sessions.Listing{Sessions: []sessions.Info{
 		{Session: screen.Session{ID: "1.api", Name: "api", State: screen.StateDetached}},
 		{Session: screen.Session{ID: "2.secret", Name: "secret", State: screen.StateDetached}},
-	}, nil, nil
+	}}, nil
 }
 func (machine) Find(string) (screen.Session, int, error) {
 	return screen.Session{}, 0, errors.New("no")

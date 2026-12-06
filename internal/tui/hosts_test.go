@@ -112,9 +112,9 @@ func TestOfflineHost(t *testing.T) {
 func TestRefreshSkipsHostsStillReading(t *testing.T) {
 	setup(t)
 	var asked []string
-	collect = func(_ registry, hostName string) ([]sessions.Info, error, error) {
+	collect = func(_ registry, hostName string) (sessions.Listing, error) {
 		asked = append(asked, hostName)
-		return nil, nil, nil
+		return sessions.Listing{}, nil
 	}
 	m := New("", "box", "lab")
 	m.refreshing["box"] = true

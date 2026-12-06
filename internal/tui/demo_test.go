@@ -243,7 +243,9 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 	origNow := now
 	keep(func() { now = origNow })
 	now = func() time.Time { return demoNow }
-	collect = func(_ registry, h string) ([]sessions.Info, error, error) { return w.infos[h], nil, nil }
+	collect = func(_ registry, h string) (sessions.Listing, error) {
+		return sessions.Listing{Sessions: w.infos[h]}, nil
+	}
 	hardcopy = func(_ registry, h, id string, _ int) ([]string, error) {
 		var out []string
 		for _, l := range w.screens[demoKey(h, id)] {

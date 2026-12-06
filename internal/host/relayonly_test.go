@@ -132,7 +132,8 @@ func TestRemoteAgainstAForcedRelayCommand(t *testing.T) {
 
 	r := NewRelayRemote("box", "", self(t))
 	defer r.Close()
-	infos, warn, err := r.List()
+	list, err := r.List()
+	infos, warn := list.Sessions, list.Warn
 	if err != nil || warn != nil || len(infos) != 1 || infos[0].Detected != nil || infos[0].Host != "box" {
 		t.Fatalf("List = %+v, %v, %v", infos, warn, err)
 	}
@@ -155,7 +156,7 @@ func TestRemoteAgainstAForcedRelayCommand(t *testing.T) {
 	// A host configured for full access whose key turns out to be relay-only says so.
 	full := NewRemote("box", "", self(t))
 	defer full.Close()
-	if _, warn, err := full.List(); err != nil || warn == nil || !strings.Contains(warn.Error(), "relay_only = true") {
+	if list, err := full.List(); err != nil || list.Warn == nil || !strings.Contains(list.Warn.Error(), "relay_only = true") {
 		t.Errorf("mismatch: %v, %v", warn, err)
 	}
 	if !IsRelayOnly(full) {
@@ -167,7 +168,7 @@ func TestRelayRemoteAgainstAnOldServer(t *testing.T) {
 	fakeSSH(t, "old-relay")
 	r := NewRelayRemote("box", "", self(t))
 	defer r.Close()
-	if _, _, err := r.List(); err == nil || !strings.Contains(err.Error(), "too old for relay_only") {
+	if _, err := r.List(); err == nil || !strings.Contains(err.Error(), "too old for relay_only") {
 		t.Errorf("List: %v", err)
 	}
 }
