@@ -36,7 +36,10 @@ func newHostsCmd() *cobra.Command {
 				fmt.Fprintf(out, "No hosts configured in %s.\n", path)
 				return nil
 			}
-			hosts := host.FromConfig(cfg)
+			hosts := make([]host.Host, len(cfg.Hosts))
+			for i, hc := range cfg.Hosts {
+				hosts[i] = host.FromConfigHost(hc)
+			}
 			defer closeAll(hosts)
 			results := make([]string, len(hosts))
 			failed, offline := false, true
@@ -46,6 +49,12 @@ func newHostsCmd() *cobra.Command {
 				case err != nil:
 					results[i], failed = "error: "+strings.TrimPrefix(err.Error(), h.Name()+": "), true
 					offline = offline && errors.Is(err, host.ErrOffline)
+				case host.IsRelayOnly(h) && cfg.Hosts[i].RelayOnly:
+					noun := "agents"
+					if len(infos) == 1 {
+						noun = "agent"
+					}
+					results[i] = fmt.Sprintf("ok, relay only, %d %s for the relay", len(infos), noun)
 				case warn != nil:
 					results[i] = fmt.Sprintf("ok, %d sessions (warning: %v)", len(infos), warn)
 				default:
@@ -92,6 +101,10 @@ func newHostsInstallCmd() *cobra.Command {
 			hc, configured := cfg.Host(name)
 			if !configured {
 				hc = config.Host{Name: name, SSH: name}
+			}
+			if hc.RelayOnly {
+				return fmt.Errorf("host %q is relay_only: its ssh key may only serve the relay, so switchboard "+
+					"cannot be installed through it; install it there yourself", name)
 			}
 			if strings.HasPrefix(hc.SSH, "-") || strings.HasPrefix(name, "-") {
 				return fmt.Errorf("host %q must not start with a dash", name)

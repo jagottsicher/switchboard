@@ -30,7 +30,7 @@ name = "lab"
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Hosts) != 2 || c.Hosts[0] != (Host{"agents", "agents.example.org", "~/.local/bin/switchboard"}) {
+	if len(c.Hosts) != 2 || c.Hosts[0] != (Host{Name: "agents", SSH: "agents.example.org", Binary: "~/.local/bin/switchboard"}) {
 		t.Errorf("hosts = %+v", c.Hosts)
 	}
 	if h, ok := c.Host("lab"); !ok || h.SSH != "" {

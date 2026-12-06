@@ -7,13 +7,42 @@ import (
 	"github.com/jagottsicher/switchboard/internal/sessions"
 )
 
-// FromConfig returns the remote hosts of the configuration.
+// FromConfig returns the remote hosts of the configuration whose sessions are shown, which are
+// all but the relay-only ones.
 func FromConfig(c config.Config) []Host {
-	hosts := make([]Host, len(c.Hosts))
-	for i, h := range c.Hosts {
-		hosts[i] = NewRemote(h.Name, h.SSH, h.Binary)
+	var hosts []Host
+	for _, h := range c.Hosts {
+		if !h.RelayOnly {
+			hosts = append(hosts, NewRemote(h.Name, h.SSH, h.Binary))
+		}
 	}
 	return hosts
+}
+
+// RelayOnlyFromConfig returns the relay-only hosts of the configuration, which only the relay of
+// messages between agents uses.
+func RelayOnlyFromConfig(c config.Config) []Host {
+	var hosts []Host
+	for _, h := range c.Hosts {
+		if h.RelayOnly {
+			hosts = append(hosts, NewRelayRemote(h.Name, h.SSH, h.Binary))
+		}
+	}
+	return hosts
+}
+
+// FromConfigHost returns the remote host h of the configuration.
+func FromConfigHost(h config.Host) Host {
+	if h.RelayOnly {
+		return NewRelayRemote(h.Name, h.SSH, h.Binary)
+	}
+	return NewRemote(h.Name, h.SSH, h.Binary)
+}
+
+// IsRelayOnly reports whether h is reached only for the relay.
+func IsRelayOnly(h Host) bool {
+	r, ok := h.(interface{ RelayOnly() bool })
+	return ok && r.RelayOnly()
 }
 
 // Problem is something that went wrong with one host while listing. With Warn set, the

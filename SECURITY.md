@@ -94,3 +94,13 @@ Agents in a team see each other and exchange messages and files through `switchb
   compromised can therefore reach every agent that its sessions may talk to, and no other. Only a
   shell on the relay's own machine may write to any session. File names from other hosts are
   reduced to a safe base name before they are written.
+- **A relay-only key** (`switchboard talk relay-key`) stands in `authorized_keys` with `restrict`
+  and the forced command `switchboard serve --stdio --relay-only`: no shell, no terminal, no
+  forwarding, whatever the client asks for. The server answers only the relay's operations, from
+  an allowlist, and refuses all others, also ones added later. Its list of sessions is built anew
+  with only the agents' names, status, message and directory, so that no other field reaches the
+  relay by accident. With `--sessions`, agents outside the patterns are not listed, cannot receive
+  messages and do not send any. The relay's owner can still write to the listed agents as their
+  teams allow, and the agents act on what they read; the key limits access to the machine, not
+  what the agents do with a message. If the same key also stands in `authorized_keys` without the
+  restriction, sshd may use that line instead, which is why `relay-key --add` refuses such a key.

@@ -139,6 +139,32 @@ func TestBrokenConfigKeepsTheLocalOverview(t *testing.T) {
 	}
 }
 
+func TestRelayOnlyHostsOnlyRelay(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	orig := loadConfig
+	t.Cleanup(func() { loadConfig = orig })
+	loadConfig = func() (config.Config, error) {
+		return config.Config{Hosts: []config.Host{{Name: "bob", RelayOnly: true}}}, nil
+	}
+	m, hosts := newFromConfig("")
+	if len(hosts) != 0 || len(m.hosts) != 1 || ownHosts["bob"] != nil {
+		t.Errorf("shown hosts %v, model hosts %q", hosts, m.hosts)
+	}
+	if m.relay == nil {
+		t.Fatal("no relay with only a relay-only host")
+	}
+	var names []string
+	for _, h := range m.relay.Hosts {
+		names = append(names, h.Name)
+	}
+	if len(names) != 2 || names[1] != "bob" {
+		t.Errorf("relay hosts %q", names)
+	}
+	for _, h := range m.relayOnlyHosts {
+		h.Close()
+	}
+}
+
 func TestConfiguredHostsAreRegistered(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	orig := loadConfig

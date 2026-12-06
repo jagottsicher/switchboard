@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -76,7 +76,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - **重启后接着干。** screen 会话无法在机器重启后存活。switchboard 会记住其中运行过什么，并用一个按键重新启动它们：每个会话都在原来的目录中、以原来的名称启动，智能体恢复它们的对话，其他命令则被输入到一个新的 shell 中。这同样适用于不是用 switchboard 启动的会话以及其他主机上的会话。
 - **监控多台机器。** 你通过 ssh 可达的其他主机上的会话会出现在同一个总览中，用法完全一样。
   `switchboard hosts install` 一步即可完成一台主机的设置。
-- **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒。限额、日志和暂停功能让这一切处于可控之中。
+- **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒，跨机器也是如此，此时一把只为中继服务的密钥就足够了。限额、日志和暂停功能让这一切处于可控之中。
 - **让其他人进来。** 与同事共享会话，他们用任意 ssh 客户端连接，只能看到你共享的内容：可以只看、可以发送输入并回答对话框，或者可以 attach。他们的一切操作都会被记录，收回共享立即生效。
 - **与他们聊天。** 你和你的访客可以在总览中互相写消息：在某个会话的房间里、在它的屏幕旁边，或者直接私聊。聊天中的任何内容都不会传给智能体。
 - **支持多种智能体。** Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 通过 hooks 报告状态，aider 通过其通知命令报告，任何脚本或其他智能体则可使用 `switchboard notify`。
@@ -391,7 +391,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
-switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
@@ -719,6 +719,39 @@ systemctl --user enable --now switchboard-relay
 - 发往其他主机的文件，每条消息合计最多 8 MB。
 - 每台主机都需要相同版本的 switchboard，并在那里完成 `hooks install` 和 `mcp install`。发往 switchboard 版本过旧的主机的消息会附带一条说明退回给发送者，中继也会提示一次该主机需要更新。在中继所在机器上执行 `switchboard talk pause` 会停止主机之间的所有消息。
 
+### 没有 shell 的中继
+
+中继通过 ssh 连接其他主机，因此默认情况下它需要在那里有完整的登录权限。对于别人的机器，如果你的智能体要与那里的智能体对话，这超出了双方的意愿。一把只能为中继服务的 ssh 密钥就足够了：在授予访问权限的机器上，把中继的公钥转换成一行 `~/.ssh/authorized_keys` 条目：
+
+```sh
+switchboard talk relay-key anna-relay.pub --sessions 'api,web-*' --add
+```
+
+无论对方请求什么，这一行都会运行 `switchboard serve --stdio --relay-only`，并带有 `restrict`：没有 shell、没有终端、没有转发。服务器只回答中继所需的内容，并拒绝一切显示会话、向会话输入、启动会话或 attach 到会话的请求。不带 `--add` 时，该命令只会打印这一行，由你自己添加。请使用专为此创建的密钥：如果同一把密钥在 `authorized_keys` 中还有一行不带限制的条目，sshd 会使用那一行，而 `--add` 会拒绝执行。
+
+在中继所在的机器上，为这把密钥设置单独的 ssh 别名，并把该主机标记为 relay-only：
+
+```sshconfig
+# ~/.ssh/config
+Host bob-relay
+  HostName bob.example.org
+  User bob
+  IdentityFile ~/.ssh/anna-relay
+  IdentitiesOnly yes
+```
+
+```toml
+# ~/.config/switchboard/config.toml
+[[host]]
+name = "bob"
+ssh = "bob-relay"
+relay_only = true
+```
+
+relay-only 主机参与中继，但它的会话不会显示在总览或 `list` 中，`peek`、`send` 和 `attach` 会拒绝它。它的 ssh 连接与同一账户的完整登录连接相互分开。`switchboard hosts check` 会将其报告为 relay only。
+
+仍然会经过中继的是中继所需的内容：那里智能体的名称、状态、当前消息和目录，以及往返于它们的消息和文件。使用 `--sessions` 时，只有会话名称匹配的智能体才参与：其他智能体不会被列出，不能接收来自中继的消息，它们的消息会留在发件箱中。哪些智能体可以对话仍由中继的团队决定；一条消息可以请求智能体做任何它会为同事做的事，因此只为那些你本来就愿意共享其工作的智能体授予这一权限。
+
 ### 团队能防护什么
 
 团队、限额和日志用于防范失误、循环和欠考虑的指令。它们并不能把智能体彼此隔离：所有智能体都以同一个用户身份运行，一个有意为之的进程可以设置 `$STY` 来冒充另一个会话。消息是来自同事的请求，好的智能体也会这样对待它，但只应把你信任其能共同工作的智能体放进同一个团队。参见 [SECURITY.md](SECURITY.md)。
@@ -875,7 +908,7 @@ Merkle 根、各 Go 包及其导入，以及声明的函数、方法、类型、
 
 ## 安全
 
-能访问智能体的终端，就意味着能以该智能体的用户身份运行代码。任何能向会话发送输入的人都能做该用户能做的任何事，这也包括拥有 `send` 或 `attach` 权限的访客。详情以及如何报告漏洞，请参见 [SECURITY.md](SECURITY.md)。
+能访问智能体的终端，就意味着能以该智能体的用户身份运行代码。任何能向会话发送输入的人都能做该用户能做的任何事，这也包括拥有 `send` 或 `attach` 权限的访客。[relay-only 密钥](#没有-shell-的中继)不提供终端，但消息仍会到达智能体，智能体会据此行动。详情以及如何报告漏洞，请参见 [SECURITY.md](SECURITY.md)。
 
 ## 许可证
 

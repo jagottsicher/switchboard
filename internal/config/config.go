@@ -7,6 +7,7 @@
 //	name = "agents"                     # name used in switchboard, as in agents:SESSION
 //	ssh = "agents.example.org"          # host alias for ssh, e.g. "pi@192.168.1.50"; defaults to name
 //	binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to switchboard
+//	relay_only = false                  # true: reached only to carry messages between agents
 //
 // It also says how switchboard alerts you when an agent waits for you or has finished its turn:
 //
@@ -69,6 +70,10 @@ type Host struct {
 	Name   string `toml:"name"`
 	SSH    string `toml:"ssh"`
 	Binary string `toml:"binary"`
+	// RelayOnly marks a host that is reached only to carry messages between agents, usually with
+	// an ssh key whose forced command is serve --stdio --relay-only. Its sessions do not show in
+	// the overview or in list.
+	RelayOnly bool `toml:"relay_only"`
 }
 
 // Config is the content of the configuration file.
