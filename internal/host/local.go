@@ -6,7 +6,7 @@ import (
 	"os/user"
 	"slices"
 	"strconv"
-	"sync/atomic"
+	"sync"
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
@@ -70,7 +70,9 @@ func (l Local) List() (sessions.Listing, error) {
 }
 
 var (
-	observing       atomic.Bool       // an observation runs in the background
+	observeMu sync.Mutex
+	// observeDone is closed when the observation in the background ends; nil while none runs.
+	observeDone     chan struct{}
 	observeSessions = restore.Observe // replaced in tests
 )
 
@@ -85,14 +87,42 @@ func observe(dir string, infos []sessions.Info, background bool) {
 		record(infos)
 		return
 	}
-	if !observing.CompareAndSwap(false, true) {
+	observeMu.Lock()
+	if observeDone != nil {
+		observeMu.Unlock()
 		return
 	}
+	done := make(chan struct{})
+	observeDone = done
+	observeMu.Unlock()
 	infos = slices.Clone(infos)
 	go func() {
-		defer observing.Store(false)
+		defer func() {
+			observeMu.Lock()
+			observeDone = nil
+			observeMu.Unlock()
+			close(done)
+		}()
 		record(infos)
 	}()
+}
+
+// WaitObservations waits up to d for a recording for restore that runs in the background, so that
+// a process about to end, such as serve after a single list, does not cut it off. It reports
+// whether the recording finished in time.
+func WaitObservations(d time.Duration) bool {
+	observeMu.Lock()
+	done := observeDone
+	observeMu.Unlock()
+	if done == nil {
+		return true
+	}
+	select {
+	case <-done:
+		return true
+	case <-time.After(d):
+		return false
+	}
 }
 
 // gitCache keeps the git state of the sessions' directories between lists, so that git runs at

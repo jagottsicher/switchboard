@@ -218,8 +218,8 @@
     },
     {
       "path": "cmd/switchboard/serve_cmd.go",
-      "size": 6182,
-      "sha256": "136d744c15479b45d63e9fca979c45ee61c16cfb741d1219932664f79538c341"
+      "size": 6576,
+      "sha256": "ab72cd7daa665225324e8910122968cc90f3d00bd7407574f19da50d45251934"
     },
     {
       "path": "cmd/switchboard/talk_cmd.go",
@@ -598,13 +598,13 @@
     },
     {
       "path": "internal/host/local.go",
-      "size": 5768,
-      "sha256": "f33e74e68d3c44f7df50ae6f769f275d7de8e738f11d21cf93729750bda4f384"
+      "size": 6446,
+      "sha256": "78684973bfb4aac599b1d9b51ff6bc901607e4b65755b663b09470aa487a426c"
     },
     {
       "path": "internal/host/observe_test.go",
-      "size": 1594,
-      "sha256": "7af6b9e0a05f80aa009623c9c60eba0f434c91df64ef650316bb598835cd9bc0"
+      "size": 2489,
+      "sha256": "a63ab035496a38a49ac40d8a8c5bf9bacc359e26acfc3e351a1d9d00f1aaa24b"
     },
     {
       "path": "internal/host/proto.go",
@@ -3209,28 +3209,35 @@
       "file": "cmd/switchboard/serve_cmd.go",
       "name": "hostKeyPath",
       "kind": "function",
-      "line": 76
+      "line": 80
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/serve_cmd.go",
       "name": "machineName",
       "kind": "function",
-      "line": 85
+      "line": 89
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/serve_cmd.go",
       "name": "serveSSH",
       "kind": "function",
-      "line": 91
+      "line": 95
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/serve_cmd.go",
+      "name": "observeWait",
+      "kind": "const",
+      "line": 175
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/serve_cmd.go",
       "name": "backgroundLocal",
       "kind": "function",
-      "line": 170
+      "line": 179
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -8912,37 +8919,51 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/local.go",
-      "name": "observing",
+      "name": "observeMu",
       "kind": "var",
       "line": 73
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/local.go",
+      "name": "observeDone",
+      "kind": "var",
+      "line": 75
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/local.go",
       "name": "observeSessions",
       "kind": "var",
-      "line": 74
+      "line": 76
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/local.go",
       "name": "observe",
       "kind": "function",
-      "line": 78
+      "line": 80
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/local.go",
+      "name": "WaitObservations",
+      "kind": "function",
+      "line": 113
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/local.go",
       "name": "gitCache",
       "kind": "var",
-      "line": 100
+      "line": 130
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/local.go",
       "name": "addGit",
       "kind": "function",
-      "line": 104
+      "line": 134
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -8950,7 +8971,7 @@
       "name": "Find",
       "kind": "method",
       "receiver": "Local",
-      "line": 125
+      "line": 155
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -8958,7 +8979,7 @@
       "name": "Hardcopy",
       "kind": "method",
       "receiver": "Local",
-      "line": 140
+      "line": 170
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -8966,7 +8987,7 @@
       "name": "Snapshot",
       "kind": "method",
       "receiver": "Local",
-      "line": 147
+      "line": 177
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -8974,7 +8995,7 @@
       "name": "Stuff",
       "kind": "method",
       "receiver": "Local",
-      "line": 151
+      "line": 181
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -8982,7 +9003,7 @@
       "name": "ToggleMouse",
       "kind": "method",
       "receiver": "Local",
-      "line": 155
+      "line": 185
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -8990,7 +9011,7 @@
       "name": "ReadDialog",
       "kind": "method",
       "receiver": "Local",
-      "line": 159
+      "line": 189
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -8998,7 +9019,7 @@
       "name": "SendChoice",
       "kind": "method",
       "receiver": "Local",
-      "line": 163
+      "line": 193
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -9006,7 +9027,7 @@
       "name": "SendText",
       "kind": "method",
       "receiver": "Local",
-      "line": 167
+      "line": 197
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -9014,7 +9035,7 @@
       "name": "Start",
       "kind": "method",
       "receiver": "Local",
-      "line": 171
+      "line": 201
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -9022,7 +9043,7 @@
       "name": "StartShell",
       "kind": "method",
       "receiver": "Local",
-      "line": 175
+      "line": 205
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -9030,14 +9051,14 @@
       "name": "CompleteDir",
       "kind": "method",
       "receiver": "Local",
-      "line": 179
+      "line": 209
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/local.go",
       "name": "maxHistory",
       "kind": "const",
-      "line": 184
+      "line": 214
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -9045,7 +9066,7 @@
       "name": "History",
       "kind": "method",
       "receiver": "Local",
-      "line": 186
+      "line": 216
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -9053,7 +9074,7 @@
       "name": "AttachCmd",
       "kind": "method",
       "receiver": "Local",
-      "line": 194
+      "line": 224
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -9061,7 +9082,7 @@
       "name": "Close",
       "kind": "method",
       "receiver": "Local",
-      "line": 201
+      "line": 231
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -9076,6 +9097,20 @@
       "name": "waitObserved",
       "kind": "function",
       "line": 41
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/observe_test.go",
+      "name": "TestWaitObservations",
+      "kind": "function",
+      "line": 53
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/host",
+      "file": "internal/host/observe_test.go",
+      "name": "observeRunning",
+      "kind": "function",
+      "line": 75
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -19068,5 +19103,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "1c60b0c49762f805a6367b0a551d3b3d1963fd07468113c039a030cdad230f49"
+  "merkle_root": "d155a9d800185280873bb2f02bd29a72de64371c6f684c6868450efa224bf89d"
 }
