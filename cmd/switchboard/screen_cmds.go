@@ -158,9 +158,18 @@ func listHosts(names []string, all bool) ([]host.Host, error) {
 		if !ok {
 			return nil, unknownHost(n)
 		}
+		if h.RelayOnly {
+			return nil, relayOnlyHost(n)
+		}
 		hosts = append(hosts, host.NewRemote(h.Name, h.SSH, h.Binary))
 	}
 	return hosts, nil
+}
+
+// relayOnlyHost is the error for using the sessions of a relay-only host.
+func relayOnlyHost(name string) error {
+	return fmt.Errorf("host %q is relay_only: it is reached only to carry messages between agents, "+
+		"so its sessions cannot be listed or used from here", name)
 }
 
 func unknownHost(name string) error {
@@ -185,6 +194,9 @@ func target(cmd *cobra.Command, query string, flagWindow int) (host.Host, screen
 			return nil, screen.Session{}, 0, err
 		}
 		if hc, ok := cfg.Host(name); ok {
+			if hc.RelayOnly {
+				return nil, screen.Session{}, 0, relayOnlyHost(name)
+			}
 			h, query = host.NewRemote(hc.Name, hc.SSH, hc.Binary), rest
 		}
 	}

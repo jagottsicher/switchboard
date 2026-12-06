@@ -30,6 +30,8 @@ type hello struct {
 	Version     string `json:"version"`
 	// User is the user the server runs as. Servers before it was added leave it out.
 	User string `json:"user,omitempty"`
+	// Mode is ModeRelayOnly for a server that only serves the relay, empty otherwise.
+	Mode string `json:"mode,omitempty"`
 }
 
 // Operations.
@@ -125,6 +127,7 @@ var codes = map[string]error{
 	// For the relay; servers before they were added send the error without a code.
 	"refused":        talk.ErrRefused,
 	"relay_conflict": talk.ErrRelayConflict,
+	"relay_only":     ErrRelayOnly,
 }
 
 func errorCode(err error) string {
@@ -149,9 +152,18 @@ func (e remoteError) Unwrap() error { return e.code }
 // Serve answers requests from in on out with the sessions of h until in ends. version is the
 // version of this binary, reported in the hello line.
 func Serve(in io.Reader, out io.Writer, h Host, version string) error {
+	return ServeWith(in, out, h, version, ServeOptions{})
+}
+
+// ServeWith is Serve with the restrictions of o.
+func ServeWith(in io.Reader, out io.Writer, h Host, version string, o ServeOptions) error {
 	w := bufio.NewWriter(out)
 	enc := json.NewEncoder(w)
-	if err := enc.Encode(hello{Switchboard: "switchboard", Protocol: ProtocolVersion, Version: version, User: CurrentUser()}); err != nil {
+	hi := hello{Switchboard: "switchboard", Protocol: ProtocolVersion, Version: version, User: CurrentUser()}
+	if o.RelayOnly {
+		hi.Mode = ModeRelayOnly
+	}
+	if err := enc.Encode(hi); err != nil {
 		return err
 	}
 	if err := w.Flush(); err != nil {
@@ -164,6 +176,8 @@ func Serve(in io.Reader, out io.Writer, h Host, version string) error {
 		var resp response
 		if err := json.Unmarshal(sc.Bytes(), &req); err != nil {
 			resp.Error = fmt.Sprintf("invalid request: %v", err)
+		} else if o.RelayOnly {
+			resp = handleRelayOnly(h, req, o)
 		} else {
 			resp = handle(h, req)
 		}

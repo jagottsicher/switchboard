@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -127,7 +127,8 @@ par un agent. Voir [Chat](#chat).
   `switchboard hosts install` configure un hôte en une seule étape.
 - **Faire collaborer les agents.** Les agents d'une équipe se voient, échangent messages et
   fichiers, et s'attendent mutuellement ; un agent inactif est réveillé lorsqu'un message lui
-  arrive. Des limites, un journal et une pause gardent le tout sous contrôle.
+  arrive, y compris entre machines, où une clé qui ne sert que le relais suffit. Des limites, un
+  journal et une pause gardent le tout sous contrôle.
 - **Laisser entrer d'autres personnes.** Partagez des sessions avec des collègues, qui se
   connectent avec n'importe quel client ssh et ne voient que ce que vous avez partagé : pour
   regarder, pour envoyer des saisies et répondre aux dialogues, ou pour s'attacher. Tout ce qu'ils
@@ -615,7 +616,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
-switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
@@ -1124,6 +1125,57 @@ destinataire est réveillé comme pour un message local, et sa réponse trouve l
   l'expéditeur avec une note, et le relais signale une fois que l'hôte doit être mis à jour.
   `switchboard talk pause` sur la machine du relais arrête tous les messages entre hôtes.
 
+### Un relais sans shell
+
+Le relais atteint les autres hôtes avec ssh ; par défaut, il y faut donc une connexion complète.
+Pour la machine de quelqu'un d'autre, dont les agents doivent parler aux vôtres, c'est plus que ce
+que l'un ou l'autre souhaite. Une clé ssh qui ne peut servir que le relais suffit : sur la machine
+qui accorde l'accès, transformez la clé publique du relais en une ligne pour
+`~/.ssh/authorized_keys` :
+
+```sh
+switchboard talk relay-key anna-relay.pub --sessions 'api,web-*' --add
+```
+
+La ligne exécute `switchboard serve --stdio --relay-only` quoi que demande l'autre côté, avec
+`restrict` : pas de shell, pas de terminal, pas de redirection. Le serveur ne répond qu'à ce dont le
+relais a besoin et refuse tout ce qui affiche une session, y saisit, en démarre ou s'y attache. Sans
+`--add`, la commande affiche la ligne pour que vous l'ajoutiez vous-même. Utilisez une clé créée
+uniquement pour cela : si la même clé figure dans `authorized_keys` sans la restriction, sshd utilise
+cette ligne, et `--add` refuse.
+
+Sur la machine du relais, donnez à la clé son propre alias ssh et marquez l'hôte comme réservé au
+relais :
+
+```sshconfig
+# ~/.ssh/config
+Host bob-relay
+  HostName bob.example.org
+  User bob
+  IdentityFile ~/.ssh/anna-relay
+  IdentitiesOnly yes
+```
+
+```toml
+# ~/.config/switchboard/config.toml
+[[host]]
+name = "bob"
+ssh = "bob-relay"
+relay_only = true
+```
+
+Un hôte réservé au relais participe au relais, mais ses sessions n'apparaissent ni dans la vue
+d'ensemble ni dans `list`, et `peek`, `send` et `attach` le refusent. Sa connexion ssh est séparée de
+celle d'une connexion complète au même compte. `switchboard hosts check` l'indique comme relay only.
+
+Ce qui passe quand même est ce dont le relais a besoin : les noms, le statut, le message en cours et
+le répertoire des agents qui s'y trouvent, ainsi que les messages et fichiers échangés avec eux.
+Avec `--sessions`, seuls les agents dont le nom de session correspond participent : les autres ne
+sont pas listés, ne peuvent pas recevoir de messages du relais, et leurs messages restent dans la
+boîte d'envoi. Les équipes du relais décident toujours quels agents se parlent ; un message peut
+demander à un agent de faire tout ce qu'il ferait pour un collègue, n'accordez donc cela que pour des
+agents dont vous partageriez le travail de toute façon.
+
 ### Ce que protègent les équipes
 
 Les équipes, les limites et le journal protègent contre les erreurs, les boucles et les
@@ -1409,7 +1461,9 @@ la suite sont bienvenues sous forme d'issues.
 Accéder au terminal d'un agent revient à exécuter du code sous l'utilisateur de cet agent.
 Quiconque peut envoyer des saisies à une session peut faire tout ce que cet utilisateur peut faire,
 et cela inclut les invités disposant de `send` ou `attach`. Voir [SECURITY.md](SECURITY.md) pour
-les détails et pour savoir comment signaler une vulnérabilité.
+les détails et pour savoir comment signaler une vulnérabilité. Une
+[clé réservée au relais](#un-relais-sans-shell) ne donne aucun terminal, mais les messages
+atteignent quand même les agents, qui y donnent suite.
 
 ## Licence
 

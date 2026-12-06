@@ -299,3 +299,11 @@ func TestSecondRelayIsReported(t *testing.T) {
 		t.Errorf("after the old relay stopped: %v", err)
 	}
 }
+
+func TestValidID(t *testing.T) {
+	for id, want := range map[string]bool{"1796-abc": true, "": false, "..": false, ".": false, "a/b": false, `a\b`: false, ".hidden": false} {
+		if validID(id) != want {
+			t.Errorf("validID(%q) = %v", id, !want)
+		}
+	}
+}

@@ -115,8 +115,9 @@ Nothing in the chat is ever typed into a session or read by an agent. See [Chat]
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
   overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
 - **Let agents work together.** Agents in a team see each other, exchange messages and files,
-  and wait for each other; an idle agent is woken when a message arrives for it. Limits, a log
-  and a pause keep it under control.
+  and wait for each other; an idle agent is woken when a message arrives for it, also across
+  machines, where a key that only serves the relay is enough. Limits, a log and a pause keep it
+  under control.
 - **Let others in.** Share sessions with colleagues, who connect with any ssh client and see
   only what you shared: to watch, to send input and answer dialogs, or to attach. Everything they
   do is logged, and taking a share back applies at once.
@@ -576,7 +577,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
-switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
@@ -1052,6 +1053,53 @@ for a local message, and its answer finds the way back.
   and the relay says once that the host needs an update. `switchboard talk pause` on the relay's
   machine stops all messages between hosts.
 
+### A relay without a shell
+
+The relay reaches the other hosts with ssh, so by default it needs a full login there. For a
+machine of someone else, whose agents yours should talk to, that is more than either of you wants.
+An ssh key that may only serve the relay is enough: on the machine that grants access, turn the
+relay's public key into a line for `~/.ssh/authorized_keys`:
+
+```sh
+switchboard talk relay-key anna-relay.pub --sessions 'api,web-*' --add
+```
+
+The line runs `switchboard serve --stdio --relay-only` whatever the other side asks for, with
+`restrict`: no shell, no terminal, no forwarding. The server answers only what the relay needs and
+refuses everything that shows, types into, starts or attaches to a session. Without `--add`, the
+command prints the line for you to add yourself. Use a key made only for this: if the same key
+stands in `authorized_keys` without the restriction, sshd uses that line, and `--add` refuses.
+
+On the relay's machine, give the key its own ssh alias and mark the host as relay-only:
+
+```sshconfig
+# ~/.ssh/config
+Host bob-relay
+  HostName bob.example.org
+  User bob
+  IdentityFile ~/.ssh/anna-relay
+  IdentitiesOnly yes
+```
+
+```toml
+# ~/.config/switchboard/config.toml
+[[host]]
+name = "bob"
+ssh = "bob-relay"
+relay_only = true
+```
+
+A relay-only host takes part in the relay, but its sessions do not show in the overview or in
+`list`, and `peek`, `send` and `attach` refuse it. Its ssh connection is kept apart from that of a
+full login to the same account. `switchboard hosts check` reports it as relay only.
+
+What still crosses is what the relay needs: the names, status, current message and directory of the
+agents there, and the messages and files to and from them. With `--sessions`, only agents whose
+session names match take part: the others are not listed, cannot receive messages from the relay,
+and their messages stay in the outbox. The relay's teams still decide which agents talk; a message
+can ask an agent to do anything it would do for a colleague, so grant it only for agents whose
+work you would share anyway.
+
 ### What teams protect
 
 Teams, limits and the log guard against mistakes, loops and careless instructions. They do not
@@ -1309,6 +1357,8 @@ are welcome as issues.
 
 Access to an agent's terminal means running code as that agent's user. Anyone who can send input
 to a session can do whatever that user can do, and that includes guests with `send` or `attach`.
+A [relay-only key](#a-relay-without-a-shell) gives no terminal, but messages still reach the
+agents, which act on them.
 See [SECURITY.md](SECURITY.md) for details and for how to report a vulnerability.
 
 ## License

@@ -332,6 +332,8 @@ type Model struct {
 	// overlap holds, by session key, the agents in other working trees of the same repository
 	// that changed some of the same files; see findOverlaps.
 	overlap map[string][]gitOverlap
+	// relayOnlyHosts are the hosts only the relay uses; they are closed with the overview.
+	relayOnlyHosts []host.Host
 	// guestAccess is what the guest may do with each listed session, see sessionsMsg.access.
 	guestAccess map[string]guests.Access
 	online      []guests.Presence // guests connected to this machine, in the owner's overview
@@ -427,7 +429,7 @@ var loadConfig = config.Load
 // returns when the user quits.
 func Run() error {
 	m, hosts := newFromConfig(os.Getenv("STY"))
-	for _, h := range hosts {
+	for _, h := range append(hosts, m.relayOnlyHosts...) {
 		defer h.Close()
 	}
 	_, err := tea.NewProgram(m, tea.WithAltScreen()).Run()
@@ -470,13 +472,16 @@ func newFromConfig(self string) (Model, []host.Host) {
 		m.startDir = wd
 	}
 	m.colors = cfg.Overview.ColorsOn()
-	if cfg.Talk.RelayOn() && len(hosts) > 0 {
+	// Relay-only hosts take part in the relay but are not shown.
+	relayOnly := host.RelayOnlyFromConfig(cfg)
+	if cfg.Talk.RelayOn() && len(hosts)+len(relayOnly) > 0 {
 		if dir, err := state.DefaultDir(); err == nil {
 			if store, err := talk.Open(dir); err == nil {
 				var named []relay.NamedHost
-				for _, h := range hosts {
+				for _, h := range append(append([]host.Host{}, hosts...), relayOnly...) {
 					named = append(named, relay.NamedHost{Name: h.Name(), Host: h})
 				}
+				m.relayOnlyHosts = relayOnly
 				m.relay = relay.New(relay.Name(cfg.Talk.Name), relay.Local{Machine: ownHosts[""], Store: store}, named,
 					func() (*talk.Teams, error) {
 						p, err := talk.TeamsPath()

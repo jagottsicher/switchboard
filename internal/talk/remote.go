@@ -292,10 +292,33 @@ func (s *Store) OutboxPage(after string, maxBytes int64) (out []Outgoing, more b
 	return out, false, nil
 }
 
+// validID reports whether id can be a message ID, and so a file name in the outbox: not empty, no
+// path separators, and not starting with a dot, which would make ".." the outbox itself.
+func validID(id string) bool {
+	return id != "" && !strings.ContainsAny(id, "/\\") && !strings.HasPrefix(id, ".")
+}
+
+// OutboxSender returns the session that queued the message id in the outbox, "" for a shell, and
+// false if there is no such message.
+func (s *Store) OutboxSender(id string) (string, bool) {
+	if !validID(id) {
+		return "", false
+	}
+	data, err := os.ReadFile(filepath.Join(s.outboxDir(), id+".json"))
+	if err != nil {
+		return "", false
+	}
+	var m Message
+	if json.Unmarshal(data, &m) != nil {
+		return "", false
+	}
+	return m.From.Session, true
+}
+
 // AckOutbox removes the messages with the given IDs from the outbox.
 func (s *Store) AckOutbox(ids []string) {
 	for _, id := range ids {
-		if id == "" || strings.ContainsAny(id, "/\\") {
+		if !validID(id) {
 			continue
 		}
 		os.Remove(filepath.Join(s.outboxDir(), id+".json"))

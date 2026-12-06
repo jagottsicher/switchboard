@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -122,7 +122,8 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
   en un solo paso.
 - **Deja que los agentes colaboren.** Los agentes de un equipo se ven entre sí, intercambian
   mensajes y archivos y se esperan unos a otros; un agente inactivo se despierta cuando le llega
-  un mensaje. Límites, un registro y una pausa lo mantienen bajo control.
+  un mensaje, también entre máquinas, donde basta una clave que solo sirve para el relay. Límites,
+  un registro y una pausa lo mantienen bajo control.
 - **Deja entrar a otros.** Comparte sesiones con colegas, que se conectan con cualquier cliente
   ssh y ven solo lo que compartiste: para mirar, para enviar entradas y responder a diálogos, o
   para conectarse. Todo lo que hacen queda registrado, y retirar una compartición surte efecto al
@@ -601,7 +602,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
-switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
@@ -1101,6 +1102,55 @@ camino de vuelta.
   con una nota, y el relay indica una vez que el host necesita una actualización.
   `switchboard talk pause` en la máquina del relay detiene todos los mensajes entre hosts.
 
+### Un relay sin shell
+
+El relay llega a los demás hosts con ssh, así que por defecto necesita un acceso completo allí.
+Para la máquina de otra persona, con cuyos agentes deben hablar los tuyos, eso es más de lo que
+ninguno de los dos quiere. Basta una clave ssh que solo pueda servir al relay: en la máquina que
+concede el acceso, convierte la clave pública del relay en una línea para `~/.ssh/authorized_keys`:
+
+```sh
+switchboard talk relay-key anna-relay.pub --sessions 'api,web-*' --add
+```
+
+La línea ejecuta `switchboard serve --stdio --relay-only` pida lo que pida el otro lado, con
+`restrict`: sin shell, sin terminal, sin reenvíos. El servidor responde solo a lo que el relay
+necesita y rechaza todo lo que muestre una sesión, escriba en ella, la inicie o se conecte a ella.
+Sin `--add`, el comando imprime la línea para que la añadas tú mismo. Usa una clave creada solo para
+esto: si la misma clave figura en `authorized_keys` sin la restricción, sshd usa esa línea, y
+`--add` se niega.
+
+En la máquina del relay, dale a la clave su propio alias de ssh y marca el host como solo relay:
+
+```sshconfig
+# ~/.ssh/config
+Host bob-relay
+  HostName bob.example.org
+  User bob
+  IdentityFile ~/.ssh/anna-relay
+  IdentitiesOnly yes
+```
+
+```toml
+# ~/.config/switchboard/config.toml
+[[host]]
+name = "bob"
+ssh = "bob-relay"
+relay_only = true
+```
+
+Un host solo relay participa en el relay, pero sus sesiones no aparecen en la vista general ni en
+`list`, y `peek`, `send` y `attach` lo rechazan. Su conexión ssh se mantiene separada de la de un
+acceso completo a la misma cuenta. `switchboard hosts check` lo indica como solo relay.
+
+Lo que sí cruza es lo que el relay necesita: los nombres, el estado, el mensaje actual y el
+directorio de los agentes de allí, y los mensajes y archivos hacia ellos y desde ellos. Con
+`--sessions`, solo participan los agentes cuyos nombres de sesión coinciden: los demás no se
+listan, no pueden recibir mensajes del relay, y sus mensajes se quedan en el buzón de salida. Los
+equipos del relay siguen decidiendo qué agentes hablan; un mensaje puede pedirle a un agente que
+haga cualquier cosa que haría por un colega, así que concédelo solo para agentes cuyo trabajo
+compartirías de todos modos.
+
 ### De qué protegen los equipos
 
 Los equipos, los límites y el registro protegen contra errores, bucles e instrucciones
@@ -1373,7 +1423,9 @@ lo que viene después son bienvenidas como issues.
 Acceder a la terminal de un agente significa ejecutar código como el usuario de ese agente.
 Cualquiera que pueda enviar entradas a una sesión puede hacer todo lo que puede hacer ese usuario,
 y eso incluye a los invitados con `send` o `attach`. Consulta [SECURITY.md](SECURITY.md) para los
-detalles y para saber cómo informar de una vulnerabilidad.
+detalles y para saber cómo informar de una vulnerabilidad. Una
+[clave solo relay](#un-relay-sin-shell) no da terminal, pero los mensajes siguen llegando a los
+agentes, que actúan según ellos.
 
 ## Licencia
 

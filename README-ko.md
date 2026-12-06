@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ddf4494417c55f81d715172a334ba2f06b65b9d5. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -106,8 +106,8 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 - **여러 머신을 지켜봅니다.** ssh로 접속할 수 있는 다른 호스트의 세션이 같은 개요 화면에 표시되며 같은 방식으로
   사용할 수 있습니다. `switchboard hosts install`은 호스트 하나를 한 단계로 설정합니다.
 - **에이전트끼리 협업하게 합니다.** 한 팀에 속한 에이전트는 서로를 보고, 메시지와 파일을 주고받으며, 서로를
-  기다립니다. 유휴 상태의 에이전트는 자신에게 메시지가 도착하면 깨어납니다. 한도, 로그, 일시 중지 기능으로
-  이를 통제합니다.
+  기다립니다. 유휴 상태의 에이전트는 자신에게 메시지가 도착하면 깨어나며, 머신 사이에서도 마찬가지입니다. 이때는
+  릴레이에만 쓰이는 키 하나로 충분합니다. 한도, 로그, 일시 중지 기능으로 이를 통제합니다.
 - **다른 사람을 들입니다.** 동료와 세션을 공유하면, 동료는 아무 ssh 클라이언트로 접속해 여러분이 공유한 것만
   봅니다. 보기만 하거나, 입력을 보내고 대화 상자에 응답하거나, attach할 수 있습니다. 그들이 하는 모든 일은
   기록되며, 공유를 철회하면 즉시 적용됩니다.
@@ -529,7 +529,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
-switchboard talk [send|inbox|log|pause|resume]  # messages between agents from a shell
+switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
 switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
@@ -978,6 +978,52 @@ systemctl --user enable --now switchboard-relay
   호스트에 업데이트가 필요하다고 한 번 알려 줍니다. 릴레이 머신에서 `switchboard talk pause`를 실행하면 호스트
   간 모든 메시지가 멈춥니다.
 
+### 셸 없는 릴레이
+
+릴레이는 ssh로 다른 호스트에 접속하므로, 기본적으로 그곳에 전체 로그인이 필요합니다. 다른 사람의 머신에 있는
+에이전트와 여러분의 에이전트가 대화해야 하는 경우, 이는 양쪽 모두가 원하는 수준을 넘습니다. 릴레이에만 쓸 수
+있는 ssh 키면 충분합니다. 접근을 허용하는 머신에서 릴레이의 공개 키를 `~/.ssh/authorized_keys`용 한 줄로
+바꾸세요.
+
+```sh
+switchboard talk relay-key anna-relay.pub --sessions 'api,web-*' --add
+```
+
+이 줄은 상대방이 무엇을 요청하든 `switchboard serve --stdio --relay-only`를 실행하며, `restrict`가 붙어 있어
+셸, 터미널, 포워딩이 없습니다. 서버는 릴레이에 필요한 것에만 응답하고, 세션을 보여 주거나, 세션에 입력하거나,
+세션을 시작하거나, 세션에 attach하는 모든 요청은 거부합니다. `--add`가 없으면 명령은 그 줄을 출력만 하므로
+직접 추가하면 됩니다. 이 용도로만 만든 키를 사용하세요. 같은 키가 제한 없이 `authorized_keys`에 들어 있으면
+sshd는 그 줄을 사용하며, `--add`는 거부됩니다.
+
+릴레이가 있는 머신에서는 그 키에 별도의 ssh 별칭을 주고 호스트를 relay-only로 표시하세요.
+
+```sshconfig
+# ~/.ssh/config
+Host bob-relay
+  HostName bob.example.org
+  User bob
+  IdentityFile ~/.ssh/anna-relay
+  IdentitiesOnly yes
+```
+
+```toml
+# ~/.config/switchboard/config.toml
+[[host]]
+name = "bob"
+ssh = "bob-relay"
+relay_only = true
+```
+
+relay-only 호스트는 릴레이에는 참여하지만, 그 세션은 개요 화면과 `list`에 표시되지 않으며 `peek`, `send`,
+`attach`는 이를 거부합니다. 이 호스트의 ssh 연결은 같은 계정으로 전체 로그인하는 연결과 분리되어 유지됩니다.
+`switchboard hosts check`는 이를 relay only로 보고합니다.
+
+그래도 오가는 것은 릴레이에 필요한 것입니다. 그곳 에이전트의 이름, 상태, 현재 메시지, 디렉터리, 그리고 에이전트와
+주고받는 메시지와 파일입니다. `--sessions`를 지정하면 세션 이름이 일치하는 에이전트만 참여합니다. 나머지는
+목록에 나오지 않고, 릴레이로부터 메시지를 받을 수 없으며, 그 메시지는 발신함에 남습니다. 어떤 에이전트끼리
+대화할지는 여전히 릴레이의 팀이 정합니다. 메시지는 에이전트가 동료를 위해 할 일이라면 무엇이든 요청할 수
+있으므로, 어차피 작업을 공유할 에이전트에만 허용하세요.
+
 ### 팀이 보호하는 것
 
 팀, 한도, 로그는 실수, 무한 반복, 부주의한 지시를 막아 줍니다. 그러나 에이전트를 서로 격리하지는 않습니다. 모든
@@ -1227,6 +1273,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 에이전트의 터미널에 접근한다는 것은 그 에이전트의 사용자로 코드를 실행한다는 뜻입니다. 세션에 입력을 보낼 수
 있는 사람은 그 사용자가 할 수 있는 모든 일을 할 수 있으며, `send`나 `attach` 권한을 가진 게스트도 포함됩니다.
 자세한 내용과 취약점 신고 방법은 [SECURITY.md](SECURITY.md)를 참고하세요.
+[릴레이 전용 키](#셸-없는-릴레이)는 터미널을 주지 않지만, 메시지는 여전히 에이전트에 도달하고 에이전트는 그에 따라 행동합니다.
 
 ## 라이선스
 
