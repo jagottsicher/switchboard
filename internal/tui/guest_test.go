@@ -27,7 +27,7 @@ func guestModel(t *testing.T) (Model, *[]string) {
 // guestModelWithFile is guestModel that also returns the path of guests.toml.
 func guestModelWithFile(t *testing.T) (Model, *[]string, string) {
 	t.Helper()
-	setup(t)
+	f := setup(t)
 	pub, _, _ := ed25519.GenerateKey(rand.Reader)
 	k, _ := ssh.NewPublicKey(pub)
 	line := strings.TrimSpace(string(ssh.MarshalAuthorizedKey(k)))
@@ -44,7 +44,7 @@ func guestModelWithFile(t *testing.T) (Model, *[]string, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := guests.NewHost(nil, guests.NewWatcher(path), guests.OpenLog(dir), "anna", ssh.FingerprintSHA256(k), "10.0.0.5:1")
+	h := guests.NewHost(fakeHost{f: f}, guests.NewWatcher(path), guests.OpenLog(dir), "anna", ssh.FingerprintSHA256(k), "10.0.0.5:1")
 	var reports []string
 	m := NewGuest(Guest{Name: "anna", Server: "box", Host: h, Report: func(session string, attached bool) {
 		if attached {

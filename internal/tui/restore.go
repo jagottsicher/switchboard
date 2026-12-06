@@ -25,36 +25,8 @@ type (
 	}
 )
 
-// Swappable for tests.
-var (
-	restorableOf = func(reg registry, hostName string) ([]restore.Entry, error) {
-		r, err := restorer(reg, hostName)
-		if err != nil {
-			return nil, err
-		}
-		return r.Restorable()
-	}
-	restoreOn = func(reg registry, hostName string, size host.Size) ([]restore.Result, error) {
-		r, err := restorer(reg, hostName)
-		if err != nil {
-			return nil, err
-		}
-		return r.Restore(nil, size)
-	}
-	forgetOn = func(reg registry, hostName string) error {
-		r, err := restorer(reg, hostName)
-		if err != nil {
-			return err
-		}
-		return r.Forget(nil)
-	}
-)
-
-func restorer(reg registry, hostName string) (host.Restorer, error) {
-	h, err := reg.lookup(hostName)
-	if err != nil {
-		return nil, err
-	}
+// restorer returns h as a host.Restorer, if it is one.
+func restorer(h host.Host) (host.Restorer, error) {
 	r, ok := h.(host.Restorer)
 	if !ok {
 		return nil, fmt.Errorf("restoring is not available here")
@@ -70,7 +42,13 @@ func (m Model) restorableCmd(hostName string) tea.Cmd {
 	}
 	reg := m.reg
 	return func() tea.Msg {
-		entries, _ := restorableOf(reg, hostName)
+		entries, _ := onHost(reg, hostName, func(h host.Host) ([]restore.Entry, error) {
+			r, err := restorer(h)
+			if err != nil {
+				return nil, err
+			}
+			return r.Restorable()
+		})
 		return restorableMsg{host: hostName, entries: entries}
 	}
 }
@@ -124,11 +102,13 @@ func (m Model) updateRestore(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		out := restoredMsg{results: map[string][]restore.Result{}, forgot: forget}
 		var errs []string
 		for _, h := range hosts {
-			var err error
-			if forget {
-				err = forgetOn(reg, h)
-			} else {
-				out.results[h], err = restoreOn(reg, h, size)
+			r, err := onHost(reg, h, restorer)
+			if err == nil {
+				if forget {
+					err = r.Forget(nil)
+				} else {
+					out.results[h], err = r.Restore(nil, size)
+				}
 			}
 			if err != nil {
 				errs = append(errs, prefixHost(h, err.Error()))

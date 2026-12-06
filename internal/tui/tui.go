@@ -38,9 +38,13 @@ import (
 // registry holds the hosts of an overview by name; "" is this machine.
 type registry map[string]host.Host
 
-// ownHosts are the hosts of the owner's overview. A guest's overview has a registry of its own
-// with nothing but the guest's view of this machine.
-var ownHosts = registry{"": host.NewLocal()}
+// newRegistry returns the registry of a new overview: this machine, with self as the session
+// switchboard runs in. newFromConfig adds the configured hosts; a guest's overview replaces it
+// with the guest's view of this machine. hosts are the names of the other hosts. Swappable for
+// tests.
+var newRegistry = func(self string, hosts []string) registry {
+	return registry{"": host.Local{Self: self}}
+}
 
 func (r registry) lookup(name string) (host.Host, error) {
 	if h, ok := r[name]; ok {
@@ -49,109 +53,22 @@ func (r registry) lookup(name string) (host.Host, error) {
 	return nil, fmt.Errorf("unknown host %q", name)
 }
 
-// Calls into the hosts. They are package variables so that tests can replace them; none of them
-// runs inside Update.
-var (
-	collect = func(reg registry, hostName string) (sessions.Listing, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return sessions.Listing{}, err
-		}
-		return h.List()
+// onHost looks up the host name in reg and calls f with it. It runs inside the commands of the model,
+// never inside Update.
+func onHost[T any](reg registry, name string, f func(host.Host) (T, error)) (T, error) {
+	h, err := reg.lookup(name)
+	if err != nil {
+		var zero T
+		return zero, err
 	}
-	snapshot = func(reg registry, hostName, id string, window int) ([]string, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return nil, err
-		}
-		return h.Snapshot(id, window)
-	}
-	hardcopy = func(reg registry, hostName, id string, window int) ([]string, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return nil, err
-		}
-		return h.Hardcopy(id, window, true)
-	}
-	stuff = func(reg registry, hostName, id string, window int, text string, enter bool) error {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return err
-		}
-		return h.Stuff(id, window, text, enter)
-	}
-	// sendPrompt types text and Enter, unless the agent shows a dialog, see host.SendPrompt.
-	sendPrompt = func(reg registry, hostName, id string, window int, text string) error {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return err
-		}
-		return host.SendPrompt(h, id, window, text)
-	}
-	readDialog = func(reg registry, hostName, id string, window int) (answer.Dialog, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return answer.Dialog{}, err
-		}
-		return h.ReadDialog(id, window)
-	}
-	sendChoice = func(reg registry, hostName, id string, window, n int, label, fingerprint string) error {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return err
-		}
-		return h.SendChoice(id, window, n, label, fingerprint)
-	}
-	sendText = func(reg registry, hostName, id string, window, n int, label, fingerprint, text string) error {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return err
-		}
-		return h.SendText(id, window, n, label, fingerprint, text)
-	}
-	toggleMouse = func(reg registry, hostName, id string, window int) (bool, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return false, err
-		}
-		return h.ToggleMouse(id, window)
-	}
-	historyOf = func(reg registry, hostName, id string) ([]state.Event, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return nil, err
-		}
-		return h.History(id)
-	}
-	startAgent = func(reg registry, hostName, dir, command string, size host.Size) (screen.Session, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return screen.Session{}, err
-		}
-		return h.Start(dir, command, size)
-	}
-	startShell = func(reg registry, hostName, dir string, size host.Size) (screen.Session, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return screen.Session{}, err
-		}
-		return h.StartShell(dir, size)
-	}
-	completeDir = func(reg registry, hostName, prefix string) ([]string, error) {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return nil, err
-		}
-		return h.CompleteDir(prefix)
-	}
-	attachCmd = func(reg registry, hostName, id string) *exec.Cmd {
-		h, err := reg.lookup(hostName)
-		if err != nil {
-			return &exec.Cmd{Path: "screen", Err: err}
-		}
-		return h.AttachCmd(id)
-	}
-)
+	return f(h)
+}
+
+// doOnHost is onHost for calls that return nothing but an error.
+func doOnHost(reg registry, name string, f func(host.Host) error) error {
+	_, err := onHost(reg, name, func(h host.Host) (struct{}, error) { return struct{}{}, f(h) })
+	return err
+}
 
 const (
 	// refreshInterval is how often the list and the view of the selected session are updated.
@@ -410,7 +327,7 @@ func New(self string, hosts ...string) Model {
 	return Model{
 		self: self, input: in, width: 80, height: 24,
 		hosts:      append([]string{""}, hosts...),
-		reg:        ownHosts,
+		reg:        newRegistry(self, hosts),
 		colors:     true,
 		byHost:     map[string][]sessions.Info{},
 		hostErr:    map[string]error{},
@@ -428,7 +345,6 @@ var loadConfig = config.Load
 // Run starts the overview on the terminal with this machine and the configured hosts, and
 // returns when the user quits.
 func Run() error {
-	ownHosts[""] = host.Local{Self: os.Getenv("STY"), ObserveInBackground: true}
 	m, hosts := newFromConfig(os.Getenv("STY"))
 	for _, h := range append(hosts, m.relayOnlyHosts...) {
 		defer h.Close()
@@ -447,6 +363,15 @@ func (m *Model) ownerChat(cfg config.Chat) {
 	}
 }
 
+// observeInBackground lets this machine record its sessions for restore in the background, as the
+// overview lists them again and again, see host.Local.ObserveInBackground.
+func (m *Model) observeInBackground() {
+	if l, ok := m.reg[""].(host.Local); ok {
+		l.ObserveInBackground = true
+		m.reg[""] = l
+	}
+}
+
 // newFromConfig returns the model for this machine and the configured hosts and registers the
 // hosts. A configuration that cannot be read leaves only this machine, with the error in the
 // status line, so a typo in the file never keeps the overview from starting.
@@ -454,6 +379,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	cfg, err := loadConfig()
 	if err != nil {
 		m := New(self)
+		m.observeInBackground()
 		m.ownerChat(config.Chat{})
 		m.setStatus(err.Error(), true)
 		return m, nil
@@ -461,10 +387,13 @@ func newFromConfig(self string) (Model, []host.Host) {
 	hosts := host.FromConfig(cfg)
 	var names []string
 	for _, h := range hosts {
-		ownHosts[h.Name()] = h
 		names = append(names, h.Name())
 	}
 	m := New(self, names...)
+	m.observeInBackground()
+	for _, h := range hosts {
+		m.reg[h.Name()] = h
+	}
 	m.ownerChat(cfg.Chat)
 	m.notify = cfg.Notify
 	m.startCommand = cfg.Start.Command
@@ -483,7 +412,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 					named = append(named, relay.NamedHost{Name: h.Name(), Host: h})
 				}
 				m.relayOnlyHosts = relayOnly
-				m.relay = relay.New(relay.Name(cfg.Talk.Name), relay.Local{Machine: ownHosts[""], Store: store}, named,
+				m.relay = relay.New(relay.Name(cfg.Talk.Name), relay.Local{Machine: m.reg[""], Store: store}, named,
 					func() (*talk.Teams, error) {
 						p, err := talk.TeamsPath()
 						if err != nil {
@@ -714,7 +643,7 @@ func tickCmd() tea.Cmd {
 func (m Model) refreshCmd(hostName string) tea.Cmd {
 	reg := m.reg
 	return func() tea.Msg {
-		list, err := collect(reg, hostName)
+		list, err := onHost(reg, hostName, host.Host.List)
 		infos := list.Sessions
 		msg := sessionsMsg{host: hostName, infos: infos, warn: list.Warn, err: err}
 		if h, lookupErr := reg.lookup(hostName); lookupErr == nil {
@@ -737,7 +666,7 @@ func (m Model) peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	if showHistory {
 		return func() tea.Msg {
-			events, err := historyOf(reg, hostName, id)
+			events, err := onHost(reg, hostName, func(h host.Host) ([]state.Event, error) { return h.History(id) })
 			lines := history.Lines(history.Build(events), now())
 			if err == nil && len(lines) == 0 {
 				lines = []string{"No history: this session has not reported through hooks or notify."}
@@ -747,10 +676,11 @@ func (m Model) peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 	}
 	colors := m.colors
 	return func() tea.Msg {
-		lines, err := hardcopy(reg, hostName, id, window)
+		lines, err := onHost(reg, hostName, func(h host.Host) ([]string, error) { return h.Hardcopy(id, window, true) })
 		msg := peekMsg{id: key, seq: seq, lines: lines, err: err}
 		if colors && err == nil {
-			if colored, cerr := snapshot(reg, hostName, id, window); cerr == nil {
+			snap := func(h host.Host) ([]string, error) { return h.Snapshot(id, window) }
+			if colored, cerr := onHost(reg, hostName, snap); cerr == nil {
 				msg.colored = colored
 			}
 		}
@@ -761,14 +691,16 @@ func (m Model) peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 func (m Model) sendCmd(s sessions.Info, text string) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
-		return sentMsg{id: key, text: text, err: sendPrompt(reg, hostName, id, window, text)}
+		// SendPrompt types text and Enter, unless the agent shows a dialog.
+		err := doOnHost(reg, hostName, func(h host.Host) error { return host.SendPrompt(h, id, window, text) })
+		return sentMsg{id: key, text: text, err: err}
 	}
 }
 
 func (m Model) readDialogCmd(s sessions.Info, n, seq int) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
-		d, err := readDialog(reg, hostName, id, window)
+		d, err := onHost(reg, hostName, func(h host.Host) (answer.Dialog, error) { return h.ReadDialog(id, window) })
 		return dialogMsg{id: key, n: n, seq: seq, d: d, err: err}
 	}
 }
@@ -776,14 +708,15 @@ func (m Model) readDialogCmd(s sessions.Info, n, seq int) tea.Cmd {
 func (m Model) answerCmd(s sessions.Info, n int, label, fingerprint string) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
-		return answeredMsg{id: key, n: n, label: label, err: sendChoice(reg, hostName, id, window, n, label, fingerprint)}
+		err := doOnHost(reg, hostName, func(h host.Host) error { return h.SendChoice(id, window, n, label, fingerprint) })
+		return answeredMsg{id: key, n: n, label: label, err: err}
 	}
 }
 
 func (m Model) answerTextCmd(s sessions.Info, n int, label, fingerprint, text string) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 	return func() tea.Msg {
-		err := sendText(reg, hostName, id, window, n, label, fingerprint, text)
+		err := doOnHost(reg, hostName, func(h host.Host) error { return h.SendText(id, window, n, label, fingerprint, text) })
 		return answeredMsg{id: key, n: n, label: label, text: text, err: err}
 	}
 }
@@ -1320,11 +1253,11 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
 		claude := mayRestoreMouse(s)
 		return m, func() tea.Msg {
-			on, err := toggleMouse(reg, hostName, id, window)
+			enabled, err := onHost(reg, hostName, func(h host.Host) (bool, error) { return h.ToggleMouse(id, window) })
 			if claude && hostName == "" {
 				claude = !claudeSettingsNoMouse()
 			}
-			return mouseMsg{key: key, on: on, err: err, claude: claude}
+			return mouseMsg{key: key, on: enabled, err: err, claude: claude}
 		}
 	case "R":
 		if m.guest != nil {
@@ -1387,7 +1320,11 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		key := s.Key()
 		m.report(true)
-		run := execCmd{Cmd: attachCmd(m.reg, s.Host, s.ID)}
+		attach, err := onHost(m.reg, s.Host, func(h host.Host) (*exec.Cmd, error) { return h.AttachCmd(s.ID), nil })
+		if err != nil {
+			attach = &exec.Cmd{Path: "screen", Err: err}
+		}
+		run := execCmd{Cmd: attach}
 		if m.guest != nil {
 			run.started = m.guest.Host.Started
 		}
@@ -1585,7 +1522,7 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "tab":
 		reg, hostName, prefix := m.reg, m.startHost, m.input.Value()
 		return m, func() tea.Msg {
-			dirs, err := completeDir(reg, hostName, prefix)
+			dirs, err := onHost(reg, hostName, func(h host.Host) ([]string, error) { return h.CompleteDir(prefix) })
 			return completedMsg{prefix: prefix, dirs: dirs, err: err}
 		}
 	case "enter":
@@ -1685,9 +1622,9 @@ func (m *Model) startCmd(dir, command string) tea.Cmd {
 		var s screen.Session
 		var err error
 		if shell {
-			s, err = startShell(reg, hostName, dir, size)
+			s, err = onHost(reg, hostName, func(h host.Host) (screen.Session, error) { return h.StartShell(dir, size) })
 		} else {
-			s, err = startAgent(reg, hostName, dir, command, size)
+			s, err = onHost(reg, hostName, func(h host.Host) (screen.Session, error) { return h.Start(dir, command, size) })
 		}
 		return startedMsg{host: hostName, dir: dir, shell: shell, s: s, err: err}
 	}

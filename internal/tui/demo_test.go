@@ -59,6 +59,7 @@ func hms(h, m, s int) time.Time { return time.Date(2026, 12, 4, h, m, s, 0, time
 
 // demoWorld is what the fake hosts report.
 type demoWorld struct {
+	hosts   *fakes                     // answer for the hosts of the overview
 	infos   map[string][]sessions.Info // by host
 	screens map[string][]string        // by session key
 	history map[string][]state.Event   // by session key
@@ -97,18 +98,14 @@ func (w *demoWorld) get(h, id string) sessions.Info {
 // handful of services at once, for a terminal of cols×rows, and returns what the hosts report,
 // so that the test can change it while it runs.
 func demoSetup(t *testing.T, cols, rows int) *demoWorld {
-	setup(t)
+	f := setup(t)
 	lipgloss.SetColorProfile(termenv.ANSI256)
 	t.Cleanup(func() { lipgloss.SetColorProfile(termenv.Ascii) })
 	saved := []func(){}
 	keep := func(restore func()) { saved = append(saved, restore) }
 	{
-		a, b, c, d, e, f, g, h, i, j := snapshot, historyOf, readDialog, sendChoice, sendText, startAgent,
-			toggleMouse, completeDir, talkLines, onlineGuests
-		keep(func() {
-			snapshot, historyOf, readDialog, sendChoice, sendText, startAgent, toggleMouse, completeDir, talkLines,
-				onlineGuests = a, b, c, d, e, f, g, h, i, j
-		})
+		i, j := talkLines, onlineGuests
+		keep(func() { talkLines, onlineGuests = i, j })
 	}
 	t.Cleanup(func() {
 		for _, r := range saved {
@@ -119,6 +116,7 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 	home, _ := os.UserHomeDir()
 	ts := time.Now()
 	w := &demoWorld{
+		hosts: f,
 		infos: map[string][]sessions.Info{}, screens: demoScreens(cols, rows),
 		history: map[string][]state.Event{}, dialogs: map[string]answer.Dialog{}, talk: map[string][]talk.LogEntry{},
 	}
@@ -243,10 +241,10 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 	origNow := now
 	keep(func() { now = origNow })
 	now = func() time.Time { return demoNow }
-	collect = func(_ registry, h string) (sessions.Listing, error) {
+	f.list = func(h string) (sessions.Listing, error) {
 		return sessions.Listing{Sessions: w.infos[h]}, nil
 	}
-	hardcopy = func(_ registry, h, id string, _ int) ([]string, error) {
+	f.hardcopy = func(h, id string, _ int) ([]string, error) {
 		var out []string
 		for _, l := range w.screens[demoKey(h, id)] {
 			out = append(out, ansi.Strip(l))
@@ -254,15 +252,15 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 		return out, nil
 	}
 	// The colored screen, as the hidden display of the real overview reads it.
-	snapshot = func(_ registry, h, id string, _ int) ([]string, error) {
+	f.snapshot = func(h, id string, _ int) ([]string, error) {
 		return colorize(w.screens[demoKey(h, id)]), nil
 	}
-	historyOf = func(_ registry, h, id string) ([]state.Event, error) { return w.history[demoKey(h, id)], nil }
+	f.history = func(h, id string) ([]state.Event, error) { return w.history[demoKey(h, id)], nil }
 	talkLines = func(h, id string) ([]string, error) { return formatTalk(w.talk[demoKey(h, id)]), nil }
 	onlineGuests = func() []guests.Presence {
 		return []guests.Presence{{Guest: "anna", Session: "payment-gateway"}}
 	}
-	readDialog = func(_ registry, h, id string, _ int) (answer.Dialog, error) { return w.dialogs[demoKey(h, id)], nil }
+	f.readDialog = func(h, id string, _ int) (answer.Dialog, error) { return w.dialogs[demoKey(h, id)], nil }
 	working := func(h, id string, screen []string) {
 		s := w.get(h, id)
 		s.Status, s.Agent.Status, s.Message, s.Agent.Message, s.Detected = state.StatusWorking, state.StatusWorking, "", "", nil
@@ -270,7 +268,7 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 		w.set(s)
 		w.screens[demoKey(h, id)] = screen
 	}
-	sendChoice = func(_ registry, h, id string, _, n int, _, _ string) error {
+	f.sendChoice = func(h, id string, _, n int, _, _ string) error {
 		if demoKey(h, id) == "agents:8812.inventory-svc" {
 			working(h, id, term{cols, rows, "~/src/inventory-svc", "feature/reorder"}.busy(
 				"Running the reorder tests… (12s · ↓ 2.2k tokens · esc to interrupt)",
@@ -285,7 +283,7 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 		}
 		return nil
 	}
-	sendText = func(_ registry, h, id string, _, n int, label, _, text string) error {
+	f.sendText = func(h, id string, _, n int, label, _, text string) error {
 		switch demoKey(h, id) {
 		case "gpu:3342.eval-harness":
 			working(h, id, term{cols, rows, "~/ml/eval", "main"}.busy(
@@ -310,7 +308,7 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 		}
 		return nil
 	}
-	stuff = func(_ registry, h, id string, _ int, text string, _ bool) error {
+	f.stuff = func(h, id string, _ int, text string, _ bool) error {
 		switch demoKey(h, id) {
 		case "53001.grpc-gateway":
 			working(h, id, term{cols, rows, "~/src/grpc-gateway", "main"}.busy(
@@ -326,14 +324,14 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 		}
 		return nil
 	}
-	toggleMouse = func(registry, string, string, int) (bool, error) { return false, nil }
-	completeDir = func(_ registry, _, prefix string) ([]string, error) {
+	f.toggleMouse = func(string, string, int) (bool, error) { return false, nil }
+	f.completeDir = func(_, prefix string) ([]string, error) {
 		if strings.HasSuffix(prefix, "inv") {
 			return []string{prefix + "oice-service/"}, nil
 		}
 		return nil, nil
 	}
-	startAgent = func(_ registry, h, dir, command string, _ host.Size) (screen.Session, error) {
+	f.start = func(h, dir, command string, _ host.Size) (screen.Session, error) {
 		s := mk("", "53120.invoice-service-agent", state.StatusIdle, "/src/invoice-service", 0)
 		w.set(s)
 		w.screens["53120.invoice-service-agent"] = newAgent(cols, rows, "")
@@ -670,7 +668,7 @@ func TestScreenshots(t *testing.T) {
 		}); err != nil {
 			t.Fatal(err)
 		}
-		h := guests.NewHost(nil, guests.NewWatcher(path), guests.OpenLog(dir), "anna", ssh.FingerprintSHA256(key), "10.0.0.5:1")
+		h := guests.NewHost(fakeHost{f: w.hosts}, guests.NewWatcher(path), guests.OpenLog(dir), "anna", ssh.FingerprintSHA256(key), "10.0.0.5:1")
 		m := NewGuest(Guest{Name: "anna", Server: "build-box", Host: h, Report: func(string, bool) {}})
 		store, err := chat.Open(t.TempDir())
 		if err != nil {
