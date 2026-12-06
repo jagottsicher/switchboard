@@ -63,6 +63,7 @@ import (
 	"time"
 
 	"github.com/BurntSushi/toml"
+	"github.com/jagottsicher/switchboard/internal/conffile"
 )
 
 // Host is another machine with screen sessions.
@@ -293,15 +294,11 @@ func (n Notify) validate() error {
 
 // Path returns the path of the configuration file.
 func Path() (string, error) {
-	dir := os.Getenv("XDG_CONFIG_HOME")
-	if dir == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return "", err
-		}
-		dir = filepath.Join(home, ".config")
+	dir, err := conffile.Dir()
+	if err != nil {
+		return "", err
 	}
-	return filepath.Join(dir, "switchboard", "config.toml"), nil
+	return filepath.Join(dir, "config.toml"), nil
 }
 
 // Example is a configuration file with every setting commented out. Create writes it when there is
