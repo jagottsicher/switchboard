@@ -12,9 +12,11 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -34,34 +36,163 @@ func plain(id string) sessions.Info {
 	return sessions.Info{Session: screen.Session{ID: id, State: screen.StateAttached}}
 }
 
-// fakes replaces all calls into screen and records sends.
+// fakes stands in for the hosts of the overview: each function answers for every host, which it
+// gets by name, and sends are recorded. A function left nil fails the call.
 type fakes struct {
 	sent []string
+
+	list        func(hostName string) (sessions.Listing, error)
+	hardcopy    func(hostName, id string, window int) ([]string, error)
+	snapshot    func(hostName, id string, window int) ([]string, error)
+	stuff       func(hostName, id string, window int, text string, enter bool) error
+	readDialog  func(hostName, id string, window int) (answer.Dialog, error)
+	sendChoice  func(hostName, id string, window, n int, label, fingerprint string) error
+	sendText    func(hostName, id string, window, n int, label, fingerprint, text string) error
+	toggleMouse func(hostName, id string, window int) (bool, error)
+	history     func(hostName, id string) ([]state.Event, error)
+	start       func(hostName, dir, command string, size host.Size) (screen.Session, error)
+	startShell  func(hostName, dir string, size host.Size) (screen.Session, error)
+	completeDir func(hostName, prefix string) ([]string, error)
+	attach      func(hostName, id string) *exec.Cmd
+	restorable  func(hostName string) ([]restore.Entry, error)
+	restore     func(hostName string, size host.Size) ([]restore.Result, error)
+	forget      func(hostName string) error
 }
 
+var errNotFaked = errors.New("not faked in this test")
+
+// fakeHost is one host of the overview in the tests; it hands every call to its fakes. The
+// embedded host.Host is nil, so that a call the tests do not expect panics.
+type fakeHost struct {
+	host.Host
+	name string
+	f    *fakes
+}
+
+func (h fakeHost) Name() string { return h.name }
+func (h fakeHost) Close() error { return nil }
+func (h fakeHost) List() (sessions.Listing, error) {
+	if h.f.list == nil {
+		return sessions.Listing{}, nil
+	}
+	return h.f.list(h.name)
+}
+func (h fakeHost) Hardcopy(id string, window int, _ bool) ([]string, error) {
+	if h.f.hardcopy == nil {
+		return nil, errNotFaked
+	}
+	return h.f.hardcopy(h.name, id, window)
+}
+func (h fakeHost) Snapshot(id string, window int) ([]string, error) {
+	if h.f.snapshot == nil {
+		return nil, errNotFaked
+	}
+	return h.f.snapshot(h.name, id, window)
+}
+func (h fakeHost) Stuff(id string, window int, text string, enter bool) error {
+	if h.f.stuff == nil {
+		return errNotFaked
+	}
+	return h.f.stuff(h.name, id, window, text, enter)
+}
+func (h fakeHost) ReadDialog(id string, window int) (answer.Dialog, error) {
+	if h.f.readDialog == nil {
+		return answer.Dialog{}, errNotFaked
+	}
+	return h.f.readDialog(h.name, id, window)
+}
+func (h fakeHost) SendChoice(id string, window, n int, label, fingerprint string) error {
+	if h.f.sendChoice == nil {
+		return errNotFaked
+	}
+	return h.f.sendChoice(h.name, id, window, n, label, fingerprint)
+}
+func (h fakeHost) SendText(id string, window, n int, label, fingerprint, text string) error {
+	if h.f.sendText == nil {
+		return errNotFaked
+	}
+	return h.f.sendText(h.name, id, window, n, label, fingerprint, text)
+}
+func (h fakeHost) ToggleMouse(id string, window int) (bool, error) {
+	if h.f.toggleMouse == nil {
+		return false, errNotFaked
+	}
+	return h.f.toggleMouse(h.name, id, window)
+}
+func (h fakeHost) History(id string) ([]state.Event, error) {
+	if h.f.history == nil {
+		return nil, errNotFaked
+	}
+	return h.f.history(h.name, id)
+}
+func (h fakeHost) Start(dir, command string, size host.Size) (screen.Session, error) {
+	if h.f.start == nil {
+		return screen.Session{}, errNotFaked
+	}
+	return h.f.start(h.name, dir, command, size)
+}
+func (h fakeHost) StartShell(dir string, size host.Size) (screen.Session, error) {
+	if h.f.startShell == nil {
+		return screen.Session{}, errNotFaked
+	}
+	return h.f.startShell(h.name, dir, size)
+}
+func (h fakeHost) CompleteDir(prefix string) ([]string, error) {
+	if h.f.completeDir == nil {
+		return nil, errNotFaked
+	}
+	return h.f.completeDir(h.name, prefix)
+}
+func (h fakeHost) AttachCmd(id string) *exec.Cmd {
+	if h.f.attach == nil {
+		return &exec.Cmd{Path: "screen", Err: errNotFaked}
+	}
+	return h.f.attach(h.name, id)
+}
+func (h fakeHost) Restorable() ([]restore.Entry, error) {
+	if h.f.restorable == nil {
+		return nil, errNotFaked
+	}
+	return h.f.restorable(h.name)
+}
+func (h fakeHost) Restore(_ []string, size host.Size) ([]restore.Result, error) {
+	if h.f.restore == nil {
+		return nil, errNotFaked
+	}
+	return h.f.restore(h.name, size)
+}
+func (h fakeHost) Forget([]string) error {
+	if h.f.forget == nil {
+		return errNotFaked
+	}
+	return h.f.forget(h.name)
+}
+
+// setup makes every overview created in the test reach fake hosts, this machine and the hosts
+// named to New, and returns the fakes that answer for them.
 func setup(t *testing.T) *fakes {
 	t.Helper()
 	f := &fakes{}
-	oc, oh, os_, oa, og, op, osn, osp := collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused, snapshot, sendPrompt
-	t.Cleanup(func() {
-		collect, hardcopy, stuff, attachCmd, onlineGuests, talkPaused, snapshot, sendPrompt = oc, oh, os_, oa, og, op, osn, osp
-	})
-	// Sending goes through stuff, which the tests replace; the dialog check has its own tests.
-	sendPrompt = func(reg registry, hostName, id string, window int, text string) error {
-		return stuff(reg, hostName, id, window, text, true)
+	or, og, op := newRegistry, onlineGuests, talkPaused
+	t.Cleanup(func() { newRegistry, onlineGuests, talkPaused = or, og, op })
+	newRegistry = func(_ string, hosts []string) registry {
+		reg := registry{}
+		for _, name := range append([]string{""}, hosts...) {
+			reg[name] = fakeHost{name: name, f: f}
+		}
+		return reg
 	}
-	snapshot = func(registry, string, string, int) ([]string, error) { return nil, errors.New("no colors in tests") }
 	onlineGuests = func() []guests.Presence { return nil }
 	talkPaused = func() bool { return false }
-	collect = func(registry, string) (sessions.Listing, error) { return sessions.Listing{}, nil }
-	hardcopy = func(_ registry, hostName, id string, window int) ([]string, error) {
+	f.snapshot = func(string, string, int) ([]string, error) { return nil, errors.New("no colors in tests") }
+	f.hardcopy = func(hostName, id string, window int) ([]string, error) {
 		return []string{"screen of " + id}, nil
 	}
-	stuff = func(_ registry, hostName, id string, window int, text string, enter bool) error {
+	f.stuff = func(hostName, id string, window int, text string, enter bool) error {
 		f.sent = append(f.sent, id+":"+text)
 		return nil
 	}
-	attachCmd = func(_ registry, hostName, id string) *exec.Cmd { return exec.Command("true") }
+	f.attach = func(hostName, id string) *exec.Cmd { return exec.Command("true") }
 	return f
 }
 
@@ -170,9 +301,9 @@ func TestSlowOldPeekDoesNotFreezeTheView(t *testing.T) {
 }
 
 func TestPeekReadsTheAgentWindow(t *testing.T) {
-	setup(t)
+	f := setup(t)
 	var gotWindow = -1
-	hardcopy = func(_ registry, hostName, id string, window int) ([]string, error) {
+	f.hardcopy = func(hostName, id string, window int) ([]string, error) {
 		gotWindow = window
 		return nil, nil
 	}
@@ -266,7 +397,7 @@ func TestSendError(t *testing.T) {
 
 func TestSendRefusedByAnOpenDialog(t *testing.T) {
 	f := setup(t)
-	sendPrompt = func(registry, string, string, int, string) error { return host.ErrDialogOpen }
+	f.stuff = func(string, string, int, string, bool) error { return host.ErrDialogOpen }
 	m := loaded(t, "", agent("1.a", state.StatusWorking, ""))
 	m, _ = update(t, m, key("s"))
 	m = typeText(t, m, "1 then more")
@@ -618,11 +749,9 @@ func TestBellRingsWhenAnAgentStartsWaiting(t *testing.T) {
 }
 
 func TestStartAgentFromTheOverview(t *testing.T) {
-	setup(t)
+	f := setup(t)
 	var started []string
-	orig := startAgent
-	t.Cleanup(func() { startAgent = orig })
-	startAgent = func(_ registry, hostName, dir, command string, size host.Size) (screen.Session, error) {
+	f.start = func(hostName, dir, command string, size host.Size) (screen.Session, error) {
 		started = append(started, fmt.Sprintf("%s|%s|%s|%dx%d", hostName, dir, command, size.Cols, size.Rows))
 		if dir == "/missing" {
 			return screen.Session{}, errors.New("stat /missing: no such file or directory")
@@ -687,11 +816,9 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 // line can be edited, environment variables in front are passed with env, and esc goes back to
 // the directory.
 func TestStartAgentWithProfiles(t *testing.T) {
-	setup(t)
+	f := setup(t)
 	var started []string
-	orig := startAgent
-	t.Cleanup(func() { startAgent = orig })
-	startAgent = func(_ registry, hostName, dir, command string, _ host.Size) (screen.Session, error) {
+	f.start = func(hostName, dir, command string, _ host.Size) (screen.Session, error) {
 		started = append(started, dir+"|"+command)
 		return screen.Session{ID: "9.x"}, nil
 	}
@@ -740,12 +867,10 @@ func TestStartAgentWithProfiles(t *testing.T) {
 // TestStartShellWithCompletion: N starts a plain shell; on this machine the dialog starts in the
 // directory the overview was started in, and tab completes directories like a shell.
 func TestStartShellWithCompletion(t *testing.T) {
-	setup(t)
+	f := setup(t)
 	home, _ := os.UserHomeDir()
 	var started, completed []string
-	oShell, oComplete := startShell, completeDir
-	t.Cleanup(func() { startShell, completeDir = oShell, oComplete })
-	startShell = func(_ registry, hostName, dir string, _ host.Size) (screen.Session, error) {
+	f.startShell = func(hostName, dir string, _ host.Size) (screen.Session, error) {
 		started = append(started, hostName+"|"+dir)
 		return screen.Session{ID: "98.api", Name: "api"}, nil
 	}
@@ -754,7 +879,7 @@ func TestStartShellWithCompletion(t *testing.T) {
 		"~/dev/switchboard":  {"~/dev/switchboard/", "~/dev/switchboard.wiki/"},
 		"~/dev/switchboard/": {"~/dev/switchboard/cmd/"},
 	}
-	completeDir = func(_ registry, hostName, prefix string) ([]string, error) {
+	f.completeDir = func(hostName, prefix string) ([]string, error) {
 		completed = append(completed, hostName+"|"+prefix)
 		return dirs[prefix], nil
 	}
@@ -822,12 +947,12 @@ func TestStartShellWithCompletion(t *testing.T) {
 }
 
 func TestHistoryView(t *testing.T) {
-	setup(t)
+	f := setup(t)
 	ts := time.Date(2026, 11, 28, 14, 0, 0, 0, time.Local)
-	origNow, origHist := now, historyOf
-	t.Cleanup(func() { now, historyOf = origNow, origHist })
+	origNow := now
+	t.Cleanup(func() { now = origNow })
 	now = func() time.Time { return ts.Add(10 * time.Minute) }
-	historyOf = func(_ registry, hostName, id string) ([]state.Event, error) {
+	f.history = func(hostName, id string) ([]state.Event, error) {
 		if id == "2.b" {
 			return nil, nil
 		}
@@ -916,8 +1041,8 @@ func TestFormatTalk(t *testing.T) {
 }
 
 func TestColoredScreen(t *testing.T) {
-	setup(t)
-	snapshot = func(_ registry, _, id string, _ int) ([]string, error) {
+	f := setup(t)
+	f.snapshot = func(_, id string, _ int) ([]string, error) {
 		return []string{"\x1b[38;5;1mred " + id + "\x1b[0m plain", "\x1b[2Jevil\x07", "", ""}, nil
 	}
 	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
@@ -1051,12 +1176,10 @@ func TestRemoteUserShownWhenItDiffers(t *testing.T) {
 
 // TestToggleMouse: M switches the mouse tracking of the selected session and says so.
 func TestToggleMouse(t *testing.T) {
-	setup(t)
-	orig := toggleMouse
-	t.Cleanup(func() { toggleMouse = orig })
+	f := setup(t)
 	var calls []string
 	on := true
-	toggleMouse = func(_ registry, hostName, id string, window int) (bool, error) {
+	f.toggleMouse = func(hostName, id string, window int) (bool, error) {
 		calls = append(calls, fmt.Sprintf("%s|%s|%d", hostName, id, window))
 		on = !on
 		return on, nil
@@ -1112,10 +1235,10 @@ func TestStartedSessionIsShown(t *testing.T) {
 // TestToggleMouseHintsAtClaudeCode: switching the mouse of Claude Code off says how to keep it
 // off, unless switchboard started the agent or the settings already set the variable.
 func TestToggleMouseHintsAtClaudeCode(t *testing.T) {
-	setup(t)
-	oToggle, oSettings := toggleMouse, claudeSettingsNoMouse
-	t.Cleanup(func() { toggleMouse, claudeSettingsNoMouse = oToggle, oSettings })
-	toggleMouse = func(registry, string, string, int) (bool, error) { return false, nil }
+	f := setup(t)
+	oSettings := claudeSettingsNoMouse
+	t.Cleanup(func() { claudeSettingsNoMouse = oSettings })
+	f.toggleMouse = func(string, string, int) (bool, error) { return false, nil }
 	settings := false
 	claudeSettingsNoMouse = func() bool { return settings }
 
@@ -1131,6 +1254,9 @@ func TestToggleMouseHintsAtClaudeCode(t *testing.T) {
 	off := func(s sessions.Info) string {
 		t.Helper()
 		m := loaded(t, "", s)
+		if s.Host != "" {
+			m.reg[s.Host] = fakeHost{name: s.Host, f: f}
+		}
 		m.selected = s.Key()
 		m.applyView()
 		m, cmd := update(t, m, key("M"))
