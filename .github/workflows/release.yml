@@ -232,7 +232,7 @@ jobs:
         # so the old and the new package ship under the same file names and only the metadata inside
         # differs. Hence rpm -qp on every file.
         env:
-          OBSOLETE_PACKAGES: switchboard
+          OBSOLETE_PACKAGES: switchboard switchboard-ai-tui
         run: |
           cd pkg-repo
           # Everything this run publishes, as a guard: a name in OBSOLETE_PACKAGES that is also
