@@ -18,8 +18,8 @@
     },
     {
       "path": ".github/workflows/release.yml",
-      "size": 9021,
-      "sha256": "57fdbc768d9f6932da4c7e2657ddff3a107d5bc2bbd22d0e18099e1f618fd401"
+      "size": 11574,
+      "sha256": "40a4a38f938bd78a1942595a6ab9f54f47340587a5ac4116d7ed16011def42a6"
     },
     {
       "path": ".github/workflows/test-linux-arm.yml",
@@ -19103,5 +19103,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "499f4e59c717cd52fff72b6ff8362f7343f2ea3cc62b3dcef565c1bed29aba83"
+  "merkle_root": "e6f68c3b2ff6da8b9d2c39f9992524fb822cab4a6f7d6bbcc072ead5916d5f7b"
 }
