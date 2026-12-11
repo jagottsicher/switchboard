@@ -255,7 +255,7 @@ sudo apt update
 sudo apt install switchboard
 ```
 
-Fedora, RHEL and openSUSE use the rpm repository:
+Fedora, RHEL and their derivatives use the rpm repository:
 
 ```sh
 sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
@@ -270,6 +270,33 @@ EOF
 sudo dnf install switchboard
 ```
 
+openSUSE uses the same repository, but needs its own file, because three things differ there:
+zypper reads `/etc/zypp/repos.d/`, not `/etc/yum.repos.d/`; its `gpgcheck=1` would also require a
+signature on the repository index, which this repository does not carry (dnf does not check the
+index by default, which is why the block above can use it); and openSUSE ships an unrelated
+package of its own called `switchboard` — elementary OS's settings app — at a much higher version
+number, so `priority` is what keeps this one from being overwritten by it:
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/zypp/repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+priority=90
+pkg_gpgcheck=1
+repo_gpgcheck=0
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo zypper refresh
+sudo zypper install switchboard
+```
+
+Every package is still checked against the signing key — that is what `pkg_gpgcheck=1` does — and
+`zypper update` then reports "the following package update will NOT be installed: switchboard"
+instead of replacing it with the unrelated one.
+
 On macOS and Linux, Homebrew installs it from its tap:
 
 ```sh
@@ -277,8 +304,8 @@ brew install jagottsicher/switchboard/switchboard
 ```
 
 The packages install GNU screen as a dependency, put `switchboard` into `/usr/bin` (Homebrew: its
-own `bin`) and add the short name `swb`. Updates come with the usual `apt upgrade`, `dnf upgrade`
-or `brew upgrade`. The `.deb` and `.rpm` files are also attached to every release.
+own `bin`) and add the short name `swb`. Updates come with the usual `apt upgrade`, `dnf upgrade`,
+`zypper update` or `brew upgrade`. The `.deb` and `.rpm` files are also attached to every release.
 
 ### Release binaries
 

@@ -280,7 +280,7 @@ sudo apt update
 sudo apt install switchboard
 ```
 
-Fedora, RHEL et openSUSE utilisent le dépôt rpm :
+Fedora, RHEL et leurs dérivées utilisent le dépôt rpm :
 
 ```sh
 sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
@@ -295,6 +295,33 @@ EOF
 sudo dnf install switchboard
 ```
 
+openSUSE utilise le même dépôt, mais a besoin de son propre fichier, car trois choses y diffèrent :
+zypper lit `/etc/zypp/repos.d/`, et non `/etc/yum.repos.d/` ; son `gpgcheck=1` exigerait en plus
+une signature de l'index du dépôt, que ce dépôt ne porte pas (dnf ne vérifie pas l'index par
+défaut, d'où son usage dans le bloc ci-dessus) ; et openSUSE livre un paquet à lui, sans rapport,
+nommé `switchboard` — l'application de réglages d'elementary OS — avec un numéro de version
+bien plus élevé, et c'est `priority` qui empêche celui-ci d'être écrasé par celui-là :
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/zypp/repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+priority=90
+pkg_gpgcheck=1
+repo_gpgcheck=0
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo zypper refresh
+sudo zypper install switchboard
+```
+
+Chaque paquet reste vérifié face à la clé de signature — c'est le rôle de `pkg_gpgcheck=1` — et
+`zypper update` signale alors « the following package update will NOT be installed: switchboard »
+au lieu de le remplacer par le paquet étranger.
+
 Sur macOS et Linux, Homebrew l'installe depuis son tap :
 
 ```sh
@@ -303,8 +330,8 @@ brew install jagottsicher/switchboard/switchboard
 
 Les paquets installent GNU screen comme dépendance, placent `switchboard` dans `/usr/bin`
 (Homebrew : son propre `bin`) et ajoutent le nom court `swb`. Les mises à jour arrivent avec les
-habituels `apt upgrade`, `dnf upgrade` ou `brew upgrade`. Les fichiers `.deb` et `.rpm` sont aussi
-joints à chaque version publiée.
+habituels `apt upgrade`, `dnf upgrade`, `zypper update` ou `brew upgrade`. Les fichiers `.deb` et
+`.rpm` sont aussi joints à chaque version publiée.
 
 ### Binaires des versions publiées
 
