@@ -271,7 +271,7 @@ sudo apt update
 sudo apt install switchboard
 ```
 
-Fedora, RHEL y openSUSE usan el repositorio rpm:
+Fedora, RHEL y sus derivadas usan el repositorio rpm:
 
 ```sh
 sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
@@ -286,6 +286,33 @@ EOF
 sudo dnf install switchboard
 ```
 
+openSUSE usa el mismo repositorio, pero necesita su propio archivo, porque allí tres cosas son
+distintas: zypper lee `/etc/zypp/repos.d/`, no `/etc/yum.repos.d/`; su `gpgcheck=1` exigiría
+además una firma del índice del repositorio, que este repositorio no lleva (dnf no comprueba el
+índice por omisión, y por eso el bloque anterior sí puede usarlo); y openSUSE incluye un paquete
+propio y ajeno llamado `switchboard` — la aplicación de ajustes de elementary OS — con un número
+de versión mucho más alto, así que `priority` es lo que evita que este quede sobrescrito por aquel:
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/zypp/repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+priority=90
+pkg_gpgcheck=1
+repo_gpgcheck=0
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo zypper refresh
+sudo zypper install switchboard
+```
+
+Cada paquete se sigue comprobando contra la clave de firma — eso es lo que hace `pkg_gpgcheck=1` —
+y `zypper update` informa entonces «the following package update will NOT be installed:
+switchboard» en lugar de sustituirlo por el paquete ajeno.
+
 En macOS y Linux, Homebrew lo instala desde su tap:
 
 ```sh
@@ -294,8 +321,8 @@ brew install jagottsicher/switchboard/switchboard
 
 Los paquetes instalan GNU screen como dependencia, colocan `switchboard` en `/usr/bin` (Homebrew:
 en su propio `bin`) y añaden el nombre corto `swb`. Las actualizaciones llegan con el habitual
-`apt upgrade`, `dnf upgrade` o `brew upgrade`. Los archivos `.deb` y `.rpm` también se adjuntan a
-cada versión.
+`apt upgrade`, `dnf upgrade`, `zypper update` o `brew upgrade`. Los archivos `.deb` y `.rpm`
+también se adjuntan a cada versión.
 
 ### Binarios de las versiones
 

@@ -173,7 +173,7 @@ sudo apt update
 sudo apt install switchboard
 ```
 
-Fedora、RHEL 和 openSUSE 使用 rpm 仓库：
+Fedora、RHEL 及其衍生发行版使用 rpm 仓库：
 
 ```sh
 sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
@@ -188,13 +188,37 @@ EOF
 sudo dnf install switchboard
 ```
 
+openSUSE 使用同一个仓库，但需要自己的配置文件，因为那里有三处不同：zypper 读取的是
+`/etc/zypp/repos.d/`，而不是 `/etc/yum.repos.d/`；它的 `gpgcheck=1` 还会要求仓库索引本身带有签名，
+而本仓库并没有（dnf 默认不校验索引，所以上面那段可以直接用）；而且 openSUSE 自带一个同名但毫无关系的
+`switchboard` 软件包——elementary OS 的设置应用——版本号高得多，因此需要用 `priority` 防止这个被它覆盖：
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/zypp/repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+priority=90
+pkg_gpgcheck=1
+repo_gpgcheck=0
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo zypper refresh
+sudo zypper install switchboard
+```
+
+每个软件包仍然会用签名密钥校验——这正是 `pkg_gpgcheck=1` 的作用——并且 `zypper update` 之后会报告
+“the following package update will NOT be installed: switchboard”，而不是把它替换成那个无关的包。
+
 在 macOS 和 Linux 上，Homebrew 可以从其 tap 安装：
 
 ```sh
 brew install jagottsicher/switchboard/switchboard
 ```
 
-安装包会把 GNU screen 作为依赖安装，把 `switchboard` 放到 `/usr/bin`（Homebrew：放到它自己的 `bin`），并添加简称 `swb`。更新通过常规的 `apt upgrade`、`dnf upgrade` 或 `brew upgrade` 完成。每个 release 也都附带了 `.deb` 和 `.rpm` 文件。
+安装包会把 GNU screen 作为依赖安装，把 `switchboard` 放到 `/usr/bin`（Homebrew：放到它自己的 `bin`），并添加简称 `swb`。更新通过常规的 `apt upgrade`、`dnf upgrade`、`zypper update` 或 `brew upgrade` 完成。每个 release 也都附带了 `.deb` 和 `.rpm` 文件。
 
 ### 发布版二进制文件
 

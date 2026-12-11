@@ -275,7 +275,7 @@ sudo apt update
 sudo apt install switchboard
 ```
 
-Fedora, RHEL und openSUSE nutzen das rpm-Repository:
+Fedora, RHEL und Abwandlungen davon nutzen das rpm-Repository:
 
 ```sh
 sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
@@ -290,6 +290,34 @@ EOF
 sudo dnf install switchboard
 ```
 
+openSUSE nutzt dasselbe Repository, braucht aber eine eigene Datei, weil dort drei Dinge anders
+sind: zypper liest `/etc/zypp/repos.d/` und nicht `/etc/yum.repos.d/`; sein `gpgcheck=1` verlangt
+zusätzlich eine Signatur des Repository-Index, die dieses Repository nicht mitbringt (dnf prüft
+den Index von sich aus nicht, deshalb genügt sie im Block darüber); und openSUSE liefert ein
+eigenes, unverwandtes Paket namens `switchboard` mit — die Einstellungs-App von elementary OS —
+mit einer weit höheren Versionsnummer, weshalb `priority` dieses hier davor bewahrt, davon
+überschrieben zu werden:
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/zypp/repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+priority=90
+pkg_gpgcheck=1
+repo_gpgcheck=0
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo zypper refresh
+sudo zypper install switchboard
+```
+
+Jedes Paket wird weiterhin gegen den Signaturschlüssel geprüft — dafür steht `pkg_gpgcheck=1` —
+und `zypper update` meldet dann „the following package update will NOT be installed: switchboard“,
+statt es durch das fremde Paket zu ersetzen.
+
 Auf macOS und Linux installiert Homebrew es aus seinem Tap:
 
 ```sh
@@ -298,8 +326,8 @@ brew install jagottsicher/switchboard/switchboard
 
 Die Pakete installieren GNU screen als Abhängigkeit, legen `switchboard` nach `/usr/bin`
 (Homebrew: in sein eigenes `bin`) und fügen den Kurznamen `swb` hinzu. Updates kommen mit dem
-üblichen `apt upgrade`, `dnf upgrade` oder `brew upgrade`. Die `.deb`- und `.rpm`-Dateien hängen
-außerdem an jedem Release.
+üblichen `apt upgrade`, `dnf upgrade`, `zypper update` oder `brew upgrade`. Die `.deb`- und
+`.rpm`-Dateien hängen außerdem an jedem Release.
 
 ### Release-Binaries
 
