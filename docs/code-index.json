@@ -244,7 +244,7 @@
     {
       "path": "go.mod",
       "size": 1552,
-      "sha256": "cd42d110d70a924a0d88bcdf02c588affe00ad638ad2e1529ed7d04d0dfc6ebc"
+      "sha256": "1d0900b05a1d9636eb0daa12f568ba0e0d6e6d626576702f14178e695f979384"
     },
     {
       "path": "go.sum",
@@ -19103,5 +19103,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "d155a9d800185280873bb2f02bd29a72de64371c6f684c6868450efa224bf89d"
+  "merkle_root": "7aaa8dac18c45dc4ad4f7f2fe7c1e9dd07e56c3ee6b295d6185a8f3f0404c79c"
 }
