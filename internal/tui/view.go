@@ -576,6 +576,11 @@ func (m Model) footer() string {
 	default:
 		help += styleDim.Render("  (back: Ctrl-a d)")
 	}
+	// A dropped or pasted local path is only ever uploaded for a remote session, and only for
+	// the owner, see pasteUploadCmd and UploadPaths.
+	if ok && s.Host != "" && m.guest == nil && access >= guests.Send {
+		help += styleDim.Render("  (drop/paste a path to upload)")
+	}
 	style := styleDim
 	if m.statusErr {
 		style = styleError

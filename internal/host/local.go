@@ -1,6 +1,7 @@
 package host
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"os/user"
@@ -208,6 +209,23 @@ func (Local) StartShell(dir string, size Size) (screen.Session, error) {
 
 func (Local) CompleteDir(prefix string) ([]string, error) {
 	return completeDir(prefix)
+}
+
+func (Local) PutFile(id string, _ int, name string, data []byte) (string, error) {
+	dir := ""
+	if store, err := state.Open(""); err == nil {
+		if rec, ok, _ := store.Get(id); ok {
+			dir = rec.Cwd
+		}
+	}
+	if dir == "" || !isDir(dir) {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", fmt.Errorf("no working directory known for %s, and no home directory: %w", id, err)
+		}
+		dir = home
+	}
+	return writeUploadedFile(dir, name, data)
 }
 
 // maxHistory is how many events History returns.

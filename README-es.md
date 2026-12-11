@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fe17dca8fdb340b8769827bb07cdb37015b46ecf. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -90,7 +90,9 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
   lista. `peek` hace lo mismo en la línea de comandos.
 - **Consulta lo que pasó mientras no estabas.** `h` muestra el historial de un agente: cuándo
   trabajó, esperó y estuvo inactivo, durante cuánto tiempo, qué herramientas usó y qué preguntó.
-- **Escribe en una sesión.** Envía una línea de texto, o solo Enter, sin conectarte.
+- **Escribe en una sesión.** Envía una línea de texto, o solo Enter, sin conectarte. Arrastra o
+  pega un archivo local sobre una sesión remota, o menciónalo en la línea que envías, y switchboard
+  lo sube primero.
 - **Vigila los límites de uso.** La vista general muestra cuánto se ha consumido del límite de uso
   de cinco horas y del semanal de la cuenta del agente seleccionado, en naranja a partir del 80 % y
   en rojo a partir del 90 %.
@@ -493,6 +495,27 @@ Nunca se escribe texto mientras un diálogo pueda tomarlo como una opción. Si e
 listo a tiempo, o el campo muestra otra cosa, switchboard se detiene y te lo indica; conéctate para
 comprobarlo.
 
+**Subir un archivo.** Una ruta a un archivo existente —soltada en la terminal, pegada del
+portapapeles, o simplemente parte de la línea que escribes con `s` o `switchboard send`— se sube
+al directorio de trabajo de la sesión seleccionada antes de enviarse, y la ruta en el texto se
+sustituye por la ruta subida; soltarlo directamente sobre la lista, sin abrir `s`, lo sube al
+instante sin escribir ni enviar nada. Funciona con cualquier archivo, no solo imágenes, sea cual
+sea el escape o las comillas que añada tu terminal, y también con una ruta de Windows copiada en
+el lado Windows de una instalación de WSL (tal como aparece en el portapapeles, con o sin
+comillas: `"C:\Users\...\x.png"`). Un archivo que ya exista en el destino nunca se sobrescribe; a
+un nombre repetido se le añade un número. El pie de página muestra «drop/paste a path to upload»
+cuando esto se aplica. Solo sube el archivo a una sesión **remota**, alcanzada a través de la
+propia conexión de switchboard con ese host —el caso normal cuando hay un host configurado
+seleccionado—. Una sesión local ya tiene una ruta válida, así que ahí no se sube nada; y una
+sesión a la que llegas conectándote tú mismo a la otra máquina y arrancando switchboard allí solo
+ve sus propios archivos, no los de la máquina desde la que escribiste o soltaste. El archivo
+subido queda como un archivo sin seguimiento en un árbol de trabajo de git; un agente que más
+tarde ejecute algo como `git add -A` ahí puede incluirlo en un commit sin querer. Esto también
+afecta a una ruta que resulte ser válida también en el host remoto —el mismo repositorio clonado
+en el mismo sitio en ambas máquinas, por ejemplo—: entonces se sube la copia local y el mensaje
+apunta a esa en vez de a la que ya hay allí; `switchboard send --no-upload` envía el texto
+exactamente como está, sin reescribir ninguna ruta.
+
 `h` alterna la parte inferior entre la pantalla de la sesión seleccionada y su historial, que
 `switchboard history` también imprime:
 
@@ -626,7 +649,7 @@ han cambiado ni dónde está el repositorio.
 ```sh
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -1432,6 +1455,12 @@ máquina; sus salas no se comparten con otros hosts.
   listan mutuamente como hosts y ambas hacen de relay, cada una comunica a los hosts su propia
   visión, y los equipos de cualquiera de las dos máquinas pueden decidir sobre un mensaje; define
   `relay = false` en `[talk]` en todas menos una.
+- Subir un archivo soltado o pegado solo funciona cuando el host remoto se alcanza a través de
+  la propia conexión de switchboard con él. No funciona si en vez de eso te conectas tú mismo a
+  ese host y arrancas switchboard allí: ese switchboard no tiene entonces acceso a los archivos de
+  la máquina desde la que soltaste. Tampoco funciona durante un attach (`screen -x` o
+  `ssh -t host screen -x`), porque switchboard le entrega entonces la terminal por completo a
+  screen y nunca ve lo que se escribe o se pega.
 
 ## Estructura del código
 

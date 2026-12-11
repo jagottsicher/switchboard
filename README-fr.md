@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fe17dca8fdb340b8769827bb07cdb37015b46ecf. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -97,7 +97,8 @@ par un agent. Voir [Chat](#chat).
   a travaillé, attendu et été inactif, pendant combien de temps, quels outils il a utilisés et ce
   qu'il a demandé.
 - **Saisir du texte dans une session.** Envoyez une ligne de texte, ou simplement Entrée, sans vous
-  attacher.
+  attacher. Déposez ou collez un fichier local sur une session distante, ou nommez-le dans la ligne
+  que vous envoyez, et switchboard le téléverse d'abord.
 - **Surveiller les limites d'utilisation.** La vue d'ensemble montre quelle part de la limite
   d'utilisation sur cinq heures et de la limite hebdomadaire du compte de l'agent sélectionné est
   consommée, en orange à partir de 80 % et en rouge à partir de 90 %.
@@ -506,6 +507,28 @@ Aucun texte n'est jamais saisi tant qu'un dialogue pourrait le prendre pour un c
 n'est pas prêt à temps, ou si le champ affiche autre chose, switchboard s'arrête et le signale ;
 attachez-vous pour vérifier.
 
+**Téléverser un fichier.** Un chemin vers un fichier existant — déposé sur le terminal, collé
+depuis le presse-papiers, ou simplement présent dans la ligne que vous tapez avec `s` ou
+`switchboard send` — est téléversé dans le répertoire de travail de la session sélectionnée avant
+l'envoi, et son chemin dans le texte est remplacé par celui du fichier téléversé ; un dépôt
+directement sur la liste, sans ouvrir `s`, le téléverse immédiatement sans rien taper ni envoyer.
+Cela fonctionne avec n'importe quel fichier, pas seulement des images, quel que soit l'échappement
+ou les guillemets ajoutés par votre terminal, et aussi avec un chemin Windows copié du côté Windows
+d'une installation WSL (tel qu'il apparaît dans le presse-papiers, entre guillemets ou non :
+`"C:\Users\...\x.png"`). Un fichier déjà présent à destination n'est jamais écrasé ; un nom déjà
+pris reçoit un numéro. Le pied de page affiche « drop/paste a path to upload » quand cela
+s'applique. Cela ne téléverse jamais que vers une session **distante**, atteinte par la propre
+connexion de switchboard à cet hôte — le cas normal lorsqu'un hôte configuré est sélectionné. Une
+session locale a déjà un chemin valide, donc rien n'y est téléversé ; et une session que vous
+atteignez en vous connectant vous-même à l'autre machine et en y démarrant switchboard ne voit que
+ses propres fichiers, pas ceux de la machine depuis laquelle vous avez tapé ou déposé. Le fichier
+téléversé arrive comme un fichier non suivi dans un dépôt git ; un agent qui exécute ensuite
+quelque chose comme `git add -A` là-bas peut le committer sans le vouloir. Cela s'applique aussi à
+un chemin qui se trouve être valide sur l'hôte distant également — le même dépôt cloné au même
+endroit sur les deux machines, par exemple — : la copie locale est alors téléversée et le message
+pointe vers celle-ci au lieu de celle déjà présente ; `switchboard send --no-upload` envoie le
+texte exactement tel qu'il est, sans réécrire aucun chemin.
+
 `h` bascule la partie inférieure entre l'écran de la session sélectionnée et son historique, que
 `switchboard history` affiche également :
 
@@ -639,7 +662,7 @@ mais pas quels fichiers ont changé ni où se trouve le dépôt.
 ```sh
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -1468,6 +1491,12 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
   listent mutuellement comme hôtes et que les deux font office de relais, chacune transmet aux
   hôtes sa propre vue, et les équipes de l'une ou l'autre machine peuvent décider d'un message ;
   définissez `relay = false` dans `[talk]` sur toutes les machines sauf une.
+- Téléverser un chemin déposé ou collé ne fonctionne que lorsque l'hôte distant est atteint par
+  la propre connexion de switchboard à celui-ci. Cela ne fonctionne pas si vous vous connectez
+  vous-même à cet hôte et y démarrez switchboard : ce switchboard n'a alors aucun accès aux
+  fichiers de la machine depuis laquelle vous avez déposé le fichier. Cela ne fonctionne pas non
+  plus pendant un attach (`screen -x` ou `ssh -t host screen -x`), puisque switchboard remet alors
+  entièrement le terminal à screen et ne voit jamais ce qui est tapé ou collé.
 
 ## Structure du code
 

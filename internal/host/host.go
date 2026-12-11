@@ -53,6 +53,11 @@ type Host interface {
 	StartShell(dir string, size Size) (screen.Session, error)
 	// CompleteDir returns the directories on the host that complete prefix, see completeDir.
 	CompleteDir(prefix string) ([]string, error)
+	// PutFile writes data as name into the working directory of a session, or the home
+	// directory of the user the host runs as if the session's directory is unknown or gone. name
+	// is untrusted and is reduced to its base name; an existing file is never overwritten, a
+	// numeric suffix is added instead. It returns the absolute path the file was written to.
+	PutFile(id string, window int, name string, data []byte) (string, error)
 	// History returns the latest events of a session, oldest first.
 	History(id string) ([]state.Event, error)
 	// AttachCmd returns the command that attaches the caller's terminal to a session.

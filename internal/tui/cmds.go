@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"path/filepath"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -8,6 +9,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/history"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/pathfind"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -45,10 +47,59 @@ func (m Model) peekCmd(s sessions.Info, seq int, showHistory bool) tea.Cmd {
 
 func (m Model) sendCmd(s sessions.Info, text string) tea.Cmd {
 	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
+	// A guest's text must never trigger an upload: it would let the guest read local files on
+	// the owner's machine by naming them in a message. Only the owner's own sends are scanned.
+	owner := m.guest == nil
 	return func() tea.Msg {
+		var notes []string
+		if owner {
+			type uploaded struct {
+				text  string
+				notes []string
+			}
+			up, err := onHost(reg, hostName, func(h host.Host) (uploaded, error) {
+				t, n, uerr := host.UploadPaths(h, id, window, text)
+				return uploaded{t, n}, uerr
+			})
+			if err != nil {
+				return sentMsg{id: key, text: text, notes: up.notes, err: err}
+			}
+			text, notes = up.text, up.notes
+		}
 		// SendPrompt types text and Enter, unless the agent shows a dialog.
 		err := doOnHost(reg, hostName, func(h host.Host) error { return host.SendPrompt(h, id, window, text) })
-		return sentMsg{id: key, text: text, err: err}
+		return sentMsg{id: key, text: text, notes: notes, err: err}
+	}
+}
+
+// pasteUploadCmd returns a command that uploads the first local file pasted text names to the
+// currently selected session's working directory, or nil if nothing could even apply: no session
+// selected, or a local session (its own path is already valid there, nothing to upload). The
+// caller excludes guests, for the reason given at sendCmd.
+//
+// Scanning text for a path and reading the file both happen inside the returned command, not
+// here: growWindowsPath can run wslpath once per word of an unquoted Windows path, and reading a
+// large file takes time, so neither belongs on Update's own call stack. When text names nothing
+// that exists, the command reports noUploadMsg, which does nothing — the same as today's silent
+// drop of a paste updateList does not recognise.
+func (m Model) pasteUploadCmd(text string) tea.Cmd {
+	s, ok := m.current()
+	if !ok || s.Host == "" {
+		return nil
+	}
+	reg, hostName, id, key, window := m.reg, s.Host, s.ID, s.Key(), s.Window()
+	return func() tea.Msg {
+		found := pathfind.Scan(text)
+		if len(found) == 0 {
+			return noUploadMsg{}
+		}
+		name := filepath.Base(found[0].Resolved)
+		data, err := host.ReadUploadCandidate(found[0].Resolved)
+		if err != nil {
+			return putFiledMsg{id: key, name: name, err: err}
+		}
+		path, err := onHost(reg, hostName, func(h host.Host) (string, error) { return h.PutFile(id, window, name, data) })
+		return putFiledMsg{id: key, name: name, path: path, err: err}
 	}
 }
 

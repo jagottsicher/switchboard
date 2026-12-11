@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fe17dca8fdb340b8769827bb07cdb37015b46ecf. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -63,7 +63,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **すべてのセッションをひと目で確認。** オーバービューはすべての screen セッションを一覧表示し、エージェントが動いているセッションに `waiting`、`working`、`idle` の印を付けます。あなたを待っているエージェントが先頭に来て、`tab` で次々と移動できます。
 - **アタッチせずに確認。** 選択したセッションの画面が、リストの下にライブで表示されます。コマンドラインでは `peek` が同じことを行います。
 - **離席中に起きたことを確認。** `h` はエージェントの履歴を表示します。いつ作業し、待機し、アイドルだったのか、それがどれだけ続いたのか、どのツールを使い、何を尋ねたのかがわかります。
-- **セッションに入力。** アタッチせずに、1 行のテキストや Enter だけを送れます。
+- **セッションに入力。** アタッチせずに、1 行のテキストや Enter だけを送れます。ローカルのファイルをリモートのセッションにドラッグ&ドロップまたは貼り付けするか、送るメッセージの中にパスを書くと、switchboard が先にそれをアップロードします。
 - **使用量上限を監視。** オーバービューは、選択したエージェントのアカウントについて 5 時間と週単位の使用量上限がどれだけ使われているかを表示します。80 % からはオレンジ、90 % からは赤で表示されます。
 - **git に目を配る。** 1 列に、各セッションのディレクトリのブランチ、上流ブランチに対して何コミット進んでいる・遅れているか、何が変更されているかが表示されます。同じリポジトリの別々のクローン(このマシン上でも他のマシン上でも)で 2 つのエージェントが同じファイルを変更すると、作業がマージでぶつかる前に、両方が赤で表示されます。
 - **アラートを受け取る。** エージェントがあなたを待ち始めたとき、またはターンを終えたときに、switchboard は ntfy 経由のプッシュメッセージ送信、デスクトップ通知の表示、任意のコマンドの実行、オーバービューでのベル鳴動を行えます。
@@ -314,6 +314,8 @@ switchboard                                              # open the overview
 
 ダイアログがテキストを選択肢として受け取る可能性がある間は、テキストを入力することはありません。エージェントの準備が時間内に整わない場合や、フィールドに別の内容が表示されている場合、switchboard は処理を止めてその旨を知らせます。アタッチして確認してください。
 
+**ファイルのアップロード。** 既存のファイルへのパス――ターミナルにドロップしたもの、クリップボードから貼り付けたもの、あるいは `s` や `switchboard send` で入力する行の一部であるもの――は、送信される前に選択したセッションの作業ディレクトリにアップロードされ、テキスト中のパスはアップロード後のパスに置き換えられます。`s` を開かずにリストに直接ドロップすると、何も入力・送信せずにすぐアップロードされます。これは画像だけでなくどんなファイルにも使え、ターミナルがどんな引用符やエスケープを付けても構わず、WSL 環境の Windows 側でコピーした Windows のパス（クリップボード上の見た目のまま、引用符があってもなくても構いません: `"C:\Users\...\x.png"`)にも対応します。保存先に同名のファイルが既にあっても上書きされることはなく、番号が付けられます。これが当てはまる場合、フッターに "drop/paste a path to upload" と表示されます。アップロードされるのは、switchboard 自身がそのホストに持つ接続を通じて到達する**リモート**セッションに対してだけで、設定済みのホストを選んでいるときの通常の場合です。ローカルのセッションは既に有効なパスを持っているため、そこには何もアップロードされません。また、別のマシンに自分でログインしてそこで switchboard を起動して到達するセッションは、自分自身のファイルしか見えず、入力やドロップを行ったマシンのファイルは見えません。アップロードしたファイルは git の作業ツリーの中で未追跡のファイルとして残るため、後でそこで `git add -A` のようなコマンドを実行するエージェントが、意図せずそれをコミットしてしまうことがあります。これは、リモートホスト側でもたまたま有効なパス——たとえば同じリポジトリが両方のマシンで同じ場所にクローンされている場合——にも当てはまります。その場合、ローカルのコピーがそこにアップロードされ、メッセージはすでにそこにあるファイルではなく、アップロードされた方を指すようになります。`switchboard send --no-upload` を使うと、パスを書き換えずにテキストをそのまま送信します。
+
 `h` は下部の表示を、選択したセッションの画面とその履歴との間で切り替えます。履歴は `switchboard history` でも出力できます。
 
 ```
@@ -380,7 +382,7 @@ switchboard は git をディレクトリごとに最大でも 10 秒に 1 回�
 ```sh
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -851,6 +853,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - ゲストがアタッチしているセッションの名前を所有者が変更した場合、新しい名前が共有されていなくても、ゲストがデタッチするまでアタッチは続きます。
 - 再起動後の復元で再び起動するのは、セッションのメインウィンドウ(エージェントのウィンドウ、または最初のウィンドウ)だけで、ウィンドウが他にもあった場合はその旨を表示します。セッションが認識されるのは、セッションの起動後に switchboard がそのホストを一覧表示してからです。その後はエージェントのフックがそれを最新に保ちます。switchboard が起動したのではないコマンドの前で設定された環境変数は失われます。[再起動後の復元](#再起動後の復元)を参照してください。Codex、Qwen Code、GitHub Copilot CLI の再開はそれぞれのドキュメントに沿ったもので、実際に動作中の状態ではまだ試されていません。
 - 異なるホスト上のエージェントには、全体で 1 つのリレーが必要です。2 台のマシンが互いをホストとして登録し、両方がリレーを行うと、それぞれが自分の見方をホストに伝え、どちらのマシンのチームもメッセージについて判断しうることになります。1 台を除くすべてのマシンで、`[talk]` に `relay = false` を設定してください。
+- ドロップまたは貼り付けたパスのアップロードは、switchboard 自身がリモートホストへ持つ接続を通じて到達している場合にのみ機能します。代わりにそのホストへ自分でログインし、そこで switchboard を起動した場合は機能しません。その switchboard は、ドロップを行ったマシンのファイルにアクセスできないからです。アタッチ中（`screen -x` または `ssh -t host screen -x`）も機能しません。switchboard がその間ターミナルを完全に screen に渡してしまい、入力や貼り付けの内容を一切見られないためです。
 
 ## コード構成
 
