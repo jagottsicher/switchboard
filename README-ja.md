@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob fe17dca8fdb340b8769827bb07cdb37015b46ecf. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 573337566b73cfb506f5041f61b08ffa326972f7. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -159,7 +159,7 @@ Debian、Ubuntu およびその派生ディストリビューション(amd64、a
 curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
 echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
 sudo apt update
-sudo apt install switchboard-ai-tui
+sudo apt install switchboard-tui
 ```
 
 Fedora、RHEL とその派生ディストリビューションでは rpm リポジトリを使います。
@@ -174,7 +174,7 @@ enabled=1
 gpgcheck=1
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
-sudo dnf install switchboard-ai-tui
+sudo dnf install switchboard-tui
 ```
 
 openSUSE も同じリポジトリを使いますが、専用のファイルが必要です。三つの点が異なるためです。zypper が読むのは `/etc/yum.repos.d/` ではなく `/etc/zypp/repos.d/` であること。zypper の `gpgcheck=1` はリポジトリインデックスの署名も要求しますが、このリポジトリはそれを持たないこと(dnf は既定でインデックスを検証しないため、上のブロックではそのまま使えます)。そして openSUSE 自身が `switchboard` という名前の無関係なパッケージ(elementary OS の設定アプリ)をはるかに高いバージョン番号で提供しているため、`priority` でこちらが上書きされないようにする必要があること。
@@ -192,7 +192,7 @@ repo_gpgcheck=0
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
 sudo zypper refresh
-sudo zypper install switchboard-ai-tui
+sudo zypper install switchboard-tui
 ```
 
 各パッケージは引き続き署名鍵で検証されます。それが `pkg_gpgcheck=1` の役割です。また `zypper update` は無関係なパッケージで置き換える代わりに「the following package update will NOT be installed: switchboard」と報告します。
@@ -205,7 +205,7 @@ brew install jagottsicher/switchboard/switchboard
 
 パッケージは依存関係として GNU screen をインストールし、`switchboard` を `/usr/bin`(Homebrew では独自の `bin`)に配置し、短縮名 `swb` を追加します。更新はいつもの `apt upgrade`、`dnf upgrade`、`zypper update`、`brew upgrade` で行えます。`.deb` と `.rpm` ファイルは各リリースにも添付されています。
 
-パッケージ名は `switchboard` ではなく `switchboard-ai-tui` です。同名の無関係なプログラム(elementary OS の設定アプリ)が多くのディストリビューションではるかに高いバージョン番号で提供されており、apt や zypper が代わりにそちらを選んでしまうためです。変わるのはパッケージ名だけで、プログラム自体は引き続き `switchboard`、短縮名も `swb`、設定も `~/.config/switchboard/config.toml` のままです。旧名でのインストールは `dnf upgrade` と `zypper update` が自動的に引き継ぎます。apt は新しいパッケージが実際に導入されたときにのみ引き継ぎを行うため、一度だけ `sudo apt install switchboard-ai-tui` が必要です。
+パッケージ名は `switchboard` ではなく `switchboard-tui` です。同名の無関係なプログラム(elementary OS の設定アプリ)が多くのディストリビューションではるかに高いバージョン番号で提供されており、apt や zypper が代わりにそちらを選んでしまうためです。変わるのはパッケージ名だけで、プログラム自体は引き続き `switchboard`、短縮名も `swb`、設定も `~/.config/switchboard/config.toml` のままです。旧名――`switchboard`、またはその後の `switchboard-ai-tui`――でのインストールは `dnf upgrade` と `zypper update` が自動的に引き継ぎます。apt は新しいパッケージが実際に導入されたときにのみ引き継ぎを行うため、一度だけ `sudo apt install switchboard-tui` が必要です。
 
 ### リリースバイナリ
 

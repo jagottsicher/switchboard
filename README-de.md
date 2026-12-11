@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob fe17dca8fdb340b8769827bb07cdb37015b46ecf. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 573337566b73cfb506f5041f61b08ffa326972f7. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -274,7 +274,7 @@ signierten apt-Repository:
 curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
 echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
 sudo apt update
-sudo apt install switchboard-ai-tui
+sudo apt install switchboard-tui
 ```
 
 Fedora, RHEL und Abwandlungen davon nutzen das rpm-Repository:
@@ -289,7 +289,7 @@ enabled=1
 gpgcheck=1
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
-sudo dnf install switchboard-ai-tui
+sudo dnf install switchboard-tui
 ```
 
 openSUSE nutzt dasselbe Repository, braucht aber eine eigene Datei, weil dort drei Dinge anders
@@ -313,7 +313,7 @@ repo_gpgcheck=0
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
 sudo zypper refresh
-sudo zypper install switchboard-ai-tui
+sudo zypper install switchboard-tui
 ```
 
 Jedes Paket wird weiterhin gegen den Signaturschlüssel geprüft — dafür steht `pkg_gpgcheck=1` —
@@ -331,14 +331,14 @@ Die Pakete installieren GNU screen als Abhängigkeit, legen `switchboard` nach `
 üblichen `apt upgrade`, `dnf upgrade`, `zypper update` oder `brew upgrade`. Die `.deb`- und
 `.rpm`-Dateien hängen außerdem an jedem Release.
 
-Das Paket heißt `switchboard-ai-tui` und nicht `switchboard`, weil ein unverwandtes Programm dieses
+Das Paket heißt `switchboard-tui` und nicht `switchboard`, weil ein unverwandtes Programm dieses
 Namens — die Einstellungs-App von elementary OS — in vielen Distributionen mit einer weit höheren
 Versionsnummer paketiert ist, auf die apt und zypper sonst verfallen. Geändert ist nur der
 Paketname: das Programm heißt weiter `switchboard`, der Kurzname bleibt `swb`, und die Konfiguration
-liegt weiter in `~/.config/switchboard/config.toml`. Eine Installation unter dem alten Namen wird
-von `dnf upgrade` und `zypper update` von selbst übernommen; apt braucht einmal
-`sudo apt install switchboard-ai-tui`, weil es die Übernahme erst ausführt, wenn das neue Paket
-tatsächlich angefasst wird.
+liegt weiter in `~/.config/switchboard/config.toml`. Eine Installation unter einem der alten Namen —
+`switchboard` oder dem vorherigen `switchboard-ai-tui` — wird von `dnf upgrade` und `zypper update`
+von selbst übernommen; apt braucht einmal `sudo apt install switchboard-tui`, weil es die Übernahme
+erst ausführt, wenn das neue Paket tatsächlich angefasst wird.
 
 ### Release-Binaries
 
