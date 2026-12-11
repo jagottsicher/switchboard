@@ -162,7 +162,7 @@ sudo apt update
 sudo apt install switchboard
 ```
 
-Fedora、RHEL、openSUSE では rpm リポジトリを使います。
+Fedora、RHEL とその派生ディストリビューションでは rpm リポジトリを使います。
 
 ```sh
 sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
@@ -177,13 +177,33 @@ EOF
 sudo dnf install switchboard
 ```
 
+openSUSE も同じリポジトリを使いますが、専用のファイルが必要です。三つの点が異なるためです。zypper が読むのは `/etc/yum.repos.d/` ではなく `/etc/zypp/repos.d/` であること。zypper の `gpgcheck=1` はリポジトリインデックスの署名も要求しますが、このリポジトリはそれを持たないこと(dnf は既定でインデックスを検証しないため、上のブロックではそのまま使えます)。そして openSUSE 自身が `switchboard` という名前の無関係なパッケージ(elementary OS の設定アプリ)をはるかに高いバージョン番号で提供しているため、`priority` でこちらが上書きされないようにする必要があること。
+
+```sh
+sudo rpm --import https://pkg.switchboard.jens-schendel.com/signing-key.asc
+sudo tee /etc/zypp/repos.d/switchboard.repo <<'EOF'
+[switchboard]
+name=switchboard
+baseurl=https://pkg.switchboard.jens-schendel.com/rpm/stable/$basearch
+enabled=1
+priority=90
+pkg_gpgcheck=1
+repo_gpgcheck=0
+gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
+EOF
+sudo zypper refresh
+sudo zypper install switchboard
+```
+
+各パッケージは引き続き署名鍵で検証されます。それが `pkg_gpgcheck=1` の役割です。また `zypper update` は無関係なパッケージで置き換える代わりに「the following package update will NOT be installed: switchboard」と報告します。
+
 macOS と Linux では、Homebrew が tap からインストールします。
 
 ```sh
 brew install jagottsicher/switchboard/switchboard
 ```
 
-パッケージは依存関係として GNU screen をインストールし、`switchboard` を `/usr/bin`(Homebrew では独自の `bin`)に配置し、短縮名 `swb` を追加します。更新はいつもの `apt upgrade`、`dnf upgrade`、`brew upgrade` で行えます。`.deb` と `.rpm` ファイルは各リリースにも添付されています。
+パッケージは依存関係として GNU screen をインストールし、`switchboard` を `/usr/bin`(Homebrew では独自の `bin`)に配置し、短縮名 `swb` を追加します。更新はいつもの `apt upgrade`、`dnf upgrade`、`zypper update`、`brew upgrade` で行えます。`.deb` と `.rpm` ファイルは各リリースにも添付されています。
 
 ### リリースバイナリ
 
