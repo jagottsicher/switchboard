@@ -87,8 +87,19 @@ nfpms:
   - id: switchboard
     ids:
       - switchboard
-    package_name: switchboard
-    # The ARM version is part of the name, as for the archives.
+    # Not "switchboard": that name is taken. Twenty distribution repositories ship an unrelated
+    # switchboard -- elementary OS's settings app -- among them Arch, Manjaro, openSUSE, nixpkgs,
+    # Void and Fedora's Terra, at version 8.x against our 0.x. Both apt and zypper resolve a plain
+    # package name to the highest version they can see, so on such a system "install switchboard"
+    # reaches for that one, not this one. The repository-side defence is a priority on our own repo
+    # (see the READMEs' openSUSE block), but that only protects whoever copies it exactly, and it
+    # cannot make two packages of the same name coexist at all. A name of our own is the fix that
+    # holds everywhere, and it also unblocks any future AUR or nixpkgs packaging, where
+    # "switchboard" is likewise occupied.
+    package_name: switchboard-ai-tui
+    # The ARM version is part of the name, as for the archives. Deliberately still .ProjectName, so
+    # the asset names on the release page are unchanged by the rename -- the package name lives
+    # inside the package, and the apt publishing step reads it from there (dpkg-deb -f).
     file_name_template: >-
       {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}
     maintainer: jagottsicher <jagottsicher@gmx.net>
@@ -109,18 +120,21 @@ nfpms:
       - src: /usr/bin/switchboard
         dst: /usr/bin/swb
         type: symlink
+      # The documentation directory follows the package name, not the program name -- what Debian
+      # policy and the RPM guidelines expect, and what lintian and rpmlint check for.
       - src: README.md
-        dst: /usr/share/doc/switchboard/README.md
+        dst: /usr/share/doc/switchboard-ai-tui/README.md
         file_info:
           mode: 0o644
       - src: SECURITY.md
-        dst: /usr/share/doc/switchboard/SECURITY.md
+        dst: /usr/share/doc/switchboard-ai-tui/SECURITY.md
         file_info:
           mode: 0o644
       # Every setting commented out; switchboard writes the same file to
-      # ~/.config/switchboard/config.toml the first time the overview starts.
+      # ~/.config/switchboard/config.toml the first time the overview starts. That path follows the
+      # program, not the package, so the rename leaves it alone.
       - src: internal/config/example.toml
-        dst: /usr/share/doc/switchboard/config.example.toml
+        dst: /usr/share/doc/switchboard-ai-tui/config.example.toml
         file_info:
           mode: 0o644
       # The SSH server for guests as a user service; it is not enabled unless you enable it.
@@ -133,6 +147,34 @@ nfpms:
         dst: /usr/lib/systemd/user/switchboard-relay.service
         file_info:
           mode: 0o644
+    # Takes over from the old switchboard package, up to but not including the version that first
+    # carried the new name. The bound is the whole point: unversioned, these would also claim
+    # elementary OS's switchboard, and an upgrade on a system that has it would try to replace its
+    # settings app with this program -- the same collision as before, in the other direction. Only
+    # our own 0.9.x is below 0.10.0; theirs is 8.x.
+    #
+    # Deliberately no "provides: switchboard": a virtual package of that name would both claim a
+    # name this project doesn't own and satisfy dependencies that mean the other one.
+    #
+    # The syntax differs per format, hence overrides rather than one shared field. Verified against
+    # built packages, not assumed: rpm -qp --obsoletes reports "switchboard < 0.10.0", and
+    # dpkg-deb -f Replaces reports "switchboard (<< 0.10.0)".
+    #
+    # Note the asymmetry when upgrading: dnf and zypper honour Obsoletes during a plain upgrade, so
+    # rpm-based installs migrate on their own. apt acts on Replaces only once the new package is
+    # pulled in, so "apt upgrade" alone leaves an existing install on the old name -- that one needs
+    # "apt install switchboard-ai-tui" once. The READMEs say so.
+    overrides:
+      deb:
+        replaces:
+          - switchboard (<< 0.10.0)
+        conflicts:
+          - switchboard (<< 0.10.0)
+      rpm:
+        replaces:
+          - switchboard < 0.10.0
+        conflicts:
+          - switchboard < 0.10.0
 
 # Homebrew tap for macOS and Linux, in its own repository as GitHub recommends. GITHUB_TOKEN cannot
 # write to another repository, so the release workflow passes HOMEBREW_TAP_GITHUB_TOKEN, a token

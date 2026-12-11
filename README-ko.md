@@ -238,7 +238,7 @@ Debian, Ubuntu 및 그 파생 배포판(amd64, arm64, armhf)에서는 서명된 
 curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
 echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
 sudo apt update
-sudo apt install switchboard
+sudo apt install switchboard-ai-tui
 ```
 
 Fedora, RHEL 및 그 파생 배포판은 rpm 저장소를 사용합니다.
@@ -253,7 +253,7 @@ enabled=1
 gpgcheck=1
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
-sudo dnf install switchboard
+sudo dnf install switchboard-ai-tui
 ```
 
 openSUSE도 같은 저장소를 쓰지만 별도의 파일이 필요합니다. 세 가지가 다르기 때문입니다. zypper는
@@ -276,7 +276,7 @@ repo_gpgcheck=0
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
 sudo zypper refresh
-sudo zypper install switchboard
+sudo zypper install switchboard-ai-tui
 ```
 
 패키지는 여전히 서명 키로 검증됩니다. `pkg_gpgcheck=1`이 하는 일이 바로 그것입니다. 그리고
@@ -292,6 +292,13 @@ brew install jagottsicher/switchboard/switchboard
 패키지는 GNU screen을 의존성으로 설치하고, `switchboard`를 `/usr/bin`(Homebrew는 자체 `bin`)에 넣으며,
 짧은 이름 `swb`를 추가합니다. 업데이트는 평소처럼 `apt upgrade`, `dnf upgrade`, `zypper update`, `brew upgrade`로 합니다.
 `.deb`와 `.rpm` 파일은 모든 릴리스에도 첨부되어 있습니다.
+
+패키지 이름은 `switchboard`가 아니라 `switchboard-ai-tui`입니다. 같은 이름의 무관한 프로그램(elementary
+OS의 설정 앱)이 많은 배포판에서 훨씬 높은 버전 번호로 패키징되어 있어, apt와 zypper가 그것을 대신
+고르기 때문입니다. 바뀌는 것은 패키지 이름뿐이고, 프로그램은 여전히 `switchboard`이며 짧은 이름도
+`swb`, 설정도 `~/.config/switchboard/config.toml` 그대로입니다. 이전 이름으로 설치한 것은 `dnf
+upgrade`와 `zypper update`가 자동으로 인수합니다. apt는 새 패키지를 실제로 가져올 때에만 인수를
+수행하므로 한 번 `sudo apt install switchboard-ai-tui`가 필요합니다.
 
 ### 릴리스 바이너리
 
