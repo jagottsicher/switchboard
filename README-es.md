@@ -268,7 +268,7 @@ firmado:
 curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
 echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
 sudo apt update
-sudo apt install switchboard
+sudo apt install switchboard-ai-tui
 ```
 
 Fedora, RHEL y sus derivadas usan el repositorio rpm:
@@ -283,7 +283,7 @@ enabled=1
 gpgcheck=1
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
-sudo dnf install switchboard
+sudo dnf install switchboard-ai-tui
 ```
 
 openSUSE usa el mismo repositorio, pero necesita su propio archivo, porque allí tres cosas son
@@ -306,7 +306,7 @@ repo_gpgcheck=0
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
 sudo zypper refresh
-sudo zypper install switchboard
+sudo zypper install switchboard-ai-tui
 ```
 
 Cada paquete se sigue comprobando contra la clave de firma — eso es lo que hace `pkg_gpgcheck=1` —
@@ -323,6 +323,15 @@ Los paquetes instalan GNU screen como dependencia, colocan `switchboard` en `/us
 en su propio `bin`) y añaden el nombre corto `swb`. Las actualizaciones llegan con el habitual
 `apt upgrade`, `dnf upgrade`, `zypper update` o `brew upgrade`. Los archivos `.deb` y `.rpm`
 también se adjuntan a cada versión.
+
+El paquete se llama `switchboard-ai-tui` y no `switchboard`, porque un programa ajeno con ese
+nombre — la aplicación de ajustes de elementary OS — está empaquetado en muchas distribuciones con
+un número de versión mucho más alto, al que apt y zypper se irían en su lugar. Solo cambia el nombre
+del paquete: el programa sigue siendo `switchboard`, sigue teniendo `swb` como nombre corto y sigue
+leyendo `~/.config/switchboard/config.toml`. Una instalación con el nombre anterior la asume
+automáticamente `dnf upgrade` o `zypper update`; apt necesita una vez
+`sudo apt install switchboard-ai-tui`, porque solo ejecuta el relevo cuando el paquete nuevo entra
+en juego.
 
 ### Binarios de las versiones
 

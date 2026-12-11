@@ -272,7 +272,7 @@ signierten apt-Repository:
 curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
 echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
 sudo apt update
-sudo apt install switchboard
+sudo apt install switchboard-ai-tui
 ```
 
 Fedora, RHEL und Abwandlungen davon nutzen das rpm-Repository:
@@ -287,7 +287,7 @@ enabled=1
 gpgcheck=1
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
-sudo dnf install switchboard
+sudo dnf install switchboard-ai-tui
 ```
 
 openSUSE nutzt dasselbe Repository, braucht aber eine eigene Datei, weil dort drei Dinge anders
@@ -311,7 +311,7 @@ repo_gpgcheck=0
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
 sudo zypper refresh
-sudo zypper install switchboard
+sudo zypper install switchboard-ai-tui
 ```
 
 Jedes Paket wird weiterhin gegen den Signaturschlüssel geprüft — dafür steht `pkg_gpgcheck=1` —
@@ -328,6 +328,15 @@ Die Pakete installieren GNU screen als Abhängigkeit, legen `switchboard` nach `
 (Homebrew: in sein eigenes `bin`) und fügen den Kurznamen `swb` hinzu. Updates kommen mit dem
 üblichen `apt upgrade`, `dnf upgrade`, `zypper update` oder `brew upgrade`. Die `.deb`- und
 `.rpm`-Dateien hängen außerdem an jedem Release.
+
+Das Paket heißt `switchboard-ai-tui` und nicht `switchboard`, weil ein unverwandtes Programm dieses
+Namens — die Einstellungs-App von elementary OS — in vielen Distributionen mit einer weit höheren
+Versionsnummer paketiert ist, auf die apt und zypper sonst verfallen. Geändert ist nur der
+Paketname: das Programm heißt weiter `switchboard`, der Kurzname bleibt `swb`, und die Konfiguration
+liegt weiter in `~/.config/switchboard/config.toml`. Eine Installation unter dem alten Namen wird
+von `dnf upgrade` und `zypper update` von selbst übernommen; apt braucht einmal
+`sudo apt install switchboard-ai-tui`, weil es die Übernahme erst ausführt, wenn das neue Paket
+tatsächlich angefasst wird.
 
 ### Release-Binaries
 

@@ -170,7 +170,7 @@ Debian、Ubuntu 及其衍生版（amd64、arm64、armhf）可以从 switchboard 
 curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
 echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
 sudo apt update
-sudo apt install switchboard
+sudo apt install switchboard-ai-tui
 ```
 
 Fedora、RHEL 及其衍生发行版使用 rpm 仓库：
@@ -185,7 +185,7 @@ enabled=1
 gpgcheck=1
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
-sudo dnf install switchboard
+sudo dnf install switchboard-ai-tui
 ```
 
 openSUSE 使用同一个仓库，但需要自己的配置文件，因为那里有三处不同：zypper 读取的是
@@ -206,7 +206,7 @@ repo_gpgcheck=0
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
 sudo zypper refresh
-sudo zypper install switchboard
+sudo zypper install switchboard-ai-tui
 ```
 
 每个软件包仍然会用签名密钥校验——这正是 `pkg_gpgcheck=1` 的作用——并且 `zypper update` 之后会报告
@@ -219,6 +219,8 @@ brew install jagottsicher/switchboard/switchboard
 ```
 
 安装包会把 GNU screen 作为依赖安装，把 `switchboard` 放到 `/usr/bin`（Homebrew：放到它自己的 `bin`），并添加简称 `swb`。更新通过常规的 `apt upgrade`、`dnf upgrade`、`zypper update` 或 `brew upgrade` 完成。每个 release 也都附带了 `.deb` 和 `.rpm` 文件。
+
+软件包名为 `switchboard-ai-tui` 而不是 `switchboard`：同名但毫无关系的程序（elementary OS 的设置应用）在许多发行版中以高得多的版本号打包，apt 和 zypper 会转而选择那个。改变的只是软件包名称，程序本身仍叫 `switchboard`，简称仍是 `swb`，配置仍在 `~/.config/switchboard/config.toml`。以旧名安装的会被 `dnf upgrade` 和 `zypper update` 自动接管；apt 只在新包真正被安装时才执行接管，因此需要执行一次 `sudo apt install switchboard-ai-tui`。
 
 ### 发布版二进制文件
 
