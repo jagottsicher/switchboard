@@ -219,6 +219,64 @@ jobs:
             createrepo_c --update "$dir"
           done
 
+      - name: Remove obsolete packages
+        # Packages this project used to publish under a different name. Renaming the package (see
+        # .goreleaser.yaml's own package_name) does not retract the old one: reprepro's removefilter
+        # in the apt step above only ever removes the name being published, and createrepo_c indexes
+        # every .rpm physically present. Without this step the old name stays installable from our
+        # own repository forever, so whoever adds the repository is offered two packages, one of them
+        # dead. Runs on every publish rather than once by hand, so it also catches a republish of an
+        # older tag that would otherwise reintroduce the old name.
+        #
+        # Matching rpms by file name is not possible here: the file name template uses .ProjectName,
+        # so the old and the new package ship under the same file names and only the metadata inside
+        # differs. Hence rpm -qp on every file.
+        env:
+          OBSOLETE_PACKAGES: switchboard
+        run: |
+          cd pkg-repo
+          # Everything this run publishes, as a guard: a name in OBSOLETE_PACKAGES that is also
+          # being published would otherwise delete the release we just put in.
+          published=""
+          for f in ../assets/*.deb; do
+            [ -e "$f" ] || continue
+            published="$published $(dpkg-deb -f "$f" Package)"
+          done
+          if [ -z "${published// /}" ]; then
+            echo "::error::no .deb assets, so the guard cannot be built — refusing to purge"
+            exit 1
+          fi
+          echo "published in this run:$published"
+
+          touched_rpm=0
+          for name in $OBSOLETE_PACKAGES; do
+            case " $published " in
+              *" $name "*)
+                echo "::error::'$name' is listed as obsolete but is being published right now"
+                exit 1
+                ;;
+            esac
+
+            echo "purging '$name'"
+            reprepro -b apt removefilter stable "Package (== $name)" || true
+
+            for f in rpm/stable/*/*.rpm; do
+              [ -e "$f" ] || continue
+              if [ "$(rpm -qp --queryformat '%{NAME}' "$f" 2>/dev/null)" = "$name" ]; then
+                echo "  removing $f"
+                rm -f "$f"
+                touched_rpm=1
+              fi
+            done
+          done
+
+          reprepro -b apt deleteunreferenced
+          if [ "$touched_rpm" -eq 1 ]; then
+            for dir in rpm/stable/*/; do
+              createrepo_c --update "$dir"
+            done
+          fi
+
       - name: Commit and push
         run: |
           cd pkg-repo
