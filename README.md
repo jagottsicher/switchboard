@@ -252,7 +252,7 @@ repository:
 curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
 echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
 sudo apt update
-sudo apt install switchboard
+sudo apt install switchboard-ai-tui
 ```
 
 Fedora, RHEL and their derivatives use the rpm repository:
@@ -267,7 +267,7 @@ enabled=1
 gpgcheck=1
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
-sudo dnf install switchboard
+sudo dnf install switchboard-ai-tui
 ```
 
 openSUSE uses the same repository, but needs its own file, because three things differ there:
@@ -290,7 +290,7 @@ repo_gpgcheck=0
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
 sudo zypper refresh
-sudo zypper install switchboard
+sudo zypper install switchboard-ai-tui
 ```
 
 Every package is still checked against the signing key — that is what `pkg_gpgcheck=1` does — and
@@ -306,6 +306,14 @@ brew install jagottsicher/switchboard/switchboard
 The packages install GNU screen as a dependency, put `switchboard` into `/usr/bin` (Homebrew: its
 own `bin`) and add the short name `swb`. Updates come with the usual `apt upgrade`, `dnf upgrade`,
 `zypper update` or `brew upgrade`. The `.deb` and `.rpm` files are also attached to every release.
+
+The package is called `switchboard-ai-tui` rather than `switchboard`, because an unrelated program
+of that name — elementary OS's settings app — is packaged by many distributions at a much higher
+version number, which both apt and zypper would resolve to instead. Only the package name changes:
+the program is still `switchboard`, still with `swb` as its short name, still reading
+`~/.config/switchboard/config.toml`. An install from the old name is taken over automatically by
+`dnf upgrade` and `zypper update`; apt needs `sudo apt install switchboard-ai-tui` once, because it
+acts on the takeover only when the new package is actually pulled in.
 
 ### Release binaries
 

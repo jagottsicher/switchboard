@@ -277,7 +277,7 @@ signé :
 curl -fsSL https://pkg.switchboard.jens-schendel.com/signing-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/switchboard.gpg
 echo "deb [signed-by=/usr/share/keyrings/switchboard.gpg] https://pkg.switchboard.jens-schendel.com/apt stable main" | sudo tee /etc/apt/sources.list.d/switchboard.list
 sudo apt update
-sudo apt install switchboard
+sudo apt install switchboard-ai-tui
 ```
 
 Fedora, RHEL et leurs dérivées utilisent le dépôt rpm :
@@ -292,7 +292,7 @@ enabled=1
 gpgcheck=1
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
-sudo dnf install switchboard
+sudo dnf install switchboard-ai-tui
 ```
 
 openSUSE utilise le même dépôt, mais a besoin de son propre fichier, car trois choses y diffèrent :
@@ -315,7 +315,7 @@ repo_gpgcheck=0
 gpgkey=https://pkg.switchboard.jens-schendel.com/signing-key.asc
 EOF
 sudo zypper refresh
-sudo zypper install switchboard
+sudo zypper install switchboard-ai-tui
 ```
 
 Chaque paquet reste vérifié face à la clé de signature — c'est le rôle de `pkg_gpgcheck=1` — et
@@ -332,6 +332,14 @@ Les paquets installent GNU screen comme dépendance, placent `switchboard` dans 
 (Homebrew : son propre `bin`) et ajoutent le nom court `swb`. Les mises à jour arrivent avec les
 habituels `apt upgrade`, `dnf upgrade`, `zypper update` ou `brew upgrade`. Les fichiers `.deb` et
 `.rpm` sont aussi joints à chaque version publiée.
+
+Le paquet s'appelle `switchboard-ai-tui` et non `switchboard`, car un programme sans rapport portant
+ce nom — l'application de réglages d'elementary OS — est empaqueté par beaucoup de distributions
+avec un numéro de version bien plus élevé, vers lequel apt et zypper iraient à la place. Seul le nom
+du paquet change : le programme reste `switchboard`, garde `swb` comme nom court et lit toujours
+`~/.config/switchboard/config.toml`. Une installation sous l'ancien nom est reprise d'elle-même par
+`dnf upgrade` et `zypper update` ; apt demande une fois `sudo apt install switchboard-ai-tui`, car
+il n'effectue la reprise qu'au moment où le nouveau paquet est réellement installé.
 
 ### Binaires des versions publiées
 
