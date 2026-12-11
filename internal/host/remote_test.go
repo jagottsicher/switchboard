@@ -154,6 +154,9 @@ func (fakeHost) StartShell(dir string, size Size) (screen.Session, error) {
 func (fakeHost) CompleteDir(prefix string) ([]string, error) {
 	return []string{prefix + "a/", prefix + "b/"}, nil
 }
+func (fakeHost) PutFile(id string, _ int, name string, _ []byte) (string, error) {
+	return "/fake/" + id + "/" + name, nil
+}
 func (fakeHost) History(id string) ([]state.Event, error) {
 	return []state.Event{{Time: updated, Event: "Stop", Status: "idle"}}, nil
 }
@@ -416,6 +419,19 @@ func TestRemoteStartShellAndCompleteDir(t *testing.T) {
 	}
 	if got, err := r.CompleteDir("~/src/"); err != nil || strings.Join(got, " ") != "~/src/a/ ~/src/b/" {
 		t.Errorf("CompleteDir() = %q, %v", got, err)
+	}
+}
+
+func TestRemotePutFile(t *testing.T) {
+	fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	path, err := r.PutFile("42.agent", 1, "shot.png", []byte("hello"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if path != "/fake/42.agent/shot.png" {
+		t.Fatalf("PutFile() = %q", path)
 	}
 }
 

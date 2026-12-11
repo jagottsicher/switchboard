@@ -282,6 +282,14 @@ func (h *Host) CompleteDir(prefix string) ([]string, error) {
 	return nil, fmt.Errorf("%w: guests cannot start sessions", ErrNotAllowed)
 }
 
+// PutFile always refuses: it would let a guest read files on the owner's machine by naming them,
+// since the upload reads a local path on whichever machine's switchboard calls it. Only the
+// owner's own CLI and TUI ever call Host.PutFile with a path to read.
+func (h *Host) PutFile(id string, _ int, _ string, _ []byte) (string, error) {
+	h.record(EventDenied, SessionName(id), "put_file")
+	return "", fmt.Errorf("%w: guests cannot upload files", ErrNotAllowed)
+}
+
 func (h *Host) History(id string) ([]state.Event, error) {
 	if _, err := h.session(id, View); err != nil {
 		return nil, err

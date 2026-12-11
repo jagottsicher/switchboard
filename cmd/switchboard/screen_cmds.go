@@ -240,7 +240,7 @@ func newPeekCmd() *cobra.Command {
 }
 
 func newSendCmd() *cobra.Command {
-	var noEnter, force bool
+	var noEnter, force, noUpload bool
 	var window int
 	cmd := &cobra.Command{
 		Use:   "send SESSION [TEXT...]",
@@ -249,7 +249,13 @@ func newSendCmd() *cobra.Command {
 			"with spaces. With TEXT \"-\", the text is read from standard input.\n" +
 			"Without TEXT, only Enter is sent.\n\n" +
 			"Text with Enter is refused while the agent shows a dialog, because Enter or a digit\n" +
-			"would pick one of its choices; answer it with switchboard answer, or use --force.",
+			"would pick one of its choices; answer it with switchboard answer, or use --force.\n\n" +
+			"A path in TEXT that names an existing local file is uploaded to the session's\n" +
+			"working directory on a remote host, and the path in TEXT is replaced with the\n" +
+			"uploaded one, before anything is sent. This also catches a path that happens to be\n" +
+			"valid on the remote host too, for instance the same repository checked out at the\n" +
+			"same absolute path on both machines: the remote copy is then what the upload points\n" +
+			"at, not the one already there. Use --no-upload to send TEXT exactly as given.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			text := strings.Join(args[1:], " ")
@@ -268,6 +274,16 @@ func newSendCmd() *cobra.Command {
 				return err
 			}
 			defer h.Close()
+			if text != "" && !noUpload {
+				var notes []string
+				text, notes, err = host.UploadPaths(h, s.ID, window, text)
+				if err != nil {
+					return err
+				}
+				for _, n := range notes {
+					fmt.Fprintln(cmd.ErrOrStderr(), n)
+				}
+			}
 			if text != "" && !noEnter && !force {
 				err := host.SendPrompt(h, s.ID, window, text)
 				if errors.Is(err, host.ErrDialogOpen) {
@@ -280,6 +296,7 @@ func newSendCmd() *cobra.Command {
 	}
 	cmd.Flags().BoolVar(&noEnter, "no-enter", false, "do not press Enter after the text")
 	cmd.Flags().BoolVar(&force, "force", false, "send even while the agent shows a dialog")
+	cmd.Flags().BoolVar(&noUpload, "no-upload", false, "send the text as given, without uploading any local path found in it")
 	cmd.Flags().IntVarP(&window, "window", "w", 0, "screen window")
 	return cmd
 }

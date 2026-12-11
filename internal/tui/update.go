@@ -3,6 +3,7 @@ package tui
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 
@@ -121,16 +122,39 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case sentMsg:
 		if errors.Is(msg.err, host.ErrDialogOpen) {
 			m.unsentKey, m.unsentText = msg.id, msg.text
-			m.setStatus(fmt.Sprintf("Nothing sent: %s shows a dialog. Answer it with 1-9; s offers the text again.", msg.id), true)
+			status := fmt.Sprintf("Nothing sent: %s shows a dialog. Answer it with 1-9; s offers the text again.", msg.id)
+			if len(msg.notes) > 0 {
+				status = strings.Join(msg.notes, "; ") + "; " + status
+			}
+			m.setStatus(status, true)
 			return m, m.startPeek()
 		}
 		if msg.err != nil {
-			m.setStatus(fmt.Sprintf("Sending to %s failed: %v", msg.id, msg.err), true)
+			status := fmt.Sprintf("Sending to %s failed: %v", msg.id, msg.err)
+			if len(msg.notes) > 0 {
+				status = strings.Join(msg.notes, "; ") + "; " + status
+			}
+			m.setStatus(status, true)
 			return m, nil
 		}
-		m.setStatus("Sent to "+msg.id+".", false)
+		status := "Sent to " + msg.id + "."
+		if len(msg.notes) > 0 {
+			status = strings.Join(msg.notes, "; ") + "; " + status
+		}
+		m.setStatus(status, false)
 		cmd := tea.Batch(m.refreshAll(), m.startPeek())
 		return m, cmd
+
+	case noUploadMsg:
+		return m, nil
+
+	case putFiledMsg:
+		if msg.err != nil {
+			m.setStatus(fmt.Sprintf("Uploading %s to %s failed: %v", msg.name, msg.id, msg.err), true)
+			return m, nil
+		}
+		m.setStatus(fmt.Sprintf("Uploaded %s → %s", msg.name, msg.path), false)
+		return m, nil
 
 	case dialogMsg:
 		if m.mode != modeAnswer || m.answering.ready || msg.id != m.answering.target.Key() || msg.n != m.answering.n ||
@@ -242,6 +266,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 			return model, tea.Batch(cmds...)
+		}
+		// A drop or a paste of a local file onto the list, with a remote session selected,
+		// uploads it there directly instead of being typed as text. Nothing to upload (no
+		// session selected, a local session, or no existing path in the pasted text) falls
+		// through unchanged, same as any other paste the list does not recognise today. A
+		// guest's paste never triggers this, for the same reason sendCmd excludes guests.
+		if m.mode == modeList && msg.Paste && m.guest == nil {
+			if cmd := m.pasteUploadCmd(string(msg.Runes)); cmd != nil {
+				return m, cmd
+			}
 		}
 		switch m.mode {
 		case modeFilter:

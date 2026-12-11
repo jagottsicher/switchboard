@@ -87,7 +87,9 @@ Nothing in the chat is ever typed into a session or read by an agent. See [Chat]
   `peek` does the same on the command line.
 - **See what happened while you were away.** `h` shows the history of an agent: when it worked,
   waited and was idle, for how long, which tools it used and what it asked.
-- **Type into a session.** Send a line of text, or just Enter, without attaching.
+- **Type into a session.** Send a line of text, or just Enter, without attaching. Drop or paste a
+  local file onto a remote session, or name it in the line you send, and switchboard uploads it
+  there first.
 - **Watch usage limits.** The overview shows how much of the five-hour and the weekly usage limit
   of the selected agent's account is used, in orange from 80 % and in red from 90 %.
 - **Keep an eye on git.** A column shows the branch of each session's directory, how far it is
@@ -470,6 +472,25 @@ dialog, nothing is sent.
 Text is never typed while a dialog could take it as a choice. If the agent does not get ready in
 time, or the field shows something else, switchboard stops and says so; attach to check.
 
+**Uploading a file.** A path to an existing file — dropped onto the terminal, pasted from the
+clipboard, or simply part of the line you type with `s` or `switchboard send` — is uploaded to the
+selected session's working directory before it is sent, and the path in the text is replaced with
+the uploaded one; a drop onto the list itself, without opening `s`, uploads it right away with
+nothing typed or sent. This works for any file, not only images, whatever quoting or escaping your
+terminal adds, and for a Windows path copied on the Windows side of a WSL install (as it looks on
+the clipboard, quoted or not: `"C:\Users\...\x.png"`). An existing file at the destination is
+never overwritten; a name already there gets a number. The footer shows
+"drop/paste a path to upload" whenever this applies. It only ever uploads to a **remote** session
+reached through switchboard's own connection to that host — the normal case when a configured host
+is selected. A local session already has a valid path, so nothing is uploaded there; and a session
+you reach by logging into the other machine yourself and starting switchboard there sees only its
+own files, not the ones on the machine you typed or dropped from. The uploaded file lands as an
+untracked file in a git working tree; an agent that later runs something like `git add -A` there
+can commit it. This also catches a path that happens to be valid on the remote host too — the
+same repository checked out at the same place on both machines, say — uploading the local copy
+there and pointing the message at that instead of the one already on the remote host;
+`switchboard send --no-upload` sends the text exactly as given, with no path rewritten.
+
 `h` switches the lower part between the screen of the selected session and its history, which
 `switchboard history` prints as well:
 
@@ -600,7 +621,7 @@ changed or where the repository is.
 ```sh
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -1366,6 +1387,12 @@ machine; its rooms are not shared with other hosts.
 - Agents on different hosts need one relay for all of them. If two machines list each other as
   hosts and both relay, each tells the hosts its own view, and the teams of either machine may
   decide about a message; set `relay = false` in `[talk]` on all but one.
+- Uploading a dropped or pasted path works only when the remote host is reached through
+  switchboard's own connection to it. It does not work when you instead log into that host
+  yourself and start switchboard there: that switchboard then has no access to the files of the
+  machine you dropped from. It also does not work during an attach (`screen -x` or
+  `ssh -t host screen -x`), since switchboard hands the terminal to screen completely then and
+  never sees what is typed or pasted.
 
 ## Code structure
 

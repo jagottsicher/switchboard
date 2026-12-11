@@ -28,9 +28,10 @@ type (
 		err     error
 	}
 	sentMsg struct {
-		id   string
-		text string
-		err  error
+		id    string
+		text  string
+		notes []string
+		err   error
 	}
 	mouseMsg struct {
 		key string
@@ -69,4 +70,13 @@ type (
 		text  string
 		err   error
 	}
+	putFiledMsg struct {
+		id   string
+		name string
+		path string
+		err  error
+	}
+	// noUploadMsg means a paste in the list named no local file worth uploading: nothing to do,
+	// the same as today's silent drop of a paste updateList does not otherwise recognise.
+	noUploadMsg struct{}
 )

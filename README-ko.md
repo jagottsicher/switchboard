@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fe17dca8fdb340b8769827bb07cdb37015b46ecf. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -82,7 +82,8 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
   `peek`이 같은 일을 합니다.
 - **자리를 비운 사이에 무슨 일이 있었는지 확인합니다.** `h`는 에이전트의 이력을 보여 줍니다. 언제 작업하고,
   기다리고, 유휴 상태였는지, 얼마나 오래였는지, 어떤 도구를 사용했고 무엇을 물었는지 알 수 있습니다.
-- **세션에 입력합니다.** attach하지 않고 텍스트 한 줄이나 Enter만 보낼 수 있습니다.
+- **세션에 입력합니다.** attach하지 않고 텍스트 한 줄이나 Enter만 보낼 수 있습니다. 원격 세션에 로컬
+  파일을 드롭하거나 붙여넣거나, 보내는 줄에 경로를 적으면 switchboard가 먼저 그 파일을 업로드합니다.
 - **사용량 한도를 확인합니다.** 개요 화면은 선택한 에이전트 계정의 5시간 한도와 주간 한도가 얼마나 사용되었는지
   보여 주며, 80 %부터는 주황색, 90 %부터는 빨간색으로 표시합니다.
 - **git을 지켜봅니다.** 열 하나에 각 세션 디렉터리의 브랜치, 업스트림보다 얼마나 앞서거나 뒤처졌는지, 무엇이
@@ -445,6 +446,23 @@ switchboard                                              # open the overview
 대화 상자가 텍스트를 선택지로 받아들일 수 있는 동안에는 절대 텍스트를 입력하지 않습니다. 에이전트가 제때 준비되지
 않거나 필드에 다른 내용이 표시되면 switchboard는 중단하고 그 사실을 알려 줍니다. attach해서 확인하세요.
 
+**파일 업로드하기.** 터미널에 드롭했거나, 클립보드에서 붙여넣었거나, `s`나 `switchboard send`로 입력하는
+줄 안에 들어 있는, 존재하는 파일의 경로는 전송되기 전에 선택한 세션의 작업 디렉터리로 업로드되고, 텍스트 안의
+경로는 업로드된 경로로 바뀝니다. `s`를 열지 않고 목록에 바로 드롭하면 아무것도 입력하거나 전송하지 않고 즉시
+업로드합니다. 이미지뿐 아니라 어떤 파일에도 적용되며, 터미널이 어떤 식으로 인용부호를 붙이거나 이스케이프하든
+상관없고, WSL 설치의 Windows 쪽에서 복사한 Windows 경로(클립보드에 보이는 그대로, 인용부호가 있든 없든:
+`"C:\Users\...\x.png"`)에도 적용됩니다. 대상에 이미 있는 파일은 결코 덮어쓰지 않고, 이미 있는 이름에는
+번호가 붙습니다. 이 기능이 적용될 때는 하단에 "drop/paste a path to upload"가 표시됩니다. 업로드는 항상
+switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원격** 세션에만 일어나며, 구성된 호스트를 선택했을
+때의 일반적인 경우입니다. 로컬 세션은 이미 유효한 경로를 가지고 있으므로 그곳에는 아무것도 업로드되지 않고,
+다른 머신에 직접 로그인해서 그곳에서 switchboard를 시작해 도달하는 세션은 자신의 파일만 보이지, 여러분이
+입력하거나 드롭한 머신의 파일은 보이지 않습니다. 업로드된 파일은 git 작업 디렉터리에 추적되지 않는 파일로
+남으므로, 나중에 그곳에서 `git add -A` 같은 것을 실행하는 에이전트가 의도치 않게 커밋할 수 있습니다.
+원격 호스트에서도 마찬가지로 유효한 경로—예를 들어 두 머신에 같은 위치로 클론된 같은 저장소—에도 이
+규칙이 적용되어, 로컬 복사본이 그곳에 업로드되고 메시지는 이미 그곳에 있는 파일이 아니라 이 업로드된
+파일을 가리키게 됩니다. `switchboard send --no-upload`는 어떤 경로도 바꾸지 않고 텍스트를 그대로
+전송합니다.
+
 `h`는 아래쪽 영역을 선택한 세션의 화면과 이력 사이에서 전환합니다. 이력은 `switchboard history`로도 출력할 수
 있습니다.
 
@@ -551,7 +569,7 @@ switchboard는 디렉터리마다 최대 10초에 한 번만 git을 읽고, fetc
 ```sh
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -1281,6 +1299,11 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 서로 다른 호스트의 에이전트에는 그 모두를 위한 릴레이 하나가 필요합니다. 두 머신이 서로를 호스트로 등록하고
   둘 다 릴레이하면, 각자 자신의 관점을 호스트들에 알리게 되어 어느 쪽 머신의 팀이든 메시지에 대해 결정할 수
   있습니다. 하나를 제외한 모든 머신의 `[talk]`에 `relay = false`를 설정하세요.
+- 드롭하거나 붙여넣은 경로를 업로드하는 기능은 원격 호스트가 switchboard 자신의 연결을 통해 도달될 때만
+  작동합니다. 대신 그 호스트에 직접 로그인해서 거기서 switchboard를 시작하면 작동하지 않습니다. 그 경우
+  switchboard는 여러분이 드롭한 머신의 파일에 접근할 수 없기 때문입니다. attach 중(`screen -x` 또는
+  `ssh -t host screen -x`)에도 작동하지 않는데, switchboard가 그동안 터미널을 완전히 screen에 넘겨서
+  입력되거나 붙여넣어지는 내용을 전혀 보지 못하기 때문입니다.
 
 ## 코드 구조
 

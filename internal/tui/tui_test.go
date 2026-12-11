@@ -53,6 +53,7 @@ type fakes struct {
 	start       func(hostName, dir, command string, size host.Size) (screen.Session, error)
 	shell       func(hostName, dir string, size host.Size) (screen.Session, error)
 	completeDir func(hostName, prefix string) ([]string, error)
+	putFile     func(hostName, id string, window int, name string, data []byte) (string, error)
 	attach      func(hostName, id string) *exec.Cmd
 	restorable  func(hostName string) ([]restore.Entry, error)
 	restore     func(hostName string, size host.Size) ([]restore.Result, error)
@@ -142,6 +143,12 @@ func (h fakeHost) CompleteDir(prefix string) ([]string, error) {
 		return nil, errNotFaked
 	}
 	return h.f.completeDir(h.name, prefix)
+}
+func (h fakeHost) PutFile(id string, window int, name string, data []byte) (string, error) {
+	if h.f.putFile == nil {
+		return "", errNotFaked
+	}
+	return h.f.putFile(h.name, id, window, name, data)
 }
 func (h fakeHost) AttachCmd(id string) *exec.Cmd {
 	if h.f.attach == nil {
@@ -1171,6 +1178,124 @@ func TestRemoteUserShownWhenItDiffers(t *testing.T) {
 	m, _ = update(t, m, key("N"))
 	if v := ansi.Strip(m.View()); !strings.Contains(v, "New screen on deploy@ci in ~/") {
 		t.Errorf("footer:\n%s", v)
+	}
+}
+
+// TestPasteUploadsToARemoteSession: pasting an existing local path onto the list, with a remote
+// session selected, uploads it there instead of typing the path as text.
+func TestPasteUploadsToARemoteSession(t *testing.T) {
+	f := setup(t)
+	var gotID string
+	var gotWindow int
+	var gotName string
+	var gotData []byte
+	f.putFile = func(_, id string, window int, name string, data []byte) (string, error) {
+		gotID, gotWindow, gotName, gotData = id, window, name, data
+		return "/remote/" + name, nil
+	}
+	dir := t.TempDir()
+	path := dir + "/shot.png"
+	if err := os.WriteFile(path, []byte("hi"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	remote := agent("5.web-claude", state.StatusIdle, "")
+	remote.Host = "box"
+	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 200, Height: 20})
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
+	m.selected = "box:5.web-claude"
+	m.applyView()
+
+	m, cmd := update(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(path), Paste: true})
+	if cmd == nil {
+		t.Fatal("paste of an existing path produced no command")
+	}
+	msg, ok := cmd().(putFiledMsg)
+	if !ok {
+		t.Fatalf("paste produced %T, want putFiledMsg", cmd())
+	}
+	if msg.err != nil || msg.path != "/remote/shot.png" {
+		t.Fatalf("putFiledMsg = %+v", msg)
+	}
+	if gotID != "5.web-claude" || gotWindow != 1 || gotName != "shot.png" || string(gotData) != "hi" {
+		t.Errorf("PutFile got id=%q window=%d name=%q data=%q", gotID, gotWindow, gotName, gotData)
+	}
+	if m.mode != modeList {
+		t.Errorf("mode = %v, want modeList unchanged", m.mode)
+	}
+}
+
+// TestPasteRefusesAnOversizedFile: a dropped file over the upload size limit is refused with a
+// reported error, not silently ignored, and PutFile is never called for it.
+func TestPasteRefusesAnOversizedFile(t *testing.T) {
+	f := setup(t)
+	called := false
+	f.putFile = func(string, string, int, string, []byte) (string, error) {
+		called = true
+		return "", nil
+	}
+	dir := t.TempDir()
+	path := dir + "/big.bin"
+	bf, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := bf.Truncate(talk.MaxFileSize + 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := bf.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	remote := agent("5.web-claude", state.StatusIdle, "")
+	remote.Host = "box"
+	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 200, Height: 20})
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
+	m.selected = "box:5.web-claude"
+	m.applyView()
+
+	m, cmd := update(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(path), Paste: true})
+	if cmd == nil {
+		t.Fatal("paste of an oversized path produced no command")
+	}
+	msg, ok := cmd().(putFiledMsg)
+	if !ok {
+		t.Fatalf("paste produced %T, want putFiledMsg", cmd())
+	}
+	if msg.err == nil {
+		t.Fatal("an oversized file should be refused, not uploaded silently")
+	}
+	if called {
+		t.Error("PutFile must not be called for a file above the size limit")
+	}
+	m, _ = update(t, m, msg)
+	if !m.statusErr || !strings.Contains(m.status, "big.bin") {
+		t.Errorf("status = %q, statusErr = %v; want an error naming the file", m.status, m.statusErr)
+	}
+}
+
+// TestFooterShowsUploadHintOnlyForRemoteSessions: dropping or pasting a path only ever uploads to
+// a remote session (a local one already has a path valid where it runs, see UploadPaths), so the
+// footer must say so only then, and must not mention it for a local session.
+func TestFooterShowsUploadHintOnlyForRemoteSessions(t *testing.T) {
+	remote := agent("5.web-claude", state.StatusIdle, "")
+	remote.Host = "box"
+	local := agent("1.a", state.StatusIdle, "")
+
+	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 200, Height: 20})
+	m, _ = update(t, m, sessionsMsg{host: "", infos: []sessions.Info{local}})
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
+
+	m.selected = "1.a"
+	m.applyView()
+	if f := ansi.Strip(m.footer()); strings.Contains(f, "upload") {
+		t.Errorf("footer offers the upload hint for a local session: %q", f)
+	}
+
+	m.selected = "box:5.web-claude"
+	m.applyView()
+	if f := ansi.Strip(m.footer()); !strings.Contains(f, "drop/paste a path to upload") {
+		t.Errorf("footer does not offer the upload hint for a remote session: %q", f)
 	}
 }
 
