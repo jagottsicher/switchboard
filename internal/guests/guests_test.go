@@ -280,10 +280,11 @@ func (*inner) ToggleMouse(string, int) (bool, error) { return false, nil }
 func (*inner) StartShell(string, host.Size) (screen.Session, error) {
 	return screen.Session{ID: "9.sh"}, nil
 }
-func (*inner) CompleteDir(string) ([]string, error)  { return nil, nil }
-func (*inner) History(string) ([]state.Event, error) { return nil, nil }
-func (*inner) AttachCmd(string) *exec.Cmd            { return exec.Command("true") }
-func (*inner) Close() error                          { return nil }
+func (*inner) CompleteDir(string) ([]string, error)                { return nil, nil }
+func (*inner) PutFile(string, int, string, []byte) (string, error) { return "/inner/upload", nil }
+func (*inner) History(string) ([]state.Event, error)               { return nil, nil }
+func (*inner) AttachCmd(string) *exec.Cmd                          { return exec.Command("true") }
+func (*inner) Close() error                                        { return nil }
 
 func guestHost(t *testing.T, shares ...Share) (*Host, *inner, string, string) {
 	t.Helper()
@@ -350,6 +351,9 @@ func TestHostEnforcesAccess(t *testing.T) {
 	if _, err := h.CompleteDir("~/"); !errors.Is(err, ErrNotAllowed) {
 		t.Errorf("CompleteDir: %v", err)
 	}
+	if _, err := h.PutFile("2.web", 0, "a.png", []byte("x")); !errors.Is(err, ErrNotAllowed) {
+		t.Errorf("PutFile with send access: %v, want ErrNotAllowed even with send access", err)
+	}
 	if strings.Join(in.typed, ",") != "2.web:run the tests,2.web:green tea" {
 		t.Errorf("typed %q", in.typed)
 	}
@@ -361,7 +365,7 @@ func TestHostEnforcesAccess(t *testing.T) {
 		}
 		events = append(events, e.Event+" "+e.Session+" "+e.Detail)
 	}
-	want := "denied api send,denied api send,send web run the tests,answer web 3. Type something.: green tea,denied web attach,denied  start,denied  start"
+	want := "denied api send,denied api send,send web run the tests,answer web 3. Type something.: green tea,denied web attach,denied  start,denied  start,denied web put_file"
 	if got := strings.Join(events, ","); got != want {
 		t.Errorf("log\n got %s\nwant %s", got, want)
 	}

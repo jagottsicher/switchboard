@@ -21,7 +21,7 @@ import (
 // allOps are all operations of the protocol.
 var allOps = []string{opList, opFind, opHardcopy, opSnapshot, opTalkOutbox, opTalkAck, opTalkDeliver, opTalkDirectory,
 	opStuff, opReadDialog, opSendChoice, opStart, opHistory, opSendText, opStartShell, opCompleteDir, opToggleMouse,
-	opRestorable, opRestore, opRestoreForget, "made_up_later"}
+	opRestorable, opRestore, opRestoreForget, opPutFile, "made_up_later"}
 
 func TestRelayOnlyAllowsOnlyTheRelay(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())

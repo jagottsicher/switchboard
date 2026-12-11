@@ -55,6 +55,7 @@ func (machine) Start(string, string, host.Size) (screen.Session, error) { return
 func (machine) ToggleMouse(string, int) (bool, error)                   { return false, nil }
 func (machine) StartShell(string, host.Size) (screen.Session, error)    { return screen.Session{}, nil }
 func (machine) CompleteDir(string) ([]string, error)                    { return nil, nil }
+func (machine) PutFile(string, int, string, []byte) (string, error)     { return "/machine/upload", nil }
 func (machine) History(string) ([]state.Event, error)                   { return nil, nil }
 func (machine) AttachCmd(string) *exec.Cmd                              { return exec.Command("true") }
 func (machine) Close() error                                            { return nil }

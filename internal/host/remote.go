@@ -525,6 +525,12 @@ func (r *Remote) CompleteDir(prefix string) ([]string, error) {
 	return resp.Lines, err
 }
 
+func (r *Remote) PutFile(id string, window int, name string, data []byte) (string, error) {
+	resp, err := r.callFor(request{Op: opPutFile, Session: id, Window: window,
+		File: &UploadFile{Name: name, Data: data}}, callTimeout+transferTime(int64(len(data))*4/3))
+	return resp.Path, err
+}
+
 func (r *Remote) SendText(id string, window, n int, label, fingerprint, text string) error {
 	_, err := r.call(request{Op: opSendText, Session: id, Window: window, N: n, Label: label,
 		Fingerprint: fingerprint, Text: text})

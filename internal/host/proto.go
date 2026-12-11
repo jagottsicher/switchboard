@@ -60,7 +60,15 @@ const (
 	opRestorable    = "restorable"
 	opRestore       = "restore"
 	opRestoreForget = "restore_forget"
+	// Added for uploading a local file into a session's working directory.
+	opPutFile = "put_file"
 )
+
+// UploadFile is a file to write into a session's working directory, for opPutFile.
+type UploadFile struct {
+	Name string `json:"name"`
+	Data []byte `json:"data"`
+}
 
 type request struct {
 	ID          int    `json:"id"`
@@ -88,6 +96,8 @@ type request struct {
 	// they were added ignore them and return the whole outbox.
 	After    string `json:"after,omitempty"`
 	MaxBytes int64  `json:"max_bytes,omitempty"`
+	// File is the file to write for opPutFile.
+	File *UploadFile `json:"file,omitempty"`
 }
 
 func (req request) size() Size {
@@ -116,6 +126,8 @@ type response struct {
 	// Restorable and Restored answer restorable and restore.
 	Restorable []restore.Entry  `json:"restorable,omitempty"`
 	Restored   []restore.Result `json:"restored,omitempty"`
+	// Path is the absolute path opPutFile wrote the file to.
+	Path string `json:"path,omitempty"`
 }
 
 // Error codes for errors that the client must be able to tell apart.
@@ -248,6 +260,12 @@ func handle(h Host, req request) response {
 		}
 	case opCompleteDir:
 		resp.Lines, err = h.CompleteDir(req.Dir)
+	case opPutFile:
+		if req.File == nil {
+			err = fmt.Errorf("no file to put")
+			break
+		}
+		resp.Path, err = h.PutFile(req.Session, req.Window, req.File.Name, req.File.Data)
 	case opRestorable, opRestore, opRestoreForget:
 		r, ok := h.(Restorer)
 		if !ok {

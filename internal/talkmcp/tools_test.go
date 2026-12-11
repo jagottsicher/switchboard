@@ -72,6 +72,7 @@ func (m *machine) Start(string, string, host.Size) (screen.Session, error) {
 func (m *machine) ToggleMouse(string, int) (bool, error)                { return false, nil }
 func (m *machine) StartShell(string, host.Size) (screen.Session, error) { return screen.Session{}, nil }
 func (m *machine) CompleteDir(string) ([]string, error)                 { return nil, nil }
+func (m *machine) PutFile(string, int, string, []byte) (string, error)  { return "/machine/upload", nil }
 func (m *machine) History(id string) ([]state.Event, error) {
 	return []state.Event{{Time: time.Now().Add(-time.Minute), Event: "UserPromptSubmit", Status: "working"}}, nil
 }

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fe17dca8fdb340b8769827bb07cdb37015b46ecf. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -95,7 +95,9 @@ Siehe [Chat](#chat).
   er dem Upstream voraus ist oder hinterherhinkt und was geändert ist. Ändern zwei Agenten in
   verschiedenen Clones eines Repositorys, auf diesem Rechner oder auf anderen, dieselbe Datei, sind
   beide rot markiert, bevor ihre Arbeit in einem Merge aufeinandertrifft.
-- **In eine Session tippen.** Eine Textzeile oder nur Enter senden, ohne dich anzuhängen.
+- **In eine Session tippen.** Eine Textzeile oder nur Enter senden, ohne dich anzuhängen. Eine
+  lokale Datei per Drag-and-Drop oder Einfügen auf einer entfernten Session ablegen, oder sie in
+  der gesendeten Zeile nennen, und switchboard lädt sie vorher hoch.
 - **Nutzungslimits im Blick behalten.** Die Übersicht zeigt, wie viel vom Fünf-Stunden- und vom
   Wochenlimit des Kontos des ausgewählten Agenten verbraucht ist, orange ab 80 % und rot ab 90 %.
 - **Benachrichtigt werden.** Wenn ein Agent anfängt, auf dich zu warten, oder seinen Durchlauf
@@ -499,6 +501,29 @@ Text wird nie getippt, solange ein Dialog ihn als Auswahl verstehen könnte. Wir
 rechtzeitig bereit oder zeigt das Feld etwas anderes, hört switchboard auf und sagt dir das; häng
 dich an, um nachzusehen.
 
+**Eine Datei hochladen.** Ein Pfad zu einer vorhandenen Datei — per Drag-and-Drop aufs Terminal
+gezogen, aus der Zwischenablage eingefügt, oder einfach Teil der Zeile, die du mit `s` oder
+`switchboard send` tippst — wird vor dem Senden in das Arbeitsverzeichnis der ausgewählten Session
+hochgeladen, und der Pfad im Text wird durch den hochgeladenen ersetzt; ein Ablegen direkt auf der
+Liste, ohne `s` zu öffnen, lädt sie sofort hoch, ohne dass etwas getippt oder gesendet wird. Das
+funktioniert mit jeder Datei, nicht nur Bildern, egal welche Escapes oder Anführungszeichen dein
+Terminal hinzufügt, und auch mit einem Windows-Pfad, der auf der Windows-Seite einer
+WSL-Installation kopiert wurde (so, wie er in der Zwischenablage aussieht, mit oder ohne
+Anführungszeichen: `"C:\Users\...\x.png"`). Eine am Ziel schon vorhandene Datei wird nie
+überschrieben; ein schon vergebener Name bekommt eine Nummer. Die Fußzeile zeigt
+„drop/paste a path to upload", wann immer das zutrifft. Hochgeladen wird immer nur zu einer
+**entfernten** Session, erreicht über switchboards eigene Verbindung zu diesem Host — der normale
+Fall, wenn ein konfigurierter Host ausgewählt ist. Eine lokale Session hat schon einen gültigen
+Pfad, dort wird also nichts hochgeladen; und eine Session, die du erreichst, indem du dich selbst
+auf dem anderen Rechner einloggst und dort switchboard startest, sieht nur dessen eigene Dateien,
+nicht die der Maschine, von der du getippt oder abgelegt hast. Die hochgeladene Datei landet als
+unversionierte Datei in einem git-Arbeitsverzeichnis; ein Agent, der dort später etwas wie
+`git add -A` ausführt, kann sie versehentlich committen. Das gilt auch für einen Pfad, der auf dem
+entfernten Host zufällig ebenfalls gültig ist — etwa dasselbe Repository, am selben Ort auf beiden
+Rechnern ausgecheckt —: dann wird die lokale Kopie dorthin hochgeladen und die Nachricht zeigt auf
+diese statt auf die, die dort schon liegt; `switchboard send --no-upload` sendet den Text genau
+so, wie er ist, ohne einen Pfad umzuschreiben.
+
 `h` schaltet den unteren Teil zwischen dem Bildschirm der ausgewählten Session und ihrem Verlauf
 um, den auch `switchboard history` ausgibt:
 
@@ -633,7 +658,7 @@ welche Dateien sich geändert haben oder wo das Repository liegt.
 ```sh
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -1458,6 +1483,13 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
   einander als Hosts und betreiben beide ein Relay, teilt jeder den Hosts seine eigene Sicht mit,
   und die Teams beider Rechner können über eine Nachricht entscheiden; setze `relay = false` in
   `[talk]` auf allen bis auf einen.
+- Das Hochladen eines abgelegten oder eingefügten Pfads funktioniert nur, wenn der entfernte
+  Host über switchboards eigene Verbindung zu ihm erreicht wird. Es funktioniert nicht, wenn du
+  dich statt dessen selbst auf diesem Host einloggst und dort switchboard startest: Dieses
+  switchboard hat dann keinen Zugriff auf die Dateien der Maschine, von der du abgelegt hast. Es
+  funktioniert auch nicht während eines Attach (`screen -x` bzw. `ssh -t host screen -x`), weil
+  switchboard das Terminal dann vollständig an screen übergibt und nie sieht, was getippt oder
+  eingefügt wird.
 
 ## Codestruktur
 

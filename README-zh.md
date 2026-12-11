@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob bff50eb3d89d9c3e6fb27ced15afac5368354780. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fe17dca8fdb340b8769827bb07cdb37015b46ecf. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -64,7 +64,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - **一眼看清所有会话。** 总览列出所有 screen 会话，并把运行着智能体的会话标记为 `waiting`、`working` 或 `idle`。等待你的智能体排在最前，`tab` 可以在它们之间逐个跳转。
 - **不 attach 也能查看。** 所选会话的屏幕会实时显示在列表下方。`peek` 在命令行上做同样的事。
 - **了解你离开期间发生了什么。** `h` 显示智能体的历史：它何时在工作、何时在等待、何时空闲，各持续了多久，用了哪些工具，以及问了什么。
-- **向会话中输入。** 无需 attach，即可发送一行文字，或者只发送 Enter。
+- **向会话中输入。** 无需 attach，即可发送一行文字，或者只发送 Enter。把本地文件拖放或粘贴到远程会话上，或者在发送的那一行里写出它的路径，switchboard 会先把它上传过去。
 - **关注用量限额。** 总览显示所选智能体账户的五小时用量限额和每周用量限额已用掉多少，从 80 % 起显示为橙色，从 90 % 起显示为红色。
 - **留意 git。** 一列显示每个会话所在目录的分支、它领先或落后上游多少，以及有哪些改动。当两个智能体在同一仓库的不同克隆中（无论在本机还是其他主机上）修改了同一个文件时，两者都会被标红，提醒你在它们的工作于合并中相遇之前处理。
 - **接收提醒。** 当智能体开始等待你或结束了它的一轮工作时，switchboard 可以通过 ntfy 发送推送消息、显示桌面通知、运行你自己的命令，或在总览中响铃。
@@ -335,6 +335,8 @@ switchboard                                              # open the overview
 只要对话框有可能把文字当作选项，就绝不会输入文字。如果智能体未能及时准备好，或者文本框显示的是其他内容，
 switchboard 会停止并给出提示；请 attach 上去检查。
 
+**上传文件。** 一个指向已存在文件的路径——无论是拖放到终端上、从剪贴板粘贴、还是只是你用 `s` 或 `switchboard send` 输入的那一行里的一部分——都会先被上传到所选会话的工作目录，文本里的路径也会被替换成上传后的路径；如果不打开 `s`，直接把文件拖放到列表上，就会立刻上传，什么都不输入也不发送。这对任何文件都有效，不只是图片，不管你的终端加了什么引号或转义，也包括在 WSL 安装的 Windows 一侧复制的 Windows 路径（就像剪贴板上显示的那样，带引号或不带都行：`"C:\Users\...\x.png"`）。目标位置已经存在的文件永远不会被覆盖；重名的文件会加上编号。只要这条规则适用，底部状态栏就会显示 "drop/paste a path to upload"。上传只会发生在通过 switchboard 自身与该主机建立的连接所到达的**远程**会话上——也就是选中了一个已配置主机时的正常情况。本地会话已经有一个有效路径，所以那里什么都不会上传；而你自己登录到另一台机器、在那里启动 switchboard 所到达的会话，只能看到它自己的文件，看不到你输入或拖放所在那台机器上的文件。上传的文件会以未被 git 跟踪的文件落在工作区里；之后在那里运行类似 `git add -A` 的智能体可能会无意中把它提交进去。这同样适用于一个在远程主机上恰好也有效的路径——比如同一个仓库在两台机器上克隆到了相同的位置：这时本地副本会被上传上去，消息指向的是这个上传后的副本，而不是远程主机上已经存在的那个；`switchboard send --no-upload` 会原样发送文本，不改写任何路径。
+
 `h` 会在所选会话的屏幕和它的历史之间切换下半部分，`switchboard history` 也会输出同样的历史：
 
 ```
@@ -405,7 +407,7 @@ switchboard 对每个目录最多每十秒读取一次 git，从不执行 fetch�
 ```sh
 switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter]    # type text and press Enter; "-" reads stdin
+switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -916,6 +918,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 当所有者重命名一个有访客 attach 着的会话时，即使新名称未被共享，该 attach 也会一直持续到访客 detach 为止。
 - 重启后恢复只会重新启动会话的主窗口，即其智能体所在的窗口或第一个窗口，如果原来有更多窗口，会给出提示。只有当 switchboard 在会话启动之后列出过它所在的主机，才会知道这个会话；此后，其智能体的 hooks 会让它保持最新。对于不是由 switchboard 启动的命令，写在命令前面的环境变量会丢失，见[重启后恢复](#重启后恢复)。恢复 Codex、Qwen Code 和 GitHub Copilot CLI 的方式遵循它们的文档，尚未在它们实际运行的情况下试验过。
 - 不同主机上的智能体需要一个为所有主机服务的中继。如果两台机器互相把对方列为主机并且都在中继，则每台机器都会把自己的视图告诉各主机，两台机器的团队都可能对某条消息做出决定；请在除一台之外的所有机器上，在 `[talk]` 中设置 `relay = false`。
+- 上传拖放或粘贴的路径只有在通过 switchboard 自身与远程主机建立的连接到达该主机时才有效。如果你改为自己登录到那台主机、在那里启动 switchboard，就不会生效：那个 switchboard 根本无法访问你拖放所在那台机器上的文件。在 attach（`screen -x` 或 `ssh -t host screen -x`）期间也不生效，因为那时 switchboard 把终端完全交给了 screen，永远看不到输入或粘贴的内容。
 
 ## 代码结构
 

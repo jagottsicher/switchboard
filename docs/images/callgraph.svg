@@ -314,7 +314,7 @@
 <!-- fmt.Sprintf -->
 <g id="node123" class="node">
 <title>fmt.Sprintf</title>
-<g id="a_node123"><a xlink:title="fmt.Sprintf | defined in print.go:237">
+<g id="a_node123"><a xlink:title="fmt.Sprintf | defined in print.go:229">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M9753.3851,-176.2C9753.3851,-176.2 9714.6149,-176.2 9714.6149,-176.2 9708.6149,-176.2 9702.6149,-170.2 9702.6149,-164.2 9702.6149,-164.2 9702.6149,-152.2 9702.6149,-152.2 9702.6149,-146.2 9708.6149,-140.2 9714.6149,-140.2 9714.6149,-140.2 9753.3851,-140.2 9753.3851,-140.2 9759.3851,-140.2 9765.3851,-146.2 9765.3851,-152.2 9765.3851,-152.2 9765.3851,-164.2 9765.3851,-164.2 9765.3851,-170.2 9759.3851,-176.2 9753.3851,-176.2"/>
 <text text-anchor="middle" x="9734" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Sprintf</text>
 </a>
@@ -341,7 +341,7 @@
 <!-- encoding/json.Marshal -->
 <g id="node116" class="node">
 <title>encoding/json.Marshal</title>
-<g id="a_node116"><a xlink:title="encoding/json.Marshal | defined in encode.go:205">
+<g id="a_node116"><a xlink:title="encoding/json.Marshal | defined in v2_encode.go:185">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M8344.8697,-176.2C8344.8697,-176.2 8299.1303,-176.2 8299.1303,-176.2 8293.1303,-176.2 8287.1303,-170.2 8287.1303,-164.2 8287.1303,-164.2 8287.1303,-152.2 8287.1303,-152.2 8287.1303,-146.2 8293.1303,-140.2 8299.1303,-140.2 8299.1303,-140.2 8344.8697,-140.2 8344.8697,-140.2 8350.8697,-140.2 8356.8697,-146.2 8356.8697,-152.2 8356.8697,-152.2 8356.8697,-164.2 8356.8697,-164.2 8356.8697,-170.2 8350.8697,-176.2 8344.8697,-176.2"/>
 <text text-anchor="middle" x="8322" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Marshal</text>
 </a>
@@ -359,7 +359,7 @@
 <!-- strings.TrimSuffix -->
 <g id="node253" class="node">
 <title>strings.TrimSuffix</title>
-<g id="a_node253"><a xlink:title="strings.TrimSuffix | defined in strings.go:1128">
+<g id="a_node253"><a xlink:title="strings.TrimSuffix | defined in strings.go:1126">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M8146.4888,-176.2C8146.4888,-176.2 8083.5112,-176.2 8083.5112,-176.2 8077.5112,-176.2 8071.5112,-170.2 8071.5112,-164.2 8071.5112,-164.2 8071.5112,-152.2 8071.5112,-152.2 8071.5112,-146.2 8077.5112,-140.2 8083.5112,-140.2 8083.5112,-140.2 8146.4888,-140.2 8146.4888,-140.2 8152.4888,-140.2 8158.4888,-146.2 8158.4888,-152.2 8158.4888,-152.2 8158.4888,-164.2 8158.4888,-164.2 8158.4888,-170.2 8152.4888,-176.2 8146.4888,-176.2"/>
 <text text-anchor="middle" x="8115" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">TrimSuffix</text>
 </a>
@@ -413,7 +413,7 @@
 <!-- bytes.HasSuffix -->
 <g id="node112" class="node">
 <title>bytes.HasSuffix</title>
-<g id="a_node112"><a xlink:title="bytes.HasSuffix | defined in bytes.go:599">
+<g id="a_node112"><a xlink:title="bytes.HasSuffix | defined in bytes.go:589">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M4780.2606,-176.2C4780.2606,-176.2 4723.7394,-176.2 4723.7394,-176.2 4717.7394,-176.2 4711.7394,-170.2 4711.7394,-164.2 4711.7394,-164.2 4711.7394,-152.2 4711.7394,-152.2 4711.7394,-146.2 4717.7394,-140.2 4723.7394,-140.2 4723.7394,-140.2 4780.2606,-140.2 4780.2606,-140.2 4786.2606,-140.2 4792.2606,-146.2 4792.2606,-152.2 4792.2606,-152.2 4792.2606,-164.2 4792.2606,-164.2 4792.2606,-170.2 4786.2606,-176.2 4780.2606,-176.2"/>
 <text text-anchor="middle" x="4752" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">HasSuffix</text>
 </a>
@@ -503,7 +503,7 @@
 <!-- path/filepath.Dir -->
 <g id="node229" class="node">
 <title>path/filepath.Dir</title>
-<g id="a_node229"><a xlink:title="path/filepath.Dir | defined in path.go:466">
+<g id="a_node229"><a xlink:title="path/filepath.Dir | defined in path.go:470">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M3195,-176.2C3195,-176.2 3165,-176.2 3165,-176.2 3159,-176.2 3153,-170.2 3153,-164.2 3153,-164.2 3153,-152.2 3153,-152.2 3153,-146.2 3159,-140.2 3165,-140.2 3165,-140.2 3195,-140.2 3195,-140.2 3201,-140.2 3207,-146.2 3207,-152.2 3207,-152.2 3207,-164.2 3207,-164.2 3207,-170.2 3201,-176.2 3195,-176.2"/>
 <text text-anchor="middle" x="3180" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Dir</text>
 </a>
@@ -530,7 +530,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/host.NewLocal -->
 <g id="node163" class="node">
 <title>github.com/jagottsicher/switchboard/internal/host.NewLocal</title>
-<g id="a_node163"><a xlink:title="github.com/jagottsicher/switchboard/internal/host.NewLocal | defined in local.go:34">
+<g id="a_node163"><a xlink:title="github.com/jagottsicher/switchboard/internal/host.NewLocal | defined in local.go:35">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M494.3007,-176.2C494.3007,-176.2 435.6993,-176.2 435.6993,-176.2 429.6993,-176.2 423.6993,-170.2 423.6993,-164.2 423.6993,-164.2 423.6993,-152.2 423.6993,-152.2 423.6993,-146.2 429.6993,-140.2 435.6993,-140.2 435.6993,-140.2 494.3007,-140.2 494.3007,-140.2 500.3007,-140.2 506.3007,-146.2 506.3007,-152.2 506.3007,-152.2 506.3007,-164.2 506.3007,-164.2 506.3007,-170.2 500.3007,-176.2 494.3007,-176.2"/>
 <text text-anchor="middle" x="465" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">NewLocal</text>
 </a>
@@ -647,7 +647,7 @@
 <!-- (github.com/jagottsicher/switchboard/internal/host.Local).Close -->
 <g id="node160" class="node">
 <title>(github.com/jagottsicher/switchboard/internal/host.Local).Close</title>
-<g id="a_node160"><a xlink:title="(github.com/jagottsicher/switchboard/internal/host.Local).Close | defined in local.go:231">
+<g id="a_node160"><a xlink:title="(github.com/jagottsicher/switchboard/internal/host.Local).Close | defined in local.go:249">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M889.0809,-176.2C889.0809,-176.2 812.9191,-176.2 812.9191,-176.2 806.9191,-176.2 800.9191,-170.2 800.9191,-164.2 800.9191,-164.2 800.9191,-152.2 800.9191,-152.2 800.9191,-146.2 806.9191,-140.2 812.9191,-140.2 812.9191,-140.2 889.0809,-140.2 889.0809,-140.2 895.0809,-140.2 901.0809,-146.2 901.0809,-152.2 901.0809,-152.2 901.0809,-164.2 901.0809,-164.2 901.0809,-170.2 895.0809,-176.2 889.0809,-176.2"/>
 <text text-anchor="middle" x="851" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">(Local).Close</text>
 </a>
@@ -667,7 +667,7 @@
 <!-- (github.com/jagottsicher/switchboard/internal/host.Local).Find -->
 <g id="node161" class="node">
 <title>(github.com/jagottsicher/switchboard/internal/host.Local).Find</title>
-<g id="a_node161"><a xlink:title="(github.com/jagottsicher/switchboard/internal/host.Local).Find | defined in local.go:155">
+<g id="a_node161"><a xlink:title="(github.com/jagottsicher/switchboard/internal/host.Local).Find | defined in local.go:156">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M764.3675,-176.2C764.3675,-176.2 693.6325,-176.2 693.6325,-176.2 687.6325,-176.2 681.6325,-170.2 681.6325,-164.2 681.6325,-164.2 681.6325,-152.2 681.6325,-152.2 681.6325,-146.2 687.6325,-140.2 693.6325,-140.2 693.6325,-140.2 764.3675,-140.2 764.3675,-140.2 770.3675,-140.2 776.3675,-146.2 776.3675,-152.2 776.3675,-152.2 776.3675,-164.2 776.3675,-164.2 776.3675,-170.2 770.3675,-176.2 764.3675,-176.2"/>
 <text text-anchor="middle" x="729" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">(Local).Find</text>
 </a>
@@ -694,7 +694,7 @@
 <!-- strings.CutPrefix -->
 <g id="node241" class="node">
 <title>strings.CutPrefix</title>
-<g id="a_node241"><a xlink:title="strings.CutPrefix | defined in strings.go:1281">
+<g id="a_node241"><a xlink:title="strings.CutPrefix | defined in strings.go:1279">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M8250.4374,-176.2C8250.4374,-176.2 8195.5626,-176.2 8195.5626,-176.2 8189.5626,-176.2 8183.5626,-170.2 8183.5626,-164.2 8183.5626,-164.2 8183.5626,-152.2 8183.5626,-152.2 8183.5626,-146.2 8189.5626,-140.2 8195.5626,-140.2 8195.5626,-140.2 8250.4374,-140.2 8250.4374,-140.2 8256.4374,-140.2 8262.4374,-146.2 8262.4374,-152.2 8262.4374,-152.2 8262.4374,-164.2 8262.4374,-164.2 8262.4374,-170.2 8256.4374,-176.2 8250.4374,-176.2"/>
 <text text-anchor="middle" x="8223" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">CutPrefix</text>
 </a>
@@ -820,7 +820,7 @@
 <!-- strings.HasPrefix -->
 <g id="node243" class="node">
 <title>strings.HasPrefix</title>
-<g id="a_node243"><a xlink:title="strings.HasPrefix | defined in strings.go:520">
+<g id="a_node243"><a xlink:title="strings.HasPrefix | defined in strings.go:501">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7925.9748,-176.2C7925.9748,-176.2 7870.0252,-176.2 7870.0252,-176.2 7864.0252,-176.2 7858.0252,-170.2 7858.0252,-164.2 7858.0252,-164.2 7858.0252,-152.2 7858.0252,-152.2 7858.0252,-146.2 7864.0252,-140.2 7870.0252,-140.2 7870.0252,-140.2 7925.9748,-140.2 7925.9748,-140.2 7931.9748,-140.2 7937.9748,-146.2 7937.9748,-152.2 7937.9748,-152.2 7937.9748,-164.2 7937.9748,-164.2 7937.9748,-170.2 7931.9748,-176.2 7925.9748,-176.2"/>
 <text text-anchor="middle" x="7898" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">HasPrefix</text>
 </a>
@@ -991,7 +991,7 @@
 <!-- time.Parse -->
 <g id="node261" class="node">
 <title>time.Parse</title>
-<g id="a_node261"><a xlink:title="time.Parse | defined in format.go:1023">
+<g id="a_node261"><a xlink:title="time.Parse | defined in format.go:1026">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5592.3179,-176.2C5592.3179,-176.2 5561.6821,-176.2 5561.6821,-176.2 5555.6821,-176.2 5549.6821,-170.2 5549.6821,-164.2 5549.6821,-164.2 5549.6821,-152.2 5549.6821,-152.2 5549.6821,-146.2 5555.6821,-140.2 5561.6821,-140.2 5561.6821,-140.2 5592.3179,-140.2 5592.3179,-140.2 5598.3179,-140.2 5604.3179,-146.2 5604.3179,-152.2 5604.3179,-152.2 5604.3179,-164.2 5604.3179,-164.2 5604.3179,-170.2 5598.3179,-176.2 5592.3179,-176.2"/>
 <text text-anchor="middle" x="5577" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Parse</text>
 </a>
@@ -1243,7 +1243,7 @@
 <!-- (*net/http.Client).Get -->
 <g id="node212" class="node">
 <title>(*net/http.Client).Get</title>
-<g id="a_node212"><a xlink:title="(*net/http.Client).Get | defined in client.go:484">
+<g id="a_node212"><a xlink:title="(*net/http.Client).Get | defined in client.go:486">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M17440.2563,-292.4C17440.2563,-292.4 17365.7437,-292.4 17365.7437,-292.4 17359.7437,-292.4 17353.7437,-286.4 17353.7437,-280.4 17353.7437,-280.4 17353.7437,-268.4 17353.7437,-268.4 17353.7437,-262.4 17359.7437,-256.4 17365.7437,-256.4 17365.7437,-256.4 17440.2563,-256.4 17440.2563,-256.4 17446.2563,-256.4 17452.2563,-262.4 17452.2563,-268.4 17452.2563,-268.4 17452.2563,-280.4 17452.2563,-280.4 17452.2563,-286.4 17446.2563,-292.4 17440.2563,-292.4"/>
 <text text-anchor="middle" x="17403" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">(*Client).Get</text>
 </a>
@@ -1261,7 +1261,7 @@
 <!-- (*regexp.Regexp).MatchString -->
 <g id="node231" class="node">
 <title>(*regexp.Regexp).MatchString</title>
-<g id="a_node231"><a xlink:title="(*regexp.Regexp).MatchString | defined in regexp.go:506">
+<g id="a_node231"><a xlink:title="(*regexp.Regexp).MatchString | defined in regexp.go:505">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M17825.0764,-292.4C17825.0764,-292.4 17692.9236,-292.4 17692.9236,-292.4 17686.9236,-292.4 17680.9236,-286.4 17680.9236,-280.4 17680.9236,-280.4 17680.9236,-268.4 17680.9236,-268.4 17680.9236,-262.4 17686.9236,-256.4 17692.9236,-256.4 17692.9236,-256.4 17825.0764,-256.4 17825.0764,-256.4 17831.0764,-256.4 17837.0764,-262.4 17837.0764,-268.4 17837.0764,-268.4 17837.0764,-280.4 17837.0764,-280.4 17837.0764,-286.4 17831.0764,-292.4 17825.0764,-292.4"/>
 <text text-anchor="middle" x="17759" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">(*Regexp).MatchString</text>
 </a>
@@ -1324,7 +1324,7 @@
 <!-- strings.Fields -->
 <g id="node242" class="node">
 <title>strings.Fields</title>
-<g id="a_node242"><a xlink:title="strings.Fields | defined in strings.go:384">
+<g id="a_node242"><a xlink:title="strings.Fields | defined in strings.go:365">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7427.2234,-176.2C7427.2234,-176.2 7392.7766,-176.2 7392.7766,-176.2 7386.7766,-176.2 7380.7766,-170.2 7380.7766,-164.2 7380.7766,-164.2 7380.7766,-152.2 7380.7766,-152.2 7380.7766,-146.2 7386.7766,-140.2 7392.7766,-140.2 7392.7766,-140.2 7427.2234,-140.2 7427.2234,-140.2 7433.2234,-140.2 7439.2234,-146.2 7439.2234,-152.2 7439.2234,-152.2 7439.2234,-164.2 7439.2234,-164.2 7439.2234,-170.2 7433.2234,-176.2 7427.2234,-176.2"/>
 <text text-anchor="middle" x="7410" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Fields</text>
 </a>
@@ -1351,7 +1351,7 @@
 <!-- strings.Split -->
 <g id="node249" class="node">
 <title>strings.Split</title>
-<g id="a_node249"><a xlink:title="strings.Split | defined in strings.go:361">
+<g id="a_node249"><a xlink:title="strings.Split | defined in strings.go:342">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7344,-176.2C7344,-176.2 7314,-176.2 7314,-176.2 7308,-176.2 7302,-170.2 7302,-164.2 7302,-164.2 7302,-152.2 7302,-152.2 7302,-146.2 7308,-140.2 7314,-140.2 7314,-140.2 7344,-140.2 7344,-140.2 7350,-140.2 7356,-146.2 7356,-152.2 7356,-152.2 7356,-164.2 7356,-164.2 7356,-170.2 7350,-176.2 7344,-176.2"/>
 <text text-anchor="middle" x="7329" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Split</text>
 </a>
@@ -1369,7 +1369,7 @@
 <!-- strings.TrimSpace -->
 <g id="node252" class="node">
 <title>strings.TrimSpace</title>
-<g id="a_node252"><a xlink:title="strings.TrimSpace | defined in strings.go:1091">
+<g id="a_node252"><a xlink:title="strings.TrimSpace | defined in strings.go:1089">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7721.9218,-176.2C7721.9218,-176.2 7660.0782,-176.2 7660.0782,-176.2 7654.0782,-176.2 7648.0782,-170.2 7648.0782,-164.2 7648.0782,-164.2 7648.0782,-152.2 7648.0782,-152.2 7648.0782,-146.2 7654.0782,-140.2 7660.0782,-140.2 7660.0782,-140.2 7721.9218,-140.2 7721.9218,-140.2 7727.9218,-140.2 7733.9218,-146.2 7733.9218,-152.2 7733.9218,-152.2 7733.9218,-164.2 7733.9218,-164.2 7733.9218,-170.2 7727.9218,-176.2 7721.9218,-176.2"/>
 <text text-anchor="middle" x="7691" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">TrimSpace</text>
 </a>
@@ -1486,7 +1486,7 @@
 <!-- strings.Repeat -->
 <g id="node247" class="node">
 <title>strings.Repeat</title>
-<g id="a_node247"><a xlink:title="strings.Repeat | defined in strings.go:616">
+<g id="a_node247"><a xlink:title="strings.Repeat | defined in strings.go:597">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M6943.3711,-176.2C6943.3711,-176.2 6904.6289,-176.2 6904.6289,-176.2 6898.6289,-176.2 6892.6289,-170.2 6892.6289,-164.2 6892.6289,-164.2 6892.6289,-152.2 6892.6289,-152.2 6892.6289,-146.2 6898.6289,-140.2 6904.6289,-140.2 6904.6289,-140.2 6943.3711,-140.2 6943.3711,-140.2 6949.3711,-140.2 6955.3711,-146.2 6955.3711,-152.2 6955.3711,-152.2 6955.3711,-164.2 6955.3711,-164.2 6955.3711,-170.2 6949.3711,-176.2 6943.3711,-176.2"/>
 <text text-anchor="middle" x="6924" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Repeat</text>
 </a>
@@ -1693,7 +1693,7 @@
 <!-- strings.ReplaceAll -->
 <g id="node248" class="node">
 <title>strings.ReplaceAll</title>
-<g id="a_node248"><a xlink:title="strings.ReplaceAll | defined in strings.go:1180">
+<g id="a_node248"><a xlink:title="strings.ReplaceAll | defined in strings.go:1178">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M6566.4734,-176.2C6566.4734,-176.2 6503.5266,-176.2 6503.5266,-176.2 6497.5266,-176.2 6491.5266,-170.2 6491.5266,-164.2 6491.5266,-164.2 6491.5266,-152.2 6491.5266,-152.2 6491.5266,-146.2 6497.5266,-140.2 6503.5266,-140.2 6503.5266,-140.2 6566.4734,-140.2 6566.4734,-140.2 6572.4734,-140.2 6578.4734,-146.2 6578.4734,-152.2 6578.4734,-152.2 6578.4734,-164.2 6578.4734,-164.2 6578.4734,-170.2 6572.4734,-176.2 6566.4734,-176.2"/>
 <text text-anchor="middle" x="6535" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">ReplaceAll</text>
 </a>
@@ -1711,7 +1711,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.init -->
 <g id="node24" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.init</title>
-<g id="a_node24"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.init | defined in .:0&#10;at .:0: calling [github.com/jagottsicher/switchboard/cmd/switchboard.init#1]&#10;at guests_cmd.go:86: calling [regexp.MustCompile]&#10;at screen_cmds.go:325: calling [regexp.MustCompile]">
+<g id="a_node24"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.init | defined in .:0&#10;at .:0: calling [github.com/jagottsicher/switchboard/cmd/switchboard.init#1]&#10;at guests_cmd.go:86: calling [regexp.MustCompile]&#10;at screen_cmds.go:342: calling [regexp.MustCompile]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M18092,-408.6C18092,-408.6 18062,-408.6 18062,-408.6 18056,-408.6 18050,-402.6 18050,-396.6 18050,-396.6 18050,-384.6 18050,-384.6 18050,-378.6 18056,-372.6 18062,-372.6 18062,-372.6 18092,-372.6 18092,-372.6 18098,-372.6 18104,-378.6 18104,-384.6 18104,-384.6 18104,-396.6 18104,-396.6 18104,-402.6 18098,-408.6 18092,-408.6"/>
 <text text-anchor="middle" x="18077" y="-386.4" font-family="Verdana" font-size="14.00" fill="#000000">init</text>
 </a>
@@ -1738,7 +1738,7 @@
 <!-- regexp.MustCompile -->
 <g id="node232" class="node">
 <title>regexp.MustCompile</title>
-<g id="a_node232"><a xlink:title="regexp.MustCompile | defined in regexp.go:310">
+<g id="a_node232"><a xlink:title="regexp.MustCompile | defined in regexp.go:309">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M17951.5028,-292.4C17951.5028,-292.4 17874.4972,-292.4 17874.4972,-292.4 17868.4972,-292.4 17862.4972,-286.4 17862.4972,-280.4 17862.4972,-280.4 17862.4972,-268.4 17862.4972,-268.4 17862.4972,-262.4 17868.4972,-256.4 17874.4972,-256.4 17874.4972,-256.4 17951.5028,-256.4 17951.5028,-256.4 17957.5028,-256.4 17963.5028,-262.4 17963.5028,-268.4 17963.5028,-268.4 17963.5028,-280.4 17963.5028,-280.4 17963.5028,-286.4 17957.5028,-292.4 17951.5028,-292.4"/>
 <text text-anchor="middle" x="17913" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">MustCompile</text>
 </a>
@@ -1747,7 +1747,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.init&#45;&gt;regexp.MustCompile -->
 <g id="edge76" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.init&#45;&gt;regexp.MustCompile</title>
-<g id="a_edge76"><a xlink:title="at guests_cmd.go:86: calling [regexp.MustCompile]&#10;at screen_cmds.go:325: calling [regexp.MustCompile]">
+<g id="a_edge76"><a xlink:title="at guests_cmd.go:86: calling [regexp.MustCompile]&#10;at screen_cmds.go:342: calling [regexp.MustCompile]">
 <path fill="none" stroke="#8b4513" d="M18049.8733,-377.2983C18027.095,-365.583 17994.171,-347.3478 17968,-327.6 17957.1222,-319.392 17946.1311,-309.2201 17936.8641,-299.9761"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="17939.3396,-297.5017 17929.8368,-292.8168 17934.344,-302.4052 17939.3396,-297.5017"/>
 </a>
@@ -1810,7 +1810,7 @@
 <!-- fmt.Fprintf -->
 <g id="node121" class="node">
 <title>fmt.Fprintf</title>
-<g id="a_node121"><a xlink:title="fmt.Fprintf | defined in print.go:222">
+<g id="a_node121"><a xlink:title="fmt.Fprintf | defined in print.go:214">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M9571.3851,-176.2C9571.3851,-176.2 9532.6149,-176.2 9532.6149,-176.2 9526.6149,-176.2 9520.6149,-170.2 9520.6149,-164.2 9520.6149,-164.2 9520.6149,-152.2 9520.6149,-152.2 9520.6149,-146.2 9526.6149,-140.2 9532.6149,-140.2 9532.6149,-140.2 9571.3851,-140.2 9571.3851,-140.2 9577.3851,-140.2 9583.3851,-146.2 9583.3851,-152.2 9583.3851,-152.2 9583.3851,-164.2 9583.3851,-164.2 9583.3851,-170.2 9577.3851,-176.2 9571.3851,-176.2"/>
 <text text-anchor="middle" x="9552" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Fprintf</text>
 </a>
@@ -1828,7 +1828,7 @@
 <!-- fmt.Fprintln -->
 <g id="node122" class="node">
 <title>fmt.Fprintln</title>
-<g id="a_node122"><a xlink:title="fmt.Fprintln | defined in print.go:303">
+<g id="a_node122"><a xlink:title="fmt.Fprintln | defined in print.go:295">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M9665.6151,-176.2C9665.6151,-176.2 9620.3849,-176.2 9620.3849,-176.2 9614.3849,-176.2 9608.3849,-170.2 9608.3849,-164.2 9608.3849,-164.2 9608.3849,-152.2 9608.3849,-152.2 9608.3849,-146.2 9614.3849,-140.2 9620.3849,-140.2 9620.3849,-140.2 9665.6151,-140.2 9665.6151,-140.2 9671.6151,-140.2 9677.6151,-146.2 9677.6151,-152.2 9677.6151,-152.2 9677.6151,-164.2 9677.6151,-164.2 9677.6151,-170.2 9671.6151,-176.2 9665.6151,-176.2"/>
 <text text-anchor="middle" x="9643" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Fprintln</text>
 </a>
@@ -1990,7 +1990,7 @@
 <!-- strings.Join -->
 <g id="node244" class="node">
 <title>strings.Join</title>
-<g id="a_node244"><a xlink:title="strings.Join | defined in strings.go:487">
+<g id="a_node244"><a xlink:title="strings.Join | defined in strings.go:468">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7506,-176.2C7506,-176.2 7476,-176.2 7476,-176.2 7470,-176.2 7464,-170.2 7464,-164.2 7464,-164.2 7464,-152.2 7464,-152.2 7464,-146.2 7470,-140.2 7476,-140.2 7476,-140.2 7506,-140.2 7506,-140.2 7512,-140.2 7518,-146.2 7518,-152.2 7518,-152.2 7518,-164.2 7518,-164.2 7518,-170.2 7512,-176.2 7506,-176.2"/>
 <text text-anchor="middle" x="7491" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Join</text>
 </a>
@@ -2413,7 +2413,7 @@
 <!-- strings.Cut -->
 <g id="node240" class="node">
 <title>strings.Cut</title>
-<g id="a_node240"><a xlink:title="strings.Cut | defined in strings.go:1273">
+<g id="a_node240"><a xlink:title="strings.Cut | defined in strings.go:1271">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M6247,-176.2C6247,-176.2 6217,-176.2 6217,-176.2 6211,-176.2 6205,-170.2 6205,-164.2 6205,-164.2 6205,-152.2 6205,-152.2 6205,-146.2 6211,-140.2 6217,-140.2 6217,-140.2 6247,-140.2 6247,-140.2 6253,-140.2 6259,-146.2 6259,-152.2 6259,-152.2 6259,-164.2 6259,-164.2 6259,-170.2 6253,-176.2 6247,-176.2"/>
 <text text-anchor="middle" x="6232" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Cut</text>
 </a>
@@ -2892,7 +2892,7 @@
 <!-- os.ReadFile -->
 <g id="node223" class="node">
 <title>os.ReadFile</title>
-<g id="a_node223"><a xlink:title="os.ReadFile | defined in file.go:864">
+<g id="a_node223"><a xlink:title="os.ReadFile | defined in file.go:871">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M4401.0456,-176.2C4401.0456,-176.2 4350.9544,-176.2 4350.9544,-176.2 4344.9544,-176.2 4338.9544,-170.2 4338.9544,-164.2 4338.9544,-164.2 4338.9544,-152.2 4338.9544,-152.2 4338.9544,-146.2 4344.9544,-140.2 4350.9544,-140.2 4350.9544,-140.2 4401.0456,-140.2 4401.0456,-140.2 4407.0456,-140.2 4413.0456,-146.2 4413.0456,-152.2 4413.0456,-152.2 4413.0456,-164.2 4413.0456,-164.2 4413.0456,-170.2 4407.0456,-176.2 4401.0456,-176.2"/>
 <text text-anchor="middle" x="4376" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">ReadFile</text>
 </a>
@@ -3072,7 +3072,7 @@
 <!-- strings.TrimRight -->
 <g id="node251" class="node">
 <title>strings.TrimRight</title>
-<g id="a_node251"><a xlink:title="strings.TrimRight | defined in strings.go:1044">
+<g id="a_node251"><a xlink:title="strings.TrimRight | defined in strings.go:1042">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M8034.6123,-176.2C8034.6123,-176.2 7975.3877,-176.2 7975.3877,-176.2 7969.3877,-176.2 7963.3877,-170.2 7963.3877,-164.2 7963.3877,-164.2 7963.3877,-152.2 7963.3877,-152.2 7963.3877,-146.2 7969.3877,-140.2 7975.3877,-140.2 7975.3877,-140.2 8034.6123,-140.2 8034.6123,-140.2 8040.6123,-140.2 8046.6123,-146.2 8046.6123,-152.2 8046.6123,-152.2 8046.6123,-164.2 8046.6123,-164.2 8046.6123,-170.2 8040.6123,-176.2 8034.6123,-176.2"/>
 <text text-anchor="middle" x="8005" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">TrimRight</text>
 </a>
@@ -3306,7 +3306,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newAttachCmd -->
 <g id="node41" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newAttachCmd</title>
-<g id="a_node41"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newAttachCmd | defined in screen_cmds.go:303&#10;at screen_cmds.go:307: calling [github.com/spf13/cobra.ExactArgs]">
+<g id="a_node41"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newAttachCmd | defined in screen_cmds.go:320&#10;at screen_cmds.go:324: calling [github.com/spf13/cobra.ExactArgs]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M16835.8655,-176.2C16835.8655,-176.2 16748.1345,-176.2 16748.1345,-176.2 16742.1345,-176.2 16736.1345,-170.2 16736.1345,-164.2 16736.1345,-164.2 16736.1345,-152.2 16736.1345,-152.2 16736.1345,-146.2 16742.1345,-140.2 16748.1345,-140.2 16748.1345,-140.2 16835.8655,-140.2 16835.8655,-140.2 16841.8655,-140.2 16847.8655,-146.2 16847.8655,-152.2 16847.8655,-152.2 16847.8655,-164.2 16847.8655,-164.2 16847.8655,-170.2 16841.8655,-176.2 16835.8655,-176.2"/>
 <text text-anchor="middle" x="16792" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newAttachCmd</text>
 </a>
@@ -3324,7 +3324,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newAttachCmd&#45;&gt;github.com/spf13/cobra.ExactArgs -->
 <g id="edge183" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newAttachCmd&#45;&gt;github.com/spf13/cobra.ExactArgs</title>
-<g id="a_edge183"><a xlink:title="at screen_cmds.go:307: calling [github.com/spf13/cobra.ExactArgs]">
+<g id="a_edge183"><a xlink:title="at screen_cmds.go:324: calling [github.com/spf13/cobra.ExactArgs]">
 <path fill="none" stroke="#8b4513" d="M16746.5656,-140.0973C16736.9429,-136.9318 16726.7463,-134.061 16717,-132.2 16571.9248,-104.4985 16200.6513,-106.844 16053,-103.2 16033.5195,-102.7192 14668.0097,-102.6413 14650,-95.2 14636.2367,-89.5133 14624.0902,-78.4596 14614.8202,-67.8947"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="14617.3769,-65.4939 14608.313,-60.0079 14611.9775,-69.9488 14617.3769,-65.4939"/>
 </a>
@@ -4098,7 +4098,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd -->
 <g id="node64" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd</title>
-<g id="a_node64"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd | defined in screen_cmds.go:330&#10;at screen_cmds.go:398: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:399: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:399: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVarP]&#10;at screen_cmds.go:398: calling [(*github.com/spf13/pflag.FlagSet).StringVarP]">
+<g id="a_node64"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd | defined in screen_cmds.go:347&#10;at screen_cmds.go:415: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:416: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:416: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVarP]&#10;at screen_cmds.go:415: calling [(*github.com/spf13/pflag.FlagSet).StringVarP]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M11195.4762,-176.2C11195.4762,-176.2 11118.5238,-176.2 11118.5238,-176.2 11112.5238,-176.2 11106.5238,-170.2 11106.5238,-164.2 11106.5238,-164.2 11106.5238,-152.2 11106.5238,-152.2 11106.5238,-146.2 11112.5238,-140.2 11118.5238,-140.2 11118.5238,-140.2 11195.4762,-140.2 11195.4762,-140.2 11201.4762,-140.2 11207.4762,-146.2 11207.4762,-152.2 11207.4762,-152.2 11207.4762,-164.2 11207.4762,-164.2 11207.4762,-170.2 11201.4762,-176.2 11195.4762,-176.2"/>
 <text text-anchor="middle" x="11157" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newNewCmd</text>
 </a>
@@ -4107,7 +4107,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge240" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge240"><a xlink:title="at screen_cmds.go:398: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:399: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge240"><a xlink:title="at screen_cmds.go:415: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:416: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M11194.2497,-140.1511C11202.5442,-136.8946 11211.4256,-133.9738 11220,-132.2 11267.5553,-122.362 12919.4413,-103.7857 12968,-103.2 12997.4987,-102.8442 14001.8176,-103.9208 14030,-95.2 14048.7506,-89.3977 14067.0978,-77.5382 14081.3841,-66.4861"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="14083.6975,-69.1172 14089.2989,-60.1241 14079.3119,-63.6613 14083.6975,-69.1172"/>
 </a>
@@ -4125,7 +4125,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringArrayVarP -->
 <g id="edge241" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringArrayVarP</title>
-<g id="a_edge241"><a xlink:title="at screen_cmds.go:399: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVarP]">
+<g id="a_edge241"><a xlink:title="at screen_cmds.go:416: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVarP]">
 <path fill="none" stroke="#8b4513" d="M11189.3438,-140.0438C11225.3458,-119.8339 11283.6113,-87.1264 11322.8376,-65.1066"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="11324.8766,-67.9758 11331.8834,-60.0288 11321.4501,-61.8718 11324.8766,-67.9758"/>
 </a>
@@ -4134,7 +4134,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVarP -->
 <g id="edge242" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNewCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVarP</title>
-<g id="a_edge242"><a xlink:title="at screen_cmds.go:398: calling [(*github.com/spf13/pflag.FlagSet).StringVarP]">
+<g id="a_edge242"><a xlink:title="at screen_cmds.go:415: calling [(*github.com/spf13/pflag.FlagSet).StringVarP]">
 <path fill="none" stroke="#8b4513" d="M11195.3386,-140.1061C11203.3351,-136.982 11211.8225,-134.1249 11220,-132.2 11396.9545,-90.5466 11446.4732,-112.9946 11628,-103.2 11652.0924,-101.9001 11821.8997,-102.1649 11845,-95.2 11865.1659,-89.1198 11885.3778,-77.2014 11901.2378,-66.1842"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="11903.4917,-68.8747 11909.5732,-60.1991 11899.4089,-63.1886 11903.4917,-68.8747"/>
 </a>
@@ -4566,7 +4566,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd -->
 <g id="node73" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd</title>
-<g id="a_node73"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd | defined in screen_cmds.go:242&#10;at screen_cmds.go:253: calling [github.com/spf13/cobra.MinimumNArgs]&#10;at screen_cmds.go:281: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:282: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:283: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:281: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at screen_cmds.go:282: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at screen_cmds.go:283: calling [(*github.com/spf13/pflag.FlagSet).IntVarP]">
+<g id="a_node73"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd | defined in screen_cmds.go:242&#10;at screen_cmds.go:259: calling [github.com/spf13/cobra.MinimumNArgs]&#10;at screen_cmds.go:297: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:298: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:299: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:300: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:297: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at screen_cmds.go:298: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at screen_cmds.go:299: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at screen_cmds.go:300: calling [(*github.com/spf13/pflag.FlagSet).IntVarP]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M14295.0466,-176.2C14295.0466,-176.2 14216.9534,-176.2 14216.9534,-176.2 14210.9534,-176.2 14204.9534,-170.2 14204.9534,-164.2 14204.9534,-164.2 14204.9534,-152.2 14204.9534,-152.2 14204.9534,-146.2 14210.9534,-140.2 14216.9534,-140.2 14216.9534,-140.2 14295.0466,-140.2 14295.0466,-140.2 14301.0466,-140.2 14307.0466,-146.2 14307.0466,-152.2 14307.0466,-152.2 14307.0466,-164.2 14307.0466,-164.2 14307.0466,-170.2 14301.0466,-176.2 14295.0466,-176.2"/>
 <text text-anchor="middle" x="14256" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newSendCmd</text>
 </a>
@@ -4755,7 +4755,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge290" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge290"><a xlink:title="at screen_cmds.go:281: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:282: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:283: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge290"><a xlink:title="at screen_cmds.go:297: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:298: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:299: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at screen_cmds.go:300: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M14233.0313,-140.0438C14207.8961,-120.175 14167.4798,-88.2269 14139.6531,-66.2306"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="14141.8229,-63.4843 14131.8075,-60.0288 14137.482,-68.9758 14141.8229,-63.4843"/>
 </a>
@@ -4764,7 +4764,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd&#45;&gt;github.com/spf13/cobra.MinimumNArgs -->
 <g id="edge293" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd&#45;&gt;github.com/spf13/cobra.MinimumNArgs</title>
-<g id="a_edge293"><a xlink:title="at screen_cmds.go:253: calling [github.com/spf13/cobra.MinimumNArgs]">
+<g id="a_edge293"><a xlink:title="at screen_cmds.go:259: calling [github.com/spf13/cobra.MinimumNArgs]">
 <path fill="none" stroke="#8b4513" d="M14307.104,-149.2355C14341.0087,-143.5832 14386.5448,-136.5543 14427,-132.2 14475.7065,-126.9575 14833.4784,-139.9226 14867,-104.2 14876.8785,-93.6729 14870.565,-79.7333 14860.8245,-67.719"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="14863.3385,-65.2797 14854.0644,-60.1571 14858.1198,-69.945 14863.3385,-65.2797"/>
 </a>
@@ -4773,7 +4773,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVar -->
 <g id="edge291" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVar</title>
-<g id="a_edge291"><a xlink:title="at screen_cmds.go:281: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at screen_cmds.go:282: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]">
+<g id="a_edge291"><a xlink:title="at screen_cmds.go:297: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at screen_cmds.go:298: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]&#10;at screen_cmds.go:299: calling [(*github.com/spf13/pflag.FlagSet).BoolVar]">
 <path fill="none" stroke="#8b4513" d="M14218.1287,-140.1901C14209.7044,-136.9312 14200.6905,-133.9995 14192,-132.2 14147.2435,-122.9322 12590.6011,-108.9107 12547,-95.2 12528.1127,-89.2607 12509.5406,-77.3912 12495.0523,-66.3679"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="12497.0393,-63.4773 12487.0222,-60.0265 12492.701,-68.9709 12497.0393,-63.4773"/>
 </a>
@@ -4782,7 +4782,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).IntVarP -->
 <g id="edge292" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newSendCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).IntVarP</title>
-<g id="a_edge292"><a xlink:title="at screen_cmds.go:283: calling [(*github.com/spf13/pflag.FlagSet).IntVarP]">
+<g id="a_edge292"><a xlink:title="at screen_cmds.go:300: calling [(*github.com/spf13/pflag.FlagSet).IntVarP]">
 <path fill="none" stroke="#8b4513" d="M14216.6449,-140.1605C14208.6275,-137.0726 14200.1496,-134.2154 14192,-132.2 14065.3977,-100.8912 14030.1768,-111.099 13900,-103.2 13740.2543,-93.5068 13699.866,-102.6493 13540,-95.2 13293.4683,-83.7123 13001.9446,-60.1206 12866.8008,-48.6099"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="12866.8221,-45.0991 12856.5605,-47.7353 12866.2263,-52.0737 12866.8221,-45.0991"/>
 </a>
@@ -5520,7 +5520,7 @@
 <!-- bytes.TrimSpace -->
 <g id="node114" class="node">
 <title>bytes.TrimSpace</title>
-<g id="a_node114"><a xlink:title="bytes.TrimSpace | defined in bytes.go:1104">
+<g id="a_node114"><a xlink:title="bytes.TrimSpace | defined in bytes.go:1111">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M4890.9218,-176.2C4890.9218,-176.2 4829.0782,-176.2 4829.0782,-176.2 4823.0782,-176.2 4817.0782,-170.2 4817.0782,-164.2 4817.0782,-164.2 4817.0782,-152.2 4817.0782,-152.2 4817.0782,-146.2 4823.0782,-140.2 4829.0782,-140.2 4829.0782,-140.2 4890.9218,-140.2 4890.9218,-140.2 4896.9218,-140.2 4902.9218,-146.2 4902.9218,-152.2 4902.9218,-152.2 4902.9218,-164.2 4902.9218,-164.2 4902.9218,-170.2 4896.9218,-176.2 4890.9218,-176.2"/>
 <text text-anchor="middle" x="4860" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">TrimSpace</text>
 </a>
@@ -5592,7 +5592,7 @@
 <!-- strings.Map -->
 <g id="node245" class="node">
 <title>strings.Map</title>
-<g id="a_node245"><a xlink:title="strings.Map | defined in strings.go:532">
+<g id="a_node245"><a xlink:title="strings.Map | defined in strings.go:513">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M6326,-176.2C6326,-176.2 6296,-176.2 6296,-176.2 6290,-176.2 6284,-170.2 6284,-164.2 6284,-164.2 6284,-152.2 6284,-152.2 6284,-146.2 6290,-140.2 6296,-140.2 6296,-140.2 6326,-140.2 6326,-140.2 6332,-140.2 6338,-146.2 6338,-152.2 6338,-152.2 6338,-164.2 6338,-164.2 6338,-170.2 6332,-176.2 6326,-176.2"/>
 <text text-anchor="middle" x="6311" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Map</text>
 </a>
@@ -5765,7 +5765,7 @@
 <!-- context.Background -->
 <g id="node115" class="node">
 <title>context.Background</title>
-<g id="a_node115"><a xlink:title="context.Background | defined in context.go:215">
+<g id="a_node115"><a xlink:title="context.Background | defined in context.go:216">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M1815.4274,-292.4C1815.4274,-292.4 1746.5726,-292.4 1746.5726,-292.4 1740.5726,-292.4 1734.5726,-286.4 1734.5726,-280.4 1734.5726,-280.4 1734.5726,-268.4 1734.5726,-268.4 1734.5726,-262.4 1740.5726,-256.4 1746.5726,-256.4 1746.5726,-256.4 1815.4274,-256.4 1815.4274,-256.4 1821.4274,-256.4 1827.4274,-262.4 1827.4274,-268.4 1827.4274,-268.4 1827.4274,-280.4 1827.4274,-280.4 1827.4274,-286.4 1821.4274,-292.4 1815.4274,-292.4"/>
 <text text-anchor="middle" x="1781" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">Background</text>
 </a>
@@ -5974,7 +5974,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/host.WaitObservations -->
 <g id="node165" class="node">
 <title>github.com/jagottsicher/switchboard/internal/host.WaitObservations</title>
-<g id="a_node165"><a xlink:title="github.com/jagottsicher/switchboard/internal/host.WaitObservations | defined in local.go:113">
+<g id="a_node165"><a xlink:title="github.com/jagottsicher/switchboard/internal/host.WaitObservations | defined in local.go:114">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M644.5772,-176.2C644.5772,-176.2 543.4228,-176.2 543.4228,-176.2 537.4228,-176.2 531.4228,-170.2 531.4228,-164.2 531.4228,-164.2 531.4228,-152.2 531.4228,-152.2 531.4228,-146.2 537.4228,-140.2 543.4228,-140.2 543.4228,-140.2 644.5772,-140.2 644.5772,-140.2 650.5772,-140.2 656.5772,-146.2 656.5772,-152.2 656.5772,-152.2 656.5772,-164.2 656.5772,-164.2 656.5772,-170.2 650.5772,-176.2 644.5772,-176.2"/>
 <text text-anchor="middle" x="594" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">WaitObservations</text>
 </a>
@@ -6073,7 +6073,7 @@
 <!-- net.Listen -->
 <g id="node211" class="node">
 <title>net.Listen</title>
-<g id="a_node211"><a xlink:title="net.Listen | defined in dial.go:987">
+<g id="a_node211"><a xlink:title="net.Listen | defined in dial.go:970">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M1567.493,-292.4C1567.493,-292.4 1532.507,-292.4 1532.507,-292.4 1526.507,-292.4 1520.507,-286.4 1520.507,-280.4 1520.507,-280.4 1520.507,-268.4 1520.507,-268.4 1520.507,-262.4 1526.507,-256.4 1532.507,-256.4 1532.507,-256.4 1567.493,-256.4 1567.493,-256.4 1573.493,-256.4 1579.493,-262.4 1579.493,-268.4 1579.493,-268.4 1579.493,-280.4 1579.493,-280.4 1579.493,-286.4 1573.493,-292.4 1567.493,-292.4"/>
 <text text-anchor="middle" x="1550" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">Listen</text>
 </a>
@@ -6109,7 +6109,7 @@
 <!-- os.Getpid -->
 <g id="node218" class="node">
 <title>os.Getpid</title>
-<g id="a_node218"><a xlink:title="os.Getpid | defined in exec.go:239">
+<g id="a_node218"><a xlink:title="os.Getpid | defined in exec.go:240">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M3533.1025,-176.2C3533.1025,-176.2 3494.8975,-176.2 3494.8975,-176.2 3488.8975,-176.2 3482.8975,-170.2 3482.8975,-164.2 3482.8975,-164.2 3482.8975,-152.2 3482.8975,-152.2 3482.8975,-146.2 3488.8975,-140.2 3494.8975,-140.2 3494.8975,-140.2 3533.1025,-140.2 3533.1025,-140.2 3539.1025,-140.2 3545.1025,-146.2 3545.1025,-152.2 3545.1025,-152.2 3545.1025,-164.2 3545.1025,-164.2 3545.1025,-170.2 3539.1025,-176.2 3533.1025,-176.2"/>
 <text text-anchor="middle" x="3514" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Getpid</text>
 </a>
@@ -6127,7 +6127,7 @@
 <!-- os/signal.NotifyContext -->
 <g id="node226" class="node">
 <title>os/signal.NotifyContext</title>
-<g id="a_node226"><a xlink:title="os/signal.NotifyContext | defined in signal.go:281">
+<g id="a_node226"><a xlink:title="os/signal.NotifyContext | defined in signal.go:293">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M1697.3809,-292.4C1697.3809,-292.4 1616.6191,-292.4 1616.6191,-292.4 1610.6191,-292.4 1604.6191,-286.4 1604.6191,-280.4 1604.6191,-280.4 1604.6191,-268.4 1604.6191,-268.4 1604.6191,-262.4 1610.6191,-256.4 1616.6191,-256.4 1616.6191,-256.4 1697.3809,-256.4 1697.3809,-256.4 1703.3809,-256.4 1709.3809,-262.4 1709.3809,-268.4 1709.3809,-268.4 1709.3809,-280.4 1709.3809,-280.4 1709.3809,-286.4 1703.3809,-292.4 1697.3809,-292.4"/>
 <text text-anchor="middle" x="1657" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">NotifyContext</text>
 </a>
@@ -6163,7 +6163,7 @@
 <!-- (*time.Ticker).Stop -->
 <g id="node256" class="node">
 <title>(*time.Ticker).Stop</title>
-<g id="a_node256"><a xlink:title="(*time.Ticker).Stop | defined in tick.go:52">
+<g id="a_node256"><a xlink:title="(*time.Ticker).Stop | defined in tick.go:53">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5723.0274,-176.2C5723.0274,-176.2 5640.9726,-176.2 5640.9726,-176.2 5634.9726,-176.2 5628.9726,-170.2 5628.9726,-164.2 5628.9726,-164.2 5628.9726,-152.2 5628.9726,-152.2 5628.9726,-146.2 5634.9726,-140.2 5640.9726,-140.2 5640.9726,-140.2 5723.0274,-140.2 5723.0274,-140.2 5729.0274,-140.2 5735.0274,-146.2 5735.0274,-152.2 5735.0274,-152.2 5735.0274,-164.2 5735.0274,-164.2 5735.0274,-170.2 5729.0274,-176.2 5723.0274,-176.2"/>
 <text text-anchor="middle" x="5682" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">(*Ticker).Stop</text>
 </a>
@@ -6435,7 +6435,7 @@
 <!-- strings.SplitAfter -->
 <g id="node250" class="node">
 <title>strings.SplitAfter</title>
-<g id="a_node250"><a xlink:title="strings.SplitAfter | defined in strings.go:373">
+<g id="a_node250"><a xlink:title="strings.SplitAfter | defined in strings.go:354">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7610.9874,-176.2C7610.9874,-176.2 7555.0126,-176.2 7555.0126,-176.2 7549.0126,-176.2 7543.0126,-170.2 7543.0126,-164.2 7543.0126,-164.2 7543.0126,-152.2 7543.0126,-152.2 7543.0126,-146.2 7549.0126,-140.2 7555.0126,-140.2 7555.0126,-140.2 7610.9874,-140.2 7610.9874,-140.2 7616.9874,-140.2 7622.9874,-146.2 7622.9874,-152.2 7622.9874,-152.2 7622.9874,-164.2 7622.9874,-164.2 7622.9874,-170.2 7616.9874,-176.2 7610.9874,-176.2"/>
 <text text-anchor="middle" x="7583" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">SplitAfter</text>
 </a>
