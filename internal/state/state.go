@@ -151,7 +151,10 @@ func Open(dir string) (*Store, error) {
 			return nil, err
 		}
 	}
-	for _, d := range []string{dir, filepath.Join(dir, "sessions"), filepath.Join(dir, "events"), filepath.Join(dir, "accounts")} {
+	for _, d := range []string{
+		dir, filepath.Join(dir, "sessions"), filepath.Join(dir, "events"), filepath.Join(dir, "accounts"),
+		filepath.Join(dir, "activity"),
+	} {
 		if err := os.MkdirAll(d, 0o700); err != nil {
 			return nil, err
 		}
@@ -177,6 +180,10 @@ func (s *Store) lockPath(session string) string {
 
 func (s *Store) eventsPath(session string) string {
 	return filepath.Join(s.dir, "events", fileName(session)+".jsonl")
+}
+
+func (s *Store) activityPath(session string) string {
+	return filepath.Join(s.dir, "activity", fileName(session)+".json")
 }
 
 // Get returns the record of session. ok is false if there is none.
@@ -205,6 +212,45 @@ func (s *Store) Update(session string, fn func(*Record)) (Record, error) {
 func (s *Store) Annotate(session string, fn func(*Record) bool) error {
 	_, err := s.update(session, fn, false)
 	return err
+}
+
+// Activity is the generic "the screen changed" signal for a session, kept apart from Record so
+// that recording it can never affect a session's reported status: unlike Record, it is written
+// for every screen switchboard reads, not only for sessions a hook or notify knows about, and a
+// plain screen session must stay without a Record (Info.Agent nil) so that IsAgent and Rank treat
+// it as a non-agent.
+type Activity struct {
+	// Hash identifies the screen content last seen, only to notice a change; empty if never
+	// computed.
+	Hash string `json:"hash,omitempty"`
+	// At is when the content was last seen to change.
+	At time.Time `json:"at,omitzero"`
+}
+
+// GetActivity returns the activity record of session. ok is false if there is none.
+func (s *Store) GetActivity(session string) (act Activity, ok bool, err error) {
+	data, err := os.ReadFile(s.activityPath(session))
+	if errors.Is(err, fs.ErrNotExist) {
+		return Activity{}, false, nil
+	}
+	if err != nil {
+		return Activity{}, false, err
+	}
+	if err := json.Unmarshal(data, &act); err != nil {
+		return Activity{}, false, fmt.Errorf("%s: %w", s.activityPath(session), err)
+	}
+	return act, true, nil
+}
+
+// SetActivity writes the activity record of session. No lock is taken: only listings write this,
+// each with its own idea of the current hash, so the worst a race can do is leave the hash of a
+// moment ago, which only means the session's place in the sort briefly lags, never a wrong status.
+func (s *Store) SetActivity(session string, act Activity) error {
+	data, err := json.Marshal(act)
+	if err != nil {
+		return err
+	}
+	return writeAtomic(s.activityPath(session), data)
 }
 
 // lock takes the lock of a session, which hook processes running at the same time share, and
@@ -289,11 +335,21 @@ func (s *Store) prune(session string, before time.Time) error {
 		return err
 	}
 	defer unlock()
-	if info, err := os.Stat(s.recordPath(session)); err == nil && !before.IsZero() && !info.ModTime().Before(before) {
-		return nil
+	// A session with no record still has an activity file (see SetActivity); either one written
+	// at or after before means a session that may have started after the listing that is pruning
+	// was taken, so neither file is removed.
+	if !before.IsZero() {
+		for _, p := range []string{s.recordPath(session), s.activityPath(session)} {
+			if info, err := os.Stat(p); err == nil && !info.ModTime().Before(before) {
+				return nil
+			}
+		}
 	}
 	var errs []error
-	for _, p := range []string{s.recordPath(session), s.lockPath(session), s.eventsPath(session), s.eventsPath(session) + ".1"} {
+	for _, p := range []string{
+		s.recordPath(session), s.lockPath(session), s.eventsPath(session), s.eventsPath(session) + ".1",
+		s.activityPath(session),
+	} {
 		if err := os.Remove(p); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			errs = append(errs, err)
 		}
@@ -533,7 +589,18 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) error {
 	if err != nil {
 		return err
 	}
+	// A plain screen session has an activity file (see SetActivity) but never a record, so it
+	// is pruned from here too, not only from the sessions a record exists for.
+	activity, err := s.activitySessions()
+	if err != nil {
+		return err
+	}
 	var errs []error
+	for session := range activity {
+		if _, ok := recs[session]; !ok {
+			recs[session] = Record{}
+		}
+	}
 	for session, rec := range recs {
 		if alive[session] || (!before.IsZero() && !rec.UpdatedAt.Before(before)) {
 			continue
@@ -544,6 +611,26 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) error {
 	}
 	errs = append(errs, s.pruneSendLocks(alive, before))
 	return errors.Join(errs...)
+}
+
+// activitySessions returns the sessions that have an activity file, by the same name-escaping as
+// the sessions directory.
+func (s *Store) activitySessions() (map[string]bool, error) {
+	entries, err := os.ReadDir(filepath.Join(s.dir, "activity"))
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]bool{}
+	for _, e := range entries {
+		name, ok := strings.CutSuffix(e.Name(), ".json")
+		if !ok || strings.HasPrefix(name, ".") {
+			continue
+		}
+		if session, err := url.PathUnescape(name); err == nil {
+			out[session] = true
+		}
+	}
+	return out, nil
 }
 
 // pruneSendLocks removes the send locks (see screen.Stuff) of sessions that are not in alive.

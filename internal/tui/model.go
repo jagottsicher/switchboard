@@ -111,6 +111,9 @@ type Model struct {
 	answering answerState // the dialog being answered
 	peek      peekState   // the screen of the selected session in the lower part
 	colors    bool        // read screens with their colors
+	// groupByHost sorts the list by host before recency, as switchboard did before 0.12.1; the
+	// config setting overview.group_by_host.
+	groupByHost bool
 	// showHistory makes the lower part show the history of the session instead of its screen.
 	showHistory bool
 	// showMessages makes it show the messages the session sent and received instead.

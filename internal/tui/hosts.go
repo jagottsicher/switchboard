@@ -66,7 +66,7 @@ func (m *Model) merge() {
 	for _, h := range m.hosts {
 		m.all = append(m.all, m.byHost[h]...)
 	}
-	sessions.Sort(m.all)
+	sessions.Sort(m.all, m.groupByHost)
 	m.overlap = findOverlaps(m.all, m.shortLabel)
 }
 

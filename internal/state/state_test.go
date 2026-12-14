@@ -129,6 +129,58 @@ func TestPruneRemovesOnlyGoneSessions(t *testing.T) {
 	}
 }
 
+func TestActivityRoundtrip(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := s.GetActivity("1.x"); ok || err != nil {
+		t.Fatalf("GetActivity on an empty store = %v, %v", ok, err)
+	}
+	at := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	if err := s.SetActivity("1.x", Activity{Hash: "abc", At: at}); err != nil {
+		t.Fatal(err)
+	}
+	act, ok, err := s.GetActivity("1.x")
+	if err != nil || !ok || act.Hash != "abc" || !act.At.Equal(at) {
+		t.Errorf("GetActivity() = %+v, %v, %v", act, ok, err)
+	}
+}
+
+func TestPruneRemovesActivityOfAGoneSessionWithoutARecord(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A plain session switchboard never saw a hook or notify call for has activity but no record.
+	if err := s.SetActivity("2.gone", Activity{Hash: "x", At: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Prune(map[string]bool{}, time.Time{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := s.GetActivity("2.gone"); ok {
+		t.Error("activity of the gone session was not pruned")
+	}
+}
+
+func TestPruneKeepsActivityNewerThanTheListing(t *testing.T) {
+	listed := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetActivity("1.new", Activity{Hash: "x", At: listed.Add(time.Second)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Prune(map[string]bool{}, listed); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := s.GetActivity("1.new"); !ok {
+		t.Error("activity written after the listing started was pruned")
+	}
+}
+
 func TestAppendEventRotates(t *testing.T) {
 	s, err := Open(t.TempDir())
 	if err != nil {

@@ -4,6 +4,7 @@ package sessions
 
 import (
 	"fmt"
+	"hash/fnv"
 	"sort"
 	"strconv"
 	"strings"
@@ -29,6 +30,10 @@ type Info struct {
 	Message  string         `json:"message,omitempty"`
 	// Git is the git state of the session's working directory, when that is in a repository.
 	Git *gitinfo.Info `json:"git,omitempty"`
+	// Active is when the session's screen was last seen to change, used to order sessions of the
+	// same Rank (see Sort). It comes from the generic activity file (state.Store.GetActivity), not
+	// from Agent, so it is available for a plain session too, not only for one with a record.
+	Active time.Time `json:"active,omitzero"`
 }
 
 // IsAgent reports whether the session is known to run an agent.
@@ -103,16 +108,19 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		}
 		infos = append(infos, info)
 	}
-	var detected []*detect.Result
+	var reads []screenRead
 	if opts.Detect {
-		detected = detectAll(infos, opts.Self)
+		reads = detectAll(infos, opts.Self)
 	}
 	for i := range infos {
 		var d *detect.Result
-		if detected != nil {
-			d = detected[i]
+		if reads != nil {
+			d = reads[i].detected
 		}
 		resolve(&infos[i], d)
+	}
+	if reads != nil {
+		recordActivity(store, infos, reads, listed)
 	}
 	// Pruning only follows a successful screen -ls, so a broken screen setup never wipes state.
 	// Records written after the listing started belong to sessions that may be too new for it.
@@ -122,14 +130,24 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 			warn = fmt.Errorf("cleaning up old state: %w", err)
 		}
 	}
-	Sort(infos)
+	Sort(infos, false)
 	return Listing{Sessions: infos, Warn: warn}, nil
 }
 
-// detectAll reads the visible screen of every live session and runs the detector on it. Read
-// errors only mean that nothing is detected for that session.
-func detectAll(infos []Info, self string) []*detect.Result {
-	out := make([]*detect.Result, len(infos))
+// screenRead is what reading one session's screen found: the agent detection, if any, and the
+// hash of the screen content for the generic activity signal (see recordActivity). ok is false
+// when the screen could not be read, in which case neither field means anything.
+type screenRead struct {
+	detected *detect.Result
+	hash     string
+	ok       bool
+}
+
+// detectAll reads the visible screen of every live session, runs the detector on it and hashes
+// its content. Read errors only mean that nothing is detected and no activity recorded for that
+// session.
+func detectAll(infos []Info, self string) []screenRead {
+	out := make([]screenRead, len(infos))
 	sem := make(chan struct{}, parallelReads)
 	var wg sync.WaitGroup
 	for i, info := range infos {
@@ -145,13 +163,56 @@ func detectAll(infos []Info, self string) []*detect.Result {
 			if err != nil {
 				return
 			}
+			out[i] = screenRead{hash: hashLines(lines), ok: true}
 			if r, ok := detect.Detect(lines); ok {
-				out[i] = &r
+				out[i].detected = &r
 			}
 		}()
 	}
 	wg.Wait()
 	return out
+}
+
+// hashLines hashes the visible screen, only to notice when it changes; not a cryptographic hash.
+func hashLines(lines []string) string {
+	h := fnv.New64a()
+	for _, l := range lines {
+		h.Write([]byte(l))
+		h.Write([]byte{'\n'})
+	}
+	return strconv.FormatUint(h.Sum64(), 16)
+}
+
+// recordActivity stamps infos[i].Active for every successfully read session, from the stored
+// activity file if its hash still matches the screen, or else from listed, the time this Collect
+// run started: every session that changed in the same run gets the same timestamp, rather than
+// each its own fraction of a second apart, so that sessions whose screen changes on every poll
+// (top, tail -f, a streaming agent) tie against each other in Sort instead of swapping places. A
+// write failure is not fatal: the session just sorts as if it had not changed this time.
+//
+// A read that failed this time, such as a session skipped as dead or self, or a screen that could
+// not be read, still gets the stamp of the last successful read, so a passing hiccup does not
+// drop a session to the bottom of its group; it is just not updated.
+func recordActivity(store *state.Store, infos []Info, reads []screenRead, listed time.Time) {
+	for i := range infos {
+		r := reads[i]
+		id := infos[i].ID
+		prev, found, err := store.GetActivity(id)
+		if !r.ok {
+			if err == nil && found {
+				infos[i].Active = prev.At
+			}
+			continue
+		}
+		if err == nil && found && prev.Hash == r.hash {
+			infos[i].Active = prev.At
+			continue
+		}
+		if err := store.SetActivity(id, state.Activity{Hash: r.hash, At: listed}); err != nil {
+			continue
+		}
+		infos[i].Active = listed
+	}
 }
 
 // resolve sets Status, Message and Detected of info from the stored record and what the screen
@@ -199,18 +260,49 @@ func resolve(info *Info, d *detect.Result) {
 	}
 }
 
-// Sort orders sessions by Rank, then by host (this machine first) and ID.
-func Sort(infos []Info) {
+// Sort orders sessions by Rank, then, within the same Rank, by how recently they changed, most
+// recent first. groupByHost instead sorts by host (this machine first) and ID there, as
+// switchboard did before 0.12.1; the config setting overview.group_by_host offers it to whoever
+// preferred that order.
+func Sort(infos []Info, groupByHost bool) {
 	sort.SliceStable(infos, func(i, j int) bool {
 		ri, rj := Rank(infos[i]), Rank(infos[j])
 		if ri != rj {
 			return ri < rj
+		}
+		if !groupByHost {
+			bi, bj := activityBucket(infos[i]), activityBucket(infos[j])
+			if bi != bj {
+				return bi > bj
+			}
 		}
 		if infos[i].Host != infos[j].Host {
 			return infos[i].Host < infos[j].Host
 		}
 		return infos[i].ID < infos[j].ID
 	})
+}
+
+// activityBucketSize coarsens the timestamps Sort compares, so that two sessions which both
+// change on every poll (top, tail -f, a streaming agent) tie instead of swapping places between
+// one poll and the next.
+const activityBucketSize = 10 * time.Second
+
+// activityBucket is when s last changed, coarsened to activityBucketSize. An agent with a status
+// report uses StatusSince, the moment its current status began -- in particular when an idle
+// agent finished its turn -- rather than Active, which keeps changing while it works and would
+// otherwise reorder idle agents again about a minute later, when the hook-driven idle_prompt
+// notification arrives. A plain session, or an agent known only from its screen, has no
+// StatusSince and falls back to Active.
+func activityBucket(s Info) int64 {
+	t := s.Active
+	if s.Agent != nil && !s.Agent.StatusSince.IsZero() {
+		t = s.Agent.StatusSince
+	}
+	if t.IsZero() {
+		return 0
+	}
+	return t.Unix() / int64(activityBucketSize/time.Second)
 }
 
 // Key identifies a session across hosts: "host:ID", or the ID alone on this machine.

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 573337566b73cfb506f5041f61b08ffa326972f7. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -284,7 +284,7 @@ alias swb=switchboard                                        # interactive shell
 
 ### 配置文件
 
-switchboard 无需任何配置即可工作。它的设置放在 `~/.config/switchboard/config.toml`（或 `$XDG_CONFIG_HOME/switchboard/config.toml`）中。总览第一次启动时会创建这个文件及其目录，所有设置都以注释形式作为示例写在里面，你只需删掉所需设置前面的 `#`。已有的文件它绝不会修改。apt 和 rpm 软件包会把同一个文件安装为 `/usr/share/doc/switchboard/config.example.toml`，压缩包中则以 `config.example.toml` 提供。软件包无法自行创建这个文件，因为它是为整台机器安装的，而不是为某个用户。
+switchboard 无需任何配置即可工作。它的设置放在 `~/.config/switchboard/config.toml`（或 `$XDG_CONFIG_HOME/switchboard/config.toml`）中。总览第一次启动时会创建这个文件及其目录，所有设置都以注释形式作为示例写在里面，你只需删掉所需设置前面的 `#`。已有的文件它绝不会修改。apt 和 rpm 软件包会把同一个文件安装为 `/usr/share/doc/switchboard-tui/config.example.toml`，压缩包中则以 `config.example.toml` 提供。软件包无法自行创建这个文件，因为它是为整台机器安装的，而不是为某个用户。
 
 ## 快速开始
 
@@ -300,7 +300,7 @@ switchboard                                              # open the overview
 
 ## 交互式总览
 
-不带命令运行 `switchboard`（或 `swb`）即可打开总览。上半部分列出本机以及[已配置主机](#多台主机)上的所有 screen 会话，等待输入的智能体排在最上面。下半部分带颜色地显示所选会话的屏幕，并实时跟随。当你用 `PgUp` 向回滚动时，它会暂停，不带颜色地一直显示同样的行，直到你再次滚动到底部或按下 `esc`。视图的标题行还会显示所选智能体账户的[用量限额](#用量限额)。列表最多占终端的五分之二，会话更多时可以滚动；其余空间留给屏幕显示。总览每两秒刷新一次。
+不带命令运行 `switchboard`（或 `swb`）即可打开总览。上半部分列出本机以及[已配置主机](#多台主机)上的所有 screen 会话，不分主机混在一起，等待输入的智能体排在最上面，然后是正在工作和空闲的，没有智能体的 screen 会话排在最后。在这些分组内部，最近变化的排在前面：对智能体来说是状态上次变化的时间，对没有智能体的会话来说是屏幕上次可见变化的时间。`overview.group_by_host`（见[配置文件](#配置文件)）改为按主机排序，就像 0.12.1 之前的 switchboard 那样；`switchboard list` 遵循同一设置。下半部分带颜色地显示所选会话的屏幕，并实时跟随。当你用 `PgUp` 向回滚动时，它会暂停，不带颜色地一直显示同样的行，直到你再次滚动到底部或按下 `esc`。视图的标题行还会显示所选智能体账户的[用量限额](#用量限额)。列表最多占终端的五分之二，会话更多时可以滚动；其余空间留给屏幕显示。总览每两秒刷新一次。
 
 | 按键 | 操作 |
 |---|---|
