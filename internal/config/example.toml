@@ -40,9 +40,10 @@
 #command = "claude --resume"
 #env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
 
-# How the overview shows the selected session.
+# How the overview shows the selected session and sorts the list.
 #[overview]
 #colors = true                         # with its colors; this is the default
+#group_by_host = false                 # sort by host instead of recency; this is the default
 
 # The SSH server for guests (switchboard serve --ssh).
 #[guests]

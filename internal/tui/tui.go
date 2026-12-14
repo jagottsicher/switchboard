@@ -80,6 +80,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 		m.start.dir = wd
 	}
 	m.colors = cfg.Overview.ColorsOn()
+	m.groupByHost = cfg.Overview.GroupByHostOn()
 	// Relay-only hosts take part in the relay but are not shown.
 	relayOnly := host.RelayOnlyFromConfig(cfg)
 	if cfg.Talk.RelayOn() && len(hosts)+len(relayOnly) > 0 {

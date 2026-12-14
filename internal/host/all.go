@@ -53,8 +53,9 @@ type Problem struct {
 	Warn bool
 }
 
-// ListAll lists the sessions of all hosts at the same time and sorts them together.
-func ListAll(hosts []Host) ([]sessions.Info, []Problem) {
+// ListAll lists the sessions of all hosts at the same time and sorts them together. groupByHost
+// is the overview.group_by_host setting; see sessions.Sort.
+func ListAll(hosts []Host, groupByHost bool) ([]sessions.Info, []Problem) {
 	type result struct {
 		list sessions.Listing
 		err  error
@@ -83,6 +84,6 @@ func ListAll(hosts []Host) ([]sessions.Info, []Problem) {
 		}
 		all = append(all, r.list.Sessions...)
 	}
-	sessions.Sort(all)
+	sessions.Sort(all, groupByHost)
 	return all, problems
 }

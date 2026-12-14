@@ -38,7 +38,11 @@ func newListCmd() *cobra.Command {
 				return err
 			}
 			defer closeAll(hosts)
-			infos, problems := host.ListAll(hosts)
+			cfg, err := config.Load()
+			if err != nil {
+				return err
+			}
+			infos, problems := host.ListAll(hosts, cfg.Overview.GroupByHostOn())
 			failed := 0
 			for _, p := range problems {
 				if p.Warn {

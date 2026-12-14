@@ -136,10 +136,18 @@ type Overview struct {
 	// Colors shows the screen of the selected session with its colors; a pointer, so that a
 	// missing value means the default, true.
 	Colors *bool `toml:"colors"`
+	// GroupByHost sorts the list by host (this machine first), then by session ID, as switchboard
+	// sorted before 0.12.1, instead of by how recently a session changed. false is the default, so
+	// a plain bool is enough here, unlike Colors above.
+	GroupByHost bool `toml:"group_by_host"`
 }
 
 // ColorsOn reports whether screens are shown with their colors.
 func (o Overview) ColorsOn() bool { return o.Colors == nil || *o.Colors }
+
+// GroupByHostOn reports whether the list is grouped by host instead of sorted by recency. Also
+// used by the list command, not only the interactive overview.
+func (o Overview) GroupByHostOn() bool { return o.GroupByHost }
 
 // DefaultGuestsListen is where the SSH server for guests listens unless configured otherwise.
 const DefaultGuestsListen = ":2222"

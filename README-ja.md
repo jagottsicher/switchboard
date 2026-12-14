@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 573337566b73cfb506f5041f61b08ffa326972f7. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -266,7 +266,7 @@ alias swb=switchboard                                        # interactive shell
 
 ### 設定ファイル
 
-switchboard は設定なしでも動作します。設定は `~/.config/switchboard/config.toml`（または `$XDG_CONFIG_HOME/switchboard/config.toml`）に書きます。オーバービューは初回起動時にこのファイルとディレクトリを作成し、すべての設定を例としてコメントアウトした状態で書き込みます。必要な行の先頭の `#` を消すだけで使えます。既存のファイルを変更することはありません。apt と rpm のパッケージは同じファイルを `/usr/share/doc/switchboard/config.example.toml` としてインストールし、アーカイブには `config.example.toml` として含まれています。パッケージはユーザーごとではなくマシン全体にインストールされるため、このファイルを自分で作成することはできません。
+switchboard は設定なしでも動作します。設定は `~/.config/switchboard/config.toml`（または `$XDG_CONFIG_HOME/switchboard/config.toml`）に書きます。オーバービューは初回起動時にこのファイルとディレクトリを作成し、すべての設定を例としてコメントアウトした状態で書き込みます。必要な行の先頭の `#` を消すだけで使えます。既存のファイルを変更することはありません。apt と rpm のパッケージは同じファイルを `/usr/share/doc/switchboard-tui/config.example.toml` としてインストールし、アーカイブには `config.example.toml` として含まれています。パッケージはユーザーごとではなくマシン全体にインストールされるため、このファイルを自分で作成することはできません。
 
 ## クイックスタート
 
@@ -282,7 +282,7 @@ switchboard                                              # open the overview
 
 ## 対話型オーバービュー
 
-コマンドを付けずに `switchboard`(または `swb`)を実行すると、オーバービューが開きます。上部には、このマシンと[設定済みのホスト](#複数のホスト)のすべての screen セッションが一覧表示され、入力を待っているエージェントが先頭に来ます。下部には、選択したセッションの画面が色付きで表示され、ライブで追従します。`PgUp` で遡っている間は追従が一時停止し、最後までスクロールし直すか `esc` を押すまで、同じ行を色なしで表示し続けます。ビューのタイトル行には、選択したエージェントのアカウントの[使用量上限](#使用量の上限)も表示されます。リストはターミナルの最大 5 分の 2 を占め、セッションがそれより多いときはスクロールします。残りは画面表示のために空けておかれます。オーバービューは 2 秒ごとに更新されます。
+コマンドを付けずに `switchboard`(または `swb`)を実行すると、オーバービューが開きます。上部には、このマシンと[設定済みのホスト](#複数のホスト)のすべての screen セッションが、ホストの区別なく混ざり合って一覧表示され、入力を待っているエージェントが先頭に来て、次に作業中、アイドルの順になり、エージェントのいない screen セッションは最後です。これらの各グループの中では、最も最近変化したものが先頭に来ます。エージェントの場合はステータスが最後に変わった時刻、エージェントのいないセッションの場合は画面が最後に見た目で変化した時刻です。`overview.group_by_host`([設定ファイル](#設定ファイル)参照)を設定すると、0.12.1 より前の switchboard と同じように、代わりにホストでソートします。`switchboard list` も同じ設定に従います。下部には、選択したセッションの画面が色付きで表示され、ライブで追従します。`PgUp` で遡っている間は追従が一時停止し、最後までスクロールし直すか `esc` を押すまで、同じ行を色なしで表示し続けます。ビューのタイトル行には、選択したエージェントのアカウントの[使用量上限](#使用量の上限)も表示されます。リストはターミナルの最大 5 分の 2 を占め、セッションがそれより多いときはスクロールします。残りは画面表示のために空けておかれます。オーバービューは 2 秒ごとに更新されます。
 
 | キー | 操作 |
 |---|---|

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 573337566b73cfb506f5041f61b08ffa326972f7. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -380,7 +380,7 @@ alias swb=switchboard                                        # interactive shell
 switchboard는 설정 없이도 동작합니다. 설정은 `~/.config/switchboard/config.toml`(또는
 `$XDG_CONFIG_HOME/switchboard/config.toml`)에 둡니다. 개요 화면은 처음 시작할 때 이 파일과 디렉터리를
 만들며, 모든 설정을 예시로 주석 처리해 두므로 필요한 줄 앞의 `#`만 지우면 됩니다. 이미 있는 파일은 절대
-바꾸지 않습니다. apt와 rpm 패키지는 같은 파일을 `/usr/share/doc/switchboard/config.example.toml`로
+바꾸지 않습니다. apt와 rpm 패키지는 같은 파일을 `/usr/share/doc/switchboard-tui/config.example.toml`로
 설치하고, 압축 파일에는 `config.example.toml`로 들어 있습니다. 패키지는 한 사용자가 아니라 머신 전체에
 설치되므로 이 파일을 직접 만들 수 없습니다.
 
@@ -400,8 +400,12 @@ switchboard                                              # open the overview
 ## 대화형 개요 화면
 
 명령 없이 `switchboard`(또는 `swb`)를 실행하면 개요 화면이 열립니다. 위쪽에는 이 머신과
-[설정된 호스트](#여러-호스트)의 모든 screen 세션이 나열되며, 입력을 기다리는 에이전트가 맨 위에 옵니다. 아래쪽은
-선택한 세션의 화면을 색상과 함께 보여 주며 실시간으로 따라갑니다. `PgUp`으로 위로 스크롤하는 동안에는 갱신을
+[설정된 호스트](#여러-호스트)의 모든 screen 세션이 호스트 구분 없이 섞여서 나열되며, 입력을 기다리는
+에이전트가 맨 위에 오고, 그다음 작업 중인 것과 유휴 상태인 것, 에이전트가 없는 screen 세션이 맨 뒤에 옵니다.
+이들 각 그룹 안에서는 가장 최근에 바뀐 것이 먼저 옵니다: 에이전트는 상태가 마지막으로 바뀐 시점, 에이전트가
+없는 세션은 화면이 마지막으로 눈에 띄게 바뀐 시점 기준입니다. `overview.group_by_host`([설정 파일](#설정-파일)
+참고)를 켜면 0.12.1 이전의 switchboard처럼 호스트 기준으로 정렬합니다. `switchboard list`도 같은 설정을
+따릅니다. 아래쪽은 선택한 세션의 화면을 색상과 함께 보여 주며 실시간으로 따라갑니다. `PgUp`으로 위로 스크롤하는 동안에는 갱신을
 멈추고 같은 줄을 색상 없이 계속 보여 주다가, 끝까지 다시 내려가거나 `esc`를 누르면 돌아옵니다. 이 화면의 제목
 줄에는 선택한 에이전트 계정의 [사용량 한도](#사용량-한도)도 표시됩니다. 목록은 터미널의 최대 5분의 2를
 차지하며 세션이 더 많으면 스크롤됩니다. 나머지 공간은 화면 표시를 위해 남겨 둡니다. 개요 화면은 2초마다
