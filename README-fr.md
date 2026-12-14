@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 573337566b73cfb506f5041f61b08ffa326972f7. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -434,7 +434,7 @@ switchboard fonctionne sans aucune configuration. Ses réglages se trouvent dans
 d'ensemble crée ce fichier et son répertoire au premier démarrage, avec tous les réglages en
 commentaire à titre d'exemple ; il suffit donc de retirer le `#` devant ce dont vous avez besoin.
 Elle ne modifie jamais un fichier existant. Les paquets apt et rpm installent le même fichier sous
-`/usr/share/doc/switchboard/config.example.toml`, et les archives le contiennent sous le nom
+`/usr/share/doc/switchboard-tui/config.example.toml`, et les archives le contiennent sous le nom
 `config.example.toml`. Un paquet ne peut pas créer le fichier lui-même, car il est installé pour
 toute la machine et non pour un utilisateur.
 
@@ -456,8 +456,15 @@ peuvent signaler leur statut via `switchboard notify`.
 ## Vue d'ensemble interactive
 
 Lancez `switchboard` (ou `swb`) sans commande pour ouvrir la vue d'ensemble. La partie supérieure
-liste toutes les sessions screen de cette machine et des [hôtes configurés](#plusieurs-hôtes), avec
-en tête les agents qui attendent une saisie. La partie inférieure montre l'écran de la session
+liste toutes les sessions screen de cette machine et des [hôtes configurés](#plusieurs-hôtes),
+mêlées sans distinction d'hôte, avec en tête les agents qui attendent une saisie, puis ceux qui
+travaillent et ceux inactifs, les sessions screen simples en dernier. Dans chacun de ces groupes,
+celle qui a changé le plus récemment vient en premier : pour un agent, le moment où son statut a
+changé pour la dernière fois ; pour une session simple, le moment où son écran a visiblement changé
+pour la dernière fois. `overview.group_by_host`, dans le [fichier de
+configuration](#fichier-de-configuration), trie par hôte à la place, comme le faisait switchboard
+avant 0.12.1 ; `switchboard list` suit le même réglage. La partie inférieure montre l'écran de la
+session
 sélectionnée avec ses couleurs et le suit en direct. Pendant que vous remontez dans l'historique
 avec `PgUp`, il se met en pause et continue d'afficher les mêmes lignes, sans couleurs, jusqu'à ce
 que vous redescendiez jusqu'à la fin ou appuyiez sur `esc`. La ligne de titre de la vue montre

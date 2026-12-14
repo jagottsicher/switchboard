@@ -402,7 +402,7 @@ switchboard works without any configuration. Its settings go into
 creates this file and its directory the first time it starts, with every setting commented out as
 an example, so you only remove the `#` in front of what you need. It never changes a file that is
 there. The apt and rpm packages install the same file as
-`/usr/share/doc/switchboard/config.example.toml`, and the archives contain it as
+`/usr/share/doc/switchboard-tui/config.example.toml`, and the archives contain it as
 `config.example.toml`. A package cannot create the file itself, because it is installed for the
 whole machine and not for one user.
 
@@ -424,8 +424,13 @@ report through `switchboard notify`.
 ## Interactive overview
 
 Run `switchboard` (or `swb`) without a command to open the overview. The upper part lists all
-screen sessions of this machine and of the [configured hosts](#several-hosts), with agents that
-wait for input at the top. The lower part shows the screen of the selected session with its
+screen sessions of this machine and of the [configured hosts](#several-hosts), mixed together
+regardless of host, with agents that wait for input at the top, then working and idle ones, plain
+screen sessions last. Within each of those groups, the one that changed most recently comes first:
+for an agent, when it last changed status; for a plain session, when its screen last visibly
+changed. `overview.group_by_host` in the [configuration file](#configuration-file) sorts by host
+instead, as switchboard did before 0.12.1; `switchboard list` follows the same setting. The lower
+part shows the screen of the selected session with its
 colors and follows it live. While you scroll it back with `PgUp`, it pauses and keeps showing the
 same lines, without colors, until you scroll down to the end again or press `esc`. The title line of the view also shows the [usage
 limits](#usage-limits) of the selected agent's account. The list takes at most two fifths of the

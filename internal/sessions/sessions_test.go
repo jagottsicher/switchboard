@@ -215,3 +215,157 @@ func TestCollectDetectsAgentsOnScreen(t *testing.T) {
 		}
 	}
 }
+
+func TestCollectStampsActivityOnFirstSightChangeAndRepeat(t *testing.T) {
+	store, err := state.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	fakeScreens(t, []screen.Session{{ID: "1.plain"}}, nil)
+	origReadScreen := readScreen
+	t.Cleanup(func() { readScreen = origReadScreen })
+	content := "first"
+	readScreen = func(string, int) ([]string, error) { return []string{content}, nil }
+	origNow := now
+	t.Cleanup(func() { now = origNow })
+
+	t1 := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	now = func() time.Time { return t1 }
+	list, err := Collect(store, Options{Detect: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !list.Sessions[0].Active.Equal(t1) {
+		t.Fatalf("first sight: Active = %v, want %v", list.Sessions[0].Active, t1)
+	}
+
+	t2 := t1.Add(10 * time.Second)
+	now = func() time.Time { return t2 }
+	if list, err = Collect(store, Options{Detect: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !list.Sessions[0].Active.Equal(t1) {
+		t.Fatalf("unchanged content: Active = %v, want still %v", list.Sessions[0].Active, t1)
+	}
+
+	content = "second"
+	t3 := t2.Add(10 * time.Second)
+	now = func() time.Time { return t3 }
+	if list, err = Collect(store, Options{Detect: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !list.Sessions[0].Active.Equal(t3) {
+		t.Fatalf("changed content: Active = %v, want %v", list.Sessions[0].Active, t3)
+	}
+}
+
+func TestCollectKeepsOldActivityStampWhenScreenReadFails(t *testing.T) {
+	store, err := state.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	fakeScreens(t, []screen.Session{{ID: "1.plain"}}, nil)
+	origReadScreen := readScreen
+	t.Cleanup(func() { readScreen = origReadScreen })
+	failing := false
+	readScreen = func(string, int) ([]string, error) {
+		if failing {
+			return nil, errors.New("boom")
+		}
+		return []string{"x"}, nil
+	}
+	origNow := now
+	t.Cleanup(func() { now = origNow })
+
+	t1 := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	now = func() time.Time { return t1 }
+	list, err := Collect(store, Options{Detect: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !list.Sessions[0].Active.Equal(t1) {
+		t.Fatalf("first sight: Active = %v, want %v", list.Sessions[0].Active, t1)
+	}
+
+	failing = true
+	now = func() time.Time { return t1.Add(time.Minute) }
+	if list, err = Collect(store, Options{Detect: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !list.Sessions[0].Active.Equal(t1) {
+		t.Fatalf("after a failed read: Active = %v, want the old stamp %v", list.Sessions[0].Active, t1)
+	}
+}
+
+func TestSortGroupByHostMatchesOldOrder(t *testing.T) {
+	infos := []Info{
+		{Session: screen.Session{ID: "2.b"}, Host: "zeta"},
+		{Session: screen.Session{ID: "1.a"}, Host: ""},
+		{Session: screen.Session{ID: "3.c"}, Host: "alpha"},
+	}
+	Sort(infos, true)
+	want := []string{"1.a", "3.c", "2.b"} // "" < "alpha" < "zeta"
+	for i, w := range want {
+		if infos[i].ID != w {
+			t.Fatalf("Sort(groupByHost=true) = %v, want order %v", ids(infos), want)
+		}
+	}
+}
+
+func TestSortOrdersByRecencyAcrossHostsIgnoringHost(t *testing.T) {
+	base := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	infos := []Info{
+		{Session: screen.Session{ID: "1.old"}, Host: "", Active: base},
+		{Session: screen.Session{ID: "2.new"}, Host: "zeta", Active: base.Add(time.Hour)},
+		{Session: screen.Session{ID: "3.mid"}, Host: "alpha", Active: base.Add(time.Minute)},
+	}
+	Sort(infos, false)
+	want := []string{"2.new", "3.mid", "1.old"}
+	for i, w := range want {
+		if infos[i].ID != w {
+			t.Fatalf("Sort(groupByHost=false) = %v, want order %v", ids(infos), want)
+		}
+	}
+}
+
+func TestSortIdleAgentUsesStatusSinceNotActive(t *testing.T) {
+	base := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	infos := []Info{
+		{
+			Session: screen.Session{ID: "1.justIdle"},
+			Status:  state.StatusIdle,
+			Agent:   &state.Record{Agent: true, Status: state.StatusIdle, StatusSince: base.Add(time.Hour)},
+			Active:  base, // the screen has not changed since well before it went idle
+		},
+		{
+			Session: screen.Session{ID: "2.idleAWhileAgo"},
+			Status:  state.StatusIdle,
+			Agent:   &state.Record{Agent: true, Status: state.StatusIdle, StatusSince: base},
+			Active:  base.Add(2 * time.Hour), // merely redrawn recently, not a real change of status
+		},
+	}
+	Sort(infos, false)
+	if infos[0].ID != "1.justIdle" {
+		t.Fatalf("Sort() = %v, want the more recently idle agent first by StatusSince, not Active", ids(infos))
+	}
+}
+
+func TestSortCoarsensActivityIntoBuckets(t *testing.T) {
+	base := time.Unix(1700000000, 0).UTC() // a bucket boundary (divisible by activityBucketSize)
+	infos := []Info{
+		{Session: screen.Session{ID: "2.b"}, Active: base.Add(7 * time.Second)}, // more recent, later ID
+		{Session: screen.Session{ID: "1.a"}, Active: base.Add(3 * time.Second)}, // less recent, earlier ID
+	}
+	Sort(infos, false)
+	if infos[0].ID != "1.a" {
+		t.Fatalf("Sort() = %v, want the close timestamps to tie and fall back to ID order", ids(infos))
+	}
+}
+
+func ids(infos []Info) []string {
+	out := make([]string, len(infos))
+	for i, s := range infos {
+		out[i] = s.ID
+	}
+	return out
+}
