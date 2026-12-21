@@ -86,6 +86,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			for _, s := range m.all {
 				if s.Key() == m.pendingKey {
 					m.selected, m.pendingKey = s.Key(), ""
+					m.selectedByUser = true
 					m.reveal(s)
 					break
 				}

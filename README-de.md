@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -475,7 +475,7 @@ aktualisiert sich alle zwei Sekunden.
 | `m` | Die Nachrichten zeigen, die die ausgewählte Session gesendet und empfangen hat, und zurück |
 | `c` | Den Chat der ausgewählten Session öffnen und darin schreiben, neben ihrem Bildschirm oder, bei einem schmalen Terminal, an seiner Stelle (siehe [Chat](#chat)) |
 | `C` | Den Chat direkt mit einer Person öffnen; `tab` wählt die Person |
-| `n` | Einen neuen Agenten starten: sein Verzeichnis eingeben, dann seinen Befehl wählen oder bearbeiten, und er startet auf dem Host der ausgewählten Session; `tab` vervollständigt das Verzeichnis |
+| `n` | Einen neuen Agenten starten: sein Verzeichnis eingeben, dann seinen Befehl wählen oder bearbeiten, und er startet auf dem Host einer bewusst ausgewählten Session, oder lokal, wenn keine bewusst ausgewählt wurde (etwa direkt nach einem Neustart, wenn nur wiederhergestellte entfernte Sessions in der Liste stehen); `tab` vervollständigt das Verzeichnis |
 | `N` | Eine neue screen-Session mit einer Login-Shell und ohne Agent starten, genauso wie mit `n` |
 | `R` | Die Sessions wieder starten, die vor dem Neustart eines Hosts liefen, nachdem du mit `y` bestätigt hast; `f` vergisst sie stattdessen (siehe [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart)) |
 | `1`–`9` | Den Dialog eines wartenden Agenten mit dieser Auswahl beantworten, nachdem du ihre Beschriftung mit `y` bestätigt hast, oder mit `t`, um einen Text hinzuzufügen |

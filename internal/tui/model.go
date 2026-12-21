@@ -93,13 +93,19 @@ type startState struct {
 
 // Model is the Bubble Tea model of the overview.
 type Model struct {
-	all        []sessions.Info // as collected, sorted
-	visible    []sessions.Info // after the agents-only switch and the filter
-	selected   string          // key (HOST:ID) of the selected session
-	cursor     int
-	offset     int // first visible row of the list
-	agentsOnly bool
-	filter     string
+	all      []sessions.Info // as collected, sorted
+	visible  []sessions.Info // after the agents-only switch and the filter
+	selected string          // key (HOST:ID) of the selected session
+	// selectedByUser is false while selected is only where the list put the cursor (on startup,
+	// or after the previously selected session disappeared), as opposed to a session the user
+	// actually moved to. n and N use it to tell a deliberate host for the new session from one
+	// that just happens to be at the top of the list right now, for instance every local session
+	// gone after a restart, with only restored remote ones left (see Restoring After a Restart).
+	selectedByUser bool
+	cursor         int
+	offset         int // first visible row of the list
+	agentsOnly     bool
+	filter         string
 
 	mode       mode
 	input      textinput.Model
