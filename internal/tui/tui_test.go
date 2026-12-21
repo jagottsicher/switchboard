@@ -771,6 +771,8 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 100, Height: 20})
 	m.start.command = "agent --resume"
 	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
+	// Only a session the user actually moved to lends its host to n; select it first.
+	m, _ = update(t, m, key("down"))
 
 	m, _ = update(t, m, key("n"))
 	if m.mode != modeStart || m.input.Value() != "/srv/src/" || m.start.host != "box" {
@@ -816,6 +818,56 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	m, cmd = update(t, m, key("esc"))
 	if m.mode != modeList || cmd != nil || len(started) != 2 {
 		t.Errorf("esc: mode %v, started %v", m.mode, started)
+	}
+}
+
+// TestStartDefaultsToLocalWithoutExplicitSelection: a remote session the list merely put the
+// cursor on, such as every local session being gone after a restart with only restored remote
+// ones left (see Restoring After a Restart), must not lend its host to n or N. Moving to it on
+// purpose does.
+func TestStartDefaultsToLocalWithoutExplicitSelection(t *testing.T) {
+	setup(t)
+	remote := agent("5.web", state.StatusIdle, "")
+	remote.Host = "box"
+	remote.Agent.Cwd = "/srv/src/web"
+	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 100, Height: 20})
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
+	if m.selected != "box:5.web" {
+		t.Fatalf("selected = %q, want the only session to be picked up automatically", m.selected)
+	}
+
+	m, _ = update(t, m, key("n"))
+	if m.start.host != "" {
+		t.Errorf("host = %q, want local: nothing was explicitly selected", m.start.host)
+	}
+	m, _ = update(t, m, key("esc"))
+
+	m, _ = update(t, m, key("down"))
+	m, _ = update(t, m, key("n"))
+	if m.start.host != "box" {
+		t.Errorf("host = %q, want box after moving to it on purpose", m.start.host)
+	}
+}
+
+// TestSelectedByUserClearsWhenTheSessionDisappears: once the session moved to on purpose is gone
+// -- here it ends -- the cursor's new position, picked by the list and not by the user, must not
+// still count as explicit; a later n or N must go local again rather than keep the old host.
+func TestSelectedByUserClearsWhenTheSessionDisappears(t *testing.T) {
+	setup(t)
+	remote := agent("5.web", state.StatusIdle, "")
+	remote.Host = "box"
+	local := agent("6.shell", state.StatusIdle, "")
+	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 100, Height: 20})
+	m, _ = update(t, m, sessionsMsg{host: "", infos: []sessions.Info{local}})
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
+	m, _ = update(t, m, key("down")) // moves to the other session on purpose
+	if !m.selectedByUser || m.selected != "box:5.web" {
+		t.Fatalf("selectedByUser %v, selected %q after moving with down", m.selectedByUser, m.selected)
+	}
+
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: nil})
+	if m.selectedByUser {
+		t.Error("selectedByUser is still true after the selected session disappeared")
 	}
 }
 
@@ -1173,7 +1225,7 @@ func TestRemoteUserShownWhenItDiffers(t *testing.T) {
 	if m.selected != "box:5.web-claude" && m.selected != "ci:6.api-sh" {
 		t.Errorf("selected %q is not a host:session key", m.selected)
 	}
-	m.selected = "ci:6.api-sh"
+	m.selected, m.selectedByUser = "ci:6.api-sh", true
 	m.applyView()
 	m, _ = update(t, m, key("N"))
 	if v := ansi.Strip(m.View()); !strings.Contains(v, "New screen on deploy@ci in ~/") {

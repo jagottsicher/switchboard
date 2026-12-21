@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -423,7 +423,7 @@ switchboard                                              # open the overview
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
 | `c` | 선택한 세션의 채팅을 열어 글을 씁니다. 화면 옆에, 좁은 터미널에서는 화면 대신 표시됩니다([채팅](#채팅) 참고) |
 | `C` | 한 사람과의 일대일 채팅을 엽니다. `tab`으로 상대를 고릅니다 |
-| `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면 선택한 세션의 호스트에서 시작됩니다. `tab`은 디렉터리를 자동 완성합니다 |
+| `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면, 일부러 이동해 선택한 세션의 호스트에서 시작됩니다. 그렇게 선택한 세션이 없으면 로컬에서 시작됩니다(예: 재시작 직후 복원된 원격 세션만 목록에 있을 때). `tab`은 디렉터리를 자동 완성합니다 |
 | `N` | 에이전트 없이 로그인 셸로 새 screen 세션을 `n`과 같은 방식으로 시작합니다 |
 | `R` | 호스트가 재시작되기 전에 실행되던 세션을 `y`로 확인한 뒤 다시 시작합니다. `f`는 대신 그 세션들을 잊습니다([재시작 후 복원](#재시작-후-복원) 참고) |
 | `1`–`9` | 대기 중인 에이전트의 대화 상자에 해당 선택지로 응답합니다. `y`로 레이블을 확인하거나 `t`로 텍스트를 덧붙입니다 |

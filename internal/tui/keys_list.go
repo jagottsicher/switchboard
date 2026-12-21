@@ -63,7 +63,8 @@ func (m *Model) reveal(s sessions.Info) {
 }
 
 // applyView recomputes the visible rows and keeps the selection on the same session if it is
-// still there.
+// still there. If it is not -- gone from the list, or filtered out -- the cursor falls back to
+// wherever it now clamps to, which is not a choice of the user's, so selectedByUser is cleared.
 func (m *Model) applyView() {
 	m.visible = m.visible[:0:0]
 	needle := strings.ToLower(m.filter)
@@ -77,11 +78,16 @@ func (m *Model) applyView() {
 		m.visible = append(m.visible, s)
 	}
 	m.cursor = min(m.cursor, len(m.visible)-1)
+	found := false
 	for i, s := range m.visible {
 		if s.Key() == m.selected {
 			m.cursor = i
+			found = true
 			break
 		}
+	}
+	if !found {
+		m.selectedByUser = false
 	}
 	m.cursor = max(m.cursor, 0)
 	if s, ok := m.current(); ok {
@@ -140,6 +146,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		m.cursor = min(max(to, 0), len(m.visible)-1)
 		m.selected = m.visible[m.cursor].Key()
+		m.selectedByUser = true
 		m.clampOffset()
 		cmd := m.selectionChanged(before)
 		return m, cmd
@@ -299,7 +306,10 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.start.shell = msg.String() == "N"
 		m.start.host = ""
 		var cwd string
-		if s, ok := m.current(); ok {
+		// Only a session the user actually moved to lends its host to the new one; one that
+		// merely happens to be at the top of the list (nothing selected yet, or every local
+		// session gone after a restart) must not quietly turn n or N into a remote start.
+		if s, ok := m.current(); ok && m.selectedByUser {
 			m.start.host = s.Host
 			if s.Agent != nil {
 				cwd = s.Agent.Cwd

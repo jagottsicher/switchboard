@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -484,7 +484,7 @@ reste libre pour l'écran. La vue d'ensemble se rafraîchit toutes les deux seco
 | `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |
 | `c` | Ouvrir le chat de la session sélectionnée et y écrire, à côté de son écran ou, sur un terminal étroit, à sa place (voir [Chat](#chat)) |
 | `C` | Ouvrir le chat directement avec une personne ; `tab` choisit la personne |
-| `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte de la session sélectionnée ; `tab` complète le répertoire |
+| `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte d'une session sélectionnée délibérément, ou localement si aucune ne l'a été (par exemple juste après un redémarrage, quand seules des sessions distantes restaurées figurent dans la liste) ; `tab` complète le répertoire |
 | `N` | Démarrer une nouvelle session screen avec un shell de connexion et sans agent, de la même manière que `n` |
 | `R` | Redémarrer les sessions qui tournaient avant le redémarrage d'un hôte, après confirmation avec `y` ; `f` les oublie à la place (voir [Restauration après un redémarrage](#restauration-après-un-redémarrage)) |
 | `1`–`9` | Répondre au dialogue d'un agent en attente avec ce choix, après avoir confirmé son libellé avec `y`, ou avec `t` pour ajouter un texte |
