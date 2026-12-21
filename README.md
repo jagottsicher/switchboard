@@ -449,7 +449,7 @@ refreshes every two seconds.
 | `m` | Show the messages the selected session sent and received, and back |
 | `c` | Open the chat of the selected session and write in it, beside its screen or, on a narrow terminal, in its place (see [Chat](#chat)) |
 | `C` | Open the chat with one person directly; `tab` picks the person |
-| `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of the selected session; `tab` completes the directory |
+| `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of a session moved to on purpose, or locally when none was (for instance right after a restart, with only restored remote sessions in the list); `tab` completes the directory |
 | `N` | Start a new screen session with a login shell and no agent, the same way as `n` |
 | `R` | Start the sessions again that ran before a host restarted, after confirming with `y`; `f` forgets them instead (see [Restoring after a restart](#restoring-after-a-restart)) |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |

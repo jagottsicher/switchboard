@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -296,7 +296,7 @@ switchboard                                              # open the overview
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
 | `c` | 選択したセッションのチャットを開いて書き込む。画面の横に、幅の狭いターミナルでは画面の代わりに表示される([チャット](#チャット)を参照) |
 | `C` | 1 人の相手との直接のチャットを開く。`tab` で相手を選ぶ |
-| `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、選択したセッションのホストで起動する。`tab` でディレクトリを補完 |
+| `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、意図的に移動したセッションのホストで起動する。意図的に選んだセッションがなければローカルで起動する(たとえば再起動直後、復元されたリモートセッションしか一覧にない場合)。`tab` でディレクトリを補完 |
 | `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しい screen セッションを起動 |
 | `R` | ホストの再起動前に動いていたセッションを、`y` で確認した後に再び起動。`f` なら代わりにそれらを忘れる([再起動後の復元](#再起動後の復元)を参照) |
 | `1`–`9` | 待機中エージェントのダイアログにその選択肢で回答。`y` でラベルを確認するか、`t` でテキストを添える |

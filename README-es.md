@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b481c2f2a7cf6ebab50da54cc7282371d2744fd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -471,7 +471,7 @@ vista general se actualiza cada dos segundos.
 | `m` | Mostrar los mensajes que la sesión seleccionada envió y recibió, y volver |
 | `c` | Abrir el chat de la sesión seleccionada y escribir en él, junto a la pantalla o, en una terminal estrecha, en su lugar (consulta [Chat](#chat)) |
 | `C` | Abrir un chat directo con una persona; `tab` elige la persona |
-| `n` | Iniciar un agente nuevo: escribe su directorio, luego elige o edita su comando, y se inicia en el host de la sesión seleccionada; `tab` completa el directorio |
+| `n` | Iniciar un agente nuevo: escribe su directorio, luego elige o edita su comando, y se inicia en el host de una sesión a la que se movió a propósito, o localmente si no se movió a ninguna (por ejemplo justo después de un reinicio, cuando la lista solo tiene sesiones remotas restauradas); `tab` completa el directorio |
 | `N` | Iniciar una nueva sesión de screen con una shell de inicio de sesión y sin agente, igual que `n` |
 | `R` | Volver a iniciar las sesiones que se ejecutaban antes de que un host se reiniciara, tras confirmar con `y`; `f` las olvida en su lugar (consulta [Restauración tras un reinicio](#restauración-tras-un-reinicio)) |
 | `1`–`9` | Responder al diálogo de un agente en espera con esa opción, tras confirmar su etiqueta con `y`, o con `t` para añadir un texto |
