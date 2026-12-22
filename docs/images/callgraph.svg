@@ -330,7 +330,7 @@
 <!-- fmt.Sprintf -->
 <g id="node124" class="node">
 <title>fmt.Sprintf</title>
-<g id="a_node124"><a xlink:title="fmt.Sprintf | defined in print.go:229">
+<g id="a_node124"><a xlink:title="fmt.Sprintf | defined in print.go:237">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M8740.3851,-176.2C8740.3851,-176.2 8701.6149,-176.2 8701.6149,-176.2 8695.6149,-176.2 8689.6149,-170.2 8689.6149,-164.2 8689.6149,-164.2 8689.6149,-152.2 8689.6149,-152.2 8689.6149,-146.2 8695.6149,-140.2 8701.6149,-140.2 8701.6149,-140.2 8740.3851,-140.2 8740.3851,-140.2 8746.3851,-140.2 8752.3851,-146.2 8752.3851,-152.2 8752.3851,-152.2 8752.3851,-164.2 8752.3851,-164.2 8752.3851,-170.2 8746.3851,-176.2 8740.3851,-176.2"/>
 <text text-anchor="middle" x="8721" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Sprintf</text>
 </a>
@@ -357,7 +357,7 @@
 <!-- encoding/json.Marshal -->
 <g id="node117" class="node">
 <title>encoding/json.Marshal</title>
-<g id="a_node117"><a xlink:title="encoding/json.Marshal | defined in v2_encode.go:185">
+<g id="a_node117"><a xlink:title="encoding/json.Marshal | defined in encode.go:205">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5924.8697,-176.2C5924.8697,-176.2 5879.1303,-176.2 5879.1303,-176.2 5873.1303,-176.2 5867.1303,-170.2 5867.1303,-164.2 5867.1303,-164.2 5867.1303,-152.2 5867.1303,-152.2 5867.1303,-146.2 5873.1303,-140.2 5879.1303,-140.2 5879.1303,-140.2 5924.8697,-140.2 5924.8697,-140.2 5930.8697,-140.2 5936.8697,-146.2 5936.8697,-152.2 5936.8697,-152.2 5936.8697,-164.2 5936.8697,-164.2 5936.8697,-170.2 5930.8697,-176.2 5924.8697,-176.2"/>
 <text text-anchor="middle" x="5902" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Marshal</text>
 </a>
@@ -375,7 +375,7 @@
 <!-- strings.TrimSuffix -->
 <g id="node257" class="node">
 <title>strings.TrimSuffix</title>
-<g id="a_node257"><a xlink:title="strings.TrimSuffix | defined in strings.go:1126">
+<g id="a_node257"><a xlink:title="strings.TrimSuffix | defined in strings.go:1128">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5629.4888,-176.2C5629.4888,-176.2 5566.5112,-176.2 5566.5112,-176.2 5560.5112,-176.2 5554.5112,-170.2 5554.5112,-164.2 5554.5112,-164.2 5554.5112,-152.2 5554.5112,-152.2 5554.5112,-146.2 5560.5112,-140.2 5566.5112,-140.2 5566.5112,-140.2 5629.4888,-140.2 5629.4888,-140.2 5635.4888,-140.2 5641.4888,-146.2 5641.4888,-152.2 5641.4888,-152.2 5641.4888,-164.2 5641.4888,-164.2 5641.4888,-170.2 5635.4888,-176.2 5629.4888,-176.2"/>
 <text text-anchor="middle" x="5598" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">TrimSuffix</text>
 </a>
@@ -429,7 +429,7 @@
 <!-- bytes.HasSuffix -->
 <g id="node113" class="node">
 <title>bytes.HasSuffix</title>
-<g id="a_node113"><a xlink:title="bytes.HasSuffix | defined in bytes.go:589">
+<g id="a_node113"><a xlink:title="bytes.HasSuffix | defined in bytes.go:599">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7359.2606,-176.2C7359.2606,-176.2 7302.7394,-176.2 7302.7394,-176.2 7296.7394,-176.2 7290.7394,-170.2 7290.7394,-164.2 7290.7394,-164.2 7290.7394,-152.2 7290.7394,-152.2 7290.7394,-146.2 7296.7394,-140.2 7302.7394,-140.2 7302.7394,-140.2 7359.2606,-140.2 7359.2606,-140.2 7365.2606,-140.2 7371.2606,-146.2 7371.2606,-152.2 7371.2606,-152.2 7371.2606,-164.2 7371.2606,-164.2 7371.2606,-170.2 7365.2606,-176.2 7359.2606,-176.2"/>
 <text text-anchor="middle" x="7331" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">HasSuffix</text>
 </a>
@@ -519,7 +519,7 @@
 <!-- path/filepath.Dir -->
 <g id="node233" class="node">
 <title>path/filepath.Dir</title>
-<g id="a_node233"><a xlink:title="path/filepath.Dir | defined in path.go:470">
+<g id="a_node233"><a xlink:title="path/filepath.Dir | defined in path.go:466">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M3583,-176.2C3583,-176.2 3553,-176.2 3553,-176.2 3547,-176.2 3541,-170.2 3541,-164.2 3541,-164.2 3541,-152.2 3541,-152.2 3541,-146.2 3547,-140.2 3553,-140.2 3553,-140.2 3583,-140.2 3583,-140.2 3589,-140.2 3595,-146.2 3595,-152.2 3595,-152.2 3595,-164.2 3595,-164.2 3595,-170.2 3589,-176.2 3583,-176.2"/>
 <text text-anchor="middle" x="3568" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Dir</text>
 </a>
@@ -710,7 +710,7 @@
 <!-- strings.CutPrefix -->
 <g id="node245" class="node">
 <title>strings.CutPrefix</title>
-<g id="a_node245"><a xlink:title="strings.CutPrefix | defined in strings.go:1279">
+<g id="a_node245"><a xlink:title="strings.CutPrefix | defined in strings.go:1281">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5821.4374,-176.2C5821.4374,-176.2 5766.5626,-176.2 5766.5626,-176.2 5760.5626,-176.2 5754.5626,-170.2 5754.5626,-164.2 5754.5626,-164.2 5754.5626,-152.2 5754.5626,-152.2 5754.5626,-146.2 5760.5626,-140.2 5766.5626,-140.2 5766.5626,-140.2 5821.4374,-140.2 5821.4374,-140.2 5827.4374,-140.2 5833.4374,-146.2 5833.4374,-152.2 5833.4374,-152.2 5833.4374,-164.2 5833.4374,-164.2 5833.4374,-170.2 5827.4374,-176.2 5821.4374,-176.2"/>
 <text text-anchor="middle" x="5794" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">CutPrefix</text>
 </a>
@@ -836,7 +836,7 @@
 <!-- strings.HasPrefix -->
 <g id="node247" class="node">
 <title>strings.HasPrefix</title>
-<g id="a_node247"><a xlink:title="strings.HasPrefix | defined in strings.go:501">
+<g id="a_node247"><a xlink:title="strings.HasPrefix | defined in strings.go:520">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5094.9748,-176.2C5094.9748,-176.2 5039.0252,-176.2 5039.0252,-176.2 5033.0252,-176.2 5027.0252,-170.2 5027.0252,-164.2 5027.0252,-164.2 5027.0252,-152.2 5027.0252,-152.2 5027.0252,-146.2 5033.0252,-140.2 5039.0252,-140.2 5039.0252,-140.2 5094.9748,-140.2 5094.9748,-140.2 5100.9748,-140.2 5106.9748,-146.2 5106.9748,-152.2 5106.9748,-152.2 5106.9748,-164.2 5106.9748,-164.2 5106.9748,-170.2 5100.9748,-176.2 5094.9748,-176.2"/>
 <text text-anchor="middle" x="5067" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">HasPrefix</text>
 </a>
@@ -1007,7 +1007,7 @@
 <!-- time.Parse -->
 <g id="node265" class="node">
 <title>time.Parse</title>
-<g id="a_node265"><a xlink:title="time.Parse | defined in format.go:1026">
+<g id="a_node265"><a xlink:title="time.Parse | defined in format.go:1023">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7755.3179,-176.2C7755.3179,-176.2 7724.6821,-176.2 7724.6821,-176.2 7718.6821,-176.2 7712.6821,-170.2 7712.6821,-164.2 7712.6821,-164.2 7712.6821,-152.2 7712.6821,-152.2 7712.6821,-146.2 7718.6821,-140.2 7724.6821,-140.2 7724.6821,-140.2 7755.3179,-140.2 7755.3179,-140.2 7761.3179,-140.2 7767.3179,-146.2 7767.3179,-152.2 7767.3179,-152.2 7767.3179,-164.2 7767.3179,-164.2 7767.3179,-170.2 7761.3179,-176.2 7755.3179,-176.2"/>
 <text text-anchor="middle" x="7740" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Parse</text>
 </a>
@@ -1259,7 +1259,7 @@
 <!-- (*net/http.Client).Get -->
 <g id="node216" class="node">
 <title>(*net/http.Client).Get</title>
-<g id="a_node216"><a xlink:title="(*net/http.Client).Get | defined in client.go:486">
+<g id="a_node216"><a xlink:title="(*net/http.Client).Get | defined in client.go:484">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M17388.2563,-292.4C17388.2563,-292.4 17313.7437,-292.4 17313.7437,-292.4 17307.7437,-292.4 17301.7437,-286.4 17301.7437,-280.4 17301.7437,-280.4 17301.7437,-268.4 17301.7437,-268.4 17301.7437,-262.4 17307.7437,-256.4 17313.7437,-256.4 17313.7437,-256.4 17388.2563,-256.4 17388.2563,-256.4 17394.2563,-256.4 17400.2563,-262.4 17400.2563,-268.4 17400.2563,-268.4 17400.2563,-280.4 17400.2563,-280.4 17400.2563,-286.4 17394.2563,-292.4 17388.2563,-292.4"/>
 <text text-anchor="middle" x="17351" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">(*Client).Get</text>
 </a>
@@ -1277,7 +1277,7 @@
 <!-- (*regexp.Regexp).MatchString -->
 <g id="node235" class="node">
 <title>(*regexp.Regexp).MatchString</title>
-<g id="a_node235"><a xlink:title="(*regexp.Regexp).MatchString | defined in regexp.go:505">
+<g id="a_node235"><a xlink:title="(*regexp.Regexp).MatchString | defined in regexp.go:506">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M18015.0764,-292.4C18015.0764,-292.4 17882.9236,-292.4 17882.9236,-292.4 17876.9236,-292.4 17870.9236,-286.4 17870.9236,-280.4 17870.9236,-280.4 17870.9236,-268.4 17870.9236,-268.4 17870.9236,-262.4 17876.9236,-256.4 17882.9236,-256.4 17882.9236,-256.4 18015.0764,-256.4 18015.0764,-256.4 18021.0764,-256.4 18027.0764,-262.4 18027.0764,-268.4 18027.0764,-268.4 18027.0764,-280.4 18027.0764,-280.4 18027.0764,-286.4 18021.0764,-292.4 18015.0764,-292.4"/>
 <text text-anchor="middle" x="17949" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">(*Regexp).MatchString</text>
 </a>
@@ -1340,7 +1340,7 @@
 <!-- strings.Fields -->
 <g id="node246" class="node">
 <title>strings.Fields</title>
-<g id="a_node246"><a xlink:title="strings.Fields | defined in strings.go:365">
+<g id="a_node246"><a xlink:title="strings.Fields | defined in strings.go:384">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M3824.2234,-176.2C3824.2234,-176.2 3789.7766,-176.2 3789.7766,-176.2 3783.7766,-176.2 3777.7766,-170.2 3777.7766,-164.2 3777.7766,-164.2 3777.7766,-152.2 3777.7766,-152.2 3777.7766,-146.2 3783.7766,-140.2 3789.7766,-140.2 3789.7766,-140.2 3824.2234,-140.2 3824.2234,-140.2 3830.2234,-140.2 3836.2234,-146.2 3836.2234,-152.2 3836.2234,-152.2 3836.2234,-164.2 3836.2234,-164.2 3836.2234,-170.2 3830.2234,-176.2 3824.2234,-176.2"/>
 <text text-anchor="middle" x="3807" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Fields</text>
 </a>
@@ -1367,7 +1367,7 @@
 <!-- strings.Split -->
 <g id="node253" class="node">
 <title>strings.Split</title>
-<g id="a_node253"><a xlink:title="strings.Split | defined in strings.go:342">
+<g id="a_node253"><a xlink:title="strings.Split | defined in strings.go:361">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M3903,-176.2C3903,-176.2 3873,-176.2 3873,-176.2 3867,-176.2 3861,-170.2 3861,-164.2 3861,-164.2 3861,-152.2 3861,-152.2 3861,-146.2 3867,-140.2 3873,-140.2 3873,-140.2 3903,-140.2 3903,-140.2 3909,-140.2 3915,-146.2 3915,-152.2 3915,-152.2 3915,-164.2 3915,-164.2 3915,-170.2 3909,-176.2 3903,-176.2"/>
 <text text-anchor="middle" x="3888" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Split</text>
 </a>
@@ -1385,7 +1385,7 @@
 <!-- strings.TrimSpace -->
 <g id="node256" class="node">
 <title>strings.TrimSpace</title>
-<g id="a_node256"><a xlink:title="strings.TrimSpace | defined in strings.go:1089">
+<g id="a_node256"><a xlink:title="strings.TrimSpace | defined in strings.go:1091">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5310.9218,-176.2C5310.9218,-176.2 5249.0782,-176.2 5249.0782,-176.2 5243.0782,-176.2 5237.0782,-170.2 5237.0782,-164.2 5237.0782,-164.2 5237.0782,-152.2 5237.0782,-152.2 5237.0782,-146.2 5243.0782,-140.2 5249.0782,-140.2 5249.0782,-140.2 5310.9218,-140.2 5310.9218,-140.2 5316.9218,-140.2 5322.9218,-146.2 5322.9218,-152.2 5322.9218,-152.2 5322.9218,-164.2 5322.9218,-164.2 5322.9218,-170.2 5316.9218,-176.2 5310.9218,-176.2"/>
 <text text-anchor="middle" x="5280" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">TrimSpace</text>
 </a>
@@ -1502,7 +1502,7 @@
 <!-- strings.Repeat -->
 <g id="node251" class="node">
 <title>strings.Repeat</title>
-<g id="a_node251"><a xlink:title="strings.Repeat | defined in strings.go:597">
+<g id="a_node251"><a xlink:title="strings.Repeat | defined in strings.go:616">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5717.3711,-176.2C5717.3711,-176.2 5678.6289,-176.2 5678.6289,-176.2 5672.6289,-176.2 5666.6289,-170.2 5666.6289,-164.2 5666.6289,-164.2 5666.6289,-152.2 5666.6289,-152.2 5666.6289,-146.2 5672.6289,-140.2 5678.6289,-140.2 5678.6289,-140.2 5717.3711,-140.2 5717.3711,-140.2 5723.3711,-140.2 5729.3711,-146.2 5729.3711,-152.2 5729.3711,-152.2 5729.3711,-164.2 5729.3711,-164.2 5729.3711,-170.2 5723.3711,-176.2 5717.3711,-176.2"/>
 <text text-anchor="middle" x="5698" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Repeat</text>
 </a>
@@ -1709,7 +1709,7 @@
 <!-- strings.ReplaceAll -->
 <g id="node252" class="node">
 <title>strings.ReplaceAll</title>
-<g id="a_node252"><a xlink:title="strings.ReplaceAll | defined in strings.go:1178">
+<g id="a_node252"><a xlink:title="strings.ReplaceAll | defined in strings.go:1180">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M4014.4734,-176.2C4014.4734,-176.2 3951.5266,-176.2 3951.5266,-176.2 3945.5266,-176.2 3939.5266,-170.2 3939.5266,-164.2 3939.5266,-164.2 3939.5266,-152.2 3939.5266,-152.2 3939.5266,-146.2 3945.5266,-140.2 3951.5266,-140.2 3951.5266,-140.2 4014.4734,-140.2 4014.4734,-140.2 4020.4734,-140.2 4026.4734,-146.2 4026.4734,-152.2 4026.4734,-152.2 4026.4734,-164.2 4026.4734,-164.2 4026.4734,-170.2 4020.4734,-176.2 4014.4734,-176.2"/>
 <text text-anchor="middle" x="3983" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">ReplaceAll</text>
 </a>
@@ -1754,7 +1754,7 @@
 <!-- regexp.MustCompile -->
 <g id="node236" class="node">
 <title>regexp.MustCompile</title>
-<g id="a_node236"><a xlink:title="regexp.MustCompile | defined in regexp.go:309">
+<g id="a_node236"><a xlink:title="regexp.MustCompile | defined in regexp.go:310">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M18141.5028,-292.4C18141.5028,-292.4 18064.4972,-292.4 18064.4972,-292.4 18058.4972,-292.4 18052.4972,-286.4 18052.4972,-280.4 18052.4972,-280.4 18052.4972,-268.4 18052.4972,-268.4 18052.4972,-262.4 18058.4972,-256.4 18064.4972,-256.4 18064.4972,-256.4 18141.5028,-256.4 18141.5028,-256.4 18147.5028,-256.4 18153.5028,-262.4 18153.5028,-268.4 18153.5028,-268.4 18153.5028,-280.4 18153.5028,-280.4 18153.5028,-286.4 18147.5028,-292.4 18141.5028,-292.4"/>
 <text text-anchor="middle" x="18103" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">MustCompile</text>
 </a>
@@ -1826,7 +1826,7 @@
 <!-- fmt.Fprintf -->
 <g id="node122" class="node">
 <title>fmt.Fprintf</title>
-<g id="a_node122"><a xlink:title="fmt.Fprintf | defined in print.go:214">
+<g id="a_node122"><a xlink:title="fmt.Fprintf | defined in print.go:222">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M8828.3851,-176.2C8828.3851,-176.2 8789.6149,-176.2 8789.6149,-176.2 8783.6149,-176.2 8777.6149,-170.2 8777.6149,-164.2 8777.6149,-164.2 8777.6149,-152.2 8777.6149,-152.2 8777.6149,-146.2 8783.6149,-140.2 8789.6149,-140.2 8789.6149,-140.2 8828.3851,-140.2 8828.3851,-140.2 8834.3851,-140.2 8840.3851,-146.2 8840.3851,-152.2 8840.3851,-152.2 8840.3851,-164.2 8840.3851,-164.2 8840.3851,-170.2 8834.3851,-176.2 8828.3851,-176.2"/>
 <text text-anchor="middle" x="8809" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Fprintf</text>
 </a>
@@ -1844,7 +1844,7 @@
 <!-- fmt.Fprintln -->
 <g id="node123" class="node">
 <title>fmt.Fprintln</title>
-<g id="a_node123"><a xlink:title="fmt.Fprintln | defined in print.go:295">
+<g id="a_node123"><a xlink:title="fmt.Fprintln | defined in print.go:303">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M8922.6151,-176.2C8922.6151,-176.2 8877.3849,-176.2 8877.3849,-176.2 8871.3849,-176.2 8865.3849,-170.2 8865.3849,-164.2 8865.3849,-164.2 8865.3849,-152.2 8865.3849,-152.2 8865.3849,-146.2 8871.3849,-140.2 8877.3849,-140.2 8877.3849,-140.2 8922.6151,-140.2 8922.6151,-140.2 8928.6151,-140.2 8934.6151,-146.2 8934.6151,-152.2 8934.6151,-152.2 8934.6151,-164.2 8934.6151,-164.2 8934.6151,-170.2 8928.6151,-176.2 8922.6151,-176.2"/>
 <text text-anchor="middle" x="8900" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Fprintln</text>
 </a>
@@ -2006,7 +2006,7 @@
 <!-- strings.Join -->
 <g id="node248" class="node">
 <title>strings.Join</title>
-<g id="a_node248"><a xlink:title="strings.Join | defined in strings.go:468">
+<g id="a_node248"><a xlink:title="strings.Join | defined in strings.go:487">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M4845,-176.2C4845,-176.2 4815,-176.2 4815,-176.2 4809,-176.2 4803,-170.2 4803,-164.2 4803,-164.2 4803,-152.2 4803,-152.2 4803,-146.2 4809,-140.2 4815,-140.2 4815,-140.2 4845,-140.2 4845,-140.2 4851,-140.2 4857,-146.2 4857,-152.2 4857,-152.2 4857,-164.2 4857,-164.2 4857,-170.2 4851,-176.2 4845,-176.2"/>
 <text text-anchor="middle" x="4830" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Join</text>
 </a>
@@ -2483,7 +2483,7 @@
 <!-- strings.Cut -->
 <g id="node244" class="node">
 <title>strings.Cut</title>
-<g id="a_node244"><a xlink:title="strings.Cut | defined in strings.go:1271">
+<g id="a_node244"><a xlink:title="strings.Cut | defined in strings.go:1273">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M4222,-176.2C4222,-176.2 4192,-176.2 4192,-176.2 4186,-176.2 4180,-170.2 4180,-164.2 4180,-164.2 4180,-152.2 4180,-152.2 4180,-146.2 4186,-140.2 4192,-140.2 4192,-140.2 4222,-140.2 4222,-140.2 4228,-140.2 4234,-146.2 4234,-152.2 4234,-152.2 4234,-164.2 4234,-164.2 4234,-170.2 4228,-176.2 4222,-176.2"/>
 <text text-anchor="middle" x="4207" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Cut</text>
 </a>
@@ -2962,7 +2962,7 @@
 <!-- os.ReadFile -->
 <g id="node227" class="node">
 <title>os.ReadFile</title>
-<g id="a_node227"><a xlink:title="os.ReadFile | defined in file.go:871">
+<g id="a_node227"><a xlink:title="os.ReadFile | defined in file.go:864">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7175.0456,-176.2C7175.0456,-176.2 7124.9544,-176.2 7124.9544,-176.2 7118.9544,-176.2 7112.9544,-170.2 7112.9544,-164.2 7112.9544,-164.2 7112.9544,-152.2 7112.9544,-152.2 7112.9544,-146.2 7118.9544,-140.2 7124.9544,-140.2 7124.9544,-140.2 7175.0456,-140.2 7175.0456,-140.2 7181.0456,-140.2 7187.0456,-146.2 7187.0456,-152.2 7187.0456,-152.2 7187.0456,-164.2 7187.0456,-164.2 7187.0456,-170.2 7181.0456,-176.2 7175.0456,-176.2"/>
 <text text-anchor="middle" x="7150" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">ReadFile</text>
 </a>
@@ -3142,7 +3142,7 @@
 <!-- strings.TrimRight -->
 <g id="node255" class="node">
 <title>strings.TrimRight</title>
-<g id="a_node255"><a xlink:title="strings.TrimRight | defined in strings.go:1042">
+<g id="a_node255"><a xlink:title="strings.TrimRight | defined in strings.go:1044">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5517.6123,-176.2C5517.6123,-176.2 5458.3877,-176.2 5458.3877,-176.2 5452.3877,-176.2 5446.3877,-170.2 5446.3877,-164.2 5446.3877,-164.2 5446.3877,-152.2 5446.3877,-152.2 5446.3877,-146.2 5452.3877,-140.2 5458.3877,-140.2 5458.3877,-140.2 5517.6123,-140.2 5517.6123,-140.2 5523.6123,-140.2 5529.6123,-146.2 5529.6123,-152.2 5529.6123,-152.2 5529.6123,-164.2 5529.6123,-164.2 5529.6123,-170.2 5523.6123,-176.2 5517.6123,-176.2"/>
 <text text-anchor="middle" x="5488" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">TrimRight</text>
 </a>
@@ -5608,7 +5608,7 @@
 <!-- bytes.TrimSpace -->
 <g id="node115" class="node">
 <title>bytes.TrimSpace</title>
-<g id="a_node115"><a xlink:title="bytes.TrimSpace | defined in bytes.go:1111">
+<g id="a_node115"><a xlink:title="bytes.TrimSpace | defined in bytes.go:1104">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7469.9218,-176.2C7469.9218,-176.2 7408.0782,-176.2 7408.0782,-176.2 7402.0782,-176.2 7396.0782,-170.2 7396.0782,-164.2 7396.0782,-164.2 7396.0782,-152.2 7396.0782,-152.2 7396.0782,-146.2 7402.0782,-140.2 7408.0782,-140.2 7408.0782,-140.2 7469.9218,-140.2 7469.9218,-140.2 7475.9218,-140.2 7481.9218,-146.2 7481.9218,-152.2 7481.9218,-152.2 7481.9218,-164.2 7481.9218,-164.2 7481.9218,-170.2 7475.9218,-176.2 7469.9218,-176.2"/>
 <text text-anchor="middle" x="7439" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">TrimSpace</text>
 </a>
@@ -5680,7 +5680,7 @@
 <!-- strings.Map -->
 <g id="node249" class="node">
 <title>strings.Map</title>
-<g id="a_node249"><a xlink:title="strings.Map | defined in strings.go:513">
+<g id="a_node249"><a xlink:title="strings.Map | defined in strings.go:532">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M4301,-176.2C4301,-176.2 4271,-176.2 4271,-176.2 4265,-176.2 4259,-170.2 4259,-164.2 4259,-164.2 4259,-152.2 4259,-152.2 4259,-146.2 4265,-140.2 4271,-140.2 4271,-140.2 4301,-140.2 4301,-140.2 4307,-140.2 4313,-146.2 4313,-152.2 4313,-152.2 4313,-164.2 4313,-164.2 4313,-170.2 4307,-176.2 4301,-176.2"/>
 <text text-anchor="middle" x="4286" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Map</text>
 </a>
@@ -5853,7 +5853,7 @@
 <!-- context.Background -->
 <g id="node116" class="node">
 <title>context.Background</title>
-<g id="a_node116"><a xlink:title="context.Background | defined in context.go:216">
+<g id="a_node116"><a xlink:title="context.Background | defined in context.go:215">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M2823.4274,-292.4C2823.4274,-292.4 2754.5726,-292.4 2754.5726,-292.4 2748.5726,-292.4 2742.5726,-286.4 2742.5726,-280.4 2742.5726,-280.4 2742.5726,-268.4 2742.5726,-268.4 2742.5726,-262.4 2748.5726,-256.4 2754.5726,-256.4 2754.5726,-256.4 2823.4274,-256.4 2823.4274,-256.4 2829.4274,-256.4 2835.4274,-262.4 2835.4274,-268.4 2835.4274,-268.4 2835.4274,-280.4 2835.4274,-280.4 2835.4274,-286.4 2829.4274,-292.4 2823.4274,-292.4"/>
 <text text-anchor="middle" x="2789" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">Background</text>
 </a>
@@ -6161,7 +6161,7 @@
 <!-- net.Listen -->
 <g id="node215" class="node">
 <title>net.Listen</title>
-<g id="a_node215"><a xlink:title="net.Listen | defined in dial.go:970">
+<g id="a_node215"><a xlink:title="net.Listen | defined in dial.go:987">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M2468.493,-292.4C2468.493,-292.4 2433.507,-292.4 2433.507,-292.4 2427.507,-292.4 2421.507,-286.4 2421.507,-280.4 2421.507,-280.4 2421.507,-268.4 2421.507,-268.4 2421.507,-262.4 2427.507,-256.4 2433.507,-256.4 2433.507,-256.4 2468.493,-256.4 2468.493,-256.4 2474.493,-256.4 2480.493,-262.4 2480.493,-268.4 2480.493,-268.4 2480.493,-280.4 2480.493,-280.4 2480.493,-286.4 2474.493,-292.4 2468.493,-292.4"/>
 <text text-anchor="middle" x="2451" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">Listen</text>
 </a>
@@ -6197,7 +6197,7 @@
 <!-- os.Getpid -->
 <g id="node222" class="node">
 <title>os.Getpid</title>
-<g id="a_node222"><a xlink:title="os.Getpid | defined in exec.go:240">
+<g id="a_node222"><a xlink:title="os.Getpid | defined in exec.go:239">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M6125.1025,-176.2C6125.1025,-176.2 6086.8975,-176.2 6086.8975,-176.2 6080.8975,-176.2 6074.8975,-170.2 6074.8975,-164.2 6074.8975,-164.2 6074.8975,-152.2 6074.8975,-152.2 6074.8975,-146.2 6080.8975,-140.2 6086.8975,-140.2 6086.8975,-140.2 6125.1025,-140.2 6125.1025,-140.2 6131.1025,-140.2 6137.1025,-146.2 6137.1025,-152.2 6137.1025,-152.2 6137.1025,-164.2 6137.1025,-164.2 6137.1025,-170.2 6131.1025,-176.2 6125.1025,-176.2"/>
 <text text-anchor="middle" x="6106" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Getpid</text>
 </a>
@@ -6215,7 +6215,7 @@
 <!-- os/signal.NotifyContext -->
 <g id="node230" class="node">
 <title>os/signal.NotifyContext</title>
-<g id="a_node230"><a xlink:title="os/signal.NotifyContext | defined in signal.go:293">
+<g id="a_node230"><a xlink:title="os/signal.NotifyContext | defined in signal.go:281">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M2598.3809,-292.4C2598.3809,-292.4 2517.6191,-292.4 2517.6191,-292.4 2511.6191,-292.4 2505.6191,-286.4 2505.6191,-280.4 2505.6191,-280.4 2505.6191,-268.4 2505.6191,-268.4 2505.6191,-262.4 2511.6191,-256.4 2517.6191,-256.4 2517.6191,-256.4 2598.3809,-256.4 2598.3809,-256.4 2604.3809,-256.4 2610.3809,-262.4 2610.3809,-268.4 2610.3809,-268.4 2610.3809,-280.4 2610.3809,-280.4 2610.3809,-286.4 2604.3809,-292.4 2598.3809,-292.4"/>
 <text text-anchor="middle" x="2558" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">NotifyContext</text>
 </a>
@@ -6251,7 +6251,7 @@
 <!-- (*time.Ticker).Stop -->
 <g id="node260" class="node">
 <title>(*time.Ticker).Stop</title>
-<g id="a_node260"><a xlink:title="(*time.Ticker).Stop | defined in tick.go:53">
+<g id="a_node260"><a xlink:title="(*time.Ticker).Stop | defined in tick.go:52">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M7886.0274,-176.2C7886.0274,-176.2 7803.9726,-176.2 7803.9726,-176.2 7797.9726,-176.2 7791.9726,-170.2 7791.9726,-164.2 7791.9726,-164.2 7791.9726,-152.2 7791.9726,-152.2 7791.9726,-146.2 7797.9726,-140.2 7803.9726,-140.2 7803.9726,-140.2 7886.0274,-140.2 7886.0274,-140.2 7892.0274,-140.2 7898.0274,-146.2 7898.0274,-152.2 7898.0274,-152.2 7898.0274,-164.2 7898.0274,-164.2 7898.0274,-170.2 7892.0274,-176.2 7886.0274,-176.2"/>
 <text text-anchor="middle" x="7845" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">(*Ticker).Stop</text>
 </a>
@@ -6523,7 +6523,7 @@
 <!-- strings.SplitAfter -->
 <g id="node254" class="node">
 <title>strings.SplitAfter</title>
-<g id="a_node254"><a xlink:title="strings.SplitAfter | defined in strings.go:354">
+<g id="a_node254"><a xlink:title="strings.SplitAfter | defined in strings.go:373">
 <path fill="#adedad" stroke="#000000" stroke-width="1.5" d="M5199.9874,-176.2C5199.9874,-176.2 5144.0126,-176.2 5144.0126,-176.2 5138.0126,-176.2 5132.0126,-170.2 5132.0126,-164.2 5132.0126,-164.2 5132.0126,-152.2 5132.0126,-152.2 5132.0126,-146.2 5138.0126,-140.2 5144.0126,-140.2 5144.0126,-140.2 5199.9874,-140.2 5199.9874,-140.2 5205.9874,-140.2 5211.9874,-146.2 5211.9874,-152.2 5211.9874,-152.2 5211.9874,-164.2 5211.9874,-164.2 5211.9874,-170.2 5205.9874,-176.2 5199.9874,-176.2"/>
 <text text-anchor="middle" x="5172" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">SplitAfter</text>
 </a>
