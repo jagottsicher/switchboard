@@ -258,7 +258,18 @@ func resolve(info *Info, d *detect.Result) {
 			info.Message = d.Question
 		}
 	}
+	// While a wake is still being worked through and nothing more specific has arrived (no hook
+	// message, no detected question), name who sent the mail that woke it, so that teammates
+	// triggering each other's work does not look like it happened on its own.
+	if info.Message == "" && info.Status == state.StatusWorking && rec != nil && rec.WokenBy != "" {
+		info.Message = WokenByPrefix + rec.WokenBy
+	}
 }
+
+// WokenByPrefix starts the message resolve sets while an agent still works through a wake a
+// teammate caused (see above). It names a session that may not be shared with a guest looking
+// at this one, so guests.Host.List redacts any message with this prefix.
+const WokenByPrefix = "Woken by "
 
 // Sort orders sessions by Rank, then, within the same Rank, by how recently they changed, most
 // recent first. groupByHost instead sorts by host (this machine first) and ID there, as

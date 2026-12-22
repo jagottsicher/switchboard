@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -652,6 +652,8 @@ switchboard team remove shop                       # the whole team
 ### 起こす仕組み
 
 アイドル中のエージェントにメッセージが届くと、switchboard は送信者の名前を記した短いメモでそのエージェントを起こします。エージェントはその後、ツールを使ってメッセージを読みます。Claude Code では、エージェントがプロンプトで待っている間にこれが機能します。`hooks install` が設定し、各ターンの後にバックグラウンドで待機するフックによるものです。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はこの方法では起こせず、次のターンの終わりに新着メールについて知らされます。起こす際にセッションへ入力することはないので、誤ってダイアログに答えてしまうことはありません。
+
+この起こされた理由をまだ処理している間、他に表示すべき具体的な内容がなければ、オーバービューは MESSAGE 列に送信者の名前を、たとえば "Woken by web-shop" のように示します。これは、あるチームメンバーが別のメンバーの作業のきっかけになったことが、ひとりでに起きたことのように見えないようにするためです。
 
 起こされたエージェントが自分でメッセージを読んで返答できるよう、`mcp install` は、switchboard のツールを毎回の許可プロンプトなしで使えるようにすることを提案します。そうしない場合、起こされたエージェントはプロンプトで止まります。これは他のダイアログと同じようにオーバービューから答えられます。
 

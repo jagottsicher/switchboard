@@ -62,6 +62,7 @@ func mailHook(mode string, stdin io.Reader, stdout, stderr io.Writer) (code int)
 	}
 	if mode == "wake" {
 		if result, nudge := store.Wait(session, loadTeams); result == talk.WaitWoke {
+			recordWokenBy(session, store)
 			fmt.Fprintln(stderr, nudge)
 			return 2
 		}
@@ -72,9 +73,34 @@ func mailHook(mode string, stdin io.Reader, stdout, stderr io.Writer) (code int)
 		return 0
 	}
 	if nudge, ok := store.RemindOnce(session, teams); ok {
+		recordWokenBy(session, store)
 		fmt.Fprintln(stdout, talk.RemindJSON(nudge))
 	}
 	return 0
+}
+
+// recordWokenBy stores who sent the mail that woke session and when, so the overview can show it
+// while the agent works through the wake, even once the UserPromptSubmit the wake triggers (via
+// exit code 2 or the "remind" JSON decision) has cleared the ordinary Message field. hook.Apply
+// clears it again once that UserPromptSubmit is no longer fresh, or the turn truly ends. Errors
+// only go to the log, never to the agent.
+func recordWokenBy(session string, mail *talk.Store) {
+	_, _, senders := mail.Unread(session)
+	if len(senders) == 0 {
+		return
+	}
+	st, err := state.Open("")
+	if err != nil {
+		state.LogError("", "hook wake: "+err.Error())
+		return
+	}
+	wokenBy := strings.Join(senders, ", ")
+	if err := st.Annotate(session, func(rec *state.Record) bool {
+		rec.WokenBy, rec.WokenAt = wokenBy, state.Now()
+		return true
+	}); err != nil {
+		state.LogError(st.Dir(), "hook wake: "+err.Error())
+	}
 }
 
 func newStatusLineCmd() *cobra.Command {

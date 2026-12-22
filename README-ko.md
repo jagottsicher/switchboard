@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -975,6 +975,10 @@ switchboard team remove shop                       # the whole team
 동작하며, `hooks install`이 설정하고 매 차례가 끝난 뒤 백그라운드에서 기다리는 훅을 통해 이루어집니다. Codex,
 Gemini CLI, Qwen Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없으며, 다음 차례가 끝날 때 새 메일이 있다는 것을 전달받습니다. 깨우기는
 절대 세션에 입력하지 않으므로, 실수로 대화 상자에 응답하는 일은 없습니다.
+
+깨우기를 처리하는 동안 아직 더 구체적으로 보여줄 것이 없으면, 개요는 MESSAGE 열에 보낸 쪽의 이름을
+"Woken by web-shop"처럼 표시합니다. 한 팀원이 다른 팀원의 작업을 유발한 것이 저절로 일어난 일처럼
+보이지 않도록 하기 위해서입니다.
 
 깨어난 에이전트가 스스로 읽고 답할 수 있도록, `mcp install`은 switchboard의 도구를 매번 권한 확인 없이 허용하는
 설정을 제안합니다. 그렇게 하지 않으면 깨어난 에이전트는 권한 확인에서 멈추며, 다른 대화 상자와 마찬가지로 개요
