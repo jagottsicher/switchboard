@@ -95,6 +95,62 @@ func TestUserPromptClearsOldMessage(t *testing.T) {
 	}
 }
 
+// TestUserPromptSubmitKeepsFreshWokenBy: the wake hook sets WokenBy and WokenAt just before its
+// exit makes Claude Code fire UserPromptSubmit for the wake itself (see mailHook in
+// cmd/switchboard). Unlike Message, it must survive that event, so the overview can still show
+// who triggered the turn while it runs.
+func TestUserPromptSubmitKeepsFreshWokenBy(t *testing.T) {
+	rec := state.Record{Status: state.StatusIdle, WokenBy: "api-gateway", WokenAt: state.Now()}
+	Apply(&rec, Payload{Event: "UserPromptSubmit"})
+	if rec.WokenBy != "api-gateway" {
+		t.Errorf("woken by = %q, want unchanged", rec.WokenBy)
+	}
+}
+
+// TestUserPromptSubmitClearsStaleWokenBy: a prompt typed well after a wake, or left over because
+// Stop never fired (an Esc interrupt), must not still claim "Woken by ...".
+func TestUserPromptSubmitClearsStaleWokenBy(t *testing.T) {
+	rec := state.Record{Status: state.StatusIdle, WokenBy: "api-gateway", WokenAt: state.Now().Add(-time.Minute)}
+	Apply(&rec, Payload{Event: "UserPromptSubmit"})
+	if rec.WokenBy != "" {
+		t.Errorf("woken by = %q, want empty", rec.WokenBy)
+	}
+}
+
+// TestStopKeepsWokenBy: the synchronous Stop hook and the asynchronous wake hook of the same
+// turn both start when the turn ends and race each other, so Stop must not clear WokenBy; it
+// could just as well undo what the wake hook set a moment before. The overview only shows
+// WokenBy while working anyway, so leaving it set while idle is harmless.
+func TestStopKeepsWokenBy(t *testing.T) {
+	for _, event := range []string{"Stop", "AfterAgent", "Interrupt", "StopFailure"} {
+		rec := state.Record{Status: state.StatusWorking, WokenBy: "api-gateway", WokenAt: state.Now()}
+		Apply(&rec, Payload{Event: event})
+		if rec.WokenBy != "api-gateway" {
+			t.Errorf("%s: woken by = %q, want unchanged", event, rec.WokenBy)
+		}
+	}
+}
+
+// TestSessionStartClearsWokenBy: a new process in the same screen session, such as after a
+// crash, must not keep claiming the agent before it was woken by a teammate.
+func TestSessionStartClearsWokenBy(t *testing.T) {
+	rec := state.Record{Status: state.StatusExited, WokenBy: "api-gateway", WokenAt: state.Now()}
+	Apply(&rec, Payload{Event: "SessionStart"})
+	if rec.WokenBy != "" {
+		t.Errorf("woken by = %q, want empty", rec.WokenBy)
+	}
+}
+
+// TestSessionEndClearsWokenBy: the session is gone; nothing should claim it is still working
+// through a wake.
+func TestSessionEndClearsWokenBy(t *testing.T) {
+	rec := state.Record{Status: state.StatusWorking, WokenBy: "api-gateway", WokenAt: state.Now()}
+	Apply(&rec, Payload{Event: "SessionEnd"})
+	if rec.WokenBy != "" {
+		t.Errorf("woken by = %q, want empty", rec.WokenBy)
+	}
+}
+
 // TestSessionStartClearsStaleMessage: a session that restarts in the same screen session, such
 // as after a crash or a resume, must not keep showing the message of the one that ended before
 // it, such as "Session ended: prompt_input_exit", next to its now-idle status.

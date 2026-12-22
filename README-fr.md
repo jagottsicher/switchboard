@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1126,6 +1126,10 @@ place et qui attend en arrière-plan après chaque tour. Codex, Gemini CLI, Qwen
 Copilot CLI ne peuvent pas être réveillés de cette façon ; ils sont informés du nouveau courrier à la fin de leur tour suivant. Le
 réveil ne saisit jamais rien dans la session ; il ne peut donc pas répondre à un dialogue par
 accident.
+
+Pendant qu'il traite ce réveil et tant qu'il n'a rien de plus précis à montrer, la vue
+d'ensemble nomme l'expéditeur dans la colonne MESSAGE, par exemple "Woken by web-shop", pour
+qu'un coéquipier déclenchant le travail d'un autre ne paraisse pas s'être produit tout seul.
 
 Pour qu'un agent réveillé puisse lire et répondre de lui-même, `mcp install` propose d'autoriser
 les outils de switchboard sans demande d'autorisation à chaque fois. Sans cela, l'agent réveillé

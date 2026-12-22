@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -8,9 +9,67 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
+
+// TestMailHookWakeRecordsWokenBy: when the async rewake hook wakes an idle session for a
+// teammate's message, the overview must be able to show who triggered the turn, even though the
+// UserPromptSubmit the wake itself causes clears the ordinary Message field within milliseconds.
+func TestMailHookWakeRecordsWokenBy(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("STY", "1.worker")
+
+	origList := talk.ListSessions
+	t.Cleanup(func() { talk.ListSessions = origList })
+	talk.ListSessions = func() ([]screen.Session, error) {
+		return []screen.Session{{ID: "1.worker", PID: 1, Name: "worker"}, {ID: "2.helper", PID: 2, Name: "helper"}}, nil
+	}
+
+	oFor, oPoll, oIdle := talk.WaitFor, talk.WaitPoll, talk.IdlePoll
+	t.Cleanup(func() { talk.WaitFor, talk.WaitPoll, talk.IdlePoll = oFor, oPoll, oIdle })
+	talk.WaitFor, talk.WaitPoll, talk.IdlePoll = 2*time.Second, 5*time.Millisecond, 5*time.Millisecond
+
+	teamsPath, err := talk.TeamsPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	teams := &talk.Teams{Teams: []talk.Team{{Name: "pair", Members: []string{"worker", "helper"}, Allow: "talk"}}}
+	if err := talk.SaveTeams(teamsPath, teams); err != nil {
+		t.Fatal(err)
+	}
+
+	store, err := talkStore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Send(teams, "2.helper", "worker", "ready for review", talk.SendOptions{}); err != nil {
+		t.Fatal(err)
+	}
+
+	var stderr bytes.Buffer
+	code := mailHook("wake", strings.NewReader(""), io.Discard, &stderr)
+	if code != 2 {
+		t.Fatalf("mailHook(wake) = %d, want 2; stderr=%s", code, stderr.String())
+	}
+
+	st, err := state.Open("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec, ok, err := st.Get("1.worker")
+	if err != nil || !ok {
+		t.Fatalf("record of 1.worker missing: ok=%v err=%v", ok, err)
+	}
+	if rec.WokenBy != "helper" {
+		t.Errorf("woken by = %q, want %q", rec.WokenBy, "helper")
+	}
+}
 
 func TestHooksPrintForEveryAgent(t *testing.T) {
 	isolate(t)

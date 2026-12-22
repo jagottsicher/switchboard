@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1105,6 +1105,10 @@ funciona mientras el agente espera en su prompt, mediante un hook que configura 
 que espera en segundo plano después de cada turno. Codex, Gemini CLI, Qwen Code y GitHub Copilot
 CLI no se pueden despertar de esa forma; se les avisa del correo nuevo al final de su siguiente turno. Despertar nunca escribe
 en la sesión, así que no puede responder a un diálogo por accidente.
+
+Mientras trabaja en lo que lo despertó y no tiene nada más concreto que mostrar todavía, la
+vista general nombra al remitente en la columna MESSAGE, como "Woken by web-shop", para que un
+compañero de equipo que desencadena el trabajo de otro no parezca que ocurrió por sí solo.
 
 Para que un agente despertado pueda leer y responder por su cuenta, `mcp install` ofrece permitir
 las herramientas de switchboard sin una petición de permiso cada vez. Sin eso, el agente

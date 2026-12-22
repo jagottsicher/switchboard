@@ -1055,6 +1055,10 @@ background after each turn. Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI 
 that way; they are told about new mail at the end of their next turn. Waking never types into the session, so it cannot answer a
 dialog by accident.
 
+While it works through the wake and has nothing more specific to show yet, the overview names
+the sender in the MESSAGE column, such as "Woken by web-shop", so that one teammate triggering
+another's work does not look like it happened on its own.
+
 So that a woken agent can read and answer on its own, `mcp install` offers to allow the tools of
 switchboard without a permission prompt each time. Without that, the woken agent stops at the
 prompt, which you can answer from the overview as any other dialog.

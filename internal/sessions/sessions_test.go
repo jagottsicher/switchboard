@@ -179,6 +179,30 @@ func TestResolve(t *testing.T) {
 	}
 }
 
+// TestResolveShowsWokenBy: while a teammate's wake is still being worked through and nothing
+// more specific has arrived, the overview names who sent it, so collaboration inside a team does
+// not look like it happened on its own.
+func TestResolveShowsWokenBy(t *testing.T) {
+	tests := []struct {
+		name    string
+		rec     *state.Record
+		message string
+	}{
+		{"shown while working with no other message", &state.Record{Agent: true, Status: state.StatusWorking, WokenBy: "api-gateway"}, "Woken by api-gateway"},
+		{"a real message wins", &state.Record{Agent: true, Status: state.StatusWorking, WokenBy: "api-gateway", Message: "Permission requested: Bash"}, "Permission requested: Bash"},
+		{"not shown once idle again", &state.Record{Agent: true, Status: state.StatusIdle, WokenBy: "api-gateway"}, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			info := Info{Session: screen.Session{ID: "1.x"}, Agent: tt.rec}
+			resolve(&info, nil)
+			if info.Message != tt.message {
+				t.Errorf("message = %q, want %q", info.Message, tt.message)
+			}
+		})
+	}
+}
+
 func TestCollectDetectsAgentsOnScreen(t *testing.T) {
 	store, _ := state.Open(t.TempDir())
 	fakeScreens(t, []screen.Session{{ID: "1.agent"}, {ID: "2.shell"}, {ID: "3.dead", State: screen.StateDead}, {ID: "4.self"}}, nil)

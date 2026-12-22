@@ -325,6 +325,22 @@ func TestHostShowsOnlySharedSessions(t *testing.T) {
 	}
 }
 
+// TestHostRedactsWokenByMessage: "Woken by ..." names another session, which this guest's share
+// may not even mention, so List must strip it like it already strips private git details.
+func TestHostRedactsWokenByMessage(t *testing.T) {
+	h, _, _, _ := guestHost(t, Share{Session: "api", Guest: "anna", Allow: "view"})
+	orig := innerSessions[0].Message
+	innerSessions[0].Message = sessions.WokenByPrefix + "web"
+	t.Cleanup(func() { innerSessions[0].Message = orig })
+	list, err := h.List()
+	if err != nil || len(list.Sessions) != 1 || list.Sessions[0].ID != "1.api" {
+		t.Fatalf("List = %+v, %v", list, err)
+	}
+	if list.Sessions[0].Message != "" {
+		t.Errorf("message = %q, want redacted", list.Sessions[0].Message)
+	}
+}
+
 func TestHostEnforcesAccess(t *testing.T) {
 	h, in, _, dir := guestHost(t, Share{Session: "api", Guest: "anna", Allow: "view"}, Share{Session: "web", Guest: "anna", Allow: "send"})
 	if err := h.Stuff("1.api", 0, "rm -rf ~", true); !errors.Is(err, ErrNotAllowed) {
