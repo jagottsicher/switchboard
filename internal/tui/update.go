@@ -238,7 +238,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.report(false)
 			if msg.err == nil && m.guest.Host.Access(msg.id) < guests.Attach {
 				m.setStatus("Detached from "+msg.id+": attaching is no longer shared with you.", true)
-				cmd := tea.Batch(m.refreshAll(), m.startPeek())
+				refresh := m.refreshAll()
+				refresh = tea.Sequence(markUsedCmd(m.reg, msg.host, msg.sessionID), refresh)
+				cmd := tea.Batch(refresh, m.startPeek())
 				return m, cmd
 			}
 		}
@@ -247,7 +249,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else {
 			m.setStatus("Back from "+msg.id+".", false)
 		}
-		cmd := tea.Batch(m.refreshAll(), m.startPeek())
+		refresh := m.refreshAll()
+		if msg.err == nil {
+			refresh = tea.Sequence(markUsedCmd(m.reg, msg.host, msg.sessionID), refresh)
+		}
+		cmd := tea.Batch(refresh, m.startPeek())
 		return m, cmd
 
 	case tea.KeyMsg:

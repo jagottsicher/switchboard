@@ -20,6 +20,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 func newListCmd() *cobra.Command {
@@ -330,6 +331,12 @@ func newAttachCmd() *cobra.Command {
 			h, s, _, err := target(cmd, args[0], 0)
 			if err != nil {
 				return err
+			}
+			// This command replaces itself with screen or ssh below and never returns, so
+			// there is no "back from attach" moment to report it from, unlike the TUI's own
+			// attach; the overview would otherwise never learn that this session was used.
+			if err := h.MarkUsed(s.ID); err != nil {
+				state.LogError("", "attach: mark used: "+err.Error())
 			}
 			h.Close()
 			if screen.InsideScreen() {

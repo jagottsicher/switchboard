@@ -34,6 +34,10 @@ type Info struct {
 	// same Rank (see Sort). It comes from the generic activity file (state.Store.GetActivity), not
 	// from Agent, so it is available for a plain session too, not only for one with a record.
 	Active time.Time `json:"active,omitzero"`
+	// UsedAt is when the session was last attached to by hand and then detached from again, or
+	// explicitly reported as just worked on (state.Store.Used), whether or not it runs an agent.
+	// Sort uses it to pull the one last worked on above ordinary working or idle sessions.
+	UsedAt time.Time `json:"used_at,omitzero"`
 }
 
 // IsAgent reports whether the session is known to run an agent.
@@ -122,6 +126,7 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 	if reads != nil {
 		recordActivity(store, infos, reads, listed)
 	}
+	recordUsed(store, infos, opts.Self, listed)
 	// Pruning only follows a successful screen -ls, so a broken screen setup never wipes state.
 	// Records written after the listing started belong to sessions that may be too new for it.
 	var warn error
@@ -215,6 +220,27 @@ func recordActivity(store *state.Store, infos []Info, reads []screenRead, listed
 	}
 }
 
+// recordUsed updates the Used record of every session except self for the attached state this
+// listing just saw, and stamps infos[i].UsedAt from it, so that Sort can pull the one last
+// worked on by hand above ordinary working or idle sessions, whether or not it runs an agent.
+// Problems only mean UsedAt stays at its previous value for that session this time.
+func recordUsed(store *state.Store, infos []Info, self string, listed time.Time) {
+	for i := range infos {
+		// A dead session is gone, not cleanly detached from; counting that as a detach would
+		// send it straight to the top of the list. A session switchboard's own colored peek
+		// just captured, or recently did, may still look attached for reasons that have
+		// nothing to do with anyone attaching by hand; see screen.CapturedRecently.
+		if infos[i].ID == self || infos[i].State == screen.StateDead || screen.CapturedRecently(infos[i].ID) {
+			continue
+		}
+		at, err := store.NoteAttached(infos[i].ID, infos[i].State == screen.StateAttached, listed)
+		if err != nil {
+			continue
+		}
+		infos[i].UsedAt = at
+	}
+}
+
 // resolve sets Status, Message and Detected of info from the stored record and what the screen
 // shows. A dead session is exited, and so is an agent that reported its end. A recent hook
 // event wins, because the screen lags behind it. Otherwise a recognized screen wins, which
@@ -275,9 +301,21 @@ const WokenByPrefix = "Woken by "
 // recent first. groupByHost instead sorts by host (this machine first) and ID there, as
 // switchboard did before 0.12.1; the config setting overview.group_by_host offers it to whoever
 // preferred that order.
+//
+// Without groupByHost, the one session most recently attached to by hand and detached from
+// again (UsedAt, see state.Store.NoteAttached and MarkUsed) sorts directly below a waiting
+// agent, above an ordinary working or idle one, so that attaching to a plain shell or to an
+// agent paused to work on something else by hand brings it back within reach. A session used
+// that way at some earlier point, but no longer the most recent one, settles among idle agents
+// instead of piling up at the very top forever or sinking to the bottom with one nobody ever
+// attached to.
 func Sort(infos []Info, groupByHost bool) {
+	mostUsedKey := ""
+	if !groupByHost {
+		mostUsedKey = mostRecentlyUsed(infos)
+	}
 	sort.SliceStable(infos, func(i, j int) bool {
-		ri, rj := Rank(infos[i]), Rank(infos[j])
+		ri, rj := sortClass(infos[i], mostUsedKey, groupByHost), sortClass(infos[j], mostUsedKey, groupByHost)
 		if ri != rj {
 			return ri < rj
 		}
@@ -294,6 +332,45 @@ func Sort(infos []Info, groupByHost bool) {
 	})
 }
 
+// mostRecentlyUsed returns the Key of the session with the latest nonzero UsedAt among infos, or
+// "" if none was ever attached to by hand. Key, not ID, because the same screen session ID can
+// exist on two different hosts. Ties, such as several sessions detached within the same listing
+// and so sharing the exact timestamp it was stamped with, break on Key for a deterministic order.
+func mostRecentlyUsed(infos []Info) string {
+	var key string
+	var latest time.Time
+	for _, s := range infos {
+		if s.UsedAt.IsZero() {
+			continue
+		}
+		switch {
+		case s.UsedAt.After(latest):
+			key, latest = s.Key(), s.UsedAt
+		case s.UsedAt.Equal(latest) && s.Key() < key:
+			key = s.Key()
+		}
+	}
+	return key
+}
+
+// sortClass is the primary order Sort compares: Rank, scaled by ten to leave room for the two
+// recency-based exceptions below it. groupByHost keeps the plain, unscaled Rank, exactly as
+// before UsedAt existed.
+func sortClass(s Info, mostUsedKey string, groupByHost bool) int {
+	if groupByHost {
+		return Rank(s)
+	}
+	r := Rank(s) * 10
+	switch {
+	case mostUsedKey != "" && s.Key() == mostUsedKey && r > 0:
+		// Never above a session waiting for the user right now.
+		return 5
+	case !s.UsedAt.IsZero() && r > 20:
+		return 20 // sorts together with idle agents, by activityBucket below
+	}
+	return r
+}
+
 // activityBucketSize coarsens the timestamps Sort compares, so that two sessions which both
 // change on every poll (top, tail -f, a streaming agent) tie instead of swapping places between
 // one poll and the next.
@@ -304,11 +381,25 @@ const activityBucketSize = 10 * time.Second
 // agent finished its turn -- rather than Active, which keeps changing while it works and would
 // otherwise reorder idle agents again about a minute later, when the hook-driven idle_prompt
 // notification arrives. A plain session, or an agent known only from its screen, has no
-// StatusSince and falls back to Active.
+// StatusSince and falls back to Active. UsedAt counts too, and wins if it is the more recent of
+// the two, so that attaching to an agent session by hand can also move it within its class.
 func activityBucket(s Info) int64 {
-	t := s.Active
-	if s.Agent != nil && !s.Agent.StatusSince.IsZero() {
-		t = s.Agent.StatusSince
+	var t time.Time
+	switch {
+	case s.Agent != nil:
+		t = s.Active
+		if !s.Agent.StatusSince.IsZero() {
+			t = s.Agent.StatusSince
+		}
+		if s.UsedAt.After(t) {
+			t = s.UsedAt
+		}
+	case !s.UsedAt.IsZero():
+		// A plain shell's Active keeps changing while something noisy runs in it, such as
+		// `tail -f` or a dev server; only UsedAt, not that churn, decides where it settles.
+		t = s.UsedAt
+	default:
+		t = s.Active
 	}
 	if t.IsZero() {
 		return 0

@@ -77,6 +77,7 @@ func (m *machine) History(id string) ([]state.Event, error) {
 	return []state.Event{{Time: time.Now().Add(-time.Minute), Event: "UserPromptSubmit", Status: "working"}}, nil
 }
 func (m *machine) AttachCmd(string) *exec.Cmd { return exec.Command("true") }
+func (m *machine) MarkUsed(string) error      { return nil }
 func (m *machine) Close() error               { return nil }
 
 func setup(t *testing.T) (*Tools, *Tools, *machine) {

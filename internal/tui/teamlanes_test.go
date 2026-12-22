@@ -2,9 +2,11 @@ package tui
 
 import (
 	"testing"
+	"time"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
+	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
@@ -61,6 +63,25 @@ func TestGroupByTeamNoTeams(t *testing.T) {
 	}
 	if got := keys(groupByTeam(in, &talk.Teams{})); !equal(got, keys(in)) {
 		t.Errorf("empty teams reordered: %v", got)
+	}
+}
+
+// TestGroupByTeamFollowsMostRecentlyUsedMember: Sort pulls the one session most recently
+// attached to by hand above an ordinary working session; groupByTeam, which runs on Sort's
+// result, must then pull its teammate up along with it, the same as it already does for a
+// waiting session.
+func TestGroupByTeamFollowsMostRecentlyUsedMember(t *testing.T) {
+	in := []sessions.Info{
+		{Session: screen.Session{ID: "1.working"}, Status: state.StatusWorking, Agent: &state.Record{Agent: true, Status: state.StatusWorking}},
+		{Session: screen.Session{ID: "2.usedShell"}, UsedAt: time.Now()},
+		{Session: screen.Session{ID: "3.teammate"}, Status: state.StatusIdle, Agent: &state.Record{Agent: true, Status: state.StatusIdle}},
+	}
+	teams := &talk.Teams{Teams: []talk.Team{{Name: "pair", Members: []string{"usedShell", "teammate"}}}}
+	sessions.Sort(in, false)
+	got := keys(groupByTeam(in, teams))
+	want := []string{"2.usedShell", "3.teammate", "1.working"}
+	if !equal(got, want) {
+		t.Errorf("groupByTeam() after Sort = %v, want %v", got, want)
 	}
 }
 

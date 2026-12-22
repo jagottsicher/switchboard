@@ -245,6 +245,13 @@ func (h *Host) ToggleMouse(id string, window int) (bool, error) {
 	return on, err
 }
 
+// MarkUsed is a no-op: "last used" shows what the owner last worked on by hand, not a guest.
+// A guest attaching still changes screen's own attached state, though, which a listing's
+// NoteAttached picks up regardless of who caused it; see "Known limitations" in the README.
+func (h *Host) MarkUsed(string) error {
+	return nil
+}
+
 func (h *Host) ReadDialog(id string, window int) (answer.Dialog, error) {
 	if _, err := h.session(id, Send); err != nil {
 		return answer.Dialog{}, err

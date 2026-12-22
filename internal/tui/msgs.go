@@ -53,8 +53,11 @@ type (
 		err    error
 	}
 	attachedMsg struct {
-		id  string
-		err error
+		id string // the display key (see sessions.Info.Key), for status messages
+		// host and sessionID address the session for MarkUsed, separately from id, which may
+		// be prefixed with the host name.
+		host, sessionID string
+		err             error
 	}
 	dialogMsg struct {
 		id  string

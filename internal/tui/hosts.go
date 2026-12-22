@@ -48,6 +48,16 @@ func doOnHost(reg registry, name string, f func(host.Host) error) error {
 	return err
 }
 
+// markUsedCmd tells hostName that session was just attached to and worked in by hand, so Sort
+// can show it as the one last worked on; a problem is dropped silently, since this is
+// bookkeeping, not something to show as an error to the user.
+func markUsedCmd(reg registry, hostName, session string) tea.Cmd {
+	return func() tea.Msg {
+		doOnHost(reg, hostName, func(h host.Host) error { return h.MarkUsed(session) })
+		return nil
+	}
+}
+
 // refreshAll starts reading the hosts whose list is not being read already.
 func (m *Model) refreshAll() tea.Cmd {
 	var cmds []tea.Cmd

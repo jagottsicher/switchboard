@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -407,7 +407,17 @@ switchboard                                              # open the overview
 이들 각 그룹 안에서는 가장 최근에 바뀐 것이 먼저 옵니다: 에이전트는 상태가 마지막으로 바뀐 시점, 에이전트가
 없는 세션은 화면이 마지막으로 눈에 띄게 바뀐 시점 기준입니다. `overview.group_by_host`([설정 파일](#설정-파일)
 참고)를 켜면 0.12.1 이전의 switchboard처럼 호스트 기준으로 정렬합니다. `switchboard list`도 같은 설정을
-따릅니다. 아래쪽은 선택한 세션의 화면을 색상과 함께 보여 주며 실시간으로 따라갑니다. `PgUp`으로 위로 스크롤하는 동안에는 갱신을
+따릅니다.
+
+순수한 shell이든, 다른 일을 하려고 잠시 멈춰 둔 에이전트든, 세션에 손으로 attach했다가 다시 detach하면 그
+세션은 보통의 working이나 idle 세션보다 위로 돌아옵니다. 다만 지금 당신을 기다리고 있는 세션보다 위로는
+가지 않습니다: 이렇게 가장 최근에 사용한 세션은 단 하나뿐입니다. 그렇게 쓰인 적은 있지만 더 이상
+가장 최근 것이 아닌 세션은 맨 위에 계속 쌓이거나 아무도 attach한 적 없는 세션과 함께 맨 아래로 가라앉는
+대신, idle 에이전트들 사이에 자리를 잡습니다. switchboard 안에서 이렇게 attach하면 항상 바로 알아챕니다.
+switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개요 화면이나 `switchboard serve`가
+마침 그 순간 그 세션을 폴링하고 있을 때만 알아챌 수 있습니다. [알려진 제한 사항](#알려진-제한-사항) 참고.
+
+아래쪽은 선택한 세션의 화면을 색상과 함께 보여 주며 실시간으로 따라갑니다. `PgUp`으로 위로 스크롤하는 동안에는 갱신을
 멈추고 같은 줄을 색상 없이 계속 보여 주다가, 끝까지 다시 내려가거나 `esc`를 누르면 돌아옵니다. 이 화면의 제목
 줄에는 선택한 에이전트 계정의 [사용량 한도](#사용량-한도)도 표시됩니다. 목록은 터미널의 최대 5분의 2를
 차지하며 세션이 더 많으면 스크롤됩니다. 나머지 공간은 화면 표시를 위해 남겨 둡니다. 개요 화면은 2초마다
@@ -944,7 +954,8 @@ switchboard team remove shop                       # the whole team
 ```
 
 팀을 공유하는 세션은 서로 붙어 있게 되는데, 이는 평소의 순위-다음-나이 순서에 대한 예외입니다. 블록은 가장
-순위가 높은 구성원의 위치를 차지하므로, 대기 중인 세션이 유휴 상태인 팀 동료들을 함께 위로 끌어올립니다.
+순위가 높은 구성원의 위치를 차지하므로, 대기 중인 세션이나 방금 손으로 attach했다가 detach한 세션이 유휴
+상태인 팀 동료들을 함께 위로 끌어올립니다.
 구성원을 공유하는 팀들은 하나의 블록으로 합쳐지는데, 그렇지 않으면 둘 다 연속으로 유지될 수 없기 때문입니다.
 최대 4개의 팀까지 동시에 자신만의 레인을 가질 수 있으며, 그 이상인 팀은 레인 대신 단순한 `+` 표시로 해당
 행을 표시합니다. `overview.group_by_host`는 자신의 순서를 유지하며 레인만 그릴 뿐 재그룹화하지 않습니다.
@@ -1303,6 +1314,14 @@ keep_days = 30     # days a room keeps messages; this is the default
   어긋납니다.
 - 게스트는 자신이 접속한 SSH 서버가 있는 머신의 세션을 봅니다. 여러분의 다른 호스트 세션은 그곳에서도 서버를
   실행해야만 공유할 수 있습니다.
+- "마지막 사용"은 게스트가 아니라 소유자가 손으로 attach한 것을 보여 줍니다. 게스트가 그래도 attach하면
+  `screen -ls`에서 세션의 attach 상태는 똑같이 바뀌며, 누가 그렇게 했든 다른 모든 attach와 detach처럼
+  똑같이 감지됩니다.
+- switchboard 밖에서 이루어지는 attach와 detach, 예를 들어 단순한 `screen -x`나 다른 프로그램을 통한
+  attach는 개요 화면이나 `switchboard serve`가 마침 그 순간 그 세션을 폴링하고 있을 때만 감지됩니다.
+  switchboard는 항상 지켜보는 데몬을 실행하지 않습니다.
+- 원격 호스트는 최소한 "마지막 사용" 기능이 도입된 버전(0.14.0)의 switchboard가 필요합니다. 그보다 오래된
+  버전을 통한 attach는 그곳에서 감지되지 않습니다.
 - 게스트가 점프 호스트나 터널을 통해 들어오면, 게스트 로그에는 게스트의 주소가 아니라 점프 호스트나 터널의
   주소가 표시됩니다.
 - 깨우기는 Claude Code에서 유휴 상태일 때만 동작합니다.

@@ -55,6 +55,7 @@ type fakes struct {
 	completeDir func(hostName, prefix string) ([]string, error)
 	putFile     func(hostName, id string, window int, name string, data []byte) (string, error)
 	attach      func(hostName, id string) *exec.Cmd
+	markUsed    func(hostName, id string) error
 	restorable  func(hostName string) ([]restore.Entry, error)
 	restore     func(hostName string, size host.Size) ([]restore.Result, error)
 	forget      func(hostName string) error
@@ -155,6 +156,12 @@ func (h fakeHost) AttachCmd(id string) *exec.Cmd {
 		return &exec.Cmd{Path: "screen", Err: errNotFaked}
 	}
 	return h.f.attach(h.name, id)
+}
+func (h fakeHost) MarkUsed(id string) error {
+	if h.f.markUsed == nil {
+		return errNotFaked
+	}
+	return h.f.markUsed(h.name, id)
 }
 func (h fakeHost) Restorable() ([]restore.Entry, error) {
 	if h.f.restorable == nil {

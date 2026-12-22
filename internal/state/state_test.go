@@ -147,6 +147,122 @@ func TestActivityRoundtrip(t *testing.T) {
 	}
 }
 
+func TestMarkUsedRoundtrip(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := s.GetUsed("1.x"); ok || err != nil {
+		t.Fatalf("GetUsed on an empty store = %v, %v", ok, err)
+	}
+	at := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	if err := s.MarkUsed("1.x", at); err != nil {
+		t.Fatal(err)
+	}
+	u, ok, err := s.GetUsed("1.x")
+	if err != nil || !ok || u.Attached || !u.At.Equal(at) {
+		t.Errorf("GetUsed() = %+v, %v, %v", u, ok, err)
+	}
+}
+
+// TestMarkUsedKeepsAttached: MarkUsed only ever updates the timestamp, never the Attached flag,
+// so it cannot contradict what a concurrent listing's NoteAttached believes about the session's
+// real attached state.
+func TestMarkUsedKeepsAttached(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.NoteAttached("1.x", true, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	later := time.Now().Add(time.Minute)
+	if err := s.MarkUsed("1.x", later); err != nil {
+		t.Fatal(err)
+	}
+	u, ok, err := s.GetUsed("1.x")
+	if err != nil || !ok || !u.Attached || !u.At.Equal(later) {
+		t.Errorf("GetUsed() = %+v, %v, %v, want Attached true, At %v", u, ok, err, later)
+	}
+}
+
+func TestNoteAttachedStampsOnlyOnDetach(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t1 := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	if at, err := s.NoteAttached("1.x", true, t1); err != nil || !at.IsZero() {
+		t.Fatalf("NoteAttached(attached) = %v, %v, want zero time", at, err)
+	}
+	u, _, _ := s.GetUsed("1.x")
+	if !u.Attached {
+		t.Fatalf("Attached not recorded: %+v", u)
+	}
+	t2 := t1.Add(5 * time.Minute)
+	if at, err := s.NoteAttached("1.x", true, t2); err != nil || !at.IsZero() {
+		t.Fatalf("NoteAttached(still attached) = %v, %v, want zero time unchanged", at, err)
+	}
+	t3 := t2.Add(5 * time.Minute)
+	at, err := s.NoteAttached("1.x", false, t3)
+	if err != nil || !at.Equal(t3) {
+		t.Fatalf("NoteAttached(detached) = %v, %v, want %v", at, err, t3)
+	}
+	t4 := t3.Add(5 * time.Minute)
+	if at, err := s.NoteAttached("1.x", false, t4); err != nil || !at.Equal(t3) {
+		t.Fatalf("NoteAttached(still detached) = %v, %v, want unchanged %v", at, err, t3)
+	}
+}
+
+// TestMarkUsedSurvivesTheNextListing: a listing that sees no change in the attached state must
+// not overwrite the timestamp MarkUsed (or an earlier NoteAttached) already recorded.
+func TestMarkUsedSurvivesTheNextListing(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	if err := s.MarkUsed("1.x", at); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.NoteAttached("1.x", false, at.Add(time.Minute)); err != nil || !got.Equal(at) {
+		t.Fatalf("NoteAttached after MarkUsed = %v, %v, want unchanged %v", got, err, at)
+	}
+}
+
+func TestPruneRemovesUsedOfAGoneSessionWithoutARecord(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.MarkUsed("2.gone", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Prune(map[string]bool{}, time.Time{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := s.GetUsed("2.gone"); ok {
+		t.Error("Used of the gone session was not pruned")
+	}
+}
+
+func TestPruneKeepsUsedNewerThanTheListing(t *testing.T) {
+	listed := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.MarkUsed("1.new", listed.Add(time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Prune(map[string]bool{}, listed); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := s.GetUsed("1.new"); !ok {
+		t.Error("Used written after the listing started was pruned")
+	}
+}
+
 func TestPruneRemovesActivityOfAGoneSessionWithoutARecord(t *testing.T) {
 	s, err := Open(t.TempDir())
 	if err != nil {

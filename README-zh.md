@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -300,7 +300,11 @@ switchboard                                              # open the overview
 
 ## 交互式总览
 
-不带命令运行 `switchboard`（或 `swb`）即可打开总览。上半部分列出本机以及[已配置主机](#多台主机)上的所有 screen 会话，不分主机混在一起，等待输入的智能体排在最上面，然后是正在工作和空闲的，没有智能体的 screen 会话排在最后。在这些分组内部，最近变化的排在前面：对智能体来说是状态上次变化的时间，对没有智能体的会话来说是屏幕上次可见变化的时间。`overview.group_by_host`（见[配置文件](#配置文件)）改为按主机排序，就像 0.12.1 之前的 switchboard 那样；`switchboard list` 遵循同一设置。下半部分带颜色地显示所选会话的屏幕，并实时跟随。当你用 `PgUp` 向回滚动时，它会暂停，不带颜色地一直显示同样的行，直到你再次滚动到底部或按下 `esc`。视图的标题行还会显示所选智能体账户的[用量限额](#用量限额)。列表最多占终端的五分之二，会话更多时可以滚动；其余空间留给屏幕显示。总览每两秒刷新一次。
+不带命令运行 `switchboard`（或 `swb`）即可打开总览。上半部分列出本机以及[已配置主机](#多台主机)上的所有 screen 会话，不分主机混在一起，等待输入的智能体排在最上面，然后是正在工作和空闲的，没有智能体的 screen 会话排在最后。在这些分组内部，最近变化的排在前面：对智能体来说是状态上次变化的时间，对没有智能体的会话来说是屏幕上次可见变化的时间。`overview.group_by_host`（见[配置文件](#配置文件)）改为按主机排序，就像 0.12.1 之前的 switchboard 那样；`switchboard list` 遵循同一设置。
+
+手动 attach 到一个会话——无论是一个普通 shell，还是一个暂停下来去忙别的事情的智能体——再 detach 出来，会让它回到普通工作中或空闲会话的上方，但永远不会排到此刻正在等你处理的会话之上：它是以这种方式最近使用过的那一个会话。某个会话在更早的时候曾这样用过，但不再是最近的那一个了，就会归入空闲智能体那一类，而不会永远堆在最顶端，也不会和那些从来没人 attach 过的会话一起沉到最底部。在 switchboard 内部这样 attach 总是会立刻被注意到；在 switchboard 之外 attach，比如直接执行一个普通的 `screen -x`，就只有在总览或 `switchboard serve` 恰好在那个时刻轮询该会话时才会被注意到，参见[已知限制](#已知限制)。
+
+下半部分带颜色地显示所选会话的屏幕，并实时跟随。当你用 `PgUp` 向回滚动时，它会暂停，不带颜色地一直显示同样的行，直到你再次滚动到底部或按下 `esc`。视图的标题行还会显示所选智能体账户的[用量限额](#用量限额)。列表最多占终端的五分之二，会话更多时可以滚动；其余空间留给屏幕显示。总览每两秒刷新一次。
 
 | 按键 | 操作 |
 |---|---|
@@ -683,7 +687,7 @@ switchboard team remove shop                       # the whole team
  ╰  checkout    idle     22m   …         …
 ```
 
-共享同一团队的会话会排在一起，这是对通常"先按等级、再按新旧"排序规则的例外：该区块会占据其中排名最靠前的那个成员的位置，因此一个正在等待的会话会把它那些空闲的队友一起拽到上面。共享同一成员的多个团队会合并成一个区块，否则两者都无法保持相邻。最多可以同时有四个团队各自拥有一条轨迹；超出这个数量的团队仍会标记它所在的行，只是用一个简单的 `+` 代替轨迹。`overview.group_by_host` 会保持自己的顺序，只绘制轨迹而不重新分组。`teams.toml` 会在每次轮询时重新读取，因此修改后无需重启总览即可生效。
+共享同一团队的会话会排在一起，这是对通常"先按等级、再按新旧"排序规则的例外：该区块会占据其中排名最靠前的那个成员的位置，因此一个正在等待的会话，或者一个刚被手动 attach 又 detach 的会话，会把它那些空闲的队友一起拽到上面。共享同一成员的多个团队会合并成一个区块，否则两者都无法保持相邻。最多可以同时有四个团队各自拥有一条轨迹；超出这个数量的团队仍会标记它所在的行，只是用一个简单的 `+` 代替轨迹。`overview.group_by_host` 会保持自己的顺序，只绘制轨迹而不重新分组。`teams.toml` 会在每次轮询时重新读取，因此修改后无需重启总览即可生效。
 
 ### 智能体能做什么
 
@@ -923,6 +927,9 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 在窄窗口中，如果一个折行的问题其续行以大写字母开头（例如文件名），则只会从那一行开始显示。选项不受影响。
 - 状态的持续时间是用显示它的那台机器的时钟计算的，因此主机之间时钟不一致会使远程会话的时间出现偏差。
 - 访客看到的是他们所连接的 SSH 服务器所在机器上的会话；你其他主机上的会话只有在那里也运行服务器时才能共享。
+- "最近使用"显示的是所有者手动 attach 过的内容，而不是访客的。即便访客照样 attach，也同样会改变该会话在 `screen -ls` 中的 attach 状态，这会像其他任何一次 attach 和 detach 一样被注意到，不论是谁引起的。
+- 在 switchboard 之外进行的 attach 和 detach，比如直接执行 `screen -x`，或者通过其他程序进行，只有在总览或 `switchboard serve` 恰好在那个时刻轮询该会话时才会被注意到；switchboard 不会运行一个始终在监视的守护进程。
+- 远程主机至少需要引入"最近使用"功能的那个 switchboard 版本（0.14.0）；通过更旧的版本 attach 不会在那里被注意到。
 - 当访客通过跳板机或隧道连接时，访客日志显示的是跳板机或隧道的地址，而不是访客本人的地址。
 - 只有 Claude Code 的智能体能在空闲时被唤醒；Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 会在下一轮结束时得知有新邮件，而且它们的设置遵循各自的文档，尚未在它们实际运行的情况下试验过。
 - 智能体在其最后一轮之后会等待邮件 23 小时；此后，消息会一直等到该智能体的下一轮。
