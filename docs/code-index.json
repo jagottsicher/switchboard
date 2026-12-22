@@ -1128,8 +1128,8 @@
     },
     {
       "path": "scripts/callgraph.sh",
-      "size": 1455,
-      "sha256": "1543d0d2c7dcbfcdf41f68798f357213e7e34277b94635b41ee971f706b0cb20"
+      "size": 1919,
+      "sha256": "429db3fece8f2da97af57b013b17ca76d38bef66b8857976096b39f9a095a471"
     },
     {
       "path": "scripts/chat-demo-gif.sh",
@@ -19986,5 +19986,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "7a9c4a46b9d3f1fdbe177dab9edf91108287f437a43655de07831c5618f8c36c"
+  "merkle_root": "c9bf3f8bc6e46cc271aee4482d7b6a1f858fdec419290f4e953ceea610a14be2"
 }
