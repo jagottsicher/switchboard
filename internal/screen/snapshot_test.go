@@ -6,7 +6,36 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
+
+// TestCapturedRecentlyCoversCaptureAndCooldown: guardCapture, which capture calls, must keep
+// CapturedRecently true for as long as a capture could still be attached, and for a cooldown
+// after it ends, since screen may take a moment to notice the display left; but not forever.
+func TestCapturedRecentlyCoversCaptureAndCooldown(t *testing.T) {
+	origTimeout, origWindow := snapshotTimeout, captureGuardWindow
+	snapshotTimeout, captureGuardWindow = 0, 30*time.Millisecond
+	t.Cleanup(func() { snapshotTimeout, captureGuardWindow = origTimeout, origWindow })
+
+	if CapturedRecently("1.x") {
+		t.Fatal("guarded before any capture started")
+	}
+	end := guardCapture("1.x")
+	if !CapturedRecently("1.x") {
+		t.Fatal("not guarded during the capture")
+	}
+	end()
+	if !CapturedRecently("1.x") {
+		t.Fatal("not guarded right after the capture ended")
+	}
+	time.Sleep(60 * time.Millisecond)
+	if CapturedRecently("1.x") {
+		t.Fatal("still guarded after the cooldown window passed")
+	}
+	if CapturedRecently("2.other") {
+		t.Fatal("a different session was guarded")
+	}
+}
 
 func TestCaptureNamesTheSessionRightAfterX(t *testing.T) {
 	args := captureArgs("440805.kohaerenz", 2)

@@ -148,6 +148,15 @@ func (fakeHost) Start(dir, command string, size Size) (screen.Session, error) {
 	return screen.Session{ID: "77." + command, PID: 77, Name: command, State: screen.StateDetached}, nil
 }
 func (fakeHost) ToggleMouse(id string, window int) (bool, error) { return window == 1, nil }
+func (h fakeHost) MarkUsed(id string) error {
+	f, err := os.OpenFile(h.log, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	_, err = fmt.Fprintf(f, "used|%s\n", id)
+	return err
+}
 func (fakeHost) StartShell(dir string, size Size) (screen.Session, error) {
 	return screen.Session{ID: fmt.Sprintf("78.shell-%dx%d", size.Cols, size.Rows), PID: 78, Name: "shell", State: screen.StateDetached}, nil
 }
@@ -392,6 +401,19 @@ func TestRemoteToggleMouse(t *testing.T) {
 		if on, err := r.ToggleMouse("42.agent", window); err != nil || on != want {
 			t.Errorf("ToggleMouse(window %d) = %v, %v, want %v", window, on, err, want)
 		}
+	}
+}
+
+func TestRemoteMarkUsed(t *testing.T) {
+	log := fakeSSH(t, "serve")
+	r := NewRemote("box", "", self(t))
+	defer r.Close()
+	if err := r.MarkUsed("42.agent"); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(log)
+	if err != nil || string(data) != "used|42.agent\n" {
+		t.Errorf("log = %q, %v, want %q", data, err, "used|42.agent\n")
 	}
 }
 
