@@ -431,8 +431,19 @@ regardless of host, with agents that wait for input at the top, then working and
 screen sessions last. Within each of those groups, the one that changed most recently comes first:
 for an agent, when it last changed status; for a plain session, when its screen last visibly
 changed. `overview.group_by_host` in the [configuration file](#configuration-file) sorts by host
-instead, as switchboard did before 0.12.1; `switchboard list` follows the same setting. The lower
-part shows the screen of the selected session with its
+instead, as switchboard did before 0.12.1; `switchboard list` follows the same setting.
+
+Attaching to a session by hand, whether a plain shell or an agent paused to work on something
+else, and detaching again brings it back above ordinary working or idle sessions, though never
+above one waiting for you right now: it is the one session most recently worked on this way. A
+session used that way at some earlier point, but no longer the most recent one, settles among
+idle agents instead of piling up at the very top forever or sinking to the bottom with one nobody
+ever attached to. Attaching this way from within switchboard is always noticed right away;
+attaching outside it, such as a bare `screen -x`, is only noticed while an overview or
+`switchboard serve` happens to be polling the session at the time, see
+[Known limitations](#known-limitations).
+
+The lower part shows the screen of the selected session with its
 colors and follows it live. While you scroll it back with `PgUp`, it pauses and keeps showing the
 same lines, without colors, until you scroll down to the end again or press `esc`. The title line of the view also shows the [usage
 limits](#usage-limits) of the selected agent's account. The list takes at most two fifths of the
@@ -1021,8 +1032,9 @@ lane next to its members in the overview's session list:
 ```
 
 Sessions that share a team stay next to each other, as an exception to the usual rank-then-age
-order: the block takes the position of its best-ranked member, so a waiting session pulls its
-idle teammates up with it. Teams that share a member merge into one block, since both could not
+order: the block takes the position of its best-ranked member, so a waiting session, or one just
+attached to and detached from by hand, pulls its idle teammates up with it. Teams that share a
+member merge into one block, since both could not
 otherwise stay contiguous. Up to four teams get a lane of their own at a time; a team beyond that
 still marks its rows, with a plain `+` instead of a lane. `overview.group_by_host` keeps its own
 order and only draws the lanes, without regrouping. `teams.toml` is read again on every poll, so
@@ -1392,6 +1404,14 @@ machine; its rooms are not shared with other hosts.
   differ between hosts shift the ages of remote sessions.
 - Guests see the sessions of the machine whose SSH server they connect to; sessions of your other
   hosts can only be shared by running the server there as well.
+- "Last used" shows what the owner attached to by hand, not a guest; a guest attaching still
+  changes a session's attached state in `screen -ls`, though, which is noticed the same as any
+  other attach and detach, whoever caused it.
+- Attaching and detaching outside switchboard, such as a bare `screen -x` or one through another
+  program, is only noticed while an overview or `switchboard serve` happens to be polling that
+  session at the time; switchboard runs no daemon that would always be watching.
+- A remote host needs a switchboard at least as new as the one that introduced "last used"
+  (0.14.0); attaching through an older one is not noticed there.
 - When guests come through a jump host or a tunnel, the guest log shows the address of the jump
   host or the tunnel, not that of the guest.
 - An agent is only woken while idle with Claude Code; Codex, Gemini CLI, Qwen Code and GitHub

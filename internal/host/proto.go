@@ -62,6 +62,8 @@ const (
 	opRestoreForget = "restore_forget"
 	// Added for uploading a local file into a session's working directory.
 	opPutFile = "put_file"
+	// Added so the overview can show which session was last attached to by hand.
+	opMarkUsed = "mark_used"
 )
 
 // UploadFile is a file to write into a session's working directory, for opPutFile.
@@ -260,6 +262,8 @@ func handle(h Host, req request) response {
 		}
 	case opCompleteDir:
 		resp.Lines, err = h.CompleteDir(req.Dir)
+	case opMarkUsed:
+		err = h.MarkUsed(req.Session)
 	case opPutFile:
 		if req.File == nil {
 			err = fmt.Errorf("no file to put")

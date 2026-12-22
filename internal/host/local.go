@@ -187,6 +187,15 @@ func (Local) ToggleMouse(id string, window int) (bool, error) {
 	return screen.ToggleMouse(id, window)
 }
 
+// MarkUsed stores that id was just attached to and worked in by hand.
+func (Local) MarkUsed(id string) error {
+	store, err := state.Open("")
+	if err != nil {
+		return err
+	}
+	return store.MarkUsed(id, state.Now())
+}
+
 func (Local) ReadDialog(id string, window int) (answer.Dialog, error) {
 	return answer.Read(id, window)
 }

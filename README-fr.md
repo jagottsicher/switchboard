@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -465,7 +465,20 @@ celle qui a changé le plus récemment vient en premier : pour un agent, le mome
 changé pour la dernière fois ; pour une session simple, le moment où son écran a visiblement changé
 pour la dernière fois. `overview.group_by_host`, dans le [fichier de
 configuration](#fichier-de-configuration), trie par hôte à la place, comme le faisait switchboard
-avant 0.12.1 ; `switchboard list` suit le même réglage. La partie inférieure montre l'écran de la
+avant 0.12.1 ; `switchboard list` suit le même réglage.
+
+S'attacher à une session à la main, que ce soit un simple shell ou un agent mis en pause pour
+travailler sur autre chose, puis s'en détacher la ramène au-dessus des sessions ordinaires en
+cours ou inactives, mais jamais au-dessus d'une qui attend votre attention en ce moment : c'est
+la seule session utilisée le plus récemment de cette façon. Une session utilisée ainsi à un
+moment antérieur, mais qui n'est plus la plus récente, se range alors parmi les agents inactifs
+au lieu de s'empiler indéfiniment tout en haut ou de sombrer tout en bas avec une à laquelle
+personne ne s'est jamais attaché. S'attacher ainsi depuis switchboard est toujours remarqué
+aussitôt ; s'attacher en dehors, par un simple `screen -x`, n'est remarqué que pendant qu'une vue
+d'ensemble ou `switchboard serve` interroge cette session à ce moment-là, voir
+[Limitations connues](#limitations-connues).
+
+La partie inférieure montre l'écran de la
 session
 sélectionnée avec ses couleurs et le suit en direct. Pendant que vous remontez dans l'historique
 avec `PgUp`, il se met en pause et continue d'afficher les mêmes lignes, sans couleurs, jusqu'à ce
@@ -1091,7 +1104,8 @@ d'ensemble :
 
 Les sessions qui partagent une équipe restent groupées, comme exception à l'ordre habituel de
 rang puis d'ancienneté : le bloc prend la position de son membre le mieux classé, de sorte qu'une
-session en attente entraîne avec elle ses coéquipiers inactifs. Les équipes qui partagent un
+session en attente, ou une qu'on vient d'attacher puis détacher à la main, entraîne avec elle
+ses coéquipiers inactifs. Les équipes qui partagent un
 membre fusionnent en un seul bloc, car sinon aucune des deux ne pourrait rester contiguë. Jusqu'à
 quatre équipes obtiennent chacune leur propre voie à la fois ; une équipe au-delà de ce nombre
 continue de marquer ses lignes, avec un simple `+` à la place d'une voie. `overview.group_by_host`
@@ -1495,6 +1509,16 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
   diffèrent entre hôtes décalent donc l'âge des sessions distantes.
 - Les invités voient les sessions de la machine au serveur SSH de laquelle ils se connectent ; les
   sessions de vos autres hôtes ne peuvent être partagées qu'en y faisant aussi tourner le serveur.
+- « Dernière utilisation » montre ce que le propriétaire a attaché à la main, pas un invité ;
+  si un invité s'attache quand même, cela change tout de même l'état attaché de la session dans
+  `screen -ls`, ce qui est remarqué comme n'importe quel autre attachement et détachement, quel
+  qu'en soit l'auteur.
+- S'attacher et se détacher en dehors de switchboard, par un simple `screen -x` ou par un autre
+  programme, n'est remarqué que pendant qu'une vue d'ensemble ou `switchboard serve` interroge
+  cette session à ce moment-là ; switchboard ne fait tourner aucun démon qui observerait en
+  permanence.
+- Un hôte distant a besoin d'au moins la version de switchboard qui a introduit « dernière
+  utilisation » (0.14.0) ; s'attacher via un hôte plus ancien n'y est pas remarqué.
 - Lorsque les invités passent par un hôte de rebond ou un tunnel, le journal des invités affiche
   l'adresse de l'hôte de rebond ou du tunnel, pas celle de l'invité.
 - Un agent n'est réveillé

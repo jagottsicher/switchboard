@@ -346,7 +346,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if !m.allowed(s, guests.Attach) {
 			return m, nil
 		}
-		key := s.Key()
+		key, hostName, sessionID := s.Key(), s.Host, s.ID
 		m.report(true)
 		attach, err := onHost(m.reg, s.Host, func(h host.Host) (*exec.Cmd, error) { return h.AttachCmd(s.ID), nil })
 		if err != nil {
@@ -357,7 +357,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			run.started = m.guest.Host.Started
 		}
 		return m, tea.Exec(run, func(err error) tea.Msg {
-			return attachedMsg{id: key, err: err}
+			return attachedMsg{id: key, host: hostName, sessionID: sessionID, err: err}
 		})
 	}
 	return m, nil

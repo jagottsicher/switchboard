@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -457,7 +457,20 @@ und untätigen, reine screen-Sessions zuletzt. Innerhalb dieser Gruppen steht di
 zuerst: bei einem Agenten, wann sich sein Status zuletzt geändert hat; bei einer reinen Session,
 wann sich ihr Bildschirm zuletzt sichtbar geändert hat. `overview.group_by_host` in der
 [Konfigurationsdatei](#konfigurationsdatei) sortiert stattdessen nach Host, wie switchboard es vor
-0.12.1 tat; `switchboard list` folgt derselben Einstellung. Der untere Teil zeigt den Bildschirm
+0.12.1 tat; `switchboard list` folgt derselben Einstellung.
+
+Hängt man sich von Hand an eine Session an, egal ob eine reine Shell oder ein Agent, an dem man
+pausiert etwas anderes erledigt, und hängt sich wieder aus, kommt sie über gewöhnliche arbeitende
+oder untätige Sessions zurück nach oben, aber nie über eine, die gerade auf dich wartet: Es ist
+die eine Session, die so zuletzt benutzt wurde. Eine Session, die so irgendwann früher einmal
+benutzt wurde, aber nicht mehr die zuletzt benutzte ist, reiht sich stattdessen bei den untätigen
+Agenten ein, statt sich dauerhaft ganz oben zu stapeln oder ganz unten bei einer zu landen, an
+die sich nie jemand angehängt hat. Ein Anhängen auf diese Weise innerhalb von switchboard wird
+immer sofort bemerkt; ein Anhängen außerhalb davon, etwa ein bloßes `screen -x`, wird nur
+bemerkt, während gerade eine Übersicht oder `switchboard serve` diese Session abfragt, siehe
+[Bekannte Einschränkungen](#bekannte-einschränkungen).
+
+Der untere Teil zeigt den Bildschirm
 der ausgewählten Session mit seinen Farben und folgt ihm live. Während du mit `PgUp`
 zurückblätterst, hält er an und zeigt weiter dieselben Zeilen, ohne Farben, bis du wieder ganz
 nach unten blätterst oder `esc`
@@ -1087,7 +1100,8 @@ Sitzungsliste der Übersicht:
 
 Sessions, die ein Team teilen, bleiben zusammen, als Ausnahme von der sonst üblichen Reihenfolge
 nach Rang und dann Alter: Der Block übernimmt die Position seines bestplatzierten Mitglieds, so
-dass eine wartende Session ihre untätigen Teamkollegen mit nach oben zieht. Teams, die ein
+dass eine wartende Session, oder eine, die gerade von Hand angehängt und wieder ausgehängt wurde,
+ihre untätigen Teamkollegen mit nach oben zieht. Teams, die ein
 Mitglied teilen, verschmelzen zu einem Block, weil sonst keines von beiden zusammenhängend
 bleiben könnte. Bis zu vier Teams bekommen gleichzeitig eine eigene Spur; ein Team darüber hinaus
 markiert seine Zeilen trotzdem, mit einem schlichten `+` statt einer Spur.
@@ -1487,6 +1501,14 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
   zwischen Hosts voneinander abweichen, verschieben daher das Alter entfernter Sessions.
 - Gäste sehen die Sessions des Rechners, mit dessen SSH-Server sie sich verbinden; Sessions deiner
   anderen Hosts lassen sich nur freigeben, indem du den Server auch dort betreibst.
+- „Zuletzt benutzt" zeigt, was der Besitzer von Hand angehängt hat, nicht ein Gast; hängt sich
+  ein Gast trotzdem an, ändert das dennoch den Attached-Status der Session in `screen -ls`, was
+  genauso bemerkt wird wie jedes andere Anhängen und Aushängen, egal wer es ausgelöst hat.
+- Anhängen und Aushängen außerhalb von switchboard, etwa ein bloßes `screen -x` oder eines durch
+  ein anderes Programm, wird nur bemerkt, während gerade eine Übersicht oder
+  `switchboard serve` diese Session abfragt; switchboard betreibt keinen Daemon, der ständig mitliest.
+- Ein entfernter Host braucht mindestens die switchboard-Version, die „zuletzt benutzt" eingeführt
+  hat (0.14.0); über einen älteren wird ein Anhängen dort nicht bemerkt.
 - Kommen Gäste über einen Jump-Host oder einen Tunnel, zeigt das Gastprotokoll die Adresse des
   Jump-Hosts oder des Tunnels, nicht die des Gastes.
 - Ein Agent wird nur bei Claude Code geweckt, während er untätig ist; Codex, Gemini CLI, Qwen Code

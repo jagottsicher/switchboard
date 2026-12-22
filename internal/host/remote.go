@@ -525,6 +525,12 @@ func (r *Remote) CompleteDir(prefix string) ([]string, error) {
 	return resp.Lines, err
 }
 
+// MarkUsed tells the host to record that id was just attached to and worked in by hand.
+func (r *Remote) MarkUsed(id string) error {
+	_, err := r.call(request{Op: opMarkUsed, Session: id})
+	return err
+}
+
 func (r *Remote) PutFile(id string, window int, name string, data []byte) (string, error) {
 	resp, err := r.callFor(request{Op: opPutFile, Session: id, Window: window,
 		File: &UploadFile{Name: name, Data: data}}, callTimeout+transferTime(int64(len(data))*4/3))

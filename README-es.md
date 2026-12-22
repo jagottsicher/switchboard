@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -453,6 +453,17 @@ grupos, la que cambió más recientemente va primero: para un agente, cuándo ca
 última vez; para una sesión simple, cuándo cambió visiblemente su pantalla por última vez.
 `overview.group_by_host`, en el [archivo de configuración](#archivo-de-configuración), ordena por
 host en su lugar, como hacía switchboard antes de 0.12.1; `switchboard list` sigue el mismo ajuste.
+
+Adjuntarse a mano a una sesión, ya sea una shell simple o un agente en pausa mientras trabajas en
+otra cosa, y volver a separarse la trae de vuelta por encima de las sesiones ordinarias en
+funcionamiento o inactivas, aunque nunca por encima de una que te está esperando ahora mismo: es
+la única sesión usada más recientemente de esta manera. Una sesión usada así en algún momento
+anterior, pero que ya no es la más reciente, se instala entre los agentes inactivos en lugar de
+acumularse siempre arriba del todo o hundirse abajo con una a la que nadie se adjuntó nunca.
+Adjuntarse de esta manera dentro de switchboard siempre se nota al instante; adjuntarse fuera de
+él, como un simple `screen -x`, solo se nota mientras una vista general o `switchboard serve`
+está consultando esa sesión en ese momento, ver [Limitaciones conocidas](#limitaciones-conocidas).
+
 La parte inferior muestra la pantalla de la
 sesión seleccionada con sus colores y la sigue en vivo. Mientras la desplazas hacia atrás con
 `PgUp`, se detiene y sigue mostrando las mismas líneas, sin colores, hasta que vuelves a bajar
@@ -1070,7 +1081,8 @@ vista general:
 
 Las sesiones que comparten un equipo se mantienen juntas, como excepción al orden habitual de
 rango y luego antigüedad: el bloque toma la posición de su miembro mejor situado, así que una
-sesión en espera arrastra consigo hacia arriba a sus compañeras de equipo inactivas. Los equipos
+sesión en espera, o una a la que acaban de adjuntarse y de la que se acaban de separar a mano,
+arrastra consigo hacia arriba a sus compañeras de equipo inactivas. Los equipos
 que comparten un miembro se fusionan en un solo bloque, porque de otro modo ninguno de los dos
 podría quedar contiguo. Hasta cuatro equipos obtienen cada uno su propio carril a la vez; un
 equipo que exceda ese número sigue marcando sus filas, con un simple `+` en vez de un carril.
@@ -1460,6 +1472,14 @@ máquina; sus salas no se comparten con otros hosts.
   relojes que difieren entre hosts desplazan las antigüedades de las sesiones remotas.
 - Los invitados ven las sesiones de la máquina a cuyo servidor SSH se conectan; las sesiones de tus
   otros hosts solo se pueden compartir ejecutando el servidor también allí.
+- "Usada por última vez" muestra lo que el propietario adjuntó a mano, no un invitado; si un
+  invitado se adjunta igualmente, eso cambia el estado adjunto de la sesión en `screen -ls`, que
+  se nota igual que cualquier otro adjuntar y separar, sea quien sea quien lo cause.
+- Adjuntarse y separarse fuera de switchboard, como un simple `screen -x` o uno a través de otro
+  programa, solo se nota mientras una vista general o `switchboard serve` está consultando esa
+  sesión en ese momento; switchboard no ejecuta ningún daemon que esté siempre observando.
+- Un host remoto necesita al menos la versión de switchboard que introdujo "usada por última vez"
+  (0.14.0); adjuntarse a través de uno más antiguo no se nota allí.
 - Cuando los invitados llegan a través de un host de salto o un túnel, el registro de invitados
   muestra la dirección del host de salto o del túnel, no la del invitado.
 - Un agente solo se despierta

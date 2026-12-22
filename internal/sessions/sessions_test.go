@@ -203,6 +203,52 @@ func TestResolveShowsWokenBy(t *testing.T) {
 	}
 }
 
+// TestCollectStampsUsedAtOnDetachAcrossTwoPolls: Collect only learns that a session was
+// attached to by hand once it later sees it detached again (NoteAttached); self and dead
+// sessions must never be stamped, however their attached state looks.
+func TestCollectStampsUsedAtOnDetachAcrossTwoPolls(t *testing.T) {
+	store, err := state.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	fakeScreens(t, []screen.Session{
+		{ID: "1.shell", State: screen.StateAttached},
+		{ID: "9.self", State: screen.StateAttached},
+		{ID: "5.dead", State: screen.StateDead},
+	}, nil)
+	list, err := Collect(store, Options{Self: "9.self"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, i := range list.Sessions {
+		if !i.UsedAt.IsZero() {
+			t.Fatalf("%s: UsedAt set while still attached: %+v", i.ID, i)
+		}
+	}
+	fakeScreens(t, []screen.Session{
+		{ID: "1.shell", State: screen.StateDetached},
+		{ID: "9.self", State: screen.StateDetached},
+		{ID: "5.dead", State: screen.StateDead},
+	}, nil)
+	list, err = Collect(store, Options{Self: "9.self"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]Info{}
+	for _, i := range list.Sessions {
+		byID[i.ID] = i
+	}
+	if byID["1.shell"].UsedAt.IsZero() {
+		t.Error("1.shell: UsedAt not stamped after detaching")
+	}
+	if !byID["9.self"].UsedAt.IsZero() {
+		t.Error("9.self: UsedAt stamped, but self must never be")
+	}
+	if !byID["5.dead"].UsedAt.IsZero() {
+		t.Error("5.dead: UsedAt stamped, but a dead session must never be")
+	}
+}
+
 func TestCollectDetectsAgentsOnScreen(t *testing.T) {
 	store, _ := state.Open(t.TempDir())
 	fakeScreens(t, []screen.Session{{ID: "1.agent"}, {ID: "2.shell"}, {ID: "3.dead", State: screen.StateDead}, {ID: "4.self"}}, nil)
@@ -383,6 +429,97 @@ func TestSortCoarsensActivityIntoBuckets(t *testing.T) {
 	Sort(infos, false)
 	if infos[0].ID != "1.a" {
 		t.Fatalf("Sort() = %v, want the close timestamps to tie and fall back to ID order", ids(infos))
+	}
+}
+
+// TestSortMostRecentlyUsedBeatsWorkingButNotWaiting: attaching to a plain shell by hand, or to
+// an agent paused to work on something else, brings it back above ordinary working or idle
+// sessions, but never above one waiting for the user right now.
+func TestSortMostRecentlyUsedBeatsWorkingButNotWaiting(t *testing.T) {
+	base := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	infos := []Info{
+		{Session: screen.Session{ID: "1.working"}, Status: state.StatusWorking, Agent: &state.Record{Agent: true, Status: state.StatusWorking, StatusSince: base}},
+		{Session: screen.Session{ID: "2.waiting"}, Status: state.StatusWaiting, Agent: &state.Record{Agent: true, Status: state.StatusWaiting, StatusSince: base}},
+		{Session: screen.Session{ID: "3.shell"}, UsedAt: base.Add(time.Minute)},
+	}
+	Sort(infos, false)
+	want := []string{"2.waiting", "3.shell", "1.working"}
+	for i, w := range want {
+		if infos[i].ID != w {
+			t.Fatalf("Sort() = %v, want %v", ids(infos), want)
+		}
+	}
+}
+
+// TestSortStaleUsedShellDoesNotOutrankARecentIdleAgent: a shell used some time ago, but not the
+// most recent one anymore, settles among idle agents by UsedAt, not by Active, which a noisy
+// program such as `tail -f` keeps refreshing regardless of when anyone last attached.
+func TestSortStaleUsedShellDoesNotOutrankARecentIdleAgent(t *testing.T) {
+	base := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	infos := []Info{
+		// The most recently used session, so this one alone gets the top slot.
+		{Session: screen.Session{ID: "1.mostRecent"}, UsedAt: base.Add(time.Hour)},
+		// Used long ago, but its Active keeps being refreshed by something noisy running in it.
+		{Session: screen.Session{ID: "2.staleShell"}, UsedAt: base, Active: base.Add(59 * time.Minute)},
+		{Session: screen.Session{ID: "3.idleAgent"}, Status: state.StatusIdle, Agent: &state.Record{Agent: true, Status: state.StatusIdle, StatusSince: base.Add(30 * time.Minute)}},
+	}
+	Sort(infos, false)
+	want := []string{"1.mostRecent", "3.idleAgent", "2.staleShell"}
+	for i, w := range want {
+		if infos[i].ID != w {
+			t.Fatalf("Sort() = %v, want %v (stale UsedAt must not outrank a more recently idle agent)", ids(infos), want)
+		}
+	}
+}
+
+// TestSortExitedAgentWithUsedAtRisesToIdleClass: a session that was attached to by hand at some
+// point and has since exited no longer piles up at the bottom with one nobody ever touched.
+func TestSortExitedAgentWithUsedAtRisesToIdleClass(t *testing.T) {
+	base := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	infos := []Info{
+		{Session: screen.Session{ID: "1.idle"}, Status: state.StatusIdle, Agent: &state.Record{Agent: true, Status: state.StatusIdle, StatusSince: base}},
+		{Session: screen.Session{ID: "2.exitedUsed"}, Status: state.StatusExited, Agent: &state.Record{Agent: true, Status: state.StatusExited}, UsedAt: base.Add(-time.Minute)},
+		{Session: screen.Session{ID: "3.exitedUntouched"}, Status: state.StatusExited, Agent: &state.Record{Agent: true, Status: state.StatusExited}},
+	}
+	Sort(infos, false)
+	if infos[2].ID != "3.exitedUntouched" {
+		t.Fatalf("Sort() = %v, want the exited session nobody attached to last", ids(infos))
+	}
+	if infos[0].ID != "2.exitedUsed" && infos[1].ID != "2.exitedUsed" {
+		t.Fatalf("Sort() = %v, want the exited-but-used session among the idle class, not at the bottom", ids(infos))
+	}
+}
+
+// TestSortMostRecentlyUsedTieBreaksAcrossHostsByKey: the same screen session ID can exist on two
+// different hosts; mostRecentlyUsed must not confuse them, and a tie in UsedAt (several sessions
+// detached within the same listing) must still resolve deterministically.
+func TestSortMostRecentlyUsedTieBreaksAcrossHostsByKey(t *testing.T) {
+	at := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
+	infos := []Info{
+		{Session: screen.Session{ID: "1.x"}, Host: "zeta", Status: state.StatusWorking, Agent: &state.Record{Agent: true, Status: state.StatusWorking}, UsedAt: at},
+		{Session: screen.Session{ID: "1.x"}, Host: "", Status: state.StatusWorking, Agent: &state.Record{Agent: true, Status: state.StatusWorking}, UsedAt: at},
+	}
+	Sort(infos, false)
+	// Key "" < "zeta:1.x", so the local one wins the tie and sorts first.
+	if infos[0].Host != "" || infos[0].ID != "1.x" {
+		t.Fatalf("Sort() did not break the UsedAt tie deterministically by Key: %+v", infos)
+	}
+}
+
+// TestSortGroupByHostIgnoresUsedAt: groupByHost keeps the plain Rank order switchboard used
+// before UsedAt existed; recency, including UsedAt, must not reorder it.
+func TestSortGroupByHostIgnoresUsedAt(t *testing.T) {
+	infos := []Info{
+		{Session: screen.Session{ID: "2.b"}, Host: "zeta"},
+		{Session: screen.Session{ID: "1.a"}, Host: "", UsedAt: time.Now()},
+		{Session: screen.Session{ID: "3.c"}, Host: "alpha"},
+	}
+	Sort(infos, true)
+	want := []string{"1.a", "3.c", "2.b"}
+	for i, w := range want {
+		if infos[i].ID != w {
+			t.Fatalf("Sort(groupByHost=true) = %v, want order %v unaffected by UsedAt", ids(infos), want)
+		}
 	}
 }
 

@@ -284,6 +284,7 @@ func (*inner) CompleteDir(string) ([]string, error)                { return nil,
 func (*inner) PutFile(string, int, string, []byte) (string, error) { return "/inner/upload", nil }
 func (*inner) History(string) ([]state.Event, error)               { return nil, nil }
 func (*inner) AttachCmd(string) *exec.Cmd                          { return exec.Command("true") }
+func (*inner) MarkUsed(string) error                               { return nil }
 func (*inner) Close() error                                        { return nil }
 
 func guestHost(t *testing.T, shares ...Share) (*Host, *inner, string, string) {
@@ -338,6 +339,15 @@ func TestHostRedactsWokenByMessage(t *testing.T) {
 	}
 	if list.Sessions[0].Message != "" {
 		t.Errorf("message = %q, want redacted", list.Sessions[0].Message)
+	}
+}
+
+// TestHostMarkUsedIsANoOp: "last used" shows what the owner worked on by hand, not a guest, so
+// MarkUsed never even checks a share; it must not fail on a session not shared at all.
+func TestHostMarkUsedIsANoOp(t *testing.T) {
+	h, _, _, _ := guestHost(t, Share{Session: "api", Guest: "anna", Allow: "view"})
+	if err := h.MarkUsed("3.secret"); err != nil {
+		t.Errorf("MarkUsed on an unshared session = %v, want nil (no-op)", err)
 	}
 }
 

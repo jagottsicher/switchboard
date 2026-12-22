@@ -62,6 +62,10 @@ type Host interface {
 	History(id string) ([]state.Event, error)
 	// AttachCmd returns the command that attaches the caller's terminal to a session.
 	AttachCmd(id string) *exec.Cmd
+	// MarkUsed records that the session was just attached to and worked in by hand, whether or
+	// not it runs an agent, so the overview can show it as the one last worked on; see
+	// state.Store.MarkUsed.
+	MarkUsed(id string) error
 	// Close ends the connection to the host, if there is one.
 	Close() error
 }

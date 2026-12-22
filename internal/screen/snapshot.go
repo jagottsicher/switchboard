@@ -34,9 +34,10 @@ var ErrResized = errors.New("the window changed its size while it was read")
 
 // Swappable for tests.
 var (
-	snapshotSettle  = 80 * time.Millisecond
-	snapshotTimeout = 1500 * time.Millisecond
-	screenrcFiles   = func() []string {
+	snapshotSettle     = 80 * time.Millisecond
+	snapshotTimeout    = 1500 * time.Millisecond
+	captureGuardWindow = 5 * time.Second
+	screenrcFiles      = func() []string {
 		var files []string
 		if f := os.Getenv("SCREENRC"); f != "" {
 			files = append(files, f)
@@ -48,10 +49,29 @@ var (
 )
 
 var (
-	extraMu   sync.Mutex
-	extraRows = map[string]int{} // learned lines of captions and hardstatus per session
-	snapMu    sync.Map           // session → *sync.Mutex, so that one session is read once at a time
+	extraMu      sync.Mutex
+	extraRows    = map[string]int{} // learned lines of captions and hardstatus per session
+	snapMu       sync.Map           // session → *sync.Mutex, so that one session is read once at a time
+	captureGuard sync.Map           // session → time.Time until which it may still look attached because of capture
 )
+
+// CapturedRecently reports whether a colored capture of session id may still show it, or showed
+// it recently enough, that an "attached" sighting of it in a screen -ls right now could be that
+// capture's own display rather than someone attaching to it by hand. A caller that tracks who
+// attached and detached should skip a session while this is true, see capture below.
+func CapturedRecently(id string) bool {
+	v, ok := captureGuard.Load(id)
+	return ok && time.Now().Before(v.(time.Time))
+}
+
+// guardCapture marks id as captured from now on, and returns a function to call once the
+// capture's display has detached, which extends the guard by captureGuardWindow more: screen may
+// take a moment to notice the display left, and the next poll that notices should still not read
+// that as a hand-attach followed by a hand-detach.
+func guardCapture(id string) func() {
+	captureGuard.Store(id, time.Now().Add(snapshotTimeout+captureGuardWindow))
+	return func() { captureGuard.Store(id, time.Now().Add(captureGuardWindow)) }
+}
 
 var infoSize = regexp.MustCompile(`\(\s*\d+,\s*\d+\)/\(\s*(\d+),\s*(\d+)\)`)
 
@@ -193,6 +213,7 @@ func captureArgs(id string, window int) []string {
 // capture attaches a display of the given size to the window, records what screen draws for it,
 // and detaches the display again.
 func capture(id string, window, cols, rows int) ([]byte, error) {
+	defer guardCapture(id)()
 	path, err := exec.LookPath("screen")
 	if err != nil {
 		return nil, ErrNotInstalled

@@ -161,7 +161,7 @@ func Open(dir string) (*Store, error) {
 	}
 	for _, d := range []string{
 		dir, filepath.Join(dir, "sessions"), filepath.Join(dir, "events"), filepath.Join(dir, "accounts"),
-		filepath.Join(dir, "activity"),
+		filepath.Join(dir, "activity"), filepath.Join(dir, "used"),
 	} {
 		if err := os.MkdirAll(d, 0o700); err != nil {
 			return nil, err
@@ -192,6 +192,10 @@ func (s *Store) eventsPath(session string) string {
 
 func (s *Store) activityPath(session string) string {
 	return filepath.Join(s.dir, "activity", fileName(session)+".json")
+}
+
+func (s *Store) usedPath(session string) string {
+	return filepath.Join(s.dir, "used", fileName(session)+".json")
 }
 
 // Get returns the record of session. ok is false if there is none.
@@ -259,6 +263,95 @@ func (s *Store) SetActivity(session string, act Activity) error {
 		return err
 	}
 	return writeAtomic(s.activityPath(session), data)
+}
+
+// Used is what switchboard remembers about a session being attached by hand, so that the
+// overview can show which one was last worked on, whether or not it runs an agent.
+type Used struct {
+	// Attached is whether the session was last seen attached, only to notice the moment it goes
+	// back to detached; not shown anywhere by itself.
+	Attached bool `json:"attached,omitempty"`
+	// At is when the session was last seen to go from attached to detached, or explicitly
+	// reported as just attached to and detached from, see MarkUsed.
+	At time.Time `json:"at,omitzero"`
+}
+
+// GetUsed returns the Used record of session. ok is false if there is none.
+func (s *Store) GetUsed(session string) (u Used, ok bool, err error) {
+	data, err := os.ReadFile(s.usedPath(session))
+	if errors.Is(err, fs.ErrNotExist) {
+		return Used{}, false, nil
+	}
+	if err != nil {
+		return Used{}, false, err
+	}
+	if err := json.Unmarshal(data, &u); err != nil {
+		return Used{}, false, fmt.Errorf("%s: %w", s.usedPath(session), err)
+	}
+	return u, true, nil
+}
+
+// MarkUsed records that session was just attached to and worked in by hand: the TUI calls it on
+// returning from its own attach, and the attach command calls it right before it replaces
+// itself with screen or ssh, since it never returns to report that it ended. Attached is carried
+// over unchanged, so this never contradicts what a concurrent listing's NoteAttached believes
+// about the session's actual attached state.
+func (s *Store) MarkUsed(session string, at time.Time) error {
+	unlock, err := s.lock(session)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	cur, _, err := s.GetUsed(session)
+	if err != nil {
+		return err
+	}
+	data, err := json.Marshal(Used{Attached: cur.Attached, At: at})
+	if err != nil {
+		return err
+	}
+	return writeAtomic(s.usedPath(session), data)
+}
+
+// NoteAttached updates the Used record of session for the attached state a listing just saw,
+// and returns the resulting UsedAt: unchanged unless the session just went from attached to
+// detached, which counts as MarkUsed would. The common case, no change from last time, is
+// decided from an unlocked read, so a poll does not take a lock for every session every time;
+// only a real change is confirmed again under the lock, which serializes it against another
+// listing of the same session, such as a second overview or a guest server polling the same
+// host.
+func (s *Store) NoteAttached(session string, attached bool, at time.Time) (usedAt time.Time, err error) {
+	cur, _, err := s.GetUsed(session)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if cur.Attached == attached {
+		return cur.At, nil
+	}
+	unlock, err := s.lock(session)
+	if err != nil {
+		return time.Time{}, err
+	}
+	defer unlock()
+	cur, _, err = s.GetUsed(session)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if cur.Attached == attached {
+		return cur.At, nil
+	}
+	next := Used{Attached: attached, At: cur.At}
+	if cur.Attached && !attached {
+		next.At = at
+	}
+	data, err := json.Marshal(next)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if err := writeAtomic(s.usedPath(session), data); err != nil {
+		return time.Time{}, err
+	}
+	return next.At, nil
 }
 
 // lock takes the lock of a session, which hook processes running at the same time share, and
@@ -343,11 +436,11 @@ func (s *Store) prune(session string, before time.Time) error {
 		return err
 	}
 	defer unlock()
-	// A session with no record still has an activity file (see SetActivity); either one written
-	// at or after before means a session that may have started after the listing that is pruning
-	// was taken, so neither file is removed.
+	// A session with no record still has an activity or a Used file (see SetActivity, MarkUsed);
+	// any one of them written at or after before means a session that may have started after
+	// the listing that is pruning was taken, so none of the files are removed.
 	if !before.IsZero() {
-		for _, p := range []string{s.recordPath(session), s.activityPath(session)} {
+		for _, p := range []string{s.recordPath(session), s.activityPath(session), s.usedPath(session)} {
 			if info, err := os.Stat(p); err == nil && !info.ModTime().Before(before) {
 				return nil
 			}
@@ -356,7 +449,7 @@ func (s *Store) prune(session string, before time.Time) error {
 	var errs []error
 	for _, p := range []string{
 		s.recordPath(session), s.lockPath(session), s.eventsPath(session), s.eventsPath(session) + ".1",
-		s.activityPath(session),
+		s.activityPath(session), s.usedPath(session),
 	} {
 		if err := os.Remove(p); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			errs = append(errs, err)
@@ -598,13 +691,23 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) error {
 		return err
 	}
 	// A plain screen session has an activity file (see SetActivity) but never a record, so it
-	// is pruned from here too, not only from the sessions a record exists for.
+	// is pruned from here too, not only from the sessions a record exists for. The same goes
+	// for a Used file (see MarkUsed), which a session can have without either of the other two.
 	activity, err := s.activitySessions()
+	if err != nil {
+		return err
+	}
+	used, err := s.usedSessions()
 	if err != nil {
 		return err
 	}
 	var errs []error
 	for session := range activity {
+		if _, ok := recs[session]; !ok {
+			recs[session] = Record{}
+		}
+	}
+	for session := range used {
 		if _, ok := recs[session]; !ok {
 			recs[session] = Record{}
 		}
@@ -625,6 +728,26 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) error {
 // the sessions directory.
 func (s *Store) activitySessions() (map[string]bool, error) {
 	entries, err := os.ReadDir(filepath.Join(s.dir, "activity"))
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]bool{}
+	for _, e := range entries {
+		name, ok := strings.CutSuffix(e.Name(), ".json")
+		if !ok || strings.HasPrefix(name, ".") {
+			continue
+		}
+		if session, err := url.PathUnescape(name); err == nil {
+			out[session] = true
+		}
+	}
+	return out, nil
+}
+
+// usedSessions returns the sessions that have a Used file, by the same name-escaping as the
+// sessions directory.
+func (s *Store) usedSessions() (map[string]bool, error) {
+	entries, err := os.ReadDir(filepath.Join(s.dir, "used"))
 	if err != nil {
 		return nil, err
 	}
