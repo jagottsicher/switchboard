@@ -45,11 +45,12 @@ var onlineGuests = func() []guests.Presence {
 	return guests.Online(dir)
 }
 
-// onlineMsg carries the guests connected to this machine and whether talking between agents is
-// paused.
+// onlineMsg carries the guests connected to this machine, whether talking between agents is
+// paused, and the current teams, for the overview's lanes and team-aware sorting.
 type onlineMsg struct {
 	guests []guests.Presence
 	paused bool
+	teams  *talk.Teams
 }
 
 // talkPaused reports whether messages between agents are paused. Swappable for tests.
@@ -60,6 +61,20 @@ var talkPaused = func() bool {
 	}
 	s, err := talk.Open(dir)
 	return err == nil && s.Paused()
+}
+
+// loadOverviewTeams reads teams.toml for the overview's lanes and team-aware sorting. Swappable
+// for tests. A missing or unreadable file yields no teams, same as LoadTeams for a missing file.
+var loadOverviewTeams = func() *talk.Teams {
+	p, err := talk.TeamsPath()
+	if err != nil {
+		return nil
+	}
+	t, err := talk.LoadTeams(p)
+	if err != nil {
+		return nil
+	}
+	return t
 }
 
 // talkLines returns the messages of a session for the lower part of the overview. Swappable for
@@ -115,10 +130,13 @@ func formatTalk(entries []talk.LogEntry) []string {
 	return out
 }
 
-// onlineCmd reads who is connected to this machine's SSH server, for the owner's overview.
+// onlineCmd reads who is connected to this machine's SSH server, for the owner's overview. A
+// guest never gets teams either: see buildLanes and groupByTeam.
 func (m Model) onlineCmd() tea.Cmd {
 	if m.guest != nil {
 		return nil
 	}
-	return func() tea.Msg { return onlineMsg{guests: onlineGuests(), paused: talkPaused()} }
+	return func() tea.Msg {
+		return onlineMsg{guests: onlineGuests(), paused: talkPaused(), teams: loadOverviewTeams()}
+	}
 }

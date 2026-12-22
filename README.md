@@ -119,7 +119,9 @@ Nothing in the chat is ever typed into a session or read by an agent. See [Chat]
 - **Let agents work together.** Agents in a team see each other, exchange messages and files,
   and wait for each other; an idle agent is woken when a message arrives for it, also across
   machines, where a key that only serves the relay is enough. Limits, a log and a pause keep it
-  under control.
+  under control. Each team gets its own color, shown as a lane next to its members in the
+  session list and behind its name in `switchboard team`, and its members are kept next to each
+  other in the list.
 - **Let others in.** Share sessions with colleagues, who connect with any ssh client and see
   only what you shared: to watch, to send input and answer dialogs, or to attach. Everything they
   do is logged, and taking a share back applies at once.
@@ -1007,6 +1009,25 @@ switchboard team remove shop                       # the whole team
 Teams are kept in `~/.config/switchboard/teams.toml`, which must belong to you and must not be
 writable by other users.
 
+Each team gets its own color, shown both behind its name in `switchboard team`'s listing and as a
+lane next to its members in the overview's session list:
+
+```
+      SESSION   STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+╭╭› api-gateway waiting  2m    …         The orders endpoint needs a CORS header for :3000.
+├│  monitor     idle     5m    …         …
+╰│  web-shop    idle     9m    …         …
+ ╰  checkout    idle     22m   …         …
+```
+
+Sessions that share a team stay next to each other, as an exception to the usual rank-then-age
+order: the block takes the position of its best-ranked member, so a waiting session pulls its
+idle teammates up with it. Teams that share a member merge into one block, since both could not
+otherwise stay contiguous. Up to four teams get a lane of their own at a time; a team beyond that
+still marks its rows, with a plain `+` instead of a lane. `overview.group_by_host` keeps its own
+order and only draws the lanes, without regrouping. `teams.toml` is read again on every poll, so
+a change shows up without restarting the overview.
+
 ### What the agents can do
 
 `switchboard mcp` is an MCP server that the agent starts. It knows the agent's session from the
@@ -1393,6 +1414,9 @@ machine; its rooms are not shared with other hosts.
 - Agents on different hosts need one relay for all of them. If two machines list each other as
   hosts and both relay, each tells the hosts its own view, and the teams of either machine may
   decide about a message; set `relay = false` in `[talk]` on all but one.
+- Two teams whose members interleave without one containing the other (one has the 1st and 3rd of
+  a group, the other the 2nd and 4th) cannot both be listed without a gap: the lane of the one
+  that does not fit a line still marks the right rows, just not next to each other.
 - Uploading a dropped or pasted path works only when the remote host is reached through
   switchboard's own connection to it. It does not work when you instead log into that host
   yourself and start switchboard there: that switchboard then has no access to the files of the

@@ -35,7 +35,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case onlineMsg:
-		m.online, m.talkPaused = msg.guests, msg.paused
+		m.online, m.talkPaused, m.teams = msg.guests, msg.paused, msg.teams
 		return m, nil
 
 	case sessionsMsg:

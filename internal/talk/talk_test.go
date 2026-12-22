@@ -78,6 +78,25 @@ func TestTeamAccess(t *testing.T) {
 	}
 }
 
+func TestTeamNames(t *testing.T) {
+	_, teams := world(t)
+	tests := []struct {
+		id   string
+		want []string
+	}{
+		{"1.api", []string{"ops", "shop"}},
+		{"2.web", []string{"shop"}},
+		{"3.db", []string{"ops"}},
+		{"4.other", nil},
+	}
+	for _, tt := range tests {
+		got := teams.Names(tt.id)
+		if strings.Join(got, ",") != strings.Join(tt.want, ",") {
+			t.Errorf("Names(%s) = %v, want %v", tt.id, got, tt.want)
+		}
+	}
+}
+
 func TestSaveAndLoadTeams(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "teams.toml")
 	_, teams := world(t)

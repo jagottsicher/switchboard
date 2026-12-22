@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -72,7 +72,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **エージェントを起動。** オーバービューで `n` を押すと、入力したディレクトリで新しいデタッチ状態のセッションにエージェントを起動します。どのホストでも可能で、`N` なら同じ場所で通常のシェルを起動します。`tab` でディレクトリを補完できます。続いて、フラグや環境変数を含むエージェントのコマンドをプロファイルから選ぶか、編集します。新しいセッションにはディレクトリと実行内容にちなんだ名前が付き、ターミナルのサイズが適用されます。コマンドラインでは `switchboard new` でエージェントを起動します。
 - **再起動後も作業を再開。** screen セッションはマシンの再起動を越えて残りません。switchboard はそこで動いていたものを記憶し、キー 1 つで再び起動します。それぞれ元のディレクトリで元の名前のまま、エージェントは会話を再開し、その他のコマンドは新しいシェルに入力されます。switchboard を使わずに起動したセッションや、他のホストのセッションでも機能します。
 - **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard hosts install` でホストを 1 ステップでセットアップできます。
-- **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。これはマシンをまたいでも機能し、その場合はリレーだけに使える鍵があれば足ります。上限、ログ、一時停止によって全体を制御下に置けます。
+- **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。これはマシンをまたいでも機能し、その場合はリレーだけに使える鍵があれば足ります。上限、ログ、一時停止によって全体を制御下に置けます。各チームには専用の色が割り当てられ、セッション一覧ではメンバーの横のレーンとして、`switchboard team` では名前の背景として表示されます。また、同じチームのメンバーは一覧の中で隣り合って並びます。
 - **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
 - **チャットする。** あなたとゲストは、オーバービューの中で互いにメッセージを書けます。セッションのルームで画面の横に書くことも、相手に直接書くこともできます。チャットの内容がエージェントに届くことはありません。
 - **複数のエージェントに対応。** Claude Code、Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はフック経由で、aider は通知コマンド経由で、その他のスクリプトやエージェントは `switchboard notify` でステータスを報告します。
@@ -622,6 +622,18 @@ switchboard team remove shop                       # the whole team
 
 チームは `~/.config/switchboard/teams.toml` に保存されます。このファイルはあなたの所有でなければならず、他のユーザーが書き込める状態であってはなりません。
 
+各チームには専用の色が割り当てられ、`switchboard team` の一覧では名前の背景として、オーバービューのセッション一覧ではメンバーの横のレーンとして表示されます。
+
+```
+      SESSION   STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+╭╭› api-gateway waiting  2m    …         The orders endpoint needs a CORS header for :3000.
+├│  monitor     idle     5m    …         …
+╰│  web-shop    idle     9m    …         …
+ ╰  checkout    idle     22m   …         …
+```
+
+チームを共有するセッションは隣り合って並びます。これは通常の「ランク、次に経過時間」という順序の例外です。ブロックはその中で最も順位の高いメンバーの位置を取るため、待機中のセッションはアイドル状態のチームメイトを一緒に引き上げます。メンバーを共有するチームは 1 つのブロックに統合されます。そうしないとどちらも隣り合わせを保てないからです。最大 4 つのチームまで同時に専用のレーンを持てます。それを超えるチームでも行自体はマークされますが、レーンの代わりに単純な `+` が付きます。`overview.group_by_host` は自身の順序を保ち、レーンを描くだけで再グループ化は行いません。`teams.toml` はポーリングのたびに読み直されるため、変更はオーバービューを再起動しなくても反映されます。
+
 ### エージェントにできること
 
 `switchboard mcp` は、エージェントが起動する MCP サーバーです。screen の環境からエージェントのセッションを把握し、次のツールを提供します。
@@ -853,6 +865,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - ゲストがアタッチしているセッションの名前を所有者が変更した場合、新しい名前が共有されていなくても、ゲストがデタッチするまでアタッチは続きます。
 - 再起動後の復元で再び起動するのは、セッションのメインウィンドウ(エージェントのウィンドウ、または最初のウィンドウ)だけで、ウィンドウが他にもあった場合はその旨を表示します。セッションが認識されるのは、セッションの起動後に switchboard がそのホストを一覧表示してからです。その後はエージェントのフックがそれを最新に保ちます。switchboard が起動したのではないコマンドの前で設定された環境変数は失われます。[再起動後の復元](#再起動後の復元)を参照してください。Codex、Qwen Code、GitHub Copilot CLI の再開はそれぞれのドキュメントに沿ったもので、実際に動作中の状態ではまだ試されていません。
 - 異なるホスト上のエージェントには、全体で 1 つのリレーが必要です。2 台のマシンが互いをホストとして登録し、両方がリレーを行うと、それぞれが自分の見方をホストに伝え、どちらのマシンのチームもメッセージについて判断しうることになります。1 台を除くすべてのマシンで、`[talk]` に `relay = false` を設定してください。
+- どちらかがもう一方を含むことなく、メンバーが互いに入り組んでいる 2 つのチーム(片方がグループの 1 番目と 3 番目を、もう片方が 2 番目と 4 番目を持つ場合)は、両方を隙間なく並べることはできません。1 行に収まらなかった方のレーンも、該当する行自体は正しくマークしますが、隣り合っては並びません。
 - ドロップまたは貼り付けたパスのアップロードは、switchboard 自身がリモートホストへ持つ接続を通じて到達している場合にのみ機能します。代わりにそのホストへ自分でログインし、そこで switchboard を起動した場合は機能しません。その switchboard は、ドロップを行ったマシンのファイルにアクセスできないからです。アタッチ中（`screen -x` または `ssh -t host screen -x`）も機能しません。switchboard がその間ターミナルを完全に screen に渡してしまい、入力や貼り付けの内容を一切見られないためです。
 
 ## コード構成
