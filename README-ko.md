@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -108,7 +108,9 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
   사용할 수 있습니다. `switchboard hosts install`은 호스트 하나를 한 단계로 설정합니다.
 - **에이전트끼리 협업하게 합니다.** 한 팀에 속한 에이전트는 서로를 보고, 메시지와 파일을 주고받으며, 서로를
   기다립니다. 유휴 상태의 에이전트는 자신에게 메시지가 도착하면 깨어나며, 머신 사이에서도 마찬가지입니다. 이때는
-  릴레이에만 쓰이는 키 하나로 충분합니다. 한도, 로그, 일시 중지 기능으로 이를 통제합니다.
+  릴레이에만 쓰이는 키 하나로 충분합니다. 한도, 로그, 일시 중지 기능으로 이를 통제합니다. 각 팀은 고유한
+  색을 가지며, 세션 목록에서는 구성원 옆의 레인으로, `switchboard team`에서는 이름 뒤의 배경으로
+  표시됩니다. 같은 팀의 구성원은 목록에서 서로 붙어 있게 됩니다.
 - **다른 사람을 들입니다.** 동료와 세션을 공유하면, 동료는 아무 ssh 클라이언트로 접속해 여러분이 공유한 것만
   봅니다. 보기만 하거나, 입력을 보내고 대화 상자에 응답하거나, attach할 수 있습니다. 그들이 하는 모든 일은
   기록되며, 공유를 철회하면 즉시 적용됩니다.
@@ -930,6 +932,24 @@ switchboard team remove shop                       # the whole team
 팀은 `~/.config/switchboard/teams.toml`에 보관되며, 이 파일은 여러분 소유여야 하고 다른 사용자가 쓸 수 없어야
 합니다.
 
+각 팀은 고유한 색을 가지며, `switchboard team` 목록에서는 이름 뒤의 배경으로, 개요 화면의 세션 목록에서는
+구성원 옆의 레인으로 표시됩니다:
+
+```
+      SESSION   STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+╭╭› api-gateway waiting  2m    …         The orders endpoint needs a CORS header for :3000.
+├│  monitor     idle     5m    …         …
+╰│  web-shop    idle     9m    …         …
+ ╰  checkout    idle     22m   …         …
+```
+
+팀을 공유하는 세션은 서로 붙어 있게 되는데, 이는 평소의 순위-다음-나이 순서에 대한 예외입니다. 블록은 가장
+순위가 높은 구성원의 위치를 차지하므로, 대기 중인 세션이 유휴 상태인 팀 동료들을 함께 위로 끌어올립니다.
+구성원을 공유하는 팀들은 하나의 블록으로 합쳐지는데, 그렇지 않으면 둘 다 연속으로 유지될 수 없기 때문입니다.
+최대 4개의 팀까지 동시에 자신만의 레인을 가질 수 있으며, 그 이상인 팀은 레인 대신 단순한 `+` 표시로 해당
+행을 표시합니다. `overview.group_by_host`는 자신의 순서를 유지하며 레인만 그릴 뿐 재그룹화하지 않습니다.
+`teams.toml`은 폴링할 때마다 다시 읽히므로, 변경 사항은 개요 화면을 재시작하지 않아도 바로 나타납니다.
+
 ### 에이전트가 할 수 있는 일
 
 `switchboard mcp`는 에이전트가 시작하는 MCP 서버입니다. screen의 환경에서 에이전트의 세션을 파악하며, 다음
@@ -1304,6 +1324,9 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 서로 다른 호스트의 에이전트에는 그 모두를 위한 릴레이 하나가 필요합니다. 두 머신이 서로를 호스트로 등록하고
   둘 다 릴레이하면, 각자 자신의 관점을 호스트들에 알리게 되어 어느 쪽 머신의 팀이든 메시지에 대해 결정할 수
   있습니다. 하나를 제외한 모든 머신의 `[talk]`에 `relay = false`를 설정하세요.
+- 한 팀이 다른 팀을 포함하지 않으면서 구성원이 서로 엇갈리는 두 팀(한쪽이 그룹의 1번째와 3번째를, 다른
+  쪽이 2번째와 4번째를 가진 경우)은 둘 다 틈 없이 나열될 수 없습니다. 한 줄에 들어가지 못한 쪽의 레인은
+  그래도 올바른 행을 표시하지만, 서로 붙어 있지는 않습니다.
 - 드롭하거나 붙여넣은 경로를 업로드하는 기능은 원격 호스트가 switchboard 자신의 연결을 통해 도달될 때만
   작동합니다. 대신 그 호스트에 직접 로그인해서 거기서 switchboard를 시작하면 작동하지 않습니다. 그 경우
   switchboard는 여러분이 드롭한 머신의 파일에 접근할 수 없기 때문입니다. attach 중(`screen -x` 또는

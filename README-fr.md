@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -129,7 +129,9 @@ par un agent. Voir [Chat](#chat).
 - **Faire collaborer les agents.** Les agents d'une équipe se voient, échangent messages et
   fichiers, et s'attendent mutuellement ; un agent inactif est réveillé lorsqu'un message lui
   arrive, y compris entre machines, où une clé qui ne sert que le relais suffit. Des limites, un
-  journal et une pause gardent le tout sous contrôle.
+  journal et une pause gardent le tout sous contrôle. Chaque équipe a sa propre couleur, affichée
+  comme une voie à côté de ses membres dans la liste des sessions et en fond derrière son nom dans
+  `switchboard team`, et ses membres restent groupés dans la liste.
 - **Laisser entrer d'autres personnes.** Partagez des sessions avec des collègues, qui se
   connectent avec n'importe quel client ssh et ne voient que ce que vous avez partagé : pour
   regarder, pour envoyer des saisies et répondre aux dialogues, ou pour s'attacher. Tout ce qu'ils
@@ -1075,6 +1077,27 @@ switchboard team remove shop                       # the whole team
 Les équipes sont conservées dans `~/.config/switchboard/teams.toml`, qui doit vous appartenir et ne
 doit pas être modifiable par d'autres utilisateurs.
 
+Chaque équipe a sa propre couleur, affichée à la fois en fond derrière son nom dans la liste de
+`switchboard team` et comme voie à côté de ses membres dans la liste des sessions de la vue
+d'ensemble :
+
+```
+      SESSION   STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+╭╭› api-gateway waiting  2m    …         The orders endpoint needs a CORS header for :3000.
+├│  monitor     idle     5m    …         …
+╰│  web-shop    idle     9m    …         …
+ ╰  checkout    idle     22m   …         …
+```
+
+Les sessions qui partagent une équipe restent groupées, comme exception à l'ordre habituel de
+rang puis d'ancienneté : le bloc prend la position de son membre le mieux classé, de sorte qu'une
+session en attente entraîne avec elle ses coéquipiers inactifs. Les équipes qui partagent un
+membre fusionnent en un seul bloc, car sinon aucune des deux ne pourrait rester contiguë. Jusqu'à
+quatre équipes obtiennent chacune leur propre voie à la fois ; une équipe au-delà de ce nombre
+continue de marquer ses lignes, avec un simple `+` à la place d'une voie. `overview.group_by_host`
+garde son propre ordre et ne fait que dessiner les voies, sans regroupement. `teams.toml` est relu
+à chaque sondage, de sorte qu'un changement apparaît sans redémarrer la vue d'ensemble.
+
 ### Ce que les agents peuvent faire
 
 `switchboard mcp` est un serveur MCP que l'agent démarre. Il connaît la session de l'agent grâce à
@@ -1499,6 +1522,10 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
   listent mutuellement comme hôtes et que les deux font office de relais, chacune transmet aux
   hôtes sa propre vue, et les équipes de l'une ou l'autre machine peuvent décider d'un message ;
   définissez `relay = false` dans `[talk]` sur toutes les machines sauf une.
+- Deux équipes dont les membres s'entrelacent sans que l'une ne contienne l'autre (l'une a le
+  1er et le 3e d'un groupe, l'autre le 2e et le 4e) ne peuvent pas être listées toutes les deux
+  sans un vide : la voie de celle qui ne tient pas sur une ligne continue à marquer les bonnes
+  lignes, simplement pas les unes à côté des autres.
 - Téléverser un chemin déposé ou collé ne fonctionne que lorsque l'hôte distant est atteint par
   la propre connexion de switchboard à celui-ci. Cela ne fonctionne pas si vous vous connectez
   vous-même à cet hôte et y démarrez switchboard : ce switchboard n'a alors aucun accès aux

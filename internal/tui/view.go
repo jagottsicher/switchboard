@@ -178,15 +178,21 @@ func (m Model) displayKey(s sessions.Info) string {
 
 func (m Model) listView(rows int) string {
 	var b strings.Builder
+	lanes := buildLanes(m.visible, m.teams)
+	lw := lanes.columns()
+	lanePrefix, laneBudget := "", 0
+	if lw > 0 {
+		lanePrefix, laneBudget = strings.Repeat(" ", lw)+spaces(gap), lw+gap
+	}
 	sw := m.sessionWidth()
-	infoW := max(m.width-colMarker-sw-colStatus-colAge-colScreen-4*gap, 0)
+	infoW := max(m.width-laneBudget-colMarker-sw-colStatus-colAge-colScreen-4*gap, 0)
 	gw := m.gitWidth(infoW)
 	gitHeader := ""
 	if gw > 0 {
 		infoW -= gw + gap
 		gitHeader = pad("GIT", gw) + spaces(gap)
 	}
-	header := strings.Repeat(" ", colMarker) + pad("SESSION", sw) + spaces(gap) + pad("STATUS", colStatus) +
+	header := lanePrefix + strings.Repeat(" ", colMarker) + pad("SESSION", sw) + spaces(gap) + pad("STATUS", colStatus) +
 		spaces(gap) + pad("AGE", colAge) + spaces(gap) + pad("SCREEN", colScreen) + spaces(gap) + gitHeader +
 		"MESSAGE / DIRECTORY"
 	b.WriteString(styleHeader.Render(fit(header, m.width)))
@@ -212,7 +218,7 @@ func (m Model) listView(rows int) string {
 		lines++
 	}
 	for i := m.offset; i < len(m.visible) && lines < rows; i++ {
-		b.WriteString(m.row(m.visible[i], i == m.cursor, sw, gw, infoW))
+		b.WriteString(m.row(m.visible[i], i == m.cursor, lanes.cell(i), sw, gw, infoW))
 		b.WriteByte('\n')
 		lines++
 	}
@@ -222,7 +228,7 @@ func (m Model) listView(rows int) string {
 	return b.String()
 }
 
-func (m Model) row(s sessions.Info, selected bool, sw, gw, infoW int) string {
+func (m Model) row(s sessions.Info, selected bool, laneCell string, sw, gw, infoW int) string {
 	marker := "  "
 	if selected {
 		marker = "› "
@@ -258,7 +264,7 @@ func (m Model) row(s sessions.Info, selected bool, sw, gw, infoW int) string {
 	if selected {
 		name = styleSelected.Render(name)
 	}
-	return fit(marker+name+spaces(gap)+statusStyle.Render(pad(status, colStatus))+spaces(gap)+
+	return fit(laneCell+marker+name+spaces(gap)+statusStyle.Render(pad(status, colStatus))+spaces(gap)+
 		pad(since, colAge)+spaces(gap)+styleDim.Render(pad(scr, colScreen))+spaces(gap)+gitCol+
 		infoStyle.Render(fit(sessions.Shorten(info, max(infoW, 1)), infoW)), m.width)
 }

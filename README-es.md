@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -125,7 +125,9 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
 - **Deja que los agentes colaboren.** Los agentes de un equipo se ven entre sí, intercambian
   mensajes y archivos y se esperan unos a otros; un agente inactivo se despierta cuando le llega
   un mensaje, también entre máquinas, donde basta una clave que solo sirve para el relay. Límites,
-  un registro y una pausa lo mantienen bajo control.
+  un registro y una pausa lo mantienen bajo control. Cada equipo tiene su propio color, que
+  aparece como un carril junto a sus miembros en la lista de sesiones y como fondo tras su nombre
+  en `switchboard team`, y sus miembros se mantienen juntos en la lista.
 - **Deja entrar a otros.** Comparte sesiones con colegas, que se conectan con cualquier cliente
   ssh y ven solo lo que compartiste: para mirar, para enviar entradas y responder a diálogos, o
   para conectarse. Todo lo que hacen queda registrado, y retirar una compartición surte efecto al
@@ -1054,6 +1056,28 @@ switchboard team remove shop                       # the whole team
 Los equipos se guardan en `~/.config/switchboard/teams.toml`, que debe pertenecerte y no debe
 poder ser modificado por otros usuarios.
 
+Cada equipo tiene su propio color, que se muestra tanto como fondo tras su nombre en el listado de
+`switchboard team` como en forma de carril junto a sus miembros en la lista de sesiones de la
+vista general:
+
+```
+      SESSION   STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+╭╭› api-gateway waiting  2m    …         The orders endpoint needs a CORS header for :3000.
+├│  monitor     idle     5m    …         …
+╰│  web-shop    idle     9m    …         …
+ ╰  checkout    idle     22m   …         …
+```
+
+Las sesiones que comparten un equipo se mantienen juntas, como excepción al orden habitual de
+rango y luego antigüedad: el bloque toma la posición de su miembro mejor situado, así que una
+sesión en espera arrastra consigo hacia arriba a sus compañeras de equipo inactivas. Los equipos
+que comparten un miembro se fusionan en un solo bloque, porque de otro modo ninguno de los dos
+podría quedar contiguo. Hasta cuatro equipos obtienen cada uno su propio carril a la vez; un
+equipo que exceda ese número sigue marcando sus filas, con un simple `+` en vez de un carril.
+`overview.group_by_host` mantiene su propio orden y solo dibuja los carriles, sin reagrupar.
+`teams.toml` se vuelve a leer en cada sondeo, así que un cambio se nota sin reiniciar la vista
+general.
+
 ### Qué pueden hacer los agentes
 
 `switchboard mcp` es un servidor MCP que inicia el agente. Conoce la sesión del agente por el
@@ -1462,6 +1486,9 @@ máquina; sus salas no se comparten con otros hosts.
   listan mutuamente como hosts y ambas hacen de relay, cada una comunica a los hosts su propia
   visión, y los equipos de cualquiera de las dos máquinas pueden decidir sobre un mensaje; define
   `relay = false` en `[talk]` en todas menos una.
+- Dos equipos cuyos miembros se entrelazan sin que uno contenga al otro (uno tiene el 1.º y el
+  3.º de un grupo, el otro el 2.º y el 4.º) no pueden listarse ambos sin un hueco: el carril del
+  que no cabe en una línea sigue marcando las filas correctas, solo que no una junto a la otra.
 - Subir un archivo soltado o pegado solo funciona cuando el host remoto se alcanza a través de
   la propia conexión de switchboard con él. No funciona si en vez de eso te conectas tú mismo a
   ese host y arrancas switchboard allí: ese switchboard no tiene entonces acceso a los archivos de

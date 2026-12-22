@@ -14,6 +14,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/spf13/cobra"
 
 	"github.com/jagottsicher/switchboard/internal/conffile"
@@ -22,6 +23,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/relay"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
+	"github.com/jagottsicher/switchboard/internal/teamcolor"
 )
 
 const teamLong = `Teams let the agents in the sessions of this machine work together. Members of a team
@@ -166,6 +168,16 @@ func newTeamRemoveCmd() *cobra.Command {
 	}
 }
 
+// padRight fills s with spaces up to width display columns. Unlike text/tabwriter, which counts
+// raw bytes, it is safe for a cell listTeams has already colored: ansi.StringWidth looks past the
+// escape codes to the text itself.
+func padRight(s string, width int) string {
+	if w := ansi.StringWidth(s); w < width {
+		return s + strings.Repeat(" ", width-w)
+	}
+	return s
+}
+
 func listTeams(out io.Writer) error {
 	p, err := talk.TeamsPath()
 	if err != nil {
@@ -182,16 +194,26 @@ func listTeams(out io.Writer) error {
 		fmt.Fprintln(out, "No teams yet. Create one with: switchboard team add TEAM SESSION...")
 		return nil
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "TEAM\tALLOW\tWAKE\tMEMBERS")
+	// Columns are padded by hand, not with text/tabwriter: its width count is in raw bytes, which
+	// the escape codes of a colored TEAM cell would throw off, and then every column after it.
+	const allowWidth, wakeWidth = 5, 4 // len("ALLOW"), len("WAKE"); both wider than their values
+	nameWidth := len("TEAM")
+	for _, team := range t.Teams {
+		nameWidth = max(nameWidth, ansi.StringWidth(team.Name))
+	}
+	colors := teamcolor.Colors(t)
+	fmt.Fprintf(out, "%s  %s  %s  MEMBERS\n", padRight("TEAM", nameWidth), padRight("ALLOW", allowWidth),
+		padRight("WAKE", wakeWidth))
 	for _, team := range t.Teams {
 		wake := "yes"
 		if !team.Wakes() || team.Allow != "talk" {
 			wake = "no"
 		}
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", team.Name, team.Allow, wake, strings.Join(team.Members, ", "))
+		name := teamcolor.Badge(colors[team.Name], padRight(team.Name, nameWidth))
+		fmt.Fprintf(out, "%s  %s  %s  %s\n", name, padRight(team.Allow, allowWidth), padRight(wake, wakeWidth),
+			strings.Join(team.Members, ", "))
 	}
-	return tw.Flush()
+	return nil
 }
 
 func talkStore() (*talk.Store, error) {
