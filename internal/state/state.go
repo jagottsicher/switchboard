@@ -57,6 +57,14 @@ type Record struct {
 	// Message is the last message from the agent, with its time.
 	Message   string    `json:"message,omitempty"`
 	MessageAt time.Time `json:"message_at,omitzero"`
+	// WokenBy names the teammate whose message woke the agent, for as long as it is still
+	// working through that wake. Unlike Message, it survives the UserPromptSubmit that the wake
+	// itself triggers: hook.Apply only clears it there once WokenAt is no longer fresh, because
+	// the synchronous Stop hook and the asynchronous wake hook of the same turn race, and either
+	// may write last.
+	WokenBy string `json:"woken_by,omitempty"`
+	// WokenAt is when WokenBy was last set.
+	WokenAt time.Time `json:"woken_at,omitzero"`
 	// AgentSession is the agent's own session ID from the hook payload.
 	AgentSession string `json:"agent_session,omitempty"`
 	Cwd          string `json:"cwd,omitempty"`

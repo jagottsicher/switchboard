@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 40a881202765d3bd65bcbd9a9236a7f7562f7389. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1122,6 +1122,10 @@ funktioniert das, während der Agent an seinem Prompt wartet, über einen Hook, 
 `hooks install` einrichtet und der nach jedem Durchlauf im Hintergrund wartet. Codex, Gemini
 CLI, Qwen Code und GitHub Copilot CLI lassen sich so nicht wecken; sie erfahren von neuer Post am Ende ihres nächsten Durchlaufs.
 Das Aufwecken tippt nie in die Session, kann also nicht versehentlich einen Dialog beantworten.
+
+Solange der Agent das Aufwecken noch bearbeitet und nichts Genaueres zu zeigen hat, nennt die
+Übersicht den Absender in der MESSAGE-Spalte, etwa „Woken by web-shop", damit ein Teammitglied,
+das die Arbeit eines anderen auslöst, nicht wie von selbst geschehen aussieht.
 
 Damit ein geweckter Agent selbstständig lesen und antworten kann, bietet `mcp install` an, die
 Tools von switchboard ohne jedes Mal neue Berechtigungsabfrage zu erlauben. Ohne das hält der

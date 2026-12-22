@@ -6,6 +6,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/safetext"
 	"os"
 	"os/exec"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -121,6 +122,11 @@ func (h *Host) List() (sessions.Listing, error) {
 			if s.Git != nil {
 				g := s.Git.Public()
 				s.Git = &g
+			}
+			// "Woken by ..." names another session, which may not be shared with this guest
+			// at all; whether it is or not, a guest does not need to know who runs it.
+			if strings.HasPrefix(s.Message, sessions.WokenByPrefix) {
+				s.Message = ""
 			}
 			shared = append(shared, s)
 		}

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/config"
@@ -39,6 +40,11 @@ func maybeAlert(store *state.Store, prev state.Status, rec state.Record, event s
 		state.LogError(store.Dir(), "alert: "+err.Error())
 	}
 }
+
+// wokenByStale is how long WokenBy is trusted to belong to the UserPromptSubmit that follows a
+// wake, rather than to a wake long past: the wake hook sets it only moments before Claude Code
+// fires that event for the nudge it returned.
+const wokenByStale = 10 * time.Second
 
 // Payload holds the fields of a hook event that switchboard uses. Everything else in the JSON
 // input is ignored.
@@ -106,9 +112,16 @@ func Apply(rec *state.Record, p Payload) {
 		// previous one set, such as "Session ended: ...", no longer applies.
 		rec.Status = state.StatusIdle
 		rec.Message, rec.MessageAt = "", now
+		rec.WokenBy, rec.WokenAt = "", time.Time{}
 	case "UserPromptSubmit", "BeforeAgent":
 		rec.Status = state.StatusWorking
 		rec.Message, rec.MessageAt = "", now
+		// The wake hook sets WokenBy just before its exit makes Claude Code fire this very
+		// event, so a fresh value belongs to this prompt. One typed well after a wake, or left
+		// over because Stop never fired (an Esc interrupt), must not still claim "Woken by ...".
+		if rec.WokenBy != "" && now.Sub(rec.WokenAt) > wokenByStale {
+			rec.WokenBy, rec.WokenAt = "", time.Time{}
+		}
 	case "PreToolUse", "PostToolUse", "PostToolUseFailure", "BeforeTool", "AfterTool":
 		// PostToolUse also ends a waiting state after a permission was granted. The message
 		// that belonged to the waiting state no longer applies then.
@@ -134,6 +147,9 @@ func Apply(rec *state.Record, p Payload) {
 			rec.Status = state.StatusIdle
 		}
 	case "Stop", "AfterAgent", "Interrupt":
+		// WokenBy is left as it is: the overview only shows it while working, and the
+		// synchronous Stop hook races the asynchronous wake hook of the same turn (both start
+		// when the turn ends), so clearing it here could as well undo what the wake just set.
 		rec.Status = state.StatusIdle
 	case "StopFailure":
 		rec.Status = state.StatusIdle
@@ -145,6 +161,7 @@ func Apply(rec *state.Record, p Payload) {
 		}
 	case "SessionEnd":
 		rec.Status = state.StatusExited
+		rec.WokenBy, rec.WokenAt = "", time.Time{}
 		// Codex gives "other" for every end, which says nothing.
 		if p.Reason != "" && p.Reason != "other" {
 			setMessage("Session ended: " + p.Reason)
