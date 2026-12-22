@@ -151,6 +151,9 @@ type Model struct {
 	relay      *relay.Relay
 	relayBusy  *atomic.Bool
 	relayStore *talk.Store
+	// teams is reloaded on every poll, so that switchboard team add/remove shows up in the
+	// overview's lanes and sorting without a restart. nil for a guest's overview.
+	teams *talk.Teams
 
 	reg   registry // the hosts this overview reaches
 	guest *Guest   // set in the overview of a guest of the SSH server

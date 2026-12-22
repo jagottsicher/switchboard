@@ -192,6 +192,18 @@ func (t *Teams) Member(id string) bool {
 	return false
 }
 
+// Names returns the names, sorted, of the teams the session with the given address belongs to.
+func (t *Teams) Names(addr string) []string {
+	var names []string
+	for _, team := range t.Teams {
+		if t.member(team, addr) {
+			names = append(names, team.Name)
+		}
+	}
+	slices.Sort(names)
+	return names
+}
+
 // TeamsPath returns the path of teams.toml.
 func TeamsPath() (string, error) {
 	dir, err := conffile.Dir()

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -76,7 +76,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - **重启后接着干。** screen 会话无法在机器重启后存活。switchboard 会记住其中运行过什么，并用一个按键重新启动它们：每个会话都在原来的目录中、以原来的名称启动，智能体恢复它们的对话，其他命令则被输入到一个新的 shell 中。这同样适用于不是用 switchboard 启动的会话以及其他主机上的会话。
 - **监控多台机器。** 你通过 ssh 可达的其他主机上的会话会出现在同一个总览中，用法完全一样。
   `switchboard hosts install` 一步即可完成一台主机的设置。
-- **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒，跨机器也是如此，此时一把只为中继服务的密钥就足够了。限额、日志和暂停功能让这一切处于可控之中。
+- **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒，跨机器也是如此，此时一把只为中继服务的密钥就足够了。限额、日志和暂停功能让这一切处于可控之中。每个团队都有自己的颜色，在会话列表中显示为成员旁边的一条轨迹，在 `switchboard team` 中显示为名字后面的背景色；同一团队的成员在列表中会排在一起。
 - **让其他人进来。** 与同事共享会话，他们用任意 ssh 客户端连接，只能看到你共享的内容：可以只看、可以发送输入并回答对话框，或者可以 attach。他们的一切操作都会被记录，收回共享立即生效。
 - **与他们聊天。** 你和你的访客可以在总览中互相写消息：在某个会话的房间里、在它的屏幕旁边，或者直接私聊。聊天中的任何内容都不会传给智能体。
 - **支持多种智能体。** Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 通过 hooks 报告状态，aider 通过其通知命令报告，任何脚本或其他智能体则可使用 `switchboard notify`。
@@ -673,6 +673,18 @@ switchboard team remove shop                       # the whole team
 
 团队保存在 `~/.config/switchboard/teams.toml` 中，该文件必须属于你，且不得被其他用户写入。
 
+每个团队都有自己的颜色，既会显示为 `switchboard team` 列表中名字后面的背景色，也会显示为总览会话列表中成员旁边的一条轨迹：
+
+```
+      SESSION   STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+╭╭› api-gateway waiting  2m    …         The orders endpoint needs a CORS header for :3000.
+├│  monitor     idle     5m    …         …
+╰│  web-shop    idle     9m    …         …
+ ╰  checkout    idle     22m   …         …
+```
+
+共享同一团队的会话会排在一起，这是对通常"先按等级、再按新旧"排序规则的例外：该区块会占据其中排名最靠前的那个成员的位置，因此一个正在等待的会话会把它那些空闲的队友一起拽到上面。共享同一成员的多个团队会合并成一个区块，否则两者都无法保持相邻。最多可以同时有四个团队各自拥有一条轨迹；超出这个数量的团队仍会标记它所在的行，只是用一个简单的 `+` 代替轨迹。`overview.group_by_host` 会保持自己的顺序，只绘制轨迹而不重新分组。`teams.toml` 会在每次轮询时重新读取，因此修改后无需重启总览即可生效。
+
 ### 智能体能做什么
 
 `switchboard mcp` 是一个由智能体启动的 MCP 服务器。它从 screen 的环境中得知智能体所在的会话，并提供以下工具：
@@ -918,6 +930,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 当所有者重命名一个有访客 attach 着的会话时，即使新名称未被共享，该 attach 也会一直持续到访客 detach 为止。
 - 重启后恢复只会重新启动会话的主窗口，即其智能体所在的窗口或第一个窗口，如果原来有更多窗口，会给出提示。只有当 switchboard 在会话启动之后列出过它所在的主机，才会知道这个会话；此后，其智能体的 hooks 会让它保持最新。对于不是由 switchboard 启动的命令，写在命令前面的环境变量会丢失，见[重启后恢复](#重启后恢复)。恢复 Codex、Qwen Code 和 GitHub Copilot CLI 的方式遵循它们的文档，尚未在它们实际运行的情况下试验过。
 - 不同主机上的智能体需要一个为所有主机服务的中继。如果两台机器互相把对方列为主机并且都在中继，则每台机器都会把自己的视图告诉各主机，两台机器的团队都可能对某条消息做出决定；请在除一台之外的所有机器上，在 `[talk]` 中设置 `relay = false`。
+- 如果两个团队的成员相互交错，且谁都不包含谁（比如一个团队占了某组的第 1 和第 3 位，另一个占了第 2 和第 4 位），那么两者就无法在列表中都做到没有间隔：放不进同一行的那个团队，其轨迹仍会标记出正确的行，只是不会彼此相邻。
 - 上传拖放或粘贴的路径只有在通过 switchboard 自身与远程主机建立的连接到达该主机时才有效。如果你改为自己登录到那台主机、在那里启动 switchboard，就不会生效：那个 switchboard 根本无法访问你拖放所在那台机器上的文件。在 attach（`screen -x` 或 `ssh -t host screen -x`）期间也不生效，因为那时 switchboard 把终端完全交给了 screen，永远看不到输入或粘贴的内容。
 
 ## 代码结构

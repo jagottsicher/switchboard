@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e9b4e225037415093b832f63f21b07fc93f5eb32. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 65396c7dc391a35e8666d5a855d7aa12db8e8f4a. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -128,7 +128,10 @@ Siehe [Chat](#chat).
 - **Agenten zusammenarbeiten lassen.** Agenten in einem Team sehen einander, tauschen Nachrichten
   und Dateien aus und warten aufeinander; ein untätiger Agent wird geweckt, wenn eine Nachricht
   für ihn eintrifft, auch über Rechner hinweg, wo ein Schlüssel genügt, der nur das Relay bedient.
-  Limits, ein Protokoll und eine Pause halten das unter Kontrolle.
+  Limits, ein Protokoll und eine Pause halten das unter Kontrolle. Jedes Team bekommt seine
+  eigene Farbe, die als Spur neben seinen Mitgliedern in der Sitzungsliste und als Hintergrund
+  hinter seinem Namen bei `switchboard team` erscheint, und seine Mitglieder bleiben in der Liste
+  zusammen.
 - **Andere hereinlassen.** Gib Sessions für Kollegen frei, die sich mit einem beliebigen
   ssh-Client verbinden und nur sehen, was du freigegeben hast: zum Zusehen, zum Senden von
   Eingaben und Beantworten von Dialogen oder zum Anhängen. Alles, was sie tun, wird protokolliert,
@@ -1070,6 +1073,28 @@ switchboard team remove shop                       # the whole team
 Teams werden in `~/.config/switchboard/teams.toml` gespeichert; die Datei muss dir gehören und
 darf für andere Benutzer nicht schreibbar sein.
 
+Jedes Team bekommt seine eigene Farbe, die sowohl als Hintergrund hinter seinem Namen in der
+Auflistung von `switchboard team` erscheint als auch als Spur neben seinen Mitgliedern in der
+Sitzungsliste der Übersicht:
+
+```
+      SESSION   STATUS   AGE   SCREEN    MESSAGE / DIRECTORY
+╭╭› api-gateway waiting  2m    …         The orders endpoint needs a CORS header for :3000.
+├│  monitor     idle     5m    …         …
+╰│  web-shop    idle     9m    …         …
+ ╰  checkout    idle     22m   …         …
+```
+
+Sessions, die ein Team teilen, bleiben zusammen, als Ausnahme von der sonst üblichen Reihenfolge
+nach Rang und dann Alter: Der Block übernimmt die Position seines bestplatzierten Mitglieds, so
+dass eine wartende Session ihre untätigen Teamkollegen mit nach oben zieht. Teams, die ein
+Mitglied teilen, verschmelzen zu einem Block, weil sonst keines von beiden zusammenhängend
+bleiben könnte. Bis zu vier Teams bekommen gleichzeitig eine eigene Spur; ein Team darüber hinaus
+markiert seine Zeilen trotzdem, mit einem schlichten `+` statt einer Spur.
+`overview.group_by_host` behält seine eigene Reihenfolge und zeichnet nur die Spuren, ohne
+umzugruppieren. `teams.toml` wird bei jedem Poll neu gelesen, so dass eine Änderung ohne Neustart
+der Übersicht sichtbar wird.
+
 ### Was die Agenten tun können
 
 `switchboard mcp` ist ein MCP-Server, den der Agent startet. Er kennt die Session des Agenten aus
@@ -1489,6 +1514,10 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
   einander als Hosts und betreiben beide ein Relay, teilt jeder den Hosts seine eigene Sicht mit,
   und die Teams beider Rechner können über eine Nachricht entscheiden; setze `relay = false` in
   `[talk]` auf allen bis auf einen.
+- Zwei Teams, deren Mitglieder sich verschränken, ohne dass eines das andere enthält (eines hat
+  das 1. und 3. einer Gruppe, das andere das 2. und 4.), lassen sich nicht beide lückenlos
+  auflisten: Die Spur desjenigen, das nicht in eine Zeile passt, markiert trotzdem die richtigen
+  Zeilen, nur eben nicht nebeneinander.
 - Das Hochladen eines abgelegten oder eingefügten Pfads funktioniert nur, wenn der entfernte
   Host über switchboards eigene Verbindung zu ihm erreicht wird. Es funktioniert nicht, wenn du
   dich statt dessen selbst auf diesem Host einloggst und dort switchboard startest: Dieses

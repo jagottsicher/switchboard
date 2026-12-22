@@ -67,6 +67,11 @@ func (m *Model) merge() {
 		m.all = append(m.all, m.byHost[h]...)
 	}
 	sessions.Sort(m.all, m.groupByHost)
+	if !m.groupByHost {
+		// Team members become contiguous, as an exception to the age order within their rank;
+		// group_by_host keeps its own order instead and only gets the lanes, not the regrouping.
+		m.all = groupByTeam(m.all, m.teams)
+	}
 	m.overlap = findOverlaps(m.all, m.shortLabel)
 }
 
