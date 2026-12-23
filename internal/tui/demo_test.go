@@ -350,7 +350,7 @@ func demoModel(t *testing.T, cols, rows int) Model {
 	m.start.profiles = []config.Profile{
 		{Name: "new", Command: "agent"},
 		{Name: "resume", Command: "agent --resume"},
-		{Name: "new via proxy", Command: "agent", Env: map[string]string{"AGENT_BASE_URL": "http://127.0.0.1:8787"}},
+		{Name: "new proxied", Command: "agent", Env: map[string]string{"AGENT_BASE_URL": "http://127.0.0.1:8787"}},
 	}
 	demoChat(t, &m)
 	return m

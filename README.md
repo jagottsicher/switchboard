@@ -41,8 +41,7 @@ that `pgup` scrolls back.
 A developer runs twelve agents on three machines. `tab` jumps to an agent that waits and a
 digit answers its dialog, with `t` for what to do instead. `s` gives an agent that has finished
 its next task, `m` shows the messages the agents send each other, `h` the history of an agent, `/`
-filters, `M` switches the mouse of a session off, and `n` starts a new agent through a proxy
-profile.
+filters, `M` switches the mouse of a session off, and `n` starts a new, proxied agent.
 
 ![The overview in motion: a developer with twelve agents on three machines answers their dialogs, gives them new tasks, reads their messages to each other and starts a new agent](docs/images/demo.svg)
 
@@ -577,19 +576,34 @@ name = "new"
 command = "claude"
 
 [[start.profile]]
-name = "resume via proxy"
+name = "resume proxied"
 command = "claude --resume"
-env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
+env = { NAME = "value" }      # any other environment variables
 ```
 
-The proxy profile is only an example of what environment variables are for. It sends the agent's
-requests to a proxy on the same machine, which could be a gateway such as OmniRoute that routes them
-to several providers, a proxy that forwards them to DeepSeek or another model, or one that trims the
-context. Any agent and any variable it reads works the same way. Environment variables reach the
-command through `env`, so they work with every login shell, on remote hosts as well.
+**Proxied agents.** A proxied agent is Claude Code with `ANTHROPIC_BASE_URL` set, so that it sends its
+requests to another address: a gateway such as OmniRoute that routes them to several providers, a
+service such as DeepSeek, or a proxy that trims the context. All profiles with `proxied = true` share
+one address:
+
+```toml
+[start]
+proxy = "http://127.0.0.1:8787"   # the default
+```
+
+When the proxy changes, press `ctrl+p` while `n` asks for the command, and type the new URL. `enter`
+puts it into the command line and saves it as `proxy` in the configuration file, for the next agents
+as well; this also turns a command that is not proxied into a proxied one. Once `proxy` is set, `n`
+offers `claude` and `claude --resume` proxied too, unless you have set a command or profiles of your
+own. A profile that sets `ANTHROPIC_BASE_URL` in its `env` keeps its own address, and `ctrl+p` changes
+it for that one start only. The address is used on the host the agent runs on, so `127.0.0.1` means
+that host. Agents that are already running keep the address they were started with. Environment
+variables reach the command through `env`, so they work with every login shell, on remote hosts as
+well.
 
 **Colors.** A hardcopy of screen holds only text. To show a screen with its colors, switchboard
 attaches an invisible display to the session for a moment: screen draws the window for it,

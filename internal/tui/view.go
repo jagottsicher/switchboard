@@ -498,7 +498,7 @@ func (m Model) footer() string {
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
 	case modeStartCommand:
-		// "Command 2/3 resume via proxy ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · esc back"
+		// "Command 2/3 resume proxied ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · ctrl+p proxy · esc back"
 		profiles := m.profiles()
 		label := "edited"
 		if p := profiles[m.start.profile]; m.input.Value() == p.Line() {
@@ -509,9 +509,14 @@ func (m Model) footer() string {
 			prefix += fmt.Sprintf(" %d/%d %s ↑↓", m.start.profile+1, len(profiles), label)
 		}
 		prefix += ": "
-		hint := styleDim.Render("  enter start · esc back")
-		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
-		return fit(prefix+m.input.View()+hint, m.width)
+		hint := "enter start · ctrl+p proxy · esc back"
+		if m.width < 110 {
+			// Leave the room to the command.
+			hint = "ctrl+p proxy · esc back"
+		}
+		return m.startInput(prefix, hint)
+	case modeStartProxy:
+		return m.startInput("Proxy URL: ", "enter use and save · esc back")
 	case modeAnswer:
 		if !m.answering.ready {
 			return fit("Reading the dialog of "+m.answering.target.Key()+" …", m.width)
@@ -592,6 +597,18 @@ func (m Model) footer() string {
 		style = styleError
 	}
 	return footerRule(help, m.status, style, m.width)
+}
+
+// startInput renders the input of the n dialog between prefix and its key hints, or the note that
+// takes their place.
+func (m Model) startInput(prefix, hint string) string {
+	if m.start.note != "" {
+		hint = m.start.note
+	}
+	// A long note must not push the input out of the line.
+	hint = styleDim.Render("  " + fit(hint, max(m.width/2, 1)))
+	m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
+	return fit(prefix+m.input.View()+hint, m.width)
 }
 
 // fit cuts s, which may contain styles, to the given display width.

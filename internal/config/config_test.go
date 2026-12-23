@@ -139,7 +139,7 @@ name = "resume"
 command = "claude --resume"
 
 [[start.profile]]
-name = "via proxy"
+name = "new proxied"
 command = "claude"
 env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787", NOTE = "it's on" }
 
@@ -158,12 +158,14 @@ command = "aider --model sonnet"
 	if strings.Join(lines, "|") != strings.Join(want, "|") {
 		t.Errorf("lines = %q", lines)
 	}
-	if strings.Join(labels, "|") != "resume|via proxy|aider --model sonnet" {
+	if strings.Join(labels, "|") != "resume|new proxied|aider --model sonnet" {
 		t.Errorf("labels = %q", labels)
 	}
 	for _, bad := range []string{
 		"[[start.profile]]\nname = \"x\"\n",
 		"[[start.profile]]\ncommand = \"claude\"\nenv = { \"1BAD\" = \"x\" }\n",
+		"[start]\nproxy = \"127.0.0.1:8787\"\n",
+		"[[start.profile]]\ncommand = \"claude\"\nproxied = true\nenv = { ANTHROPIC_BASE_URL = \"http://x\" }\n",
 		"[[start.profile]]\ncommand = \"claude\"\nenv = { A = \"x\\ny\" }\n",
 	} {
 		if _, err := load(write(t, bad)); err == nil {

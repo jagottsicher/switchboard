@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -25,7 +25,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 
 ### 動作の様子
 
-開発者が 3 台のマシンで 12 のエージェントを動かしています。`tab` で待機中のエージェントへ移動し、数字キーでダイアログに答え、`t` で代わりにすべきことを伝えます。`s` は作業を終えたエージェントに次のタスクを渡し、`m` はエージェント同士のメッセージを、`h` はエージェントの履歴を表示します。`/` で絞り込み、`M` でセッションのマウスをオフにし、`n` でプロキシのプロファイルを使って新しいエージェントを起動します。
+開発者が 3 台のマシンで 12 のエージェントを動かしています。`tab` で待機中のエージェントへ移動し、数字キーでダイアログに答え、`t` で代わりにすべきことを伝えます。`s` は作業を終えたエージェントに次のタスクを渡し、`m` はエージェント同士のメッセージを、`h` はエージェントの履歴を表示します。`/` で絞り込み、`M` でセッションのマウスをオフにし、`n` でプロキシ経由の新しいエージェントを起動します。
 
 ![動作中のオーバービュー: 3 台のマシンで 12 のエージェントを動かす開発者が、ダイアログに答え、新しいタスクを渡し、エージェント同士のメッセージを読み、新しいエージェントを起動します](docs/images/demo.svg)
 
@@ -346,15 +346,23 @@ name = "new"
 command = "claude"
 
 [[start.profile]]
-name = "resume via proxy"
+name = "resume proxied"
 command = "claude --resume"
-env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
+env = { NAME = "value" }      # any other environment variables
 ```
 
-プロキシのプロファイルは、環境変数の用途を示す一例にすぎません。このプロファイルは、エージェントのリクエストを同じマシン上のプロキシに送ります。そのプロキシは、リクエストを複数のプロバイダーに振り分ける OmniRoute のようなゲートウェイでも、DeepSeek や別のモデルに転送するプロキシでも、コンテキストを削るプロキシでもかまいません。どのエージェントでも、そのエージェントが読むどの変数でも同じように動作します。環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
+**プロキシ経由のエージェント（proxied）。** これは `ANTHROPIC_BASE_URL` を設定した Claude Code で、リクエストを別のアドレスに送ります。送り先は、リクエストを複数のプロバイダーに振り分ける OmniRoute のようなゲートウェイでも、DeepSeek のようなサービスでも、コンテキストを削るプロキシでもかまいません。`proxied = true` を指定したすべてのプロファイルは 1 つのアドレスを共有します。
+
+```toml
+[start]
+proxy = "http://127.0.0.1:8787"   # the default
+```
+
+プロキシが変わったら、`n` がコマンドを尋ねているときに `ctrl+p` を押し、新しい URL を入力します。`enter` を押すと URL がコマンドラインに入り、設定ファイルに `proxy` として保存されるため、次のエージェントからも使われます。プロキシを使わないコマンドも、これでプロキシ経由になります。`proxy` を設定すると、独自のコマンドやプロファイルを設定していない限り、`n` はプロキシ経由の `claude` と `claude --resume` も提示します。`env` で `ANTHROPIC_BASE_URL` を設定したプロファイルは独自のアドレスを保ち、`ctrl+p` はその 1 回の起動に限って変更します。アドレスはエージェントが動くホスト上で使われるため、`127.0.0.1` はそのホストを指します。すでに動いているエージェントは、起動時のアドレスのままです。環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
 
 **色。** screen のハードコピーにはテキストしか含まれません。画面を色付きで表示するために、switchboard は不可視のディスプレイを一瞬だけセッションにアタッチします。screen がそのディスプレイ向けにウィンドウを描画し、switchboard はそれを記録してから再びデタッチし、結果を表示します。ディスプレイはウィンドウとまったく同じサイズになるので、エージェントからはサイズの変化が見えません。セッションはほんの一瞬だけアタッチ済みとして表示されます。これがうまくいかない場合、オーバービューはテキストだけを表示します。無効にするには次のようにします。
 

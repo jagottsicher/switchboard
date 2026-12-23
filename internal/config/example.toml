@@ -21,12 +21,13 @@
 #command = "my-alert"                  # any command, run with sh -c
 
 # What n in the overview starts. Without profiles, it offers command, and for the default
-# claude also claude --resume.
+# claude also claude --resume. With proxy set, it offers both of them proxied as well.
 #[start]
 #command = "claude"                    # run through the login shell of the host
+#proxy = "http://127.0.0.1:8787"       # base URL of proxied agents; ctrl+p in the overview sets it
 
-# With profiles, n offers these instead, in this order. env sets environment variables for the
-# command; the proxy profile is only an example.
+# With profiles, n offers these instead, in this order. proxied sets ANTHROPIC_BASE_URL to the
+# proxy above; env sets other environment variables for the command.
 #[[start.profile]]
 #name = "new"
 #command = "claude"
@@ -36,9 +37,10 @@
 #command = "claude --resume"
 #
 #[[start.profile]]
-#name = "resume via proxy"
+#name = "resume proxied"
 #command = "claude --resume"
-#env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+#proxied = true
+#env = { NAME = "value" }
 
 # How the overview shows the selected session and sorts the list.
 #[overview]
