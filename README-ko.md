@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -38,7 +38,7 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
 
 한 개발자가 세 대의 머신에서 열두 개의 에이전트를 운영합니다. `tab`은 기다리는 에이전트로 이동하고 숫자 키는 그 대화 상자에 응답하며, `t`로 대신 할
 일을 덧붙입니다. `s`는 작업을 마친 에이전트에게 다음 작업을 주고, `m`은 에이전트끼리 주고받은 메시지를, `h`는 에이전트의 이력을 보여 줍니다. `/`는 필터링하고,
-`M`은 세션의 마우스를 끄며, `n`은 프록시 프로필로 새 에이전트를 시작합니다.
+`M`은 세션의 마우스를 끄며, `n`은 프록시를 거치는 새 에이전트를 시작합니다.
 
 ![움직이는 개요 화면: 세 대의 머신에서 열두 개의 에이전트를 운영하는 개발자가 대화 상자에 응답하고, 새 작업을 맡기고, 에이전트끼리 주고받은 메시지를 읽고, 새 에이전트를 시작합니다](docs/images/demo.svg)
 
@@ -530,17 +530,31 @@ name = "new"
 command = "claude"
 
 [[start.profile]]
-name = "resume via proxy"
+name = "resume proxied"
 command = "claude --resume"
-env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
+env = { NAME = "value" }      # any other environment variables
 ```
 
-프록시 프로필은 환경 변수의 용도를 보여 주는 예시일 뿐입니다. 이 프로필은 에이전트의 요청을 같은 머신의 프록시로 보냅니다. 이 프록시는 요청을 여러 제공자에게 나누는
-OmniRoute 같은 게이트웨이일 수도, DeepSeek이나 다른 모델로 전달하는 프록시일 수도, 컨텍스트를 줄이는 프록시일 수도 있습니다. 어떤 에이전트와 그 에이전트가 읽는
-어떤 변수든 같은 방식으로 동작합니다. 환경 변수는 `env`를 통해 명령에 전달되므로 모든 로그인 셸에서, 원격 호스트에서도 동작합니다.
+**프록시를 거치는 에이전트(proxied).** 이런 에이전트는 `ANTHROPIC_BASE_URL`이 설정된 Claude Code로, 요청을 다른
+주소로 보냅니다. 요청을 여러 제공자에게 나누는 OmniRoute 같은 게이트웨이, DeepSeek 같은 서비스, 컨텍스트를 줄이는
+프록시 등이 그 주소가 될 수 있습니다. `proxied = true`인 모든 프로필은 하나의 주소를 함께 사용합니다.
+
+```toml
+[start]
+proxy = "http://127.0.0.1:8787"   # the default
+```
+
+프록시가 바뀌면 `n`이 명령을 묻는 동안 `ctrl+p`를 누르고 새 URL을 입력합니다. `enter`를 누르면 URL이 명령줄에
+들어가고 설정 파일에 `proxy`로 저장되어 다음 에이전트에도 적용됩니다. 프록시를 쓰지 않던 명령도 이렇게 하면 프록시를
+거치게 됩니다. `proxy`가 설정되어 있으면, 직접 지정한 명령이나 프로필이 없는 한 `n`은 프록시를 거치는 `claude`와
+`claude --resume`도 제안합니다. `env`에서 `ANTHROPIC_BASE_URL`을 설정한 프로필은 자체 주소를 유지하며, `ctrl+p`는
+그 한 번의 시작에만 주소를 바꿉니다. 주소는 에이전트가 실행되는 호스트에서 사용되므로 `127.0.0.1`은 그 호스트를
+뜻합니다. 이미 실행 중인 에이전트는 시작할 때의 주소를 유지합니다. 환경 변수는 `env`를 통해 명령에 전달되므로 모든
+로그인 셸에서, 원격 호스트에서도 동작합니다.
 
 **색상.** screen의 hardcopy에는 텍스트만 담깁니다. 화면을 색상과 함께 보여 주기 위해 switchboard는 잠시
 보이지 않는 디스플레이를 세션에 attach합니다. screen이 그 디스플레이에 창을 그리면 switchboard가 이를 기록하고,

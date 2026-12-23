@@ -791,7 +791,7 @@
 <!-- (github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor -->
 <g id="node138" class="node">
 <title>(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor</title>
-<g id="a_node138"><a xlink:title="(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor | defined in config.go:119">
+<g id="a_node138"><a xlink:title="(github.com/jagottsicher/switchboard/internal/config.Chat).KeepFor | defined in config.go:121">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M1231.2423,-176.2C1231.2423,-176.2 1142.7577,-176.2 1142.7577,-176.2 1136.7577,-176.2 1130.7577,-170.2 1130.7577,-164.2 1130.7577,-164.2 1130.7577,-152.2 1130.7577,-152.2 1130.7577,-146.2 1136.7577,-140.2 1142.7577,-140.2 1142.7577,-140.2 1231.2423,-140.2 1231.2423,-140.2 1237.2423,-140.2 1243.2423,-146.2 1243.2423,-152.2 1243.2423,-152.2 1243.2423,-164.2 1243.2423,-164.2 1243.2423,-170.2 1237.2423,-176.2 1231.2423,-176.2"/>
 <text text-anchor="middle" x="1187" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">(Chat).KeepFor</text>
 </a>
@@ -809,7 +809,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/config.Load -->
 <g id="node141" class="node">
 <title>github.com/jagottsicher/switchboard/internal/config.Load</title>
-<g id="a_node141"><a xlink:title="github.com/jagottsicher/switchboard/internal/config.Load | defined in config.go:348">
+<g id="a_node141"><a xlink:title="github.com/jagottsicher/switchboard/internal/config.Load | defined in config.go:357">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M1094,-176.2C1094,-176.2 1064,-176.2 1064,-176.2 1058,-176.2 1052,-170.2 1052,-164.2 1052,-164.2 1052,-152.2 1052,-152.2 1052,-146.2 1058,-140.2 1064,-140.2 1064,-140.2 1094,-140.2 1094,-140.2 1100,-140.2 1106,-146.2 1106,-152.2 1106,-152.2 1106,-164.2 1106,-164.2 1106,-170.2 1100,-176.2 1094,-176.2"/>
 <text text-anchor="middle" x="1079" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Load</text>
 </a>
@@ -971,7 +971,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/config.LoadNotify -->
 <g id="node142" class="node">
 <title>github.com/jagottsicher/switchboard/internal/config.LoadNotify</title>
-<g id="a_node142"><a xlink:title="github.com/jagottsicher/switchboard/internal/config.LoadNotify | defined in config.go:407">
+<g id="a_node142"><a xlink:title="github.com/jagottsicher/switchboard/internal/config.LoadNotify | defined in config.go:421">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M1587.8162,-176.2C1587.8162,-176.2 1522.1838,-176.2 1522.1838,-176.2 1516.1838,-176.2 1510.1838,-170.2 1510.1838,-164.2 1510.1838,-164.2 1510.1838,-152.2 1510.1838,-152.2 1510.1838,-146.2 1516.1838,-140.2 1522.1838,-140.2 1522.1838,-140.2 1587.8162,-140.2 1587.8162,-140.2 1593.8162,-140.2 1599.8162,-146.2 1599.8162,-152.2 1599.8162,-152.2 1599.8162,-164.2 1599.8162,-164.2 1599.8162,-170.2 1593.8162,-176.2 1587.8162,-176.2"/>
 <text text-anchor="middle" x="1555" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">LoadNotify</text>
 </a>
@@ -1664,7 +1664,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/config.Path -->
 <g id="node143" class="node">
 <title>github.com/jagottsicher/switchboard/internal/config.Path</title>
-<g id="a_node143"><a xlink:title="github.com/jagottsicher/switchboard/internal/config.Path | defined in config.go:304">
+<g id="a_node143"><a xlink:title="github.com/jagottsicher/switchboard/internal/config.Path | defined in config.go:313">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M1473,-176.2C1473,-176.2 1443,-176.2 1443,-176.2 1437,-176.2 1431,-170.2 1431,-164.2 1431,-164.2 1431,-152.2 1431,-152.2 1431,-146.2 1437,-140.2 1443,-140.2 1443,-140.2 1473,-140.2 1473,-140.2 1479,-140.2 1485,-146.2 1485,-152.2 1485,-152.2 1485,-164.2 1485,-164.2 1485,-170.2 1479,-176.2 1473,-176.2"/>
 <text text-anchor="middle" x="1458" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Path</text>
 </a>
@@ -1871,7 +1871,7 @@
 <!-- (github.com/jagottsicher/switchboard/internal/config.Guests).ListenAddr -->
 <g id="node140" class="node">
 <title>(github.com/jagottsicher/switchboard/internal/config.Guests).ListenAddr</title>
-<g id="a_node140"><a xlink:title="(github.com/jagottsicher/switchboard/internal/config.Guests).ListenAddr | defined in config.go:162">
+<g id="a_node140"><a xlink:title="(github.com/jagottsicher/switchboard/internal/config.Guests).ListenAddr | defined in config.go:164">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M1394.1828,-176.2C1394.1828,-176.2 1279.8172,-176.2 1279.8172,-176.2 1273.8172,-176.2 1267.8172,-170.2 1267.8172,-164.2 1267.8172,-164.2 1267.8172,-152.2 1267.8172,-152.2 1267.8172,-146.2 1273.8172,-140.2 1279.8172,-140.2 1279.8172,-140.2 1394.1828,-140.2 1394.1828,-140.2 1400.1828,-140.2 1406.1828,-146.2 1406.1828,-152.2 1406.1828,-152.2 1406.1828,-164.2 1406.1828,-164.2 1406.1828,-170.2 1400.1828,-176.2 1394.1828,-176.2"/>
 <text text-anchor="middle" x="1337" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">(Guests).ListenAddr</text>
 </a>
@@ -2114,7 +2114,7 @@
 <!-- (github.com/jagottsicher/switchboard/internal/config.Config).Host -->
 <g id="node139" class="node">
 <title>(github.com/jagottsicher/switchboard/internal/config.Config).Host</title>
-<g id="a_node139"><a xlink:title="(github.com/jagottsicher/switchboard/internal/config.Config).Host | defined in config.go:438">
+<g id="a_node139"><a xlink:title="(github.com/jagottsicher/switchboard/internal/config.Config).Host | defined in config.go:452">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M1015.1509,-176.2C1015.1509,-176.2 936.8491,-176.2 936.8491,-176.2 930.8491,-176.2 924.8491,-170.2 924.8491,-164.2 924.8491,-164.2 924.8491,-152.2 924.8491,-152.2 924.8491,-146.2 930.8491,-140.2 936.8491,-140.2 936.8491,-140.2 1015.1509,-140.2 1015.1509,-140.2 1021.1509,-140.2 1027.1509,-146.2 1027.1509,-152.2 1027.1509,-152.2 1027.1509,-164.2 1027.1509,-164.2 1027.1509,-170.2 1021.1509,-176.2 1015.1509,-176.2"/>
 <text text-anchor="middle" x="976" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">(Config).Host</text>
 </a>

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -44,7 +44,7 @@ Una desarrolladora con doce agentes en tres máquinas. `tab` salta a un agente q
 espera y un dígito responde a su diálogo, con `t` para decir qué hacer en su lugar. `s` da su
 siguiente tarea a un agente que ha terminado, `m` muestra los mensajes que los agentes se envían
 entre sí, `h` el historial de un agente, `/` filtra, `M` desactiva el ratón de una sesión y `n`
-inicia un agente nuevo con un perfil de proxy.
+inicia un agente nuevo a través de un proxy.
 
 ![La vista general en movimiento: una desarrolladora con doce agentes en tres máquinas responde a sus diálogos, les da nuevas tareas, lee los mensajes que se envían entre ellos e inicia un agente nuevo](docs/images/demo.svg)
 
@@ -604,20 +604,34 @@ name = "new"
 command = "claude"
 
 [[start.profile]]
-name = "resume via proxy"
+name = "resume proxied"
 command = "claude --resume"
-env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
+env = { NAME = "value" }      # any other environment variables
 ```
 
-El perfil con proxy es solo un ejemplo de para qué sirven las variables de entorno. Envía las
-peticiones del agente a un proxy en la misma máquina, que puede ser una pasarela como OmniRoute que
-las reparte entre varios proveedores, un proxy que las reenvía a DeepSeek o a otro modelo, o uno que
-recorta el contexto. Cualquier agente y cualquier variable que lea funcionan igual. Las variables de
-entorno llegan al comando a través de `env`, así que funcionan con cualquier shell de inicio de
-sesión, también en hosts remotos.
+**Agentes a través de un proxy (proxied).** Un agente así es Claude Code con `ANTHROPIC_BASE_URL`
+definido, de modo que envía sus peticiones a otra dirección: una pasarela como OmniRoute que las
+reparte entre varios proveedores, un servicio como DeepSeek o un proxy que recorta el contexto. Todos
+los perfiles con `proxied = true` comparten una dirección:
+
+```toml
+[start]
+proxy = "http://127.0.0.1:8787"   # the default
+```
+
+Cuando cambie el proxy, pulsa `ctrl+p` mientras `n` pregunta por el comando y escribe la nueva URL.
+`enter` la pone en la línea de comandos y la guarda como `proxy` en el archivo de configuración, por
+lo que también vale para los siguientes agentes; así, un comando sin proxy pasa a tener uno. Una vez
+definido `proxy`, `n` ofrece también `claude` y `claude --resume` con el proxy, salvo que hayas
+definido un comando o perfiles propios. Un perfil que define `ANTHROPIC_BASE_URL` en su `env` conserva
+su propia dirección, y `ctrl+p` la cambia solo para ese inicio. La dirección se usa en el host en el
+que se ejecuta el agente, así que `127.0.0.1` se refiere a ese host. Los agentes que ya están en
+marcha conservan la dirección con la que se iniciaron. Las variables de entorno llegan al comando a
+través de `env`, así que funcionan con cualquier shell de inicio de sesión, también en hosts remotos.
 
 **Colores.** Un hardcopy de screen contiene solo texto. Para mostrar una pantalla con sus colores,
 switchboard conecta por un momento un display invisible a la sesión: screen dibuja la ventana para

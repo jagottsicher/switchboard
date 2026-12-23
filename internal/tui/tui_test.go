@@ -892,7 +892,7 @@ func TestStartAgentWithProfiles(t *testing.T) {
 	m.start.dir = "/src"
 	m.start.profiles = []config.Profile{
 		{Command: "claude"},
-		{Name: "via proxy", Command: "claude --resume", Env: map[string]string{"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"}},
+		{Name: "resume proxied", Command: "claude --resume", Env: map[string]string{"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"}},
 	}
 	m, _ = update(t, m, key("n"))
 	m = typeText(t, m, "api")
@@ -905,7 +905,7 @@ func TestStartAgentWithProfiles(t *testing.T) {
 	if m.input.Value() != want {
 		t.Fatalf("second profile: %q", m.input.Value())
 	}
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "Command 2/2 via proxy ↑↓: "+want) {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "Command 2/2 resume proxied ↑↓: "+want) {
 		t.Errorf("footer:\n%s", v)
 	}
 	m = typeText(t, m, " --verbose")
@@ -927,6 +927,87 @@ func TestStartAgentWithProfiles(t *testing.T) {
 	m, _ = update(t, m, key("esc"))
 	if m.mode != modeStart || m.input.Value() != "/src/web" {
 		t.Errorf("esc: mode %v, input %q", m.mode, m.input.Value())
+	}
+}
+
+// TestStartAgentChangesProxy: ctrl+p edits the base URL in the command line, keeps the rest of the
+// line, and saves the URL unless the profile brings its own.
+func TestStartAgentChangesProxy(t *testing.T) {
+	setup(t)
+	var saved []string
+	var saveErr error
+	orig := saveProxy
+	t.Cleanup(func() { saveProxy = orig })
+	saveProxy = func(p string) error { saved = append(saved, p); return saveErr }
+
+	open := func(m Model) Model {
+		m, _ = update(t, m, key("n"))
+		m = typeText(t, m, "api")
+		m, _ = update(t, m, key("enter"))
+		return m
+	}
+	ctrlP := tea.KeyMsg{Type: tea.KeyCtrlP}
+	setURL := func(m Model, url string) (Model, tea.Cmd) {
+		m, _ = update(t, m, ctrlP)
+		m.input.SetValue(url)
+		return update(t, m, key("enter"))
+	}
+
+	// Without any configuration: the default is offered, and once saved, proxied commands are too.
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m.width = 160
+	m.start.dir = "/src"
+	m = open(m)
+	m = typeText(t, m, " --verbose")
+	m, _ = update(t, m, ctrlP)
+	if m.mode != modeStartProxy || m.input.Value() != config.DefaultProxy {
+		t.Fatalf("mode %v, input %q", m.mode, m.input.Value())
+	}
+	m, _ = update(t, m, key("esc"))
+	if m.mode != modeStartCommand || m.input.Value() != "claude --verbose" {
+		t.Fatalf("esc: mode %v, input %q", m.mode, m.input.Value())
+	}
+	m, _ = setURL(m, "nonsense")
+	if m.mode != modeStartProxy || !strings.Contains(ansi.Strip(m.View()), "must be an http") {
+		t.Fatalf("invalid URL: mode %v\n%s", m.mode, ansi.Strip(m.View()))
+	}
+	m, _ = update(t, m, key("esc"))
+	m, cmd := setURL(m, "http://127.0.0.1:9000")
+	if want := "ANTHROPIC_BASE_URL=http://127.0.0.1:9000 claude --verbose"; m.input.Value() != want {
+		t.Errorf("line %q, want %q", m.input.Value(), want)
+	}
+	m, _ = update(t, m, cmd())
+	if len(saved) != 1 || saved[0] != "http://127.0.0.1:9000" || !strings.Contains(ansi.Strip(m.View()), "proxy saved") {
+		t.Errorf("saved %v\n%s", saved, ansi.Strip(m.View()))
+	}
+	if n := len(m.profiles()); n != 4 {
+		t.Errorf("%d commands offered after saving a proxy", n)
+	}
+
+	// Configured profiles: a proxied one follows the setting, one with its own URL does not.
+	m = loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m.width = 160
+	m.start.dir = "/src"
+	m.start.profiles = []config.Profile{
+		{Name: "proxied", Command: "claude", Proxied: true},
+		{Name: "other", Command: "claude", Env: map[string]string{config.BaseURLEnv: "https://other.example"}},
+	}
+	m = open(m)
+	saveErr = errors.New("disk full")
+	m, cmd = setURL(m, "https://proxy.example/v1")
+	m, _ = update(t, m, cmd())
+	v := ansi.Strip(m.View())
+	if !strings.Contains(v, "Command 1/2 proxied ↑↓: ANTHROPIC_BASE_URL=https://proxy.example/v1 claude") ||
+		!strings.Contains(v, "proxy not saved: disk full") {
+		t.Errorf("footer:\n%s", v)
+	}
+	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyDown})
+	m, cmd = setURL(m, "https://once.example")
+	if cmd != nil || len(saved) != 2 || m.start.proxy != "https://proxy.example/v1" {
+		t.Errorf("the URL of a profile was saved: %v, %q", saved, m.start.proxy)
+	}
+	if m.input.Value() != "ANTHROPIC_BASE_URL=https://once.example claude" {
+		t.Errorf("line %q", m.input.Value())
 	}
 }
 

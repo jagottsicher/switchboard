@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -45,7 +45,7 @@ Un développeur fait tourner douze agents sur trois machines. `tab` passe à un 
 qui attend et un chiffre répond à son dialogue, avec `t` pour dire quoi faire à la place. `s` confie
 sa tâche suivante à un agent qui a terminé, `m` affiche les messages que les agents s'échangent, `h`
 l'historique d'un agent, `/` filtre, `M` désactive la souris d'une session et `n` démarre un nouvel
-agent avec un profil de proxy.
+agent passant par un proxy.
 
 ![La vue d'ensemble en mouvement : un développeur avec douze agents sur trois machines répond à leurs dialogues, leur confie de nouvelles tâches, lit les messages qu'ils s'échangent et lance un nouvel agent](docs/images/demo.svg)
 
@@ -619,20 +619,35 @@ name = "new"
 command = "claude"
 
 [[start.profile]]
-name = "resume via proxy"
+name = "resume proxied"
 command = "claude --resume"
-env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
+env = { NAME = "value" }      # any other environment variables
 ```
 
-Le profil avec proxy n'est qu'un exemple de l'usage des variables d'environnement. Il envoie les
-requêtes de l'agent à un proxy sur la même machine, qui peut être une passerelle comme OmniRoute qui
-les répartit entre plusieurs fournisseurs, un proxy qui les transmet à DeepSeek ou à un autre
-modèle, ou un proxy qui réduit le contexte. Cela fonctionne de la même façon pour tout agent et
-toute variable qu'il lit. Les variables d'environnement parviennent à la commande via `env` ; elles
-fonctionnent donc avec tous les shells de connexion, y compris sur les hôtes distants.
+**Agents passant par un proxy (proxied).** Un tel agent est Claude Code avec `ANTHROPIC_BASE_URL`
+défini : il envoie donc ses requêtes à une autre adresse, par exemple une passerelle comme OmniRoute
+qui les répartit entre plusieurs fournisseurs, un service comme DeepSeek ou un proxy qui réduit le
+contexte. Tous les profils avec `proxied = true` partagent une même adresse :
+
+```toml
+[start]
+proxy = "http://127.0.0.1:8787"   # the default
+```
+
+Quand le proxy change, appuyez sur `ctrl+p` pendant que `n` demande la commande, puis saisissez la
+nouvelle URL. `enter` la place dans la ligne de commande et l'enregistre comme `proxy` dans le fichier
+de configuration, donc aussi pour les agents suivants ; une commande sans proxy en reçoit ainsi un.
+Une fois `proxy` défini, `n` propose aussi `claude` et `claude --resume` avec le proxy, sauf si vous
+avez défini votre propre commande ou vos propres profils. Un profil qui définit `ANTHROPIC_BASE_URL`
+dans son `env` garde sa propre adresse, et `ctrl+p` ne la change que pour ce démarrage. L'adresse est
+utilisée sur l'hôte où tourne l'agent : `127.0.0.1` désigne donc cet hôte. Les agents déjà en cours
+gardent l'adresse avec laquelle ils ont été démarrés. Les variables d'environnement parviennent à la
+commande via `env` ; elles fonctionnent donc avec tous les shells de connexion, y compris sur les
+hôtes distants.
 
 **Couleurs.** Un hardcopy de screen ne contient que du texte. Pour afficher un écran avec ses
 couleurs, switchboard attache brièvement un affichage invisible à la session : screen y dessine la

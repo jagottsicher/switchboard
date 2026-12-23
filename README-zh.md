@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -26,7 +26,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 
 ### 动态演示
 
-一位开发者在三台机器上运行十二个智能体。`tab` 跳到一个等待中的智能体，数字键回答它的对话框，`t` 可附上应该改做什么。`s` 给已完成的智能体分配下一个任务，`m` 显示智能体之间互发的消息，`h` 显示智能体的历史，`/` 用于筛选，`M` 关闭会话的鼠标，`n` 通过代理配置档启动一个新智能体。
+一位开发者在三台机器上运行十二个智能体。`tab` 跳到一个等待中的智能体，数字键回答它的对话框，`t` 可附上应该改做什么。`s` 给已完成的智能体分配下一个任务，`m` 显示智能体之间互发的消息，`h` 显示智能体的历史，`/` 用于筛选，`M` 关闭会话的鼠标，`n` 启动一个经由代理的新智能体。
 
 ![动态总览：一位开发者在三台机器上运行十二个智能体，回答它们的对话框，给它们分配新任务，查看它们之间的消息，并启动一个新智能体](docs/images/demo.svg)
 
@@ -369,15 +369,23 @@ name = "new"
 command = "claude"
 
 [[start.profile]]
-name = "resume via proxy"
+name = "resume proxied"
 command = "claude --resume"
-env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
+env = { NAME = "value" }      # any other environment variables
 ```
 
-代理配置档只是说明环境变量用途的一个例子。它把智能体的请求发送到同一台机器上的代理，这个代理可以是把请求分发给多个提供商的网关（例如 OmniRoute），可以是把请求转发给 DeepSeek 或其他模型的代理，也可以是精简上下文的代理。任何智能体及其读取的任何变量都以同样的方式工作。环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
+**经由代理的智能体（proxied）。** 这样的智能体就是设置了 `ANTHROPIC_BASE_URL` 的 Claude Code，它会把请求发送到另一个地址：可以是把请求分发给多个提供商的网关（例如 OmniRoute），可以是 DeepSeek 之类的服务，也可以是精简上下文的代理。所有带有 `proxied = true` 的配置档共用一个地址：
+
+```toml
+[start]
+proxy = "http://127.0.0.1:8787"   # the default
+```
+
+代理发生变化时，在 `n` 询问命令时按 `ctrl+p`，然后输入新的 URL。`enter` 会把它放入命令行，并作为 `proxy` 保存到配置文件中，因此对之后的智能体同样有效；原本不经由代理的命令也会因此改为经由代理。设置了 `proxy` 之后，只要你没有设置自己的命令或配置档，`n` 还会提供经由代理的 `claude` 和 `claude --resume`。在 `env` 中设置了 `ANTHROPIC_BASE_URL` 的配置档保留自己的地址，`ctrl+p` 只为这一次启动更改它。该地址在智能体所在的主机上使用，因此 `127.0.0.1` 指的是那台主机。已在运行的智能体保留启动时的地址。环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
 
 **颜色。** screen 的 hardcopy 只包含文本。为了带颜色地显示屏幕，switchboard 会短暂地把一个不可见的显示端 attach 到会话上：
 screen 为它绘制窗口，switchboard 记录下来，再 detach，然后显示结果。这个显示端的尺寸与窗口完全相同，因此智能体不会察觉到尺寸变化；会话会在极短的瞬间显示为 attached。如果这一方式不可用，总览只显示纯文本。要关闭它：

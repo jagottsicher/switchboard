@@ -42,6 +42,7 @@ const (
 	modeAnswer
 	modeStart
 	modeStartCommand
+	modeStartProxy
 	modeAnswerText
 	modeRestore
 	modeChat // the chat input has the keys
@@ -83,6 +84,9 @@ type startState struct {
 	host    string // host to start a new agent or shell on
 	shell   bool   // n starts an agent, N a plain shell
 	command string // command for new agents; empty means the host's default
+	proxy   string // base URL of proxied agents; empty means config.DefaultProxy
+	line    string // the command line while its proxy is edited
+	note    string // result of editing the proxy, shown instead of the key hints until the next key
 	// profiles are the commands offered after the directory; see profiles.
 	profiles    []config.Profile
 	profile     int      // the profile chosen last

@@ -20,6 +20,9 @@ import (
 // loadConfig is swappable for tests.
 var loadConfig = config.Load
 
+// saveProxy is swappable for tests.
+var saveProxy = config.SetStartProxy
+
 // Run starts the overview on the terminal with this machine and the configured hosts, and
 // returns when the user quits.
 func Run() error {
@@ -76,6 +79,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	m.notify = cfg.Notify
 	m.start.command = cfg.Start.Command
 	m.start.profiles = cfg.Start.Profiles
+	m.start.proxy = cfg.Start.Proxy
 	if wd, err := os.Getwd(); err == nil {
 		m.start.dir = wd
 	}

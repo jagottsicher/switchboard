@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob dfc2919692fd85c03f71e502a20417e82d9b5b74. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -44,7 +44,7 @@ Ein Entwickler betreibt zwölf Agenten auf drei Rechnern. `tab` springt zu einem
 Agenten, eine Ziffer beantwortet seinen Dialog, mit `t` samt dem, was er stattdessen tun soll. `s`
 gibt einem fertigen Agenten seine nächste Aufgabe, `m` zeigt die Nachrichten der Agenten
 untereinander, `h` den Verlauf eines Agenten, `/` filtert, `M` schaltet die Maus einer Session ab,
-und `n` startet einen neuen Agenten über ein Proxy-Profil.
+und `n` startet einen neuen Agenten über einen Proxy.
 
 ![Die Übersicht in Aktion: Ein Entwickler mit zwölf Agenten auf drei Rechnern beantwortet ihre Dialoge, gibt ihnen neue Aufgaben, liest ihre Nachrichten untereinander und startet einen neuen Agenten](docs/images/demo.svg)
 
@@ -615,20 +615,35 @@ name = "new"
 command = "claude"
 
 [[start.profile]]
-name = "resume via proxy"
+name = "resume proxied"
 command = "claude --resume"
-env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
+env = { NAME = "value" }      # any other environment variables
 ```
 
-Das Proxy-Profil ist nur ein Beispiel dafür, wozu Umgebungsvariablen dienen. Es schickt die Anfragen
-des Agenten an einen Proxy auf demselben Rechner. Das kann ein Gateway wie OmniRoute sein, das sie
-auf mehrere Anbieter verteilt, ein Proxy, der sie an DeepSeek oder ein anderes Modell weiterleitet,
-oder einer, der den Kontext kürzt. Jeder Agent und jede Variable, die er liest, funktioniert
-genauso. Die Umgebungsvariablen erreichen den Befehl über `env`; sie funktionieren deshalb mit jeder
-Login-Shell, auch auf entfernten Hosts.
+**Agenten über einen Proxy (proxied).** Ein solcher Agent ist Claude Code mit gesetztem
+`ANTHROPIC_BASE_URL` und schickt seine Anfragen deshalb an eine andere Adresse: an ein Gateway wie
+OmniRoute, das sie auf mehrere Anbieter verteilt, an einen Dienst wie DeepSeek oder an einen Proxy,
+der den Kontext kürzt. Alle Profile mit `proxied = true` teilen sich eine Adresse:
+
+```toml
+[start]
+proxy = "http://127.0.0.1:8787"   # the default
+```
+
+Wenn sich der Proxy ändert, drückst du `ctrl+p`, während `n` nach dem Befehl fragt, und gibst die neue
+URL ein. `enter` setzt sie in die Befehlszeile ein und speichert sie als `proxy` in der
+Konfigurationsdatei, also auch für die nächsten Agenten; ein Befehl ohne Proxy bekommt so einen.
+Sobald `proxy` gesetzt ist, bietet `n` `claude` und `claude --resume` auch mit Proxy an, sofern du
+keinen eigenen Befehl und keine eigenen Profile festgelegt hast. Ein Profil, das `ANTHROPIC_BASE_URL`
+in seinem `env` setzt, behält seine eigene Adresse, und `ctrl+p` ändert sie nur für diesen einen
+Start. Die Adresse gilt auf dem Host, auf dem der Agent läuft; `127.0.0.1` meint also diesen Host.
+Bereits laufende Agenten behalten die Adresse, mit der sie gestartet wurden. Die Umgebungsvariablen
+erreichen den Befehl über `env`; sie funktionieren deshalb mit jeder Login-Shell, auch auf entfernten
+Hosts.
 
 **Farben.** Eine hardcopy von screen enthält nur Text. Um einen Bildschirm mit seinen Farben zu
 zeigen, hängt switchboard kurz ein unsichtbares Display an die Session: screen zeichnet das
