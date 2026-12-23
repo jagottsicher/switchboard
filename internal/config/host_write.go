@@ -118,6 +118,13 @@ func setHostBinaryText(content, name, ssh, binary string) string {
 // there: it edits the file as text to keep its comments and formatting, writes it atomically, and
 // returns an error instead of writing anything that would not load back.
 func SetHostBinary(name, ssh, binary string) (string, error) {
+	return edit(func(content string) string { return setHostBinaryText(content, name, ssh, binary) }, nil)
+}
+
+// edit replaces the text of the configuration file with what change makes of it, atomically, and
+// returns the path of the file. It writes nothing if the new text does not load, or if check, which
+// may be nil, returns an error for it.
+func edit(change func(content string) string, check func(Config) error) (string, error) {
 	path, err := Path()
 	if err != nil {
 		return "", err
@@ -126,7 +133,7 @@ func SetHostBinary(name, ssh, binary string) (string, error) {
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return "", err
 	}
-	updated := setHostBinaryText(string(old), name, ssh, binary)
+	updated := change(string(old))
 	// A configuration kept elsewhere and linked here, as dotfile managers do, stays a link: the
 	// file it points to is written.
 	target := path
@@ -154,8 +161,14 @@ func SetHostBinary(name, ssh, binary string) (string, error) {
 	if err := tmp.Close(); err != nil {
 		return "", err
 	}
-	if _, err := load(tmp.Name()); err != nil {
+	c, err := load(tmp.Name())
+	if err != nil {
 		return "", err
+	}
+	if check != nil {
+		if err := check(c); err != nil {
+			return "", err
+		}
 	}
 	if err := os.Rename(tmp.Name(), target); err != nil {
 		return "", err

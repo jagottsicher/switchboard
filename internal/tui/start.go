@@ -58,10 +58,16 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 // profiles returns the commands that the overview offers for a new agent: the configured
-// profiles, or the configured command, and for the default command also its --resume variant.
+// profiles, or the configured command, and for the default command also its --resume variant, and
+// both of them proxied once a proxy is configured.
 func (m Model) profiles() []config.Profile {
+	proxy := config.Start{Proxy: m.start.proxy}.ProxyURL()
 	if len(m.start.profiles) > 0 {
-		return m.start.profiles
+		out := make([]config.Profile, len(m.start.profiles))
+		for i, p := range m.start.profiles {
+			out[i] = p.WithProxy(proxy)
+		}
+		return out
 	}
 	command := strings.TrimSpace(m.start.command)
 	if command == "" {
@@ -70,13 +76,20 @@ func (m Model) profiles() []config.Profile {
 	out := []config.Profile{{Command: command}}
 	if command == host.DefaultStartCommand {
 		out = append(out, config.Profile{Command: command + " --resume"})
+		if m.start.proxy != "" {
+			out = append(out,
+				config.Profile{Name: "new proxied", Command: command, Proxied: true}.WithProxy(proxy),
+				config.Profile{Name: "resume proxied", Command: command + " --resume", Proxied: true}.WithProxy(proxy))
+		}
 	}
 	return out
 }
 
 // updateStartCommand reads the command line for a new agent. Up and down go through the
-// profiles; the line can be edited, and NAME=value in front sets environment variables.
+// profiles; the line can be edited, and NAME=value in front sets environment variables. Ctrl+p
+// leads to the proxy, see updateStartProxy.
 func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	m.start.note = ""
 	profiles := m.profiles()
 	switch msg.String() {
 	case "ctrl+c":
@@ -85,6 +98,16 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		// Back to the directory.
 		m.mode = modeStart
 		m.input.SetValue(m.start.dirValue)
+		m.input.CursorEnd()
+		return m, nil
+	case "ctrl+p":
+		m.start.line = m.input.Value()
+		proxy := config.LineBaseURL(m.start.line)
+		if proxy == "" {
+			proxy = config.Start{Proxy: m.start.proxy}.ProxyURL()
+		}
+		m.mode = modeStartProxy
+		m.input.SetValue(proxy)
 		m.input.CursorEnd()
 		return m, nil
 	case "up", "down":
@@ -105,6 +128,45 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		return m, m.startCmd(m.start.dirValue, host.AgentCommand(line))
+	}
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+	return m, cmd
+}
+
+// proxySavedMsg is the result of saving the proxy in the configuration file.
+type proxySavedMsg struct{ err error }
+
+// updateStartProxy reads the base URL for the agent about to start. Enter puts it into the command
+// line and saves it as the proxy of all proxied agents, unless the chosen profile has a base URL of
+// its own: that one belongs to the profile, so the new URL counts for this start only.
+func (m Model) updateStartProxy(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	m.start.note = ""
+	back := func(line string) {
+		m.mode = modeStartCommand
+		m.input.SetValue(line)
+		m.input.CursorEnd()
+	}
+	switch msg.String() {
+	case "ctrl+c":
+		return m, tea.Quit
+	case "esc":
+		back(m.start.line)
+		return m, nil
+	case "enter":
+		proxy := strings.TrimSpace(m.input.Value())
+		if err := config.ValidateProxy(proxy); err != nil {
+			m.start.note = err.Error()
+			return m, nil
+		}
+		back(config.SetLineBaseURL(m.start.line, proxy))
+		if p := m.profiles()[m.start.profile]; !p.Proxied && p.Env[config.BaseURLEnv] != "" {
+			m.start.note = "proxy set for this start only"
+			return m, nil
+		}
+		m.start.proxy = proxy
+		save := saveProxy
+		return m, func() tea.Msg { return proxySavedMsg{err: save(proxy)} }
 	}
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)

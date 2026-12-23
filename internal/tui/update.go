@@ -225,6 +225,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case completedMsg:
 		return m.completed(msg), nil
 
+	case proxySavedMsg:
+		text := "proxy saved"
+		if msg.err != nil {
+			text = "proxy not saved: " + msg.err.Error()
+		}
+		if m.mode == modeStartCommand {
+			m.start.note = text
+		} else if msg.err != nil {
+			m.setStatus(text, true)
+		}
+		return m, nil
+
 	case restorableMsg:
 		m.restorable[msg.host] = msg.entries
 		return m, nil
@@ -295,6 +307,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateStart(msg)
 		case modeStartCommand:
 			return m.updateStartCommand(msg)
+		case modeStartProxy:
+			return m.updateStartProxy(msg)
 		case modeAnswerText:
 			return m.updateAnswerText(msg)
 		case modeRestore:

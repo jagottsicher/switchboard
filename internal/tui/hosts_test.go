@@ -139,6 +139,22 @@ func TestBrokenConfigKeepsTheLocalOverview(t *testing.T) {
 	}
 }
 
+// TestSavedProxyIsOffered: the proxy in the configuration file reaches the proxied profiles.
+func TestSavedProxyIsOffered(t *testing.T) {
+	orig := loadConfig
+	t.Cleanup(func() { loadConfig = orig })
+	loadConfig = func() (config.Config, error) {
+		return config.Config{Start: config.Start{
+			Proxy:    "http://127.0.0.1:9999",
+			Profiles: []config.Profile{{Name: "new proxied", Command: "claude", Proxied: true}},
+		}}, nil
+	}
+	m, _ := newFromConfig("")
+	if got, want := m.profiles()[0].Line(), "ANTHROPIC_BASE_URL=http://127.0.0.1:9999 claude"; got != want {
+		t.Errorf("line = %q, want %q", got, want)
+	}
+}
+
 func TestRelayOnlyHostsOnlyRelay(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	orig := loadConfig

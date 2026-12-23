@@ -24,11 +24,13 @@
 //
 //	[start]
 //	command = "claude --resume"         # run through the login shell; defaults to claude
+//	proxy = "http://127.0.0.1:8787"     # base URL of proxied agents; this is the default
 //
 //	[[start.profile]]                   # commands to choose from after the directory
-//	name = "resume via proxy"
+//	name = "resume proxied"
 //	command = "claude --resume"
-//	env = { ANTHROPIC_BASE_URL = "http://127.0.0.1:8787" }
+//	proxied = true                      # sets ANTHROPIC_BASE_URL to proxy
+//	env = { NAME = "value" }            # more environment variables
 //
 // And how the overview shows the screen of the selected session:
 //
@@ -170,9 +172,11 @@ func (g Guests) ListenAddr() string {
 type Start struct {
 	// Command runs through the login shell of the host; empty means the default command.
 	Command string `toml:"command"`
+	// Proxy is the base URL that proxied agents send their requests to; empty means DefaultProxy.
+	Proxy string `toml:"proxy"`
 	// Profiles are the commands to choose from when the overview starts an agent, in the order
 	// they are offered. Without profiles, the overview offers Command, and for the default
-	// command also its --resume variant.
+	// command also its --resume variant, and both of them proxied if Proxy is set.
 	Profiles []Profile `toml:"profile"`
 }
 
@@ -182,7 +186,9 @@ type Profile struct {
 	Name string `toml:"name"`
 	// Command runs through the login shell of the host, like Start.Command.
 	Command string `toml:"command"`
-	// Env holds environment variables for the command, such as the address of a proxy.
+	// Proxied sets ANTHROPIC_BASE_URL to Start.Proxy for the command.
+	Proxied bool `toml:"proxied"`
+	// Env holds environment variables for the command.
 	Env map[string]string `toml:"env"`
 }
 
@@ -192,6 +198,9 @@ var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 func (p Profile) validate() error {
 	if strings.TrimSpace(p.Command) == "" {
 		return fmt.Errorf("%q has no command", p.Name)
+	}
+	if _, ok := p.Env[BaseURLEnv]; ok && p.Proxied {
+		return fmt.Errorf("%q: use either proxied or %s in env, not both", p.Label(), BaseURLEnv)
 	}
 	for k, v := range p.Env {
 		if !envName.MatchString(k) {
@@ -381,6 +390,11 @@ func load(path string) (Config, error) {
 	}
 	if err := c.Notify.validate(); err != nil {
 		return Config{}, fmt.Errorf("%s: %w", path, err)
+	}
+	if c.Start.Proxy != "" {
+		if err := ValidateProxy(c.Start.Proxy); err != nil {
+			return Config{}, fmt.Errorf("%s: start: %w", path, err)
+		}
 	}
 	for i, p := range c.Start.Profiles {
 		if err := p.validate(); err != nil {
