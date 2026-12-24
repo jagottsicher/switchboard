@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -355,6 +356,32 @@ var envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 // resizeNew gives a new session its size. Swappable for tests.
 var resizeNew = screen.Resize
 
+// proxiedRun returns the command that runs args with the environment variables vars through the
+// configured proxy, if vars set its address as the base URL and it is on another machine.
+// Otherwise it returns nothing.
+func proxiedRun(vars, args []string) ([]string, error) {
+	base := ""
+	rest := []string{"env"}
+	for _, v := range vars {
+		if u, ok := strings.CutPrefix(v, config.BaseURLEnv+"="); ok {
+			base = u
+			continue
+		}
+		rest = append(rest, v)
+	}
+	if base == "" || config.Loopback(base) {
+		return nil, nil
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		return nil, err
+	}
+	if !cfg.Start.IsProxy(base) {
+		return nil, nil
+	}
+	return host.ProxiedCommand(base, append(rest, args...))
+}
+
 func newNewCmd() *cobra.Command {
 	var dir string
 	var env []string
@@ -402,9 +429,23 @@ func newNewCmd() *cobra.Command {
 			}
 			vars = append(vars, env...)
 			command := append(append([]string{"env"}, vars...), args[1:]...)
+			run, err := proxiedRun(vars, args[1:])
+			if err != nil {
+				return err
+			}
+			if len(run) == 0 {
+				run = command
+			} else {
+				// So that restore starts it through the proxy again. Both variables come before
+				// any that needs quotes, where host.ProxiedURL finds them.
+				isBase := func(v string) bool { return strings.HasPrefix(v, config.BaseURLEnv+"=") }
+				base := vars[slices.IndexFunc(vars, isBase)]
+				command = append([]string{"env", config.ProxiedEnv + "=1", base}, slices.DeleteFunc(vars, isBase)...)
+				command = append(command, args[1:]...)
+			}
 			// When the command ends, the session asks whether to close and otherwise keeps a
 			// shell, like a session the overview starts.
-			s, err := screen.New(args[0], dir, host.AskOnExit(command, host.UserShell()))
+			s, err := screen.New(args[0], dir, host.AskOnExit(run, host.UserShell()))
 			if err != nil {
 				return err
 			}

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -355,7 +355,7 @@ command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
 
-**プロキシ経由のエージェント（proxied）。** これは `ANTHROPIC_BASE_URL` を設定した Claude Code で、リクエストを別のアドレスに送ります。送り先は、リクエストを複数のプロバイダーに振り分ける OmniRoute のようなゲートウェイでも、DeepSeek のようなサービスでも、コンテキストを削るプロキシでもかまいません。`proxied = true` を指定したすべてのプロファイルは 1 つのアドレスを共有します。
+**プロキシ経由のエージェント（proxied）。** これは `ANTHROPIC_BASE_URL` を設定した Claude Code で、リクエストを別のアドレスに送ります。送り先は通常、コンテキストを削る headroom プロキシです。`proxied = true` を指定したすべてのプロファイルは 1 つのアドレスを共有します。
 
 ```toml
 [start]
@@ -363,6 +363,15 @@ proxy = "http://127.0.0.1:8787"   # the default
 ```
 
 プロキシが変わったら、`n` がコマンドを尋ねているときに `ctrl+p` を押し、新しい URL を入力します。`enter` を押すと URL がコマンドラインに入り、設定ファイルに `proxy` として保存されるため、次のエージェントからも使われます。プロキシを使わないコマンドも、これでプロキシ経由になります。`proxy` を設定すると、独自のコマンドやプロファイルを設定していない限り、`n` はプロキシ経由の `claude` と `claude --resume` も提示します。`env` で `ANTHROPIC_BASE_URL` を設定したプロファイルは独自のアドレスを保ち、`ctrl+p` はその 1 回の起動に限って変更します。アドレスはエージェントが動くホスト上で使われるため、`127.0.0.1` はそのホストを指します。すでに動いているエージェントは、起動時のアドレスのままです。環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
+
+**別のマシン上のプロキシ。** `proxy` が `127.0.0.1` や `localhost` のようなループバックアドレスでない場合、トークンを設定した [headroom](https://github.com/headroomlabs-ai/headroom) プロキシである必要があります（サーバー側の `HEADROOM_PROXY_TOKEN`）。エージェントを動かすすべてのマシンで、同じトークンを `~/.config/headroom/proxy-token` に、自分だけが読めるように保存します。
+
+```sh
+mkdir -p ~/.config/headroom
+(umask 077; cat > ~/.config/headroom/proxy-token)   # paste the token, enter, Ctrl-D
+```
+
+すると switchboard は、エージェントごとにループバックインターフェース上で小さなリレーを起動します。リレーはエージェントが動いている間だけ存在し、エージェントと headroom の MCP サーバーのリクエストにトークンを追加します。そのため、トークンがコマンドライン、エージェントの環境、switchboard のファイルに現れることはありません。トークンのファイルがなければエージェントは起動せず、headroom として応答しないアドレスにトークンが送られることもありません。`http://` では、トークンとエージェントのログイン情報が暗号化されずにネットワークを流れます。信頼できるネットワークでのみ使い、それ以外では `https://` か WireGuard のような VPN を使ってください。DeepSeek やゲートウェイなど他のサービスには、`proxied` の代わりにプロファイルの `env` で `ANTHROPIC_BASE_URL` を設定します。それらにトークンが送られることはありません。
 
 **色。** screen のハードコピーにはテキストしか含まれません。画面を色付きで表示するために、switchboard は不可視のディスプレイを一瞬だけセッションにアタッチします。screen がそのディスプレイ向けにウィンドウを描画し、switchboard はそれを記録してから再びデタッチし、結果を表示します。ディスプレイはウィンドウとまったく同じサイズになるので、エージェントからはサイズの変化が見えません。セッションはほんの一瞬だけアタッチ済みとして表示されます。これがうまくいかない場合、オーバービューはテキストだけを表示します。無効にするには次のようにします。
 

@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -45,18 +46,67 @@ func (p Profile) WithProxy(proxy string) Profile {
 	return p
 }
 
-// baseURLAssignment matches the assignment of the base URL among the environment variables in
-// front of a command line. The value is a shell word: quoted as a whole, or without quotes.
-var baseURLAssignment = regexp.MustCompile(
-	`^((?:env\s+)?(?:[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"[^"]*"|[^\s'"\\]|\\.)*\s+)*?` + BaseURLEnv + `=)('[^']*'|"[^"]*"|\S*)`)
+// ProxiedEnv marks, with the value 1, a command line whose base URL is the configured proxy, as
+// opposed to a service with credentials of its own. On another machine, the proxy asks for a token,
+// which must not go to any other address.
+const ProxiedEnv = "SWITCHBOARD_PROXIED"
+
+// lineAssignment matches the assignment of name among the environment variables in front of a
+// command line. The value is a shell word: quoted as a whole, or without quotes.
+func lineAssignment(name string) *regexp.Regexp {
+	return regexp.MustCompile(
+		`^((?:env\s+)?(?:[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"[^"]*"|[^\s'"\\]|\\.)*\s+)*?` + name + `=)('[^']*'|"[^"]*"|\S*)`)
+}
+
+var baseURLAssignment = lineAssignment(BaseURLEnv)
+
+// CutLineEnv returns the value that a command line gives the environment variable name in front
+// of its command, and the line without it. ok is false if it does not set the variable there.
+func CutLineEnv(line, name string) (value, rest string, ok bool) {
+	line = strings.TrimSpace(line)
+	m := lineAssignment(name).FindStringSubmatchIndex(line)
+	if m == nil {
+		return "", line, false
+	}
+	value = strings.Trim(line[m[4]:m[5]], `'"`)
+	return value, line[:m[3]-len(name)-1] + strings.TrimLeft(line[m[5]:], " \t"), true
+}
 
 // LineBaseURL returns the base URL that a command line sets in front of its command, or "".
 func LineBaseURL(line string) string {
-	m := baseURLAssignment.FindStringSubmatch(strings.TrimSpace(line))
-	if m == nil {
-		return ""
+	value, _, _ := CutLineEnv(line, BaseURLEnv)
+	return value
+}
+
+// Loopback reports whether the base URL rawURL points to the machine it is used on.
+func Loopback(rawURL string) bool {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return false
 	}
-	return strings.Trim(m[2], `'"`)
+	host := strings.ToLower(u.Hostname())
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// IsProxy reports whether url is the address of the proxy.
+func (s Start) IsProxy(url string) bool {
+	return strings.TrimRight(url, "/") == strings.TrimRight(s.ProxyURL(), "/")
+}
+
+// MarkProxied puts ProxiedEnv in front of a command line whose base URL is the proxy of s on
+// another machine, and returns other lines as they are.
+func (s Start) MarkProxied(line string) string {
+	if url := LineBaseURL(line); !s.IsProxy(url) || Loopback(url) {
+		return line
+	}
+	if _, _, ok := CutLineEnv(line, ProxiedEnv); ok {
+		return line
+	}
+	return ProxiedEnv + "=1 " + strings.TrimPrefix(strings.TrimSpace(line), "env ")
 }
 
 // SetLineBaseURL returns a command line with its base URL set to proxy, and everything else in it

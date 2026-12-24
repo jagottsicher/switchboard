@@ -586,8 +586,7 @@ env = { NAME = "value" }      # any other environment variables
 ```
 
 **Proxied agents.** A proxied agent is Claude Code with `ANTHROPIC_BASE_URL` set, so that it sends its
-requests to another address: a gateway such as OmniRoute that routes them to several providers, a
-service such as DeepSeek, or a proxy that trims the context. All profiles with `proxied = true` share
+requests to another address: usually the headroom proxy, which trims the context. All profiles with `proxied = true` share
 one address:
 
 ```toml
@@ -604,6 +603,25 @@ it for that one start only. The address is used on the host the agent runs on, s
 that host. Agents that are already running keep the address they were started with. Environment
 variables reach the command through `env`, so they work with every login shell, on remote hosts as
 well.
+
+**A proxy on another machine.** If `proxy` is not a loopback address such as `127.0.0.1` or
+`localhost`, it has to be a [headroom](https://github.com/headroomlabs-ai/headroom) proxy with a
+token (`HEADROOM_PROXY_TOKEN` on the server). Put the same token into
+`~/.config/headroom/proxy-token` on every machine that runs agents, readable only for you:
+
+```sh
+mkdir -p ~/.config/headroom
+(umask 077; cat > ~/.config/headroom/proxy-token)   # paste the token, enter, Ctrl-D
+```
+
+switchboard then starts a small relay with each agent, on the loopback interface and only for as long
+as the agent runs. It adds the token to the requests of the agent and of headroom's MCP server, so the
+token never appears in a command line, in the environment of the agent or in the files of switchboard.
+Without the token file no agent starts, and an address that does not answer like headroom never gets
+the token. With `http://`, the token and the login of the agent cross the network unencrypted: use
+that only in a network you trust, otherwise `https://` or a VPN such as WireGuard. For any other
+service, such as DeepSeek or a gateway, set `ANTHROPIC_BASE_URL` in the `env` of a profile instead of
+`proxied`; it never gets the token.
 
 **Colors.** A hardcopy of screen holds only text. To show a screen with its colors, switchboard
 attaches an invisible display to the session for a moment: screen draws the window for it,

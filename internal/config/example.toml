@@ -25,6 +25,7 @@
 #[start]
 #command = "claude"                    # run through the login shell of the host
 #proxy = "http://127.0.0.1:8787"       # base URL of proxied agents; ctrl+p in the overview sets it
+#                                      # on another machine: needs ~/.config/headroom/proxy-token
 
 # With profiles, n offers these instead, in this order. proxied sets ANTHROPIC_BASE_URL to the
 # proxy above; env sets other environment variables for the command.

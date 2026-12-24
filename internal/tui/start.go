@@ -127,6 +127,8 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setStatus("Nothing started: no command given.", true)
 			return m, nil
 		}
+		// The host the agent runs on needs to know that this is the proxy, for its token.
+		line = config.Start{Proxy: m.start.proxy}.MarkProxied(line)
 		return m, m.startCmd(m.start.dirValue, host.AgentCommand(line))
 	}
 	var cmd tea.Cmd

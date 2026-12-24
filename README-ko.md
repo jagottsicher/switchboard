@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -540,8 +540,7 @@ env = { NAME = "value" }      # any other environment variables
 ```
 
 **프록시를 거치는 에이전트(proxied).** 이런 에이전트는 `ANTHROPIC_BASE_URL`이 설정된 Claude Code로, 요청을 다른
-주소로 보냅니다. 요청을 여러 제공자에게 나누는 OmniRoute 같은 게이트웨이, DeepSeek 같은 서비스, 컨텍스트를 줄이는
-프록시 등이 그 주소가 될 수 있습니다. `proxied = true`인 모든 프로필은 하나의 주소를 함께 사용합니다.
+주소로 보냅니다. 보통은 컨텍스트를 줄이는 headroom 프록시입니다. `proxied = true`인 모든 프로필은 하나의 주소를 함께 사용합니다.
 
 ```toml
 [start]
@@ -555,6 +554,23 @@ proxy = "http://127.0.0.1:8787"   # the default
 그 한 번의 시작에만 주소를 바꿉니다. 주소는 에이전트가 실행되는 호스트에서 사용되므로 `127.0.0.1`은 그 호스트를
 뜻합니다. 이미 실행 중인 에이전트는 시작할 때의 주소를 유지합니다. 환경 변수는 `env`를 통해 명령에 전달되므로 모든
 로그인 셸에서, 원격 호스트에서도 동작합니다.
+
+**다른 머신의 프록시.** `proxy`가 `127.0.0.1`이나 `localhost` 같은 루프백 주소가 아니면, 토큰을 사용하는
+[headroom](https://github.com/headroomlabs-ai/headroom) 프록시여야 합니다(서버의 `HEADROOM_PROXY_TOKEN`).
+에이전트를 실행하는 모든 머신의 `~/.config/headroom/proxy-token`에 같은 토큰을 본인만 읽을 수 있게 저장합니다.
+
+```sh
+mkdir -p ~/.config/headroom
+(umask 077; cat > ~/.config/headroom/proxy-token)   # paste the token, enter, Ctrl-D
+```
+
+그러면 switchboard는 에이전트마다 루프백 인터페이스에 작은 릴레이를 함께 시작하며, 릴레이는 에이전트가 실행되는
+동안에만 동작합니다. 릴레이는 에이전트와 headroom MCP 서버의 요청에 토큰을 추가하므로 토큰은 명령줄, 에이전트의
+환경, switchboard의 파일에 절대 나타나지 않습니다. 토큰 파일이 없으면 에이전트가 시작되지 않으며, headroom처럼
+응답하지 않는 주소에는 토큰을 보내지 않습니다. `http://`를 쓰면 토큰과 에이전트의 로그인 정보가 암호화되지 않은 채
+네트워크를 지나갑니다. 신뢰하는 네트워크에서만 사용하고, 그렇지 않으면 `https://`나 WireGuard 같은 VPN을 사용하세요.
+DeepSeek이나 게이트웨이 같은 다른 서비스에는 `proxied` 대신 프로필의 `env`에 `ANTHROPIC_BASE_URL`을 설정합니다.
+그런 서비스에는 토큰을 보내지 않습니다.
 
 **색상.** screen의 hardcopy에는 텍스트만 담깁니다. 화면을 색상과 함께 보여 주기 위해 switchboard는 잠시
 보이지 않는 디스플레이를 세션에 attach합니다. screen이 그 디스플레이에 창을 그리면 switchboard가 이를 기록하고,
