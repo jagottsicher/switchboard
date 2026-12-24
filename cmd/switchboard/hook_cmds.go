@@ -25,8 +25,9 @@ func newHookCmd() *cobra.Command {
 		Annotations: byMachine,
 		Short:       "Handle an agent hook event (called by the agent, reads JSON on stdin)",
 		Long: "Handles one agent hook event. The agent calls this command; it reads the event as\n" +
-			"JSON on stdin and stores it for the screen session in $STY. It never prints anything\n" +
-			"and always exits with status 0. Problems are logged to hook.log in the state directory.",
+			"JSON on stdin and stores it for the screen session in $STY. It prints nothing but the\n" +
+			"instructions of the session's teams, as JSON for the agent (see switchboard team\n" +
+			"instructions --help), and always exits with status 0. Problems are logged to hook.log in the state directory.",
 		DisableFlagParsing: true,
 		SilenceErrors:      true,
 		SilenceUsage:       true,
@@ -34,7 +35,14 @@ func newHookCmd() *cobra.Command {
 			if len(args) > 0 && (args[0] == "wake" || args[0] == "remind") {
 				return exitWith(mailHook(args[0], cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr()))
 			}
-			hook.Run(cmd.InOrStdin(), os.Getenv)
+			// Read everything in any case; a large payload that is not read can stall the agent.
+			data, err := io.ReadAll(cmd.InOrStdin())
+			if err != nil {
+				state.LogError("", "hook: "+err.Error())
+				return nil
+			}
+			hook.Run(bytes.NewReader(data), os.Getenv)
+			instructionsHook(data, len(args) > 0 && args[0] == "copilot", cmd.OutOrStdout())
 			return nil
 		},
 	}

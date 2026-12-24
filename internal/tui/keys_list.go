@@ -284,6 +284,8 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 			return mouseMsg{key: key, on: enabled, err: err, claude: claude}
 		}
+	case "i":
+		return m.editInstructions()
 	case "R":
 		if m.guest != nil {
 			return m, nil

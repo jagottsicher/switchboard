@@ -1,9 +1,10 @@
 // Package hook turns agent hook events and notify calls into stored session state.
 //
 // The hook command runs on every tool call of the agent, so it must be fast and must never get
-// in the way: it never writes to stdout (for some events stdout ends up in the agent's context),
-// it always exits 0 (exit 2 would block a tool call), it reads its whole input, and it does not
-// call screen.
+// in the way: this package never writes to stdout (for some events stdout ends up in the agent's
+// context; only the command itself prints there, the instructions of the session's teams), it
+// always exits 0 (exit 2 would block a tool call), it reads its whole input, and it does not call
+// screen.
 package hook
 
 import (
