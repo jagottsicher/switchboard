@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -378,7 +378,7 @@ command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
 
-**经由代理的智能体（proxied）。** 这样的智能体就是设置了 `ANTHROPIC_BASE_URL` 的 Claude Code，它会把请求发送到另一个地址：可以是把请求分发给多个提供商的网关（例如 OmniRoute），可以是 DeepSeek 之类的服务，也可以是精简上下文的代理。所有带有 `proxied = true` 的配置档共用一个地址：
+**经由代理的智能体（proxied）。** 这样的智能体就是设置了 `ANTHROPIC_BASE_URL` 的 Claude Code，它会把请求发送到另一个地址：通常是精简上下文的 headroom 代理。所有带有 `proxied = true` 的配置档共用一个地址：
 
 ```toml
 [start]
@@ -386,6 +386,15 @@ proxy = "http://127.0.0.1:8787"   # the default
 ```
 
 代理发生变化时，在 `n` 询问命令时按 `ctrl+p`，然后输入新的 URL。`enter` 会把它放入命令行，并作为 `proxy` 保存到配置文件中，因此对之后的智能体同样有效；原本不经由代理的命令也会因此改为经由代理。设置了 `proxy` 之后，只要你没有设置自己的命令或配置档，`n` 还会提供经由代理的 `claude` 和 `claude --resume`。在 `env` 中设置了 `ANTHROPIC_BASE_URL` 的配置档保留自己的地址，`ctrl+p` 只为这一次启动更改它。该地址在智能体所在的主机上使用，因此 `127.0.0.1` 指的是那台主机。已在运行的智能体保留启动时的地址。环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
+
+**另一台机器上的代理。** 如果 `proxy` 不是 `127.0.0.1` 或 `localhost` 这样的回环地址，它就必须是带有令牌的 [headroom](https://github.com/headroomlabs-ai/headroom) 代理（服务器上的 `HEADROOM_PROXY_TOKEN`）。在每台运行智能体的机器上，把同一个令牌放入 `~/.config/headroom/proxy-token`，并且只有你自己可读：
+
+```sh
+mkdir -p ~/.config/headroom
+(umask 077; cat > ~/.config/headroom/proxy-token)   # paste the token, enter, Ctrl-D
+```
+
+之后，switchboard 会随每个智能体在回环接口上启动一个小型中继，它只在智能体运行期间存在。中继会把令牌加到智能体以及 headroom 的 MCP 服务器的请求中，因此令牌绝不会出现在命令行、智能体的环境或 switchboard 的文件里。没有令牌文件就不会启动智能体；如果某个地址的响应不像 headroom，它也绝不会收到令牌。使用 `http://` 时，令牌和智能体的登录凭据会未经加密地通过网络：请只在你信任的网络中这样做，否则请使用 `https://` 或 WireGuard 之类的 VPN。对于 DeepSeek 或网关等其他服务，请在配置档的 `env` 中设置 `ANTHROPIC_BASE_URL`，而不要使用 `proxied`；它们绝不会收到令牌。
 
 **颜色。** screen 的 hardcopy 只包含文本。为了带颜色地显示屏幕，switchboard 会短暂地把一个不可见的显示端 attach 到会话上：
 screen 为它绘制窗口，switchboard 记录下来，再 detach，然后显示结果。这个显示端的尺寸与窗口完全相同，因此智能体不会察觉到尺寸变化；会话会在极短的瞬间显示为 attached。如果这一方式不可用，总览只显示纯文本。要关闭它：

@@ -25,6 +25,7 @@
 //	[start]
 //	command = "claude --resume"         # run through the login shell; defaults to claude
 //	proxy = "http://127.0.0.1:8787"     # base URL of proxied agents; this is the default
+//	                                    # on another machine, it needs a token, see package proxied
 //
 //	[[start.profile]]                   # commands to choose from after the directory
 //	name = "resume proxied"

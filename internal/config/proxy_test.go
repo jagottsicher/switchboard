@@ -85,3 +85,34 @@ func TestSetStartProxy(t *testing.T) {
 		t.Errorf("changed to %q", got)
 	}
 }
+
+func TestMarkProxied(t *testing.T) {
+	s := Start{Proxy: "http://192.168.1.50:8787"}
+	const base = "ANTHROPIC_BASE_URL=http://192.168.1.50:8787"
+	for line, want := range map[string]string{
+		base + " claude":                        ProxiedEnv + "=1 " + base + " claude",
+		"env A=1 " + base + "/ claude":          ProxiedEnv + "=1 A=1 " + base + "/ claude",
+		ProxiedEnv + "=1 " + base + " claude":   ProxiedEnv + "=1 " + base + " claude",
+		"ANTHROPIC_BASE_URL=https://x.y claude": "ANTHROPIC_BASE_URL=https://x.y claude",
+		"claude":                                "claude",
+	} {
+		if got := s.MarkProxied(line); got != want {
+			t.Errorf("MarkProxied(%q) = %q, want %q", line, got, want)
+		}
+	}
+	if line := "ANTHROPIC_BASE_URL=" + DefaultProxy + " claude"; (Start{}).MarkProxied(line) != line {
+		t.Error("a proxy on this machine was marked")
+	}
+}
+
+func TestLoopback(t *testing.T) {
+	for url, want := range map[string]bool{
+		DefaultProxy: true, "http://localhost:1": true, "http://127.9.9.9": true, "http://[::1]:80": true,
+		"http://192.168.1.50:8787": false, "http://0.0.0.0:1": false, "http://localhost.example.org": false,
+		"http://127.0.0.1.example.org": false, "http://127.0.0.1@example.org": false,
+	} {
+		if Loopback(url) != want {
+			t.Errorf("Loopback(%q) = %v", url, !want)
+		}
+	}
+}
