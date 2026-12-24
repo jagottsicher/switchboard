@@ -200,12 +200,21 @@ func startAgent(dir, command string, size Size) (screen.Session, error) {
 // after the directory and the program.
 func startAgentNamed(base, dir, command string, size Size) (screen.Session, error) {
 	command = AgentCommand(command)
-	s, dir, err := startSession(dir, base, commandKind(command), size, func(shell string) []string {
-		if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
-			// csh and tcsh accept -l only as their only option.
-			return AskOnExit([]string{shell, "-c", command}, shell)
+	shell := UserShell()
+	proxy, line := ProxiedURL(command)
+	run := []string{shell, "-lc", line}
+	if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
+		// csh and tcsh accept -l only as their only option.
+		run[1] = "-c"
+	}
+	if proxy != "" {
+		var err error
+		if run, err = ProxiedCommand(proxy, run); err != nil {
+			return screen.Session{}, err
 		}
-		return AskOnExit([]string{shell, "-lc", command}, shell)
+	}
+	s, dir, err := startSession(dir, base, commandKind(command), size, func(shell string) []string {
+		return AskOnExit(run, shell)
 	})
 	if err != nil {
 		return s, err

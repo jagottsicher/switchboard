@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -614,8 +614,8 @@ env = { NAME = "value" }      # any other environment variables
 ```
 
 **Agentes a través de un proxy (proxied).** Un agente así es Claude Code con `ANTHROPIC_BASE_URL`
-definido, de modo que envía sus peticiones a otra dirección: una pasarela como OmniRoute que las
-reparte entre varios proveedores, un servicio como DeepSeek o un proxy que recorta el contexto. Todos
+definido, de modo que envía sus peticiones a otra dirección: normalmente el proxy headroom, que
+recorta el contexto. Todos
 los perfiles con `proxied = true` comparten una dirección:
 
 ```toml
@@ -632,6 +632,25 @@ su propia dirección, y `ctrl+p` la cambia solo para ese inicio. La dirección s
 que se ejecuta el agente, así que `127.0.0.1` se refiere a ese host. Los agentes que ya están en
 marcha conservan la dirección con la que se iniciaron. Las variables de entorno llegan al comando a
 través de `env`, así que funcionan con cualquier shell de inicio de sesión, también en hosts remotos.
+
+**Un proxy en otra máquina.** Si `proxy` no es una dirección de loopback como `127.0.0.1` o
+`localhost`, tiene que ser un proxy [headroom](https://github.com/headroomlabs-ai/headroom) con token
+(`HEADROOM_PROXY_TOKEN` en el servidor). Guarda el mismo token en `~/.config/headroom/proxy-token` en
+cada máquina que ejecute agentes, legible solo para ti:
+
+```sh
+mkdir -p ~/.config/headroom
+(umask 077; cat > ~/.config/headroom/proxy-token)   # paste the token, enter, Ctrl-D
+```
+
+switchboard inicia entonces con cada agente un pequeño relé en la interfaz de loopback, que solo
+funciona mientras lo hace el agente. Añade el token a las peticiones del agente y del servidor MCP de
+headroom, así que el token nunca aparece en una línea de comandos, en el entorno del agente ni en los
+archivos de switchboard. Sin el archivo del token no se inicia ningún agente, y una dirección que no
+responda como headroom nunca recibe el token. Con `http://`, el token y las credenciales del agente
+cruzan la red sin cifrar: úsalo solo en una red de confianza; si no, usa `https://` o una VPN como
+WireGuard. Para cualquier otro servicio, como DeepSeek o una pasarela, define `ANTHROPIC_BASE_URL` en
+el `env` de un perfil en lugar de `proxied`; nunca recibe el token.
 
 **Colores.** Un hardcopy de screen contiene solo texto. Para mostrar una pantalla con sus colores,
 switchboard conecta por un momento un display invisible a la sesión: screen dibuja la ventana para

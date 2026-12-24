@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2fecb6c291aef8bed77bd2a7679733746baaf256. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -629,8 +629,7 @@ env = { NAME = "value" }      # any other environment variables
 ```
 
 **Agents passant par un proxy (proxied).** Un tel agent est Claude Code avec `ANTHROPIC_BASE_URL`
-défini : il envoie donc ses requêtes à une autre adresse, par exemple une passerelle comme OmniRoute
-qui les répartit entre plusieurs fournisseurs, un service comme DeepSeek ou un proxy qui réduit le
+défini : il envoie donc ses requêtes à une autre adresse, en général le proxy headroom, qui réduit le
 contexte. Tous les profils avec `proxied = true` partagent une même adresse :
 
 ```toml
@@ -648,6 +647,26 @@ utilisée sur l'hôte où tourne l'agent : `127.0.0.1` désigne donc cet hôte. 
 gardent l'adresse avec laquelle ils ont été démarrés. Les variables d'environnement parviennent à la
 commande via `env` ; elles fonctionnent donc avec tous les shells de connexion, y compris sur les
 hôtes distants.
+
+**Un proxy sur une autre machine.** Si `proxy` n'est pas une adresse de bouclage comme `127.0.0.1` ou
+`localhost`, il doit s'agir d'un proxy [headroom](https://github.com/headroomlabs-ai/headroom) avec un
+jeton (`HEADROOM_PROXY_TOKEN` sur le serveur). Placez le même jeton dans
+`~/.config/headroom/proxy-token` sur chaque machine où tournent des agents, lisible par vous seul :
+
+```sh
+mkdir -p ~/.config/headroom
+(umask 077; cat > ~/.config/headroom/proxy-token)   # paste the token, enter, Ctrl-D
+```
+
+switchboard démarre alors avec chaque agent un petit relais sur l'interface de bouclage, qui ne vit
+qu'aussi longtemps que l'agent. Il ajoute le jeton aux requêtes de l'agent et du serveur MCP de
+headroom ; le jeton n'apparaît donc jamais dans une ligne de commande, dans l'environnement de l'agent
+ni dans les fichiers de switchboard. Sans le fichier du jeton, aucun agent ne démarre, et une adresse
+qui ne répond pas comme headroom ne reçoit jamais le jeton. Avec `http://`, le jeton et les
+identifiants de l'agent traversent le réseau sans chiffrement : réservez cela à un réseau de
+confiance, sinon utilisez `https://` ou un VPN comme WireGuard. Pour tout autre service, comme
+DeepSeek ou une passerelle, définissez `ANTHROPIC_BASE_URL` dans le `env` d'un profil au lieu de
+`proxied` ; il ne reçoit jamais le jeton.
 
 **Couleurs.** Un hardcopy de screen ne contient que du texte. Pour afficher un écran avec ses
 couleurs, switchboard attache brièvement un affichage invisible à la session : screen y dessine la
