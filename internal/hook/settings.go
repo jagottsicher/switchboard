@@ -120,21 +120,21 @@ var (
 		{Name: "SessionEnd"},
 	}}
 	// GitHub Copilot CLI sends the payload of Claude Code for its PascalCase event names; only
-	// its notification has no such name.
+	// its notification has no such name. The suffix tells switchboard to answer in its own format.
 	Copilot = Agent{Name: "copilot", Title: "GitHub Copilot CLI", Timeout: 10, Settings: copilotPath, OwnFile: true,
 		Events: []hookEvent{
-			{Name: "SessionStart"},
-			{Name: "UserPromptSubmit"},
-			{Name: "PreToolUse"},
-			{Name: "PostToolUse"},
-			{Name: "PostToolUseFailure"},
-			{Name: "PermissionRequest"},
-			{Name: "notification"},
-			{Name: "Stop"},
+			{Name: "SessionStart", Suffix: " copilot"},
+			{Name: "UserPromptSubmit", Suffix: " copilot"},
+			{Name: "PreToolUse", Suffix: " copilot"},
+			{Name: "PostToolUse", Suffix: " copilot"},
+			{Name: "PostToolUseFailure", Suffix: " copilot"},
+			{Name: "PermissionRequest", Suffix: " copilot"},
+			{Name: "notification", Suffix: " copilot"},
+			{Name: "Stop", Suffix: " copilot"},
 			// Copilot cannot be woken while idle; at the end of a turn it is told to read new mail.
 			{Name: "Stop", Suffix: " remind"},
-			{Name: "ErrorOccurred"},
-			{Name: "SessionEnd"},
+			{Name: "ErrorOccurred", Suffix: " copilot"},
+			{Name: "SessionEnd", Suffix: " copilot"},
 		}}
 	Agents = []Agent{ClaudeCode, Codex, Gemini, Qwen, Copilot}
 )
@@ -280,7 +280,7 @@ func shellQuote(s string) string {
 // with any path.
 func IsSwitchboardCommand(cmd string) bool {
 	cmd = strings.TrimSpace(cmd)
-	for _, mode := range []string{" wake", " remind"} {
+	for _, mode := range []string{" wake", " remind", " copilot"} {
 		cmd = strings.TrimSuffix(cmd, mode)
 	}
 	rest, ok := strings.CutSuffix(cmd, " hook")

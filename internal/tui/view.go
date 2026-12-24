@@ -537,6 +537,8 @@ func (m Model) footer() string {
 		return fit(prefix+m.input.View()+hint, m.width)
 	case modeRestore:
 		return m.restoreFooter()
+	case modeTeam:
+		return m.teamFooter()
 	}
 	access := guests.Attach
 	s, ok := m.current()
@@ -567,6 +569,9 @@ func (m Model) footer() string {
 	keys = append(keys, [2]string{"/", "filter"}, [2]string{"a", "agents"})
 	if access >= guests.Send {
 		keys = append(keys, [2]string{"M", "mouse"})
+	}
+	if ok && m.guest == nil && len(m.teamsOf(s)) > 0 {
+		keys = append(keys, [2]string{"i", "instruct team"})
 	}
 	if m.chatOn() {
 		keys = append(keys, [2]string{"c", "chat"})

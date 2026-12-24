@@ -1,0 +1,185 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/talk"
+)
+
+// ask runs the hook for an event and returns the context it gives the agent.
+func ask(t *testing.T, payload string, args ...string) string {
+	t.Helper()
+	out, err := run(t, payload, append([]string{"hook"}, args...)...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out == "" {
+		return ""
+	}
+	var p struct {
+		Event string `json:"hook_event_name"`
+	}
+	var got struct {
+		Context string `json:"additionalContext"`
+		Output  struct {
+			Event   string `json:"hookEventName"`
+			Context string `json:"additionalContext"`
+		} `json:"hookSpecificOutput"`
+	}
+	json.Unmarshal([]byte(payload), &p)
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("not one JSON object: %v\n%s", err, out)
+	}
+	if len(args) > 0 {
+		if got.Output.Context != "" {
+			t.Errorf("answer in the wrong format: %s", out)
+		}
+		return got.Context
+	}
+	if got.Output.Event != p.Event || got.Context != "" {
+		t.Errorf("answer to %s: %s", p.Event, out)
+	}
+	return got.Output.Context
+}
+
+func event(name, session, extra string) string {
+	return `{"hook_event_name":"` + name + `","session_id":"` + session + `"` + extra + `}`
+}
+
+func must(t *testing.T, args ...string) string {
+	t.Helper()
+	out, err := run(t, "", args...)
+	if err != nil {
+		t.Fatalf("%v: %v", args, err)
+	}
+	return out
+}
+
+func TestTeamInstructionsReachTheAgents(t *testing.T) {
+	isolate(t)
+	t.Setenv("STY", "1.api")
+	orig := talk.ListSessions
+	t.Cleanup(func() { talk.ListSessions = orig })
+	talk.ListSessions = func() ([]screen.Session, error) {
+		return []screen.Session{{ID: "1.api", Name: "api"}, {ID: "2.web", Name: "web"}, {ID: "3.other", Name: "other"}}, nil
+	}
+	expect := func(what, got string, want ...string) {
+		t.Helper()
+		if len(want) == 0 && got != "" {
+			t.Errorf("%s: want nothing, got %q", what, got)
+		}
+		for _, w := range want {
+			if absent, ok := strings.CutPrefix(w, "!"); ok == strings.Contains(got, strings.TrimPrefix(w, "!")) {
+				t.Errorf("%s: %q in or missing from %q", what, absent, got)
+			}
+		}
+	}
+
+	if _, err := run(t, "", "team", "instructions", "set", "shop", "x"); err == nil {
+		t.Error("instructions for a team that does not exist")
+	}
+	must(t, "team", "add", "shop", "api", "web", "box:db")
+	expect("no instructions", ask(t, event("SessionStart", "a", "")))
+	expect("no instructions", ask(t, event("UserPromptSubmit", "a", "")))
+
+	out := must(t, "team", "instructions", "set", "shop", "Work", "together.")
+	expect("set", out, "Saved", "other hosts")
+	// Nothing in the middle of a turn, where agents take it for a manipulated tool result. A
+	// subagent does not use them up.
+	expect("tool", ask(t, event("PostToolUse", "a", "")))
+	expect("subagent", ask(t, event("UserPromptSubmit", "a", `,"agent_id":"sub"`)))
+	// A running agent gets them with its next prompt, and then a reminder.
+	expect("prompt", ask(t, event("UserPromptSubmit", "a", "")), "Work together.", `"shop"`, "The user wrote")
+	expect("next prompt", ask(t, event("UserPromptSubmit", "a", "")), "still apply", "!Work together.")
+	expect("other events", ask(t, event("PreToolUse", "a", ""))+ask(t, event("Stop", "a", "")))
+	// Every start gives everything, whatever the agent knew.
+	for _, source := range []string{"startup", "resume", "clear", "compact"} {
+		expect(source, ask(t, event("SessionStart", "a", `,"source":"`+source+`"`)), "Work together.")
+	}
+	// Another agent in the same screen session is on its own.
+	expect("second agent", ask(t, event("UserPromptSubmit", "b", "")), "Work together.")
+	expect("show", must(t, "team", "instructions", "show", "shop"), "Work together.", "delivered", "pending", "box:db", "!other  ")
+
+	must(t, "team", "instructions", "add", "shop", "Use subagents.")
+	expect("added", ask(t, event("UserPromptSubmit", "a", "")), "Work together.\n\nUse subagents.", "replace")
+	expect("unchanged", must(t, "team", "instructions", "set", "shop", "Work together.\n\nUse subagents."), "did not change")
+
+	// Two teams: only what changed comes again.
+	must(t, "team", "add", "ops", "api")
+	must(t, "team", "instructions", "set", "ops", "Ask before deploying.")
+	expect("second team", ask(t, event("UserPromptSubmit", "a", "")), "Ask before deploying.", "!Use subagents.", `"shop", given earlier`)
+
+	// Gemini CLI forgets the context of a hook after the turn; Copilot has its own format.
+	for range 2 {
+		expect("gemini", ask(t, event("BeforeAgent", "g", "")), "Use subagents.")
+	}
+	expect("copilot prompt", ask(t, event("UserPromptSubmit", "c", ""), "copilot"))
+	expect("copilot start", ask(t, event("SessionStart", "c", ""), "copilot"), "Use subagents.")
+
+	must(t, "team", "instructions", "clear", "ops")
+	expect("cleared", ask(t, event("UserPromptSubmit", "a", "")), `"ops" no longer apply`, "!Ask before")
+	// Removing the team removes its instructions: a new one of that name starts without.
+	must(t, "team", "remove", "shop")
+	expect("removed", ask(t, event("UserPromptSubmit", "a", "")), `"shop" no longer apply`)
+	must(t, "team", "add", "shop", "api")
+	expect("new team", ask(t, event("SessionStart", "a", "")))
+
+	// An agent resumed in another screen session still has the old text in its conversation.
+	must(t, "team", "instructions", "set", "shop", "Old rule.")
+	expect("before", ask(t, event("SessionStart", "r", "")), "Old rule.")
+	t.Setenv("STY", "9.elsewhere")
+	expect("resumed outside the team", ask(t, event("SessionStart", "r", `,"source":"resume"`)), `"shop" no longer apply`)
+	expect("told once", ask(t, event("UserPromptSubmit", "r", "")))
+	t.Setenv("STY", "1.api")
+
+	// Unreadable teams must not look like withdrawn instructions, nor fail the agent.
+	must(t, "team", "instructions", "set", "shop", "Back.")
+	ask(t, event("SessionStart", "a", ""))
+	p, _ := talk.TeamsPath()
+	os.WriteFile(p, []byte("not toml ["), 0o600)
+	expect("broken teams", ask(t, event("UserPromptSubmit", "a", "")))
+}
+
+func TestTeamInstructionsInput(t *testing.T) {
+	dir := isolate(t)
+	must(t, "team", "add", "shop", "api")
+	if _, err := run(t, "from stdin\n", "team", "instructions", "set", "shop", "-"); err != nil {
+		t.Fatal(err)
+	}
+	for name, text := range map[string]string{"empty": " ", "long": strings.Repeat("ä", talk.MaxInstructions+1), "control": "a\x1b[2J"} {
+		if _, err := run(t, text, "team", "instructions", "set", "shop"); err == nil {
+			t.Errorf("%s text accepted", name)
+		}
+	}
+	if got, _ := talk.LoadInstructions("shop"); got != "from stdin" {
+		t.Errorf("instructions %q", got)
+	}
+
+	// The editor works on a copy; a change made meanwhile is not overwritten.
+	editor := filepath.Join(dir, "ed it.sh")
+	os.WriteFile(editor, []byte("#!/bin/sh\necho edited >> \"$2\"\n"), 0o700)
+	t.Setenv("VISUAL", "'"+editor+"' --wait")
+	must(t, "team", "instructions", "edit", "shop")
+	if got, _ := talk.LoadInstructions("shop"); got != "from stdin\nedited" {
+		t.Errorf("after the editor: %q", got)
+	}
+	t.Setenv("TMPDIR", dir)
+	cmd, save, err := talk.EditorCmd("shop")
+	if err != nil || cmd.Run() != nil {
+		t.Fatal(err)
+	}
+	must(t, "team", "instructions", "set", "shop", "meanwhile")
+	if _, err := save(); err == nil || !strings.Contains(err.Error(), "still in "+dir) {
+		t.Errorf("save after another change: %v", err)
+	}
+	p, _ := talk.InstructionsPath("shop")
+	os.Chmod(p, 0o666)
+	if _, err := talk.LoadInstructions("shop"); err == nil {
+		t.Error("instructions that others may write were read")
+	}
+}

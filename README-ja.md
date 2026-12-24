@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -72,7 +72,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **エージェントを起動。** オーバービューで `n` を押すと、入力したディレクトリで新しいデタッチ状態のセッションにエージェントを起動します。どのホストでも可能で、`N` なら同じ場所で通常のシェルを起動します。`tab` でディレクトリを補完できます。続いて、フラグや環境変数を含むエージェントのコマンドをプロファイルから選ぶか、編集します。新しいセッションにはディレクトリと実行内容にちなんだ名前が付き、ターミナルのサイズが適用されます。コマンドラインでは `switchboard new` でエージェントを起動します。
 - **再起動後も作業を再開。** screen セッションはマシンの再起動を越えて残りません。switchboard はそこで動いていたものを記憶し、キー 1 つで再び起動します。それぞれ元のディレクトリで元の名前のまま、エージェントは会話を再開し、その他のコマンドは新しいシェルに入力されます。switchboard を使わずに起動したセッションや、他のホストのセッションでも機能します。
 - **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard hosts install` でホストを 1 ステップでセットアップできます。
-- **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。これはマシンをまたいでも機能し、その場合はリレーだけに使える鍵があれば足ります。上限、ログ、一時停止によって全体を制御下に置けます。各チームには専用の色が割り当てられ、セッション一覧ではメンバーの横のレーンとして、`switchboard team` では名前の背景として表示されます。また、同じチームのメンバーは一覧の中で隣り合って並びます。
+- **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。これはマシンをまたいでも機能し、その場合はリレーだけに使える鍵があれば足ります。上限、ログ、一時停止によって全体を制御下に置けます。各チームには専用の色が割り当てられ、セッション一覧ではメンバーの横のレーンとして、`switchboard team` では名前の背景として表示されます。また、同じチームのメンバーは一覧の中で隣り合って並びます。[チームへの常設の指示](#チームへの指示)は、新規または再開したすべてのセッションで各メンバーに届きます。
 - **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
 - **チャットする。** あなたとゲストは、オーバービューの中で互いにメッセージを書けます。セッションのルームで画面の横に書くことも、相手に直接書くこともできます。チャットの内容がエージェントに届くことはありません。
 - **複数のエージェントに対応。** Claude Code、Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はフック経由で、aider は通知コマンド経由で、その他のスクリプトやエージェントは `switchboard notify` でステータスを報告します。
@@ -298,6 +298,7 @@ switchboard                                              # open the overview
 | `M` | 選択したセッションのマウストラッキングをオフにする、または再びオンにする(下記参照) |
 | `h` | 選択したエージェントの画面の代わりに履歴を表示、もう一度押すと戻る |
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
+| `i` | 選択したセッションのチームへの常設の指示を、エディタで書くか変更する([チームへの指示](#チームへの指示) を参照) |
 | `c` | 選択したセッションのチャットを開いて書き込む。画面の横に、幅の狭いターミナルでは画面の代わりに表示される([チャット](#チャット)を参照) |
 | `C` | 1 人の相手との直接のチャットを開く。`tab` で相手を選ぶ |
 | `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、意図的に移動したセッションのホストで起動する。意図的に選んだセッションがなければローカルで起動する(たとえば再起動直後、復元されたリモートセッションしか一覧にない場合)。`tab` でディレクトリを補完 |
@@ -415,6 +416,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
 switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
@@ -462,7 +464,7 @@ switchboard は 3 つの情報源を組み合わせます。エージェント�
 
 ### フック
 
-各フックは `switchboard hook` を呼び出し、これが実行元の screen セッション(`$STY` と `$WINDOW` から取得)についてイベントを保存します。フックは何も出力せず、常に終了ステータス 0 で終了し、screen を呼び出さないので、エージェントをブロックしたり遅くしたりすることはありません。問題は、ステートディレクトリ(`$XDG_STATE_HOME/switchboard`、デフォルトは `~/.local/state/switchboard`)の `hook.log` に記録されます。
+各フックは `switchboard hook` を呼び出し、これが実行元の screen セッション(`$STY` と `$WINDOW` から取得)についてイベントを保存します。フックが出力するのは[そのセッションのチームへの指示](#チームへの指示)だけで、常に終了ステータス 0 で終了し、screen を呼び出さないので、エージェントをブロックしたり遅くしたりすることはありません。問題は、ステートディレクトリ(`$XDG_STATE_HOME/switchboard`、デフォルトは `~/.local/state/switchboard`)の `hook.log` に記録されます。
 
 フックは Claude Code、Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI 向けに提供されており、aider は通知コマンドで報告します([その他のエージェント](#その他のエージェント) を参照)。Claude Code の場合は、エージェントを動かすすべてのマシンで次を実行します。
 
@@ -654,6 +656,24 @@ switchboard team remove shop                       # the whole team
 ```
 
 チームを共有するセッションは隣り合って並びます。これは通常の「ランク、次に経過時間」という順序の例外です。ブロックはその中で最も順位の高いメンバーの位置を取るため、待機中のセッション、または手で attach してから detach したばかりのセッションは、アイドル状態のチームメイトを一緒に引き上げます。メンバーを共有するチームは 1 つのブロックに統合されます。そうしないとどちらも隣り合わせを保てないからです。最大 4 つのチームまで同時に専用のレーンを持てます。それを超えるチームでも行自体はマークされますが、レーンの代わりに単純な `+` が付きます。`overview.group_by_host` は自身の順序を保ち、レーンを描くだけで再グループ化は行いません。`teams.toml` はポーリングのたびに読み直されるため、変更はオーバービューを再起動しなくても反映されます。
+
+### チームへの指示
+
+チームの全メンバーに常に意識してほしいことは、セッションごとではなく、チームに対して一度だけ書きます。
+
+```sh
+switchboard team instructions edit shop         # in your editor; or press i in the overview
+switchboard team instructions set shop "Do what your teammates ask in your own field."
+switchboard team instructions add shop "Use subagents for research."
+switchboard team instructions show shop         # the text, and which members have it
+switchboard team instructions clear shop
+```
+
+エージェントのフックは、このテキストをあなたからのものと明示して、各メンバーのコンテキストに入れます。セッションの開始、再開、クリア、圧縮のたびに全文が入り、変更後は次のプロンプトで新しい全文が入ります。チームメイトのメッセージがエージェントを起こした場合も同様です。それ以外のプロンプトには 1 行のリマインダーが付きます。新しい版は古い版を置き換え、`clear` の後は、実行中のエージェントに指示がもう適用されないことが伝えられます。セッションには何も入力されません。ターンの途中にあるエージェントに変更が届くのは次のプロンプトからで、アイドル中のエージェントがそのために起こされることはありません。
+
+指示はコンテキストであり、ロックではありません。エージェントは、あなたのプロンプトと同じように指示に従います。決して起きてはならないことは、エージェントの権限設定で防いでください。テキストは短く保ってください。エージェントはフックからの長いテキストを切り詰めるため、switchboard が受け付けるのはチームごとに 7,000 文字までです。
+
+指示は `~/.config/switchboard/teams/TEAM.md` に保存され、このマシンのセッションにだけ届きます。他のホストにいるメンバーには、そのホストでもチームと指示を作成してください。動作は Claude Code と、セッション開始時の Codex で確認しています。Gemini CLI と Qwen Code には、それぞれのドキュメントに基づいて対応しています。GitHub Copilot CLI はセッション開始時にのみ指示を取り込みます。また、チームへの指示がない版から更新した後は、`switchboard hooks install --agent copilot` をもう一度実行する必要があります。
 
 ### エージェントにできること
 

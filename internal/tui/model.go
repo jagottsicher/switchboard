@@ -45,6 +45,7 @@ const (
 	modeStartProxy
 	modeAnswerText
 	modeRestore
+	modeTeam // choosing the team whose instructions to edit
 	modeChat // the chat input has the keys
 )
 
@@ -158,6 +159,9 @@ type Model struct {
 	// teams is reloaded on every poll, so that switchboard team add/remove shows up in the
 	// overview's lanes and sorting without a restart. nil for a guest's overview.
 	teams *talk.Teams
+	// editTeams are the teams of the selected session while i asks for one, editTeam the chosen.
+	editTeams []string
+	editTeam  int
 
 	reg   registry // the hosts this overview reaches
 	guest *Guest   // set in the overview of a guest of the SSH server

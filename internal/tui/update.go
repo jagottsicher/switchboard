@@ -240,6 +240,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
+	case instructionsMsg:
+		return m.instructionsSaved(msg), nil
+
 	case restorableMsg:
 		m.restorable[msg.host] = msg.entries
 		return m, nil
@@ -314,6 +317,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateStartProxy(msg)
 		case modeAnswerText:
 			return m.updateAnswerText(msg)
+		case modeTeam:
+			return m.updateTeam(msg)
 		case modeRestore:
 			return m.updateRestore(msg)
 		case modeChat:

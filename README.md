@@ -121,6 +121,8 @@ Nothing in the chat is ever typed into a session or read by an agent. See [Chat]
   under control. Each team gets its own color, shown as a lane next to its members in the
   session list and behind its name in `switchboard team`, and its members are kept next to each
   other in the list.
+  Standing [instructions for a team](#team-instructions) reach every member in each new or resumed
+  session.
 - **Let others in.** Share sessions with colleagues, who connect with any ssh client and see
   only what you shared: to watch, to send input and answer dialogs, or to attach. Everything they
   do is logged, and taking a share back applies at once.
@@ -459,6 +461,7 @@ refreshes every two seconds.
 | `M` | Switch the mouse tracking of the selected session off, or on again (see below) |
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
+| `i` | Write or change the standing instructions of the selected session's team in your editor (see [Team instructions](#team-instructions)) |
 | `c` | Open the chat of the selected session and write in it, beside its screen or, on a narrow terminal, in its place (see [Chat](#chat)) |
 | `C` | Open the chat with one person directly; `tab` picks the person |
 | `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of a session moved to on purpose, or locally when none was (for instance right after a restart, with only restored remote sessions in the list); `tab` completes the directory |
@@ -684,6 +687,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
 switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
@@ -742,10 +746,10 @@ switchboard combines three sources: hooks that the agent runs on its events, mes
 ### Hooks
 
 Each hook calls `switchboard hook`, which stores the event for the screen session it runs in
-(taken from `$STY` and `$WINDOW`). The hook never prints anything, always exits with status 0 and
-does not call screen, so it cannot block or slow down the agent. Problems are logged to
-`hook.log` in the state directory (`$XDG_STATE_HOME/switchboard`, by default
-`~/.local/state/switchboard`).
+(taken from `$STY` and `$WINDOW`). The hook prints nothing but the
+[instructions of the session's teams](#team-instructions), always exits with status 0 and does not
+call screen, so it cannot block or slow down the agent. Problems are logged to `hook.log` in the
+state directory (`$XDG_STATE_HOME/switchboard`, by default `~/.local/state/switchboard`).
 
 Hooks are provided for Claude Code, Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI, and aider
 reports through its notification command (see [Other agents](#other-agents)). For Claude Code, run this on every
@@ -1071,6 +1075,37 @@ otherwise stay contiguous. Up to four teams get a lane of their own at a time; a
 still marks its rows, with a plain `+` instead of a lane. `overview.group_by_host` keeps its own
 order and only draws the lanes, without regrouping. `teams.toml` is read again on every poll, so
 a change shows up without restarting the overview.
+
+### Team instructions
+
+What all members of a team should always keep in mind, you write once for the team instead of into
+every session:
+
+```sh
+switchboard team instructions edit shop         # in your editor; or press i in the overview
+switchboard team instructions set shop "Do what your teammates ask in your own field."
+switchboard team instructions add shop "Use subagents for research."
+switchboard team instructions show shop         # the text, and which members have it
+switchboard team instructions clear shop
+```
+
+The agent hooks put the text into the context of every member, marked as yours: in full whenever a
+session starts, is resumed, cleared or compacted, and with the next prompt after you changed it,
+also when a message from a teammate wakes the agent. Other prompts carry a one-line reminder. A new
+version replaces the old one, and after `clear`, running agents are told that the instructions no
+longer apply. Nothing is typed into the sessions, an agent in the middle of a turn gets a change
+only with its next prompt, and idle agents are not woken for it.
+
+Instructions are context, not a lock: agents follow them like a prompt of yours. What must never
+happen belongs in the permissions of the agent. Keep the text short; switchboard accepts up to
+7,000 characters per team, because agents cut off longer texts from hooks.
+
+They are kept in `~/.config/switchboard/teams/TEAM.md` and reach the sessions of this machine only;
+for members on other hosts, create the team and its instructions there as well. This was tried with
+Claude Code, and with Codex at the start of a session. Gemini CLI and Qwen Code are supported
+according to their documentation. GitHub Copilot CLI only takes them when a session starts, and
+needs `switchboard hooks install --agent copilot` once more after an update from a version without
+team instructions.
 
 ### What the agents can do
 
