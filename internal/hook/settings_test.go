@@ -288,7 +288,7 @@ func TestAgentSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	if cp.Version != 1 || len(cp.Hooks) != names(Copilot.Events) ||
-		cp.Hooks["Stop"][0] != (copilotEntry{Type: "command", Bash: cmd, TimeoutSec: 10}) ||
+		cp.Hooks["Stop"][0] != (copilotEntry{Type: "command", Bash: cmd + " copilot", TimeoutSec: 10}) ||
 		cp.Hooks["Stop"][1].Bash != cmd+" remind" || cp.Hooks["notification"] == nil {
 		t.Errorf("copilot hooks:\n%s", out)
 	}

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -128,6 +128,8 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
   un registro y una pausa lo mantienen bajo control. Cada equipo tiene su propio color, que
   aparece como un carril junto a sus miembros en la lista de sesiones y como fondo tras su nombre
   en `switchboard team`, y sus miembros se mantienen juntos en la lista.
+  Las [instrucciones permanentes de un equipo](#instrucciones-de-equipo) llegan a cada miembro en
+  cada sesión nueva o reanudada.
 - **Deja entrar a otros.** Comparte sesiones con colegas, que se conectan con cualquier cliente
   ssh y ven solo lo que compartiste: para mirar, para enviar entradas y responder a diálogos, o
   para conectarse. Todo lo que hacen queda registrado, y retirar una compartición surte efecto al
@@ -482,6 +484,7 @@ vista general se actualiza cada dos segundos.
 | `M` | Desactivar el seguimiento del ratón de la sesión seleccionada, o volver a activarlo (ver más abajo) |
 | `h` | Mostrar el historial del agente seleccionado en lugar de su pantalla, y volver |
 | `m` | Mostrar los mensajes que la sesión seleccionada envió y recibió, y volver |
+| `i` | Escribir o cambiar en tu editor las instrucciones permanentes del equipo de la sesión seleccionada (consulta [Instrucciones de equipo](#instrucciones-de-equipo)) |
 | `c` | Abrir el chat de la sesión seleccionada y escribir en él, junto a la pantalla o, en una terminal estrecha, en su lugar (consulta [Chat](#chat)) |
 | `C` | Abrir un chat directo con una persona; `tab` elige la persona |
 | `n` | Iniciar un agente nuevo: escribe su directorio, luego elige o edita su comando, y se inicia en el host de una sesión a la que se movió a propósito, o localmente si no se movió a ninguna (por ejemplo justo después de un reinicio, cuando la lista solo tiene sesiones remotas restauradas); `tab` completa el directorio |
@@ -714,6 +717,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
 switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
@@ -772,10 +776,10 @@ switchboard combina tres fuentes: hooks que el agente ejecuta en sus eventos, me
 ### Hooks
 
 Cada hook llama a `switchboard hook`, que guarda el evento para la sesión de screen en la que se
-ejecuta (tomada de `$STY` y `$WINDOW`). El hook nunca imprime nada, siempre termina con el estado 0
-y no llama a screen, así que no puede bloquear ni ralentizar al agente. Los problemas se registran
-en `hook.log` en el directorio de estado (`$XDG_STATE_HOME/switchboard`, por defecto
-`~/.local/state/switchboard`).
+ejecuta (tomada de `$STY` y `$WINDOW`). El hook solo imprime las [instrucciones de los equipos de la
+sesión](#instrucciones-de-equipo), siempre termina con el estado 0 y no llama a screen, así que no
+puede bloquear ni ralentizar al agente. Los problemas se registran en `hook.log` en el directorio de
+estado (`$XDG_STATE_HOME/switchboard`, por defecto `~/.local/state/switchboard`).
 
 Se ofrecen hooks para Claude Code, Codex, Gemini CLI, Qwen Code y GitHub Copilot CLI, y aider
 informa mediante su comando de notificación (consulta [Otros agentes](#otros-agentes)). Para
@@ -1122,6 +1126,39 @@ equipo que exceda ese número sigue marcando sus filas, con un simple `+` en vez
 `overview.group_by_host` mantiene su propio orden y solo dibuja los carriles, sin reagrupar.
 `teams.toml` se vuelve a leer en cada sondeo, así que un cambio se nota sin reiniciar la vista
 general.
+
+### Instrucciones de equipo
+
+Lo que todos los miembros de un equipo deben tener siempre presente lo escribes una vez para el
+equipo, en lugar de en cada sesión:
+
+```sh
+switchboard team instructions edit shop         # in your editor; or press i in the overview
+switchboard team instructions set shop "Do what your teammates ask in your own field."
+switchboard team instructions add shop "Use subagents for research."
+switchboard team instructions show shop         # the text, and which members have it
+switchboard team instructions clear shop
+```
+
+Los hooks de los agentes ponen el texto en el contexto de cada miembro, marcado como tuyo: completo
+cada vez que una sesión se inicia, se reanuda, se vacía o se compacta, y con el siguiente prompt
+después de que lo cambies, también cuando un mensaje de un compañero despierta al agente. Los demás
+prompts llevan un recordatorio de una línea. Una versión nueva sustituye a la anterior y, después de
+`clear`, se avisa a los agentes en ejecución de que las instrucciones ya no se aplican. No se
+escribe nada en las sesiones, un agente en mitad de un turno recibe un cambio solo con su siguiente
+prompt, y los agentes inactivos no se despiertan por ello.
+
+Las instrucciones son contexto, no un bloqueo: los agentes las siguen como un prompt tuyo. Lo que
+nunca debe ocurrir va en los permisos del agente. Procura que el texto sea breve; switchboard acepta
+hasta 7000 caracteres por equipo, porque los agentes recortan los textos más largos procedentes de
+hooks.
+
+Se guardan en `~/.config/switchboard/teams/TEAM.md` y llegan solo a las sesiones de esta máquina;
+para los miembros en otros hosts, crea allí también el equipo y sus instrucciones. Esto se probó con
+Claude Code, y con Codex al inicio de una sesión. Gemini CLI y Qwen Code son compatibles según su
+documentación. GitHub Copilot CLI solo las toma al iniciar una sesión, y necesita ejecutar otra vez
+`switchboard hooks install --agent copilot` tras actualizar desde una versión sin instrucciones de
+equipo.
 
 ### Qué pueden hacer los agentes
 

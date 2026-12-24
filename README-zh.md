@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -76,7 +76,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - **重启后接着干。** screen 会话无法在机器重启后存活。switchboard 会记住其中运行过什么，并用一个按键重新启动它们：每个会话都在原来的目录中、以原来的名称启动，智能体恢复它们的对话，其他命令则被输入到一个新的 shell 中。这同样适用于不是用 switchboard 启动的会话以及其他主机上的会话。
 - **监控多台机器。** 你通过 ssh 可达的其他主机上的会话会出现在同一个总览中，用法完全一样。
   `switchboard hosts install` 一步即可完成一台主机的设置。
-- **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒，跨机器也是如此，此时一把只为中继服务的密钥就足够了。限额、日志和暂停功能让这一切处于可控之中。每个团队都有自己的颜色，在会话列表中显示为成员旁边的一条轨迹，在 `switchboard team` 中显示为名字后面的背景色；同一团队的成员在列表中会排在一起。
+- **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒，跨机器也是如此，此时一把只为中继服务的密钥就足够了。限额、日志和暂停功能让这一切处于可控之中。每个团队都有自己的颜色，在会话列表中显示为成员旁边的一条轨迹，在 `switchboard team` 中显示为名字后面的背景色；同一团队的成员在列表中会排在一起。[团队的长期指令](#团队指令)会在每个新建或恢复的会话中送达每位成员。
 - **让其他人进来。** 与同事共享会话，他们用任意 ssh 客户端连接，只能看到你共享的内容：可以只看、可以发送输入并回答对话框，或者可以 attach。他们的一切操作都会被记录，收回共享立即生效。
 - **与他们聊天。** 你和你的访客可以在总览中互相写消息：在某个会话的房间里、在它的屏幕旁边，或者直接私聊。聊天中的任何内容都不会传给智能体。
 - **支持多种智能体。** Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 通过 hooks 报告状态，aider 通过其通知命令报告，任何脚本或其他智能体则可使用 `switchboard notify`。
@@ -316,6 +316,7 @@ switchboard                                              # open the overview
 | `M` | 关闭所选会话的鼠标跟踪，或重新打开（见下文） |
 | `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
+| `i` | 在编辑器中编写或修改所选会话所属团队的长期指令（参见[团队指令](#团队指令)） |
 | `c` | 打开所选会话的聊天并在其中写消息，显示在它的屏幕旁边；终端较窄时则代替屏幕显示（参见[聊天](#聊天)） |
 | `C` | 直接打开与某个人的聊天；`tab` 选择这个人 |
 | `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在特意移动选中的会话所在主机上启动；若未特意选择任何会话（例如重启后列表中只有已恢复的远程会话），则在本地启动；`tab` 可补全目录 |
@@ -440,6 +441,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
 switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
@@ -490,7 +492,7 @@ switchboard 综合三种来源：智能体在其事件发生时运行的 hooks�
 ### Hooks
 
 每个 hook 都会调用 `switchboard hook`，后者为其所在的 screen 会话（由 `$STY` 和 `$WINDOW` 得出）存储该事件。
-hook 从不输出任何内容，总是以状态 0 退出，也不调用 screen，因此不会阻塞或拖慢智能体。问题会记录到状态目录（`$XDG_STATE_HOME/switchboard`，默认为 `~/.local/state/switchboard`）中的 `hook.log`。
+hook 只输出[该会话所属团队的指令](#团队指令)，总是以状态 0 退出，也不调用 screen，因此不会阻塞或拖慢智能体。问题会记录到状态目录（`$XDG_STATE_HOME/switchboard`，默认为 `~/.local/state/switchboard`）中的 `hook.log`。
 
 目前为 Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 提供了 hooks，aider 则通过其通知命令报告（参见[其他智能体](#其他智能体)）。对于 Claude Code，请在每台运行智能体的机器上执行：
 
@@ -705,6 +707,24 @@ switchboard team remove shop                       # the whole team
 ```
 
 共享同一团队的会话会排在一起，这是对通常"先按等级、再按新旧"排序规则的例外：该区块会占据其中排名最靠前的那个成员的位置，因此一个正在等待的会话，或者一个刚被手动 attach 又 detach 的会话，会把它那些空闲的队友一起拽到上面。共享同一成员的多个团队会合并成一个区块，否则两者都无法保持相邻。最多可以同时有四个团队各自拥有一条轨迹；超出这个数量的团队仍会标记它所在的行，只是用一个简单的 `+` 代替轨迹。`overview.group_by_host` 会保持自己的顺序，只绘制轨迹而不重新分组。`teams.toml` 会在每次轮询时重新读取，因此修改后无需重启总览即可生效。
+
+### 团队指令
+
+团队所有成员都应始终牢记的内容，只需为团队写一次，而不必写进每个会话：
+
+```sh
+switchboard team instructions edit shop         # in your editor; or press i in the overview
+switchboard team instructions set shop "Do what your teammates ask in your own field."
+switchboard team instructions add shop "Use subagents for research."
+switchboard team instructions show shop         # the text, and which members have it
+switchboard team instructions clear shop
+```
+
+智能体的 hooks 会把这段文字放入每位成员的上下文，并标明它来自你：每当会话启动、恢复、清空或压缩时放入全文；在你修改之后，则随下一个提示放入新的全文，队友的消息唤醒智能体时也是如此。其他提示只附带一行提醒。新版本会取代旧版本；执行 `clear` 之后，正在运行的智能体会被告知这些指令不再适用。不会向会话中键入任何内容；正处于一轮工作中的智能体要到下一个提示才会收到修改，空闲的智能体也不会因此被唤醒。
+
+指令是上下文，而不是锁：智能体会像对待你的提示那样遵循它们。绝不能发生的事情应通过智能体的权限来限制。请保持文字简短；由于智能体会截断来自 hooks 的过长文字，switchboard 每个团队最多接受 7,000 个字符。
+
+指令保存在 `~/.config/switchboard/teams/TEAM.md` 中，只会送达本机的会话；对于其他主机上的成员，请在那里也创建团队及其指令。该功能已在 Claude Code 上试用，在 Codex 上则试用了会话启动时的情形。Gemini CLI 和 Qwen Code 是依据其文档支持的。GitHub Copilot CLI 只在会话启动时接收指令，并且从没有团队指令的版本更新之后，需要再执行一次 `switchboard hooks install --agent copilot`。
 
 ### 智能体能做什么
 

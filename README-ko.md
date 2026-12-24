@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 4760d9ecd6670187e8e5f4c6e32f36f88fb90262. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -111,6 +111,7 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
   릴레이에만 쓰이는 키 하나로 충분합니다. 한도, 로그, 일시 중지 기능으로 이를 통제합니다. 각 팀은 고유한
   색을 가지며, 세션 목록에서는 구성원 옆의 레인으로, `switchboard team`에서는 이름 뒤의 배경으로
   표시됩니다. 같은 팀의 구성원은 목록에서 서로 붙어 있게 됩니다.
+  [팀에 대한 상시 지침](#팀-지침)은 새로 시작하거나 재개한 모든 세션에서 각 구성원에게 전달됩니다.
 - **다른 사람을 들입니다.** 동료와 세션을 공유하면, 동료는 아무 ssh 클라이언트로 접속해 여러분이 공유한 것만
   봅니다. 보기만 하거나, 입력을 보내고 대화 상자에 응답하거나, attach할 수 있습니다. 그들이 하는 모든 일은
   기록되며, 공유를 철회하면 즉시 적용됩니다.
@@ -433,6 +434,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `M` | 선택한 세션의 마우스 추적을 끄거나 다시 켭니다(아래 참고) |
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
+| `i` | 선택한 세션이 속한 팀의 상시 지침을 편집기에서 작성하거나 변경합니다([팀 지침](#팀-지침) 참고) |
 | `c` | 선택한 세션의 채팅을 열어 글을 씁니다. 화면 옆에, 좁은 터미널에서는 화면 대신 표시됩니다([채팅](#채팅) 참고) |
 | `C` | 한 사람과의 일대일 채팅을 엽니다. `tab`으로 상대를 고릅니다 |
 | `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면, 일부러 이동해 선택한 세션의 호스트에서 시작됩니다. 그렇게 선택한 세션이 없으면 로컬에서 시작됩니다(예: 재시작 직후 복원된 원격 세션만 목록에 있을 때). `tab`은 디렉터리를 자동 완성합니다 |
@@ -628,6 +630,7 @@ switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
 switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
 switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
@@ -684,10 +687,9 @@ switchboard는 세 가지 출처를 결합합니다. 에이전트가 이벤트�
 
 ### 훅
 
-각 훅은 `switchboard hook`을 호출하며, 이 명령은 자신이 실행되는 screen 세션(`$STY`와 `$WINDOW`에서 얻음)에
-대한 이벤트를 저장합니다. 훅은 아무것도 출력하지 않고, 항상 상태 0으로 종료하며, screen을 호출하지 않으므로
-에이전트를 막거나 느리게 만들 수 없습니다. 문제는 상태 디렉터리(`$XDG_STATE_HOME/switchboard`, 기본값
-`~/.local/state/switchboard`)의 `hook.log`에 기록됩니다.
+각 훅은 `switchboard hook`을 호출하며, 이 명령은 자신이 실행되는 screen 세션(`$STY`와 `$WINDOW`에서 얻음)에 대한 이벤트를 저장합니다. 훅은
+[해당 세션이 속한 팀의 지침](#팀-지침)만 출력하고, 항상 상태 0으로 종료하며, screen을 호출하지 않으므로 에이전트를 막거나 느리게 만들 수 없습니다. 문제는 상태
+디렉터리(`$XDG_STATE_HOME/switchboard`, 기본값 `~/.local/state/switchboard`)의 `hook.log`에 기록됩니다.
 
 훅은 Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI용으로 제공되며, aider는 알림 명령으로
 보고합니다 ([다른 에이전트](#다른-에이전트) 참고). Claude Code의 경우 에이전트가 실행되는 모든 머신에서 다음을 실행하세요.
@@ -990,6 +992,31 @@ switchboard team remove shop                       # the whole team
 최대 4개의 팀까지 동시에 자신만의 레인을 가질 수 있으며, 그 이상인 팀은 레인 대신 단순한 `+` 표시로 해당
 행을 표시합니다. `overview.group_by_host`는 자신의 순서를 유지하며 레인만 그릴 뿐 재그룹화하지 않습니다.
 `teams.toml`은 폴링할 때마다 다시 읽히므로, 변경 사항은 개요 화면을 재시작하지 않아도 바로 나타납니다.
+
+### 팀 지침
+
+팀의 모든 구성원이 항상 염두에 두어야 할 내용은 세션마다 쓰지 않고 팀에 한 번만 작성합니다.
+
+```sh
+switchboard team instructions edit shop         # in your editor; or press i in the overview
+switchboard team instructions set shop "Do what your teammates ask in your own field."
+switchboard team instructions add shop "Use subagents for research."
+switchboard team instructions show shop         # the text, and which members have it
+switchboard team instructions clear shop
+```
+
+에이전트 훅은 이 텍스트를 사용자가 작성한 것으로 표시하여 각 구성원의 컨텍스트에 넣습니다. 세션이 시작, 재개, 초기화 또는 압축될 때마다 전문이 들어가고, 변경한 뒤에는 다음
+프롬프트와 함께 들어갑니다. 팀원의 메시지가 에이전트를 깨울 때도 마찬가지입니다. 그 밖의 프롬프트에는 한 줄짜리 알림이 붙습니다. 새 버전은 이전 버전을 대체하며, `clear`
+후에는 실행 중인 에이전트에게 지침이 더 이상 적용되지 않는다고 알립니다. 세션에는 아무것도 입력되지 않고, 턴을 진행 중인 에이전트는 다음 프롬프트에서야 변경 사항을 받으며,
+유휴 에이전트를 이 때문에 깨우지는 않습니다.
+
+지침은 컨텍스트일 뿐 잠금장치가 아닙니다. 에이전트는 사용자의 프롬프트처럼 지침을 따릅니다. 절대로 일어나서는 안 되는 일은 에이전트의 권한 설정에서 막으세요. 텍스트는 짧게
+유지하세요. 에이전트가 훅에서 온 긴 텍스트를 잘라내기 때문에 switchboard는 팀당 최대 7,000자까지 받습니다.
+
+지침은 `~/.config/switchboard/teams/TEAM.md`에 저장되며 이 머신의 세션에만 전달됩니다. 다른 호스트의 구성원을 위해서는 그곳에도 팀과 지침을
+만드세요. Claude Code에서, 그리고 Codex에서는 세션 시작 시점에 대해 시험했습니다. Gemini CLI와 Qwen Code는 각 문서에 따라 지원합니다. GitHub
+Copilot CLI는 세션이 시작될 때만 지침을 받아들이며, 팀 지침이 없던 버전에서 업데이트한 뒤에는 `switchboard hooks install --agent
+copilot`을 한 번 더 실행해야 합니다.
 
 ### 에이전트가 할 수 있는 일
 

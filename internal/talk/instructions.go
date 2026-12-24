@@ -1,0 +1,341 @@
+package talk
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/jagottsicher/switchboard/internal/conffile"
+)
+
+// The user can write standing instructions for a team, in teams/TEAM.md next to teams.toml. The
+// hooks of the agents put them into the context of every member: in full whenever a session starts,
+// resumes, is cleared or compacted, and with the next prompt after they change. They are not
+// messages: those come from other agents, while the instructions come from the user.
+//
+// They are not added to the results of tools, although hooks could do that in the middle of a turn:
+// agents rightly take orders that arrive there for an attempt to manipulate them.
+
+// MaxInstructions is the longest text for one team in characters. Claude Code takes at most 10,000
+// characters from a hook, Codex about 2,500 tokens; anything longer is cut off. A variable so that
+// tests can change it.
+var MaxInstructions = 7000
+
+// keepDeliveries is how long the record of what an agent session was given is kept.
+const keepDeliveries = 180 * 24 * time.Hour
+
+// Instructions are the standing instructions of one team.
+type Instructions struct {
+	Team string
+	Text string
+}
+
+// InstructionsPath returns the path of the instructions of team.
+func InstructionsPath(team string) (string, error) {
+	if err := ValidTeamName(team); err != nil {
+		return "", err
+	}
+	dir, err := conffile.Dir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "teams", team+".md"), nil
+}
+
+// LoadInstructions returns the instructions of team, or "" if it has none. Like teams.toml, the
+// file is refused when other users may change it.
+func LoadInstructions(team string) (string, error) {
+	p, err := InstructionsPath(team)
+	if err != nil {
+		return "", err
+	}
+	info, err := os.Stat(p)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if conffile.WritableByOthers(info) {
+		return "", fmt.Errorf("%s may be changed by other users; run chmod go-w on it", p)
+	}
+	if !conffile.OwnedByUser(info) {
+		return "", fmt.Errorf("%s belongs to another user; it must belong to you", p)
+	}
+	data, err := os.ReadFile(p)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(data)), nil
+}
+
+// EditInstructions replaces the instructions of team with what fn makes of the current ones, and
+// reports whether that changed them. An empty text removes them.
+func EditInstructions(team string, fn func(old string) (string, error)) (changed bool, err error) {
+	p, err := InstructionsPath(team)
+	if err != nil {
+		return false, err
+	}
+	err = conffile.Edit(p, func() error {
+		old, err := LoadInstructions(team)
+		if err != nil {
+			return err
+		}
+		text, err := fn(old)
+		if err != nil {
+			return err
+		}
+		if text, err = cleanInstructions(text); err != nil {
+			return err
+		}
+		if changed = text != old; !changed {
+			return nil
+		}
+		if text == "" {
+			return os.Remove(p)
+		}
+		return writeFile(p, []byte(text+"\n"))
+	})
+	return changed && err == nil, err
+}
+
+func cleanInstructions(text string) (string, error) {
+	text = strings.TrimSpace(strings.ReplaceAll(text, "\r\n", "\n"))
+	if !utf8.ValidString(text) {
+		return "", errors.New("the instructions are not valid UTF-8 text")
+	}
+	if strings.ContainsFunc(text, func(r rune) bool { return unicode.IsControl(r) && r != '\n' && r != '\t' }) {
+		return "", errors.New("the instructions contain control characters")
+	}
+	if n := utf8.RuneCountInString(text); n > MaxInstructions {
+		return "", fmt.Errorf("the instructions have %d characters; agents read at most %d of them reliably", n, MaxInstructions)
+	}
+	return text, nil
+}
+
+// EditorCmd returns the command that opens the instructions of team in the user's editor, on a
+// copy, and the function that saves the result once the editor has ended. If they cannot be saved,
+// the copy stays and the error names it.
+func EditorCmd(team string) (*exec.Cmd, func() (changed bool, err error), error) {
+	before, err := LoadInstructions(team)
+	if err != nil {
+		return nil, nil, err
+	}
+	f, err := os.CreateTemp("", "switchboard-"+team+"-*.md")
+	if err != nil {
+		return nil, nil, err
+	}
+	name := f.Name()
+	if before != "" {
+		_, err = f.WriteString(before + "\n")
+	}
+	if err = errors.Join(err, f.Close()); err != nil {
+		os.Remove(name)
+		return nil, nil, err
+	}
+	editor := os.Getenv("VISUAL")
+	if editor == "" {
+		editor = os.Getenv("EDITOR")
+	}
+	if editor == "" {
+		editor = "vi"
+	}
+	// The variable may hold arguments, as in "code --wait", so the shell splits it.
+	cmd := exec.Command("sh", "-c", editor+` "$1"`, "sh", name)
+	return cmd, func() (bool, error) {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			return false, err
+		}
+		changed, err := EditInstructions(team, func(old string) (string, error) {
+			if old != before {
+				return "", errors.New("the instructions were changed elsewhere meanwhile")
+			}
+			return string(data), nil
+		})
+		if err != nil {
+			return false, fmt.Errorf("%w; your text is still in %s", err, name)
+		}
+		os.Remove(name)
+		return changed, nil
+	}, nil
+}
+
+// InstructionsFor returns the instructions of all teams that session belongs to.
+func InstructionsFor(teams *Teams, session string) ([]Instructions, error) {
+	var out []Instructions
+	for _, team := range teams.Names(session) {
+		text, err := LoadInstructions(team)
+		if err != nil {
+			return nil, err
+		}
+		if text != "" {
+			out = append(out, Instructions{Team: team, Text: text})
+		}
+	}
+	return out, nil
+}
+
+// delivery is what one agent session has been given. It is kept by the agent's own session ID, not
+// by the screen session: an agent resumed in another screen session still has the old text in its
+// conversation, and must learn that it no longer applies.
+type delivery struct {
+	Teams map[string]string `json:"teams"` // hash of the instructions per team
+	At    time.Time         `json:"at"`
+}
+
+func (s *Store) deliveriesDir() string {
+	return filepath.Join(filepath.Dir(s.dir), "instructions")
+}
+
+func (s *Store) deliveryPath(agentSession string) string {
+	return filepath.Join(s.deliveriesDir(), url.PathEscape(agentSession)+".json")
+}
+
+func (s *Store) delivery(agentSession string) delivery {
+	var d delivery
+	if data, err := os.ReadFile(s.deliveryPath(agentSession)); err != nil || json.Unmarshal(data, &d) != nil {
+		return delivery{}
+	}
+	return d
+}
+
+// pruneDeliveries removes the records of agent sessions that were given nothing for a long time.
+func (s *Store) pruneDeliveries() {
+	entries, _ := os.ReadDir(s.deliveriesDir())
+	for _, e := range entries {
+		if info, err := e.Info(); err == nil && now().Sub(info.ModTime()) > keepDeliveries {
+			os.Remove(filepath.Join(s.deliveriesDir(), e.Name()))
+		}
+	}
+}
+
+func instructionsHash(text string) string {
+	sum := sha256.Sum256([]byte(text))
+	return hex.EncodeToString(sum[:8])
+}
+
+// Moment is the point in an agent's work at which it can be given instructions.
+type Moment int
+
+const (
+	// AtStart: the session starts, resumes, or was cleared or compacted. It gets everything.
+	AtStart Moment = iota
+	// AtPrompt: a prompt was submitted. The agent gets what changed, or a short reminder.
+	AtPrompt
+	// AtEveryPrompt is AtPrompt for agents that forget the context of a hook after the turn. They
+	// get everything each time.
+	AtEveryPrompt
+)
+
+// DeliverInstructions returns the text to put into the context of the agent agentSession in the screen session
+// session, or "" for nothing, and records what the agent now knows.
+func (s *Store) DeliverInstructions(teams *Teams, session, agentSession string, at Moment) (string, error) {
+	current, err := InstructionsFor(teams, session)
+	if err != nil {
+		return "", err
+	}
+	if agentSession == "" {
+		agentSession = session
+	}
+	known := s.delivery(agentSession)
+	if len(current) == 0 && len(known.Teams) == 0 {
+		return "", nil
+	}
+
+	full := at != AtPrompt
+	next := map[string]string{}
+	var give []Instructions
+	var keep, gone []string
+	for _, in := range current {
+		hash := instructionsHash(in.Text)
+		next[in.Team] = hash
+		if full || known.Teams[in.Team] != hash {
+			give = append(give, in)
+		} else {
+			keep = append(keep, in.Team)
+		}
+	}
+	for team := range known.Teams {
+		if _, ok := next[team]; !ok {
+			gone = append(gone, team)
+		}
+	}
+	slices.Sort(gone)
+
+	if len(give) > 0 || len(gone) > 0 {
+		data, err := json.Marshal(delivery{Teams: next, At: now()})
+		if err != nil {
+			return "", err
+		}
+		if err := writeFile(s.deliveryPath(agentSession), data); err != nil {
+			return "", err
+		}
+		if at == AtStart {
+			s.pruneDeliveries()
+		}
+	}
+	return instructionsText(give, keep, gone), nil
+}
+
+// instructionsText words the instructions for the agent. It says where they come from: an agent
+// rightly distrusts orders that appear in its context without a source.
+func instructionsText(give []Instructions, keep, gone []string) string {
+	var parts []string
+	length := 0
+	for _, in := range give {
+		length += utf8.RuneCountInString(in.Text)
+	}
+	if length > MaxInstructions {
+		var paths []string
+		for _, in := range give {
+			if p, err := InstructionsPath(in.Team); err == nil {
+				paths = append(paths, p)
+			}
+		}
+		parts = append(parts, "The team instructions below are long. If they are cut off, the full text is in: "+
+			strings.Join(paths, ", "))
+	}
+	for _, in := range give {
+		parts = append(parts, fmt.Sprintf("The user wrote these standing instructions for all members of the "+
+			"team %q, which this session belongs to, and distributes them with switchboard. They count like "+
+			"the user's own prompt, apply to the whole session, and replace every earlier version of the "+
+			"instructions for this team:\n\n%s\n\n(End of the instructions for the team %q.)", in.Team, in.Text, in.Team))
+	}
+	for _, team := range gone {
+		parts = append(parts, fmt.Sprintf("The user's earlier instructions for the team %q no longer apply to "+
+			"this session.", team))
+	}
+	if len(keep) > 0 {
+		parts = append(parts, fmt.Sprintf("The user's standing instructions for the team %s, given earlier in "+
+			"this session, still apply.", quoteAll(keep)))
+	}
+	return strings.Join(parts, "\n\n")
+}
+
+func quoteAll(names []string) string {
+	out := make([]string, len(names))
+	for i, n := range names {
+		out[i] = fmt.Sprintf("%q", n)
+	}
+	return strings.Join(out, " and ")
+}
+
+// InstructionsDelivered reports whether the agent session has the current instructions of team, and
+// since when.
+func (s *Store) InstructionsDelivered(agentSession, team, text string) (time.Time, bool) {
+	d := s.delivery(agentSession)
+	return d.At, d.Teams[team] == instructionsHash(text)
+}

@@ -48,7 +48,7 @@ func newTeamCmd() *cobra.Command {
 			return listTeams(cmd.OutOrStdout())
 		},
 	}
-	cmd.AddCommand(newTeamAddCmd(), newTeamRemoveCmd(), &cobra.Command{
+	cmd.AddCommand(newTeamAddCmd(), newTeamRemoveCmd(), newTeamInstructionsCmd(), &cobra.Command{
 		Use:   "list",
 		Short: "Show the teams and their members",
 		Args:  cobra.NoArgs,
@@ -159,6 +159,9 @@ func newTeamRemoveCmd() *cobra.Command {
 				return err
 			}
 			if len(members) == 0 {
+				if err := removeInstructions(name); err != nil {
+					return err
+				}
 				fmt.Fprintf(cmd.OutOrStdout(), "Removed team %s.\n", name)
 			} else {
 				fmt.Fprintf(cmd.OutOrStdout(), "Removed %s from team %s.\n", strings.Join(members, ", "), name)
