@@ -131,7 +131,8 @@ func controlDir() (string, error) {
 func (r *Remote) sshArgs(interactive bool) []string {
 	args := []string{"-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3"}
 	if interactive {
-		args = append([]string{"-t"}, args...)
+		// Without "Shared connection to HOST closed." after the attach; errors still show.
+		args = append([]string{"-t", "-o", "LogLevel=ERROR"}, args...)
 	} else {
 		args = append([]string{"-T", "-o", "BatchMode=yes"}, args...)
 	}

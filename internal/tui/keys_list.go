@@ -354,7 +354,14 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if err != nil {
 			attach = &exec.Cmd{Path: "screen", Err: err}
 		}
-		run := execCmd{Cmd: attach}
+		run := execCmd{Cmd: attach, session: sessionID, gone: func() bool {
+			_, err := onHost(m.reg, hostName, func(h host.Host) (screen.Session, error) {
+				s, _, err := h.Find(sessionID)
+				return s, err
+			})
+			// Without an answer, the session counts as ended: that erases less.
+			return err != nil
+		}}
 		if m.guest != nil {
 			run.started = m.guest.Host.Started
 		}

@@ -38,6 +38,7 @@ const maxExtraRows = 2
 
 // Swappable for tests.
 var (
+	infoPause          = 50 * time.Millisecond
 	snapshotSettle     = 80 * time.Millisecond
 	snapshotTimeout    = 1500 * time.Millisecond
 	captureGuardWindow = 5 * time.Second
@@ -79,15 +80,37 @@ func guardCapture(id string) func() {
 
 var infoSize = regexp.MustCompile(`\(\s*\d+,\s*\d+\)/\(\s*(\d+),\s*(\d+)\)`)
 
+// infoTries is how often queryInfo asks before it gives up on an empty answer.
+const infoTries = 5
+
+// queryInfo returns the answer of screen to "info" for a window. Now and then, when displays come
+// and go or several queries run at once, screen reports success without any answer. The next
+// query gets one, so it is asked again.
+func queryInfo(id string, window int) (string, error) {
+	for try := 1; ; try++ {
+		out, stderr, err := execScreen("", "-S", id, "-p", strconv.Itoa(window), "-Q", "info")
+		if err != nil {
+			return "", fmt.Errorf("screen -Q info: %v %s", err, strings.TrimSpace(string(stderr)+" "+string(out)))
+		}
+		if strings.TrimSpace(string(out)) != "" {
+			return string(out), nil
+		}
+		if try == infoTries {
+			return "", errors.New("screen -Q info: no answer")
+		}
+		sleep(infoPause)
+	}
+}
+
 // WindowSize returns the size of a window.
 func WindowSize(id string, window int) (cols, rows int, err error) {
-	out, stderr, err := execScreen("", "-S", id, "-p", strconv.Itoa(window), "-Q", "info")
+	out, err := queryInfo(id, window)
 	if err != nil {
-		return 0, 0, fmt.Errorf("screen -Q info: %v %s", err, strings.TrimSpace(string(stderr)+" "+string(out)))
+		return 0, 0, err
 	}
-	m := infoSize.FindStringSubmatch(string(out))
+	m := infoSize.FindStringSubmatch(out)
 	if m == nil {
-		return 0, 0, fmt.Errorf("screen -Q info: unexpected answer %q", strings.TrimSpace(string(out)))
+		return 0, 0, fmt.Errorf("screen -Q info: unexpected answer %q", strings.TrimSpace(out))
 	}
 	cols, _ = strconv.Atoi(m[1])
 	rows, _ = strconv.Atoi(m[2])
