@@ -166,7 +166,10 @@ func remoteBinary(b string) string {
 }
 
 func (r *Remote) AttachCmd(id string) *exec.Cmd {
-	args := append(r.sshArgs(true), "screen", "-x", shellQuote(id))
+	args := r.sshArgs(true)
+	for _, a := range screen.FitAttachArgs(id) {
+		args = append(args, shellQuote(a))
+	}
 	return exec.Command(sshCommand, args...)
 }
 

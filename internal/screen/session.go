@@ -21,6 +21,48 @@ func AttachArgs(id string) []string {
 	return []string{"screen", "-x", id}
 }
 
+// fitScript attaches the terminal it runs on to session $1 and fits the window shown there to it.
+//
+// screen itself fits a window to a display that attaches only while no other display shows it.
+// With one more, such as a forgotten terminal or the short-lived display of a colored preview, the
+// window keeps its old size, also after that display is gone. "fit" sets the size regardless, and
+// needs an attached display, so it runs beside screen -x. It is repeated because nothing tells
+// when the attach is through; for a window that has the size already it does nothing. screen finds
+// the display by the terminal on stdin of "screen -X", which must be the real one: with /dev/tty
+// it would take the display that attached last. Once the attach has ended, so do the repeats.
+const fitScript = `exec 3<&0; ` +
+	`(for i in 1 2 3 4 5; do sleep 0.3; kill -0 $$ || exit; screen -S "$1" -X fit; done) <&3 >/dev/null 2>&1 & ` +
+	`exec 3<&-; exec screen -x "$1"`
+
+// FitAttachArgs is AttachArgs for a terminal that the window is fitted to, whoever else is
+// attached. The others stay attached and see the window in its new size.
+func FitAttachArgs(id string) []string {
+	return []string{"sh", "-c", fitScript, "sh", id}
+}
+
+// WaitDetached waits until no display is attached to session id, at most for limit. It bridges
+// the moment a colored preview is attached, during which screen would not fit the window to a
+// display that joins.
+func WaitDetached(id string, limit time.Duration) {
+	deadline := time.Now().Add(limit)
+	for {
+		list, err := List()
+		if err != nil {
+			return
+		}
+		attached := false
+		for _, s := range list {
+			if s.ID == id {
+				attached = s.State != StateDetached
+			}
+		}
+		if !attached || time.Now().After(deadline) {
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
 // AttachEnv returns the environment for the screen process when attaching. STY is removed so
 // that screen also starts from inside a screen session instead of talking to the outer one.
 func AttachEnv() []string {

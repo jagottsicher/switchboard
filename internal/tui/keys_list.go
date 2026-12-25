@@ -398,7 +398,10 @@ func (m Model) scrollPeek(n int) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	before := m.peek.scroll
-	m.peek.scroll = min(max(m.peek.scroll+n, 0), max(len(m.peek.lines)-m.peekBody(), 0))
+	// The top may have moved below the current position when the terminal became wider.
+	body := m.peekBody()
+	top := max(len(m.peekRows(before+max(n, 0)+body))-body, 0)
+	m.peek.scroll = min(max(min(before, top)+n, 0), top)
 	if before > 0 && m.peek.scroll == 0 {
 		cmd := m.startPeek()
 		return m, cmd

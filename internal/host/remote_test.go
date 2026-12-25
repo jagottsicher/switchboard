@@ -350,7 +350,8 @@ func TestRemoteBinaryAndAttach(t *testing.T) {
 	joined := strings.Join(args, " ")
 	if !strings.HasPrefix(joined, "-t ") || strings.Contains(joined, "BatchMode") ||
 		!strings.Contains(joined, "ControlPath=/run/sb/%C") ||
-		!strings.HasSuffix(joined, "-- -oProxyCommand=evil screen -x '42.my agent'") {
+		!strings.HasSuffix(joined, "exec screen -x \"$1\"' 'sh' '42.my agent'") ||
+		!strings.Contains(joined, "-- -oProxyCommand=evil 'sh' '-c' ") {
 		t.Errorf("attach args = %q", args)
 	}
 	args = r.sshArgs(false)
