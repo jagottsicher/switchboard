@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -218,6 +218,10 @@ switchboard braucht nur die Agenten in screen-Sessions.
   nach der Änderung geöffnet werden.
 - **Mehrere Zuschauer.** Du kannst dich von mehreren Terminals gleichzeitig an dieselbe Session
   anhängen, aus switchboard heraus oder direkt mit `screen -x`. Alle tippen in denselben Agenten.
+- **Die Breite deines Terminals.** Beim Anhängen über switchboard wird das Fenster an dein Terminal
+  angepasst, auch wenn anderswo noch ein breiteres oder schmaleres angehängt ist; ein einfaches
+  `screen -x` behält dann die alte Größe. Das andere Terminal bleibt angehängt und zeigt die neue
+  Größe; drücke dort `Ctrl-a F`, um das Fenster wieder daran anzupassen.
 
 ## switchboard und herdr
 
@@ -472,14 +476,13 @@ immer sofort bemerkt; ein Anhängen außerhalb davon, etwa ein bloßes `screen -
 bemerkt, während gerade eine Übersicht oder `switchboard serve` diese Session abfragt, siehe
 [Bekannte Einschränkungen](#bekannte-einschränkungen).
 
-Der untere Teil zeigt den Bildschirm
-der ausgewählten Session mit seinen Farben und folgt ihm live. Während du mit `PgUp`
-zurückblätterst, hält er an und zeigt weiter dieselben Zeilen, ohne Farben, bis du wieder ganz
-nach unten blätterst oder `esc`
-drückst. Die Titelzeile der Ansicht zeigt außerdem die [Nutzungslimits](#nutzungslimits) des
-Kontos des ausgewählten Agenten. Die Liste nimmt höchstens zwei Fünftel des Terminals ein und
-scrollt, wenn es mehr Sessions gibt; der Rest bleibt für den Bildschirm frei. Die Übersicht
-aktualisiert sich alle zwei Sekunden.
+Der untere Teil zeigt den Bildschirm der ausgewählten Session mit seinen Farben und folgt ihm live.
+Während du mit `PgUp` zurückblätterst, hält er an und zeigt weiter dieselben Zeilen, ohne Farben,
+bis du wieder ganz nach unten blätterst oder `esc` drückst. Zeilen, die breiter als die Ansicht
+sind, weil die Session zuletzt in einem breiteren Terminal lief, werden umbrochen. Die Titelzeile
+der Ansicht zeigt außerdem die [Nutzungslimits](#nutzungslimits) des Kontos des ausgewählten
+Agenten. Die Liste nimmt höchstens zwei Fünftel des Terminals ein und scrollt, wenn es mehr Sessions
+gibt; der Rest bleibt für den Bildschirm frei. Die Übersicht aktualisiert sich alle zwei Sekunden.
 
 | Taste | Aktion |
 |---|---|
@@ -1064,13 +1067,13 @@ Rechner, zeigt die Übersicht dessen Sessions als `user@host:SESSION`, zum Beisp
 sprich sie wie bisher als `ci:4711.api-claude` an.
 
 switchboard ruft das System-`ssh` nur mit dem Host-Alias auf, sodass deine `~/.ssh/config` mit
-Benutzer, Port, Schlüsseln und Jump-Hosts greift. Pro Host bleibt eine ssh-Verbindung offen,
-solange die Übersicht läuft; switchboard startet dort `switchboard serve --stdio` und tauscht
-darüber JSON aus. Es lauscht auf keinem Netzwerkport; das tut nur der
-[SSH-Server für Gäste](#gäste), wenn du ihn startest. Das Anhängen an eine entfernte Session führt
-`ssh -t HOST screen -x SESSION` aus und nutzt diese Verbindung mit, die ssh nach der letzten
-Nutzung zehn Minuten lang offen hält. Ein Host, der nicht erreichbar ist, wird als offline
-markiert und nach 30 Sekunden erneut versucht; die anderen Hosts werden dadurch nicht aufgehalten.
+Benutzer, Port, Schlüsseln und Jump-Hosts greift. Pro Host bleibt eine ssh-Verbindung offen, solange
+die Übersicht läuft; switchboard startet dort `switchboard serve --stdio` und tauscht darüber JSON
+aus. Es lauscht auf keinem Netzwerkport; das tut nur der [SSH-Server für Gäste](#gäste), wenn du ihn
+startest. Das Anhängen an eine entfernte Session führt dort über `ssh -t HOST` `screen -x SESSION`
+aus und nutzt diese Verbindung mit, die ssh nach der letzten Nutzung zehn Minuten lang offen hält.
+Ein Host, der nicht erreichbar ist, wird als offline markiert und nach 30 Sekunden erneut versucht;
+die anderen Hosts werden dadurch nicht aufgehalten.
 
 ## Agenten, die miteinander reden
 
@@ -1469,11 +1472,12 @@ antwortet, wird getrennt. Verbindungen, die sich nicht authentifiziert haben, be
 und einen kleinen eigenen Pool; ist er voll, wird die älteste verworfen, sodass stumme
 Verbindungen Gäste nicht aussperren können.
 
-Bedenke, was eine Freigabe bedeutet: `send` und `attach` lassen einen Gast Befehle als du
-ausführen. Ein Agent tut, was man ihm sagt, und `Ctrl-a c` in einer angehängten Session öffnet eine
-Shell. Während ein Gast angehängt ist, passt screen das Fenster der Session möglicherweise an das
-Terminal des Gastes an, wie bei jedem zweiten Display. Gib `send` und `attach` nur für Leute frei,
-die du auch dein Konto benutzen lassen würdest; siehe [SECURITY.md](SECURITY.md).
+Bedenke, was eine Freigabe bedeutet: `send` und `attach` lassen einen Gast Befehle als du ausführen.
+Ein Agent tut, was man ihm sagt, und `Ctrl-a c` in einer angehängten Session öffnet eine Shell. Ist
+sonst niemand angehängt, wird das Fenster der Session an das Terminal des Gastes angepasst, der sich
+anhängt; andernfalls behält es seine Größe, es sei denn, der Gast ändert sie mit einem screen-Befehl
+wie `Ctrl-a F`. Gib `send` und `attach` nur für Leute frei, die du auch dein Konto benutzen lassen
+würdest; siehe [SECURITY.md](SECURITY.md).
 
 ## Chat
 

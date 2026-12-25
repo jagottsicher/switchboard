@@ -249,7 +249,11 @@ func (Local) History(id string) ([]state.Event, error) {
 }
 
 func (Local) AttachCmd(id string) *exec.Cmd {
-	args := screen.AttachArgs(id)
+	args := screen.FitAttachArgs(id)
+	if _, err := exec.LookPath("screen"); err != nil {
+		// Let the command fail with the name of what is missing, not somewhere in the shell.
+		args = screen.AttachArgs(id)
+	}
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Env = screen.AttachEnv()
 	return cmd

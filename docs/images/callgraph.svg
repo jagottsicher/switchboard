@@ -671,7 +671,7 @@
 <!-- (github.com/jagottsicher/switchboard/internal/host.Local).Close -->
 <g id="node178" class="node">
 <title>(github.com/jagottsicher/switchboard/internal/host.Local).Close</title>
-<g id="a_node178"><a xlink:title="(github.com/jagottsicher/switchboard/internal/host.Local).Close | defined in local.go:258">
+<g id="a_node178"><a xlink:title="(github.com/jagottsicher/switchboard/internal/host.Local).Close | defined in local.go:262">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M1066.0809,-176.2C1066.0809,-176.2 989.9191,-176.2 989.9191,-176.2 983.9191,-176.2 977.9191,-170.2 977.9191,-164.2 977.9191,-164.2 977.9191,-152.2 977.9191,-152.2 977.9191,-146.2 983.9191,-140.2 989.9191,-140.2 989.9191,-140.2 1066.0809,-140.2 1066.0809,-140.2 1072.0809,-140.2 1078.0809,-146.2 1078.0809,-152.2 1078.0809,-152.2 1078.0809,-164.2 1078.0809,-164.2 1078.0809,-170.2 1072.0809,-176.2 1066.0809,-176.2"/>
 <text text-anchor="middle" x="1028" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">(Local).Close</text>
 </a>

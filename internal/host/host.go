@@ -60,7 +60,8 @@ type Host interface {
 	PutFile(id string, window int, name string, data []byte) (string, error)
 	// History returns the latest events of a session, oldest first.
 	History(id string) ([]state.Event, error)
-	// AttachCmd returns the command that attaches the caller's terminal to a session.
+	// AttachCmd returns the command that attaches the caller's terminal to a session and fits
+	// the window to that terminal.
 	AttachCmd(id string) *exec.Cmd
 	// MarkUsed records that the session was just attached to and worked in by hand, whether or
 	// not it runs an agent, so the overview can show it as the one last worked on; see

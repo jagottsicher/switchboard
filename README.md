@@ -200,6 +200,10 @@ needs the agents in screen sessions.
   `~/.screenrc`, for example `defscrollback 10000`; it applies to windows opened after the change.
 - **Several viewers.** You can attach to the same session from several terminals at once, from
   switchboard or with `screen -x` directly. Everybody types into the same agent.
+- **The width of your terminal.** Attaching through switchboard fits the window to your terminal,
+  also when a wider or narrower one is still attached somewhere; plain `screen -x` keeps the old
+  size then. The other terminal stays attached and shows the new size; press `Ctrl-a F` there to
+  fit the window to it again.
 
 ## switchboard and herdr
 
@@ -446,10 +450,11 @@ attaching outside it, such as a bare `screen -x`, is only noticed while an overv
 
 The lower part shows the screen of the selected session with its
 colors and follows it live. While you scroll it back with `PgUp`, it pauses and keeps showing the
-same lines, without colors, until you scroll down to the end again or press `esc`. The title line of the view also shows the [usage
-limits](#usage-limits) of the selected agent's account. The list takes at most two fifths of the
-terminal and scrolls when there are more sessions; the rest stays free for the screen. The overview
-refreshes every two seconds.
+same lines, without colors, until you scroll down to the end again or press `esc`. Lines wider than
+the view, from a session that last ran in a wider terminal, are wrapped. The title line of the view
+also shows the [usage limits](#usage-limits) of the selected agent's account. The list takes at most
+two fifths of the terminal and scrolls when there are more sessions; the rest stays free for the
+screen. The overview refreshes every two seconds.
 
 | Key | Action |
 |---|---|
@@ -1003,9 +1008,9 @@ switchboard runs the system `ssh` with only the host alias, so your `~/.ssh/conf
 its user, port, keys and jump hosts. One ssh connection per host stays open while the overview
 runs; switchboard starts `switchboard serve --stdio` there and exchanges JSON over it. It does not
 listen on a network port; only the [SSH server for guests](#guests) does, if you start it.
-Attaching to a remote session runs `ssh -t HOST screen -x SESSION` and shares that connection,
-which ssh keeps open for ten minutes after the last use. A host that cannot be reached is marked
-offline and tried again after 30 seconds; the other hosts are not held up by it.
+Attaching to a remote session runs `screen -x SESSION` there through `ssh -t HOST` and shares that
+connection, which ssh keeps open for ten minutes after the last use. A host that cannot be reached is
+marked offline and tried again after 30 seconds; the other hosts are not held up by it.
 
 ## Agents that talk to each other
 
@@ -1380,8 +1385,9 @@ Connections that have not authenticated get 10 seconds and a small pool of their
 full, the oldest is dropped, so silent connections cannot keep guests out.
 
 Mind what a share means: `send` and `attach` let a guest run commands as you. An agent does what it
-is told, and `Ctrl-a c` in an attached session opens a shell. While a guest is attached, screen
-may also fit the session's window to the guest's terminal, as it does for any second display.
+is told, and `Ctrl-a c` in an attached session opens a shell. When nobody else is attached, the
+session's window is fitted to the terminal of a guest who attaches; otherwise it keeps its size,
+unless the guest changes it with a command of screen such as `Ctrl-a F`.
 Share `send` and `attach` only with people you would let use your account; see
 [SECURITY.md](SECURITY.md).
 

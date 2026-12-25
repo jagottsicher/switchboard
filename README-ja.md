@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -116,6 +116,7 @@ tmux には、より高機能な `capture-pane` やスクリプティングと�
 - **入れ子の screen。** switchboard を screen の中で動かしている場合、そのセッション自身には `(here)` の印が付き、アタッチできません。そこからアタッチしたセッションから戻るには `Ctrl-a a d` を使います。最初の `Ctrl-a` は外側の screen に渡るためです。
 - **スクロールバック。** オーバービューの `PgUp` と `peek -n 0` は、セッションのスクロールバックを表示します。screen はデフォルトで 100 行しか保持しませんが、`switchboard new` は自分が起動するセッションについてこれを 1000 行に増やします。別の方法で起動したセッションや、1000 行を超えて保持したい場合は、`~/.screenrc` で `defscrollback` を設定してください(例: `defscrollback 10000`)。変更後に開いたウィンドウに適用されます。
 - **複数の閲覧者。** 同じセッションに、複数のターミナルから同時にアタッチできます。switchboard からでも、`screen -x` で直接でも構いません。全員が同じエージェントに入力することになります。
+- **ターミナルの幅。** switchboard からアタッチすると、より広い、またはより狭いターミナルがほかでアタッチされたままでも、ウィンドウは手元のターミナルに合わせられます。素の `screen -x` ではその場合、元のサイズのままです。もう一方のターミナルはアタッチされたまま新しいサイズで表示されます。そちらに合わせ直すには、そのターミナルで `Ctrl-a F` を押します。
 
 ## switchboard と herdr
 
@@ -286,7 +287,7 @@ switchboard                                              # open the overview
 
 セッションに手で attach し、それが素の shell であれ、ほかの作業のために一時停止したエージェントであれ、そのあと detach すると、そのセッションは通常の working や idle のセッションより上に戻ってきます。ただし、今まさにあなたを待っているセッションより上に来ることはありません。その方法で最も最近使われたたった一つのセッションです。以前のどこかの時点でそのように使われたものの、もう最も最近のものではないセッションは、ずっと最上部に積み上がり続けることも、誰も attach したことのないセッションと一緒に最下部に沈むこともなく、代わりに idle のエージェントの間に収まります。switchboard の中でこのように attach した場合は常にすぐ気づかれます。switchboard の外で、たとえば素の `screen -x` で attach した場合は、オーバービューか `switchboard serve` がちょうどそのときそのセッションをポーリングしている間だけ気づかれます。[既知の制限](#既知の制限)を参照してください。
 
-下部には、選択したセッションの画面が色付きで表示され、ライブで追従します。`PgUp` で遡っている間は追従が一時停止し、最後までスクロールし直すか `esc` を押すまで、同じ行を色なしで表示し続けます。ビューのタイトル行には、選択したエージェントのアカウントの[使用量上限](#使用量の上限)も表示されます。リストはターミナルの最大 5 分の 2 を占め、セッションがそれより多いときはスクロールします。残りは画面表示のために空けておかれます。オーバービューは 2 秒ごとに更新されます。
+下部には、選択したセッションの画面が色付きで表示され、ライブで追従します。`PgUp` で遡っている間は追従が一時停止し、最後までスクロールし直すか `esc` を押すまで、同じ行を色なしで表示し続けます。最後により広いターミナルで動いていたセッションの、ビューより幅の広い行は折り返されます。ビューのタイトル行には、選択したエージェントのアカウントの[使用量上限](#使用量の上限)も表示されます。リストはターミナルの最大 5 分の 2 を占め、セッションがそれより多いときはスクロールします。残りは画面表示のために空けておかれます。オーバービューは 2 秒ごとに更新されます。
 
 | キー | 操作 |
 |---|---|
@@ -604,7 +605,7 @@ switchboard hosts install agents
 
 その後、`switchboard hosts check` でセットアップを確認します。オーバービューはすべてのホストのセッションをまとめて表示します。コマンドラインでは `list --all` が同じことを行い、`list --host NAME` は 1 つのホストを表示します。そのホストで switchboard が手元のマシンとは別のユーザーとして動いている場合、オーバービューは誰のセッションかがわかるよう、そのセッションを `user@host:SESSION`(例: `deploy@ci:4711.api-claude`)として表示します。これは表示上のことにすぎず、指定するときはこれまでどおり `ci:4711.api-claude` を使います。
 
-switchboard はホストエイリアスだけを渡してシステムの `ssh` を実行するので、`~/.ssh/config` のユーザー、ポート、鍵、踏み台ホストの設定がそのまま適用されます。オーバービューの実行中はホストごとに 1 本の ssh 接続が開いたままになり、switchboard はそこで `switchboard serve --stdio` を起動して、その上で JSON をやり取りします。ネットワークポートで待ち受けることはありません。待ち受けるのは、起動した場合の[ゲスト用 SSH サーバー](#ゲスト)だけです。リモートセッションへのアタッチは `ssh -t HOST screen -x SESSION` を実行してその接続を共用し、ssh は最後の利用から 10 分間それを開いたままにします。到達できないホストはオフラインとして表示され、30 秒後に再試行されます。他のホストがそれによって待たされることはありません。
+switchboard はホストエイリアスだけを渡してシステムの `ssh` を実行するので、`~/.ssh/config` のユーザー、ポート、鍵、踏み台ホストの設定がそのまま適用されます。オーバービューの実行中はホストごとに 1 本の ssh 接続が開いたままになり、switchboard はそこで `switchboard serve --stdio` を起動して、その上で JSON をやり取りします。ネットワークポートで待ち受けることはありません。待ち受けるのは、起動した場合の[ゲスト用 SSH サーバー](#ゲスト)だけです。リモートセッションへのアタッチは `ssh -t HOST` を通じてリモート側で `screen -x SESSION` を実行し、その接続を共用し、ssh は最後の利用から 10 分間それを開いたままにします。到達できないホストはオフラインとして表示され、30 秒後に再試行されます。他のホストがそれによって待たされることはありません。
 
 ## 互いに会話するエージェント
 
@@ -856,7 +857,7 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 
 サーバーはオーバービューに必要なものしか提供しません。公開鍵だけを受け付けてパスワードは受け付けず、コマンド(`ssh host ls`)、sftp と scp、双方向のポート転送、エージェント転送、ターミナルなしの接続を拒否します。応答しなくなったゲストは切断されます。認証を済ませていない接続には 10 秒の猶予と専用の小さなプールが割り当てられ、それがいっぱいになると最も古い接続が切られるので、無言の接続によってゲストが締め出されることはありません。
 
-共有が意味することに注意してください。`send` と `attach` は、ゲストがあなたとしてコマンドを実行できることを意味します。エージェントは言われたことを実行しますし、アタッチしたセッションで `Ctrl-a c` を押すとシェルが開きます。ゲストがアタッチしている間、screen は 2 つ目のディスプレイに対するのと同様に、セッションのウィンドウをゲストのターミナルに合わせることもあります。`send` と `attach` は、自分のアカウントを使わせてもよい相手とだけ共有してください。[SECURITY.md](SECURITY.md) を参照してください。
+共有が意味することに注意してください。`send` と `attach` は、ゲストがあなたとしてコマンドを実行できることを意味します。エージェントは言われたことを実行しますし、アタッチしたセッションで `Ctrl-a c` を押すとシェルが開きます。ほかに誰もアタッチしていなければ、セッションのウィンドウはアタッチするゲストのターミナルに合わせられます。そうでなければ、ゲストが `Ctrl-a F` のような screen のコマンドで変えない限り、サイズは変わりません。`send` と `attach` は、自分のアカウントを使わせてもよい相手とだけ共有してください。[SECURITY.md](SECURITY.md) を参照してください。
 
 ## チャット
 
