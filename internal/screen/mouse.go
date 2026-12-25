@@ -32,11 +32,11 @@ const (
 
 // MouseTracking reports whether mouse tracking is on in a window.
 func MouseTracking(id string, window int) (bool, error) {
-	out, stderr, err := execScreen("", "-S", id, "-p", strconv.Itoa(window), "-Q", "info")
+	out, err := queryInfo(id, window)
 	if err != nil {
-		return false, fmt.Errorf("screen -Q info: %v %s", err, strings.TrimSpace(string(stderr)+" "+string(out)))
+		return false, err
 	}
-	for _, f := range strings.Fields(string(out)) {
+	for _, f := range strings.Fields(out) {
 		if f == "mouse" {
 			return true, nil
 		}
