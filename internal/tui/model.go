@@ -72,8 +72,8 @@ type peekState struct {
 	// pending is true while the read with number seq runs. Reads with older numbers are ignored,
 	// so a slow read of another session never holds up the selected one.
 	pending bool
-	// scroll is how many lines the view of the session is scrolled up. While it is above 0, the
-	// view keeps the screen it shows instead of following the session live.
+	// scroll is how many rows, after wrapping, the view of the session is scrolled up. While it
+	// is above 0, the view keeps the screen it shows instead of following the session live.
 	scroll int
 }
 

@@ -310,11 +310,17 @@ func (h *Host) History(id string) ([]state.Event, error) {
 	return h.inner.History(id)
 }
 
+// previewWait is how long an attach waits for the display of a preview to go away. A preview
+// usually takes about 100 ms; when somebody is attached, the guest waits this long for nothing.
+const previewWait = 400 * time.Millisecond
+
 // AttachCmd returns screen -x for the session on the guest's terminal, in a process group of its
 // own. The terminal is deliberately not its controlling terminal: on macOS and the BSDs, the
 // end of a session leader takes its controlling terminal away from every process, and the
 // guest's overview must go on using it after the detach. Resized tells screen about a new window
-// size instead. When attaching is not allowed, the command fails to start with the reason.
+// size instead. The window takes the size of the guest's terminal only while nobody else is
+// attached, which is what a plain screen -x does. When attaching is not allowed, the command
+// fails to start with the reason.
 func (h *Host) AttachCmd(id string) *exec.Cmd {
 	if _, err := h.session(id, Attach); err != nil {
 		return &exec.Cmd{Path: "screen", Err: err}
@@ -327,6 +333,8 @@ func (h *Host) AttachCmd(id string) *exec.Cmd {
 	if err != nil {
 		return &exec.Cmd{Path: args[0], Err: screen.ErrNotInstalled}
 	}
+	// A preview being read is not somebody else.
+	screen.WaitDetached(id, previewWait)
 	cmd := exec.Command(path, args[1:]...)
 	cmd.Env = attachEnv(h.Term)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = h.TTY, h.TTY, h.TTY

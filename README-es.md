@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -214,6 +214,10 @@ los agentes estén en sesiones de screen.
   abiertas después del cambio.
 - **Varios espectadores.** Puedes conectarte a la misma sesión desde varias terminales a la vez,
   desde switchboard o directamente con `screen -x`. Todos escriben en el mismo agente.
+- **El ancho de tu terminal.** Al conectarte a través de switchboard, la ventana se ajusta a tu
+  terminal, aunque en otro sitio siga conectada una más ancha o más estrecha; un simple `screen -x`
+  conserva en ese caso el tamaño anterior. La otra terminal sigue conectada y muestra el nuevo
+  tamaño; pulsa allí `Ctrl-a F` para volver a ajustar la ventana a ella.
 
 ## switchboard y herdr
 
@@ -466,13 +470,14 @@ Adjuntarse de esta manera dentro de switchboard siempre se nota al instante; adj
 él, como un simple `screen -x`, solo se nota mientras una vista general o `switchboard serve`
 está consultando esa sesión en ese momento, ver [Limitaciones conocidas](#limitaciones-conocidas).
 
-La parte inferior muestra la pantalla de la
-sesión seleccionada con sus colores y la sigue en vivo. Mientras la desplazas hacia atrás con
-`PgUp`, se detiene y sigue mostrando las mismas líneas, sin colores, hasta que vuelves a bajar
-hasta el final o pulsas `esc`. La línea de título de la vista muestra también los [límites de
-uso](#límites-de-uso) de la cuenta del agente seleccionado. La lista ocupa como mucho dos quintos
-de la terminal y se desplaza cuando hay más sesiones; el resto queda libre para la pantalla. La
-vista general se actualiza cada dos segundos.
+La parte inferior muestra la pantalla de la sesión seleccionada con sus colores y la sigue en vivo.
+Mientras la desplazas hacia atrás con `PgUp`, se detiene y sigue mostrando las mismas líneas, sin
+colores, hasta que vuelves a bajar hasta el final o pulsas `esc`. Las líneas más anchas que la
+vista, de una sesión que se ejecutó por última vez en una terminal más ancha, se ajustan en varias
+filas. La línea de título de la vista muestra también los [límites de uso](#límites-de-uso) de la
+cuenta del agente seleccionado. La lista ocupa como mucho dos quintos de la terminal y se desplaza
+cuando hay más sesiones; el resto queda libre para la pantalla. La vista general se actualiza cada
+dos segundos.
 
 | Tecla | Acción |
 |---|---|
@@ -1046,13 +1051,13 @@ del de tu máquina, la vista general muestra sus sesiones como `user@host:SESSIO
 dirígete a ellas como `ci:4711.api-claude`, como antes.
 
 switchboard ejecuta el `ssh` del sistema solo con el alias del host, así que se aplica tu
-`~/.ssh/config` con su usuario, puerto, claves y hosts de salto. Una conexión ssh por host
-permanece abierta mientras se ejecuta la vista general; switchboard inicia allí
-`switchboard serve --stdio` e intercambia JSON a través de ella. No escucha en ningún puerto de
-red; solo lo hace el [servidor SSH para invitados](#invitados), si lo inicias. Conectarse a una
-sesión remota ejecuta `ssh -t HOST screen -x SESSION` y comparte esa conexión, que ssh mantiene
-abierta durante diez minutos tras el último uso. Un host al que no se puede llegar se marca como
-offline y se vuelve a intentar tras 30 segundos; los demás hosts no se ven retenidos por él.
+`~/.ssh/config` con su usuario, puerto, claves y hosts de salto. Una conexión ssh por host permanece
+abierta mientras se ejecuta la vista general; switchboard inicia allí `switchboard serve --stdio` e
+intercambia JSON a través de ella. No escucha en ningún puerto de red; solo lo hace el [servidor SSH
+para invitados](#invitados), si lo inicias. Conectarse a una sesión remota ejecuta allí `screen -x
+SESSION` mediante `ssh -t HOST` y comparte esa conexión, que ssh mantiene abierta durante diez
+minutos tras el último uso. Un host al que no se puede llegar se marca como offline y se vuelve a
+intentar tras 30 segundos; los demás hosts no se ven retenidos por él.
 
 ## Agentes que hablan entre sí
 
@@ -1448,9 +1453,10 @@ dejar fuera a los invitados.
 
 Ten en cuenta lo que significa una compartición: `send` y `attach` permiten a un invitado ejecutar
 comandos como tú. Un agente hace lo que se le dice, y `Ctrl-a c` en una sesión conectada abre una
-shell. Mientras un invitado está conectado, screen también puede ajustar la ventana de la sesión a
-la terminal del invitado, como hace con cualquier segundo display. Comparte `send` y `attach` solo
-con personas a las que dejarías usar tu cuenta; consulta [SECURITY.md](SECURITY.md).
+shell. Cuando no hay nadie más conectado, la ventana de la sesión se ajusta a la terminal del
+invitado que se conecta; en caso contrario conserva su tamaño, salvo que el invitado lo cambie con
+un comando de screen como `Ctrl-a F`. Comparte `send` y `attach` solo con personas a las que
+dejarías usar tu cuenta; consulta [SECURITY.md](SECURITY.md).
 
 ## Chat
 

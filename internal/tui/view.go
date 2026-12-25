@@ -6,6 +6,7 @@ import (
 	"os"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -344,6 +345,10 @@ func (m Model) peekView(rows int) string {
 	}
 	var b strings.Builder
 	s, ok := m.current()
+	// One row more than shown tells whether there is something to scroll to.
+	textRows := m.peekRows(m.peek.scroll + rows)
+	// A wider terminal may have left fewer rows than the view was scrolled up.
+	scroll := min(m.peek.scroll, max(len(textRows)-(rows-1), 0))
 	title := styleDim.Render("── ")
 	if ok && m.showHistory {
 		title += styleDim.Render(m.displayKey(s) + " · history (h: screen) ")
@@ -374,9 +379,9 @@ func (m Model) peekView(rows int) string {
 		var hints []string
 		switch {
 		case m.peek.id != s.Key():
-		case m.peek.scroll > 0:
-			hints = append(hints, fmt.Sprintf("· %d lines up, paused (pgdn, esc: live) ", m.peek.scroll))
-		case len(m.peek.lines) > rows-1:
+		case scroll > 0:
+			hints = append(hints, fmt.Sprintf("· %d lines up, paused (pgdn, esc: live) ", scroll))
+		case len(textRows) > rows-1:
 			hints = append(hints, "· pgup scroll ")
 		}
 		if !m.showHistory && !m.showMessages {
@@ -414,13 +419,11 @@ func (m Model) peekView(rows int) string {
 			colored = colored[:len(colored)-1]
 		}
 		for _, l := range screen.Tail(colored, body) {
-			lines = append(lines, fitColored(cleanSGR(l), m.width))
+			lines = append(lines, wrapColored(cleanSGR(l), m.width)...)
 		}
+		lines = screen.Tail(lines, body)
 	default:
-		shown := m.peek.lines[:max(len(m.peek.lines)-m.peek.scroll, 0)]
-		for _, l := range screen.Tail(shown, body) {
-			lines = append(lines, fit(clean(l), m.width))
-		}
+		lines = screen.Tail(textRows[:len(textRows)-scroll], body)
 	}
 	for i := 0; i < body; i++ {
 		if i < len(lines) {
@@ -685,6 +688,70 @@ func cleanSGR(s string) string {
 		i += size
 	}
 	return b.String()
+}
+
+// peekRows returns the last n rows of the text of the selected session, or all if there are
+// fewer. Lines wider than the view, from a session with a wider window, are wrapped. Only as many
+// lines as needed are, because the scrollback can be long and the view is drawn often.
+func (m Model) peekRows(n int) []string {
+	var wrapped [][]string // from the last line up
+	count := 0
+	for i := len(m.peek.lines) - 1; i >= 0 && count < n; i-- {
+		w := wrapLine(clean(m.peek.lines[i]), m.width)
+		wrapped = append(wrapped, w)
+		count += len(w)
+	}
+	slices.Reverse(wrapped)
+	rows := slices.Concat(wrapped...)
+	return rows[max(len(rows)-n, 0):]
+}
+
+// wrapLine breaks a line without styles into rows of the given width.
+func wrapLine(s string, width int) []string {
+	if len(s) <= width {
+		return []string{s}
+	}
+	s = strings.TrimRight(s, " ")
+	if ansi.StringWidth(s) <= width || isRule(s) {
+		return []string{ansi.Truncate(s, max(width, 0), "")}
+	}
+	if width <= 0 {
+		return []string{""}
+	}
+	return strings.Split(ansi.Hardwrap(s, width, true), "\n")
+}
+
+// isRule reports whether a line only draws a horizontal rule or the edge of a box. Wrapped, it
+// would fill several rows and say nothing more.
+func isRule(s string) bool {
+	return strings.Trim(s, " -=_─━═╌╍┄┅┈┉╭╮╰╯┌┐└┘├┤┬┴┼╔╗╚╝╠╣▀▄▔▁") == ""
+}
+
+// anySGR matches the SGR sequences in a line that went through cleanSGR.
+var anySGR = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+
+// wrapColored breaks a colored line into rows of the given width. Every row sets the colors it
+// starts with and resets them at its end, because the terminal may redraw it alone.
+func wrapColored(s string, width int) []string {
+	text := strings.TrimRight(ansi.Strip(s), " ")
+	if width <= 0 || ansi.StringWidth(text) <= width || isRule(text) {
+		return []string{fitColored(s, width)}
+	}
+	// The blanks at the end, which a colored background may have, would fill rows of their own.
+	s = ansi.Truncate(s, ansi.StringWidth(text), "")
+	rows := strings.Split(ansi.Hardwrap(s, width, true), "\n")
+	colors := ""
+	for i, row := range rows {
+		rows[i] = colors + row + "\x1b[0m"
+		for _, seq := range anySGR.FindAllString(row, -1) {
+			if seq == "\x1b[m" || seq == "\x1b[0m" {
+				colors = ""
+			} else {
+				colors += seq
+			}
+		}
+	}
+	return rows
 }
 
 // fitColored cuts a colored line to the width and resets the colors at its end.

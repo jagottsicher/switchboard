@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -125,6 +125,7 @@ tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能�
 - **回滚缓冲区。** 总览中的 `PgUp` 和 `peek -n 0` 会显示会话的回滚内容。screen 默认只保留 100 行；
   `switchboard new` 会为它启动的会话把这个值提高到 1000。对于以其他方式启动的会话，或需要超过 1000 行时，请在 `~/.screenrc` 中设置 `defscrollback`，例如 `defscrollback 10000`；它对修改之后打开的窗口生效。
 - **多个查看者。** 你可以同时从多个终端 attach 到同一个会话，无论是通过 switchboard 还是直接用 `screen -x`。所有人都在向同一个智能体输入。
+- **终端的宽度。** 通过 switchboard attach 时，窗口会调整为你的终端尺寸，即使别处还有更宽或更窄的终端处于 attach 状态；而直接用 `screen -x` 在这种情况下会保留原来的尺寸。另一个终端会保持 attach 并显示新的尺寸；在那里按 `Ctrl-a F` 可以让窗口重新适应它。
 
 ## switchboard 与 herdr
 
@@ -304,7 +305,7 @@ switchboard                                              # open the overview
 
 手动 attach 到一个会话——无论是一个普通 shell，还是一个暂停下来去忙别的事情的智能体——再 detach 出来，会让它回到普通工作中或空闲会话的上方，但永远不会排到此刻正在等你处理的会话之上：它是以这种方式最近使用过的那一个会话。某个会话在更早的时候曾这样用过，但不再是最近的那一个了，就会归入空闲智能体那一类，而不会永远堆在最顶端，也不会和那些从来没人 attach 过的会话一起沉到最底部。在 switchboard 内部这样 attach 总是会立刻被注意到；在 switchboard 之外 attach，比如直接执行一个普通的 `screen -x`，就只有在总览或 `switchboard serve` 恰好在那个时刻轮询该会话时才会被注意到，参见[已知限制](#已知限制)。
 
-下半部分带颜色地显示所选会话的屏幕，并实时跟随。当你用 `PgUp` 向回滚动时，它会暂停，不带颜色地一直显示同样的行，直到你再次滚动到底部或按下 `esc`。视图的标题行还会显示所选智能体账户的[用量限额](#用量限额)。列表最多占终端的五分之二，会话更多时可以滚动；其余空间留给屏幕显示。总览每两秒刷新一次。
+下半部分带颜色地显示所选会话的屏幕，并实时跟随。当你用 `PgUp` 向回滚动时，它会暂停，不带颜色地一直显示同样的行，直到你再次滚动到底部或按下 `esc`。如果会话上次是在更宽的终端中运行，比视图更宽的行会自动换行。视图的标题行还会显示所选智能体账户的[用量限额](#用量限额)。列表最多占终端的五分之二，会话更多时可以滚动；其余空间留给屏幕显示。总览每两秒刷新一次。
 
 | 按键 | 操作 |
 |---|---|
@@ -651,8 +652,7 @@ switchboard hosts install agents
 `list --host NAME` 则只显示一台主机。如果 switchboard 在那里以与你本机不同的用户身份运行，总览会把它的会话显示为
 `user@host:SESSION`，例如 `deploy@ci:4711.api-claude`，以便清楚地看出它们属于谁。这只是显示方式；指定它们时仍像以前一样使用 `ci:4711.api-claude`。
 
-switchboard 只用主机别名调用系统的 `ssh`，因此你的 `~/.ssh/config` 及其中的用户、端口、密钥和跳板机都会生效。总览运行期间，每台主机保持一个 ssh 连接；switchboard 在那里启动 `switchboard serve --stdio` 并通过它交换 JSON。它不监听任何网络端口；只有[访客用的 SSH 服务器](#访客)会监听，前提是你启动了它。attach 到远程会话时运行的是
-`ssh -t HOST screen -x SESSION`，并复用该连接，ssh 会在最后一次使用后保持它打开十分钟。无法访问的主机会被标记为
+switchboard 只用主机别名调用系统的 `ssh`，因此你的 `~/.ssh/config` 及其中的用户、端口、密钥和跳板机都会生效。总览运行期间，每台主机保持一个 ssh 连接；switchboard 在那里启动 `switchboard serve --stdio` 并通过它交换 JSON。它不监听任何网络端口；只有[访客用的 SSH 服务器](#访客)会监听，前提是你启动了它。attach 到远程会话时会通过 `ssh -t HOST` 在那里运行 `screen -x SESSION`，并复用该连接，ssh 会在最后一次使用后保持它打开十分钟。无法访问的主机会被标记为
 offline，并在 30 秒后重试；其他主机不会因此受到拖累。
 
 ## 相互对话的智能体
@@ -919,7 +919,7 @@ loginctl enable-linger    # keep it running while you are logged out
 agent 转发以及没有终端的连接。停止响应的访客会被断开连接。尚未完成认证的连接有 10 秒时间，并拥有一个单独的小型连接池；池满时最旧的连接会被丢弃，因此静默的连接无法把访客挡在门外。
 
 请注意共享意味着什么：`send` 和 `attach` 让访客能够以你的身份运行命令。智能体会照吩咐行事，而在已 attach 的会话中按
-`Ctrl-a c` 会打开一个 shell。访客 attach 期间，screen 还可能把会话窗口调整为访客终端的尺寸，就像对待任何第二个显示端一样。只把 `send` 和 `attach` 共享给你愿意让其使用你账户的人；参见 [SECURITY.md](SECURITY.md)。
+`Ctrl-a c` 会打开一个 shell。没有其他人 attach 时，会话窗口会调整为前来 attach 的访客的终端尺寸；否则保持原来的尺寸，除非访客用 `Ctrl-a F` 之类的 screen 命令改变它。只把 `send` 和 `attach` 共享给你愿意让其使用你账户的人；参见 [SECURITY.md](SECURITY.md)。
 
 ## 聊天
 

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13c30952961238e1160b346593230cf34a8495a8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -186,6 +186,9 @@ screen 세션 안에 있기만 하면 됩니다.
   `defscrollback 10000`처럼 설정하며, 변경 후에 열린 창에 적용됩니다.
 - **여러 명이 보기.** 같은 세션에 여러 터미널에서 동시에 attach할 수 있으며, switchboard에서 하든 `screen -x`로
   직접 하든 상관없습니다. 모두가 같은 에이전트에 입력하게 됩니다.
+- **터미널의 너비.** switchboard를 통해 attach하면 더 넓거나 좁은 터미널이 다른 곳에 아직 attach되어 있더라도 창이 현재 터미널에 맞춰집니다. 단순한
+  `screen -x`는 이 경우 이전 크기를 유지합니다. 다른 터미널은 attach된 상태로 남아 새 크기로 표시됩니다. 그 터미널에 다시 맞추려면 거기서 `Ctrl-a F`를
+  누르세요.
 
 ## switchboard와 herdr
 
@@ -418,11 +421,10 @@ switchboard                                              # open the overview
 switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개요 화면이나 `switchboard serve`가
 마침 그 순간 그 세션을 폴링하고 있을 때만 알아챌 수 있습니다. [알려진 제한 사항](#알려진-제한-사항) 참고.
 
-아래쪽은 선택한 세션의 화면을 색상과 함께 보여 주며 실시간으로 따라갑니다. `PgUp`으로 위로 스크롤하는 동안에는 갱신을
-멈추고 같은 줄을 색상 없이 계속 보여 주다가, 끝까지 다시 내려가거나 `esc`를 누르면 돌아옵니다. 이 화면의 제목
-줄에는 선택한 에이전트 계정의 [사용량 한도](#사용량-한도)도 표시됩니다. 목록은 터미널의 최대 5분의 2를
-차지하며 세션이 더 많으면 스크롤됩니다. 나머지 공간은 화면 표시를 위해 남겨 둡니다. 개요 화면은 2초마다
-갱신됩니다.
+아래쪽은 선택한 세션의 화면을 색상과 함께 보여 주며 실시간으로 따라갑니다. `PgUp`으로 위로 스크롤하는 동안에는 갱신을 멈추고 같은 줄을 색상 없이 계속 보여 주다가, 끝까지
+다시 내려가거나 `esc`를 누르면 돌아옵니다. 마지막으로 더 넓은 터미널에서 실행된 세션의 줄처럼 화면보다 넓은 줄은 줄바꿈되어 표시됩니다. 이 화면의 제목 줄에는 선택한
+에이전트 계정의 [사용량 한도](#사용량-한도)도 표시됩니다. 목록은 터미널의 최대 5분의 2를 차지하며 세션이 더 많으면 스크롤됩니다. 나머지 공간은 화면 표시를 위해 남겨
+둡니다. 개요 화면은 2초마다 갱신됩니다.
 
 | 키 | 동작 |
 |---|---|
@@ -919,13 +921,11 @@ switchboard hosts install agents
 그 세션을 `user@host:SESSION` 형식으로, 예를 들어 `deploy@ci:4711.api-claude`처럼 표시합니다. 이는 표시
 방식일 뿐이며, 지정할 때는 전과 같이 `ci:4711.api-claude`를 사용합니다.
 
-switchboard는 호스트 별칭만 넘겨 시스템 `ssh`를 실행하므로, `~/.ssh/config`의 사용자, 포트, 키, 점프 호스트
-설정이 그대로 적용됩니다. 개요 화면이 실행되는 동안 호스트마다 ssh 연결 하나가 열려 있습니다. switchboard는
-그곳에서 `switchboard serve --stdio`를 시작하고 그 연결로 JSON을 주고받습니다. 네트워크 포트에서 대기하지
-않습니다. 그렇게 하는 것은 [게스트용 SSH 서버](#게스트)뿐이며, 그것도 직접 시작했을 때만입니다.
-원격 세션에 attach하면 `ssh -t HOST screen -x SESSION`을 실행하며 그 연결을 함께 사용합니다. ssh는 마지막
-사용 후 10분 동안 연결을 열어 둡니다. 접속할 수 없는 호스트는 offline으로 표시되고 30초 후 다시 시도하며,
-다른 호스트는 그로 인해 지연되지 않습니다.
+switchboard는 호스트 별칭만 넘겨 시스템 `ssh`를 실행하므로, `~/.ssh/config`의 사용자, 포트, 키, 점프 호스트 설정이 그대로 적용됩니다. 개요 화면이
+실행되는 동안 호스트마다 ssh 연결 하나가 열려 있습니다. switchboard는 그곳에서 `switchboard serve --stdio`를 시작하고 그 연결로 JSON을
+주고받습니다. 네트워크 포트에서 대기하지 않습니다. 그렇게 하는 것은 [게스트용 SSH 서버](#게스트)뿐이며, 그것도 직접 시작했을 때만입니다. 원격 세션에 attach하면
+`ssh -t HOST`를 통해 그곳에서 `screen -x SESSION`을 실행하며 그 연결을 함께 사용합니다. ssh는 마지막 사용 후 10분 동안 연결을 열어 둡니다.
+접속할 수 없는 호스트는 offline으로 표시되고 30초 후 다시 시도하며, 다른 호스트는 그로 인해 지연되지 않습니다.
 
 ## 서로 대화하는 에이전트
 
@@ -1281,10 +1281,9 @@ sftp와 scp, 양방향 포트 포워딩, 에이전트 포워딩, 터미널 없�
 끊깁니다. 인증하지 않은 연결에는 10초와 별도의 작은 풀이 주어지며, 풀이 가득 차면 가장 오래된 연결을 끊으므로
 아무것도 보내지 않는 연결이 게스트의 접속을 막을 수 없습니다.
 
-공유가 무엇을 의미하는지 유념하세요. `send`와 `attach`는 게스트가 여러분으로서 명령을 실행할 수 있게 합니다.
-에이전트는 지시받은 대로 하고, attach한 세션에서 `Ctrl-a c`를 누르면 셸이 열립니다. 게스트가 attach해 있는
-동안 screen은 두 번째 디스플레이에서와 마찬가지로 세션의 창 크기를 게스트의 터미널에 맞출 수도 있습니다.
-`send`와 `attach`는 여러분의 계정을 사용하게 해도 괜찮은 사람에게만 공유하세요.
+공유가 무엇을 의미하는지 유념하세요. `send`와 `attach`는 게스트가 여러분으로서 명령을 실행할 수 있게 합니다. 에이전트는 지시받은 대로 하고, attach한 세션에서
+`Ctrl-a c`를 누르면 셸이 열립니다. 다른 사람이 attach해 있지 않으면 세션의 창은 attach하는 게스트의 터미널에 맞춰집니다. 그렇지 않으면 게스트가 `Ctrl-a
+F` 같은 screen 명령으로 바꾸지 않는 한 크기가 유지됩니다. `send`와 `attach`는 여러분의 계정을 사용하게 해도 괜찮은 사람에게만 공유하세요.
 [SECURITY.md](SECURITY.md)를 참고하세요.
 
 ## 채팅

@@ -32,6 +32,10 @@ import (
 // ErrResized means that a snapshot changed the size of the window, which was put back.
 var ErrResized = errors.New("the window changed its size while it was read")
 
+// maxExtraRows is the most lines a display needs beyond the window: a caption and a hardstatus
+// line.
+const maxExtraRows = 2
+
 // Swappable for tests.
 var (
 	snapshotSettle     = 80 * time.Millisecond
@@ -167,10 +171,10 @@ func Snapshot(id string, window int) ([]string, error) {
 		return nil, err
 	}
 	if c2, r2, err := WindowSize(id, window); err == nil && (c2 != cols || r2 != rows) {
-		if c2 == cols && r2 < rows+extra {
-			// The display left fewer lines to the window than expected: a caption or
-			// hardstatus line took them. Put the size back and remember it.
-			taken := rows + extra - r2
+		// The display left another number of lines to the window than expected: a caption or
+		// hardstatus line took them, or there is none after all. Put the size back and remember
+		// it. Any other change comes from somebody who attached meanwhile and must stay.
+		if taken := rows + extra - r2; c2 == cols && taken >= 0 && taken <= maxExtraRows {
 			extraMu.Lock()
 			extraRows[id] = taken
 			extraMu.Unlock()
