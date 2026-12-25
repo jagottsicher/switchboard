@@ -1068,8 +1068,8 @@
     },
     {
       "path": "internal/tui/exec.go",
-      "size": 2718,
-      "sha256": "77d5d968427ff735ea888dd5abe88e99ccc1fb5aaeb15c76abbe359135673bde"
+      "size": 2731,
+      "sha256": "641ada8eeda390f255069892bb4a92dbea995b250745766505349e84a9c7c605"
     },
     {
       "path": "internal/tui/exec_test.go",
@@ -21479,5 +21479,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "2213536e93bd32d81bfd3784ac4d527797fabba1111f0ee76b21796e12299482"
+  "merkle_root": "d2ce569983890e9335e21e422a3003fa2cb9ba5ee0754c5e5af07c127cb94104"
 }

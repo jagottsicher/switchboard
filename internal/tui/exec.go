@@ -7,7 +7,7 @@ import (
 	"os/exec"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/charmbracelet/x/term"
+	terminal "github.com/charmbracelet/x/term"
 )
 
 // execCmd runs a command for tea.Exec on the terminal of the overview, except for the streams the
@@ -42,7 +42,7 @@ func (c execCmd) eraseDetached() {
 		return
 	}
 	// The terminal may have been resized during the attach.
-	width, _, err := term.GetSize(f.Fd())
+	width, _, err := terminal.GetSize(f.Fd())
 	if err != nil || width <= 0 {
 		return
 	}
