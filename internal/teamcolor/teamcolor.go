@@ -12,19 +12,23 @@ import (
 	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
-// palette are hand-picked hues, clear of the status colors (208, 39, 34, 1) and the git colors
-// (141, 214) of the overview, so a lane is never mistaken for one of those. Each pair reads
-// clearly on a dark terminal, with the Dark value, light and saturated, and on a light one, with
-// the Light value, deep and saturated; lipgloss tells the two cases apart on its own.
+// palette are colors that nobody should mix up, not even in a lane one character wide or with a
+// red-green color deficiency; TestPaletteIsDistinct measures it. So there are only seven of them,
+// one per hue plus the neutral one, and no second blue, violet or turquoise. None is close to the
+// orange and red that the overview uses for what needs attention.
+//
+// Each pair reads clearly on a dark terminal, with the Dark value, and on a light one, with the
+// Light value; lipgloss tells the two cases apart on its own. A light background leaves no
+// readable yellow, so purple takes its place there. All values are in the 256-color palette of
+// xterm, so that terminals without true color show exactly these and do not merge two of them.
 var palette = []lipgloss.AdaptiveColor{
-	{Light: "#6D28D9", Dark: "#A78BFA"}, // violet
-	{Light: "#0F766E", Dark: "#2DD4BF"}, // teal
-	{Light: "#BE185D", Dark: "#F472B6"}, // magenta
-	{Light: "#92400E", Dark: "#FBBF24"}, // amber
-	{Light: "#0369A1", Dark: "#38BDF8"}, // sky
-	{Light: "#4D7C0F", Dark: "#A3E635"}, // lime
-	{Light: "#3730A3", Dark: "#818CF8"}, // indigo
-	{Light: "#155E75", Dark: "#22D3EE"}, // cyan
+	{Light: "#870087", Dark: "#FFFF00"}, // purple, yellow
+	{Light: "#0000FF", Dark: "#5F87FF"}, // blue
+	{Light: "#005F00", Dark: "#5FD700"}, // green
+	{Light: "#FF00AF", Dark: "#D75FAF"}, // pink
+	{Light: "#0087FF", Dark: "#00D7FF"}, // azure, cyan
+	{Light: "#AF8700", Dark: "#AF8700"}, // ochre
+	{Light: "#000000", Dark: "#FFFFFF"}, // black, white
 }
 
 // badgeText is the foreground for a name painted on its team color: white on the deep Light
