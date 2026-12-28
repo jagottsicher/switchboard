@@ -1003,13 +1003,13 @@
     },
     {
       "path": "internal/teamcolor/teamcolor.go",
-      "size": 2858,
-      "sha256": "bf1f50a4d25240d26833fe88dcf9d1444e5bf9b28dc4e9e2a6628078cdcd2dda"
+      "size": 3204,
+      "sha256": "f175d94bd497644793b5c6048bb945cc1b27bb26525b8a50271a011d6c92c494"
     },
     {
       "path": "internal/teamcolor/teamcolor_test.go",
-      "size": 1340,
-      "sha256": "e8fcafdfd7acb5883e72ce5570888ec3b12343ce37e1c5852cdb18516c2e3a96"
+      "size": 3594,
+      "sha256": "15c1cdf90a8f44d876fe8ebc8aae86e30804d2db098040e801ea406e0a8ab917"
     },
     {
       "path": "internal/tui/answer.go",
@@ -2161,7 +2161,9 @@
         "github.com/charmbracelet/lipgloss",
         "github.com/jagottsicher/switchboard/internal/talk",
         "hash/fnv",
+        "math",
         "slices",
+        "strconv",
         "testing"
       ]
     },
@@ -17302,49 +17304,92 @@
       "file": "internal/teamcolor/teamcolor.go",
       "name": "palette",
       "kind": "var",
-      "line": 19
+      "line": 24
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor.go",
       "name": "badgeText",
       "kind": "var",
-      "line": 32
+      "line": 36
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor.go",
       "name": "Colors",
       "kind": "function",
-      "line": 39
+      "line": 43
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor.go",
       "name": "Lane",
       "kind": "function",
-      "line": 64
+      "line": 68
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor.go",
       "name": "Badge",
       "kind": "function",
-      "line": 69
+      "line": 73
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "TestColorsStableAndDistinct",
       "kind": "function",
-      "line": 9
+      "line": 11
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "TestColorsBeyondPalette",
       "kind": "function",
-      "line": 33
+      "line": 35
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
+      "file": "internal/teamcolor/teamcolor_test.go",
+      "name": "vec",
+      "kind": "type",
+      "line": 47
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
+      "file": "internal/teamcolor/teamcolor_test.go",
+      "name": "mul",
+      "kind": "method",
+      "receiver": "matrix",
+      "line": 49
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
+      "file": "internal/teamcolor/teamcolor_test.go",
+      "name": "matrix",
+      "kind": "type",
+      "line": 58
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
+      "file": "internal/teamcolor/teamcolor_test.go",
+      "name": "visions",
+      "kind": "var",
+      "line": 61
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
+      "file": "internal/teamcolor/teamcolor_test.go",
+      "name": "oklab",
+      "kind": "function",
+      "line": 69
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
+      "file": "internal/teamcolor/teamcolor_test.go",
+      "name": "TestPaletteIsDistinct",
+      "kind": "function",
+      "line": 95
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -21513,5 +21558,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "e41821d5eebf347cc58e0e64d2cefade75bee8bec394b43b8495039d5593c900"
+  "merkle_root": "f56f63ced4f418c8261d505fb2dd89fa859bb938568ad60a8f9c67cf31e6fe46"
 }
