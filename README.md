@@ -691,7 +691,7 @@ switchboard notifications test                  # send a test alert to the confi
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
-switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard team [add|rename|remove|list]       # teams of agents that see each other and talk
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
 switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
@@ -1054,6 +1054,7 @@ patterns such as `'api-*'`, so a team also covers sessions you start later under
 ```sh
 switchboard team                                   # list the teams
 switchboard team add watchers 'api-*' monitor --allow see
+switchboard team rename shop store                 # keeps members, settings and instructions
 switchboard team remove shop web-shop              # one member
 switchboard team remove shop                       # the whole team
 ```
@@ -1071,6 +1072,8 @@ lane next to its members in the overview's session list:
 ╰│  web-shop    idle     9m    …         …
  ╰  checkout    idle     22m   …         …
 ```
+
+The colors follow from the team names, so they may change when you rename a team.
 
 Sessions that share a team stay next to each other, as an exception to the usual rank-then-age
 order: the block takes the position of its best-ranked member, so a waiting session, or one just

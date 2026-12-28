@@ -51,7 +51,7 @@ func newTeamCmd() *cobra.Command {
 			return listTeams(cmd.OutOrStdout())
 		},
 	}
-	cmd.AddCommand(newTeamAddCmd(), newTeamRemoveCmd(), newTeamInstructionsCmd(), &cobra.Command{
+	cmd.AddCommand(newTeamAddCmd(), newTeamRenameCmd(), newTeamRemoveCmd(), newTeamInstructionsCmd(), &cobra.Command{
 		Use:   "list",
 		Short: "Show the teams and their members",
 		Args:  cobra.NoArgs,
@@ -139,6 +139,30 @@ func newTeamAddCmd() *cobra.Command {
 	cmd.Flags().StringVar(&allow, "allow", "talk", "see (status, screen, history) or talk (also messages)")
 	cmd.Flags().BoolVar(&noWake, "no-wake", false, "do not wake idle members when a message arrives")
 	return cmd
+}
+
+// newTeamRenameCmd renames a team.
+func newTeamRenameCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "rename TEAM NEW-NAME",
+		Short: "Rename a team, keeping its members, settings and instructions",
+		Long: "Renames a team. Its members, settings and instructions stay the same. The color of a team\n" +
+			"depends on the names of all teams, so colors may change.",
+		Example: "  switchboard team rename shop store",
+		Args:    cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			instructed, err := talk.RenameTeam(args[0], args[1])
+			if err != nil {
+				return err
+			}
+			out := cmd.OutOrStdout()
+			fmt.Fprintf(out, "Renamed team %s to %s.\n", args[0], args[1])
+			if instructed {
+				fmt.Fprintln(out, "Its instructions moved along; running agents get them under the new name with their next prompt.")
+			}
+			return nil
+		},
+	}
 }
 
 func newTeamRemoveCmd() *cobra.Command {
