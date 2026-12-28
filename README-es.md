@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b532650fea2455ee8ca672c1faec002356b444df. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1144,6 +1144,16 @@ switchboard team instructions add shop "Use subagents for research."
 switchboard team instructions show shop         # the text, and which members have it
 switchboard team instructions clear shop
 ```
+
+Un equipo nuevo que puede hablar empieza con instrucciones predeterminadas, para que sus miembros
+colaboren con sensatez desde el primer mensaje: cada agente es responsable de la carpeta en la que
+se inició su sesión y los demás le preguntan en lugar de cambiar archivos allí, las peticiones y las
+respuestas son breves y están respaldadas con pruebas, los agentes responden en el idioma en el que
+se les habla, y nada sustituye tu aprobación para producción, borrados, push, publicaciones y
+credenciales. Empieza un prompt con "Team task:" y el agente que lo reciba repartirá el trabajo
+entre sus compañeros y te dará un único resultado conjunto. Edita el texto para adaptarlo a tu
+equipo o elimínalo con `clear`; no vuelve a aparecer. Los equipos con `--allow see`, los que ya
+existían y los que escribes a mano en `teams.toml` no reciben ningún texto predeterminado.
 
 Los hooks de los agentes ponen el texto en el contexto de cada miembro, marcado como tuyo: completo
 cada vez que una sesión se inicia, se reanuda, se vacía o se compacta, y con el siguiente prompt
