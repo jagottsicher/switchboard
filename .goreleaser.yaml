@@ -77,6 +77,15 @@ archives:
       - SECURITY.md
       - src: internal/config/example.toml
         dst: config.example.toml
+      # The formula below installs these from the archive.
+      - src: internal/completion/switchboard.bash
+        dst: completions/switchboard.bash
+      - src: internal/completion/switchboard.zsh
+        dst: completions/_switchboard
+      - src: internal/completion/switchboard.fish
+        dst: completions/switchboard.fish
+      - src: packaging/completions/swb.fish
+        dst: completions/swb.fish
 
 checksum:
   name_template: "checksums.txt"
@@ -152,6 +161,34 @@ nfpms:
         dst: /usr/lib/systemd/user/switchboard-relay.service
         file_info:
           mode: 0o644
+      # Completion for the shells. bash and fish look for a file named like the command, so swb has
+      # one of its own; the one for zsh names both commands in its first line. Only the directory
+      # for zsh differs: Debian does not read site-functions below /usr/share.
+      - src: internal/completion/switchboard.bash
+        dst: /usr/share/bash-completion/completions/switchboard.bash
+        file_info:
+          mode: 0o644
+      - src: switchboard.bash
+        dst: /usr/share/bash-completion/completions/swb.bash
+        type: symlink
+      - src: internal/completion/switchboard.zsh
+        dst: /usr/share/zsh/vendor-completions/_switchboard
+        packager: deb
+        file_info:
+          mode: 0o644
+      - src: internal/completion/switchboard.zsh
+        dst: /usr/share/zsh/site-functions/_switchboard
+        packager: rpm
+        file_info:
+          mode: 0o644
+      - src: internal/completion/switchboard.fish
+        dst: /usr/share/fish/vendor_completions.d/switchboard.fish
+        file_info:
+          mode: 0o644
+      - src: packaging/completions/swb.fish
+        dst: /usr/share/fish/vendor_completions.d/swb.fish
+        file_info:
+          mode: 0o644
     # Takes over from both earlier names, each up to but not including the version that first
     # carried its successor. The bounds are the whole point: unversioned, the first would also
     # claim elementary OS's switchboard, and an upgrade on a system that has it would try to
@@ -212,6 +249,10 @@ brews:
     install: |
       bin.install "switchboard"
       bin.install_symlink bin/"switchboard" => "swb"
+      bash_completion.install "completions/switchboard.bash" => "switchboard"
+      bash_completion.install_symlink bash_completion/"switchboard" => "swb"
+      zsh_completion.install "completions/_switchboard"
+      fish_completion.install "completions/switchboard.fish", "completions/swb.fish"
     # The SSH server for guests, started only with: brew services start switchboard
     service: |
       run [opt_bin/"switchboard", "serve", "--ssh"]

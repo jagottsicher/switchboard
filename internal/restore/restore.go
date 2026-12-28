@@ -309,6 +309,17 @@ func Pending(dir string, running []screen.Session) ([]Entry, error) {
 	return f.Pending, err
 }
 
+// Waiting returns what Pending does, but only reads the file: it neither waits for its lock nor
+// records a restart of the machine that nobody has noticed yet.
+func Waiting(dir string, running []screen.Session) []Entry {
+	f := read(dir)
+	if boot := currentBoot(); boot != "" && boot != f.Boot && f.Boot != "" {
+		f.Pending, f.Live = merge(f.Pending, f.Live), nil
+	}
+	dropRunning(&f, running)
+	return f.Pending
+}
+
 // Forget removes the pending entries named by keys, each the name or the old ID of a session, or
 // all if keys is empty.
 func Forget(dir string, keys []string) error {

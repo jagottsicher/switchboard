@@ -229,6 +229,11 @@ func (s *Store) TeamReceivers(teams *Teams, name, from string) (to, unknown []st
 	return to, unknown, nil
 }
 
+// Has reports whether the session with the given address is a member of the team name.
+func (t *Teams) Has(name, addr string) bool {
+	return slices.ContainsFunc(t.Teams, func(team Team) bool { return team.Name == name && t.member(team, addr) })
+}
+
 // Member reports whether the session belongs to any team.
 func (t *Teams) Member(id string) bool {
 	for _, team := range t.Teams {

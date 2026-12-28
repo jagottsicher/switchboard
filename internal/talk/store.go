@@ -498,6 +498,31 @@ func (s *Store) Messages(session string, all, markRead bool) ([]Message, error) 
 	return out, nil
 }
 
+// Peek returns all messages in the mailbox of session, newest first, without changing anything
+// there, not even whether they count as read.
+func Peek(stateDir, session string) []Message {
+	s := &Store{dir: filepath.Join(stateDir, "talk")}
+	var out []Message
+	for _, sub := range []string{"cur", "new"} {
+		dir := filepath.Join(s.boxDir(session), sub)
+		entries, _ := os.ReadDir(dir)
+		for _, e := range entries {
+			var m Message
+			data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+			if err == nil && strings.HasSuffix(e.Name(), ".json") && json.Unmarshal(data, &m) == nil {
+				out = append(out, m)
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID > out[j].ID })
+	return out
+}
+
+// PeekDirectory returns what Directory does for the state directory stateDir, without creating it.
+func PeekDirectory(stateDir string) (Directory, bool) {
+	return (&Store{dir: filepath.Join(stateDir, "talk")}).Directory()
+}
+
 // Unread returns the number of unread messages of session, the ID of the newest one, and the
 // names of their senders.
 func (s *Store) Unread(session string) (n int, newest string, senders []string) {

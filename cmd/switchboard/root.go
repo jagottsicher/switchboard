@@ -4,6 +4,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
@@ -24,6 +26,15 @@ func progName(arg0 string) string {
 		return shortName
 	}
 	return longName
+}
+
+// rootName returns the name of the root command for the command line args. Completion always has
+// the long one: cobra reads the settings a script passes on from variables named after it.
+func rootName(args []string) string {
+	if len(args) > 1 && strings.HasPrefix(args[1], cobra.ShellCompRequestCmd) {
+		return longName
+	}
+	return progName(args[0])
 }
 
 // runTUI starts the interactive overview. Swappable for tests.
@@ -59,7 +70,7 @@ var byMachine = map[string]string{machineCommand: "true"}
 // interactive overview.
 func newRootCmd() *cobra.Command {
 	root := &cobra.Command{
-		Use:   progName(os.Args[0]),
+		Use:   rootName(os.Args),
 		Short: "Control room for coding agents running in GNU screen sessions",
 		Long: "switchboard shows the status of agents in local and remote screen sessions,\n" +
 			"sends them input and attaches with screen -x when needed.\n\n" +
@@ -70,7 +81,11 @@ func newRootCmd() *cobra.Command {
 		// Every command creates the configuration file with commented examples first, so that
 		// there is one to edit even if the first command run is not the overview; it continues
 		// without one if that fails.
-		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+			if isCompletion(cmd) {
+				rawWords = slices.Clone(args)
+				return nil
+			}
 			// serve --stdio is called by a switchboard on another machine over ssh.
 			stdio := cmd.Flags().Lookup("stdio")
 			if cmd.Annotations[machineCommand] == "" && (stdio == nil || stdio.Value.String() != "true") {
@@ -89,9 +104,8 @@ func newRootCmd() *cobra.Command {
 	root.SetVersionTemplate("{{.Name}} {{.Version}}\n")
 	root.AddCommand(newListCmd(), newPeekCmd(), newTypeCmd(), newTellCmd(), newAnswerCmd(), newAttachCmd(), newNewCmd(), newHistoryCmd(),
 		newHookCmd(), newStatusLineCmd(), newNotifyCmd(), newNotificationsCmd(), newHooksCmd(), newHostCmd(), newServeCmd(),
-		newGuestCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd(), newMCPCmd(), newRestoreCmd(), newChatCmd(), newProxiedCmd())
-	// Cobra adds the completion command only when it runs, too late for the two walks below.
-	root.InitDefaultCompletionCmd()
+		newGuestCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd(), newMCPCmd(), newRestoreCmd(), newChatCmd(), newProxiedCmd(), newCompletionCmd())
+	registerCompletions(root)
 	refuseUnknownSubcommands(root)
 	markUsageErrors(root)
 	return root
