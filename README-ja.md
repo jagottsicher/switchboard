@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b532650fea2455ee8ca672c1faec002356b444df. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -669,6 +669,8 @@ switchboard team instructions add shop "Use subagents for research."
 switchboard team instructions show shop         # the text, and which members have it
 switchboard team instructions clear shop
 ```
+
+会話が許可された新しいチームには既定の指示が付くため、メンバーは最初のメッセージから適切に協力できます。各エージェントは自分のセッションが開始されたフォルダーを担当し、他のエージェントはそこのファイルを変更せずに担当エージェントへ依頼します。依頼と回答は短く、根拠を伴います。エージェントは話しかけられた言語で答えます。本番環境、削除、プッシュ、公開、認証情報については、何もあなたの承認の代わりにはなりません。プロンプトを「Team task:」で始めると、受け取ったエージェントが作業をチームメイトに割り振り、1 つにまとめた結果を返します。テキストはチームに合わせて編集するか、`clear` で削除してください。削除したテキストが復活することはありません。`--allow see` のチーム、以前からあるチーム、`teams.toml` に手で書いたチームには、既定のテキストは付きません。
 
 エージェントのフックは、このテキストをあなたからのものと明示して、各メンバーのコンテキストに入れます。セッションの開始、再開、クリア、圧縮のたびに全文が入り、変更後は次のプロンプトで新しい全文が入ります。チームメイトのメッセージがエージェントを起こした場合も同様です。それ以外のプロンプトには 1 行のリマインダーが付きます。新しい版は古い版を置き換え、`clear` の後は、実行中のエージェントに指示がもう適用されないことが伝えられます。セッションには何も入力されません。ターンの途中にあるエージェントに変更が届くのは次のプロンプトからで、アイドル中のエージェントがそのために起こされることはありません。
 

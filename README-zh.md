@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b532650fea2455ee8ca672c1faec002356b444df. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -719,6 +719,8 @@ switchboard team instructions add shop "Use subagents for research."
 switchboard team instructions show shop         # the text, and which members have it
 switchboard team instructions clear shop
 ```
+
+可以对话的新团队会自带默认指令，让成员从第一条消息起就能合理协作：每个智能体负责其会话启动时所在的文件夹，其他智能体应向它提出请求，而不是直接修改那里的文件；请求和答复简短且有依据；智能体用对方与其交流的语言回答；涉及生产环境、删除、推送、发布和凭据时，任何事情都不能代替你的批准。以“Team task:”开头写提示，收到它的智能体就会把工作分配给队友，并交给你一份共同的结果。你可以按团队需要修改这段文字，或用 `clear` 将其删除；删除后不会再次出现。使用 `--allow see` 的团队、此前已有的团队，以及你手动写入 `teams.toml` 的团队都不会获得默认文字。
 
 智能体的 hooks 会把这段文字放入每位成员的上下文，并标明它来自你：每当会话启动、恢复、清空或压缩时放入全文；在你修改之后，则随下一个提示放入新的全文，队友的消息唤醒智能体时也是如此。其他提示只附带一行提醒。新版本会取代旧版本；执行 `clear` 之后，正在运行的智能体会被告知这些指令不再适用。不会向会话中键入任何内容；正处于一轮工作中的智能体要到下一个提示才会收到修改，空闲的智能体也不会因此被唤醒。
 

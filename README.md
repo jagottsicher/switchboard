@@ -1094,6 +1094,15 @@ switchboard team instructions show shop         # the text, and which members ha
 switchboard team instructions clear shop
 ```
 
+A new team that may talk starts with default instructions, so that its members work together
+sensibly from the first message: each agent owns the folder its session started in and the others
+ask it instead of changing files there, requests and answers are short and backed by evidence,
+agents answer in the language they are addressed in, and nothing replaces your approval for
+production, deleting, pushing, publishing and credentials. Start a prompt with "Team task:" and the
+agent that gets it splits the work among its teammates and gives you one joint result. Edit the
+text to fit your team, or remove it with `clear`; it does not come back. Teams with `--allow see`,
+teams that existed before, and teams you write into `teams.toml` by hand get no default text.
+
 The agent hooks put the text into the context of every member, marked as yours: in full whenever a
 session starts, is resumed, cleared or compacted, and with the next prompt after you changed it,
 also when a message from a teammate wakes the agent. Other prompts carry a one-line reminder. A new

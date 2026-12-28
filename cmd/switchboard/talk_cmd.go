@@ -34,6 +34,9 @@ idle member is woken when a message arrives, unless the team has --no-wake.
 Members are screen session names without the PID, or patterns such as 'api-*', so a team also
 covers sessions started later under those names. Nothing is shared without a team.
 
+A new team that may talk starts with default instructions on how its members work together; see
+switchboard team instructions --help.
+
 Teams guard against mistakes and loops: messages are limited and logged, and
 switchboard talk pause stops all of it. They do not isolate agents from each other, which run as
 the same user and could pretend to be another session.`
@@ -99,9 +102,11 @@ func newTeamAddCmd() *cobra.Command {
 					return err
 				}
 			}
+			created := false
 			err := editTeams(func(t *talk.Teams) error {
 				i := slices.IndexFunc(t.Teams, func(x talk.Team) bool { return x.Name == name })
 				if i < 0 {
+					created = true
 					t.Teams = append(t.Teams, talk.Team{Name: name, Allow: allow})
 					i = len(t.Teams) - 1
 				}
@@ -124,7 +129,11 @@ func newTeamAddCmd() *cobra.Command {
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Team %s: %s\n", name, strings.Join(members, ", "))
 			fmt.Fprintln(cmd.OutOrStdout(), "The agents use it through switchboard mcp; see switchboard mcp install --help.")
-			return nil
+			// The default instructions are about messages, so a team that only sees gets none.
+			if !created || allow != "talk" {
+				return nil
+			}
+			return addDefaultInstructions(cmd.OutOrStdout(), name)
 		},
 	}
 	cmd.Flags().StringVar(&allow, "allow", "talk", "see (status, screen, history) or talk (also messages)")
