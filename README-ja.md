@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b532650fea2455ee8ca672c1faec002356b444df. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e2ffb5aab6b17e375fe958694199717eab817627. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -416,7 +416,7 @@ switchboard notifications test                  # send a test alert to the confi
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
-switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard team [add|rename|remove|list]       # teams of agents that see each other and talk
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
 switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
@@ -640,6 +640,7 @@ switchboard mcp install                            # agents get the tools to tal
 ```sh
 switchboard team                                   # list the teams
 switchboard team add watchers 'api-*' monitor --allow see
+switchboard team rename shop store                 # keeps members, settings and instructions
 switchboard team remove shop web-shop              # one member
 switchboard team remove shop                       # the whole team
 ```
@@ -655,6 +656,8 @@ switchboard team remove shop                       # the whole team
 ╰│  web-shop    idle     9m    …         …
  ╰  checkout    idle     22m   …         …
 ```
+
+色はチーム名から決まるため、チームの名前を変更すると色が変わることがあります。
 
 チームを共有するセッションは隣り合って並びます。これは通常の「ランク、次に経過時間」という順序の例外です。ブロックはその中で最も順位の高いメンバーの位置を取るため、待機中のセッション、または手で attach してから detach したばかりのセッションは、アイドル状態のチームメイトを一緒に引き上げます。メンバーを共有するチームは 1 つのブロックに統合されます。そうしないとどちらも隣り合わせを保てないからです。最大 4 つのチームまで同時に専用のレーンを持てます。それを超えるチームでも行自体はマークされますが、レーンの代わりに単純な `+` が付きます。`overview.group_by_host` は自身の順序を保ち、レーンを描くだけで再グループ化は行いません。`teams.toml` はポーリングのたびに読み直されるため、変更はオーバービューを再起動しなくても反映されます。
 
