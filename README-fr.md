@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e2ffb5aab6b17e375fe958694199717eab817627. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -125,7 +125,7 @@ par un agent. Voir [Chat](#chat).
   switchboard et sur d'autres hôtes.
 - **Surveiller plusieurs machines.** Les sessions sur d'autres hôtes que vous atteignez par ssh
   apparaissent dans la même vue d'ensemble et s'utilisent de la même manière.
-  `switchboard hosts install` configure un hôte en une seule étape.
+  `switchboard host install` configure un hôte en une seule étape.
 - **Faire collaborer les agents.** Les agents d'une équipe se voient, échangent messages et
   fichiers, et s'attendent mutuellement ; un agent inactif est réveillé lorsqu'un message lui
   arrive, y compris entre machines, où une clé qui ne sert que le relais suffit. Des limites, un
@@ -208,7 +208,7 @@ switchboard a seulement besoin que les agents soient dans des sessions screen.
 - **Fenêtres.** Une session peut avoir plusieurs fenêtres. Les agents qui signalent leur statut via
   des hooks signalent aussi leur fenêtre, et switchboard lit et saisit dans cette fenêtre. Sans
   hooks, il utilise la fenêtre 0 ; démarrez donc l'agent dans la première fenêtre ou utilisez `-w`
-  avec `peek`, `send` et `answer`.
+  avec `peek`, `type` et `answer`.
 - **screen imbriqué.** Si switchboard tourne dans screen, sa propre session est marquée `(here)` et
   on ne peut pas s'y attacher. Depuis une session attachée à partir de lui, vous revenez avec
   `Ctrl-a a d`, car le premier `Ctrl-a` va au screen extérieur.
@@ -418,7 +418,7 @@ en compte lorsque vous les relancez.
 Relancez-la après avoir déplacé switchboard vers un autre chemin, et chaque fois que ces fonctions
 cessent de marcher : les hooks contiennent le chemin absolu du binaire, et un outil qui réécrit le
 fichier de paramètres peut les supprimer. `switchboard hooks print` montre ce qui doit s'y trouver.
-Pour les autres hôtes, `switchboard hosts install` configure les hooks à votre place (voir
+Pour les autres hôtes, `switchboard host install` configure les hooks à votre place (voir
 [Plusieurs hôtes](#plusieurs-hôtes)).
 
 ### Nom court `swb`
@@ -499,7 +499,7 @@ pour l'écran. La vue d'ensemble se rafraîchit toutes les deux secondes.
 | `tab`/`shift+tab` | Passer à l'agent suivant ou précédent qui vous attend, sur n'importe quel hôte |
 | `enter` | S'attacher avec `screen -x` ; se détacher avec `Ctrl-a d` pour revenir à la vue d'ensemble |
 | `PgUp`/`PgDn` | Faire défiler l'écran de la session sélectionnée vers son historique, puis de nouveau vers l'avant ; `esc` revient à l'écran en direct |
-| `s` | Saisir une ligne et l'envoyer à la session sélectionnée avec Entrée ; une ligne vide n'envoie qu'Entrée. Tant que l'agent affiche un dialogue que switchboard sait lire (ceux de Claude Code), rien n'est envoyé, et le `s` suivant propose à nouveau la ligne (`switchboard send` refuse aussi, sauf avec `--force`) |
+| `s` | Saisir une ligne et l'envoyer à la session sélectionnée avec Entrée ; une ligne vide n'envoie qu'Entrée. Tant que l'agent affiche un dialogue que switchboard sait lire (ceux de Claude Code), rien n'est envoyé, et le `s` suivant propose à nouveau la ligne (`switchboard type` refuse aussi, sauf avec `--force`) |
 | `M` | Désactiver le suivi de la souris de la session sélectionnée, ou le réactiver (voir ci-dessous) |
 | `h` | Afficher l'historique de l'agent sélectionné à la place de son écran, et inversement |
 | `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |
@@ -539,7 +539,7 @@ attachez-vous pour vérifier.
 
 **Téléverser un fichier.** Un chemin vers un fichier existant — déposé sur le terminal, collé
 depuis le presse-papiers, ou simplement présent dans la ligne que vous tapez avec `s` ou
-`switchboard send` — est téléversé dans le répertoire de travail de la session sélectionnée avant
+`switchboard type` — est téléversé dans le répertoire de travail de la session sélectionnée avant
 l'envoi, et son chemin dans le texte est remplacé par celui du fichier téléversé ; un dépôt
 directement sur la liste, sans ouvrir `s`, le téléverse immédiatement sans rien taper ni envoyer.
 Cela fonctionne avec n'importe quel fichier, pas seulement des images, quel que soit l'échappement
@@ -556,7 +556,7 @@ téléversé arrive comme un fichier non suivi dans un dépôt git ; un agent qu
 quelque chose comme `git add -A` là-bas peut le committer sans le vouloir. Cela s'applique aussi à
 un chemin qui se trouve être valide sur l'hôte distant également — le même dépôt cloné au même
 endroit sur les deux machines, par exemple — : la copie locale est alors téléversée et le message
-pointe vers celle-ci au lieu de celle déjà présente ; `switchboard send --no-upload` envoie le
+pointe vers celle-ci au lieu de celle déjà présente ; `switchboard type --no-upload` saisit le
 texte exactement tel qu'il est, sans réécrire aucun chemin.
 
 `h` bascule la partie inférieure entre l'écran de la session sélectionnée et son historique, que
@@ -724,9 +724,11 @@ mais pas quels fichiers ont changé ni où se trouve le dépôt.
 ## Commandes
 
 ```sh
-switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
+switchboard list [-a] [--json] [--all|--on HOST]  # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard type SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard tell SESSION "text" [--file F]      # send a message to the inbox of an agent
+switchboard tell --team TEAM "text" [--file F]  # the same to all running members of a team
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -735,27 +737,29 @@ switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that 
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
-switchboard hosts check                         # check the configured hosts
-switchboard hosts install HOST                  # install switchboard and its hooks on a host
-switchboard team [add|rename|remove|list]       # teams of agents that see each other and talk
+switchboard host check                          # check the configured hosts
+switchboard host install HOST                   # install switchboard and its hooks on a host
+switchboard team create TEAM SESSION...         # a team of agents that see each other and talk
+switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
+switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
-switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
+switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
-switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
-switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
-switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
+switchboard share SESSION --with GUEST [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION --from GUEST        # take a share back; --all takes it back from everyone
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
 switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
-switchboard chat clear ROOM                     # hide the messages of a room from yourself
-switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat hide ROOM                      # hide the messages of a room from yourself
+switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION` est l'identifiant screen complet (`12345.name`), le PID ou un nom de session unique. Pour
-une session sur un hôte configuré, placez le nom de l'hôte devant : `HOST:SESSION`. `peek`, `send`
+une session sur un hôte configuré, placez le nom de l'hôte devant : `HOST:SESSION`. `peek`, `type`
 et `answer` utilisent la fenêtre signalée par un agent, sauf si `-w` est indiqué.
 
 `answer` sans choix affiche la question et les choix du dialogue. Avec un choix, il sélectionne le
@@ -785,7 +789,7 @@ Les commandes se terminent avec l'un de ces codes de sortie, afin que les script
 | `1` | La commande a échoué. |
 | `2` | Arguments ou options incorrects. |
 | `3` | Un hôte n'a pas pu être joint. |
-| `4` | Une partie du travail a été faite et le reste a échoué, comme l'indiquent les messages sur stderr ; par exemple, `list --all` a affiché les hôtes qui ont répondu. |
+| `4` | Une partie du travail a été faite et le reste a échoué, comme l'indiquent les messages sur stderr ; par exemple, `list --all` a affiché les hôtes qui ont répondu, ou `tell --team` n'a atteint que certains membres. |
 
 Les commandes appelées par les agents, `hook`, `statusline` et `mcp`, gardent leurs propres codes, car un agent
 interprète certains d'entre eux comme une décision.
@@ -845,7 +849,7 @@ lorsqu'il attend une saisie ; switchboard apprend donc seulement qu'il est inact
 aider travailler ni demander une confirmation. Codex signale aussi ses limites d'utilisation (voir
 [Limites d'utilisation](#limites-dutilisation)). La détection à l'écran et la réponse aux dialogues
 par libellé ne sont pour l'instant disponibles que pour Claude Code ; pour les autres agents,
-attachez-vous ou utilisez `send`. L'intégration avec Codex, Gemini CLI, Qwen Code, GitHub Copilot
+attachez-vous ou utilisez `type`. L'intégration avec Codex, Gemini CLI, Qwen Code, GitHub Copilot
 CLI et aider suit leur documentation et n'a pas encore été essayée avec chacun d'eux en
 fonctionnement.
 
@@ -1042,7 +1046,7 @@ binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to s
 Le moyen le plus rapide de configurer un hôte est une seule commande sur votre machine :
 
 ```sh
-switchboard hosts install agents
+switchboard host install agents
 ```
 
 Elle détermine la plateforme de l'hôte avec `uname -sm` via ssh. Si c'est la même que la vôtre,
@@ -1067,9 +1071,9 @@ Pour configurer un hôte à la main à la place :
    dans `/usr/bin`, qui y figure toujours.
 3. Exécutez-y `switchboard hooks install`, afin que les agents de cet hôte signalent leur statut.
 
-Vérifiez ensuite la configuration avec `switchboard hosts check`. La vue d'ensemble affiche les
+Vérifiez ensuite la configuration avec `switchboard host check`. La vue d'ensemble affiche les
 sessions de tous les hôtes ensemble ; `list --all` fait de même en ligne de commande, et
-`list --host NAME` affiche un seul hôte. Si switchboard y tourne sous un autre utilisateur que sur
+`list --on NAME` affiche un seul hôte. Si switchboard y tourne sous un autre utilisateur que sur
 votre machine, la vue d'ensemble affiche ses sessions sous la forme `user@host:SESSION`, par
 exemple `deploy@ci:4711.api-claude`, afin que l'on voie clairement à qui elles appartiennent. Ce
 n'est qu'un affichage ; désignez-les comme avant par `ci:4711.api-claude`.
@@ -1092,7 +1096,7 @@ un agent bloqué sur une question interroge celui qui a écrit le code. switchbo
 relation, réveille celui à qui un message est destiné, et garde le tout sous votre contrôle.
 
 ```sh
-switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard team create shop api-gateway web-shop  # these two may see each other and talk
 switchboard hooks install                          # agents report, and idle ones can be woken
 switchboard mcp install                            # agents get the tools to talk
 ```
@@ -1125,10 +1129,11 @@ démarrerez plus tard sous ces noms.
 
 ```sh
 switchboard team                                   # list the teams
-switchboard team add watchers 'api-*' monitor --allow see
+switchboard team create watchers 'api-*' monitor --allow see
+switchboard team add checkout --to shop            # one more member
+switchboard team remove checkout --from shop       # and out again
 switchboard team rename shop store                 # keeps members, settings and instructions
-switchboard team remove shop web-shop              # one member
-switchboard team remove shop                       # the whole team
+switchboard team delete store                      # the whole team, with its instructions
 ```
 
 Les équipes sont conservées dans `~/.config/switchboard/teams.toml`, qui doit vous appartenir et ne
@@ -1250,9 +1255,10 @@ comme à n'importe quel autre dialogue.
   16 Ko par message, 8 fichiers et 25 Mo par message.
 - `switchboard talk pause` arrête d'un coup tous les messages et tous les réveils, et la vue
   d'ensemble affiche « talk paused » jusqu'à `switchboard talk resume`.
-- `switchboard talk send SESSION "text"`, `talk inbox` et `talk log` font la même chose que les
+- `switchboard tell SESSION "text"`, `talk inbox` et `talk log` font la même chose que les
   outils, depuis un shell ; les messages envoyés depuis un shell hors de toute session sont marqués
-  comme tels.
+  comme tels. `switchboard tell --team TEAM "text"` écrit à tous les membres de l'équipe en cours
+  d'exécution, sauf à l'expéditeur.
 
 ### Configurer un agent
 
@@ -1273,7 +1279,7 @@ Les équipes peuvent s'étendre sur les [hôtes](#plusieurs-hôtes) que switchbo
 une session d'un autre hôte par `HOST:SESSION`, avec le nom d'hôte de la configuration :
 
 ```sh
-switchboard team add release api-gateway build:'web-*' --allow talk
+switchboard team create release api-gateway build:'web-*' --allow talk
 ```
 
 Les messages entre hôtes passent par un relais sur la machine qui atteint tous les hôtes, en
@@ -1363,8 +1369,8 @@ relay_only = true
 ```
 
 Un hôte réservé au relais participe au relais, mais ses sessions n'apparaissent ni dans la vue
-d'ensemble ni dans `list`, et `peek`, `send` et `attach` le refusent. Sa connexion ssh est séparée de
-celle d'une connexion complète au même compte. `switchboard hosts check` l'indique comme relay only.
+d'ensemble ni dans `list`, et `peek`, `type` et `attach` le refusent. Sa connexion ssh est séparée de
+celle d'une connexion complète au même compte. `switchboard host check` l'indique comme relay only.
 
 Ce qui passe quand même est ce dont le relais a besoin : les noms, le statut, le message en cours et
 le répertoire des agents qui s'y trouvent, ainsi que les messages et fichiers échangés avec eux.
@@ -1393,14 +1399,14 @@ d'ensemble, qui ne leur montre rien d'autre que les sessions que vous avez parta
 n'obtiennent aucun shell, et le sshd du système n'intervient pas.
 
 ```sh
-switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
-switchboard share payments-api anna --allow send    # what Anna may see and do
-switchboard serve --ssh                             # the server, on port 2222
+switchboard guest add anna anna_ed25519.pub              # a public key; or: --github GITHUB-USER
+switchboard share payments-api --with anna --allow send  # what Anna may see and do
+switchboard serve --ssh                                  # the server, on port 2222
 ```
 
 Anna se connecte ensuite avec `ssh -p 2222 your-machine`. Le nom d'utilisateur n'a pas
 d'importance. À la première connexion, ssh affiche l'empreinte de la clé d'hôte du serveur ;
-`serve --ssh` et `switchboard guests` l'affichent aussi ; communiquez-la donc à Anna par un autre
+`serve --ssh` et `switchboard guest` l'affichent aussi ; communiquez-la donc à Anna par un autre
 canal pour qu'elle la compare.
 
 ![La vue d'ensemble de l'invitée anna : uniquement la session partagée avec elle, à laquelle elle peut répondre](docs/images/guest.svg)
@@ -1424,8 +1430,8 @@ peuvent pas démarrer d'agents.
 
 Les modifications s'appliquent immédiatement, y compris aux invités connectés : `switchboard
 unshare` leur masque la session, un invité qui perd le droit de s'attacher est détaché (la session
-continue de tourner), et `switchboard guests remove` déconnecte l'invité. Votre vue d'ensemble
-indique dans son titre qui est connecté et quelle session il regarde ; `switchboard guests` liste
+continue de tourner), et `switchboard guest remove` déconnecte l'invité. Votre vue d'ensemble
+indique dans son titre qui est connecté et quelle session il regarde ; `switchboard guest` liste
 les invités, leurs partages et leurs connexions.
 
 ### Atteindre le serveur
@@ -1483,7 +1489,7 @@ propre groupe est accepté) ; sinon, le serveur le refuse et ne laisse entrer pe
 
 ### Ce qui est journalisé et refusé
 
-`switchboard guests log` montre ce que les invités ont fait : connexions, chaque texte envoyé,
+`switchboard guest log` montre ce que les invités ont fait : connexions, chaque texte envoyé,
 chaque réponse, chaque attachement et détachement, et les tentatives refusées, y compris les
 connexions avec des clés inconnues. Le journal est `guests.jsonl` dans le répertoire d'état. Il
 contient aussi chaque message qu'un invité écrit dans le [chat](#chat).
@@ -1520,10 +1526,10 @@ le lisent pas.
   dialogue.
 - Une ligne qui commence par `/` est une commande et n'est pas envoyée ; `tab` complète son nom, et
   `//` envoie une ligne qui commence par `/`. Tout le monde peut utiliser `/help`, qui liste les
-  commandes, `/clear`, qui masque pour vous les messages du salon alors que les autres les voient
+  commandes, `/hide`, qui masque pour vous les messages du salon alors que les autres les voient
   toujours, `/who`, qui liste les personnes autorisées à lire le salon et celles qui sont en
-  ligne, et `/exit`, qui ferme le chat comme `esc`. Vous seul, le propriétaire, pouvez utiliser `/reset`, qui efface le salon et ses fichiers
-  pour tout le monde après un second `/reset` et laisse une note indiquant que vous l'avez fait,
+  ligne, et `/exit`, qui ferme le chat comme `esc`. Vous seul, le propriétaire, pouvez utiliser `/wipe`, qui efface le salon et ses fichiers
+  pour tout le monde après un second `/wipe` et laisse une note indiquant que vous l'avez fait,
   `/file PATH`, qui partage un fichier, et `/save [NAME]`, qui enregistre un fichier partagé, le
   plus récent sans `NAME`, dans le répertoire de la vue d'ensemble.
 - `C` ouvre les salons directs : vous avec chaque invité, un invité avec vous. `tab` choisit la
@@ -1543,9 +1549,9 @@ En ligne de commande, `switchboard chat` liste les salons avec le nombre de mess
 `chat ROOM` affiche un salon (une session, ou `@NAME` pour un salon direct) et `chat post` y écrit.
 `chat send-file` partage un fichier de 25 Mo au plus, que les lecteurs voient avec son nom et sa
 taille ; `chat save ID` le copie dans un de vos répertoires et n'écrase jamais un fichier. Les
-invités ne peuvent pas encore télécharger de fichiers. `chat clear`, `chat reset` (qui demande
+invités ne peuvent pas encore télécharger de fichiers. `chat hide`, `chat wipe` (qui demande
 d'abord confirmation, sauf avec `--yes`) et `chat who` font ce que font les commandes du même nom.
-Chaque réinitialisation figure dans le journal des invités.
+Chaque effacement figure dans le journal des invités.
 
 Les messages sont conservés dans `chat/` dans le répertoire d'état, jusqu'à 1000 par salon pendant
 30 jours. Les messages plus anciens ne sont plus affichés et sont supprimés du fichier lorsque
@@ -1574,7 +1580,7 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
   caractères de dessin de cadres et les autres symboles hors Latin-1 y sont altérés. L'écran en
   direct de la vue d'ensemble est lu avec ses couleurs d'une autre manière et les affiche
   correctement.
-- `send` échappe les caractères que screen interprète (`\`, `^`, `$`) et découpe les textes longs
+- `type` échappe les caractères que screen interprète (`\`, `^`, `$`) et découpe les textes longs
   en morceaux, car screen ignore silencieusement les arguments de `stuff` de plus d'environ
   760 octets.
 - Les limites d'utilisation proviennent de Claude Code avec un compte avec abonnement, de Codex via
@@ -1618,7 +1624,7 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
   été essayée avec eux en fonctionnement.
 - Un agent attend du courrier pendant 23 heures après son dernier tour ; au-delà, un message attend
   le tour suivant de l'agent.
-- `hosts install` associe `uname -sm` à une plateforme. NetBSD sur ARM 64 bits renvoie `evbarm` et
+- `host install` associe `uname -sm` à une plateforme. NetBSD sur ARM 64 bits renvoie `evbarm` et
   FreeBSD sur ARMv7 renvoie `arm` ; pour ceux-ci, il indique qu'il ne connaît pas l'architecture.
   Installez-y switchboard depuis l'archive de la version publiée.
 - Un hardcopy n'est lu en UTF-8 que s'il est entièrement en UTF-8 valide. Un seul autre octet à

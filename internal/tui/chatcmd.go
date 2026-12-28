@@ -15,7 +15,7 @@ import (
 )
 
 // A line typed into the chat that starts with "/" is a command and is never sent; "//" sends
-// the line with one "/" less. Commands that reach beyond the chat (files, clearing a room for
+// the line with one "/" less. Commands that reach beyond the chat (files, wiping a room for
 // everyone) are for the owner only: the overview of a guest runs as the owner's user, so a
 // guest must never name a path or remove what others wrote.
 
@@ -27,10 +27,10 @@ type chatCommand struct {
 
 var chatCommands = []chatCommand{
 	{name: "help", help: "show these commands"},
-	{name: "clear", help: "hide the messages from you; the others still see them"},
+	{name: "hide", help: "hide the messages from you; the others still see them"},
 	{name: "who", help: "list who may read this room"},
 	{name: "exit", help: "close the chat, as esc does"},
-	{name: "reset", help: "clear the room and its files for everyone", owner: true},
+	{name: "wipe", help: "remove the messages and files of the room for everyone", owner: true},
 	{name: "file", args: "PATH", help: "share a file", owner: true},
 	{name: "save", args: "[NAME]", help: "save a shared file, the newest without NAME, in this directory", owner: true},
 }
@@ -49,7 +49,7 @@ var chatViewers = func() (func(session string) []string, error) {
 	return f.Viewers, nil
 }
 
-// chatAudit records in the guest log that the owner me cleared room for everyone. Swappable
+// chatAudit records in the guest log that the owner me wiped room for everyone. Swappable
 // for tests.
 var chatAudit = func(room, me string) {
 	if dir, err := state.DefaultDir(); err == nil {
@@ -108,8 +108,8 @@ func (m Model) chatRun(line string) (tea.Model, tea.Cmd) {
 		m.setStatus("There is no room here.", true)
 		return m, nil
 	}
-	if name != "reset" {
-		m.chat.confirmReset = ""
+	if name != "wipe" {
+		m.chat.confirmWipe = ""
 	}
 	done := func(m Model, cmd tea.Cmd) (tea.Model, tea.Cmd) {
 		m.chat.input.Reset()
@@ -126,10 +126,10 @@ func (m Model) chatRun(line string) (tea.Model, tea.Cmd) {
 		lines = append(lines, fmt.Sprintf("/%-13s %s", "/TEXT", "send TEXT starting with /"))
 		m.chat.notice = lines
 		return done(m, nil)
-	case "clear":
+	case "hide":
 		return done(m, func() tea.Msg {
 			return chatDoneMsg{room: room, err: store.Clear(me, room),
-				notice: []string{"Cleared for you; the others still see the messages."}}
+				notice: []string{"Hidden from you; the others still see the messages."}}
 		})
 	case "who":
 		online := map[string]bool{}
@@ -163,14 +163,14 @@ func (m Model) chatRun(line string) (tea.Model, tea.Cmd) {
 			}
 			return chatDoneMsg{room: room, notice: lines}
 		})
-	case "reset":
-		if m.chat.confirmReset != room {
-			m.chat.confirmReset = room
-			m.chat.notice = []string{"This clears the room and its files for everyone.",
-				"Enter /reset again to do it; anything else keeps the room."}
+	case "wipe":
+		if m.chat.confirmWipe != room {
+			m.chat.confirmWipe = room
+			m.chat.notice = []string{"This removes the messages and files of the room for everyone.",
+				"Enter /wipe again to do it; anything else keeps the room."}
 			return done(m, nil)
 		}
-		m.chat.confirmReset = ""
+		m.chat.confirmWipe = ""
 		return done(m, func() tea.Msg {
 			if _, err := store.Reset(room, me); err != nil {
 				return chatDoneMsg{room: room, err: err}
@@ -261,7 +261,7 @@ func (m *Model) chatDone(msg chatDoneMsg) tea.Cmd {
 	if msg.room == m.chatRoom() {
 		m.chat.notice = msg.notice
 	}
-	// Clearing writes no room file, so a reload must not wait for one to change.
+	// Hiding writes no room file, so a reload must not wait for one to change.
 	return m.chatLoad(true)
 }
 

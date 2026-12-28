@@ -4,6 +4,10 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -38,6 +42,102 @@ func TestUsageErrorsExitWithTwo(t *testing.T) {
 		if got := status(t, args...); got != exitUsage {
 			t.Errorf("%v: exit %d, want %d", args, got, exitUsage)
 		}
+	}
+}
+
+// snapshot returns the content of every file under dir.
+func snapshot(t *testing.T, dir string) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		files[p] = string(data)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+// Command lines of versions before 0.19, and ones with an empty name, as from an unset variable,
+// must fail and change nothing. Doing something else, or nothing with status 0, would go unnoticed
+// in a script.
+func TestOldAndIncompleteCommandsFail(t *testing.T) {
+	dir := isolate(t)
+	t.Setenv("STY", "")
+	keyFile := filepath.Join(dir, "anna.pub")
+	os.WriteFile(keyFile, []byte(pubKey(t, "anna")+"\n"), 0o600)
+	room := "s:41207.r"
+	must(t, "team", "create", "shop", "api", "web")
+	must(t, "guest", "add", "anna", keyFile)
+	must(t, "share", "api", "--with", "anna")
+	must(t, "chat", "post", room, "hello")
+
+	before := snapshot(t, dir)
+	for _, args := range [][]string{
+		// Old forms.
+		{"send", "api", "x"},
+		{"talk", "send", "api", "x"},
+		{"talk", "send", "api", "x", "--file", keyFile},
+		{"team", "add", "shop", "api"},
+		{"team", "add", "new", "api", "--allow", "see"},
+		{"team", "remove", "shop"},
+		{"team", "remove", "shop", "api"},
+		{"share", "api", "anna"},
+		{"share", "api", "anna", "--allow", "attach"},
+		{"unshare", "api"},
+		{"unshare", "api", "anna"},
+		{"guests"},
+		{"guests", "list"},
+		{"guests", "remove", "anna"},
+		{"hosts", "check"},
+		{"hosts", "install", "x"},
+		{"list", "--host", "x"},
+		{"restore", "--host", "x"},
+		{"chat", "clear", room},
+		{"chat", "reset", room},
+		{"chat", "reset", room, "--yes"},
+		// Unknown subcommands of commands that only group others.
+		{"talk", "nonsense"},
+		{"completion", "nonsense"},
+		{"host", "nonsense"},
+		{"hooks", "nonsense"},
+		{"notifications", "nonsense"},
+		{"team", "instructions", "nonsense"},
+		// Missing and empty names.
+		{"share", "api"},
+		{"share", "api", "--with", ""},
+		{"unshare", "api", "--from", ""},
+		{"unshare", "api", "--from", "anna,"},
+		{"unshare", "api", "--all=false"},
+		{"unshare", "api", "--from", "anna", "--all"},
+		{"list", "--on", ""},
+		{"restore", "--on", "", "--forget"},
+		{"team", "delete"},
+		{"team", "delete", "shop", "api"},
+		{"tell", "api"},
+		{"tell", "--team", "shop"},
+		{"tell", "api", "x", "--team", "shop"},
+		{"tell", "--team", "", "api", "x"},
+		{"tell", "--team", "", "x"},
+		{"team", "add", "db", "--to", ""},
+		{"team", "remove", "api", "--from", ""},
+		{"tell", "--team", "shop", "x", "--reply", "1"},
+	} {
+		if got := status(t, args...); got != exitUsage {
+			t.Errorf("%q: exit %d, want %d", args, got, exitUsage)
+		}
+		if after := snapshot(t, dir); !maps.Equal(before, after) {
+			t.Fatalf("%q changed files:\nbefore %v\nafter %v", args, before, after)
+		}
+	}
+	// A group command alone still shows its help.
+	if got := status(t, "talk"); got != 0 {
+		t.Errorf("talk: exit %d", got)
 	}
 }
 

@@ -2,7 +2,7 @@
 // switchboard (`switchboard serve --ssh`), and what they may do there.
 //
 // The guests and their shares are kept in $XDG_CONFIG_HOME/switchboard/guests.toml, which the
-// commands `switchboard guests` and `switchboard share` maintain:
+// commands `switchboard guest` and `switchboard share` maintain:
 //
 //	[[guest]]
 //	name = "anna"
@@ -262,7 +262,7 @@ func Load(path string) (*File, error) {
 }
 
 const header = "# Guests of the switchboard SSH server and what they may do.\n" +
-	"# Maintained by `switchboard guests` and `switchboard share`; see `switchboard guests --help`.\n\n"
+	"# Maintained by `switchboard guest` and `switchboard share`; see `switchboard guest --help`.\n\n"
 
 // Save validates f and writes it to path with mode 0600, replacing the file atomically.
 func Save(path string, f *File) error {

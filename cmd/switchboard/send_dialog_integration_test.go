@@ -62,14 +62,14 @@ func TestSendRefusesAnOpenDialog(t *testing.T) {
 		t.Fatal("the dialog was not detected")
 	}
 
-	_, err = run(t, "", "send", "dialogtest", "1")
+	_, err = run(t, "", "type", "dialogtest", "1")
 	if err == nil || !strings.Contains(err.Error(), "shows a dialog") {
 		t.Fatalf("send into a dialog: %v", err)
 	}
-	if _, err := run(t, "", "send", "dialogtest", "--no-enter", "x"); err != nil {
+	if _, err := run(t, "", "type", "dialogtest", "--no-enter", "x"); err != nil {
 		t.Fatalf("--no-enter: %v", err)
 	}
-	if _, err := run(t, "", "send", "dialogtest", "--force", "y"); err != nil {
+	if _, err := run(t, "", "type", "dialogtest", "--force", "y"); err != nil {
 		t.Fatalf("--force: %v", err)
 	}
 	for end := time.Now().Add(15 * time.Second); ; time.Sleep(100 * time.Millisecond) {

@@ -6,7 +6,7 @@
 #   systemctl --user enable --now switchboard-relay
 #
 # To keep it running while you are logged out: loginctl enable-linger
-# Teams across hosts: switchboard talk teams --help
+# Teams across hosts: switchboard team --help
 [Unit]
 Description=switchboard relay for agents on different hosts
 Documentation=https://github.com/jagottsicher/switchboard#agents-on-different-hosts

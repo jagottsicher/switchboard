@@ -114,7 +114,7 @@ Nothing in the chat is ever typed into a session or read by an agent. See [Chat]
   directory and under its old name, agents resuming their conversation, other commands typed into
   a new shell. This also works for sessions started without switchboard and on other hosts.
 - **Watch several machines.** Sessions on other hosts that you reach with ssh appear in the same
-  overview and can be used the same way. `switchboard hosts install` sets up a host in one step.
+  overview and can be used the same way. `switchboard host install` sets up a host in one step.
 - **Let agents work together.** Agents in a team see each other, exchange messages and files,
   and wait for each other; an idle agent is woken when a message arrives for it, also across
   machines, where a key that only serves the relay is enough. Limits, a log and a pause keep it
@@ -190,7 +190,7 @@ needs the agents in screen sessions.
 
 - **Windows.** A session can have several windows. Agents that report through hooks also report
   their window, and switchboard reads and types into that window. Without hooks it uses
-  window 0, so start the agent in the first window or use `-w` with `peek`, `send` and `answer`.
+  window 0, so start the agent in the first window or use `-w` with `peek`, `type` and `answer`.
 - **Nested screen.** If switchboard runs inside screen, its own session is marked `(here)` and
   cannot be attached. From a session attached out of it, you come back with `Ctrl-a a d`,
   because the first `Ctrl-a` goes to the outer screen.
@@ -386,7 +386,7 @@ that already run pick it up when you start them again.
 Run it again after moving switchboard to another path, and whenever these features stop working:
 the hooks contain the absolute path of the binary, and a tool that rewrites the settings file may
 drop them. `switchboard hooks print` shows what belongs there. For other hosts,
-`switchboard hosts install` sets up the hooks for you (see [Several hosts](#several-hosts)).
+`switchboard host install` sets up the hooks for you (see [Several hosts](#several-hosts)).
 
 ### Short name `swb`
 
@@ -462,7 +462,7 @@ screen. The overview refreshes every two seconds.
 | `tab`/`shift+tab` | Jump to the next or previous agent that waits for you, on any host |
 | `enter` | Attach with `screen -x`; detach with `Ctrl-a d` to come back to the overview |
 | `PgUp`/`PgDn` | Scroll the screen of the selected session back into its scrollback and forward again; `esc` returns to the live screen |
-| `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter. While the agent shows a dialog switchboard can read (those of Claude Code), nothing is sent, and the next `s` offers the line again (`switchboard send` refuses too, unless given `--force`) |
+| `s` | Type a line and send it to the selected session with Enter; an empty line sends only Enter. While the agent shows a dialog switchboard can read (those of Claude Code), nothing is sent, and the next `s` offers the line again (`switchboard type` refuses too, unless given `--force`) |
 | `M` | Switch the mouse tracking of the selected session off, or on again (see below) |
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
@@ -499,7 +499,7 @@ Text is never typed while a dialog could take it as a choice. If the agent does 
 time, or the field shows something else, switchboard stops and says so; attach to check.
 
 **Uploading a file.** A path to an existing file — dropped onto the terminal, pasted from the
-clipboard, or simply part of the line you type with `s` or `switchboard send` — is uploaded to the
+clipboard, or simply part of the line you type with `s` or `switchboard type` — is uploaded to the
 selected session's working directory before it is sent, and the path in the text is replaced with
 the uploaded one; a drop onto the list itself, without opening `s`, uploads it right away with
 nothing typed or sent. This works for any file, not only images, whatever quoting or escaping your
@@ -515,7 +515,7 @@ untracked file in a git working tree; an agent that later runs something like `g
 can commit it. This also catches a path that happens to be valid on the remote host too — the
 same repository checked out at the same place on both machines, say — uploading the local copy
 there and pointing the message at that instead of the one already on the remote host;
-`switchboard send --no-upload` sends the text exactly as given, with no path rewritten.
+`switchboard type --no-upload` types the text exactly as given, with no path rewritten.
 
 `h` switches the lower part between the screen of the selected session and its history, which
 `switchboard history` prints as well:
@@ -678,9 +678,11 @@ changed or where the repository is.
 ## Commands
 
 ```sh
-switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
+switchboard list [-a] [--json] [--all|--on HOST]  # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard type SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard tell SESSION "text" [--file F]      # send a message to the inbox of an agent
+switchboard tell --team TEAM "text" [--file F]  # the same to all running members of a team
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -689,27 +691,29 @@ switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that 
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
-switchboard hosts check                         # check the configured hosts
-switchboard hosts install HOST                  # install switchboard and its hooks on a host
-switchboard team [add|rename|remove|list]       # teams of agents that see each other and talk
+switchboard host check                          # check the configured hosts
+switchboard host install HOST                   # install switchboard and its hooks on a host
+switchboard team create TEAM SESSION...         # a team of agents that see each other and talk
+switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
+switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
-switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
+switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
-switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
-switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
-switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
+switchboard share SESSION --with GUEST [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION --from GUEST        # take a share back; --all takes it back from everyone
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
 switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
-switchboard chat clear ROOM                     # hide the messages of a room from yourself
-switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat hide ROOM                      # hide the messages of a room from yourself
+switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION` is the full screen ID (`12345.name`), the PID, or a unique session name. For a session
-on a configured host, put the host name in front: `HOST:SESSION`. `peek`, `send` and `answer` use
+on a configured host, put the host name in front: `HOST:SESSION`. `peek`, `type` and `answer` use
 the window an agent reported, unless `-w` is given.
 
 `answer` without a choice prints the question and the choices of the dialog. With a choice, it
@@ -738,7 +742,7 @@ The commands end with one of these exit statuses, so that scripts can tell the c
 | `1` | The command failed. |
 | `2` | Wrong arguments or flags. |
 | `3` | A host could not be reached. |
-| `4` | Part of the work was done and the rest failed, as the messages on stderr say; for example, `list --all` printed the hosts that answered. |
+| `4` | Part of the work was done and the rest failed, as the messages on stderr say; for example, `list --all` printed the hosts that answered, or `tell --team` reached only some members. |
 
 The commands that agents call, `hook`, `statusline` and `mcp`, keep their own statuses, since an agent
 reads some of them as a decision.
@@ -794,7 +798,7 @@ aider has no hooks, only a command it runs when it waits for input, so switchboa
 that it is idle; it does not see aider working or asking for confirmation. Codex reports its
 usage limits as well (see [Usage limits](#usage-limits)). The
 screen detection and answering dialogs by label are only available for Claude Code so far; for
-the other agents, attach or use `send`. The integration with Codex, Gemini CLI, Qwen Code,
+the other agents, attach or use `type`. The integration with Codex, Gemini CLI, Qwen Code,
 GitHub Copilot CLI and aider follows their documentation and has not yet been tried with each of
 them running.
 
@@ -976,7 +980,7 @@ binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to s
 The quickest way to set up a host is one command on your machine:
 
 ```sh
-switchboard hosts install agents
+switchboard host install agents
 ```
 
 It reads the platform of the host with `uname -sm` over ssh. If it is the same as yours, it copies
@@ -998,8 +1002,8 @@ To set up a host by hand instead:
    always in it.
 3. Run `switchboard hooks install` there, so the agents on that host report their status.
 
-Then check the setup with `switchboard hosts check`. The overview shows the sessions of all hosts
-together; `list --all` does the same on the command line, and `list --host NAME` shows one host.
+Then check the setup with `switchboard host check`. The overview shows the sessions of all hosts
+together; `list --all` does the same on the command line, and `list --on NAME` shows one host.
 If switchboard runs there as another user than on your machine, the overview shows its sessions
 as `user@host:SESSION`, for example `deploy@ci:4711.api-claude`, so that it is clear whose they
 are. That is only how they are shown; address them as `ci:4711.api-claude` as before.
@@ -1021,7 +1025,7 @@ question asks the one that wrote the code. switchboard connects them, wakes the 
 for, and keeps all of it under your control.
 
 ```sh
-switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard team create shop api-gateway web-shop  # these two may see each other and talk
 switchboard hooks install                          # agents report, and idle ones can be woken
 switchboard mcp install                            # agents get the tools to talk
 ```
@@ -1053,10 +1057,11 @@ patterns such as `'api-*'`, so a team also covers sessions you start later under
 
 ```sh
 switchboard team                                   # list the teams
-switchboard team add watchers 'api-*' monitor --allow see
+switchboard team create watchers 'api-*' monitor --allow see
+switchboard team add checkout --to shop            # one more member
+switchboard team remove checkout --from shop       # and out again
 switchboard team rename shop store                 # keeps members, settings and instructions
-switchboard team remove shop web-shop              # one member
-switchboard team remove shop                       # the whole team
+switchboard team delete store                      # the whole team, with its instructions
 ```
 
 Teams are kept in `~/.config/switchboard/teams.toml`, which must belong to you and must not be
@@ -1168,8 +1173,9 @@ prompt, which you can answer from the overview as any other dialog.
   per message.
 - `switchboard talk pause` stops all messages and all waking at once, and the overview shows
   "talk paused" until `switchboard talk resume`.
-- `switchboard talk send SESSION "text"`, `talk inbox` and `talk log` do the same as the tools,
-  from a shell; messages from a shell outside any session are marked as such.
+- `switchboard tell SESSION "text"`, `talk inbox` and `talk log` do the same as the tools,
+  from a shell; messages from a shell outside any session are marked as such. `switchboard tell --team TEAM "text"`
+  writes to every running member of a team, except the sender.
 
 ### Setting up an agent
 
@@ -1190,7 +1196,7 @@ Teams can span the [hosts](#several-hosts) switchboard knows. Name a session of 
 `HOST:SESSION`, with the host name from the configuration:
 
 ```sh
-switchboard team add release api-gateway build:'web-*' --allow talk
+switchboard team create release api-gateway build:'web-*' --allow talk
 ```
 
 Messages between hosts go through a relay on the machine that reaches all hosts, usually the one
@@ -1273,8 +1279,8 @@ relay_only = true
 ```
 
 A relay-only host takes part in the relay, but its sessions do not show in the overview or in
-`list`, and `peek`, `send` and `attach` refuse it. Its ssh connection is kept apart from that of a
-full login to the same account. `switchboard hosts check` reports it as relay only.
+`list`, and `peek`, `type` and `attach` refuse it. Its ssh connection is kept apart from that of a
+full login to the same account. `switchboard host check` reports it as relay only.
 
 What still crosses is what the relay needs: the names, status, current message and directory of the
 agents there, and the messages and files to and from them. With `--sessions`, only agents whose
@@ -1300,14 +1306,14 @@ land directly in the overview, which shows them nothing but the sessions you sha
 They get no shell, and the system sshd is not involved.
 
 ```sh
-switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
-switchboard share payments-api anna --allow send    # what Anna may see and do
-switchboard serve --ssh                             # the server, on port 2222
+switchboard guest add anna anna_ed25519.pub              # a public key; or: --github GITHUB-USER
+switchboard share payments-api --with anna --allow send  # what Anna may see and do
+switchboard serve --ssh                                  # the server, on port 2222
 ```
 
 Anna then connects with `ssh -p 2222 your-machine`. The user name does not matter. On the first
 connection, ssh shows the fingerprint of the server's host key; `serve --ssh` and
-`switchboard guests` show it too, so tell it to Anna on another channel to compare.
+`switchboard guest` show it too, so tell it to Anna on another channel to compare.
 
 ![The overview of the guest anna: only the session shared with her, which she can answer](docs/images/guest.svg)
 
@@ -1328,8 +1334,8 @@ those of your other hosts, and cannot start agents.
 
 Changes apply at once, also to guests who are connected: `switchboard unshare` hides the session
 from them, a guest who loses the right to attach is detached (the session keeps running), and
-`switchboard guests remove` disconnects the guest. Your overview shows in its title who is
-connected and which session they look at; `switchboard guests` lists the guests, their shares and
+`switchboard guest remove` disconnects the guest. Your overview shows in its title who is
+connected and which session they look at; `switchboard guest` lists the guests, their shares and
 their connections.
 
 ### Reaching the server
@@ -1385,7 +1391,7 @@ nobody in.
 
 ### What is logged and refused
 
-`switchboard guests log` shows what guests did: connections, every text sent, every answer, every
+`switchboard guest log` shows what guests did: connections, every text sent, every answer, every
 attach and detach, and attempts that were refused, including connections with unknown keys. The
 log is `guests.jsonl` in the state directory. It also holds every message a guest writes in the
 [chat](#chat).
@@ -1418,11 +1424,11 @@ only: nothing in it is typed into a session, and agents do not read it.
   another session and the chat follows it, and `esc` closes the chat. While the chat is open,
   every other key types, so a digit never answers a dialog.
 - A line that starts with `/` is a command and is not sent; `tab` completes its name, and `//`
-  sends a line that starts with `/`. Everyone can use `/help`, which lists the commands, `/clear`,
+  sends a line that starts with `/`. Everyone can use `/help`, which lists the commands, `/hide`,
   which hides the messages of the room from you while the others still see them, `/who`, which
   lists who may read the room and who of them is online, and `/exit`, which closes the chat as
   `esc` does. Only you, the owner, can use
-  `/reset`, which clears the room and its files for everyone after a second `/reset` and leaves a
+  `/wipe`, which clears the room and its files for everyone after a second `/wipe` and leaves a
   note that you did, `/file PATH`, which shares a file, and `/save [NAME]`, which saves a shared
   file, the newest one without `NAME`, into the directory of the overview.
 - `C` opens the direct rooms: you with each guest, a guest with you. `tab` picks the person.
@@ -1439,9 +1445,9 @@ be given the same name.
 On the command line, `switchboard chat` lists the rooms with unread counts, `chat ROOM` prints a
 room (a session, or `@NAME` for a direct room) and `chat post` writes. `chat send-file` shares a
 file of up to 25 MB, which readers see with its name and size; `chat save ID` copies it into a
-directory of yours and never overwrites a file. Guests cannot download files yet. `chat clear`,
-`chat reset` (which asks first, unless `--yes` is given) and `chat who` do what the commands of
-the same names do. Every reset is in the guest log.
+directory of yours and never overwrites a file. Guests cannot download files yet. `chat hide`,
+`chat wipe` (which asks first, unless `--yes` is given) and `chat who` do what the commands of
+the same names do. Every wipe is in the guest log.
 
 Messages are kept in `chat/` in the state directory, up to 1000 per room for 30 days. Older
 messages are no longer shown, and they are removed from the file when someone writes in the room.
@@ -1467,7 +1473,7 @@ machine; its rooms are not shared with other hosts.
   umlauts and other Latin-1 characters come out right, but box-drawing characters and other
   symbols outside Latin-1 are garbled there. The live screen in the overview is read with its
   colors in a different way and shows them correctly.
-- `send` escapes the characters screen interprets (`\`, `^`, `$`) and splits long text into
+- `type` escapes the characters screen interprets (`\`, `^`, `$`) and splits long text into
   chunks, because screen silently drops `stuff` arguments longer than about 760 bytes.
 - Usage limits come from Claude Code with a subscription account, from Codex through its session
   log, and from any other agent that reports them with `notify --limit`. Gemini CLI, Qwen Code, GitHub
@@ -1504,7 +1510,7 @@ machine; its rooms are not shared with other hosts.
   tried with them running.
 - An agent waits for mail for 23 hours after its last turn; after that, a message waits until the
   agent's next turn.
-- `hosts install` maps `uname -sm` to a platform. NetBSD on 64-bit ARM reports `evbarm` and
+- `host install` maps `uname -sm` to a platform. NetBSD on 64-bit ARM reports `evbarm` and
   FreeBSD on ARMv7 reports `arm`; for them, it says that it does not know the architecture.
   Install switchboard there from the release archive.
 - A hardcopy is read as UTF-8 only if all of it is valid UTF-8. A single other byte on the screen

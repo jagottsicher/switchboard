@@ -13,12 +13,12 @@ import (
 	"github.com/jagottsicher/switchboard/internal/host"
 )
 
-func newHostsCmd() *cobra.Command {
+func newHostCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "hosts",
+		Use:   "host",
 		Short: "Check the configured hosts and install switchboard on them",
 	}
-	cmd.AddCommand(newHostsInstallCmd())
+	cmd.AddCommand(newHostInstallCmd())
 	cmd.AddCommand(&cobra.Command{
 		Use:   "check",
 		Short: "Connect to every configured host and list its sessions",
@@ -79,7 +79,7 @@ func newHostsCmd() *cobra.Command {
 	return cmd
 }
 
-func newHostsInstallCmd() *cobra.Command {
+func newHostInstallCmd() *cobra.Command {
 	var noHooks, yes bool
 	cmd := &cobra.Command{
 		Use:   "install HOST [--no-hooks] [--yes]",
@@ -90,8 +90,8 @@ func newHostsInstallCmd() *cobra.Command {
 			"any host alias for ssh. The binary goes to the binary path configured for the host if\n" +
 			"it is a path, or else to " + host.DefaultInstallPath + ". Then it runs hooks install there,\n" +
 			"which asks before it changes the agent's settings.",
-		Example: "  switchboard hosts install agents\n" +
-			"  switchboard hosts install build01 --yes",
+		Example: "  switchboard host install agents\n" +
+			"  switchboard host install build01 --yes",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := config.Load()

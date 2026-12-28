@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e2ffb5aab6b17e375fe958694199717eab817627. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -105,7 +105,7 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
   시작되며, 에이전트는 대화를 이어 가고, 그 밖의 명령은 새 셸에 입력됩니다. switchboard 없이 시작한 세션과 다른
   호스트의 세션에서도 동작합니다.
 - **여러 머신을 지켜봅니다.** ssh로 접속할 수 있는 다른 호스트의 세션이 같은 개요 화면에 표시되며 같은 방식으로
-  사용할 수 있습니다. `switchboard hosts install`은 호스트 하나를 한 단계로 설정합니다.
+  사용할 수 있습니다. `switchboard host install`은 호스트 하나를 한 단계로 설정합니다.
 - **에이전트끼리 협업하게 합니다.** 한 팀에 속한 에이전트는 서로를 보고, 메시지와 파일을 주고받으며, 서로를
   기다립니다. 유휴 상태의 에이전트는 자신에게 메시지가 도착하면 깨어나며, 머신 사이에서도 마찬가지입니다. 이때는
   릴레이에만 쓰이는 키 하나로 충분합니다. 한도, 로그, 일시 중지 기능으로 이를 통제합니다. 각 팀은 고유한
@@ -176,7 +176,7 @@ screen 세션 안에 있기만 하면 됩니다.
 
 - **창.** 세션 하나에 여러 창이 있을 수 있습니다. 훅으로 보고하는 에이전트는 자신의 창도 함께 보고하며,
   switchboard는 그 창을 읽고 그 창에 입력합니다. 훅이 없으면 창 0을 사용하므로, 에이전트를 첫 번째 창에서
-  시작하거나 `peek`, `send`, `answer`에 `-w`를 사용하세요.
+  시작하거나 `peek`, `type`, `answer`에 `-w`를 사용하세요.
 - **중첩된 screen.** switchboard가 screen 안에서 실행되면 자신의 세션은 `(here)`로 표시되며 attach할 수
   없습니다. 그 안에서 attach한 세션에서 돌아오려면 `Ctrl-a a d`를 누릅니다. 첫 번째 `Ctrl-a`는 바깥쪽
   screen으로 가기 때문입니다.
@@ -366,7 +366,7 @@ Claude Code의 경우, 해당 섹션에 변수가 이미 없으면 `~/.claude/se
 switchboard를 다른 경로로 옮긴 뒤, 그리고 이 기능들이 작동하지 않을 때마다 다시 실행하세요. 훅에는
 바이너리의 절대 경로가 들어 있으며, 설정 파일을 다시 쓰는 도구가 훅을 지울 수 있습니다.
 `switchboard hooks print`는 거기에 들어가야 할 내용을 보여 줍니다. 다른 호스트에서는
-`switchboard hosts install`이 훅을 대신 설정합니다([여러 호스트](#여러-호스트) 참조).
+`switchboard host install`이 훅을 대신 설정합니다([여러 호스트](#여러-호스트) 참조).
 
 ### 짧은 이름 `swb`
 
@@ -432,7 +432,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `tab`/`shift+tab` | 여러분을 기다리는 다음 또는 이전 에이전트로 이동(호스트 무관) |
 | `enter` | `screen -x`로 attach. `Ctrl-a d`로 detach하면 개요 화면으로 돌아옵니다 |
 | `PgUp`/`PgDn` | 선택한 세션의 화면을 스크롤백으로 거슬러 올라가거나 다시 내려갑니다. `esc`는 실시간 화면으로 돌아갑니다 |
-| `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다. 에이전트가 switchboard가 읽을 수 있는 대화 상자(Claude Code의 대화 상자)를 표시하는 동안에는 아무것도 보내지 않으며, 다음 `s`가 그 줄을 다시 제시합니다(`switchboard send`도 `--force` 없이는 거부합니다) |
+| `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다. 에이전트가 switchboard가 읽을 수 있는 대화 상자(Claude Code의 대화 상자)를 표시하는 동안에는 아무것도 보내지 않으며, 다음 `s`가 그 줄을 다시 제시합니다(`switchboard type`도 `--force` 없이는 거부합니다) |
 | `M` | 선택한 세션의 마우스 추적을 끄거나 다시 켭니다(아래 참고) |
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
@@ -467,7 +467,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 대화 상자가 텍스트를 선택지로 받아들일 수 있는 동안에는 절대 텍스트를 입력하지 않습니다. 에이전트가 제때 준비되지
 않거나 필드에 다른 내용이 표시되면 switchboard는 중단하고 그 사실을 알려 줍니다. attach해서 확인하세요.
 
-**파일 업로드하기.** 터미널에 드롭했거나, 클립보드에서 붙여넣었거나, `s`나 `switchboard send`로 입력하는
+**파일 업로드하기.** 터미널에 드롭했거나, 클립보드에서 붙여넣었거나, `s`나 `switchboard type`로 입력하는
 줄 안에 들어 있는, 존재하는 파일의 경로는 전송되기 전에 선택한 세션의 작업 디렉터리로 업로드되고, 텍스트 안의
 경로는 업로드된 경로로 바뀝니다. `s`를 열지 않고 목록에 바로 드롭하면 아무것도 입력하거나 전송하지 않고 즉시
 업로드합니다. 이미지뿐 아니라 어떤 파일에도 적용되며, 터미널이 어떤 식으로 인용부호를 붙이거나 이스케이프하든
@@ -481,8 +481,8 @@ switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원�
 남으므로, 나중에 그곳에서 `git add -A` 같은 것을 실행하는 에이전트가 의도치 않게 커밋할 수 있습니다.
 원격 호스트에서도 마찬가지로 유효한 경로—예를 들어 두 머신에 같은 위치로 클론된 같은 저장소—에도 이
 규칙이 적용되어, 로컬 복사본이 그곳에 업로드되고 메시지는 이미 그곳에 있는 파일이 아니라 이 업로드된
-파일을 가리키게 됩니다. `switchboard send --no-upload`는 어떤 경로도 바꾸지 않고 텍스트를 그대로
-전송합니다.
+파일을 가리키게 됩니다. `switchboard type --no-upload`는 어떤 경로도 바꾸지 않고 텍스트를 그대로
+입력합니다.
 
 `h`는 아래쪽 영역을 선택한 세션의 화면과 이력 사이에서 전환합니다. 이력은 `switchboard history`로도 출력할 수
 있습니다.
@@ -618,9 +618,11 @@ switchboard는 디렉터리마다 최대 10초에 한 번만 git을 읽고, fetc
 ## 명령어
 
 ```sh
-switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
+switchboard list [-a] [--json] [--all|--on HOST]  # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard type SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard tell SESSION "text" [--file F]      # send a message to the inbox of an agent
+switchboard tell --team TEAM "text" [--file F]  # the same to all running members of a team
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -629,27 +631,29 @@ switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that 
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
-switchboard hosts check                         # check the configured hosts
-switchboard hosts install HOST                  # install switchboard and its hooks on a host
-switchboard team [add|rename|remove|list]       # teams of agents that see each other and talk
+switchboard host check                          # check the configured hosts
+switchboard host install HOST                   # install switchboard and its hooks on a host
+switchboard team create TEAM SESSION...         # a team of agents that see each other and talk
+switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
+switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
-switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
+switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
-switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
-switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
-switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
+switchboard share SESSION --with GUEST [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION --from GUEST        # take a share back; --all takes it back from everyone
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
 switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
-switchboard chat clear ROOM                     # hide the messages of a room from yourself
-switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat hide ROOM                      # hide the messages of a room from yourself
+switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION`은 전체 screen ID(`12345.name`), PID, 또는 고유한 세션 이름입니다. 설정된 호스트의 세션이라면 앞에
-호스트 이름을 붙입니다: `HOST:SESSION`. `peek`, `send`, `answer`는 `-w`를 지정하지 않으면 에이전트가 보고한
+호스트 이름을 붙입니다: `HOST:SESSION`. `peek`, `type`, `answer`는 `-w`를 지정하지 않으면 에이전트가 보고한
 창을 사용합니다.
 
 선택지 없이 `answer`를 실행하면 대화 상자의 질문과 선택지를 출력합니다. 선택지를 지정하면 대소문자와 관계없이
@@ -677,7 +681,7 @@ switchboard chat who ROOM                       # who may read a room
 | `1` | 명령이 실패했습니다. |
 | `2` | 인수나 플래그가 잘못되었습니다. |
 | `3` | 호스트에 연결할 수 없습니다. |
-| `4` | 작업의 일부는 완료되었고 나머지는 실패했습니다. 자세한 내용은 stderr의 메시지를 참고하세요. 예를 들어 `list --all`이 응답한 호스트만 출력한 경우입니다. |
+| `4` | 작업의 일부는 완료되었고 나머지는 실패했습니다. 자세한 내용은 stderr의 메시지를 참고하세요. 예를 들어 `list --all`이 응답한 호스트만 출력했거나 `tell --team`이 일부 구성원에게만 전달된 경우입니다. |
 
 에이전트가 호출하는 명령인 `hook`, `statusline`, `mcp`는 고유한 종료 상태를 유지합니다. 에이전트가 그중 일부를
 결정으로 해석하기 때문입니다.
@@ -727,7 +731,7 @@ Codex는 새로 추가되거나 바뀐 훅을 신뢰하기 전까지 아무 말 
 aider에는 훅이 없고 입력을 기다릴 때 실행하는 명령만 있으므로, switchboard는 aider가 유휴 상태라는 것만 알 수
 있습니다. aider가 작업 중이거나 확인을 요청하는 것은 보지 못합니다. Codex는 사용량 한도도 보고합니다
 ([사용량 한도](#사용량-한도) 참고). 화면 감지와 레이블로 대화 상자에 응답하는 기능은 아직 Claude Code에서만
-사용할 수 있습니다. 다른 에이전트에서는 attach하거나 `send`를 사용하세요. Codex, Gemini CLI, Qwen Code,
+사용할 수 있습니다. 다른 에이전트에서는 attach하거나 `type`을 사용하세요. Codex, Gemini CLI, Qwen Code,
 GitHub Copilot CLI, aider와의 연동은 각 도구의 문서를 따랐으며, 아직 각각을 실제로 실행한 상태에서 시험해
 보지는 않았습니다.
 
@@ -894,7 +898,7 @@ binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to s
 호스트를 설정하는 가장 빠른 방법은 여러분의 머신에서 명령 하나를 실행하는 것입니다.
 
 ```sh
-switchboard hosts install agents
+switchboard host install agents
 ```
 
 이 명령은 ssh로 `uname -sm`을 실행해 호스트의 플랫폼을 읽습니다. 여러분의 플랫폼과 같으면 여러분의 switchboard를
@@ -915,8 +919,8 @@ switchboard hosts install agents
    항상 포함되어 있습니다.
 3. 그 호스트의 에이전트가 상태를 보고하도록 그곳에서 `switchboard hooks install`을 실행합니다.
 
-그런 다음 `switchboard hosts check`로 설정을 확인하세요. 개요 화면은 모든 호스트의 세션을 함께 보여 줍니다.
-명령줄에서는 `list --all`이 같은 일을 하고, `list --host NAME`은 호스트 하나만 보여 줍니다.
+그런 다음 `switchboard host check`로 설정을 확인하세요. 개요 화면은 모든 호스트의 세션을 함께 보여 줍니다.
+명령줄에서는 `list --all`이 같은 일을 하고, `list --on NAME`은 호스트 하나만 보여 줍니다.
 그곳에서 switchboard가 여러분의 머신과 다른 사용자로 실행되면, 누구의 세션인지 분명히 알 수 있도록 개요 화면은
 그 세션을 `user@host:SESSION` 형식으로, 예를 들어 `deploy@ci:4711.api-claude`처럼 표시합니다. 이는 표시
 방식일 뿐이며, 지정할 때는 전과 같이 `ci:4711.api-claude`를 사용합니다.
@@ -935,7 +939,7 @@ switchboard는 호스트 별칭만 넘겨 시스템 `ssh`를 실행하므로, `~
 switchboard는 이들을 연결하고, 메시지를 받을 에이전트를 깨우며, 이 모든 것을 여러분의 통제 아래 둡니다.
 
 ```sh
-switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard team create shop api-gateway web-shop  # these two may see each other and talk
 switchboard hooks install                          # agents report, and idle ones can be woken
 switchboard mcp install                            # agents get the tools to talk
 ```
@@ -966,10 +970,11 @@ switchboard mcp install                            # agents get the tools to tal
 
 ```sh
 switchboard team                                   # list the teams
-switchboard team add watchers 'api-*' monitor --allow see
+switchboard team create watchers 'api-*' monitor --allow see
+switchboard team add checkout --to shop            # one more member
+switchboard team remove checkout --from shop       # and out again
 switchboard team rename shop store                 # keeps members, settings and instructions
-switchboard team remove shop web-shop              # one member
-switchboard team remove shop                       # the whole team
+switchboard team delete store                      # the whole team, with its instructions
 ```
 
 팀은 `~/.config/switchboard/teams.toml`에 보관되며, 이 파일은 여러분 소유여야 하고 다른 사용자가 쓸 수 없어야
@@ -1069,8 +1074,9 @@ Gemini CLI, Qwen Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없�
   30개, 에이전트마다 1시간에 깨우기 20번, 메시지당 16 KB, 메시지당 파일 8개와 25 MB입니다.
 - `switchboard talk pause`는 모든 메시지와 모든 깨우기를 즉시 멈추며, 개요 화면은 `switchboard talk resume`을
   실행할 때까지 "talk paused"를 표시합니다.
-- `switchboard talk send SESSION "text"`, `talk inbox`, `talk log`는 셸에서 도구와 같은 일을 합니다. 어떤
-  세션에도 속하지 않은 셸에서 보낸 메시지는 그렇다고 표시됩니다.
+- `switchboard tell SESSION "text"`, `talk inbox`, `talk log`는 셸에서 도구와 같은 일을 합니다. 어떤
+  세션에도 속하지 않은 셸에서 보낸 메시지는 그렇다고 표시됩니다. `switchboard tell --team TEAM "text"`는
+  보낸 쪽을 제외하고 실행 중인 모든 팀 구성원에게 메시지를 보냅니다.
 
 ### 에이전트 설정
 
@@ -1091,7 +1097,7 @@ Gemini CLI, Qwen Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없�
 호스트 이름을 붙여 `HOST:SESSION`으로 지정합니다.
 
 ```sh
-switchboard team add release api-gateway build:'web-*' --allow talk
+switchboard team create release api-gateway build:'web-*' --allow talk
 ```
 
 호스트 간 메시지는 모든 호스트에 접속할 수 있는 머신, 보통 개요 화면을 실행하는 머신의 릴레이를 거칩니다. 개요
@@ -1172,9 +1178,9 @@ ssh = "bob-relay"
 relay_only = true
 ```
 
-relay-only 호스트는 릴레이에는 참여하지만, 그 세션은 개요 화면과 `list`에 표시되지 않으며 `peek`, `send`,
+relay-only 호스트는 릴레이에는 참여하지만, 그 세션은 개요 화면과 `list`에 표시되지 않으며 `peek`, `type`,
 `attach`는 이를 거부합니다. 이 호스트의 ssh 연결은 같은 계정으로 전체 로그인하는 연결과 분리되어 유지됩니다.
-`switchboard hosts check`는 이를 relay only로 보고합니다.
+`switchboard host check`는 이를 relay only로 보고합니다.
 
 그래도 오가는 것은 릴레이에 필요한 것입니다. 그곳 에이전트의 이름, 상태, 현재 메시지, 디렉터리, 그리고 에이전트와
 주고받는 메시지와 파일입니다. `--sessions`를 지정하면 세션 이름이 일치하는 에이전트만 참여합니다. 나머지는
@@ -1198,13 +1204,13 @@ relay-only 호스트는 릴레이에는 참여하지만, 그 세션은 개요 �
 관여하지 않습니다.
 
 ```sh
-switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
-switchboard share payments-api anna --allow send    # what Anna may see and do
-switchboard serve --ssh                             # the server, on port 2222
+switchboard guest add anna anna_ed25519.pub              # a public key; or: --github GITHUB-USER
+switchboard share payments-api --with anna --allow send  # what Anna may see and do
+switchboard serve --ssh                                  # the server, on port 2222
 ```
 
 그러면 Anna는 `ssh -p 2222 your-machine`으로 접속합니다. 사용자 이름은 중요하지 않습니다. 처음 접속할 때 ssh는
-서버 호스트 키의 지문을 보여 줍니다. `serve --ssh`와 `switchboard guests`도 이를 보여 주므로, 다른 경로로
+서버 호스트 키의 지문을 보여 줍니다. `serve --ssh`와 `switchboard guest`도 이를 보여 주므로, 다른 경로로
 Anna에게 알려 주어 비교하게 하세요.
 
 ![게스트 anna의 개요 화면: 공유된 세션만 보이며 응답할 수 있습니다](docs/images/guest.svg)
@@ -1225,8 +1231,8 @@ Anna에게 알려 주어 비교하게 하세요.
 에이전트를 시작할 수도 없습니다.
 
 변경 사항은 접속 중인 게스트에게도 즉시 적용됩니다. `switchboard unshare`는 게스트에게서 세션을 숨기고,
-attach 권한을 잃은 게스트는 detach되며(세션은 계속 실행됩니다), `switchboard guests remove`는 게스트의 연결을
-끊습니다. 여러분의 개요 화면은 제목에 누가 접속해 있고 어떤 세션을 보고 있는지 표시합니다. `switchboard guests`는
+attach 권한을 잃은 게스트는 detach되며(세션은 계속 실행됩니다), `switchboard guest remove`는 게스트의 연결을
+끊습니다. 여러분의 개요 화면은 제목에 누가 접속해 있고 어떤 세션을 보고 있는지 표시합니다. `switchboard guest`는
 게스트와 그들의 공유, 연결을 나열합니다.
 
 ### 서버에 접속하기
@@ -1281,7 +1287,7 @@ Homebrew에서는 `brew services start switchboard`가 같은 일을 합니다. 
 
 ### 기록되는 것과 거부되는 것
 
-`switchboard guests log`는 게스트가 한 일을 보여 줍니다. 연결, 보낸 모든 텍스트, 모든 응답, 모든 attach와
+`switchboard guest log`는 게스트가 한 일을 보여 줍니다. 연결, 보낸 모든 텍스트, 모든 응답, 모든 attach와
 detach, 그리고 알 수 없는 키로 시도한 연결을 포함해 거부된 시도입니다. 로그는 상태 디렉터리의
 `guests.jsonl`입니다. 게스트가 [채팅](#채팅)에 쓴 모든 메시지도 여기에 담깁니다.
 
@@ -1310,10 +1316,10 @@ F` 같은 screen 명령으로 바꾸지 않는 한 크기가 유지됩니다. `s
   선택하며 채팅이 그 세션을 따라갑니다. `esc`는 채팅을 닫습니다. 채팅이 열려 있는 동안에는 그 밖의 모든 키가
   글자로 입력되므로, 숫자가 대화 상자에 응답하는 일은 없습니다.
 - `/`로 시작하는 줄은 명령이며 전송되지 않습니다. `tab`은 명령 이름을 완성하고, `//`는 `/`로 시작하는 줄을
-  그대로 보냅니다. `/help`(명령 목록), `/clear`(대화방의 메시지를 여러분에게서만 숨기며 다른 사람에게는 계속
+  그대로 보냅니다. `/help`(명령 목록), `/hide`(대화방의 메시지를 여러분에게서만 숨기며 다른 사람에게는 계속
   보입니다), `/who`(대화방을 읽을 수 있는 사람과 그중 접속 중인 사람을 나열합니다), `/exit`(`esc`처럼 채팅을
   닫습니다)는 누구나 쓸 수 있습니다.
-  소유자인 여러분만 `/reset`(두 번째 `/reset` 후에 대화방과 그 파일을 모두에게서 지우며, 여러분이 그렇게 했다는
+  소유자인 여러분만 `/wipe`(두 번째 `/wipe` 후에 대화방과 그 파일을 모두에게서 지우며, 여러분이 그렇게 했다는
   메모를 남깁니다), `/file PATH`(파일 공유), `/save [NAME]`(공유된 파일을 개요 화면의 디렉터리에 저장하며,
   `NAME`이 없으면 가장 최근 파일을 저장합니다)를 쓸 수 있습니다.
 - `C`는 일대일 대화방을 엽니다. 여러분은 각 게스트와, 게스트는 여러분과 대화합니다. `tab`으로 상대를 고릅니다.
@@ -1330,8 +1336,8 @@ F` 같은 screen 명령으로 바꾸지 않는 한 크기가 유지됩니다. `s
 명령줄에서는 `switchboard chat`이 대화방과 읽지 않은 메시지 수를 나열하고, `chat ROOM`은 대화방(세션, 또는
 일대일 대화방이면 `@NAME`)을 출력하며, `chat post`는 글을 씁니다. `chat send-file`은 최대 25 MB의 파일을
 공유하며, 읽는 사람에게는 파일 이름과 크기가 표시됩니다. `chat save ID`는 파일을 여러분의 디렉터리로 복사하며,
-기존 파일을 덮어쓰지 않습니다. 게스트는 아직 파일을 내려받을 수 없습니다. `chat clear`, `chat reset`(`--yes`를
-지정하지 않으면 먼저 확인을 요청합니다), `chat who`는 같은 이름의 명령과 같은 일을 합니다. 모든 초기화는 게스트
+기존 파일을 덮어쓰지 않습니다. 게스트는 아직 파일을 내려받을 수 없습니다. `chat hide`, `chat wipe`(`--yes`를
+지정하지 않으면 먼저 확인을 요청합니다), `chat who`는 같은 이름의 명령과 같은 일을 합니다. 모든 비우기는 게스트
 로그에 남습니다.
 
 메시지는 상태 디렉터리의 `chat/`에 대화방마다 최대 1000개까지 30일 동안 보관됩니다. 그보다 오래된 메시지는 더 이상
@@ -1357,7 +1363,7 @@ keep_days = 30     # days a room keeps messages; this is the default
   `screen -X hardcopy`에 의존합니다. screen 4.09는 hardcopy에 각 문자의 하위 바이트만 저장하므로, 움라우트와
   다른 Latin-1 문자는 올바르게 나오지만 박스 그리기 문자와 Latin-1 밖의 다른 기호는 깨집니다. 개요 화면의
   실시간 화면은 다른 방식으로 색상과 함께 읽으므로 올바르게 표시됩니다.
-- `send`는 screen이 해석하는 문자(`\`, `^`, `$`)를 이스케이프하고 긴 텍스트를 여러 조각으로 나눕니다. screen은
+- `type`은 screen이 해석하는 문자(`\`, `^`, `$`)를 이스케이프하고 긴 텍스트를 여러 조각으로 나눕니다. screen은
   약 760바이트보다 긴 `stuff` 인수를 아무 말 없이 버리기 때문입니다.
 - 사용량 한도는 구독 계정을 사용하는 Claude Code, 세션 로그를 통한 Codex, 그리고 `notify --limit`으로 보고하는
   그 밖의 에이전트에서 옵니다. Gemini CLI, Qwen Code, GitHub Copilot CLI,
@@ -1394,7 +1400,7 @@ keep_days = 30     # days a room keeps messages; this is the default
   상태에서 시험해 보지는 않았습니다.
 - 에이전트는 마지막 차례 이후 23시간 동안 메일을 기다립니다. 그 이후에는 메시지가 에이전트의 다음 차례까지
   기다립니다.
-- `hosts install`은 `uname -sm`을 플랫폼에 대응시킵니다. 64비트 ARM의 NetBSD는 `evbarm`을, ARMv7의 FreeBSD는
+- `host install`은 `uname -sm`을 플랫폼에 대응시킵니다. 64비트 ARM의 NetBSD는 `evbarm`을, ARMv7의 FreeBSD는
   `arm`을 보고하므로, 이 경우에는 아키텍처를 모른다고 알려 줍니다.
   그곳에는 릴리스 아카이브로 switchboard를 설치하세요.
 - hardcopy는 전체가 유효한 UTF-8일 때만 UTF-8로 읽습니다. 화면에 다른 바이트가 하나라도 있으면 switchboard는

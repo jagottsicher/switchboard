@@ -42,7 +42,7 @@ func (m Model) editInstructions() (tea.Model, tea.Cmd) {
 	m.editTeams, m.editTeam = m.teamsOf(s), 0
 	switch len(m.editTeams) {
 	case 0:
-		m.setStatus(s.Key()+" is in no team; see switchboard team add --help.", false)
+		m.setStatus(s.Key()+" is in no team; see switchboard team --help.", false)
 		return m, nil
 	case 1:
 		return m, editTeamCmd(m.editTeams[0], s.Host != "")

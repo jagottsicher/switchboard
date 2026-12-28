@@ -83,7 +83,7 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 	if _, err := run(t, "", "team", "instructions", "set", "shop", "x"); err == nil {
 		t.Error("instructions for a team that does not exist")
 	}
-	must(t, "team", "add", "shop", "api", "web", "box:db")
+	must(t, "team", "create", "shop", "api", "web", "box:db")
 	must(t, "team", "instructions", "clear", "shop")
 	expect("no instructions", ask(t, event("SessionStart", "a", "")))
 	expect("no instructions", ask(t, event("UserPromptSubmit", "a", "")))
@@ -111,7 +111,7 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 	expect("unchanged", must(t, "team", "instructions", "set", "shop", "Work together.\n\nUse subagents."), "did not change")
 
 	// Two teams: only what changed comes again.
-	must(t, "team", "add", "ops", "api")
+	must(t, "team", "create", "ops", "api")
 	must(t, "team", "instructions", "set", "ops", "Ask before deploying.")
 	expect("second team", ask(t, event("UserPromptSubmit", "a", "")), "Ask before deploying.", "!Use subagents.", `"shop", given earlier`)
 
@@ -125,9 +125,9 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 	must(t, "team", "instructions", "clear", "ops")
 	expect("cleared", ask(t, event("UserPromptSubmit", "a", "")), `"ops" no longer apply`, "!Ask before")
 	// Removing the team removes its instructions: a new one of that name does not inherit them.
-	must(t, "team", "remove", "shop")
+	must(t, "team", "delete", "shop")
 	expect("removed", ask(t, event("UserPromptSubmit", "a", "")), `"shop" no longer apply`)
-	must(t, "team", "add", "shop", "api")
+	must(t, "team", "create", "shop", "api")
 	must(t, "team", "instructions", "clear", "shop")
 	expect("new team", ask(t, event("SessionStart", "a", "")))
 
@@ -149,7 +149,7 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 
 func TestTeamInstructionsInput(t *testing.T) {
 	dir := isolate(t)
-	must(t, "team", "add", "shop", "api")
+	must(t, "team", "create", "shop", "api")
 	if _, err := run(t, "from stdin\n", "team", "instructions", "set", "shop", "-"); err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +201,7 @@ func TestNewTeamGetsDefaultInstructions(t *testing.T) {
 		return text
 	}
 
-	out := must(t, "team", "add", "shop", "api", "box:db")
+	out := must(t, "team", "create", "shop", "api", "box:db")
 	for _, want := range []string{"default instructions", "show shop", "clear shop", "other hosts"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("%q missing from %q", want, out)
@@ -217,18 +217,18 @@ func TestNewTeamGetsDefaultInstructions(t *testing.T) {
 
 	// Another member neither resets changed instructions nor brings removed ones back.
 	must(t, "team", "instructions", "set", "shop", "Mine.")
-	must(t, "team", "add", "shop", "web")
+	must(t, "team", "add", "web", "--to", "shop")
 	if got := load("shop"); got != "Mine." {
 		t.Errorf("changed instructions became %q", got)
 	}
 	must(t, "team", "instructions", "clear", "shop")
-	must(t, "team", "add", "shop", "db")
+	must(t, "team", "add", "db", "--to", "shop")
 	if got := load("shop"); got != "" {
 		t.Errorf("removed instructions came back: %q", got)
 	}
 
 	// The defaults are about messages; a team that only sees has no use for them.
-	must(t, "team", "add", "watchers", "api", "--allow", "see")
+	must(t, "team", "create", "watchers", "api", "--allow", "see")
 	if got := load("watchers"); got != "" {
 		t.Errorf("a team that only sees got %q", got)
 	}
@@ -238,7 +238,7 @@ func TestNewTeamGetsDefaultInstructions(t *testing.T) {
 	if err := os.WriteFile(p, []byte("Written first.\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out := must(t, "team", "add", "early", "api"); !strings.Contains(out, "already there") {
+	if out := must(t, "team", "create", "early", "api"); !strings.Contains(out, "already there") {
 		t.Errorf("output %q", out)
 	}
 	if got := load("early"); got != "Written first." {

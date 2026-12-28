@@ -51,14 +51,15 @@ func newTeamCmd() *cobra.Command {
 			return listTeams(cmd.OutOrStdout())
 		},
 	}
-	cmd.AddCommand(newTeamAddCmd(), newTeamRenameCmd(), newTeamRemoveCmd(), newTeamInstructionsCmd(), &cobra.Command{
-		Use:   "list",
-		Short: "Show the teams and their members",
-		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			return listTeams(cmd.OutOrStdout())
-		},
-	})
+	cmd.AddCommand(newTeamCreateCmd(), newTeamAddCmd(), newTeamRemoveCmd(), newTeamRenameCmd(), newTeamDeleteCmd(),
+		newTeamInstructionsCmd(), &cobra.Command{
+			Use:   "list",
+			Short: "Show the teams and their members",
+			Args:  cobra.NoArgs,
+			RunE: func(cmd *cobra.Command, _ []string) error {
+				return listTeams(cmd.OutOrStdout())
+			},
+		})
 	return cmd
 }
 
@@ -80,14 +81,39 @@ func editTeams(fn func(t *talk.Teams) error) error {
 	})
 }
 
-func newTeamAddCmd() *cobra.Command {
+// teamIndex returns the index of the team name in t, or -1.
+func teamIndex(t *talk.Teams, name string) int {
+	return slices.IndexFunc(t.Teams, func(x talk.Team) bool { return x.Name == name })
+}
+
+// addMembers adds the members that team does not have yet.
+func addMembers(team *talk.Team, members []string) {
+	for _, m := range members {
+		if !slices.Contains(team.Members, m) {
+			team.Members = append(team.Members, m)
+		}
+	}
+}
+
+func validMembers(members []string) error {
+	for _, m := range members {
+		if err := talk.ValidMember(m); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func newTeamCreateCmd() *cobra.Command {
 	var allow string
 	var noWake bool
 	cmd := &cobra.Command{
-		Use:   "add TEAM SESSION... [--allow see|talk] [--no-wake]",
-		Short: "Create a team or add members to it",
-		Example: "  switchboard team add shop api-gateway web-shop\n" +
-			"  switchboard team add watchers 'api-*' monitor --allow see",
+		Use:   "create TEAM SESSION... [--allow see|talk] [--no-wake]",
+		Short: "Create a team with its first members",
+		Long: "Creates a team. It fails if the team exists; switchboard team add adds members to one.\n" +
+			"A team that may talk starts with default instructions on how its members work together.",
+		Example: "  switchboard team create shop api-gateway web-shop\n" +
+			"  switchboard team create watchers 'api-*' monitor --allow see",
 		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name, members := args[0], args[1:]
@@ -97,18 +123,68 @@ func newTeamAddCmd() *cobra.Command {
 			if _, err := talk.ParseAccess(allow); err != nil {
 				return err
 			}
-			for _, m := range members {
-				if err := talk.ValidMember(m); err != nil {
+			if err := validMembers(members); err != nil {
+				return err
+			}
+			err := editTeams(func(t *talk.Teams) error {
+				if teamIndex(t, name) >= 0 {
+					return fmt.Errorf("there is already a team %q; add members with: switchboard team add SESSION... --to %s", name, name)
+				}
+				team := talk.Team{Name: name, Allow: allow}
+				if cmd.Flags().Changed("no-wake") {
+					wake := !noWake
+					team.Wake = &wake
+				}
+				addMembers(&team, members)
+				t.Teams = append(t.Teams, team)
+				return nil
+			})
+			if err != nil {
+				return err
+			}
+			out := cmd.OutOrStdout()
+			fmt.Fprintf(out, "Created team %s: %s\n", name, strings.Join(members, ", "))
+			fmt.Fprintln(out, "The agents use it through switchboard mcp; see switchboard mcp install --help.")
+			// The default instructions are about messages, so a team that only sees gets none.
+			if allow != "talk" {
+				return nil
+			}
+			return addDefaultInstructions(out, name)
+		},
+	}
+	cmd.Flags().StringVar(&allow, "allow", "talk", "see (status, screen, history) or talk (also messages)")
+	cmd.Flags().BoolVar(&noWake, "no-wake", false, "do not wake idle members when a message arrives")
+	return cmd
+}
+
+func newTeamAddCmd() *cobra.Command {
+	var to, allow string
+	var noWake bool
+	cmd := &cobra.Command{
+		Use:   "add SESSION... --to TEAM [--allow see|talk] [--no-wake]",
+		Short: "Add members to a team",
+		Long: "Adds members to a team that exists; switchboard team create makes a new one. --allow and\n" +
+			"--no-wake change the settings of the whole team, which stay as they are without them. To\n" +
+			"change only the settings, name a session that is a member already.",
+		Example: "  switchboard team add billing 'web-*' --to shop\n" +
+			"  switchboard team add api-gateway --to shop --allow see",
+		Args: cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, members []string) error {
+			if _, err := namesOf("to", []string{to}); err != nil {
+				return err
+			}
+			if cmd.Flags().Changed("allow") {
+				if _, err := talk.ParseAccess(allow); err != nil {
 					return err
 				}
 			}
-			created := false
+			if err := validMembers(members); err != nil {
+				return err
+			}
 			err := editTeams(func(t *talk.Teams) error {
-				i := slices.IndexFunc(t.Teams, func(x talk.Team) bool { return x.Name == name })
+				i := teamIndex(t, to)
 				if i < 0 {
-					created = true
-					t.Teams = append(t.Teams, talk.Team{Name: name, Allow: allow})
-					i = len(t.Teams) - 1
+					return fmt.Errorf("there is no team %q; switchboard team create makes a new one", to)
 				}
 				if cmd.Flags().Changed("allow") {
 					t.Teams[i].Allow = allow
@@ -117,27 +193,20 @@ func newTeamAddCmd() *cobra.Command {
 					wake := !noWake
 					t.Teams[i].Wake = &wake
 				}
-				for _, m := range members {
-					if !slices.Contains(t.Teams[i].Members, m) {
-						t.Teams[i].Members = append(t.Teams[i].Members, m)
-					}
-				}
+				addMembers(&t.Teams[i], members)
 				return nil
 			})
 			if err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Team %s: %s\n", name, strings.Join(members, ", "))
-			fmt.Fprintln(cmd.OutOrStdout(), "The agents use it through switchboard mcp; see switchboard mcp install --help.")
-			// The default instructions are about messages, so a team that only sees gets none.
-			if !created || allow != "talk" {
-				return nil
-			}
-			return addDefaultInstructions(cmd.OutOrStdout(), name)
+			fmt.Fprintf(cmd.OutOrStdout(), "Added %s to team %s.\n", strings.Join(members, ", "), to)
+			return nil
 		},
 	}
-	cmd.Flags().StringVar(&allow, "allow", "talk", "see (status, screen, history) or talk (also messages)")
-	cmd.Flags().BoolVar(&noWake, "no-wake", false, "do not wake idle members when a message arrives")
+	cmd.Flags().StringVar(&to, "to", "", "the team to add them to (required)")
+	cmd.Flags().StringVar(&allow, "allow", "", "change what the team may do: see (status, screen, history) or talk (also messages)")
+	cmd.Flags().BoolVar(&noWake, "no-wake", false, "no longer wake idle members of the team when a message arrives")
+	cmd.MarkFlagRequired("to")
 	return cmd
 }
 
@@ -166,39 +235,66 @@ func newTeamRenameCmd() *cobra.Command {
 }
 
 func newTeamRemoveCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:   "remove TEAM [SESSION...]",
-		Short: "Remove members from a team, or the whole team",
-		Args:  cobra.MinimumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			name, members := args[0], args[1:]
+	var from string
+	cmd := &cobra.Command{
+		Use:   "remove SESSION... --from TEAM",
+		Short: "Remove members from a team",
+		Long: "Removes members from a team, written exactly as switchboard team list shows them. The team\n" +
+			"stays, even without members; switchboard team delete removes it.",
+		Example: "  switchboard team remove web-shop --from shop",
+		Args:    cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, members []string) error {
+			if _, err := namesOf("from", []string{from}); err != nil {
+				return err
+			}
 			err := editTeams(func(t *talk.Teams) error {
-				i := slices.IndexFunc(t.Teams, func(x talk.Team) bool { return x.Name == name })
+				i := teamIndex(t, from)
 				if i < 0 {
-					return fmt.Errorf("there is no team %q", name)
-				}
-				if len(members) == 0 {
-					t.Teams = slices.Delete(t.Teams, i, i+1)
-					return nil
+					return fmt.Errorf("there is no team %q", from)
 				}
 				before := len(t.Teams[i].Members)
 				t.Teams[i].Members = slices.DeleteFunc(t.Teams[i].Members, func(m string) bool { return slices.Contains(members, m) })
 				if len(t.Teams[i].Members) == before {
-					return fmt.Errorf("team %q has none of these members", name)
+					return fmt.Errorf("team %q has none of these members", from)
 				}
 				return nil
 			})
 			if err != nil {
 				return err
 			}
-			if len(members) == 0 {
-				if err := removeInstructions(name); err != nil {
-					return err
+			fmt.Fprintf(cmd.OutOrStdout(), "Removed %s from team %s.\n", strings.Join(members, ", "), from)
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&from, "from", "", "the team to remove them from (required)")
+	cmd.MarkFlagRequired("from")
+	return cmd
+}
+
+func newTeamDeleteCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:     "delete TEAM",
+		Short:   "Delete a team and its instructions",
+		Long:    "Deletes a team and its instructions. The sessions of its members keep running.",
+		Example: "  switchboard team delete shop",
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			name := args[0]
+			err := editTeams(func(t *talk.Teams) error {
+				i := teamIndex(t, name)
+				if i < 0 {
+					return fmt.Errorf("there is no team %q", name)
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "Removed team %s.\n", name)
-			} else {
-				fmt.Fprintf(cmd.OutOrStdout(), "Removed %s from team %s.\n", strings.Join(members, ", "), name)
+				t.Teams = slices.Delete(t.Teams, i, i+1)
+				return nil
+			})
+			if err != nil {
+				return err
 			}
+			if err := removeInstructions(name); err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "Deleted team %s.\n", name)
 			return nil
 		},
 	}
@@ -227,7 +323,7 @@ func listTeams(out io.Writer) error {
 		fmt.Fprintln(out, "Talking is paused (switchboard talk resume).")
 	}
 	if len(t.Teams) == 0 {
-		fmt.Fprintln(out, "No teams yet. Create one with: switchboard team add TEAM SESSION...")
+		fmt.Fprintln(out, "No teams yet. Create one with: switchboard team create TEAM SESSION...")
 		return nil
 	}
 	// Columns are padded by hand, not with text/tabwriter: its width count is in raw bytes, which
@@ -271,13 +367,13 @@ func loadTeams() (*talk.Teams, error) {
 func newTalkCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "talk",
-		Short: "Send and read messages between agents, show the log, pause and resume",
+		Short: "Read the messages between agents, show the log, pause and resume",
 		Long: "Messages between the agents of the teams (see switchboard team --help). Agents use\n" +
 			"the tools of switchboard mcp; these commands do the same from a shell, for tests and\n" +
-			"for scripts. Run inside a screen session, they act as that session; outside of one,\n" +
-			"messages come from \"a shell outside any agent session\".",
+			"for scripts, and switchboard tell sends a message. inbox acts as the screen session\n" +
+			"it runs in.",
 	}
-	cmd.AddCommand(newTalkSendCmd(), newTalkInboxCmd(), newTalkLogCmd(), newTalkRelayCmd(), newTalkRelayKeyCmd(),
+	cmd.AddCommand(newTalkInboxCmd(), newTalkLogCmd(), newTalkRelayCmd(), newTalkRelayKeyCmd(),
 		&cobra.Command{
 			Use:   "pause",
 			Short: "Stop all messages between agents and all waking, until resume",
@@ -310,37 +406,6 @@ func newTalkCmd() *cobra.Command {
 				return nil
 			},
 		})
-	return cmd
-}
-
-func newTalkSendCmd() *cobra.Command {
-	var files []string
-	var reply string
-	cmd := &cobra.Command{
-		Use:     "send SESSION TEXT... [--file FILE]... [--reply ID]",
-		Short:   "Send a message to the agent in SESSION",
-		Example: "  switchboard talk send web-shop \"The orders API is ready on port 8080.\" --file api.yaml",
-		Args:    cobra.MinimumNArgs(2),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			s, err := talkStore()
-			if err != nil {
-				return err
-			}
-			teams, err := loadTeams()
-			if err != nil {
-				return err
-			}
-			m, err := s.Send(teams, os.Getenv("STY"), args[0], strings.Join(args[1:], " "),
-				talk.SendOptions{ReplyTo: reply, Files: files})
-			if err != nil {
-				return err
-			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Sent %s to %s.\n", m.ID, m.To.Session)
-			return nil
-		},
-	}
-	cmd.Flags().StringArrayVar(&files, "file", nil, "attach a file (repeatable)")
-	cmd.Flags().StringVar(&reply, "reply", "", "answer the message with this ID")
 	return cmd
 }
 

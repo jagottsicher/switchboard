@@ -64,15 +64,15 @@ func TestGuestCannotHaveTheOwnersName(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "config", "switchboard", "config.toml"), []byte("[chat]\nname = \"jens\"\n"), 0o600)
 	keyFile := filepath.Join(dir, "k.pub")
 	os.WriteFile(keyFile, []byte(pubKey(t, "x")+"\n"), 0o644)
-	if _, err := run(t, "", "guests", "add", "jens", keyFile); err == nil || !strings.Contains(err.Error(), "own name in the chat") {
-		t.Errorf("guests add jens: %v", err)
+	if _, err := run(t, "", "guest", "add", "jens", keyFile); err == nil || !strings.Contains(err.Error(), "own name in the chat") {
+		t.Errorf("guest add jens: %v", err)
 	}
-	if _, err := run(t, "", "guests", "add", "anna", keyFile); err != nil {
-		t.Errorf("guests add anna: %v", err)
+	if _, err := run(t, "", "guest", "add", "anna", keyFile); err != nil {
+		t.Errorf("guest add anna: %v", err)
 	}
 }
 
-func TestChatClearResetAndWho(t *testing.T) {
+func TestChatHideWipeAndWho(t *testing.T) {
 	dir := isolate(t)
 	os.MkdirAll(filepath.Join(dir, "config", "switchboard"), 0o700)
 	os.WriteFile(filepath.Join(dir, "config", "switchboard", "config.toml"), []byte("[chat]\nname = \"jens\"\n"), 0o600)
@@ -81,9 +81,9 @@ func TestChatClearResetAndWho(t *testing.T) {
 	tomKey := filepath.Join(dir, "t.pub")
 	os.WriteFile(tomKey, []byte(pubKey(t, "y")+"\n"), 0o644)
 	for _, args := range [][]string{
-		{"guests", "add", "anna", keyFile},
-		{"guests", "add", "tom", tomKey},
-		{"share", "billing", "anna"},
+		{"guest", "add", "anna", keyFile},
+		{"guest", "add", "tom", tomKey},
+		{"share", "billing", "--with", "anna"},
 	} {
 		if out, err := run(t, "", args...); err != nil {
 			t.Fatalf("%v: %v %q", args, err, out)
@@ -102,31 +102,31 @@ func TestChatClearResetAndWho(t *testing.T) {
 		t.Errorf("who @tom: %q", out)
 	}
 
-	// clear hides the room from me only.
-	if out, err := run(t, "", "chat", "clear", room); err != nil || !strings.Contains(out, "for you") {
-		t.Fatalf("clear: %v %q", err, out)
+	// hide hides the room from me only.
+	if out, err := run(t, "", "chat", "hide", room); err != nil || !strings.Contains(out, "from you") {
+		t.Fatalf("hide: %v %q", err, out)
 	}
 	if out, _ := run(t, "", "chat", room); !strings.Contains(out, "No messages") {
-		t.Errorf("after clear: %q", out)
+		t.Errorf("after hide: %q", out)
 	}
 
-	// reset asks first; anything but y keeps the room, and no answer is an error.
-	if _, err := run(t, "", "chat", "reset", room); err == nil || !strings.Contains(err.Error(), "--yes") {
-		t.Errorf("reset without an answer: %v", err)
+	// wipe asks first; anything but y keeps the room, and no answer is an error.
+	if _, err := run(t, "", "chat", "wipe", room); err == nil || !strings.Contains(err.Error(), "--yes") {
+		t.Errorf("wipe without an answer: %v", err)
 	}
-	if out, _ := run(t, "n\n", "chat", "reset", room); !strings.Contains(out, "Nothing was cleared") {
-		t.Errorf("reset n: %q", out)
+	if out, _ := run(t, "n\n", "chat", "wipe", room); !strings.Contains(out, "Nothing was wiped") {
+		t.Errorf("wipe n: %q", out)
 	}
-	if out, err := run(t, "y\n", "chat", "reset", room); err != nil || !strings.Contains(out, "for everyone") {
-		t.Fatalf("reset y: %v %q", err, out)
+	if out, err := run(t, "y\n", "chat", "wipe", room); err != nil || !strings.Contains(out, "for everyone") {
+		t.Fatalf("wipe y: %v %q", err, out)
 	}
-	if out, _ := run(t, "", "chat", room); !strings.Contains(out, "jens cleared the chat.") || strings.Contains(out, "hello") {
-		t.Errorf("after reset: %q", out)
+	if out, _ := run(t, "", "chat", room); !strings.Contains(out, "jens wiped the chat.") || strings.Contains(out, "hello") {
+		t.Errorf("after wipe: %q", out)
 	}
-	if _, err := run(t, "", "chat", "reset", "--yes", "@anna"); err != nil {
+	if _, err := run(t, "", "chat", "wipe", "--yes", "@anna"); err != nil {
 		t.Error(err)
 	}
-	out, _ = run(t, "", "guests", "log")
+	out, _ = run(t, "", "guest", "log")
 	if !strings.Contains(out, "chat-reset") || !strings.Contains(out, "by jens") {
 		t.Errorf("guest log: %q", out)
 	}

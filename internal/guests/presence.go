@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// The SSH server runs as a process of its own. It tells the overview and `switchboard guests`
+// The SSH server runs as a process of its own. It tells the overview and `switchboard guest`
 // who is connected through small files in the directory "guests" of the state directory: one
 // for the server and one for each guest session. Each file carries the PID of the server and a
 // heartbeat, so files left behind by a server that died are ignored and removed.

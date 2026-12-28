@@ -82,8 +82,8 @@ type chatPane struct {
 	scroll int // messages scrolled up
 	// notice is what a command shows below the messages, until the next message or room.
 	notice []string
-	// confirmReset is the room a first /reset asked about; a second one clears it.
-	confirmReset string
+	// confirmWipe is the room a first /wipe asked about; a second one wipes it.
+	confirmWipe string
 
 	unread  map[string]int
 	changed time.Time // of the store, when it was last read
@@ -281,7 +281,7 @@ func (m *Model) chatOpen(direct bool) tea.Cmd {
 		if m.guest != nil {
 			m.setStatus("There is nobody to chat with directly.", true)
 		} else {
-			m.setStatus("No guests to chat with yet; add one with switchboard guests add.", true)
+			m.setStatus("No guests to chat with yet; add one with switchboard guest add.", true)
 		}
 		return nil
 	}
@@ -299,7 +299,7 @@ func (m *Model) chatOpen(direct bool) tea.Cmd {
 // chatClose closes the chat; what was typed stays for the next time.
 func (m *Model) chatClose() {
 	m.chat.open, m.chat.focus = false, false
-	m.chat.notice, m.chat.confirmReset = nil, ""
+	m.chat.notice, m.chat.confirmWipe = nil, ""
 	m.chat.input.Blur()
 	if m.mode == modeChat {
 		m.mode = modeList
@@ -312,7 +312,7 @@ func (m *Model) chatRoomChanged() tea.Cmd {
 		return nil
 	}
 	m.chat.msgs, m.chat.room, m.chat.scroll = nil, "", 0
-	m.chat.notice, m.chat.confirmReset = nil, ""
+	m.chat.notice, m.chat.confirmWipe = nil, ""
 	return m.chatLoad(true)
 }
 
@@ -338,7 +338,7 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if strings.HasPrefix(text, "//") {
 			text = text[1:]
 		}
-		m.chat.notice, m.chat.confirmReset = nil, ""
+		m.chat.notice, m.chat.confirmWipe = nil, ""
 		room := m.chatRoom()
 		if room == "" {
 			m.setStatus("There is no room to write to.", true)
@@ -380,7 +380,7 @@ func (m Model) updateChat(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 			m.chat.peer = m.chat.people[(i+step+len(m.chat.people))%len(m.chat.people)]
 			m.chat.msgs, m.chat.room, m.chat.scroll = nil, "", 0
-			m.chat.notice, m.chat.confirmReset = nil, ""
+			m.chat.notice, m.chat.confirmWipe = nil, ""
 			return m, m.chatLoad(true)
 		}
 		return m, nil
@@ -569,7 +569,7 @@ func (m Model) chatMessage(msg chat.Msg, colors map[string]lipgloss.Style, width
 	const indent = 6
 	stamp := styleDim.Render(msg.Time.Local().Format("15:04")) + " "
 	if msg.Event == chat.EventReset {
-		return []string{fit(stamp+styleDim.Render(msg.From+" cleared the chat"), width)}
+		return []string{fit(stamp+styleDim.Render(msg.From+" wiped the chat"), width)}
 	}
 	room := max(width-indent, 4)
 	var out []string

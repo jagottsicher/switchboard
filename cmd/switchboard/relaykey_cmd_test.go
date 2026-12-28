@@ -88,8 +88,8 @@ func TestRelayOnlyHostsAreNotListed(t *testing.T) {
 	os.MkdirAll(filepath.Join(dir, "config", "switchboard"), 0o700)
 	os.WriteFile(filepath.Join(dir, "config", "switchboard", "config.toml"),
 		[]byte("[[host]]\nname = \"bob\"\nrelay_only = true\n"), 0o600)
-	if _, err := run(t, "", "list", "--host", "bob"); err == nil || !strings.Contains(err.Error(), "relay_only") {
-		t.Errorf("list --host bob: %v", err)
+	if _, err := run(t, "", "list", "--on", "bob"); err == nil || !strings.Contains(err.Error(), "relay_only") {
+		t.Errorf("list --on bob: %v", err)
 	}
 	hosts, err := listHosts(nil, true)
 	if err != nil || len(hosts) != 1 {
@@ -98,7 +98,7 @@ func TestRelayOnlyHostsAreNotListed(t *testing.T) {
 	if _, err := run(t, "", "peek", "bob:api"); err == nil || !strings.Contains(err.Error(), "relay_only") {
 		t.Errorf("peek bob:api: %v", err)
 	}
-	if _, err := run(t, "", "hosts", "install", "bob", "--yes"); err == nil || !strings.Contains(err.Error(), "relay_only") {
-		t.Errorf("hosts install bob: %v", err)
+	if _, err := run(t, "", "host", "install", "bob", "--yes"); err == nil || !strings.Contains(err.Error(), "relay_only") {
+		t.Errorf("host install bob: %v", err)
 	}
 }

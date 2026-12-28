@@ -30,7 +30,12 @@ func newChatCmd() *cobra.Command {
 			"  switchboard chat billing\n" +
 			"  switchboard chat post billing \"Can you look at the failing test?\"\n" +
 			"  switchboard chat post @anna \"Thanks!\"",
-		Args: cobra.MaximumNArgs(1),
+		Args: func(cmd *cobra.Command, args []string) error {
+			if len(args) > 1 {
+				return fmt.Errorf("unknown command %q for %q; give one ROOM to read it", args[0], cmd.CommandPath())
+			}
+			return nil
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			store, me, err := chatStore()
 			if err != nil {
@@ -75,8 +80,8 @@ func newChatCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVarP(&lines, "lines", "n", 50, "number of messages to print (0 for all)")
-	cmd.AddCommand(newChatPostCmd(), newChatSendFileCmd(), newChatSaveCmd(), newChatClearCmd(),
-		newChatResetCmd(), newChatWhoCmd())
+	cmd.AddCommand(newChatPostCmd(), newChatSendFileCmd(), newChatSaveCmd(), newChatHideCmd(),
+		newChatWipeCmd(), newChatWhoCmd())
 	return cmd
 }
 
@@ -164,9 +169,9 @@ func newChatSaveCmd() *cobra.Command {
 	}
 }
 
-func newChatClearCmd() *cobra.Command {
+func newChatHideCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "clear ROOM",
+		Use:   "hide ROOM",
 		Short: "Hide the messages of a chat room from yourself",
 		Long: "Hides the messages the room holds now from you; the others still see them. New\n" +
 			"messages show as before.",
@@ -183,19 +188,19 @@ func newChatClearCmd() *cobra.Command {
 			if err := store.Clear(me, room); err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Cleared %s for you; the others still see it.\n", roomLabel(room, me))
+			fmt.Fprintf(cmd.OutOrStdout(), "Hid the messages of %s from you; the others still see them.\n", roomLabel(room, me))
 			return nil
 		},
 	}
 }
 
-func newChatResetCmd() *cobra.Command {
+func newChatWipeCmd() *cobra.Command {
 	var yes bool
 	cmd := &cobra.Command{
-		Use:   "reset ROOM",
-		Short: "Clear a chat room for everyone",
+		Use:   "wipe ROOM",
+		Short: "Remove the messages and files of a chat room for everyone",
 		Long: "Removes every message of the room and the files shared in it, for everyone who reads\n" +
-			"it. One message is left that says you cleared the room. It asks first unless --yes is\n" +
+			"it. One message is left that says you wiped the room. It asks first unless --yes is\n" +
 			"given, and the guest log records it.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -209,14 +214,14 @@ func newChatResetCmd() *cobra.Command {
 			}
 			label := roomLabel(room, me)
 			if !yes {
-				fmt.Fprintf(cmd.OutOrStdout(), "Clear %s for everyone? [y/N] ", label)
+				fmt.Fprintf(cmd.OutOrStdout(), "Wipe %s for everyone? [y/N] ", label)
 				answer, err := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
 				if err != nil && strings.TrimSpace(answer) == "" {
 					fmt.Fprintln(cmd.OutOrStdout())
-					return errors.New("no answer, nothing was cleared; give --yes to clear without asking")
+					return errors.New("no answer, nothing was wiped; give --yes to wipe without asking")
 				}
 				if a := strings.ToLower(strings.TrimSpace(answer)); a != "y" && a != "yes" {
-					fmt.Fprintln(cmd.OutOrStdout(), "Nothing was cleared.")
+					fmt.Fprintln(cmd.OutOrStdout(), "Nothing was wiped.")
 					return nil
 				}
 			}
@@ -224,7 +229,7 @@ func newChatResetCmd() *cobra.Command {
 				return err
 			}
 			logChatReset(room, me)
-			fmt.Fprintf(cmd.OutOrStdout(), "Cleared %s for everyone.\n", label)
+			fmt.Fprintf(cmd.OutOrStdout(), "Wiped %s for everyone.\n", label)
 			return nil
 		},
 	}
@@ -275,7 +280,7 @@ func guestViewers() (func(session string) []string, error) {
 	return f.Viewers, nil
 }
 
-// logChatReset records in the guest log that the owner me cleared room for everyone.
+// logChatReset records in the guest log that the owner me wiped room for everyone.
 func logChatReset(room, me string) {
 	if dir, err := state.DefaultDir(); err == nil {
 		guests.OpenLog(dir).Add(guests.Entry{Event: guests.EventChatReset, Session: room, Detail: "by " + me})
@@ -357,7 +362,7 @@ func formatChat(m chat.Msg) string {
 	head := fmt.Sprintf("%s %s: ", m.Time.Local().Format("01-02 15:04"), who)
 	text := m.Text
 	if m.Event == chat.EventReset {
-		return fmt.Sprintf("%s %s cleared the chat.\n", m.Time.Local().Format("01-02 15:04"), who)
+		return fmt.Sprintf("%s %s wiped the chat.\n", m.Time.Local().Format("01-02 15:04"), who)
 	}
 	if m.File != nil {
 		text = fmt.Sprintf("file: %s (%s), save with: switchboard chat save %s", m.File.Name, sizeText(m.File.Size), m.ID)

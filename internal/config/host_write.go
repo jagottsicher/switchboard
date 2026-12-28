@@ -114,7 +114,7 @@ func setHostBinaryText(content, name, ssh, binary string) string {
 
 // SetHostBinary sets binary as the path of switchboard for the host named name in the
 // configuration file, creating a [[host]] block for it if there is none yet (with ssh, unless it
-// is the same as name). It is meant for `hosts install`, once that has already put the binary
+// is the same as name). It is meant for `host install`, once that has already put the binary
 // there: it edits the file as text to keep its comments and formatting, writes it atomically, and
 // returns an error instead of writing anything that would not load back.
 func SetHostBinary(name, ssh, binary string) (string, error) {
