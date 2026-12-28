@@ -668,8 +668,8 @@
     },
     {
       "path": "internal/host/ask_integration_test.go",
-      "size": 3420,
-      "sha256": "3adfa5585b3e31737f6a72c4d5fe380c7400fdb9aa736a926049371beac8b612"
+      "size": 3726,
+      "sha256": "9451e194bf2ad3ebea27b81d88e0aedf140c73f7ef1c62593b9b6dda7bce7e1b"
     },
     {
       "path": "internal/host/attach_test.go",
@@ -10480,21 +10480,21 @@
       "file": "internal/host/ask_integration_test.go",
       "name": "screenText",
       "kind": "function",
-      "line": 83
+      "line": 87
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/ask_integration_test.go",
       "name": "alive",
       "kind": "function",
-      "line": 93
+      "line": 97
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
       "file": "internal/host/ask_integration_test.go",
       "name": "waitFor",
       "kind": "function",
-      "line": 98
+      "line": 102
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/host",
@@ -22834,5 +22834,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "5c36b3fd274759d5b64015bcdc26767af608260aaad99b702b720380e7178afa"
+  "merkle_root": "e278436547d19f50c740fd47274863b30a28187b406dae0ed3b8d3b59740f165"
 }
