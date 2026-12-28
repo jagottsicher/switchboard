@@ -13,8 +13,8 @@ import (
 func TestTeamRename(t *testing.T) {
 	isolate(t)
 	t.Setenv("STY", "1.api")
-	must(t, "team", "add", "shop", "api", "web-*", "--no-wake")
-	must(t, "team", "add", "watchers", "monitor", "--allow", "see")
+	must(t, "team", "create", "shop", "api", "web-*", "--no-wake")
+	must(t, "team", "create", "watchers", "monitor", "--allow", "see")
 	must(t, "team", "instructions", "set", "shop", "Work together.")
 	ask(t, event("SessionStart", "a", ""))
 	want, err := loadTeams()
@@ -53,9 +53,9 @@ func TestTeamRename(t *testing.T) {
 
 func TestTeamRenameRefusals(t *testing.T) {
 	isolate(t)
-	must(t, "team", "add", "shop", "api")
-	must(t, "team", "add", "ops", "api")
-	must(t, "team", "add", "plain", "api", "--allow", "see")
+	must(t, "team", "create", "shop", "api")
+	must(t, "team", "create", "ops", "api")
+	must(t, "team", "create", "plain", "api", "--allow", "see")
 	teams, _ := talk.TeamsPath()
 	leftover, _ := talk.InstructionsPath("leftover")
 	if err := os.WriteFile(leftover, []byte("Old text.\n"), 0o600); err != nil {

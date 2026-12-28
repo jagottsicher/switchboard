@@ -24,9 +24,9 @@ func newRestoreCmd() *cobra.Command {
 			"Sessions without an agent come first. Only the main window of a session is restored.\n\n" +
 			"switchboard remembers the sessions whenever it lists them, and agents keep their entry\n" +
 			"current through their hooks. --dry-run shows what would be started; --forget forgets\n" +
-			"the sessions instead. --host and --all work as with list.",
+			"the sessions instead. --on and --all work as with list.",
 		RunE: func(cmd *cobra.Command, names []string) error {
-			hosts, err := listHosts(hostNames, all)
+			hosts, err := flagHosts(cmd, hostNames, all)
 			if err != nil {
 				return err
 			}
@@ -113,7 +113,7 @@ func newRestoreCmd() *cobra.Command {
 	}
 	cmd.Flags().BoolVarP(&dryRun, "dry-run", "n", false, "show what would be started, start nothing")
 	cmd.Flags().BoolVar(&forget, "forget", false, "forget the sessions instead of starting them")
-	cmd.Flags().StringSliceVar(&hostNames, "host", nil, "restore on this configured host (repeatable)")
+	cmd.Flags().StringSliceVar(&hostNames, "on", nil, "restore on this configured host (repeatable)")
 	cmd.Flags().BoolVar(&all, "all", false, "restore on this machine and all configured hosts")
 	cmd.MarkFlagsMutuallyExclusive("dry-run", "forget")
 	return cmd

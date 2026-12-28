@@ -53,7 +53,7 @@ guests reach the sessions you share with them. What it does and does not protect
   seconds and a small pool of their own, so that they cannot keep guests out.
 - **Everything is recorded.** Connections, rejected keys, refused requests, every text sent,
   every answer and every attach go to `guests.jsonl` in the state directory (mode 0600), shown by
-  `switchboard guests log`. Refusals are recorded too,
+  `switchboard guest log`. Refusals are recorded too,
   also those the overview makes itself. If the log cannot be written, the server says so in its
   own log.
 - **The host key is yours to vouch for.** It is created on first start

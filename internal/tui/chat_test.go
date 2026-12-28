@@ -469,7 +469,7 @@ func TestChatShowsAResetAndHidesWhatIClearedOnly(t *testing.T) {
 	}
 	m, cmd = update(t, m, tickMsg{})
 	m = drain(t, m, cmd)
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens cleared the chat") || strings.Contains(v, "jens: ") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens wiped the chat") || strings.Contains(v, "jens: ") {
 		t.Errorf("the reset is not shown as such:\n%s", v)
 	}
 }

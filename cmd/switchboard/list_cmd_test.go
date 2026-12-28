@@ -19,14 +19,14 @@ func TestListFailsWhenNoHostAnswers(t *testing.T) {
 	conf := "[[host]]\nname = \"one\"\n\n[[host]]\nname = \"two\"\n"
 	os.WriteFile(filepath.Join(dir, "config", "switchboard", "config.toml"), []byte(conf), 0o600)
 
-	out, err := run(t, "", "list", "--host", "one", "--host", "two")
+	out, err := run(t, "", "list", "--on", "one", "--on", "two")
 	if err == nil || !strings.Contains(err.Error(), "none of the 2 hosts") {
 		t.Fatalf("list with two offline hosts: %v %q", err, out)
 	}
 	if strings.Contains(out, "No screen sessions found") {
 		t.Errorf("an empty list was printed: %q", out)
 	}
-	if got := status(t, "list", "--host", "one", "--host", "two"); got != exitOffline {
+	if got := status(t, "list", "--on", "one", "--on", "two"); got != exitOffline {
 		t.Errorf("exit %d, want %d", got, exitOffline)
 	}
 	// This machine still answers, so the list is printed and only part of it is missing.

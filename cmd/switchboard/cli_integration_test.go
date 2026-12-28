@@ -66,10 +66,10 @@ func TestCommandsAgainstRealScreen(t *testing.T) {
 		t.Errorf("list -a lacks the agent started with new: %q", out)
 	}
 
-	if _, err := run(t, "", "send", "clitest", "hello", "world"); err != nil {
+	if _, err := run(t, "", "type", "clitest", "hello", "world"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := run(t, "piped $HOME ^x \\n\n", "send", id, "-"); err != nil {
+	if _, err := run(t, "piped $HOME ^x \\n\n", "type", id, "-"); err != nil {
 		t.Fatal(err)
 	}
 	for end := time.Now().Add(15 * time.Second); ; time.Sleep(100 * time.Millisecond) {
@@ -82,10 +82,10 @@ func TestCommandsAgainstRealScreen(t *testing.T) {
 		}
 	}
 
-	if _, err := run(t, "", "send", "clitest", "-w", "7", "lost"); err == nil || !strings.Contains(err.Error(), "no window 7") {
+	if _, err := run(t, "", "type", "clitest", "-w", "7", "lost"); err == nil || !strings.Contains(err.Error(), "no window 7") {
 		t.Errorf("send to a missing window: %v", err)
 	}
-	if _, err := run(t, "from windows\r\n", "send", id, "-"); err != nil {
+	if _, err := run(t, "from windows\r\n", "type", id, "-"); err != nil {
 		t.Fatal(err)
 	}
 	for end := time.Now().Add(15 * time.Second); ; time.Sleep(100 * time.Millisecond) {
@@ -115,8 +115,8 @@ func TestCommandsAgainstRealScreen(t *testing.T) {
 	if _, err := run(t, "", "peek", "nosuchsession"); err == nil || !strings.Contains(err.Error(), "nosuchsession") {
 		t.Errorf("peek of a missing session: %v", err)
 	}
-	if _, err := run(t, "", "list", "--host", "nohost"); err == nil || !strings.Contains(err.Error(), `no host "nohost"`) {
-		t.Errorf("list --host with an unknown host: %v", err)
+	if _, err := run(t, "", "list", "--on", "nohost"); err == nil || !strings.Contains(err.Error(), `no host "nohost"`) {
+		t.Errorf("list --on with an unknown host: %v", err)
 	}
 	if _, err := run(t, "", "new", "clitest2", "-C", filepath.Join(dir, "missing"), "--", "true"); err == nil {
 		t.Error("new in a missing directory succeeded")
@@ -150,17 +150,17 @@ func TestTalkBetweenRealSessions(t *testing.T) {
 		}
 		ids[n] = strings.TrimSpace(out)
 	}
-	if _, err := run(t, "", "team", "add", "shop", "talk-api", "talk-web"); err != nil {
+	if _, err := run(t, "", "team", "create", "shop", "talk-api", "talk-web"); err != nil {
 		t.Fatal(err)
 	}
 	attachment := filepath.Join(t.TempDir(), "api.yaml")
 	os.WriteFile(attachment, []byte("openapi: 3.1.0"), 0o644)
 
 	t.Setenv("STY", ids["talk-api"])
-	if _, err := run(t, "", "talk", "send", "talk-web", "The orders API is ready.", "--file", attachment); err != nil {
+	if _, err := run(t, "", "tell", "talk-web", "The orders API is ready.", "--file", attachment); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := run(t, "", "talk", "send", "talk-other", "psst"); err == nil {
+	if _, err := run(t, "", "tell", "talk-other", "psst"); err == nil {
 		t.Error("a message outside the team was sent")
 	}
 
@@ -175,7 +175,7 @@ func TestTalkBetweenRealSessions(t *testing.T) {
 	}
 
 	t.Setenv("STY", "")
-	if _, err := run(t, "", "talk", "send", "talk-other", "from the shell"); err != nil {
+	if _, err := run(t, "", "tell", "talk-other", "from the shell"); err != nil {
 		t.Errorf("a shell may write to any session: %v", err)
 	}
 	log, _ := run(t, "", "talk", "log")

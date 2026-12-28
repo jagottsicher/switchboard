@@ -73,7 +73,7 @@ func TestRootCreatesConfigForAnySubcommand(t *testing.T) {
 	t.Cleanup(func() { createConfig = origCreate })
 	created := false
 	createConfig = func() (string, bool, error) { created = true; return "", true, nil }
-	if _, err := run(t, "", "hosts", "check"); err != nil {
+	if _, err := run(t, "", "host", "check"); err != nil {
 		t.Fatal(err)
 	}
 	if !created {

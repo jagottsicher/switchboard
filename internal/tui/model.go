@@ -156,7 +156,7 @@ type Model struct {
 	relay      *relay.Relay
 	relayBusy  *atomic.Bool
 	relayStore *talk.Store
-	// teams is reloaded on every poll, so that switchboard team add/remove shows up in the
+	// teams is reloaded on every poll, so that switchboard team add and remove show up in the
 	// overview's lanes and sorting without a restart. nil for a guest's overview.
 	teams *talk.Teams
 	// editTeams are the teams of the selected session while i asks for one, editTeam the chosen.

@@ -87,9 +87,12 @@ func newRootCmd() *cobra.Command {
 		},
 	}
 	root.SetVersionTemplate("{{.Name}} {{.Version}}\n")
-	root.AddCommand(newListCmd(), newPeekCmd(), newSendCmd(), newAnswerCmd(), newAttachCmd(), newNewCmd(), newHistoryCmd(),
-		newHookCmd(), newStatusLineCmd(), newNotifyCmd(), newNotificationsCmd(), newHooksCmd(), newHostsCmd(), newServeCmd(),
-		newGuestsCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd(), newMCPCmd(), newRestoreCmd(), newChatCmd(), newProxiedCmd())
+	root.AddCommand(newListCmd(), newPeekCmd(), newTypeCmd(), newTellCmd(), newAnswerCmd(), newAttachCmd(), newNewCmd(), newHistoryCmd(),
+		newHookCmd(), newStatusLineCmd(), newNotifyCmd(), newNotificationsCmd(), newHooksCmd(), newHostCmd(), newServeCmd(),
+		newGuestCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd(), newMCPCmd(), newRestoreCmd(), newChatCmd(), newProxiedCmd())
+	// Cobra adds the completion command only when it runs, too late for the two walks below.
+	root.InitDefaultCompletionCmd()
+	refuseUnknownSubcommands(root)
 	markUsageErrors(root)
 	return root
 }

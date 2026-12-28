@@ -40,14 +40,14 @@ A share gives a guest access to sessions by name or pattern:
   attach  also attach to it with screen -x
 
 Changes apply at once, also to guests who are connected. Everything guests do is recorded in
-an audit log (switchboard guests log).
+an audit log (switchboard guest log).
 
 Mind that send and attach let a guest run commands as you: an agent runs what it is told to,
 and screen can open a shell. Share them only with people you would let use your account.`
 
-func newGuestsCmd() *cobra.Command {
+func newGuestCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "guests",
+		Use:   "guest",
 		Short: "Manage the guests of the SSH server and show who is connected",
 		Long:  guestsLong,
 		Args:  cobra.NoArgs,
@@ -55,7 +55,7 @@ func newGuestsCmd() *cobra.Command {
 			return listGuests(cmd.OutOrStdout())
 		},
 	}
-	cmd.AddCommand(newGuestsAddCmd(), newGuestsRemoveCmd(), newGuestsListCmd(), newGuestsLogCmd())
+	cmd.AddCommand(newGuestAddCmd(), newGuestRemoveCmd(), newGuestListCmd(), newGuestLogCmd())
 	return cmd
 }
 
@@ -110,7 +110,7 @@ func readKeys(r io.Reader) ([]string, error) {
 	return keys, nil
 }
 
-func newGuestsAddCmd() *cobra.Command {
+func newGuestAddCmd() *cobra.Command {
 	var github string
 	cmd := &cobra.Command{
 		Use:   "add NAME [KEYFILE|-]",
@@ -119,9 +119,9 @@ func newGuestsAddCmd() *cobra.Command {
 			"guest NAME, creating the guest if needed. With --github, the keys come from\n" +
 			"https://github.com/USER.keys instead. Lines in the format of authorized_keys are\n" +
 			"accepted, without options.",
-		Example: "  switchboard guests add anna anna_ed25519.pub\n" +
-			"  switchboard guests add tom --github tom-codes\n" +
-			"  ssh-add -L | switchboard guests add me-laptop -",
+		Example: "  switchboard guest add anna anna_ed25519.pub\n" +
+			"  switchboard guest add tom --github tom-codes\n" +
+			"  ssh-add -L | switchboard guest add me-laptop -",
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
@@ -179,7 +179,7 @@ func newGuestsAddCmd() *cobra.Command {
 			}
 			out := cmd.OutOrStdout()
 			fmt.Fprintf(out, "Added %d %s to guest %s.\n", added, plural(added, "key", "keys"), name)
-			fmt.Fprintf(out, "Share sessions with: switchboard share SESSION %s --allow view|send|attach\n", name)
+			fmt.Fprintf(out, "Share sessions with: switchboard share SESSION --with %s --allow view|send|attach\n", name)
 			return nil
 		},
 	}
@@ -217,7 +217,7 @@ func plural(n int, one, many string) string {
 	return many
 }
 
-func newGuestsRemoveCmd() *cobra.Command {
+func newGuestRemoveCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "remove NAME",
 		Short: "Remove a guest and the guest's shares; a connected guest is disconnected",
@@ -242,7 +242,7 @@ func newGuestsRemoveCmd() *cobra.Command {
 	}
 }
 
-func newGuestsListCmd() *cobra.Command {
+func newGuestListCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "list",
 		Short: "Show the server, the guests, their shares and who is connected",
@@ -284,7 +284,7 @@ func listGuests(out io.Writer) error {
 	}
 	fmt.Fprintln(out)
 	if len(f.Guests) == 0 {
-		fmt.Fprintln(out, "No guests yet. Add one with: switchboard guests add NAME KEYFILE")
+		fmt.Fprintln(out, "No guests yet. Add one with: switchboard guest add NAME KEYFILE")
 		return nil
 	}
 	online := guests.Online(stateDir)
@@ -325,7 +325,7 @@ func listGuests(out io.Writer) error {
 	return tw.Flush()
 }
 
-func newGuestsLogCmd() *cobra.Command {
+func newGuestLogCmd() *cobra.Command {
 	var n int
 	cmd := &cobra.Command{
 		Use:   "log [-n 50]",
@@ -377,8 +377,9 @@ func oneLine(s string) string { return safetext.Line(s) }
 
 func newShareCmd() *cobra.Command {
 	var allow string
+	var with []string
 	cmd := &cobra.Command{
-		Use:   "share SESSION GUEST... [--allow view|send|attach]",
+		Use:   "share SESSION --with GUEST [--allow view|send|attach]",
 		Short: "Share sessions with guests of the SSH server",
 		Long: "Gives the guests access to the screen sessions named SESSION. SESSION is the name of\n" +
 			"a session without its PID, or a pattern such as \"api-*\" (quote it for the shell), so\n" +
@@ -387,22 +388,26 @@ func newShareCmd() *cobra.Command {
 			"  view    see the session in the overview, its screen and its history\n" +
 			"  send    also send text and answer dialogs\n" +
 			"  attach  also attach to it with screen -x\n\n" +
-			"send and attach let a guest run commands as you; see switchboard guests --help.",
-		Example: "  switchboard share payments-api anna --allow send\n" +
-			"  switchboard share 'api-*' anna tom",
-		Args: cobra.MinimumNArgs(2),
+			"send and attach let a guest run commands as you; see switchboard guest --help.",
+		Example: "  switchboard share payments-api --with anna --allow send\n" +
+			"  switchboard share 'api-*' --with anna,tom",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			pattern, names := args[0], args[1:]
+			pattern := args[0]
+			names, err := namesOf("with", with)
+			if err != nil {
+				return err
+			}
 			if err := guests.ValidPattern(pattern); err != nil {
 				return err
 			}
 			if _, err := guests.ParseAccess(allow); err != nil {
 				return err
 			}
-			err := editGuests(func(f *guests.File) error {
+			err = editGuests(func(f *guests.File) error {
 				for _, name := range names {
 					if _, ok := f.Guest(name); !ok {
-						return fmt.Errorf("there is no guest %q; add one with switchboard guests add", name)
+						return fmt.Errorf("there is no guest %q; add one with switchboard guest add", name)
 					}
 					i := slices.IndexFunc(f.Shares, func(s guests.Share) bool { return s.Session == pattern && s.Guest == name })
 					if i >= 0 {
@@ -426,7 +431,9 @@ func newShareCmd() *cobra.Command {
 			return nil
 		},
 	}
+	cmd.Flags().StringSliceVar(&with, "with", nil, "the guest to share with (required, repeatable, or separated by commas)")
 	cmd.Flags().StringVar(&allow, "allow", "view", "view, send or attach")
+	cmd.MarkFlagRequired("with")
 	return cmd
 }
 
@@ -447,24 +454,35 @@ func matchingSessions(pattern string) []string {
 }
 
 func newUnshareCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:   "unshare SESSION [GUEST...]",
-		Short: "Take back shares, from the given guests or from everyone",
-		Long: "Removes the shares of SESSION, exactly as it was shared, for the given guests or, without\n" +
-			"guests, for everyone. Connected guests lose access at once; an attached guest is\n" +
-			"detached.",
-		Args: cobra.MinimumNArgs(1),
+	var from []string
+	var all bool
+	cmd := &cobra.Command{
+		Use:   "unshare SESSION {--from GUEST | --all}",
+		Short: "Take back shares, from the given guests or from all",
+		Long: "Removes the shares of SESSION, exactly as it was shared, for the guests given with --from\n" +
+			"or, with --all, for every guest. Connected guests lose access at once; an attached guest\n" +
+			"is detached.",
+		Example: "  switchboard unshare payments-api --from anna\n" +
+			"  switchboard unshare 'api-*' --all",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			pattern, names := args[0], args[1:]
+			pattern := args[0]
+			var names []string
+			if !all {
+				var err error
+				if names, err = namesOf("from", from); err != nil {
+					return err
+				}
+			}
 			removed := 0
 			err := editGuests(func(f *guests.File) error {
 				before := len(f.Shares)
 				f.Shares = slices.DeleteFunc(f.Shares, func(s guests.Share) bool {
-					return s.Session == pattern && (len(names) == 0 || slices.Contains(names, s.Guest))
+					return s.Session == pattern && (all || slices.Contains(names, s.Guest))
 				})
 				removed = before - len(f.Shares)
 				if removed == 0 {
-					return fmt.Errorf("nothing to take back: no share of %q matches; see switchboard guests list", pattern)
+					return fmt.Errorf("nothing to take back: no share of %q matches; see switchboard guest list", pattern)
 				}
 				return nil
 			})
@@ -475,6 +493,11 @@ func newUnshareCmd() *cobra.Command {
 			return nil
 		},
 	}
+	cmd.Flags().StringSliceVar(&from, "from", nil, "the guest to take the share back from (repeatable, or separated by commas)")
+	cmd.Flags().BoolVar(&all, "all", false, "take the shares of SESSION back from every guest")
+	cmd.MarkFlagsOneRequired("from", "all")
+	cmd.MarkFlagsMutuallyExclusive("from", "all")
+	return cmd
 }
 
 func fingerprintOf(signer interface{ PublicKey() ssh.PublicKey }) string {

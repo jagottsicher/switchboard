@@ -39,7 +39,7 @@ func TestChatHelpUnknownAndSlashes(t *testing.T) {
 
 	m = typeLine(t, m, "/help")
 	v := ansi.Strip(m.View())
-	for _, want := range []string{"/help", "/clear", "/who", "/reset", "/file PATH", "/save [NAME]", "//TEXT"} {
+	for _, want := range []string{"/help", "/hide", "/who", "/wipe", "/file PATH", "/save [NAME]", "//TEXT"} {
 		if !strings.Contains(v, want) {
 			t.Errorf("/help does not show %q:\n%s", want, v)
 		}
@@ -65,7 +65,7 @@ func TestChatHelpUnknownAndSlashes(t *testing.T) {
 	}
 }
 
-func TestChatClearAndWho(t *testing.T) {
+func TestChatHideAndWho(t *testing.T) {
 	m, store := chatModel(t, 120)
 	room := chat.SessionRoom("1.a")
 	store.Post(room, "anna", chat.RoleGuest, "old news")
@@ -80,17 +80,17 @@ func TestChatClearAndWho(t *testing.T) {
 		}
 	}
 
-	m = typeLine(t, m, "/clear")
+	m = typeLine(t, m, "/hide")
 	v = ansi.Strip(m.View())
-	if strings.Contains(v, "old news") || !strings.Contains(v, "Cleared for you") {
-		t.Errorf("after /clear:\n%s", v)
+	if strings.Contains(v, "old news") || !strings.Contains(v, "Hidden from you") {
+		t.Errorf("after /hide:\n%s", v)
 	}
 	if msgs, _ := store.ReadFor("anna", room, 0); len(msgs) != 1 {
-		t.Errorf("/clear removed the message for anna too: %+v", msgs)
+		t.Errorf("/hide removed the message for anna too: %+v", msgs)
 	}
 }
 
-func TestChatResetAsksFirst(t *testing.T) {
+func TestChatWipeAsksFirst(t *testing.T) {
 	m, store := chatModel(t, 120)
 	room := chat.SessionRoom("1.a")
 	store.Post(room, "anna", chat.RoleGuest, "keep me")
@@ -98,22 +98,22 @@ func TestChatResetAsksFirst(t *testing.T) {
 	chatAudit = func(room, me string) { audited = append(audited, room+" "+me) }
 	m = openChat(t, m)
 
-	m = typeLine(t, m, "/reset")
-	if msgs, _ := store.Read(room, 0); len(msgs) != 1 || !strings.Contains(ansi.Strip(m.View()), "/reset again") {
-		t.Fatalf("the first /reset cleared or did not ask: %+v", msgs)
+	m = typeLine(t, m, "/wipe")
+	if msgs, _ := store.Read(room, 0); len(msgs) != 1 || !strings.Contains(ansi.Strip(m.View()), "/wipe again") {
+		t.Fatalf("the first /wipe cleared or did not ask: %+v", msgs)
 	}
 	// Anything else in between keeps the room.
 	m = typeLine(t, m, "/who")
-	m = typeLine(t, m, "/reset")
+	m = typeLine(t, m, "/wipe")
 	if msgs, _ := store.Read(room, 0); len(msgs) != 1 {
-		t.Fatalf("/reset after another command cleared: %+v", msgs)
+		t.Fatalf("/wipe after another command cleared: %+v", msgs)
 	}
-	m = typeLine(t, m, "/reset")
+	m = typeLine(t, m, "/wipe")
 	msgs, _ := store.Read(room, 0)
 	if len(msgs) != 1 || msgs[0].Event != chat.EventReset {
-		t.Fatalf("after the second /reset: %+v", msgs)
+		t.Fatalf("after the second /wipe: %+v", msgs)
 	}
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens cleared the chat") || strings.Contains(v, "keep me") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "jens wiped the chat") || strings.Contains(v, "keep me") {
 		t.Errorf("view after reset:\n%s", v)
 	}
 	if len(audited) != 1 || audited[0] != room+" jens" {
@@ -163,7 +163,7 @@ func TestChatFileAndSave(t *testing.T) {
 func TestChatCompletesCommands(t *testing.T) {
 	m, _ := chatModel(t, 120)
 	m = openChat(t, m)
-	for in, want := range map[string]string{"/re": "/reset", "/fi": "/file ", "/H": "/help"} {
+	for in, want := range map[string]string{"/wi": "/wipe", "/fi": "/file ", "/HE": "/help"} {
 		m.chat.input.SetValue(in)
 		m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyTab})
 		if got := m.chat.input.Value(); got != want {
@@ -204,7 +204,7 @@ func TestGuestCannotUseOwnerCommands(t *testing.T) {
 		t.Fatalf("room %q", m.chatRoom())
 	}
 
-	for _, line := range []string{"/reset", "/reset", "/file /etc/passwd", "/file " + src, "/save", "/save secret.txt"} {
+	for _, line := range []string{"/wipe", "/wipe", "/file /etc/passwd", "/file " + src, "/save", "/save secret.txt"} {
 		m = typeLine(t, m, line)
 		if !m.statusErr || !strings.Contains(m.status, "Only the owner") {
 			t.Errorf("%s: status %q", line, m.status)
@@ -219,7 +219,7 @@ func TestGuestCannotUseOwnerCommands(t *testing.T) {
 	}
 	m = typeLine(t, m, "/help")
 	v := ansi.Strip(m.View())
-	if strings.Contains(v, "/reset") || strings.Contains(v, "/file") || strings.Contains(v, "/save") || !strings.Contains(v, "/clear") {
+	if strings.Contains(v, "/wipe") || strings.Contains(v, "/file") || strings.Contains(v, "/save") || !strings.Contains(v, "/hide") {
 		t.Errorf("/help of a guest:\n%s", v)
 	}
 	if strings.Contains(v, "· /save") {

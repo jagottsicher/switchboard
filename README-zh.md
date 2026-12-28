@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e2ffb5aab6b17e375fe958694199717eab817627. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -75,7 +75,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
   `switchboard new` 在命令行上启动智能体。
 - **重启后接着干。** screen 会话无法在机器重启后存活。switchboard 会记住其中运行过什么，并用一个按键重新启动它们：每个会话都在原来的目录中、以原来的名称启动，智能体恢复它们的对话，其他命令则被输入到一个新的 shell 中。这同样适用于不是用 switchboard 启动的会话以及其他主机上的会话。
 - **监控多台机器。** 你通过 ssh 可达的其他主机上的会话会出现在同一个总览中，用法完全一样。
-  `switchboard hosts install` 一步即可完成一台主机的设置。
+  `switchboard host install` 一步即可完成一台主机的设置。
 - **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒，跨机器也是如此，此时一把只为中继服务的密钥就足够了。限额、日志和暂停功能让这一切处于可控之中。每个团队都有自己的颜色，在会话列表中显示为成员旁边的一条轨迹，在 `switchboard team` 中显示为名字后面的背景色；同一团队的成员在列表中会排在一起。[团队的长期指令](#团队指令)会在每个新建或恢复的会话中送达每位成员。
 - **让其他人进来。** 与同事共享会话，他们用任意 ssh 客户端连接，只能看到你共享的内容：可以只看、可以发送输入并回答对话框，或者可以 attach。他们的一切操作都会被记录，收回共享立即生效。
 - **与他们聊天。** 你和你的访客可以在总览中互相写消息：在某个会话的房间里、在它的屏幕旁边，或者直接私聊。聊天中的任何内容都不会传给智能体。
@@ -120,7 +120,7 @@ tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能�
 
 ### 提示
 
-- **窗口。** 一个会话可以有多个窗口。通过 hooks 报告的智能体也会报告自己所在的窗口，switchboard 会读取并向该窗口输入。没有 hooks 时它使用窗口 0，因此请在第一个窗口中启动智能体，或者在 `peek`、`send` 和 `answer` 中使用 `-w`。
+- **窗口。** 一个会话可以有多个窗口。通过 hooks 报告的智能体也会报告自己所在的窗口，switchboard 会读取并向该窗口输入。没有 hooks 时它使用窗口 0，因此请在第一个窗口中启动智能体，或者在 `peek`、`type` 和 `answer` 中使用 `-w`。
 - **嵌套 screen。** 如果 switchboard 运行在 screen 内部，它自己的会话会被标记为 `(here)`，且不能被 attach。从它里面 attach 出去的会话中，要用 `Ctrl-a a d` 返回，因为第一个 `Ctrl-a` 会被外层 screen 接收。
 - **回滚缓冲区。** 总览中的 `PgUp` 和 `peek -n 0` 会显示会话的回滚内容。screen 默认只保留 100 行；
   `switchboard new` 会为它启动的会话把这个值提高到 1000。对于以其他方式启动的会话，或需要超过 1000 行时，请在 `~/.screenrc` 中设置 `defscrollback`，例如 `defscrollback 10000`；它对修改之后打开的窗口生效。
@@ -269,7 +269,7 @@ switchboard hooks install --agent codex    # Codex, if you use it
 
 对于 Claude Code，它还会在 `~/.claude/settings.json` 的 `env` 部分设置 `CLAUDE_CODE_DISABLE_MOUSE=1`，除非该部分已经写有这个变量。否则 Claude Code 会打开鼠标跟踪并不断重新打开，在 screen 中每次移动鼠标都会以 `35;28;55M` 这样的文本到达智能体。switchboard 启动的智能体本来就会得到该变量；这项设置针对的是你自己启动的智能体。`hooks uninstall` 会保留它。已在运行的智能体在你重新启动它们时生效。
 
-将 switchboard 移动到其他路径后，以及这些功能失效时，请再次运行它：钩子中包含二进制文件的绝对路径，而重写设置文件的工具可能会把它们删掉。`switchboard hooks print` 会显示应当写入的内容。对于其他主机，`switchboard hosts install` 会替你设置钩子（参见[多台主机](#多台主机)）。
+将 switchboard 移动到其他路径后，以及这些功能失效时，请再次运行它：钩子中包含二进制文件的绝对路径，而重写设置文件的工具可能会把它们删掉。`switchboard hooks print` 会显示应当写入的内容。对于其他主机，`switchboard host install` 会替你设置钩子（参见[多台主机](#多台主机)）。
 
 ### 简称 `swb`
 
@@ -313,7 +313,7 @@ switchboard                                              # open the overview
 | `tab`/`shift+tab` | 跳到下一个或上一个等待你的智能体，不限主机 |
 | `enter` | 用 `screen -x` attach；用 `Ctrl-a d` detach 后回到总览 |
 | `PgUp`/`PgDn` | 将所选会话的屏幕向回滚动到其回滚缓冲区中，再向前滚动；`esc` 返回实时屏幕 |
-| `s` | 输入一行文字，并连同 Enter 一起发送到所选会话；空行则只发送 Enter。智能体显示 switchboard 能读取的对话框（即 Claude Code 的对话框）时不会发送任何内容，下一次按 `s` 会重新提供这一行（`switchboard send` 同样会拒绝，除非加上 `--force`） |
+| `s` | 输入一行文字，并连同 Enter 一起发送到所选会话；空行则只发送 Enter。智能体显示 switchboard 能读取的对话框（即 Claude Code 的对话框）时不会发送任何内容，下一次按 `s` 会重新提供这一行（`switchboard type` 同样会拒绝，除非加上 `--force`） |
 | `M` | 关闭所选会话的鼠标跟踪，或重新打开（见下文） |
 | `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
@@ -341,7 +341,7 @@ switchboard                                              # open the overview
 只要对话框有可能把文字当作选项，就绝不会输入文字。如果智能体未能及时准备好，或者文本框显示的是其他内容，
 switchboard 会停止并给出提示；请 attach 上去检查。
 
-**上传文件。** 一个指向已存在文件的路径——无论是拖放到终端上、从剪贴板粘贴、还是只是你用 `s` 或 `switchboard send` 输入的那一行里的一部分——都会先被上传到所选会话的工作目录，文本里的路径也会被替换成上传后的路径；如果不打开 `s`，直接把文件拖放到列表上，就会立刻上传，什么都不输入也不发送。这对任何文件都有效，不只是图片，不管你的终端加了什么引号或转义，也包括在 WSL 安装的 Windows 一侧复制的 Windows 路径（就像剪贴板上显示的那样，带引号或不带都行：`"C:\Users\...\x.png"`）。目标位置已经存在的文件永远不会被覆盖；重名的文件会加上编号。只要这条规则适用，底部状态栏就会显示 "drop/paste a path to upload"。上传只会发生在通过 switchboard 自身与该主机建立的连接所到达的**远程**会话上——也就是选中了一个已配置主机时的正常情况。本地会话已经有一个有效路径，所以那里什么都不会上传；而你自己登录到另一台机器、在那里启动 switchboard 所到达的会话，只能看到它自己的文件，看不到你输入或拖放所在那台机器上的文件。上传的文件会以未被 git 跟踪的文件落在工作区里；之后在那里运行类似 `git add -A` 的智能体可能会无意中把它提交进去。这同样适用于一个在远程主机上恰好也有效的路径——比如同一个仓库在两台机器上克隆到了相同的位置：这时本地副本会被上传上去，消息指向的是这个上传后的副本，而不是远程主机上已经存在的那个；`switchboard send --no-upload` 会原样发送文本，不改写任何路径。
+**上传文件。** 一个指向已存在文件的路径——无论是拖放到终端上、从剪贴板粘贴、还是只是你用 `s` 或 `switchboard type` 输入的那一行里的一部分——都会先被上传到所选会话的工作目录，文本里的路径也会被替换成上传后的路径；如果不打开 `s`，直接把文件拖放到列表上，就会立刻上传，什么都不输入也不发送。这对任何文件都有效，不只是图片，不管你的终端加了什么引号或转义，也包括在 WSL 安装的 Windows 一侧复制的 Windows 路径（就像剪贴板上显示的那样，带引号或不带都行：`"C:\Users\...\x.png"`）。目标位置已经存在的文件永远不会被覆盖；重名的文件会加上编号。只要这条规则适用，底部状态栏就会显示 "drop/paste a path to upload"。上传只会发生在通过 switchboard 自身与该主机建立的连接所到达的**远程**会话上——也就是选中了一个已配置主机时的正常情况。本地会话已经有一个有效路径，所以那里什么都不会上传；而你自己登录到另一台机器、在那里启动 switchboard 所到达的会话，只能看到它自己的文件，看不到你输入或拖放所在那台机器上的文件。上传的文件会以未被 git 跟踪的文件落在工作区里；之后在那里运行类似 `git add -A` 的智能体可能会无意中把它提交进去。这同样适用于一个在远程主机上恰好也有效的路径——比如同一个仓库在两台机器上克隆到了相同的位置：这时本地副本会被上传上去，消息指向的是这个上传后的副本，而不是远程主机上已经存在的那个；`switchboard type --no-upload` 会原样输入文本，不改写任何路径。
 
 `h` 会在所选会话的屏幕和它的历史之间切换下半部分，`switchboard history` 也会输出同样的历史：
 
@@ -428,9 +428,11 @@ switchboard 对每个目录最多每十秒读取一次 git，从不执行 fetch�
 ## 命令
 
 ```sh
-switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
+switchboard list [-a] [--json] [--all|--on HOST]  # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard type SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard tell SESSION "text" [--file F]      # send a message to the inbox of an agent
+switchboard tell --team TEAM "text" [--file F]  # the same to all running members of a team
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -439,27 +441,29 @@ switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that 
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
-switchboard hosts check                         # check the configured hosts
-switchboard hosts install HOST                  # install switchboard and its hooks on a host
-switchboard team [add|rename|remove|list]       # teams of agents that see each other and talk
+switchboard host check                          # check the configured hosts
+switchboard host install HOST                   # install switchboard and its hooks on a host
+switchboard team create TEAM SESSION...         # a team of agents that see each other and talk
+switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
+switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
-switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
+switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
-switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
-switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
-switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
+switchboard share SESSION --with GUEST [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION --from GUEST        # take a share back; --all takes it back from everyone
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
 switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
-switchboard chat clear ROOM                     # hide the messages of a room from yourself
-switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat hide ROOM                      # hide the messages of a room from yourself
+switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
 ```
 
 `SESSION` 是完整的 screen ID（`12345.name`）、PID 或唯一的会话名。对于已配置主机上的会话，在前面加上主机名：
-`HOST:SESSION`。`peek`、`send` 和 `answer` 使用智能体报告的窗口，除非指定了 `-w`。
+`HOST:SESSION`。`peek`、`type` 和 `answer` 使用智能体报告的窗口，除非指定了 `-w`。
 
 不带选项的 `answer` 会输出对话框的问题和选项。带选项时，它会选择标签与之完全一致（不区分大小写）的选项，并发送其数字，不附带 Enter。不接受数字：智能体收到数字会立即执行，而且不同对话框中的编号各不相同。如果给出的标签不在选项中，则什么也不发送。选项会发给当时打开着的对话框，它可能比你列出的那个更新；输出中会写明它的问题。`--text`
 像总览中的 `t` 一样附加一段文字，例如 `switchboard answer api No --text "Run the tests first"`。
@@ -482,7 +486,7 @@ switchboard chat who ROOM                       # who may read a room
 | `1` | 命令失败。 |
 | `2` | 参数或选项错误。 |
 | `3` | 无法连接到某台主机。 |
-| `4` | 部分工作已完成，其余失败，详见 stderr 上的消息；例如 `list --all` 输出了已响应的主机。 |
+| `4` | 部分工作已完成，其余失败，详见 stderr 上的消息；例如 `list --all` 输出了已响应的主机，或者 `tell --team` 只送达了部分成员。 |
 
 由智能体调用的命令 `hook`、`statusline` 和 `mcp` 保留各自的退出状态，因为智能体会把其中一些状态当作决定来读取。
 
@@ -519,7 +523,7 @@ switchboard hooks install
 
 Codex 会在你信任新的或已更改的 hooks 之前一声不响地跳过它们：安装后在 Codex 中打开 `/hooks` 并信任它们；每当 `hooks install` 更改了它们（例如在更新 switchboard 之后），都要再做一次。Codex 通过 `$SHELL -lc` 运行它的 hooks，因此你的登录配置文件不能输出任何内容，并且应当启动得很快。
 aider 没有 hooks，只有一个在等待输入时运行的命令，因此 switchboard 只能得知它处于空闲；它看不到 aider 正在工作或请求确认。
-Codex 也会报告它的用量限额（参见[用量限额](#用量限额)）。屏幕检测和按标签回答对话框目前只支持 Claude Code；对于其他智能体，请 attach 或使用 `send`。与 Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 的集成遵循它们的文档，尚未在它们各自实际运行的情况下逐一试验过。
+Codex 也会报告它的用量限额（参见[用量限额](#用量限额)）。屏幕检测和按标签回答对话框目前只支持 Claude Code；对于其他智能体，请 attach 或使用 `type`。与 Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 的集成遵循它们的文档，尚未在它们各自实际运行的情况下逐一试验过。
 
 通过 Claude Code 运行其他模型的智能体不需要额外配置。例如，DeepSeek 在其文档中说明了如何通过设置 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN` 在 Claude Code 中运行它的模型；以这种方式启动时，智能体就是 Claude Code，并像其他会话一样通过它的 hooks 报告状态。请用 `-e` 把这些变量只传给这一个会话，而不要写进用户设置，否则会改变所有会话：
 
@@ -633,7 +637,7 @@ binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to s
 设置主机最快的方式是在你的机器上运行一条命令：
 
 ```sh
-switchboard hosts install agents
+switchboard host install agents
 ```
 
 它通过 ssh 用 `uname -sm` 读取主机的平台。如果与你的平台相同，就把你的 switchboard 复制过去；否则就下载同一版本、适用于该平台的 release，并用该 release 的校验和进行核对。二进制文件会放到该主机的 `binary` 路径，或者
@@ -648,8 +652,8 @@ switchboard hosts install agents
    shell 设置，因此其中常常缺少 `~/.local/bin` 或 `~/go/bin`。安装包会安装到 `/usr/bin`，它总是在其中。
 3. 在那里运行 `switchboard hooks install`，让该主机上的智能体报告状态。
 
-然后用 `switchboard hosts check` 检查设置。总览会把所有主机的会话一起显示；`list --all` 在命令行上做同样的事，
-`list --host NAME` 则只显示一台主机。如果 switchboard 在那里以与你本机不同的用户身份运行，总览会把它的会话显示为
+然后用 `switchboard host check` 检查设置。总览会把所有主机的会话一起显示；`list --all` 在命令行上做同样的事，
+`list --on NAME` 则只显示一台主机。如果 switchboard 在那里以与你本机不同的用户身份运行，总览会把它的会话显示为
 `user@host:SESSION`，例如 `deploy@ci:4711.api-claude`，以便清楚地看出它们属于谁。这只是显示方式；指定它们时仍像以前一样使用 `ci:4711.api-claude`。
 
 switchboard 只用主机别名调用系统的 `ssh`，因此你的 `~/.ssh/config` 及其中的用户、端口、密钥和跳板机都会生效。总览运行期间，每台主机保持一个 ssh 连接；switchboard 在那里启动 `switchboard serve --stdio` 并通过它交换 JSON。它不监听任何网络端口；只有[访客用的 SSH 服务器](#访客)会监听，前提是你启动了它。attach 到远程会话时会通过 `ssh -t HOST` 在那里运行 `screen -x SESSION`，并复用该连接，ssh 会在最后一次使用后保持它打开十分钟。无法访问的主机会被标记为
@@ -661,7 +665,7 @@ offline，并在 30 秒后重试；其他主机不会因此受到拖累。
 switchboard 把它们连接起来，唤醒消息的接收者，并让这一切都处于你的控制之下。
 
 ```sh
-switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard team create shop api-gateway web-shop  # these two may see each other and talk
 switchboard hooks install                          # agents report, and idle ones can be woken
 switchboard mcp install                            # agents get the tools to talk
 ```
@@ -689,10 +693,11 @@ switchboard mcp install                            # agents get the tools to tal
 
 ```sh
 switchboard team                                   # list the teams
-switchboard team add watchers 'api-*' monitor --allow see
+switchboard team create watchers 'api-*' monitor --allow see
+switchboard team add checkout --to shop            # one more member
+switchboard team remove checkout --from shop       # and out again
 switchboard team rename shop store                 # keeps members, settings and instructions
-switchboard team remove shop web-shop              # one member
-switchboard team remove shop                       # the whole team
+switchboard team delete store                      # the whole team, with its instructions
 ```
 
 团队保存在 `~/.config/switchboard/teams.toml` 中，该文件必须属于你，且不得被其他用户写入。
@@ -760,7 +765,7 @@ Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 无法以这种方式唤�
 - 每条消息、每次拒绝、唤醒和暂停都会写入状态目录中的 `talk.jsonl`；`switchboard talk log` 可以显示它。
 - 限额会阻止原地兜圈子的智能体：一次对话内 20 次回复，每个发送者十分钟内 30 条消息，每个智能体一小时内 20 次唤醒，每条消息 16 KB、8 个文件和 25 MB。
 - `switchboard talk pause` 会立即停止所有消息和所有唤醒，总览会显示 "talk paused"，直到执行 `switchboard talk resume`。
-- `switchboard talk send SESSION "text"`、`talk inbox` 和 `talk log` 在 shell 中实现与这些工具相同的功能；来自任何会话之外的 shell 的消息会被标记出来。
+- `switchboard tell SESSION "text"`、`talk inbox` 和 `talk log` 在 shell 中实现与这些工具相同的功能；来自任何会话之外的 shell 的消息会被标记出来。`switchboard tell --team TEAM "text"` 会发送给团队中除发送者以外的所有正在运行的成员。
 
 ### 配置智能体
 
@@ -779,7 +784,7 @@ Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 无法以这种方式唤�
 团队可以跨越 switchboard 所知道的[主机](#多台主机)。用 `HOST:SESSION` 指定另一台主机上的会话，主机名取自配置：
 
 ```sh
-switchboard team add release api-gateway build:'web-*' --allow talk
+switchboard team create release api-gateway build:'web-*' --allow talk
 ```
 
 主机之间的消息通过一台能访问所有主机的机器上的中继传递，通常就是你运行总览的那台机器。总览打开期间由它进行中继；
@@ -836,7 +841,7 @@ ssh = "bob-relay"
 relay_only = true
 ```
 
-relay-only 主机参与中继，但它的会话不会显示在总览或 `list` 中，`peek`、`send` 和 `attach` 会拒绝它。它的 ssh 连接与同一账户的完整登录连接相互分开。`switchboard hosts check` 会将其报告为 relay only。
+relay-only 主机参与中继，但它的会话不会显示在总览或 `list` 中，`peek`、`type` 和 `attach` 会拒绝它。它的 ssh 连接与同一账户的完整登录连接相互分开。`switchboard host check` 会将其报告为 relay only。
 
 仍然会经过中继的是中继所需的内容：那里智能体的名称、状态、当前消息和目录，以及往返于它们的消息和文件。使用 `--sessions` 时，只有会话名称匹配的智能体才参与：其他智能体不会被列出，不能接收来自中继的消息，它们的消息会留在发件箱中。哪些智能体可以对话仍由中继的团队决定；一条消息可以请求智能体做任何它会为同事做的事，因此只为那些你本来就愿意共享其工作的智能体授予这一权限。
 
@@ -849,13 +854,13 @@ relay-only 主机参与中继，但它的会话不会显示在总览或 `list` �
 访客是可以查看和使用你所选定会话的其他人，比如审查智能体工作的同事、在你不在时回答它问题的人，或者临时接手一段时间的人。他们用任意 ssh 客户端连接到 switchboard 在自己端口上运行的一个小型 SSH 服务器，并直接进入总览，总览中只显示你与他们共享的会话。他们得不到 shell，也不涉及系统的 sshd。
 
 ```sh
-switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
-switchboard share payments-api anna --allow send    # what Anna may see and do
-switchboard serve --ssh                             # the server, on port 2222
+switchboard guest add anna anna_ed25519.pub              # a public key; or: --github GITHUB-USER
+switchboard share payments-api --with anna --allow send  # what Anna may see and do
+switchboard serve --ssh                                  # the server, on port 2222
 ```
 
 之后 Anna 用 `ssh -p 2222 your-machine` 连接。用户名无关紧要。首次连接时，ssh 会显示服务器主机密钥的指纹；
-`serve --ssh` 和 `switchboard guests` 也会显示它，请通过其他渠道告诉 Anna，以便她进行比对。
+`serve --ssh` 和 `switchboard guest` 也会显示它，请通过其他渠道告诉 Anna，以便她进行比对。
 
 ![访客 anna 的概览：只显示与她共享的会话，她可以作答](docs/images/guest.svg)
 
@@ -872,8 +877,8 @@ switchboard serve --ssh                             # the server, on port 2222
 访客的总览只提供共享所允许的按键，服务器还会再次检查每个请求，因此访客无法通过其他途径做更多事情。访客只能看到本机的会话，看不到你其他主机上的会话，也不能启动智能体。
 
 更改会立即生效，对已连接的访客也是如此：`switchboard unshare` 会对他们隐藏该会话，失去 attach 权限的访客会被 detach
-（会话继续运行），`switchboard guests remove` 会断开该访客的连接。你的总览会在标题中显示谁已连接以及他们正在查看哪个会话；
-`switchboard guests` 会列出访客、他们的共享和他们的连接。
+（会话继续运行），`switchboard guest remove` 会断开该访客的连接。你的总览会在标题中显示谁已连接以及他们正在查看哪个会话；
+`switchboard guest` 会列出访客、他们的共享和他们的连接。
 
 ### 连接到服务器
 
@@ -918,7 +923,7 @@ loginctl enable-linger    # keep it running while you are logged out
 
 ### 记录与拒绝的内容
 
-`switchboard guests log` 显示访客做过的事：连接、发送的每段文字、每次回答、每次 attach 和 detach，以及被拒绝的尝试，包括使用未知密钥的连接。日志是状态目录中的 `guests.jsonl`。访客在[聊天](#聊天)中写的每条消息也记录在其中。
+`switchboard guest log` 显示访客做过的事：连接、发送的每段文字、每次回答、每次 attach 和 detach，以及被拒绝的尝试，包括使用未知密钥的连接。日志是状态目录中的 `guests.jsonl`。访客在[聊天](#聊天)中写的每条消息也记录在其中。
 
 服务器只提供总览所需的功能。它只接受公钥，不接受密码，并拒绝命令（`ssh host ls`）、sftp 和 scp、双向端口转发、
 agent 转发以及没有终端的连接。停止响应的访客会被断开连接。尚未完成认证的连接有 10 秒时间，并拥有一个单独的小型连接池；池满时最旧的连接会被丢弃，因此静默的连接无法把访客挡在门外。
@@ -934,14 +939,14 @@ agent 转发以及没有终端的连接。停止响应的访客会被断开连�
 
 - 有未读消息时，标题行显示 `chat N`，会话所在行则为其房间显示 `+N`。在你打开聊天之前，其他一切都不会改变。
 - `c` 打开所选会话的房间，并让输入框获得焦点：终端宽度至少 120 列时显示在它的屏幕旁边，否则代替屏幕显示。`enter` 发送，`↑`/`↓` 选择另一个会话，聊天随之切换，`esc` 关闭聊天。聊天打开期间，其他每个按键都用于输入，因此数字永远不会回答对话框。
-- 以 `/` 开头的行是命令，不会被发送；`tab` 补全命令名，`//` 则发送一条以 `/` 开头的行。所有人都可以使用 `/help`（列出这些命令）、`/clear`（对你隐藏该房间的消息，其他人仍然可以看到）、`/who`（列出谁可以阅读该房间，以及其中谁在线）和 `/exit`（像 `esc` 一样关闭聊天）。只有你这位所有者可以使用 `/reset`（再输入一次 `/reset` 后，为所有人清空该房间及其文件，并留下一条你执行了此操作的记录）、`/file PATH`（共享一个文件）和 `/save [NAME]`（把共享的文件保存到总览所在的目录中，不带 `NAME` 时保存最新的那个）。
+- 以 `/` 开头的行是命令，不会被发送；`tab` 补全命令名，`//` 则发送一条以 `/` 开头的行。所有人都可以使用 `/help`（列出这些命令）、`/hide`（对你隐藏该房间的消息，其他人仍然可以看到）、`/who`（列出谁可以阅读该房间，以及其中谁在线）和 `/exit`（像 `esc` 一样关闭聊天）。只有你这位所有者可以使用 `/wipe`（再输入一次 `/wipe` 后，为所有人清空该房间及其文件，并留下一条你执行了此操作的记录）、`/file PATH`（共享一个文件）和 `/save [NAME]`（把共享的文件保存到总览所在的目录中，不带 `NAME` 时保存最新的那个）。
 - `C` 打开私聊房间：你与每位访客，或访客与你。`tab` 选择这个人。
 - 聊天打开时，`PgUp`/`PgDn` 可以滚动聊天内容。
 - 名字以粗体显示，并带有任何状态都不使用的颜色，按各人在房间中首次发言的顺序分配：支持真彩色的终端上是明亮柔和的颜色，256 色终端上是最接近的颜色，16 色终端上是明亮的基本色。访客看到的所有者会标记为 `(owner)`。
 
 访客能看到与他们共享的会话的房间，无论共享的是 view、send 还是 attach，看不到其他房间；收回共享会立即关闭对应的房间。访客的每条消息都记录在访客日志中。你在聊天中的名字是配置中的 `[chat] name`，未设置时使用你的登录名，并且不能给任何访客起同样的名字。
 
-在命令行上，`switchboard chat` 列出房间及其未读数，`chat ROOM` 输出一个房间的内容（会话，或用 `@NAME` 表示私聊房间），`chat post` 用于写消息。`chat send-file` 共享一个最大 25 MB 的文件，读者会看到它的名称和大小；`chat save ID` 把它复制到你的某个目录中，并且从不覆盖已有文件。访客目前还不能下载文件。`chat clear`、`chat reset`（除非给出 `--yes`，否则会先询问）和 `chat who` 的作用与同名命令相同。每次 reset 都会记录在访客日志中。
+在命令行上，`switchboard chat` 列出房间及其未读数，`chat ROOM` 输出一个房间的内容（会话，或用 `@NAME` 表示私聊房间），`chat post` 用于写消息。`chat send-file` 共享一个最大 25 MB 的文件，读者会看到它的名称和大小；`chat save ID` 把它复制到你的某个目录中，并且从不覆盖已有文件。访客目前还不能下载文件。`chat hide`、`chat wipe`（除非给出 `--yes`，否则会先询问）和 `chat who` 的作用与同名命令相同。每次清空都会记录在访客日志中。
 
 消息保存在状态目录的 `chat/` 中，每个房间最多 1000 条，保留 30 天。更早的消息不再显示，并在有人在该房间写消息时从文件中删除。其他限制在配置中设置；修改后请重启 `switchboard serve --ssh`：
 
@@ -958,7 +963,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 - `GIT` 列中的领先与落后，是与上游分支最近一次获取时的状态相比；switchboard 从不执行 fetch。其他克隆中修改的文件只有在对应智能体运行期间才会被发现，且每个工作树最多比较 200 个已更改文件。
 - `peek`、从屏幕识别状态以及总览的回滚都依赖 `screen -X hardcopy`。screen 4.09 在 hardcopy 中只保存每个字符的低字节，因此变音字母和其他 Latin-1 字符能正确显示，但框线字符以及 Latin-1 之外的其他符号会显示为乱码。总览中的实时屏幕以另一种方式带颜色读取，能正确显示它们。
-- `send` 会转义 screen 会解释的字符（`\`、`^`、`$`），并把长文本拆分成多块发送，因为 screen 会静默丢弃长度超过约
+- `type` 会转义 screen 会解释的字符（`\`、`^`、`$`），并把长文本拆分成多块发送，因为 screen 会静默丢弃长度超过约
   760 字节的 `stuff` 参数。
 - 用量限额来自使用订阅账户的 Claude Code、通过会话日志得到的 Codex，以及任何用 `notify --limit` 报告限额的其他智能体。
   Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 不向其他程序提供它们的限额。这些数值的新旧程度取决于该账户任一会话的最后一次请求。
@@ -975,7 +980,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 当访客通过跳板机或隧道连接时，访客日志显示的是跳板机或隧道的地址，而不是访客本人的地址。
 - 只有 Claude Code 的智能体能在空闲时被唤醒；Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 会在下一轮结束时得知有新邮件，而且它们的设置遵循各自的文档，尚未在它们实际运行的情况下试验过。
 - 智能体在其最后一轮之后会等待邮件 23 小时；此后，消息会一直等到该智能体的下一轮。
-- `hosts install` 把 `uname -sm` 映射到平台。64 位 ARM 上的 NetBSD 报告 `evbarm`，ARMv7 上的 FreeBSD 报告 `arm`；对于它们，它会提示不认识该架构。请在那里用 release 压缩包安装 switchboard。
+- `host install` 把 `uname -sm` 映射到平台。64 位 ARM 上的 NetBSD 报告 `evbarm`，ARMv7 上的 FreeBSD 报告 `arm`；对于它们，它会提示不认识该架构。请在那里用 release 压缩包安装 switchboard。
 - 只有当 hardcopy 全部是合法的 UTF-8 时，它才会被当作 UTF-8 读取。屏幕上只要有一个其他字节，switchboard 就会把整个屏幕当作 Latin-1 读取；此时智能体无法被识别，在那一行消失之前也无法回答它的对话框。
 - 在 screen 4.09 中，无法向 "Type something." 文本框中回答 Latin-1 之外的文字，因为 hardcopy 不会把它显示为已输入的样子；此时 switchboard 会在提交之前停止。
 - 当所有者重命名一个有访客 attach 着的会话时，即使新名称未被共享，该 attach 也会一直持续到访客 detach 为止。

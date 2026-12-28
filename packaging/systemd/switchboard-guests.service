@@ -4,7 +4,7 @@
 #   systemctl --user enable --now switchboard-guests
 #
 # To keep it running while you are logged out: loginctl enable-linger
-# Guests and shares: switchboard guests --help
+# Guests and shares: switchboard guest --help
 [Unit]
 Description=switchboard SSH server for guests
 Documentation=https://github.com/jagottsicher/switchboard#guests

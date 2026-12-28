@@ -31,11 +31,11 @@ func newListCmd() *cobra.Command {
 		Use:   "list",
 		Short: "List screen sessions with the status of their agents",
 		Long: "Lists the screen sessions of this machine with the status of their agents. With\n" +
-			"--host, it lists the sessions of configured hosts instead; with --all, those of this\n" +
+			"--on, it lists the sessions of configured hosts instead; with --all, those of this\n" +
 			"machine and all configured hosts. Sessions of other hosts are shown as HOST:SESSION.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			hosts, err := listHosts(hostNames, all)
+			hosts, err := flagHosts(cmd, hostNames, all)
 			if err != nil {
 				return err
 			}
@@ -119,7 +119,7 @@ func newListCmd() *cobra.Command {
 	}
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print JSON")
 	cmd.Flags().BoolVarP(&agentsOnly, "agents", "a", false, "show only sessions with agents")
-	cmd.Flags().StringSliceVar(&hostNames, "host", nil, "list the sessions of this configured host (repeatable)")
+	cmd.Flags().StringSliceVar(&hostNames, "on", nil, "list the sessions on this configured host (repeatable)")
 	cmd.Flags().BoolVar(&all, "all", false, "list the sessions of this machine and all configured hosts")
 	return cmd
 }
@@ -144,6 +144,18 @@ func allOffline(problems []host.Problem) bool {
 		}
 	}
 	return true
+}
+
+// flagHosts is listHosts for the flags --on and --all of cmd. It refuses an --on without a name,
+// which must not mean this machine.
+func flagHosts(cmd *cobra.Command, names []string, all bool) ([]host.Host, error) {
+	if cmd.Flags().Changed("on") {
+		var err error
+		if names, err = namesOf("on", names); err != nil {
+			return nil, err
+		}
+	}
+	return listHosts(names, all)
 }
 
 // listHosts returns the hosts that list shows: this machine, the named hosts, or all.
@@ -245,23 +257,26 @@ func newPeekCmd() *cobra.Command {
 	return cmd
 }
 
-func newSendCmd() *cobra.Command {
+func newTypeCmd() *cobra.Command {
 	var noEnter, force, noUpload bool
 	var window int
 	cmd := &cobra.Command{
-		Use:   "send SESSION [TEXT...]",
+		Use:   "type SESSION [TEXT...]",
 		Short: "Type text into a session and submit it with Enter",
 		Long: "Types TEXT into the session and then presses Enter. Multiple words are joined\n" +
 			"with spaces. With TEXT \"-\", the text is read from standard input.\n" +
-			"Without TEXT, only Enter is sent.\n\n" +
+			"Without TEXT, only Enter is pressed. To write to the inbox of an agent instead, use\n" +
+			"switchboard tell.\n\n" +
 			"Text with Enter is refused while the agent shows a dialog, because Enter or a digit\n" +
 			"would pick one of its choices; answer it with switchboard answer, or use --force.\n\n" +
 			"A path in TEXT that names an existing local file is uploaded to the session's\n" +
 			"working directory on a remote host, and the path in TEXT is replaced with the\n" +
-			"uploaded one, before anything is sent. This also catches a path that happens to be\n" +
+			"uploaded one, before anything is typed. This also catches a path that happens to be\n" +
 			"valid on the remote host too, for instance the same repository checked out at the\n" +
 			"same absolute path on both machines: the remote copy is then what the upload points\n" +
-			"at, not the one already there. Use --no-upload to send TEXT exactly as given.",
+			"at, not the one already there. Use --no-upload to type TEXT exactly as given.",
+		Example: "  switchboard type api-gateway \"run the tests again\"\n" +
+			"  git diff | switchboard type api-gateway -",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			text := strings.Join(args[1:], " ")
@@ -273,7 +288,7 @@ func newSendCmd() *cobra.Command {
 				text = strings.TrimRight(string(data), "\r\n")
 			}
 			if text == "" && noEnter {
-				return errors.New("nothing to send: no text and --no-enter")
+				return errors.New("nothing to type: no text and --no-enter")
 			}
 			h, s, window, err := target(cmd, args[0], window)
 			if err != nil {
@@ -293,7 +308,7 @@ func newSendCmd() *cobra.Command {
 			if text != "" && !noEnter && !force {
 				err := host.SendPrompt(h, s.ID, window, text)
 				if errors.Is(err, host.ErrDialogOpen) {
-					return fmt.Errorf("nothing sent to %s: %w (switchboard answer %s LABEL), or send with --force", s.ID, err, args[0])
+					return fmt.Errorf("nothing typed into %s: %w (switchboard answer %s LABEL), or use --force", s.ID, err, args[0])
 				}
 				return err
 			}
@@ -301,8 +316,8 @@ func newSendCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&noEnter, "no-enter", false, "do not press Enter after the text")
-	cmd.Flags().BoolVar(&force, "force", false, "send even while the agent shows a dialog")
-	cmd.Flags().BoolVar(&noUpload, "no-upload", false, "send the text as given, without uploading any local path found in it")
+	cmd.Flags().BoolVar(&force, "force", false, "type even while the agent shows a dialog")
+	cmd.Flags().BoolVar(&noUpload, "no-upload", false, "type the text as given, without uploading any local path found in it")
 	cmd.Flags().IntVarP(&window, "window", "w", 0, "screen window")
 	return cmd
 }
