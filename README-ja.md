@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob e2ffb5aab6b17e375fe958694199717eab817627. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -71,7 +71,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **必要なときにアタッチ。** `enter` で `screen -x` によりアタッチし、`Ctrl-a d` でオーバービューに戻ります。
 - **エージェントを起動。** オーバービューで `n` を押すと、入力したディレクトリで新しいデタッチ状態のセッションにエージェントを起動します。どのホストでも可能で、`N` なら同じ場所で通常のシェルを起動します。`tab` でディレクトリを補完できます。続いて、フラグや環境変数を含むエージェントのコマンドをプロファイルから選ぶか、編集します。新しいセッションにはディレクトリと実行内容にちなんだ名前が付き、ターミナルのサイズが適用されます。コマンドラインでは `switchboard new` でエージェントを起動します。
 - **再起動後も作業を再開。** screen セッションはマシンの再起動を越えて残りません。switchboard はそこで動いていたものを記憶し、キー 1 つで再び起動します。それぞれ元のディレクトリで元の名前のまま、エージェントは会話を再開し、その他のコマンドは新しいシェルに入力されます。switchboard を使わずに起動したセッションや、他のホストのセッションでも機能します。
-- **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard hosts install` でホストを 1 ステップでセットアップできます。
+- **複数のマシンを監視。** ssh で接続できる他のホストのセッションも同じオーバービューに表示され、同じように操作できます。`switchboard host install` でホストを 1 ステップでセットアップできます。
 - **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。これはマシンをまたいでも機能し、その場合はリレーだけに使える鍵があれば足ります。上限、ログ、一時停止によって全体を制御下に置けます。各チームには専用の色が割り当てられ、セッション一覧ではメンバーの横のレーンとして、`switchboard team` では名前の背景として表示されます。また、同じチームのメンバーは一覧の中で隣り合って並びます。[チームへの常設の指示](#チームへの指示)は、新規または再開したすべてのセッションで各メンバーに届きます。
 - **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
 - **チャットする。** あなたとゲストは、オーバービューの中で互いにメッセージを書けます。セッションのルームで画面の横に書くことも、相手に直接書くこともできます。チャットの内容がエージェントに届くことはありません。
@@ -112,7 +112,7 @@ tmux には、より高機能な `capture-pane` やスクリプティングと�
 
 ### ヒント
 
-- **ウィンドウ。** 1 つのセッションは複数のウィンドウを持てます。フック経由で報告するエージェントは自分のウィンドウも報告し、switchboard はそのウィンドウを読み取り、そこに入力します。フックがない場合はウィンドウ 0 を使うので、エージェントは最初のウィンドウで起動するか、`peek`、`send`、`answer` で `-w` を指定してください。
+- **ウィンドウ。** 1 つのセッションは複数のウィンドウを持てます。フック経由で報告するエージェントは自分のウィンドウも報告し、switchboard はそのウィンドウを読み取り、そこに入力します。フックがない場合はウィンドウ 0 を使うので、エージェントは最初のウィンドウで起動するか、`peek`、`type`、`answer` で `-w` を指定してください。
 - **入れ子の screen。** switchboard を screen の中で動かしている場合、そのセッション自身には `(here)` の印が付き、アタッチできません。そこからアタッチしたセッションから戻るには `Ctrl-a a d` を使います。最初の `Ctrl-a` は外側の screen に渡るためです。
 - **スクロールバック。** オーバービューの `PgUp` と `peek -n 0` は、セッションのスクロールバックを表示します。screen はデフォルトで 100 行しか保持しませんが、`switchboard new` は自分が起動するセッションについてこれを 1000 行に増やします。別の方法で起動したセッションや、1000 行を超えて保持したい場合は、`~/.screenrc` で `defscrollback` を設定してください(例: `defscrollback 10000`)。変更後に開いたウィンドウに適用されます。
 - **複数の閲覧者。** 同じセッションに、複数のターミナルから同時にアタッチできます。switchboard からでも、`screen -x` で直接でも構いません。全員が同じエージェントに入力することになります。
@@ -252,7 +252,7 @@ switchboard hooks install --agent codex    # Codex, if you use it
 
 Claude Code の場合は、`~/.claude/settings.json` の `env` セクションに `CLAUDE_CODE_DISABLE_MOUSE=1` も設定します（そのセクションにすでにこの変数がある場合を除く）。設定しないと Claude Code はマウストラッキングをオンにし、何度もオンに戻すため、screen の中ではマウスを動かすたびに `35;28;55M` のようなテキストがエージェントに届きます。switchboard が起動するエージェントにはもともとこの変数が渡されるので、この設定は自分で起動するエージェントのためのものです。`hooks uninstall` はこの変数を残します。すでに動いているエージェントは、再起動したときに反映します。
 
-switchboard を別のパスに移動した後や、これらの機能が動かなくなったときは、もう一度実行してください。フックにはバイナリの絶対パスが含まれており、設定ファイルを書き直すツールによってフックが消されることがあります。`switchboard hooks print` で、そこに入るべき内容を確認できます。ほかのホストでは `switchboard hosts install` がフックを設定します（[複数のホスト](#複数のホスト)を参照）。
+switchboard を別のパスに移動した後や、これらの機能が動かなくなったときは、もう一度実行してください。フックにはバイナリの絶対パスが含まれており、設定ファイルを書き直すツールによってフックが消されることがあります。`switchboard hooks print` で、そこに入るべき内容を確認できます。ほかのホストでは `switchboard host install` がフックを設定します（[複数のホスト](#複数のホスト)を参照）。
 
 ### 短縮名 `swb`
 
@@ -295,7 +295,7 @@ switchboard                                              # open the overview
 | `tab`/`shift+tab` | あなたを待っている次または前のエージェントへ移動(どのホストでも) |
 | `enter` | `screen -x` でアタッチ。`Ctrl-a d` でデタッチするとオーバービューに戻る |
 | `PgUp`/`PgDn` | 選択したセッションの画面をスクロールバックへ遡り、また進める。`esc` でライブ画面に戻る |
-| `s` | 1 行入力し、Enter 付きで選択したセッションに送る。空行なら Enter だけを送る。エージェントが switchboard の読み取れるダイアログ(Claude Code のもの)を表示している間は何も送らず、次の `s` でその行をもう一度提示する(`switchboard send` も `--force` なしでは拒否する) |
+| `s` | 1 行入力し、Enter 付きで選択したセッションに送る。空行なら Enter だけを送る。エージェントが switchboard の読み取れるダイアログ(Claude Code のもの)を表示している間は何も送らず、次の `s` でその行をもう一度提示する(`switchboard type` も `--force` なしでは拒否する) |
 | `M` | 選択したセッションのマウストラッキングをオフにする、または再びオンにする(下記参照) |
 | `h` | 選択したエージェントの画面の代わりに履歴を表示、もう一度押すと戻る |
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
@@ -320,7 +320,7 @@ switchboard                                              # open the overview
 
 ダイアログがテキストを選択肢として受け取る可能性がある間は、テキストを入力することはありません。エージェントの準備が時間内に整わない場合や、フィールドに別の内容が表示されている場合、switchboard は処理を止めてその旨を知らせます。アタッチして確認してください。
 
-**ファイルのアップロード。** 既存のファイルへのパス――ターミナルにドロップしたもの、クリップボードから貼り付けたもの、あるいは `s` や `switchboard send` で入力する行の一部であるもの――は、送信される前に選択したセッションの作業ディレクトリにアップロードされ、テキスト中のパスはアップロード後のパスに置き換えられます。`s` を開かずにリストに直接ドロップすると、何も入力・送信せずにすぐアップロードされます。これは画像だけでなくどんなファイルにも使え、ターミナルがどんな引用符やエスケープを付けても構わず、WSL 環境の Windows 側でコピーした Windows のパス（クリップボード上の見た目のまま、引用符があってもなくても構いません: `"C:\Users\...\x.png"`)にも対応します。保存先に同名のファイルが既にあっても上書きされることはなく、番号が付けられます。これが当てはまる場合、フッターに "drop/paste a path to upload" と表示されます。アップロードされるのは、switchboard 自身がそのホストに持つ接続を通じて到達する**リモート**セッションに対してだけで、設定済みのホストを選んでいるときの通常の場合です。ローカルのセッションは既に有効なパスを持っているため、そこには何もアップロードされません。また、別のマシンに自分でログインしてそこで switchboard を起動して到達するセッションは、自分自身のファイルしか見えず、入力やドロップを行ったマシンのファイルは見えません。アップロードしたファイルは git の作業ツリーの中で未追跡のファイルとして残るため、後でそこで `git add -A` のようなコマンドを実行するエージェントが、意図せずそれをコミットしてしまうことがあります。これは、リモートホスト側でもたまたま有効なパス——たとえば同じリポジトリが両方のマシンで同じ場所にクローンされている場合——にも当てはまります。その場合、ローカルのコピーがそこにアップロードされ、メッセージはすでにそこにあるファイルではなく、アップロードされた方を指すようになります。`switchboard send --no-upload` を使うと、パスを書き換えずにテキストをそのまま送信します。
+**ファイルのアップロード。** 既存のファイルへのパス――ターミナルにドロップしたもの、クリップボードから貼り付けたもの、あるいは `s` や `switchboard type` で入力する行の一部であるもの――は、送信される前に選択したセッションの作業ディレクトリにアップロードされ、テキスト中のパスはアップロード後のパスに置き換えられます。`s` を開かずにリストに直接ドロップすると、何も入力・送信せずにすぐアップロードされます。これは画像だけでなくどんなファイルにも使え、ターミナルがどんな引用符やエスケープを付けても構わず、WSL 環境の Windows 側でコピーした Windows のパス（クリップボード上の見た目のまま、引用符があってもなくても構いません: `"C:\Users\...\x.png"`)にも対応します。保存先に同名のファイルが既にあっても上書きされることはなく、番号が付けられます。これが当てはまる場合、フッターに "drop/paste a path to upload" と表示されます。アップロードされるのは、switchboard 自身がそのホストに持つ接続を通じて到達する**リモート**セッションに対してだけで、設定済みのホストを選んでいるときの通常の場合です。ローカルのセッションは既に有効なパスを持っているため、そこには何もアップロードされません。また、別のマシンに自分でログインしてそこで switchboard を起動して到達するセッションは、自分自身のファイルしか見えず、入力やドロップを行ったマシンのファイルは見えません。アップロードしたファイルは git の作業ツリーの中で未追跡のファイルとして残るため、後でそこで `git add -A` のようなコマンドを実行するエージェントが、意図せずそれをコミットしてしまうことがあります。これは、リモートホスト側でもたまたま有効なパス——たとえば同じリポジトリが両方のマシンで同じ場所にクローンされている場合——にも当てはまります。その場合、ローカルのコピーがそこにアップロードされ、メッセージはすでにそこにあるファイルではなく、アップロードされた方を指すようになります。`switchboard type --no-upload` を使うと、パスを書き換えずにテキストをそのまま入力します。
 
 `h` は下部の表示を、選択したセッションの画面とその履歴との間で切り替えます。履歴は `switchboard history` でも出力できます。
 
@@ -403,9 +403,11 @@ switchboard は git をディレクトリごとに最大でも 10 秒に 1 回�
 ## コマンド
 
 ```sh
-switchboard list [-a] [--json] [--all|--host H] # sessions with agent status; -a: agents only
+switchboard list [-a] [--json] [--all|--on HOST]  # sessions with agent status; -a: agents only
 switchboard peek SESSION [-n 40] [-w WINDOW]    # show the last lines without attaching
-switchboard send SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard type SESSION "text" [--no-enter] [--no-upload]    # type text and press Enter; "-" reads stdin
+switchboard tell SESSION "text" [--file F]      # send a message to the inbox of an agent
+switchboard tell --team TEAM "text" [--file F]  # the same to all running members of a team
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
 switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
@@ -414,26 +416,28 @@ switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that 
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
-switchboard hosts check                         # check the configured hosts
-switchboard hosts install HOST                  # install switchboard and its hooks on a host
-switchboard team [add|rename|remove|list]       # teams of agents that see each other and talk
+switchboard host check                          # check the configured hosts
+switchboard host install HOST                   # install switchboard and its hooks on a host
+switchboard team create TEAM SESSION...         # a team of agents that see each other and talk
+switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
+switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
-switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
+switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
-switchboard guests [add|remove|list|log]        # manage guests, see who is connected and what they did
-switchboard share SESSION GUEST... [--allow A]  # share sessions with guests: view, send or attach
-switchboard unshare SESSION [GUEST...]          # take shares back
+switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
+switchboard share SESSION --with GUEST [--allow A]  # share sessions with guests: view, send or attach
+switchboard unshare SESSION --from GUEST        # take a share back; --all takes it back from everyone
 switchboard serve --ssh [--listen ADDR]         # run the SSH server for guests
 switchboard chat [ROOM] [-n 50]                 # chat rooms with unread counts, or one room
 switchboard chat post ROOM "text"               # write in a chat room; "-" reads stdin
 switchboard chat send-file ROOM PATH            # share a file of up to 25 MB in a chat room
 switchboard chat save ID [DEST]                 # save a file shared in the chat
-switchboard chat clear ROOM                     # hide the messages of a room from yourself
-switchboard chat reset ROOM [--yes]             # clear a room and its files for everyone
+switchboard chat hide ROOM                      # hide the messages of a room from yourself
+switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
 ```
 
-`SESSION` は、screen の完全な ID(`12345.name`)、PID、または一意なセッション名です。設定済みのホスト上のセッションの場合は、`HOST:SESSION` のように先頭にホスト名を付けます。`peek`、`send`、`answer` は、`-w` を指定しない限り、エージェントが報告したウィンドウを使います。
+`SESSION` は、screen の完全な ID(`12345.name`)、PID、または一意なセッション名です。設定済みのホスト上のセッションの場合は、`HOST:SESSION` のように先頭にホスト名を付けます。`peek`、`type`、`answer` は、`-w` を指定しない限り、エージェントが報告したウィンドウを使います。
 
 `answer` に選択肢を指定しない場合は、ダイアログの質問と選択肢を出力します。選択肢を指定すると、大文字小文字を区別せずにそのラベルと完全に一致する選択肢を選び、その数字を Enter なしで送ります。番号は受け付けません。エージェントは数字に即座に反応し、番号はダイアログごとに異なるためです。提示されていないラベルを指定した場合は何も送りません。選択肢はその時点で開いているダイアログに送られるため、一覧表示したときより新しいダイアログである可能性があります。出力にはその質問が示されます。`--text` はオーバービューの `t` と同じようにテキストを添えます。例: `switchboard answer api No --text "Run the tests first"`。
 
@@ -455,7 +459,7 @@ switchboard chat who ROOM                       # who may read a room
 | `1` | コマンドが失敗しました。 |
 | `2` | 引数またはフラグが誤っています。 |
 | `3` | ホストに接続できませんでした。 |
-| `4` | 作業の一部は完了し、残りは失敗しました。詳細は stderr のメッセージを参照してください。たとえば `list --all` が応答したホストだけを出力した場合です。 |
+| `4` | 作業の一部は完了し、残りは失敗しました。詳細は stderr のメッセージを参照してください。たとえば `list --all` が応答したホストだけを出力した場合や、`tell --team` が一部のメンバーにしか届かなかった場合です。 |
 
 エージェントが呼び出すコマンド `hook`、`statusline`、`mcp` は独自の終了ステータスを保ちます。エージェントがその一部を判断として読み取るためです。
 
@@ -487,7 +491,7 @@ switchboard hooks install
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | 専用のファイル `~/.copilot/hooks/switchboard.json`(または `$COPILOT_HOME` の下) | 作業中、承認待ち、ターン終了後のアイドル、終了、エラー |
 | aider | `switchboard hooks print --agent aider` | `~/.aider.conf.yml` 用の 2 行。自分で追加する | 入力待ちのときのアイドル |
 
-Codex は、新しいフックや変更されたフックを、信頼するまで何も知らせずにスキップします。インストール後に Codex で `/hooks` を開いて信頼してください。switchboard の更新後など、`hooks install` がフックを変更したときも同様です。Codex はフックを `$SHELL -lc` で実行するため、ログインプロファイルは何も出力してはならず、すぐに起動するようにしてください。aider にはフックがなく、入力を待つときに実行するコマンドがあるだけなので、switchboard にわかるのはアイドルであることだけです。aider が作業中であることや確認を求めていることは見えません。Codex は使用量上限も報告します([使用量の上限](#使用量の上限) を参照)。画面の検出とラベルによるダイアログへの回答は、今のところ Claude Code でのみ利用できます。他のエージェントでは、アタッチするか `send` を使ってください。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI、aider との連携はそれぞれのドキュメントに沿ったもので、実際に動作させての検証はまだすべてについて行われていません。
+Codex は、新しいフックや変更されたフックを、信頼するまで何も知らせずにスキップします。インストール後に Codex で `/hooks` を開いて信頼してください。switchboard の更新後など、`hooks install` がフックを変更したときも同様です。Codex はフックを `$SHELL -lc` で実行するため、ログインプロファイルは何も出力してはならず、すぐに起動するようにしてください。aider にはフックがなく、入力を待つときに実行するコマンドがあるだけなので、switchboard にわかるのはアイドルであることだけです。aider が作業中であることや確認を求めていることは見えません。Codex は使用量上限も報告します([使用量の上限](#使用量の上限) を参照)。画面の検出とラベルによるダイアログへの回答は、今のところ Claude Code でのみ利用できます。他のエージェントでは、アタッチするか `type` を使ってください。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI、aider との連携はそれぞれのドキュメントに沿ったもので、実際に動作させての検証はまだすべてについて行われていません。
 
 Claude Code を通じて他のモデルを動かすエージェントには、追加の設定は不要です。たとえば DeepSeek は、`ANTHROPIC_BASE_URL` と `ANTHROPIC_AUTH_TOKEN` を設定して Claude Code で自社のモデルを動かす方法をドキュメントで説明しています。そのように起動したエージェントは Claude Code そのものであり、他と同じようにフック経由で報告します。変数はユーザー設定に書くとすべてのセッションが変わってしまうので、代わりに `-e` でそのセッションだけに渡してください。
 
@@ -592,7 +596,7 @@ binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to s
 ホストをセットアップする最も手早い方法は、手元のマシンでコマンドを 1 つ実行することです。
 
 ```sh
-switchboard hosts install agents
+switchboard host install agents
 ```
 
 これは ssh 経由で `uname -sm` を使ってホストのプラットフォームを読み取ります。手元と同じであれば、手元の switchboard をコピーします。そうでなければ、そのプラットフォーム向けの同じバージョンのリリースをダウンロードし、リリースのチェックサムで検証します。バイナリはホストの `binary` パス、または `~/.local/bin/switchboard` に置かれます。その後、そこで `switchboard hooks install` を実行します。これは何かを変更する前に確認を求めます(`--yes` で確認を省略し、`--no-hooks` でフックを省略します)。ホストには、まだ設定に含まれていない任意の ssh ホストエイリアスも指定できます。その場合、switchboard は追加すべき行を表示します。リリース版ではないビルドは、同じプラットフォームのホストにしかコピーできません。
@@ -603,7 +607,7 @@ switchboard hosts install agents
 2. そのホストで `switchboard` が非対話シェルの `PATH` に含まれていない場合は、`binary` にそのパスを設定します。ssh 経由で実行するコマンドは対話シェルの設定を読み込まないため、`~/.local/bin` や `~/go/bin` が含まれていないことがよくあります。パッケージは常に含まれている `/usr/bin` にインストールします。
 3. そのホストのエージェントがステータスを報告するよう、そこで `switchboard hooks install` を実行します。
 
-その後、`switchboard hosts check` でセットアップを確認します。オーバービューはすべてのホストのセッションをまとめて表示します。コマンドラインでは `list --all` が同じことを行い、`list --host NAME` は 1 つのホストを表示します。そのホストで switchboard が手元のマシンとは別のユーザーとして動いている場合、オーバービューは誰のセッションかがわかるよう、そのセッションを `user@host:SESSION`(例: `deploy@ci:4711.api-claude`)として表示します。これは表示上のことにすぎず、指定するときはこれまでどおり `ci:4711.api-claude` を使います。
+その後、`switchboard host check` でセットアップを確認します。オーバービューはすべてのホストのセッションをまとめて表示します。コマンドラインでは `list --all` が同じことを行い、`list --on NAME` は 1 つのホストを表示します。そのホストで switchboard が手元のマシンとは別のユーザーとして動いている場合、オーバービューは誰のセッションかがわかるよう、そのセッションを `user@host:SESSION`(例: `deploy@ci:4711.api-claude`)として表示します。これは表示上のことにすぎず、指定するときはこれまでどおり `ci:4711.api-claude` を使います。
 
 switchboard はホストエイリアスだけを渡してシステムの `ssh` を実行するので、`~/.ssh/config` のユーザー、ポート、鍵、踏み台ホストの設定がそのまま適用されます。オーバービューの実行中はホストごとに 1 本の ssh 接続が開いたままになり、switchboard はそこで `switchboard serve --stdio` を起動して、その上で JSON をやり取りします。ネットワークポートで待ち受けることはありません。待ち受けるのは、起動した場合の[ゲスト用 SSH サーバー](#ゲスト)だけです。リモートセッションへのアタッチは `ssh -t HOST` を通じてリモート側で `screen -x SESSION` を実行し、その接続を共用し、ssh は最後の利用から 10 分間それを開いたままにします。到達できないホストはオフラインとして表示され、30 秒後に再試行されます。他のホストがそれによって待たされることはありません。
 
@@ -612,7 +616,7 @@ switchboard はホストエイリアスだけを渡してシステムの `ssh` �
 セッション内のエージェントは、ただ並んで動くのではなく、協力して作業できます。バックエンドのエージェントがフロントエンドのエージェントに新しいエンドポイントの準備ができたことを伝えて API の説明を送る。まとめ役のエージェントがタスクを割り振り、他のエージェントを待ち、結果を集める。質問で行き詰まったエージェントが、そのコードを書いたエージェントに尋ねる。switchboard はエージェント同士をつなぎ、メッセージの宛先のエージェントを起こし、そのすべてをあなたの制御下に置きます。
 
 ```sh
-switchboard team add shop api-gateway web-shop     # these two may see each other and talk
+switchboard team create shop api-gateway web-shop  # these two may see each other and talk
 switchboard hooks install                          # agents report, and idle ones can be woken
 switchboard mcp install                            # agents get the tools to talk
 ```
@@ -639,10 +643,11 @@ switchboard mcp install                            # agents get the tools to tal
 
 ```sh
 switchboard team                                   # list the teams
-switchboard team add watchers 'api-*' monitor --allow see
+switchboard team create watchers 'api-*' monitor --allow see
+switchboard team add checkout --to shop            # one more member
+switchboard team remove checkout --from shop       # and out again
 switchboard team rename shop store                 # keeps members, settings and instructions
-switchboard team remove shop web-shop              # one member
-switchboard team remove shop                       # the whole team
+switchboard team delete store                      # the whole team, with its instructions
 ```
 
 チームは `~/.config/switchboard/teams.toml` に保存されます。このファイルはあなたの所有でなければならず、他のユーザーが書き込める状態であってはなりません。
@@ -709,7 +714,7 @@ switchboard team instructions clear shop
 - すべてのメッセージ、拒否、起動、一時停止は、ステートディレクトリの `talk.jsonl` に記録されます。`switchboard talk log` で表示できます。
 - 堂々巡りの会話をしそうなエージェントは、上限によって止められます。1 つの会話内で 20 回の返答、送信者あたり 10 分間に 30 メッセージ、エージェントあたり 1 時間に 20 回の起動、メッセージあたり 16 KB、メッセージあたり 8 ファイルと 25 MB です。
 - `switchboard talk pause` はすべてのメッセージとすべての起動を一度に止め、`switchboard talk resume` を実行するまでオーバービューに "talk paused" と表示されます。
-- `switchboard talk send SESSION "text"`、`talk inbox`、`talk log` は、ツールと同じことをシェルから行います。どのセッションにも属さないシェルからのメッセージには、その旨の印が付きます。
+- `switchboard tell SESSION "text"`、`talk inbox`、`talk log` は、ツールと同じことをシェルから行います。どのセッションにも属さないシェルからのメッセージには、その旨の印が付きます。`switchboard tell --team TEAM "text"` は、送信者を除く、実行中のすべてのチームメンバーに送ります。
 
 ### エージェントの設定
 
@@ -728,7 +733,7 @@ switchboard team instructions clear shop
 チームは、switchboard が把握している[ホスト](#複数のホスト)をまたぐことができます。他のホストのセッションは、設定にあるホスト名を使って `HOST:SESSION` と指定します。
 
 ```sh
-switchboard team add release api-gateway build:'web-*' --allow talk
+switchboard team create release api-gateway build:'web-*' --allow talk
 ```
 
 ホスト間のメッセージは、すべてのホストに接続できるマシン、通常はオーバービューを実行しているマシン上のリレーを経由します。オーバービューは開いている間リレーを行います。`switchboard talk relay` はオーバービューなしでリレーを続け、パッケージにはこれが systemd ユーザーサービスとして含まれています。
@@ -784,7 +789,7 @@ ssh = "bob-relay"
 relay_only = true
 ```
 
-リレー専用のホストはリレーには参加しますが、そのセッションはオーバービューにも `list` にも表示されず、`peek`、`send`、`attach` はそのホストを拒否します。その ssh 接続は、同じアカウントへのフルログインの接続とは別に保たれます。`switchboard hosts check` はそのホストをリレー専用として報告します。
+リレー専用のホストはリレーには参加しますが、そのセッションはオーバービューにも `list` にも表示されず、`peek`、`type`、`attach` はそのホストを拒否します。その ssh 接続は、同じアカウントへのフルログインの接続とは別に保たれます。`switchboard host check` はそのホストをリレー専用として報告します。
 
 それでも通過するのは、リレーに必要なものです。そこにあるエージェントの名前、ステータス、現在のメッセージ、ディレクトリと、それらとの間のメッセージやファイルです。`--sessions` を指定すると、セッション名が一致するエージェントだけが参加します。それ以外はリストに表示されず、リレーからメッセージを受け取れず、そのメッセージはアウトボックスに残ります。どのエージェントが会話するかは、引き続きリレーのチームが決めます。メッセージは、同僚のためにエージェントがすることなら何でもエージェントに頼めるので、どのみち作業を共有してよいエージェントにだけ許可してください。
 
@@ -797,12 +802,12 @@ relay_only = true
 ゲストとは、あなたが選んだセッションを見たり使ったりできる他の人のことです。たとえば、エージェントの作業をレビューする同僚、あなたの不在中にその質問に答える同僚、しばらく作業を引き継ぐ同僚などです。ゲストは任意の ssh クライアントで、switchboard が専用のポートで動かす小さな SSH サーバーに接続し、そのままオーバービューに入ります。オーバービューには、あなたが共有したセッション以外は何も表示されません。ゲストはシェルを得られず、システムの sshd も関与しません。
 
 ```sh
-switchboard guests add anna anna_ed25519.pub        # a public key; or: --github GITHUB-USER
-switchboard share payments-api anna --allow send    # what Anna may see and do
-switchboard serve --ssh                             # the server, on port 2222
+switchboard guest add anna anna_ed25519.pub              # a public key; or: --github GITHUB-USER
+switchboard share payments-api --with anna --allow send  # what Anna may see and do
+switchboard serve --ssh                                  # the server, on port 2222
 ```
 
-その後、Anna は `ssh -p 2222 your-machine` で接続します。ユーザー名は関係ありません。最初の接続時に、ssh はサーバーのホスト鍵のフィンガープリントを表示します。`serve --ssh` と `switchboard guests` もそれを表示するので、別の経路で Anna に伝えて照合してもらってください。
+その後、Anna は `ssh -p 2222 your-machine` で接続します。ユーザー名は関係ありません。最初の接続時に、ssh はサーバーのホスト鍵のフィンガープリントを表示します。`serve --ssh` と `switchboard guest` もそれを表示するので、別の経路で Anna に伝えて照合してもらってください。
 
 ![ゲスト anna の概要画面: 共有されたセッションだけが表示され、応答できます](docs/images/guest.svg)
 
@@ -818,7 +823,7 @@ switchboard serve --ssh                             # the server, on port 2222
 
 ゲストのオーバービューは共有で許可されたキーしか提供せず、サーバーもすべてのリクエストを改めて確認するので、ゲストが他の手段でそれ以上のことをすることはできません。ゲストが見られるのはこのマシンのセッションだけで、あなたの他のホストのセッションは見られず、エージェントを起動することもできません。
 
-変更は、接続中のゲストにも即座に適用されます。`switchboard unshare` はゲストからセッションを隠し、アタッチする権利を失ったゲストはデタッチされ(セッションは動き続けます)、`switchboard guests remove` はゲストを切断します。あなたのオーバービューのタイトルには、誰が接続していて、どのセッションを見ているかが表示されます。`switchboard guests` は、ゲスト、その共有、その接続を一覧表示します。
+変更は、接続中のゲストにも即座に適用されます。`switchboard unshare` はゲストからセッションを隠し、アタッチする権利を失ったゲストはデタッチされ(セッションは動き続けます)、`switchboard guest remove` はゲストを切断します。あなたのオーバービューのタイトルには、誰が接続していて、どのセッションを見ているかが表示されます。`switchboard guest` は、ゲスト、その共有、その接続を一覧表示します。
 
 ### サーバーへの接続
 
@@ -858,7 +863,7 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 
 ### 記録されるものと拒否されるもの
 
-`switchboard guests log` は、ゲストが行ったことを表示します。接続、送信されたすべてのテキスト、すべての回答、すべてのアタッチとデタッチ、そして未知の鍵による接続を含む、拒否された試みです。ログはステートディレクトリの `guests.jsonl` です。ゲストが[チャット](#チャット)に書いたすべてのメッセージもここに記録されます。
+`switchboard guest log` は、ゲストが行ったことを表示します。接続、送信されたすべてのテキスト、すべての回答、すべてのアタッチとデタッチ、そして未知の鍵による接続を含む、拒否された試みです。ログはステートディレクトリの `guests.jsonl` です。ゲストが[チャット](#チャット)に書いたすべてのメッセージもここに記録されます。
 
 サーバーはオーバービューに必要なものしか提供しません。公開鍵だけを受け付けてパスワードは受け付けず、コマンド(`ssh host ls`)、sftp と scp、双方向のポート転送、エージェント転送、ターミナルなしの接続を拒否します。応答しなくなったゲストは切断されます。認証を済ませていない接続には 10 秒の猶予と専用の小さなプールが割り当てられ、それがいっぱいになると最も古い接続が切られるので、無言の接続によってゲストが締め出されることはありません。
 
@@ -872,14 +877,14 @@ Homebrew では、`brew services start switchboard` で同じことができま�
 
 - 未読のメッセージがあると、タイトル行に `chat N` が表示され、セッションの行にはそのルームの `+N` が表示されます。チャットを開くまで、それ以外は何も変わりません。
 - `c` は選択したセッションのルームを、入力欄にフォーカスした状態で開きます。ターミナルの幅が 120 桁以上あれば画面の横に、そうでなければ画面の代わりに表示されます。`enter` で送信し、`↑`/`↓` で別のセッションを選ぶとチャットもそれに追従します。`esc` でチャットを閉じます。チャットを開いている間は、それ以外のすべてのキーが文字として入力されるので、数字キーでダイアログに回答してしまうことはありません。
-- `/` で始まる行はコマンドとして扱われ、送信されません。`tab` でコマンド名を補完でき、`/` で始まる行を送りたいときは `//` を使います。`/help`(コマンドの一覧を表示)、`/clear`(そのルームのメッセージを自分にだけ非表示にします。他の人には引き続き表示されます)、`/who`(そのルームを読める人と、そのうちオンラインの人を表示)、`/exit`(`esc` と同じくチャットを閉じます)は、誰でも使えます。`/reset`、`/file PATH`、`/save [NAME]` は、オーナーであるあなただけが使えます。`/reset` は、続けてもう一度 `/reset` を実行するとルームとそのファイルを全員分消去し、あなたが消去したことを記したメモを残します。`/file PATH` はファイルを共有し、`/save [NAME]` は共有されたファイル(`NAME` を省略すると最新のもの)をオーバービューのディレクトリに保存します。
+- `/` で始まる行はコマンドとして扱われ、送信されません。`tab` でコマンド名を補完でき、`/` で始まる行を送りたいときは `//` を使います。`/help`(コマンドの一覧を表示)、`/hide`(そのルームのメッセージを自分にだけ非表示にします。他の人には引き続き表示されます)、`/who`(そのルームを読める人と、そのうちオンラインの人を表示)、`/exit`(`esc` と同じくチャットを閉じます)は、誰でも使えます。`/wipe`、`/file PATH`、`/save [NAME]` は、オーナーであるあなただけが使えます。`/wipe` は、続けてもう一度 `/wipe` を実行するとルームとそのファイルを全員分消去し、あなたが消去したことを記したメモを残します。`/file PATH` はファイルを共有し、`/save [NAME]` は共有されたファイル(`NAME` を省略すると最新のもの)をオーバービューのディレクトリに保存します。
 - `C` は直接のルームを開きます。あなたにとってはゲストごとのルーム、ゲストにとってはあなたとのルームです。`tab` で相手を選びます。
 - チャットを開いている間は、`PgUp`/`PgDn` でチャットをスクロールできます。
 - 名前は太字で表示され、どのステータスにも使われていない色が、ルームで最初に書き込んだ順に割り当てられます。トゥルーカラーのターミナルでは明るく落ち着いた色、256 色のターミナルでは最も近い色、16 色のターミナルでは明るい基本色になります。ゲストには、オーナーが `(owner)` の印付きで表示されます。
 
 ゲストに見えるのは、閲覧、送信、アタッチのいずれかで共有されたセッションのルームだけで、それ以外は見えません。共有を取り消すと、そのルームはただちに閉じられます。ゲストのメッセージはすべてゲストログに記録されます。チャットでのあなたの名前は、設定の `[chat] name`、なければログイン名です。同じ名前をゲストに付けることはできません。
 
-コマンドラインでは、`switchboard chat` が未読数付きでルームを一覧表示し、`chat ROOM` がルーム(セッション、または直接のルームなら `@NAME`)を表示し、`chat post` が書き込みます。`chat send-file` は最大 25 MB のファイルを共有し、読み手にはその名前とサイズが表示されます。`chat save ID` はそのファイルを自分のディレクトリにコピーし、既存のファイルを上書きすることはありません。ゲストはまだファイルをダウンロードできません。`chat clear`、`chat reset`(`--yes` を付けない限り、先に確認します)、`chat who` は、同名のコマンドと同じ動作をします。リセットはすべてゲストログに記録されます。
+コマンドラインでは、`switchboard chat` が未読数付きでルームを一覧表示し、`chat ROOM` がルーム(セッション、または直接のルームなら `@NAME`)を表示し、`chat post` が書き込みます。`chat send-file` は最大 25 MB のファイルを共有し、読み手にはその名前とサイズが表示されます。`chat save ID` はそのファイルを自分のディレクトリにコピーし、既存のファイルを上書きすることはありません。ゲストはまだファイルをダウンロードできません。`chat hide`、`chat wipe`(`--yes` を付けない限り、先に確認します)、`chat who` は、同名のコマンドと同じ動作をします。消去はすべてゲストログに記録されます。
 
 メッセージはステートディレクトリの `chat/` に、ルームごとに最大 1000 件、30 日間保存されます。それより古いメッセージは表示されなくなり、そのルームで誰かが書き込んだときにファイルから削除されます。その他の上限は設定で変更できます。変更後は `switchboard serve --ssh` を再起動してください。
 
@@ -896,7 +901,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 - `GIT` 列の進みと遅れは、最後に fetch された状態の上流ブランチとの比較です。switchboard は fetch を行いません。別のクローンが変更したファイルは、そのエージェントが動いている間にしか検知されず、比較されるのは 1 つの作業ツリーあたり最大 200 個の変更ファイルです。
 - `peek`、画面から読み取るステータス、オーバービューのスクロールバックは `screen -X hardcopy` に依存しています。screen 4.09 はハードコピーに各文字の下位バイトしか保存しないため、ウムラウトなどの Latin-1 の文字は正しく出力されますが、罫線文字など Latin-1 以外の記号はそこで文字化けします。オーバービューのライブ画面は別の方法で色付きで読み取られるので、正しく表示されます。
-- `send` は screen が解釈する文字(`\`、`^`、`$`)をエスケープし、長いテキストをチャンクに分割します。screen は約 760 バイトを超える `stuff` の引数を黙って破棄するためです。
+- `type` は screen が解釈する文字(`\`、`^`、`$`)をエスケープし、長いテキストをチャンクに分割します。screen は約 760 バイトを超える `stuff` の引数を黙って破棄するためです。
 - 使用量上限は、サブスクリプションアカウントの Claude Code から、セッションログ経由で Codex から、そして `notify --limit` で報告するその他のエージェントから得られます。Gemini CLI、Qwen Code、GitHub Copilot CLI、aider は上限を他のプログラムに提供していません。値の新しさは、そのアカウントのいずれかのセッションの最後のリクエスト時点のものです。
 - 画面から読み取るステータスとダイアログへの回答は、今のところ Claude Code にしか対応していません。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はフック経由で、aider は通知コマンド経由で、その他のエージェントやスクリプトは `switchboard notify` で報告します。
 - フックがない場合、switchboard はセッションのどのウィンドウでエージェントが動いているかを知らないので、ウィンドウ 0 を読み取ります。
@@ -911,7 +916,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - ゲストが踏み台ホストやトンネルを経由して来る場合、ゲストログにはゲストのアドレスではなく、踏み台ホストやトンネルのアドレスが記録されます。
 - アイドル中に起こされるのは Claude Code の場合だけです。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI は次のターンの終わりに新着メールを知り、それらの設定はドキュメントに沿ったもので、実際に動作させての検証はされていません。
 - エージェントは最後のターンから 23 時間メールを待ちます。それを過ぎると、メッセージはエージェントの次のターンまで待機します。
-- `hosts install` は `uname -sm` をプラットフォームに対応付けます。64 ビット ARM の NetBSD は `evbarm` を、ARMv7 の FreeBSD は `arm` を報告するため、これらについてはアーキテクチャがわからない旨を表示します。そこではリリースアーカイブから switchboard をインストールしてください。
+- `host install` は `uname -sm` をプラットフォームに対応付けます。64 ビット ARM の NetBSD は `evbarm` を、ARMv7 の FreeBSD は `arm` を報告するため、これらについてはアーキテクチャがわからない旨を表示します。そこではリリースアーカイブから switchboard をインストールしてください。
 - ハードコピーは、全体が有効な UTF-8 である場合にのみ UTF-8 として読み取られます。画面上に 1 バイトでもそれ以外のバイトがあると、switchboard は画面全体を Latin-1 として読み取ります。その場合、その行が消えるまでエージェントは認識されず、そのダイアログにも答えられません。
 - screen 4.09 では、ハードコピーに入力どおりに表示されないため、Latin-1 以外のテキストを "Type something." フィールドに回答として入力することはできません。その場合、switchboard は送信前に処理を止めます。
 - ゲストがアタッチしているセッションの名前を所有者が変更した場合、新しい名前が共有されていなくても、ゲストがデタッチするまでアタッチは続きます。

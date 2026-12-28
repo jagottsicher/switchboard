@@ -36,7 +36,7 @@ func newServeCmd() *cobra.Command {
 			"With --ssh, runs the SSH server through which guests reach the sessions shared with\n" +
 			"them, until it is stopped. It listens on the address of --listen, or of listen in the\n" +
 			"[guests] section of the configuration, or on " + config.DefaultGuestsListen + ". Its host key is created on\n" +
-			"first start. Guests and shares are managed with `switchboard guests` and\n" +
+			"first start. Guests and shares are managed with `switchboard guest` and\n" +
 			"`switchboard share`; changes apply at once, also to connected guests.\n\n" +
 			"With --stdio --relay-only, answers only what the relay of another machine needs to carry\n" +
 			"messages between agents: the agents' names, status, message and directory, and their\n" +
@@ -58,7 +58,7 @@ func newServeCmd() *cobra.Command {
 				}
 				err := host.ServeWith(cmd.InOrStdin(), cmd.OutOrStdout(), backgroundLocal(), version,
 					host.ServeOptions{RelayOnly: relayOnly, Sessions: relaySessions})
-				// A client such as list --host asks once and goes; the sessions it listed are
+				// A client such as list --on asks once and goes; the sessions it listed are
 				// still to be recorded for restore.
 				host.WaitObservations(observeWait)
 				return err
@@ -141,7 +141,7 @@ func serveSSH(cmd *cobra.Command, listen string) error {
 	logger.Printf("SSH server for guests listening on %s", ln.Addr())
 	logger.Printf("host key %s", srv.Fingerprint())
 	if f, err := guests.Load(guestsPath); err == nil && len(f.Guests) == 0 {
-		logger.Printf("no guests yet; add one with `switchboard guests add NAME KEYFILE`")
+		logger.Printf("no guests yet; add one with `switchboard guest add NAME KEYFILE`")
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)

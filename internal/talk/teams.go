@@ -28,6 +28,7 @@ import (
 	"github.com/BurntSushi/toml"
 
 	"github.com/jagottsicher/switchboard/internal/conffile"
+	"github.com/jagottsicher/switchboard/internal/screen"
 )
 
 // Access is what one session may do with another. Each level includes the one before.
@@ -180,6 +181,52 @@ func (t *Teams) Wakes(from, to string) bool {
 // WakesAny reports whether any team wakes the session for messages.
 func (t *Teams) WakesAny(id string) bool {
 	return t.Wakes("", id)
+}
+
+// TeamReceivers returns the addresses of the running members of the team name that a message from
+// the session from (or "" for a shell) to the whole team goes to: everyone but the sender, each
+// once, sessions of this machine before those the relay knows on other hosts. unknown are the
+// members on other hosts nothing is known about, because no relay runs. It is an error if the
+// members may not talk, if from is not one of them, or if there is nobody to write to.
+func (s *Store) TeamReceivers(teams *Teams, name, from string) (to, unknown []string, err error) {
+	i := slices.IndexFunc(teams.Teams, func(t Team) bool { return t.Name == name })
+	if i < 0 {
+		return nil, nil, fmt.Errorf("there is no team %q", name)
+	}
+	team := teams.Teams[i]
+	if a, err := ParseAccess(team.Allow); err != nil || a < Talk {
+		return nil, nil, fmt.Errorf("the members of team %q may only see each other, not send messages", name)
+	}
+	if from != "" && !teams.member(team, from) {
+		return nil, nil, fmt.Errorf("this session is not a member of team %q", name)
+	}
+	list, err := ListSessions()
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, x := range list {
+		if x.State != screen.StateDead && x.ID != from && teams.member(team, x.ID) {
+			to = append(to, x.ID)
+		}
+	}
+	d, fresh := s.Directory()
+	if fresh {
+		for _, a := range d.Agents {
+			if a.Host != teams.Self && teams.member(team, a.Addr()) && !slices.Contains(to, a.Addr()) {
+				to = append(to, a.Addr())
+			}
+		}
+	} else {
+		for _, m := range team.Members {
+			if host, _ := SplitAddr(m); host != "" && host != teams.Self {
+				unknown = append(unknown, m)
+			}
+		}
+	}
+	if len(to)+len(unknown) == 0 {
+		return nil, nil, fmt.Errorf("no other member of team %q is running", name)
+	}
+	return to, unknown, nil
 }
 
 // Member reports whether the session belongs to any team.

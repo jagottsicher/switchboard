@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -93,6 +94,33 @@ func markUsageErrors(root *cobra.Command) {
 		}
 	}
 	walk(root)
+}
+
+// refuseUnknownSubcommands makes the commands that only group others fail for a subcommand they do
+// not have. Cobra would print their help and succeed, so that a script with a typo in it, or with a
+// command of an older version, would do nothing without anyone noticing.
+func refuseUnknownSubcommands(root *cobra.Command) {
+	for _, c := range root.Commands() {
+		if c.HasSubCommands() && !c.Runnable() {
+			c.Args = cobra.NoArgs
+			c.RunE = func(cmd *cobra.Command, _ []string) error { return cmd.Help() }
+		}
+		refuseUnknownSubcommands(c)
+	}
+}
+
+// namesOf returns the names given with a flag that takes several, without spaces around them. An
+// empty name is a usage error: it usually comes from an unset variable in a script, and must not
+// be taken for the flag not being there.
+func namesOf(flag string, values []string) ([]string, error) {
+	names := make([]string, len(values))
+	for i, v := range values {
+		names[i] = strings.TrimSpace(v)
+	}
+	if len(names) == 0 || slices.Contains(names, "") {
+		return nil, usageError{fmt.Errorf("--%s needs a name, but an empty one was given", flag)}
+	}
+	return names, nil
 }
 
 // exitCode is returned by commands that must end with a particular exit status, such as the
