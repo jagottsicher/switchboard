@@ -143,6 +143,78 @@ func cleanInstructions(text string) (string, error) {
 	return text, nil
 }
 
+// RenameTeam gives the team old the name name and moves its instructions along. It reports whether
+// the team has instructions. Hooks read these files without locks, so the text is in place under
+// the new name before teams.toml changes, and stays under the old name until then: no agent is told
+// in between that its instructions no longer apply.
+func RenameTeam(old, name string) (instructed bool, err error) {
+	if err := ValidTeamName(name); err != nil {
+		return false, err
+	}
+	if old == name {
+		return false, fmt.Errorf("the team is already called %q", name)
+	}
+	teamsPath, err := TeamsPath()
+	if err != nil {
+		return false, err
+	}
+	err = conffile.Edit(teamsPath, func() error {
+		t, err := LoadTeams(teamsPath)
+		if err != nil {
+			return err
+		}
+		index := func(name string) int {
+			return slices.IndexFunc(t.Teams, func(x Team) bool { return x.Name == name })
+		}
+		i := index(old)
+		if i < 0 {
+			return fmt.Errorf("there is no team %q", old)
+		}
+		if index(name) >= 0 {
+			return fmt.Errorf("there is already a team %q", name)
+		}
+		oldPath, err := InstructionsPath(old)
+		if err != nil {
+			return err
+		}
+		newPath, err := InstructionsPath(name)
+		if err != nil {
+			return err
+		}
+		return conffile.Edit(oldPath, func() error {
+			return conffile.Edit(newPath, func() error {
+				// Left over from a team removed by hand: neither overwrite it nor let the team inherit it.
+				if _, err := os.Lstat(newPath); err == nil {
+					return fmt.Errorf("%s already holds instructions for a team %q; move or delete that file first", newPath, name)
+				} else if !errors.Is(err, fs.ErrNotExist) {
+					return err
+				}
+				text, err := LoadInstructions(old)
+				if err != nil {
+					return err
+				}
+				if instructed = text != ""; instructed {
+					if err := writeFile(newPath, []byte(text+"\n")); err != nil {
+						return err
+					}
+				}
+				t.Teams[i].Name = name
+				if err := SaveTeams(teamsPath, t); err != nil {
+					if instructed {
+						err = errors.Join(err, os.Remove(newPath))
+					}
+					return err
+				}
+				if err := os.Remove(oldPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
+					return fmt.Errorf("the team was renamed, but its old instructions are still there: %w", err)
+				}
+				return nil
+			})
+		})
+	})
+	return instructed && err == nil, err
+}
+
 // EditorCmd returns the command that opens the instructions of team in the user's editor, on a
 // copy, and the function that saves the result once the editor has ended. If they cannot be saved,
 // the copy stays and the error names it.

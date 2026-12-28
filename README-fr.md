@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b532650fea2455ee8ca672c1faec002356b444df. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob e2ffb5aab6b17e375fe958694199717eab817627. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -737,7 +737,7 @@ switchboard notifications test                  # send a test alert to the confi
 switchboard hooks print|install|uninstall       # manage the agent hooks
 switchboard hosts check                         # check the configured hosts
 switchboard hosts install HOST                  # install switchboard and its hooks on a host
-switchboard team [add|remove|list]              # teams of agents that see each other and talk
+switchboard team [add|rename|remove|list]       # teams of agents that see each other and talk
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
 switchboard talk [send|inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
@@ -1126,6 +1126,7 @@ démarrerez plus tard sous ces noms.
 ```sh
 switchboard team                                   # list the teams
 switchboard team add watchers 'api-*' monitor --allow see
+switchboard team rename shop store                 # keeps members, settings and instructions
 switchboard team remove shop web-shop              # one member
 switchboard team remove shop                       # the whole team
 ```
@@ -1144,6 +1145,9 @@ d'ensemble :
 ╰│  web-shop    idle     9m    …         …
  ╰  checkout    idle     22m   …         …
 ```
+
+Les couleurs dépendent des noms des équipes ; elles peuvent donc changer quand vous renommez une
+équipe.
 
 Les sessions qui partagent une équipe restent groupées, comme exception à l'ordre habituel de
 rang puis d'ancienneté : le bloc prend la position de son membre le mieux classé, de sorte qu'une
