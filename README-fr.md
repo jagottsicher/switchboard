@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b532650fea2455ee8ca672c1faec002356b444df. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1167,6 +1167,17 @@ switchboard team instructions add shop "Use subagents for research."
 switchboard team instructions show shop         # the text, and which members have it
 switchboard team instructions clear shop
 ```
+
+Une nouvelle équipe autorisée à parler démarre avec des instructions par défaut, afin que ses
+membres collaborent de façon sensée dès le premier message : chaque agent est responsable du dossier
+dans lequel sa session a démarré et les autres s'adressent à lui au lieu d'y modifier des fichiers,
+les demandes et les réponses sont courtes et étayées par des preuves, les agents répondent dans la
+langue dans laquelle on s'adresse à eux, et rien ne remplace votre approbation pour la production,
+les suppressions, les push, les publications et les identifiants. Commencez un prompt par « Team
+task: » et l'agent qui le reçoit répartit le travail entre ses coéquipiers et vous remet un seul
+résultat commun. Modifiez le texte pour l'adapter à votre équipe, ou supprimez-le avec `clear` ; il
+ne revient pas. Les équipes avec `--allow see`, celles qui existaient déjà et celles que vous
+écrivez à la main dans `teams.toml` ne reçoivent pas de texte par défaut.
 
 Les hooks des agents placent le texte dans le contexte de chaque membre, en indiquant qu'il vient de
 vous : en entier chaque fois qu'une session démarre, est reprise, vidée ou compactée, et avec le

@@ -32,6 +32,10 @@ Nothing is typed into the sessions, and idle agents are not woken for a change. 
 context, not a lock: agents follow them like a prompt of yours. What must never happen belongs
 into the permissions of the agent.
 
+A new team that may talk starts with default instructions: who owns which folder, how to ask and
+answer, and what needs your approval. Change them with edit or set, remove them with clear; they do
+not come back, and instructions that exist already are kept.
+
 They need the agent hooks (switchboard hooks install) and reach sessions of this machine only.`
 
 func newTeamInstructionsCmd() *cobra.Command {
@@ -142,6 +146,21 @@ func teamExists(name string) error {
 		return fmt.Errorf("there is no team %q", name)
 	}
 	return nil
+}
+
+// addDefaultInstructions gives a team that was just created the default instructions.
+func addDefaultInstructions(out io.Writer, team string) error {
+	added, err := talk.AddDefaultInstructions(team)
+	if err != nil {
+		return fmt.Errorf("the team was created, but without default instructions: %w", err)
+	}
+	if !added {
+		fmt.Fprintf(out, "Team %s keeps the instructions that were already there.\n", team)
+		return nil
+	}
+	fmt.Fprintf(out, "It starts with default instructions for working together. Read them with\n"+
+		"switchboard team instructions show %[1]s, change them with edit %[1]s, remove them with clear %[1]s.\n", team)
+	return reportInstructions(out, team, true)
 }
 
 // reportInstructions tells what a change does, and warns about members in several teams whose

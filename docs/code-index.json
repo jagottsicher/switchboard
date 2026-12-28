@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 106200,
-      "sha256": "88401f915c78f4274d6f4a352e298fc6a0b3eeddc8636256eb152c52a3dec6de"
+      "size": 107083,
+      "sha256": "222ee0ca8d13685cc2c667674b21a821fcbc81d7fa051c8be07c6604c9df51c1"
     },
     {
       "path": "README-es.md",
-      "size": 104059,
-      "sha256": "929ebdb8c9372758bd563876755c62a9df42a929ca5cceb97b71f475cb9df319"
+      "size": 104944,
+      "sha256": "1f04afd7e2474933e3216303b322673fe3a66dc071f1e10a556e50aa1ea09bf6"
     },
     {
       "path": "README-fr.md",
-      "size": 109456,
-      "sha256": "dd42eb52c798557de215b7ba68ae981c99a5fa6d08c6acadadc8e5e36f8dc635"
+      "size": 110443,
+      "sha256": "fcbc92de38517df3184d3f2678f1d101e325551fae679403ada41355e54da819"
     },
     {
       "path": "README-ja.md",
-      "size": 132423,
-      "sha256": "57c16d3a6765efddca72749568bea89659ce5b3190f48bd75eeed8a096ffa4e1"
+      "size": 133531,
+      "sha256": "03e6d79410fe22630eb944aa9bceb3ea503d825e2422cdc0a6760441337ea72c"
     },
     {
       "path": "README-ko.md",
-      "size": 116808,
-      "sha256": "6b7b3688cccdbb14983b42e032c54f23175ce9a8ab35093cee01feb6177b7a5e"
+      "size": 117781,
+      "sha256": "a7711e3b291a071ba92c17c655d4de051eaf5f7ef6c9513a90025c8d13aa5c9b"
     },
     {
       "path": "README-zh.md",
-      "size": 95554,
-      "sha256": "20f4802947852fe7b4c66e91efa34c859b7a4ebdfa65a1cbbf9c2410f3cbe69c"
+      "size": 96342,
+      "sha256": "ab8aa4d86d175843a56ef601412ccc13ac260f54cc956c4e8ea47299e7c779ad"
     },
     {
       "path": "README.md",
-      "size": 94049,
-      "sha256": "a9b425a4b90e54e53cf9f8c998361506bd8fc565813a65c1294b5b6bb0c5b903"
+      "size": 94817,
+      "sha256": "de07e56f4330424445a85a17fec121b10a9e7ea6661a65b2e071b2fc7323b194"
     },
     {
       "path": "SECURITY.md",
@@ -158,13 +158,13 @@
     },
     {
       "path": "cmd/switchboard/instructions_cmd.go",
-      "size": 9941,
-      "sha256": "f7c91c5f5488d2c42b869f70073d21bd40f6847e8ad90bf3d53e0a4d25c8ae39"
+      "size": 10879,
+      "sha256": "6e060c00d681f091c0f5bd605e3c02796b87373a42ee2baaec79e9a26cfed8d9"
     },
     {
       "path": "cmd/switchboard/instructions_cmd_test.go",
-      "size": 7473,
-      "sha256": "3ecdac79af6e94826b920f26cd2377d45f6028998fa055f1c62abf6ce40cbf20"
+      "size": 9634,
+      "sha256": "fb0a76b6c7c0d7e5a66f5ba6b8ac9694acfee7e01790b35ce5f8f703a6be4d08"
     },
     {
       "path": "cmd/switchboard/list_cmd_test.go",
@@ -243,8 +243,8 @@
     },
     {
       "path": "cmd/switchboard/talk_cmd.go",
-      "size": 15169,
-      "sha256": "ceeaa525c010c6052d9916560a25428e27c9f10bfe903d1c5882d335bc07365e"
+      "size": 15531,
+      "sha256": "0e70b08b1e6e5f9f81262f368699d13f9eca8f02bbdef870578217ee88d09d2f"
     },
     {
       "path": "cmd/switchboard/talk_relay_test.go",
@@ -952,9 +952,14 @@
       "sha256": "0bdd584a35ead8e2ae68d594c123ffc7af4b292b4b1ecbb840591f3cc5497c8d"
     },
     {
+      "path": "internal/talk/default_instructions.md",
+      "size": 2105,
+      "sha256": "f254276c2b917a6f60c61f21c29c4030659e9487b9672bebfff66305c0317317"
+    },
+    {
       "path": "internal/talk/instructions.go",
-      "size": 10660,
-      "sha256": "28a81c712d8774d062532e12acb7ea5fadc1c68829dbbafbfa821fba10a048b1"
+      "size": 11246,
+      "sha256": "66dd751983eede96065f9b4b2e8e1bd85d1c5447ae5c3992fec579f4dcb36ac1"
     },
     {
       "path": "internal/talk/remote.go",
@@ -2084,6 +2089,7 @@
         "bytes",
         "crypto/rand",
         "crypto/sha256",
+        "embed",
         "encoding/hex",
         "encoding/json",
         "errors",
@@ -2910,49 +2916,56 @@
       "file": "cmd/switchboard/instructions_cmd.go",
       "name": "newTeamInstructionsCmd",
       "kind": "function",
-      "line": 37
+      "line": 41
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/instructions_cmd.go",
       "name": "teamExists",
       "kind": "function",
-      "line": 136
+      "line": 140
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/instructions_cmd.go",
+      "name": "addDefaultInstructions",
+      "kind": "function",
+      "line": 152
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/instructions_cmd.go",
       "name": "reportInstructions",
       "kind": "function",
-      "line": 149
+      "line": 168
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/instructions_cmd.go",
       "name": "remoteMembers",
       "kind": "function",
-      "line": 194
+      "line": 213
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/instructions_cmd.go",
       "name": "showInstructions",
       "kind": "function",
-      "line": 209
+      "line": 228
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/instructions_cmd.go",
       "name": "removeInstructions",
       "kind": "function",
-      "line": 263
+      "line": 282
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/instructions_cmd.go",
       "name": "instructionsHook",
       "kind": "function",
-      "line": 278
+      "line": 297
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -2987,7 +3000,14 @@
       "file": "cmd/switchboard/instructions_cmd_test.go",
       "name": "TestTeamInstructionsInput",
       "kind": "function",
-      "line": 148
+      "line": 150
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/instructions_cmd_test.go",
+      "name": "TestNewTeamGetsDefaultInstructions",
+      "kind": "function",
+      "line": 189
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -3634,112 +3654,112 @@
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newTeamCmd",
       "kind": "function",
-      "line": 41
+      "line": 44
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "editTeams",
       "kind": "function",
-      "line": 63
+      "line": 66
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newTeamAddCmd",
       "kind": "function",
-      "line": 80
+      "line": 83
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newTeamRemoveCmd",
       "kind": "function",
-      "line": 135
+      "line": 144
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "padRight",
       "kind": "function",
-      "line": 177
+      "line": 186
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "listTeams",
       "kind": "function",
-      "line": 184
+      "line": 193
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "talkStore",
       "kind": "function",
-      "line": 222
+      "line": 231
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "loadTeams",
       "kind": "function",
-      "line": 230
+      "line": 239
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newTalkCmd",
       "kind": "function",
-      "line": 238
+      "line": 247
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newTalkSendCmd",
       "kind": "function",
-      "line": 283
+      "line": 292
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newTalkInboxCmd",
       "kind": "function",
-      "line": 314
+      "line": 323
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "indent",
       "kind": "function",
-      "line": 353
+      "line": 362
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newTalkLogCmd",
       "kind": "function",
-      "line": 357
+      "line": 366
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "relayName",
       "kind": "function",
-      "line": 392
+      "line": 401
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newRelay",
       "kind": "function",
-      "line": 395
+      "line": 404
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/talk_cmd.go",
       "name": "newTalkRelayCmd",
       "kind": "function",
-      "line": 408
+      "line": 417
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -15455,70 +15475,84 @@
       "file": "internal/talk/instructions.go",
       "name": "MaxInstructions",
       "kind": "var",
-      "line": 34
+      "line": 35
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "keepDeliveries",
       "kind": "const",
-      "line": 37
+      "line": 38
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "Instructions",
       "kind": "type",
-      "line": 40
+      "line": 41
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/talk",
+      "file": "internal/talk/instructions.go",
+      "name": "defaultInstructions",
+      "kind": "var",
+      "line": 50
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/talk",
+      "file": "internal/talk/instructions.go",
+      "name": "AddDefaultInstructions",
+      "kind": "function",
+      "line": 54
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "InstructionsPath",
       "kind": "function",
-      "line": 46
+      "line": 64
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "LoadInstructions",
       "kind": "function",
-      "line": 59
+      "line": 77
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "EditInstructions",
       "kind": "function",
-      "line": 86
+      "line": 104
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "cleanInstructions",
       "kind": "function",
-      "line": 114
+      "line": 132
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "EditorCmd",
       "kind": "function",
-      "line": 131
+      "line": 149
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "InstructionsFor",
       "kind": "function",
-      "line": 177
+      "line": 195
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "delivery",
       "kind": "type",
-      "line": 194
+      "line": 212
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -15526,7 +15560,7 @@
       "name": "deliveriesDir",
       "kind": "method",
       "receiver": "*Store",
-      "line": 199
+      "line": 217
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -15534,7 +15568,7 @@
       "name": "deliveryPath",
       "kind": "method",
       "receiver": "*Store",
-      "line": 203
+      "line": 221
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -15542,7 +15576,7 @@
       "name": "delivery",
       "kind": "method",
       "receiver": "*Store",
-      "line": 207
+      "line": 225
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -15550,42 +15584,42 @@
       "name": "pruneDeliveries",
       "kind": "method",
       "receiver": "*Store",
-      "line": 216
+      "line": 234
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "instructionsHash",
       "kind": "function",
-      "line": 225
+      "line": 243
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "Moment",
       "kind": "type",
-      "line": 231
+      "line": 249
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "AtStart",
       "kind": "const",
-      "line": 235
+      "line": 253
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "AtPrompt",
       "kind": "const",
-      "line": 237
+      "line": 255
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "AtEveryPrompt",
       "kind": "const",
-      "line": 240
+      "line": 258
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -15593,21 +15627,21 @@
       "name": "DeliverInstructions",
       "kind": "method",
       "receiver": "*Store",
-      "line": 245
+      "line": 263
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "instructionsText",
       "kind": "function",
-      "line": 295
+      "line": 313
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/instructions.go",
       "name": "quoteAll",
       "kind": "function",
-      "line": 328
+      "line": 346
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -15615,7 +15649,7 @@
       "name": "InstructionsDelivered",
       "kind": "method",
       "receiver": "*Store",
-      "line": 338
+      "line": 356
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -21479,5 +21513,5 @@
       "line": 334
     }
   ],
-  "merkle_root": "d2ce569983890e9335e21e422a3003fa2cb9ba5ee0754c5e5af07c127cb94104"
+  "merkle_root": "e41821d5eebf347cc58e0e64d2cefade75bee8bec394b43b8495039d5593c900"
 }

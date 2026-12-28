@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b532650fea2455ee8ca672c1faec002356b444df. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1004,6 +1004,12 @@ switchboard team instructions add shop "Use subagents for research."
 switchboard team instructions show shop         # the text, and which members have it
 switchboard team instructions clear shop
 ```
+
+대화할 수 있는 새 팀은 기본 지침과 함께 시작하므로 구성원들이 첫 메시지부터 합리적으로 협업합니다. 각 에이전트는 자신의 세션이 시작된 폴더를 맡고, 다른 에이전트는 그곳의
+파일을 직접 바꾸는 대신 담당 에이전트에게 요청합니다. 요청과 답변은 짧고 근거를 갖추며, 에이전트는 자신에게 말을 건 언어로 답합니다. 프로덕션, 삭제, 푸시, 게시, 자격
+증명에 대한 사용자의 승인은 그 무엇으로도 대신할 수 없습니다. 프롬프트를 "Team task:"로 시작하면 이를 받은 에이전트가 팀원들에게 작업을 나누고 하나의 공동 결과를
+전달합니다. 텍스트를 팀에 맞게 고치거나 `clear`로 제거하세요. 제거한 텍스트는 다시 생기지 않습니다. `--allow see`를 사용하는 팀, 이미 있던 팀,
+`teams.toml`에 직접 작성한 팀에는 기본 텍스트가 없습니다.
 
 에이전트 훅은 이 텍스트를 사용자가 작성한 것으로 표시하여 각 구성원의 컨텍스트에 넣습니다. 세션이 시작, 재개, 초기화 또는 압축될 때마다 전문이 들어가고, 변경한 뒤에는 다음
 프롬프트와 함께 들어갑니다. 팀원의 메시지가 에이전트를 깨울 때도 마찬가지입니다. 그 밖의 프롬프트에는 한 줄짜리 알림이 붙습니다. 새 버전은 이전 버전을 대체하며, `clear`

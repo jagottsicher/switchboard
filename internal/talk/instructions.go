@@ -2,6 +2,7 @@ package talk
 
 import (
 	"crypto/sha256"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -40,6 +41,23 @@ const keepDeliveries = 180 * 24 * time.Hour
 type Instructions struct {
 	Team string
 	Text string
+}
+
+// defaultInstructions are the rules of cooperation that a new team starts with. They are well below
+// MaxInstructions, so that an agent in two teams still reads both.
+//
+//go:embed default_instructions.md
+var defaultInstructions string
+
+// AddDefaultInstructions gives team the default instructions, unless it already has some, and
+// reports whether it did.
+func AddDefaultInstructions(team string) (added bool, err error) {
+	return EditInstructions(team, func(old string) (string, error) {
+		if old != "" {
+			return old, nil
+		}
+		return defaultInstructions, nil
+	})
 }
 
 // InstructionsPath returns the path of the instructions of team.

@@ -84,6 +84,7 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 		t.Error("instructions for a team that does not exist")
 	}
 	must(t, "team", "add", "shop", "api", "web", "box:db")
+	must(t, "team", "instructions", "clear", "shop")
 	expect("no instructions", ask(t, event("SessionStart", "a", "")))
 	expect("no instructions", ask(t, event("UserPromptSubmit", "a", "")))
 
@@ -123,10 +124,11 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 
 	must(t, "team", "instructions", "clear", "ops")
 	expect("cleared", ask(t, event("UserPromptSubmit", "a", "")), `"ops" no longer apply`, "!Ask before")
-	// Removing the team removes its instructions: a new one of that name starts without.
+	// Removing the team removes its instructions: a new one of that name does not inherit them.
 	must(t, "team", "remove", "shop")
 	expect("removed", ask(t, event("UserPromptSubmit", "a", "")), `"shop" no longer apply`)
 	must(t, "team", "add", "shop", "api")
+	must(t, "team", "instructions", "clear", "shop")
 	expect("new team", ask(t, event("SessionStart", "a", "")))
 
 	// An agent resumed in another screen session still has the old text in its conversation.
@@ -181,5 +183,65 @@ func TestTeamInstructionsInput(t *testing.T) {
 	os.Chmod(p, 0o666)
 	if _, err := talk.LoadInstructions("shop"); err == nil {
 		t.Error("instructions that others may write were read")
+	}
+}
+
+func TestNewTeamGetsDefaultInstructions(t *testing.T) {
+	isolate(t)
+	t.Setenv("STY", "1.api")
+	orig := talk.ListSessions
+	t.Cleanup(func() { talk.ListSessions = orig })
+	talk.ListSessions = func() ([]screen.Session, error) { return nil, nil }
+	load := func(team string) string {
+		t.Helper()
+		text, err := talk.LoadInstructions(team)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return text
+	}
+
+	out := must(t, "team", "add", "shop", "api", "box:db")
+	for _, want := range []string{"default instructions", "show shop", "clear shop", "other hosts"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("%q missing from %q", want, out)
+		}
+	}
+	text := load("shop")
+	if !strings.Contains(text, "TEAM TASKS") || 2*len(text) > talk.MaxInstructions {
+		t.Errorf("default instructions of %d bytes: %q", len(text), text)
+	}
+	if got := ask(t, event("SessionStart", "a", "")); !strings.Contains(got, text) {
+		t.Errorf("the agent got %q", got)
+	}
+
+	// Another member neither resets changed instructions nor brings removed ones back.
+	must(t, "team", "instructions", "set", "shop", "Mine.")
+	must(t, "team", "add", "shop", "web")
+	if got := load("shop"); got != "Mine." {
+		t.Errorf("changed instructions became %q", got)
+	}
+	must(t, "team", "instructions", "clear", "shop")
+	must(t, "team", "add", "shop", "db")
+	if got := load("shop"); got != "" {
+		t.Errorf("removed instructions came back: %q", got)
+	}
+
+	// The defaults are about messages; a team that only sees has no use for them.
+	must(t, "team", "add", "watchers", "api", "--allow", "see")
+	if got := load("watchers"); got != "" {
+		t.Errorf("a team that only sees got %q", got)
+	}
+
+	// A file written before the team was created is the user's.
+	p, _ := talk.InstructionsPath("early")
+	if err := os.WriteFile(p, []byte("Written first.\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out := must(t, "team", "add", "early", "api"); !strings.Contains(out, "already there") {
+		t.Errorf("output %q", out)
+	}
+	if got := load("early"); got != "Written first." {
+		t.Errorf("existing instructions became %q", got)
 	}
 }

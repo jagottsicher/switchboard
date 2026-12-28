@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0b61db81a067e7a051509922fab8783bf3b7f1fe. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b532650fea2455ee8ca672c1faec002356b444df. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1161,6 +1161,16 @@ switchboard team instructions add shop "Use subagents for research."
 switchboard team instructions show shop         # the text, and which members have it
 switchboard team instructions clear shop
 ```
+
+Ein neues Team, das reden darf, beginnt mit Standardanweisungen, damit seine Mitglieder von der
+ersten Nachricht an sinnvoll zusammenarbeiten: Jeder Agent ist für den Ordner zuständig, in dem
+seine Session gestartet wurde, und die anderen fragen ihn, statt dort Dateien zu ändern; Anfragen
+und Antworten sind kurz und belegt; Agenten antworten in der Sprache, in der sie angesprochen
+werden; und nichts ersetzt deine Freigabe für Produktion, Löschen, Pushen, Veröffentlichen und
+Zugangsdaten. Beginne einen Prompt mit „Team task:“, und der Agent, der ihn bekommt, verteilt die
+Arbeit auf seine Teammitglieder und liefert dir ein gemeinsames Ergebnis. Passe den Text an dein
+Team an oder entferne ihn mit `clear`; er kommt nicht zurück. Teams mit `--allow see`, bereits
+vorhandene Teams und Teams, die du von Hand in `teams.toml` einträgst, bekommen keinen Standardtext.
 
 Die Agenten-Hooks legen den Text in den Kontext jedes Mitglieds, gekennzeichnet als von dir
 stammend: vollständig, wenn eine Session startet, fortgesetzt, geleert oder komprimiert wird, und
