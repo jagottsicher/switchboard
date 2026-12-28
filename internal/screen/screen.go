@@ -136,6 +136,10 @@ func parseList(text string) (sessions []Session, ok bool) {
 	return withoutQuerySockets(sessions), ok
 }
 
+// ParseList parses the output of `screen -ls`, for instance of another host. ok is false if it is
+// no list of sessions.
+func ParseList(text string) (sessions []Session, ok bool) { return parseList(text) }
+
 // isForeignEntry recognizes a line such as "\tstate\t(Remote or dead)": screen on macOS lists
 // every entry of its socket directory that is not a socket this way, without a PID. Such an
 // entry is no session, but the output is still a valid list.

@@ -64,6 +64,10 @@ type Remote struct {
 
 	// relayOnly marks a host that is reached only for the relay, see config.Host.RelayOnly.
 	relayOnly bool
+
+	// socket is the control socket of an open ssh connection, the only one to use, see Connected.
+	socket string
+	known  Known // the listing last written by remember
 }
 
 // NewRelayRemote returns a host that is reached only to carry messages between agents. It asks
@@ -129,6 +133,11 @@ func controlDir() (string, error) {
 // sshArgs returns the ssh arguments up to and including the host alias. Interactive sessions
 // get a terminal and may ask for a password; the connection for requests may not.
 func (r *Remote) sshArgs(interactive bool) []string {
+	if r.socket != "" {
+		// ProxyCommand=false keeps ssh from connecting by itself if the open connection is gone.
+		return []string{"-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=1", "-o", "ControlMaster=no",
+			"-o", "ControlPath=" + r.socket, "-o", "ProxyCommand=false", "--", r.alias}
+	}
 	args := []string{"-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3"}
 	if interactive {
 		// Without "Shared connection to HOST closed." after the attach; errors still show.
@@ -137,16 +146,20 @@ func (r *Remote) sshArgs(interactive bool) []string {
 		args = append([]string{"-T", "-o", "BatchMode=yes"}, args...)
 	}
 	if dir, err := controlDirFor(); err == nil {
-		// %C hashes the real host, port and user, not the alias: a relay key for the same
-		// account must not share the connection of the full one, either way round.
-		name := "%C"
-		if r.relayOnly {
-			name = "r-%C"
-		}
 		args = append(args, "-o", "ControlMaster=auto", "-o", "ControlPersist=10m",
-			"-o", "ControlPath="+filepath.Join(dir, name))
+			"-o", "ControlPath="+filepath.Join(dir, r.controlName()))
 	}
 	return append(args, "--", r.alias)
+}
+
+// controlName is the name of the control socket for ssh. %C hashes the real host, port and user,
+// not the alias: a relay key for the same account must not share the connection of the full one,
+// either way round.
+func (r *Remote) controlName() string {
+	if r.relayOnly {
+		return "r-%C"
+	}
+	return "%C"
 }
 
 // shellQuote quotes s for a POSIX shell.
@@ -396,6 +409,7 @@ func (r *Remote) List() (sessions.Listing, error) {
 	for i := range resp.Infos {
 		resp.Infos[i].Host = r.name
 	}
+	r.remember(resp.Infos)
 	return sessions.Listing{Sessions: resp.Infos, Warn: warn}, nil
 }
 

@@ -27,7 +27,7 @@ jobs:
         run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
       - name: go test
         run: go test -race -cover -timeout 20m ./...
-      - name: install screen
-        run: sudo apt-get update && sudo apt-get install -y screen && screen -v
+      - name: install screen and the shells whose completion is tested
+        run: sudo apt-get update && sudo apt-get install -y screen zsh fish && screen -v
       - name: integration tests
         run: go test -race -tags integration -count=1 -timeout 20m ./...
