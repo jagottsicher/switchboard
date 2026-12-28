@@ -40,6 +40,10 @@ func TestAskOnExitAgainstRealScreen(t *testing.T) {
 			// zsh asks new users to set up a configuration file; an empty one skips that.
 			t.Setenv("ZDOTDIR", dir)
 			os.WriteFile(filepath.Join(dir, ".zshrc"), nil, 0o600)
+			// Ubuntu sets up the completion for every zsh. That takes a while the first time, and it
+			// asks about directories others may write to, as on the machines of GitHub; either
+			// swallows what is typed below.
+			os.WriteFile(filepath.Join(dir, ".zshenv"), []byte("skip_global_compinit=1\n"), 0o600)
 			for _, c := range []struct {
 				name, command, answer string
 				kept                  bool
