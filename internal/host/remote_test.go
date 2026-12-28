@@ -82,7 +82,15 @@ func TestMain(m *testing.M) {
 		time.Sleep(time.Second)
 		os.Exit(0)
 	}
-	os.Exit(m.Run())
+	// Listings are remembered in the state directory, which must not be the one of the user.
+	dir, err := os.MkdirTemp("", "sbhost")
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("XDG_STATE_HOME", dir)
+	code := m.Run()
+	os.RemoveAll(dir)
+	os.Exit(code)
 }
 
 var updated = time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)

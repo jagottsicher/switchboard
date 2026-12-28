@@ -128,6 +128,8 @@ Nothing in the chat is ever typed into a session or read by an agent. See [Chat]
   do is logged, and taking a share back applies at once.
 - **Chat with them.** You and your guests write to each other in the overview: in the room of a
   session, beside its screen, or directly. Nothing in the chat reaches an agent.
+- **Complete with Tab.** Commands, sessions, teams, guests, hosts and even the choices of an open
+  dialog complete in bash, zsh and fish, see [Tab completion](#tab-completion).
 - **Work with several agents.** Claude Code, Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI
   report their status through hooks, aider through its notification command, and any script or other agent with
   `switchboard notify`.
@@ -401,6 +403,32 @@ alias swb=switchboard                                        # interactive shell
 ```
 
 The link follows the binary, so updating switchboard updates `swb` as well.
+
+### Tab completion
+
+Tab completes the whole command line of `switchboard` and `swb` in bash, zsh and fish: commands and
+flags, and the values there are at that moment, each with a short description.
+
+- **Sessions** by name, by PID once you type a digit, or by a part of the name: `peek gate` finds
+  `api-gateway`. Those that wait for you come first, and sessions of other hosts show as `HOST:NAME`.
+- **What fits the rest of the line**: `team remove --from shop` offers the members of that team,
+  `unshare api --from` the guests who have it, and `tell` the agents this session may write to.
+- **Choices of an open dialog** after `answer SESSION`, messages after `--reply`, chat rooms, files
+  shared in the chat, and hosts from your configuration and `~/.ssh/config`.
+- Where only you know the text, a hint says what is expected. fish cannot show it.
+
+The packages and Homebrew install it; open a new terminal after the installation. Otherwise add one
+line to the startup file of your shell:
+
+```sh
+eval "$(switchboard completion bash)"       # ~/.bashrc
+eval "$(switchboard completion zsh)"        # ~/.zshrc
+switchboard completion fish | source        # ~/.config/fish/config.fish
+```
+
+Tab only reads: it changes nothing and never connects to another host. The sessions of other hosts
+are the ones the overview or `list --on HOST` saw last, unless an ssh connection to the host is open
+already. `switchboard completion powershell` prints a script for PowerShell, which is less tested.
 
 ### Configuration file
 
@@ -710,6 +738,7 @@ switchboard chat save ID [DEST]                 # save a file shared in the chat
 switchboard chat hide ROOM                      # hide the messages of a room from yourself
 switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
+switchboard completion bash|zsh|fish|powershell  # the script for Tab, unless a package installed it
 ```
 
 `SESSION` is the full screen ID (`12345.name`), the PID, or a unique session name. For a session

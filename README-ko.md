@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -117,6 +117,8 @@ switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플�
   기록되며, 공유를 철회하면 즉시 적용됩니다.
 - **함께 채팅합니다.** 여러분과 게스트는 개요 화면에서 서로 글을 주고받습니다. 세션의 화면 옆에 있는 그 세션의
   대화방에서, 또는 일대일로 직접 대화합니다. 채팅에 쓴 내용은 어떤 에이전트에게도 전달되지 않습니다.
+- **Tab으로 완성하기.** 명령, 세션, 팀, 게스트, 호스트, 그리고 열려 있는 대화 상자의 선택지까지 bash, zsh, fish에서
+  완성됩니다. [Tab 자동 완성](#tab-자동-완성)을 참고하세요.
 - **여러 종류의 에이전트와 함께 씁니다.** Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI는 훅으로,
   aider는 알림 명령으로,  그 밖의 스크립트나 에이전트는 `switchboard notify`로 상태를 보고합니다.
 
@@ -380,6 +382,32 @@ alias swb=switchboard                                        # interactive shell
 ```
 
 링크는 바이너리를 따라가므로, switchboard를 업데이트하면 `swb`도 함께 업데이트됩니다.
+
+### Tab 자동 완성
+
+bash, zsh, fish에서 Tab은 `switchboard`와 `swb`의 명령줄 전체를 완성합니다. 명령과 플래그는 물론, 그 순간에 존재하는
+값도 짧은 설명과 함께 제시합니다.
+
+- **세션**은 이름으로, 숫자를 입력하면 PID로, 또는 이름의 일부로 찾습니다. `peek gate`는 `api-gateway`를 찾습니다.
+  여러분을 기다리는 세션이 먼저 나오고, 다른 호스트의 세션은 `HOST:NAME`으로 표시됩니다.
+- **나머지 입력에 맞는 값**: `team remove --from shop`은 그 팀의 구성원을, `unshare api --from`은 공유받은 게스트를,
+  `tell`은 이 세션이 메시지를 보낼 수 있는 에이전트를 제시합니다.
+- `answer SESSION` 뒤에는 **열려 있는 대화 상자의 선택지**, `--reply` 뒤에는 메시지, 그리고 대화방, 채팅에서 공유된 파일,
+  설정과 `~/.ssh/config`의 호스트를 제시합니다.
+- 여러분만 아는 텍스트가 필요한 곳에서는 무엇을 입력해야 하는지 힌트로 알려 줍니다. fish는 힌트를 표시할 수 없습니다.
+
+패키지와 Homebrew는 자동 완성을 함께 설치합니다. 설치 후 새 터미널을 여세요. 그 밖의 경우에는 셸의 시작 파일에 한 줄을
+추가하세요.
+
+```sh
+eval "$(switchboard completion bash)"       # ~/.bashrc
+eval "$(switchboard completion zsh)"        # ~/.zshrc
+switchboard completion fish | source        # ~/.config/fish/config.fish
+```
+
+Tab은 읽기만 합니다. 아무것도 바꾸지 않으며 다른 호스트에 연결하지도 않습니다. 다른 호스트의 세션은 그 호스트로 이미 열려 있는
+ssh 연결이 없는 한 개요 화면이나 `list --on HOST`가 마지막으로 본 것입니다. `switchboard completion powershell`은
+PowerShell용 스크립트를 출력하며, 이 스크립트는 테스트가 덜 되었습니다.
 
 ### 설정 파일
 
@@ -650,6 +678,7 @@ switchboard chat save ID [DEST]                 # save a file shared in the chat
 switchboard chat hide ROOM                      # hide the messages of a room from yourself
 switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
+switchboard completion bash|zsh|fish|powershell  # the script for Tab, unless a package installed it
 ```
 
 `SESSION`은 전체 screen ID(`12345.name`), PID, 또는 고유한 세션 이름입니다. 설정된 호스트의 세션이라면 앞에

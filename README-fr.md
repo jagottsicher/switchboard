@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -141,6 +141,9 @@ par un agent. Voir [Chat](#chat).
 - **Discuter avec eux.** Vous et vos invités vous écrivez dans la vue d'ensemble : dans le salon
   d'une session, à côté de son écran, ou directement. Rien de ce qui est écrit dans le chat
   n'atteint un agent.
+- **Compléter avec Tab.** Les commandes, sessions, équipes, invités, hôtes et même les choix d'un
+  dialogue ouvert se complètent dans bash, zsh et fish, voir
+  [Complétion avec Tab](#complétion-avec-tab).
 - **Travailler avec plusieurs agents.** Claude Code, Codex, Gemini CLI, Qwen Code et GitHub
   Copilot CLI signalent leur statut via des hooks, aider via sa commande de notification, et n'importe quel script ou autre agent avec
   `switchboard notify`.
@@ -434,6 +437,38 @@ alias swb=switchboard                                        # interactive shell
 ```
 
 Le lien suit le binaire ; mettre à jour switchboard met donc aussi `swb` à jour.
+
+### Complétion avec Tab
+
+Tab complète toute la ligne de commande de `switchboard` et `swb` dans bash, zsh et fish : les
+commandes et les options, ainsi que les valeurs qui existent à cet instant, chacune avec une courte
+description.
+
+- **Les sessions** par leur nom, par leur PID dès que vous tapez un chiffre, ou par une partie du nom :
+  `peek gate` trouve `api-gateway`. Celles qui vous attendent viennent en premier, et les sessions
+  d'autres hôtes apparaissent sous la forme `HOST:NAME`.
+- **Ce qui convient au reste de la ligne** : `team remove --from shop` propose les membres de cette
+  équipe, `unshare api --from` les invités qui y ont accès, et `tell` les agents auxquels cette session
+  peut écrire.
+- **Les choix d'un dialogue ouvert** après `answer SESSION`, les messages après `--reply`, les salons
+  de chat, les fichiers partagés dans le chat, et les hôtes de votre configuration et de
+  `~/.ssh/config`.
+- Là où vous seul connaissez le texte, une indication précise ce qui est attendu. fish ne peut pas
+  l'afficher.
+
+Les paquets et Homebrew l'installent ; ouvrez un nouveau terminal après l'installation. Sinon, ajoutez
+une ligne au fichier de démarrage de votre shell :
+
+```sh
+eval "$(switchboard completion bash)"       # ~/.bashrc
+eval "$(switchboard completion zsh)"        # ~/.zshrc
+switchboard completion fish | source        # ~/.config/fish/config.fish
+```
+
+Tab ne fait que lire : il ne modifie rien et ne se connecte jamais à un autre hôte. Les sessions des
+autres hôtes sont celles que la vue d'ensemble ou `list --on HOST` ont vues en dernier, sauf si une
+connexion ssh vers l'hôte est déjà ouverte. `switchboard completion powershell` affiche un script pour
+PowerShell, moins testé.
 
 ### Fichier de configuration
 
@@ -756,6 +791,7 @@ switchboard chat save ID [DEST]                 # save a file shared in the chat
 switchboard chat hide ROOM                      # hide the messages of a room from yourself
 switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
+switchboard completion bash|zsh|fish|powershell  # the script for Tab, unless a package installed it
 ```
 
 `SESSION` est l'identifiant screen complet (`12345.name`), le PID ou un nom de session unique. Pour

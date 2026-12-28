@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -79,6 +79,7 @@ switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不�
 - **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒，跨机器也是如此，此时一把只为中继服务的密钥就足够了。限额、日志和暂停功能让这一切处于可控之中。每个团队都有自己的颜色，在会话列表中显示为成员旁边的一条轨迹，在 `switchboard team` 中显示为名字后面的背景色；同一团队的成员在列表中会排在一起。[团队的长期指令](#团队指令)会在每个新建或恢复的会话中送达每位成员。
 - **让其他人进来。** 与同事共享会话，他们用任意 ssh 客户端连接，只能看到你共享的内容：可以只看、可以发送输入并回答对话框，或者可以 attach。他们的一切操作都会被记录，收回共享立即生效。
 - **与他们聊天。** 你和你的访客可以在总览中互相写消息：在某个会话的房间里、在它的屏幕旁边，或者直接私聊。聊天中的任何内容都不会传给智能体。
+- **用 Tab 补全。** 命令、会话、团队、访客、主机，甚至已打开对话框的选项，都可以在 bash、zsh 和 fish 中补全，参见 [Tab 补全](#tab-补全)。
 - **支持多种智能体。** Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 通过 hooks 报告状态，aider 通过其通知命令报告，任何脚本或其他智能体则可使用 `switchboard notify`。
 
 ## 使用 screen 工作
@@ -283,6 +284,25 @@ alias swb=switchboard                                        # interactive shell
 
 链接跟随二进制文件，因此更新 switchboard 时 `swb` 也会一起更新。
 
+### Tab 补全
+
+在 bash、zsh 和 fish 中，Tab 可以补全 `switchboard` 和 `swb` 的整条命令行：命令和选项，以及当时实际存在的值，每个值都带有简短说明。
+
+- **会话**可以按名称查找，输入数字时按 PID 查找，也可以按名称的一部分查找：`peek gate` 会找到 `api-gateway`。正在等待你的会话排在最前面，其他主机的会话显示为 `HOST:NAME`。
+- **与命令行其余部分相符的值**：`team remove --from shop` 提供该团队的成员，`unshare api --from` 提供拥有该共享的访客，`tell` 提供此会话可以写信的智能体。
+- `answer SESSION` 之后是**已打开对话框的选项**，`--reply` 之后是消息，此外还有聊天房间、聊天中共享的文件，以及来自你的配置和 `~/.ssh/config` 的主机。
+- 在只有你知道内容的地方，会有提示说明需要输入什么。fish 无法显示该提示。
+
+软件包和 Homebrew 会一并安装补全；安装后请打开一个新终端。否则，请在 shell 的启动文件中添加一行：
+
+```sh
+eval "$(switchboard completion bash)"       # ~/.bashrc
+eval "$(switchboard completion zsh)"        # ~/.zshrc
+switchboard completion fish | source        # ~/.config/fish/config.fish
+```
+
+Tab 只读取：它不会更改任何内容，也从不连接其他主机。其他主机的会话是总览或 `list --on HOST` 上次看到的那些，除非已经有一条到该主机的 ssh 连接。`switchboard completion powershell` 会输出 PowerShell 的脚本，它经过的测试较少。
+
 ### 配置文件
 
 switchboard 无需任何配置即可工作。它的设置放在 `~/.config/switchboard/config.toml`（或 `$XDG_CONFIG_HOME/switchboard/config.toml`）中。总览第一次启动时会创建这个文件及其目录，所有设置都以注释形式作为示例写在里面，你只需删掉所需设置前面的 `#`。已有的文件它绝不会修改。apt 和 rpm 软件包会把同一个文件安装为 `/usr/share/doc/switchboard-tui/config.example.toml`，压缩包中则以 `config.example.toml` 提供。软件包无法自行创建这个文件，因为它是为整台机器安装的，而不是为某个用户。
@@ -460,6 +480,7 @@ switchboard chat save ID [DEST]                 # save a file shared in the chat
 switchboard chat hide ROOM                      # hide the messages of a room from yourself
 switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
+switchboard completion bash|zsh|fish|powershell  # the script for Tab, unless a package installed it
 ```
 
 `SESSION` 是完整的 screen ID（`12345.name`）、PID 或唯一的会话名。对于已配置主机上的会话，在前面加上主机名：

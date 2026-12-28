@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -136,6 +136,9 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
   instante.
 - **Chatea con ellos.** Tú y tus invitados os escribís en la vista general: en la sala de una
   sesión, junto a su pantalla, o directamente. Nada de lo que se escribe en el chat llega a un agente.
+- **Completar con Tab.** Los comandos, sesiones, equipos, invitados, hosts e incluso las opciones de un
+  diálogo abierto se completan en bash, zsh y fish; consulta
+  [Autocompletado con Tab](#autocompletado-con-tab).
 - **Trabaja con varios agentes.** Claude Code, Codex, Gemini CLI, Qwen Code y GitHub Copilot CLI
   informan de su estado mediante hooks, aider mediante su comando de notificación, y cualquier
   script u otro agente con `switchboard notify`.
@@ -422,6 +425,34 @@ alias swb=switchboard                                        # interactive shell
 ```
 
 El enlace sigue al binario, así que al actualizar switchboard también se actualiza `swb`.
+
+### Autocompletado con Tab
+
+Tab completa toda la línea de comandos de `switchboard` y `swb` en bash, zsh y fish: comandos y
+opciones, y los valores que existen en ese momento, cada uno con una breve descripción.
+
+- **Sesiones** por nombre, por PID en cuanto escribes una cifra, o por una parte del nombre:
+  `peek gate` encuentra `api-gateway`. Primero aparecen las que te esperan, y las sesiones de otros
+  hosts se muestran como `HOST:NAME`.
+- **Lo que encaja con el resto de la línea**: `team remove --from shop` ofrece los miembros de ese
+  equipo, `unshare api --from` los invitados que la tienen, y `tell` los agentes a los que esta sesión
+  puede escribir.
+- **Las opciones de un diálogo abierto** tras `answer SESSION`, los mensajes tras `--reply`, las salas
+  de chat, los archivos compartidos en el chat y los hosts de tu configuración y de `~/.ssh/config`.
+- Donde solo tú conoces el texto, una indicación dice qué se espera. fish no puede mostrarla.
+
+Los paquetes y Homebrew lo instalan; abre una terminal nueva después de la instalación. Si no, añade
+una línea al archivo de inicio de tu shell:
+
+```sh
+eval "$(switchboard completion bash)"       # ~/.bashrc
+eval "$(switchboard completion zsh)"        # ~/.zshrc
+switchboard completion fish | source        # ~/.config/fish/config.fish
+```
+
+Tab solo lee: no cambia nada y nunca se conecta a otro host. Las sesiones de otros hosts son las que
+la vista general o `list --on HOST` vieron por última vez, salvo que ya haya abierta una conexión ssh
+con el host. `switchboard completion powershell` muestra un script para PowerShell, menos probado.
 
 ### Archivo de configuración
 
@@ -740,6 +771,7 @@ switchboard chat save ID [DEST]                 # save a file shared in the chat
 switchboard chat hide ROOM                      # hide the messages of a room from yourself
 switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
+switchboard completion bash|zsh|fish|powershell  # the script for Tab, unless a package installed it
 ```
 
 `SESSION` es el ID completo de screen (`12345.name`), el PID o un nombre de sesión único. Para una

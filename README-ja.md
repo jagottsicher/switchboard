@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efe92617cf80e8d9f1ab047bfa0511ef776ae0ab. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -75,6 +75,7 @@ switchboard は GNU screen の上に構築されています。独自のター�
 - **エージェント同士を協調させる。** チーム内のエージェントは互いを認識し、メッセージやファイルをやり取りし、互いを待つことができます。アイドル中のエージェントは、宛てたメッセージが届くと起こされます。これはマシンをまたいでも機能し、その場合はリレーだけに使える鍵があれば足ります。上限、ログ、一時停止によって全体を制御下に置けます。各チームには専用の色が割り当てられ、セッション一覧ではメンバーの横のレーンとして、`switchboard team` では名前の背景として表示されます。また、同じチームのメンバーは一覧の中で隣り合って並びます。[チームへの常設の指示](#チームへの指示)は、新規または再開したすべてのセッションで各メンバーに届きます。
 - **他の人を招き入れる。** セッションを同僚と共有できます。同僚は任意の ssh クライアントで接続し、共有されたものだけを見られます。共有の範囲は、閲覧、入力の送信とダイアログへの回答、アタッチのいずれかです。同僚の操作はすべて記録され、共有の取り消しは即座に反映されます。
 - **チャットする。** あなたとゲストは、オーバービューの中で互いにメッセージを書けます。セッションのルームで画面の横に書くことも、相手に直接書くこともできます。チャットの内容がエージェントに届くことはありません。
+- **Tab で補完。** コマンド、セッション、チーム、ゲスト、ホスト、さらに開いているダイアログの選択肢まで、bash、zsh、fish で補完できます。[Tab 補完](#tab-補完) を参照してください。
 - **複数のエージェントに対応。** Claude Code、Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はフック経由で、aider は通知コマンド経由で、その他のスクリプトやエージェントは `switchboard notify` でステータスを報告します。
 
 ## screen での作業
@@ -265,6 +266,25 @@ alias swb=switchboard                                        # interactive shell
 
 リンクはバイナリを指すので、switchboard を更新すると `swb` も更新されます。
 
+### Tab 補完
+
+bash、zsh、fish では、Tab が `switchboard` と `swb` のコマンドライン全体を補完します。コマンドとフラグだけでなく、その時点で実際に存在する値も、短い説明付きで候補になります。
+
+- **セッション**は、名前、数字を入力した場合は PID、または名前の一部で見つかります。`peek gate` は `api-gateway` を見つけます。あなたを待っているセッションが先頭に並び、他のホストのセッションは `HOST:NAME` と表示されます。
+- **行の残りに合う値**：`team remove --from shop` はそのチームのメンバー、`unshare api --from` は共有を受けているゲスト、`tell` はこのセッションが書き込めるエージェントを候補にします。
+- `answer SESSION` の後には**開いているダイアログの選択肢**、`--reply` の後にはメッセージ、そのほかチャットルーム、チャットで共有されたファイル、設定と `~/.ssh/config` のホストが候補になります。
+- あなたにしかわからないテキストが必要な場所では、何を入力すべきかをヒントで示します。fish はヒントを表示できません。
+
+パッケージと Homebrew は補完も一緒にインストールします。インストール後に新しいターミナルを開いてください。それ以外の場合は、シェルの起動ファイルに 1 行追加してください。
+
+```sh
+eval "$(switchboard completion bash)"       # ~/.bashrc
+eval "$(switchboard completion zsh)"        # ~/.zshrc
+switchboard completion fish | source        # ~/.config/fish/config.fish
+```
+
+Tab は読み取るだけです。何も変更せず、他のホストに接続することもありません。他のホストのセッションは、そのホストへの ssh 接続がすでに開いている場合を除き、オーバービューまたは `list --on HOST` が最後に見たものです。`switchboard completion powershell` は PowerShell 用のスクリプトを出力しますが、テストは比較的少なめです。
+
 ### 設定ファイル
 
 switchboard は設定なしでも動作します。設定は `~/.config/switchboard/config.toml`（または `$XDG_CONFIG_HOME/switchboard/config.toml`）に書きます。オーバービューは初回起動時にこのファイルとディレクトリを作成し、すべての設定を例としてコメントアウトした状態で書き込みます。必要な行の先頭の `#` を消すだけで使えます。既存のファイルを変更することはありません。apt と rpm のパッケージは同じファイルを `/usr/share/doc/switchboard-tui/config.example.toml` としてインストールし、アーカイブには `config.example.toml` として含まれています。パッケージはユーザーごとではなくマシン全体にインストールされるため、このファイルを自分で作成することはできません。
@@ -435,6 +455,7 @@ switchboard chat save ID [DEST]                 # save a file shared in the chat
 switchboard chat hide ROOM                      # hide the messages of a room from yourself
 switchboard chat wipe ROOM [--yes]              # remove the messages and files of a room for everyone
 switchboard chat who ROOM                       # who may read a room
+switchboard completion bash|zsh|fish|powershell  # the script for Tab, unless a package installed it
 ```
 
 `SESSION` は、screen の完全な ID(`12345.name`)、PID、または一意なセッション名です。設定済みのホスト上のセッションの場合は、`HOST:SESSION` のように先頭にホスト名を付けます。`peek`、`type`、`answer` は、`-w` を指定しない限り、エージェントが報告したウィンドウを使います。
