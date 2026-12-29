@@ -182,6 +182,7 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 	if sty == "" {
 		return nil
 	}
+	sty = store.Current(sty)
 	var p Payload
 	if err := json.Unmarshal(data, &p); err != nil {
 		return fmt.Errorf("invalid hook payload: %w", err)
@@ -247,6 +248,7 @@ func Run(r io.Reader, getenv func(string) string) {
 
 // Notify stores a message, and optionally a status, for session from any agent or script.
 func Notify(store *state.Store, session, window string, status state.Status, text string) (state.Record, error) {
+	session = store.Current(session)
 	var prev state.Status
 	rec, err := store.Update(session, func(rec *state.Record) {
 		prev = rec.Status

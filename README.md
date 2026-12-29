@@ -1089,12 +1089,16 @@ switchboard team                                   # list the teams
 switchboard team create watchers 'api-*' monitor --allow see
 switchboard team add checkout --to shop            # one more member
 switchboard team remove checkout --from shop       # and out again
-switchboard team rename shop store                 # keeps members, settings and instructions
+switchboard team rename shop store                 # keeps members, settings, instructions and color
 switchboard team delete store                      # the whole team, with its instructions
 ```
 
 Teams are kept in `~/.config/switchboard/teams.toml`, which must belong to you and must not be
 writable by other users.
+
+A session you rename while it runs (`screen -S api-gateway -X sessionname gateway`) stays in its
+teams: switchboard recognizes it by the PID in front of its name and puts the new name into the
+team. Its status, history and messages stay with it, too.
 
 Each team gets its own color, shown both behind its name in `switchboard team`'s listing and as a
 lane next to its members in the overview's session list:
@@ -1107,7 +1111,8 @@ lane next to its members in the overview's session list:
  ╰  checkout    idle     22m   …         …
 ```
 
-The colors follow from the team names, so they may change when you rename a team.
+A team keeps its color, also when you rename it or when other teams come and go. The colors are
+kept in `~/.config/switchboard/team-colors.toml`, where you can choose others.
 
 Sessions that share a team stay next to each other, as an exception to the usual rank-then-age
 order: the block takes the position of its best-ranked member, so a waiting session, or one just
@@ -1548,7 +1553,9 @@ machine; its rooms are not shared with other hosts.
 - With screen 4.09, a text outside Latin-1 cannot be answered into a "Type something." field,
   because the hardcopy does not show it as typed; switchboard then stops before submitting it.
 - When the owner renames a session a guest is attached to, the attach goes on until the guest
-  detaches, even if the new name is not shared.
+  detaches, even if the new name is not shared. Shares do not follow a rename: share the new name.
+- A renamed session stays in the teams of its own machine. Where the teams of another machine name
+  it as HOST:SESSION, change the name there; messages to its old address do not arrive.
 - Restoring after a restart starts only the main window of a session again, the one of its
   agent or the first, and says so when there were more. A session is only known once switchboard
   has listed its host after the session started; its agent's hooks keep it current after that.

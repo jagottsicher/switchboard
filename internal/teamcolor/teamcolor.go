@@ -4,7 +4,6 @@
 package teamcolor
 
 import (
-	"hash/fnv"
 	"slices"
 
 	"github.com/charmbracelet/lipgloss"
@@ -21,6 +20,8 @@ import (
 // Light value; lipgloss tells the two cases apart on its own. A light background leaves no
 // readable yellow, so purple takes its place there. All values are in the 256-color palette of
 // xterm, so that terminals without true color show exactly these and do not merge two of them.
+//
+// The order is that of talk.ColorNames, under which the colors of the teams are stored.
 var palette = []lipgloss.AdaptiveColor{
 	{Light: "#870087", Dark: "#FFFF00"}, // purple, yellow
 	{Light: "#0000FF", Dark: "#5F87FF"}, // blue
@@ -35,31 +36,15 @@ var palette = []lipgloss.AdaptiveColor{
 // variant, black on the bright Dark variant, whichever lipgloss resolves as the background.
 var badgeText = lipgloss.AdaptiveColor{Light: "#FFFFFF", Dark: "#000000"}
 
-// Colors maps every team of t to a color. It is computed over every team, not only the ones
-// currently shown, so that filtering or scrolling never recolors a team already on screen: teams
-// are sorted by name, each hashed into the palette, probing forward on a collision. Past the size
-// of the palette, teams share colors; with the lanes capped at a handful at a time, that is only
-// ever visible for teams that are never shown together.
+// Colors maps every team of t to its color, see talk.Teams.Colors. It covers every team, not only
+// the ones currently shown, so that filtering or scrolling never recolors a team on screen.
 func Colors(t *talk.Teams) map[string]lipgloss.AdaptiveColor {
 	if t == nil {
 		return nil
 	}
-	names := make([]string, 0, len(t.Teams))
-	for _, team := range t.Teams {
-		names = append(names, team.Name)
-	}
-	slices.Sort(names)
-	taken := make([]bool, len(palette))
-	colors := make(map[string]lipgloss.AdaptiveColor, len(names))
-	for _, name := range names {
-		h := fnv.New32a()
-		h.Write([]byte(name))
-		i := int(h.Sum32() % uint32(len(palette)))
-		for j := 0; j < len(palette) && taken[i]; j++ {
-			i = (i + 1) % len(palette)
-		}
-		taken[i] = true
-		colors[name] = palette[i]
+	colors := make(map[string]lipgloss.AdaptiveColor, len(t.Teams))
+	for name, c := range t.Colors() {
+		colors[name] = palette[slices.Index(talk.ColorNames, c)]
 	}
 	return colors
 }

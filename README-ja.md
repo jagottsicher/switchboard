@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -667,11 +667,13 @@ switchboard team                                   # list the teams
 switchboard team create watchers 'api-*' monitor --allow see
 switchboard team add checkout --to shop            # one more member
 switchboard team remove checkout --from shop       # and out again
-switchboard team rename shop store                 # keeps members, settings and instructions
+switchboard team rename shop store                 # keeps members, settings, instructions and color
 switchboard team delete store                      # the whole team, with its instructions
 ```
 
 チームは `~/.config/switchboard/teams.toml` に保存されます。このファイルはあなたの所有でなければならず、他のユーザーが書き込める状態であってはなりません。
+
+実行中に名前を変更したセッション（`screen -S api-gateway -X sessionname gateway`）は、そのままチームに残ります。switchboard は名前の前にある PID でセッションを識別し、新しい名前をチームに書き込みます。ステータス、履歴、メッセージもそのまま引き継がれます。
 
 各チームには専用の色が割り当てられ、`switchboard team` の一覧では名前の背景として、オーバービューのセッション一覧ではメンバーの横のレーンとして表示されます。
 
@@ -683,7 +685,7 @@ switchboard team delete store                      # the whole team, with its in
  ╰  checkout    idle     22m   …         …
 ```
 
-色はチーム名から決まるため、チームの名前を変更すると色が変わることがあります。
+チームの色は、チームの名前を変更しても、ほかのチームが増減しても変わりません。色は `~/.config/switchboard/team-colors.toml` に保存され、そこで別の色を選べます。
 
 チームを共有するセッションは隣り合って並びます。これは通常の「ランク、次に経過時間」という順序の例外です。ブロックはその中で最も順位の高いメンバーの位置を取るため、待機中のセッション、または手で attach してから detach したばかりのセッションは、アイドル状態のチームメイトを一緒に引き上げます。メンバーを共有するチームは 1 つのブロックに統合されます。そうしないとどちらも隣り合わせを保てないからです。最大 4 つのチームまで同時に専用のレーンを持てます。それを超えるチームでも行自体はマークされますが、レーンの代わりに単純な `+` が付きます。`overview.group_by_host` は自身の順序を保ち、レーンを描くだけで再グループ化は行いません。`teams.toml` はポーリングのたびに読み直されるため、変更はオーバービューを再起動しなくても反映されます。
 
@@ -940,7 +942,8 @@ keep_days = 30     # days a room keeps messages; this is the default
 - `host install` は `uname -sm` をプラットフォームに対応付けます。64 ビット ARM の NetBSD は `evbarm` を、ARMv7 の FreeBSD は `arm` を報告するため、これらについてはアーキテクチャがわからない旨を表示します。そこではリリースアーカイブから switchboard をインストールしてください。
 - ハードコピーは、全体が有効な UTF-8 である場合にのみ UTF-8 として読み取られます。画面上に 1 バイトでもそれ以外のバイトがあると、switchboard は画面全体を Latin-1 として読み取ります。その場合、その行が消えるまでエージェントは認識されず、そのダイアログにも答えられません。
 - screen 4.09 では、ハードコピーに入力どおりに表示されないため、Latin-1 以外のテキストを "Type something." フィールドに回答として入力することはできません。その場合、switchboard は送信前に処理を止めます。
-- ゲストがアタッチしているセッションの名前を所有者が変更した場合、新しい名前が共有されていなくても、ゲストがデタッチするまでアタッチは続きます。
+- ゲストがアタッチしているセッションの名前を所有者が変更した場合、新しい名前が共有されていなくても、ゲストがデタッチするまでアタッチは続きます。共有は名前の変更に追従しないため、新しい名前を共有してください。
+- 名前を変更したセッションは、そのマシン自身のチームに残ります。別のマシンのチームが HOST:SESSION の形で指定している場合は、そちらで名前を変更してください。古いアドレス宛てのメッセージは届きません。
 - 再起動後の復元で再び起動するのは、セッションのメインウィンドウ(エージェントのウィンドウ、または最初のウィンドウ)だけで、ウィンドウが他にもあった場合はその旨を表示します。セッションが認識されるのは、セッションの起動後に switchboard がそのホストを一覧表示してからです。その後はエージェントのフックがそれを最新に保ちます。switchboard が起動したのではないコマンドの前で設定された環境変数は失われます。[再起動後の復元](#再起動後の復元)を参照してください。Codex、Qwen Code、GitHub Copilot CLI の再開はそれぞれのドキュメントに沿ったもので、実際に動作中の状態ではまだ試されていません。
 - 異なるホスト上のエージェントには、全体で 1 つのリレーが必要です。2 台のマシンが互いをホストとして登録し、両方がリレーを行うと、それぞれが自分の見方をホストに伝え、どちらのマシンのチームもメッセージについて判断しうることになります。1 台を除くすべてのマシンで、`[talk]` に `relay = false` を設定してください。
 - どちらかがもう一方を含むことなく、メンバーが互いに入り組んでいる 2 つのチーム(片方がグループの 1 番目と 3 番目を、もう片方が 2 番目と 4 番目を持つ場合)は、両方を隙間なく並べることはできません。1 行に収まらなかった方のレーンも、該当する行自体は正しくマークしますが、隣り合っては並びません。

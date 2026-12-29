@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1002,12 +1002,16 @@ switchboard team                                   # list the teams
 switchboard team create watchers 'api-*' monitor --allow see
 switchboard team add checkout --to shop            # one more member
 switchboard team remove checkout --from shop       # and out again
-switchboard team rename shop store                 # keeps members, settings and instructions
+switchboard team rename shop store                 # keeps members, settings, instructions and color
 switchboard team delete store                      # the whole team, with its instructions
 ```
 
 팀은 `~/.config/switchboard/teams.toml`에 보관되며, 이 파일은 여러분 소유여야 하고 다른 사용자가 쓸 수 없어야
 합니다.
+
+실행 중에 이름을 바꾼 세션(`screen -S api-gateway -X sessionname gateway`)은 팀에 그대로 남습니다.
+switchboard는 이름 앞의 PID로 세션을 알아보고 새 이름을 팀에 기록합니다. 상태, 기록, 메시지도 그대로
+유지됩니다.
 
 각 팀은 고유한 색을 가지며, `switchboard team` 목록에서는 이름 뒤의 배경으로, 개요 화면의 세션 목록에서는
 구성원 옆의 레인으로 표시됩니다:
@@ -1020,7 +1024,8 @@ switchboard team delete store                      # the whole team, with its in
  ╰  checkout    idle     22m   …         …
 ```
 
-색은 팀 이름에 따라 정해지므로, 팀 이름을 바꾸면 색이 달라질 수 있습니다.
+팀의 색은 팀 이름을 바꾸거나 다른 팀이 생기거나 없어져도 그대로 유지됩니다. 색은
+`~/.config/switchboard/team-colors.toml`에 보관되며, 거기에서 다른 색을 고를 수 있습니다.
 
 팀을 공유하는 세션은 서로 붙어 있게 되는데, 이는 평소의 순위-다음-나이 순서에 대한 예외입니다. 블록은 가장
 순위가 높은 구성원의 위치를 차지하므로, 대기 중인 세션이나 방금 손으로 attach했다가 detach한 세션이 유휴
@@ -1438,7 +1443,9 @@ keep_days = 30     # days a room keeps messages; this is the default
 - screen 4.09에서는 Latin-1 밖의 텍스트를 "Type something." 필드에 입력해 응답할 수 없습니다. hardcopy에
   입력한 그대로 표시되지 않으므로, switchboard는 제출하기 전에 중단합니다.
 - 게스트가 attach해 있는 세션의 이름을 소유자가 바꾸면, 새 이름이 공유되지 않았더라도 게스트가 detach할 때까지
-  attach가 유지됩니다.
+  attach가 유지됩니다. 공유는 이름 변경을 따라가지 않으므로 새 이름을 공유하세요.
+- 이름을 바꾼 세션은 자기 머신의 팀에 그대로 남습니다. 다른 머신의 팀이 HOST:SESSION으로 지정한 경우에는 그곳에서
+  이름을 바꾸세요. 이전 주소로 보낸 메시지는 전달되지 않습니다.
 - 재시작 후 복원은 세션의 메인 창, 즉 에이전트가 있는 창이나 첫 번째 창만 다시 시작하며, 창이 더 있었다면
   그렇다고 알려 줍니다. 세션은 시작된 뒤 switchboard가 그 호스트를 한 번 나열해야 알려지며, 그 이후에는
   에이전트의 훅이 정보를 최신 상태로 유지합니다. switchboard가 시작하지 않은 명령 앞에 설정한 환경 변수는

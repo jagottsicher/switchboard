@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -48,6 +47,7 @@ func newTellCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			noteSessions()
 			teams, err := loadTeams()
 			if err != nil {
 				return err
@@ -55,7 +55,7 @@ func newTellCmd() *cobra.Command {
 			if cmd.Flags().Changed("team") {
 				return tellTeam(cmd, s, teams, team, args[0], files)
 			}
-			m, err := s.Send(teams, os.Getenv("STY"), args[0], strings.Join(args[1:], " "),
+			m, err := s.Send(teams, ownSession(), args[0], strings.Join(args[1:], " "),
 				talk.SendOptions{ReplyTo: reply, Files: files})
 			if err != nil {
 				return err
@@ -84,7 +84,7 @@ func tellTeam(cmd *cobra.Command, s *talk.Store, teams *talk.Teams, name, text s
 		}
 		teams.Self = relayName(cfg)
 	}
-	from := os.Getenv("STY")
+	from := ownSession()
 	to, unknown, err := s.TeamReceivers(teams, name, from)
 	if err != nil {
 		return err

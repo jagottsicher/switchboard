@@ -178,24 +178,30 @@ func fileName(session string) string {
 	return url.PathEscape(session)
 }
 
+// file returns the name of the files about session, which stay the same when it is renamed.
+func (s *Store) file(session string) string { return fileName(SessionKey(s.dir, session)) }
+
+// Current returns the current ID of a session, see CurrentSession.
+func (s *Store) Current(session string) string { return CurrentSession(s.dir, session) }
+
 func (s *Store) recordPath(session string) string {
-	return filepath.Join(s.dir, "sessions", fileName(session)+".json")
+	return filepath.Join(s.dir, "sessions", s.file(session)+".json")
 }
 
 func (s *Store) lockPath(session string) string {
-	return filepath.Join(s.dir, "sessions", fileName(session)+".lock")
+	return filepath.Join(s.dir, "sessions", s.file(session)+".lock")
 }
 
 func (s *Store) eventsPath(session string) string {
-	return filepath.Join(s.dir, "events", fileName(session)+".jsonl")
+	return filepath.Join(s.dir, "events", s.file(session)+".jsonl")
 }
 
 func (s *Store) activityPath(session string) string {
-	return filepath.Join(s.dir, "activity", fileName(session)+".json")
+	return filepath.Join(s.dir, "activity", s.file(session)+".json")
 }
 
 func (s *Store) usedPath(session string) string {
-	return filepath.Join(s.dir, "used", fileName(session)+".json")
+	return filepath.Join(s.dir, "used", s.file(session)+".json")
 }
 
 // Get returns the record of session. ok is false if there is none.
@@ -413,7 +419,7 @@ func (s *Store) update(session string, fn func(*Record) bool, report bool) (Reco
 	if !fn(&rec) {
 		return rec, nil
 	}
-	rec.Session = session
+	rec.Session = s.Current(session)
 	if report {
 		rec.UpdatedAt = Now()
 		if rec.Status != prev || rec.StatusSince.IsZero() {
@@ -577,7 +583,7 @@ func (s *Store) All() (map[string]Record, error) {
 		if err != nil || !found {
 			continue
 		}
-		out[session] = rec
+		out[s.Current(session)] = rec
 	}
 	accounts := map[string]AccountLimits{}
 	for session, rec := range out {
@@ -686,6 +692,10 @@ func (s *Store) SetAccountLimits(account string, limits []Limit, at time.Time) e
 // session started after that listing may already have reported. A zero before prunes all
 // records of sessions that are not alive.
 func (s *Store) Prune(alive map[string]bool, before time.Time) error {
+	keys := map[string]bool{}
+	for id := range alive {
+		keys[SessionKey(s.dir, id)] = true
+	}
 	recs, err := s.All()
 	if err != nil {
 		return err
@@ -713,7 +723,7 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) error {
 		}
 	}
 	for session, rec := range recs {
-		if alive[session] || (!before.IsZero() && !rec.UpdatedAt.Before(before)) {
+		if keys[SessionKey(s.dir, session)] || (!before.IsZero() && !rec.UpdatedAt.Before(before)) {
 			continue
 		}
 		if err := s.prune(session, before); err != nil {

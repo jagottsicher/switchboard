@@ -30,6 +30,7 @@ const (
 // waiter of the same session starts, or after WaitFor. Of several waiters, only one wakes the
 // agent for the same mail.
 func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string) {
+	own := session // what $STY says, which stays when the session is renamed
 	parent := getppid()
 	token := newID()
 	if err := s.claimWaiter(session, token); err != nil {
@@ -45,10 +46,11 @@ func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string)
 		// is checked from time to time as well.
 		if now().Sub(lastCheck) >= AliveCheck {
 			lastCheck = now()
-			if !sessionAlive(session) {
+			if !s.sessionAlive(own) {
 				return WaitEnded, ""
 			}
 		}
+		session = s.Current(own)
 		poll := WaitPoll
 		if t, err := teams(); err == nil {
 			if s.wakeWanted(session, t) {
@@ -74,13 +76,14 @@ var (
 )
 
 // sessionAlive reports whether the screen session still exists; a failure to list counts as yes.
-func sessionAlive(session string) bool {
+func (s *Store) sessionAlive(session string) bool {
 	list, err := ListSessions()
 	if err != nil {
 		return true
 	}
-	for _, s := range list {
-		if s.ID == session {
+	session = s.Current(session)
+	for _, x := range list {
+		if x.ID == session {
 			return true
 		}
 	}
@@ -95,7 +98,7 @@ func (s *Store) wakeWanted(session string, teams *Teams) bool {
 		return false
 	}
 	for _, m := range msgs {
-		if m.Wake || (!m.FromRelay() && teams.Wakes(m.From.Session, session)) {
+		if m.Wake || (!m.FromRelay() && teams.Wakes(s.Current(m.From.Session), session)) {
 			return true
 		}
 	}

@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -23,6 +24,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Limits that keep agents from flooding each other or talking in circles. Variables so that tests
@@ -159,7 +161,13 @@ func (s *Store) boxDir(session string) string {
 	if session == "" {
 		session = "shell"
 	}
-	return filepath.Join(s.dir, url.PathEscape(session))
+	return filepath.Join(s.dir, url.PathEscape(state.SessionKey(filepath.Dir(s.dir), session)))
+}
+
+// Current returns the current ID of a session that may have been renamed since the ID was taken
+// from its $STY or from a message.
+func (s *Store) Current(session string) string {
+	return state.CurrentSession(filepath.Dir(s.dir), session)
 }
 
 // lock takes the lock of a mailbox and returns the function that releases it.
@@ -184,7 +192,7 @@ func (s *Store) lock(session string) (func(), error) {
 
 // Swappable for tests. ListSessions lists the screen sessions that messages can go to.
 var (
-	ListSessions = screen.List
+	ListSessions = listSessions
 	now          = time.Now
 )
 
@@ -230,7 +238,16 @@ func Resolve(query string) (screen.Session, error) {
 			alive = append(alive, s)
 		}
 	}
-	return screen.Resolve(alive, query)
+	found, err := screen.Resolve(alive, query)
+	if err != nil {
+		// The ID may be from before the session was renamed, as in a message it sent then.
+		if dir, derr := state.DefaultDir(); derr == nil {
+			if cur := state.CurrentSession(dir, query); cur != query {
+				return screen.Resolve(alive, cur)
+			}
+		}
+	}
+	return found, err
 }
 
 // SendOptions are the parts of a message besides sender, receiver and text.
@@ -265,6 +282,7 @@ func (s *Store) Send(teams *Teams, from, to, text string, opts SendOptions) (Mes
 	if err != nil {
 		return Message{}, err
 	}
+	from = s.Current(from)
 	if target.ID == from {
 		return Message{}, errors.New("this is your own session")
 	}
@@ -613,13 +631,18 @@ func Nudge(n int, senders []string) string {
 // Prune removes the mailboxes of sessions that ended before the time before, except the one of
 // the shell. The outbox for other hosts is not a mailbox and stays.
 func (s *Store) Prune(alive map[string]bool, before time.Time) {
+	stateDir := filepath.Dir(s.dir)
+	keys := map[string]bool{}
+	for id := range alive {
+		keys[state.SessionKey(stateDir, id)] = true
+	}
 	entries, _ := os.ReadDir(s.dir)
 	for _, e := range entries {
 		if !e.IsDir() || e.Name() == "shell" || e.Name() == filepath.Base(s.outboxDir()) {
 			continue
 		}
 		session, err := url.PathUnescape(e.Name())
-		if err != nil || alive[session] {
+		if err != nil || keys[state.SessionKey(stateDir, session)] {
 			continue
 		}
 		if info, err := e.Info(); err == nil && !info.ModTime().Before(before) {
@@ -675,6 +698,7 @@ func (s *Store) addLog(e LogEntry) {
 // it sent or received.
 func (s *Store) Log(max int, session string) ([]LogEntry, error) {
 	var entries []LogEntry
+	ids := state.SessionIDs(filepath.Dir(s.dir), session)
 	for _, p := range []string{s.logPath + ".1", s.logPath} {
 		data, err := os.ReadFile(p)
 		if errors.Is(err, fs.ErrNotExist) {
@@ -690,7 +714,7 @@ func (s *Store) Log(max int, session string) ([]LogEntry, error) {
 			if json.Unmarshal(sc.Bytes(), &e) != nil {
 				continue
 			}
-			if session != "" && e.From.Session != session && e.To.Session != session {
+			if session != "" && !slices.Contains(ids, e.From.Session) && !slices.Contains(ids, e.To.Session) {
 				continue
 			}
 			entries = append(entries, e)
