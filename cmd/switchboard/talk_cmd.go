@@ -69,6 +69,9 @@ func editTeams(fn func(t *talk.Teams) error) error {
 	if err != nil {
 		return err
 	}
+	// Before the change, so that members renamed since are found under their new names, and those
+	// running now are known when they are renamed later.
+	noteSessions()
 	return conffile.Edit(p, func() error {
 		t, err := talk.LoadTeams(p)
 		if err != nil {
@@ -80,6 +83,9 @@ func editTeams(fn func(t *talk.Teams) error) error {
 		return talk.SaveTeams(p, t)
 	})
 }
+
+// noteSessions lets the teams follow the sessions that were renamed. Without screen, there are none.
+func noteSessions() { _, _ = talk.ListSessions() }
 
 // teamIndex returns the index of the team name in t, or -1.
 func teamIndex(t *talk.Teams, name string) int {
@@ -213,10 +219,9 @@ func newTeamAddCmd() *cobra.Command {
 // newTeamRenameCmd renames a team.
 func newTeamRenameCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "rename TEAM NEW-NAME",
-		Short: "Rename a team, keeping its members, settings and instructions",
-		Long: "Renames a team. Its members, settings and instructions stay the same. The color of a team\n" +
-			"depends on the names of all teams, so colors may change.",
+		Use:     "rename TEAM NEW-NAME",
+		Short:   "Rename a team, keeping its members, settings and instructions",
+		Long:    "Renames a team. Its members, settings, instructions and color stay the same.",
 		Example: "  switchboard team rename shop store",
 		Args:    cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -311,6 +316,7 @@ func padRight(s string, width int) string {
 }
 
 func listTeams(out io.Writer) error {
+	noteSessions()
 	p, err := talk.TeamsPath()
 	if err != nil {
 		return err
@@ -416,7 +422,7 @@ func newTalkInboxCmd() *cobra.Command {
 		Short: "Show the messages of this session (run inside its screen session)",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			session := os.Getenv("STY")
+			session := ownSession()
 			if session == "" {
 				return errors.New("not running inside screen ($STY is not set)")
 			}

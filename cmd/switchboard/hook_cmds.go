@@ -60,7 +60,7 @@ func mailHook(mode string, stdin io.Reader, stdout, stderr io.Writer) (code int)
 		}
 	}()
 	io.Copy(io.Discard, io.LimitReader(stdin, 1<<20))
-	session := os.Getenv("STY")
+	session := ownSession()
 	if session == "" {
 		return 0
 	}

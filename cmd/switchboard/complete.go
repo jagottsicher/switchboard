@@ -12,6 +12,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/completion"
 	"github.com/jagottsicher/switchboard/internal/safetext"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Completion of the command line. The scripts of internal/completion call switchboard __complete
@@ -316,5 +317,12 @@ func afterDash() bool {
 	return len(rawWords) > 1 && slices.Contains(rawWords[:len(rawWords)-1], "--")
 }
 
-// ownSession is the screen session the shell runs in, or "".
-func ownSession() string { return os.Getenv("STY") }
+// ownSession is the screen session this process runs in, or "", by its last known name: a session
+// that was renamed keeps the old one in $STY.
+func ownSession() string {
+	sty := os.Getenv("STY")
+	if dir, err := state.DefaultDir(); err == nil && sty != "" {
+		return state.CurrentSession(dir, sty)
+	}
+	return sty
+}

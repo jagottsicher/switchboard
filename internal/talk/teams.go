@@ -79,6 +79,8 @@ type Teams struct {
 	// Self is the name of this machine among the hosts of a relay, so that members written as
 	// SELF:PATTERN count as sessions of this machine. Not stored in the file.
 	Self string `toml:"-"`
+	// colors holds the colors the teams had when they were loaded, see Colors.
+	colors map[string]string
 }
 
 var validTeamName = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,31}$`)
@@ -292,6 +294,9 @@ func LoadTeams(path string) (*Teams, error) {
 	if err := t.Validate(); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	// All of them, so that a team that is renamed or removed does not change the others.
+	t.colors = loadColors(path)
+	t.colors = t.Colors()
 	return t, nil
 }
 
@@ -305,6 +310,10 @@ func SaveTeams(path string, t *Teams) error {
 	var buf bytes.Buffer
 	buf.WriteString(teamsHeader)
 	if err := toml.NewEncoder(&buf).Encode(t); err != nil {
+		return err
+	}
+	// The colors come first: if they cannot be saved, the teams stay as they were.
+	if err := t.saveColors(path); err != nil {
 		return err
 	}
 	return writeFile(path, buf.Bytes())

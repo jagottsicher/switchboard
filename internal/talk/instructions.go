@@ -198,6 +198,7 @@ func RenameTeam(old, name string) (instructed bool, err error) {
 						return err
 					}
 				}
+				t.colors[name] = t.colors[old]
 				t.Teams[i].Name = name
 				if err := SaveTeams(teamsPath, t); err != nil {
 					if instructed {

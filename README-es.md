@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1140,12 +1140,16 @@ switchboard team                                   # list the teams
 switchboard team create watchers 'api-*' monitor --allow see
 switchboard team add checkout --to shop            # one more member
 switchboard team remove checkout --from shop       # and out again
-switchboard team rename shop store                 # keeps members, settings and instructions
+switchboard team rename shop store                 # keeps members, settings, instructions and color
 switchboard team delete store                      # the whole team, with its instructions
 ```
 
 Los equipos se guardan en `~/.config/switchboard/teams.toml`, que debe pertenecerte y no debe
 poder ser modificado por otros usuarios.
+
+Una sesión que renombras mientras se ejecuta (`screen -S api-gateway -X sessionname gateway`) sigue
+en sus equipos: switchboard la reconoce por el PID que precede a su nombre y anota el nuevo nombre en
+el equipo. También conserva su estado, su historial y sus mensajes.
 
 Cada equipo tiene su propio color, que se muestra tanto como fondo tras su nombre en el listado de
 `switchboard team` como en forma de carril junto a sus miembros en la lista de sesiones de la
@@ -1159,7 +1163,8 @@ vista general:
  ╰  checkout    idle     22m   …         …
 ```
 
-Los colores dependen de los nombres de los equipos, por lo que pueden cambiar al renombrar un equipo.
+Un equipo conserva su color, también cuando lo renombras o cuando se añaden o eliminan otros equipos.
+Los colores se guardan en `~/.config/switchboard/team-colors.toml`, donde puedes elegir otros.
 
 Las sesiones que comparten un equipo se mantienen juntas, como excepción al orden habitual de
 rango y luego antigüedad: el bloque toma la posición de su miembro mejor situado, así que una
@@ -1625,7 +1630,11 @@ máquina; sus salas no se comparten con otros hosts.
   "Type something.", porque el hardcopy no lo muestra tal como se escribió; switchboard se detiene
   entonces antes de enviarlo.
 - Cuando el propietario renombra una sesión a la que está conectado un invitado, la conexión sigue
-  hasta que el invitado se desconecta, aunque el nuevo nombre no esté compartido.
+  hasta que el invitado se desconecta, aunque el nuevo nombre no esté compartido. Los permisos no
+  siguen el cambio de nombre: comparte el nuevo nombre.
+- Una sesión renombrada sigue en los equipos de su propia máquina. Donde los equipos de otra máquina
+  la nombran como HOST:SESSION, cambia allí el nombre; los mensajes a la
+  dirección antigua no llegan.
 - La restauración tras un reinicio solo vuelve a iniciar la ventana principal de una sesión, la de
   su agente o la primera, y lo indica cuando había más. Una sesión solo se conoce cuando switchboard
   ha listado su host después de que la sesión se iniciara; a partir de ahí, los hooks de su agente

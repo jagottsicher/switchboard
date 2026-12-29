@@ -3,6 +3,7 @@
 package sessions
 
 import (
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"sort"
@@ -15,6 +16,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/gitinfo"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // Info is a screen session together with what switchboard knows about its agent: the stored
@@ -98,6 +100,8 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 	if err != nil {
 		return Listing{}, err
 	}
+	// Before anything is looked up by ID: a renamed session has a new one.
+	warn := talk.FollowRenames(store.Dir(), list, listScreens)
 	records, err := store.All()
 	if err != nil {
 		return Listing{}, err
@@ -129,10 +133,9 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 	recordUsed(store, infos, opts.Self, listed)
 	// Pruning only follows a successful screen -ls, so a broken screen setup never wipes state.
 	// Records written after the listing started belong to sessions that may be too new for it.
-	var warn error
 	if opts.Prune {
 		if err := store.Prune(alive, listed); err != nil {
-			warn = fmt.Errorf("cleaning up old state: %w", err)
+			warn = errors.Join(warn, fmt.Errorf("cleaning up old state: %w", err))
 		}
 	}
 	Sort(infos, false)
@@ -156,7 +159,7 @@ func detectAll(infos []Info, self string) []screenRead {
 	sem := make(chan struct{}, parallelReads)
 	var wg sync.WaitGroup
 	for i, info := range infos {
-		if info.State == screen.StateDead || (self != "" && info.ID == self) {
+		if info.State == screen.StateDead || state.SameSession(info.ID, self) {
 			continue
 		}
 		wg.Add(1)
@@ -230,7 +233,7 @@ func recordUsed(store *state.Store, infos []Info, self string, listed time.Time)
 		// send it straight to the top of the list. A session switchboard's own colored peek
 		// just captured, or recently did, may still look attached for reasons that have
 		// nothing to do with anyone attaching by hand; see screen.CapturedRecently.
-		if infos[i].ID == self || infos[i].State == screen.StateDead || screen.CapturedRecently(infos[i].ID) {
+		if state.SameSession(infos[i].ID, self) || infos[i].State == screen.StateDead || screen.CapturedRecently(infos[i].ID) {
 			continue
 		}
 		at, err := store.NoteAttached(infos[i].ID, infos[i].State == screen.StateAttached, listed)

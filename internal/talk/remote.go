@@ -345,6 +345,8 @@ func (s *Store) Deliver(o Outgoing) (Message, error) {
 		// Not knowing is no reason to give up: the relay tries again.
 		return Message{}, fmt.Errorf("listing the sessions: %w", err)
 	}
+	// It may have been renamed since the message was addressed.
+	m.To.Session = s.Current(m.To.Session)
 	found := false
 	for _, x := range list {
 		if x.ID == m.To.Session && x.State != screen.StateDead {
