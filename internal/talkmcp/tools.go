@@ -53,6 +53,10 @@ const (
 	maxWait     = 600
 )
 
+// self returns the current ID of the agent's session, which may have been renamed since the agent
+// started and so differ from $STY.
+func (t *Tools) self() string { return t.Store.Current(t.Self) }
+
 func (t *Tools) identity() error {
 	if t.Self == "" {
 		return mcp.Errorf("switchboard mcp does not know your terminal session: it runs outside GNU screen, " +
@@ -140,18 +144,19 @@ func (t *Tools) visible() ([]sessions.Info, *talk.Teams, error) {
 	if err := t.identity(); err != nil {
 		return nil, nil, err
 	}
-	teams, err := t.teams()
-	if err != nil {
-		return nil, nil, err
-	}
+	// The list comes first: it lets the teams follow the sessions that were renamed.
 	list, err := t.Host.List()
 	infos := list.Sessions
 	if err != nil {
 		return nil, nil, err
 	}
+	teams, err := t.teams()
+	if err != nil {
+		return nil, nil, err
+	}
 	var out []sessions.Info
 	for _, s := range infos {
-		if s.ID != t.Self && teams.Access(t.Self, s.ID) >= talk.See {
+		if s.ID != t.self() && teams.Access(t.self(), s.ID) >= talk.See {
 			out = append(out, s)
 		}
 	}
@@ -172,8 +177,8 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	}
 	var agents []Agent
 	var b strings.Builder
-	n, _, senders := t.Store.Unread(t.Self)
-	fmt.Fprintf(&b, "You are in session %s. Unread messages: %d", t.Self, n)
+	n, _, senders := t.Store.Unread(t.self())
+	fmt.Fprintf(&b, "You are in session %s. Unread messages: %d", t.self(), n)
 	if n > 0 {
 		fmt.Fprintf(&b, " (from %s; read them with read_inbox)", strings.Join(senders, ", "))
 	}
@@ -184,13 +189,13 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	d, current := t.Store.Directory()
 	var remote []talk.RemoteAgent
 	if current {
-		remote = d.RemoteFor(t.Self)
+		remote = d.RemoteFor(t.self())
 	}
 	if len(infos) == 0 && len(remote) == 0 {
 		b.WriteString("No other agent is in a team with you, or none of them is running.\n")
 	}
 	for _, s := range infos {
-		a := Agent{Session: s.ID, Access: teams.Access(t.Self, s.ID).String(), Status: status(s), Message: s.Message}
+		a := Agent{Session: s.ID, Access: teams.Access(t.self(), s.ID).String(), Status: status(s), Message: s.Message}
 		if s.Agent != nil {
 			a.Directory = s.Agent.Cwd
 		}
@@ -209,7 +214,7 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	}
 	for _, a := range remote {
 		age := time.Since(a.Seen).Round(time.Second)
-		agent := Agent{Session: a.Addr(), Access: a.Access[t.Self], Status: a.Status, Message: a.Message, Directory: a.Dir}
+		agent := Agent{Session: a.Addr(), Access: a.Access[t.self()], Status: a.Status, Message: a.Message, Directory: a.Dir}
 		if agent.Status == "" {
 			agent.Status = "no agent"
 		}
@@ -226,7 +231,7 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	if !current && d.Relay != "" {
 		fmt.Fprintf(&b, "Agents on other hosts are not shown: the relay on %s has not been heard from lately.\n", d.Relay)
 	}
-	return mcp.Result{Text: b.String(), Structured: map[string]any{"self": t.Self, "unread": n, "agents": agents}}, nil
+	return mcp.Result{Text: b.String(), Structured: map[string]any{"self": t.self(), "unread": n, "agents": agents}}, nil
 }
 
 // remoteAgent finds an agent on another host for an address HOST:SESSION, if addr is one.
@@ -242,7 +247,7 @@ func (t *Tools) remoteAgent(addr string) (talk.RemoteAgent, bool, error) {
 	if !current {
 		return talk.RemoteAgent{}, true, mcp.Errorf("%v", talk.ErrNoRelay)
 	}
-	a, err := d.FindRemote(t.Self, host, query)
+	a, err := d.FindRemote(t.self(), host, query)
 	if err != nil {
 		return talk.RemoteAgent{}, true, mcp.Errorf("%v", err)
 	}
@@ -268,6 +273,8 @@ func (t *Tools) target(addr string, need talk.Access) (sessions.Info, error) {
 	if err != nil {
 		return sessions.Info{}, err
 	}
+	// The sender of an older message may have been renamed since.
+	addr = t.Store.Current(addr)
 	var matches []sessions.Info
 	for _, s := range infos {
 		if s.ID == addr || s.Name == addr || fmt.Sprint(s.PID) == addr {
@@ -280,7 +287,7 @@ func (t *Tools) target(addr string, need talk.Access) (sessions.Info, error) {
 	case len(matches) > 1:
 		return sessions.Info{}, mcp.Errorf("%q names several sessions; use the full session ID from list_agents", addr)
 	}
-	if teams.Access(t.Self, matches[0].ID) < need {
+	if teams.Access(t.self(), matches[0].ID) < need {
 		return sessions.Info{}, mcp.Errorf("your team lets you only see %s, not send it messages", matches[0].ID)
 	}
 	return matches[0], nil
@@ -379,7 +386,7 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 		if err != nil {
 			return mcp.Result{}, err
 		}
-		m, err := t.Store.Send(teams, t.Self, ra.Addr(), a.Text, talk.SendOptions{ReplyTo: a.ReplyTo, Files: a.Files})
+		m, err := t.Store.Send(teams, t.self(), ra.Addr(), a.Text, talk.SendOptions{ReplyTo: a.ReplyTo, Files: a.Files})
 		if err != nil {
 			return mcp.Result{}, mcp.Errorf("not sent: %v", err)
 		}
@@ -396,12 +403,12 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 	if err != nil {
 		return mcp.Result{}, err
 	}
-	m, err := t.Store.Send(teams, t.Self, s.ID, a.Text, talk.SendOptions{ReplyTo: a.ReplyTo, Files: a.Files})
+	m, err := t.Store.Send(teams, t.self(), s.ID, a.Text, talk.SendOptions{ReplyTo: a.ReplyTo, Files: a.Files})
 	if err != nil {
 		return mcp.Result{}, mcp.Errorf("not sent: %v", err)
 	}
 	text := fmt.Sprintf("Sent message %s to %s (%s).", m.ID, s.ID, status(s))
-	if teams.Wakes(t.Self, s.ID) && s.Status == state.StatusIdle {
+	if teams.Wakes(t.self(), s.ID) && s.Status == state.StatusIdle {
 		text += " It is idle and will be woken to read it."
 	}
 	text += " Use wait_for_message to wait for an answer, if you need one."
@@ -435,7 +442,7 @@ func (t *Tools) readInbox(_ context.Context, args json.RawMessage) (mcp.Result, 
 	if err := t.identity(); err != nil {
 		return mcp.Result{}, err
 	}
-	msgs, err := t.Store.Messages(t.Self, a.IncludeRead, true)
+	msgs, err := t.Store.Messages(t.self(), a.IncludeRead, true)
 	if err != nil {
 		return mcp.Result{}, err
 	}
@@ -467,14 +474,14 @@ func (t *Tools) waitForMessage(ctx context.Context, args json.RawMessage) (mcp.R
 	if err := t.identity(); err != nil {
 		return mcp.Result{}, err
 	}
-	if t.Store.EmptyWaits(t.Self) >= talk.MaxEmptyWaits {
+	if t.Store.EmptyWaits(t.self()) >= talk.MaxEmptyWaits {
 		return mcp.Result{}, mcp.Errorf("%v", talk.ErrNobodyAnswers)
 	}
 	d := waitTime(a.TimeoutSeconds)
 	deadline := time.Now().Add(d)
 	for {
-		if n, _, _ := t.Store.Unread(t.Self); n > 0 {
-			msgs, err := t.Store.Messages(t.Self, false, true)
+		if n, _, _ := t.Store.Unread(t.self()); n > 0 {
+			msgs, err := t.Store.Messages(t.self(), false, true)
 			if err != nil {
 				return mcp.Result{}, err
 			}
@@ -483,7 +490,7 @@ func (t *Tools) waitForMessage(ctx context.Context, args json.RawMessage) (mcp.R
 			}
 		}
 		if time.Now().After(deadline) {
-			t.Store.RecordEmptyWait(t.Self)
+			t.Store.RecordEmptyWait(t.self())
 			return mcp.Result{Text: fmt.Sprintf("No message arrived within %s.", d)}, nil
 		}
 		select {
@@ -515,7 +522,7 @@ func (t *Tools) waitForAgent(ctx context.Context, args json.RawMessage) (mcp.Res
 		list, err := t.Host.List()
 		infos := list.Sessions
 		if err == nil {
-			i := slices.IndexFunc(infos, func(x sessions.Info) bool { return x.ID == s.ID })
+			i := slices.IndexFunc(infos, func(x sessions.Info) bool { return state.SameSession(x.ID, s.ID) })
 			if i < 0 {
 				return mcp.Result{Text: s.ID + " has ended."}, nil
 			}
@@ -551,7 +558,7 @@ func (t *Tools) waitForRemote(ctx context.Context, ra talk.RemoteAgent, d time.D
 			return mcp.Result{}, mcp.Errorf("%v", talk.ErrNoRelay)
 		}
 		found := false
-		for _, a := range dir.RemoteFor(t.Self) {
+		for _, a := range dir.RemoteFor(t.self()) {
 			if a.Addr() != ra.Addr() {
 				continue
 			}
@@ -584,7 +591,7 @@ func (t *Tools) replyAddr(to, replyTo string) string {
 	if replyTo == "" || strings.Contains(to, ":") {
 		return to
 	}
-	parent, err := t.Store.Find(t.Self, replyTo)
+	parent, err := t.Store.Find(t.self(), replyTo)
 	if err != nil || parent.From.Host == "" || parent.From.Session == "" {
 		return to
 	}

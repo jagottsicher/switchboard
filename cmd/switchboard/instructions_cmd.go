@@ -300,7 +300,7 @@ func instructionsHook(data []byte, copilot bool, out io.Writer) {
 			state.LogError("", fmt.Sprintf("hook instructions panic: %v", v))
 		}
 	}()
-	session := os.Getenv("STY")
+	session := ownSession()
 	var p hook.Payload
 	if session == "" || json.Unmarshal(data, &p) != nil || p.AgentID != "" {
 		// A subagent works for an agent that knows the instructions.

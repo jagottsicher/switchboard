@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13f142d5be753ed5542ce9131a545933a9134dfa. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -717,11 +717,13 @@ switchboard team                                   # list the teams
 switchboard team create watchers 'api-*' monitor --allow see
 switchboard team add checkout --to shop            # one more member
 switchboard team remove checkout --from shop       # and out again
-switchboard team rename shop store                 # keeps members, settings and instructions
+switchboard team rename shop store                 # keeps members, settings, instructions and color
 switchboard team delete store                      # the whole team, with its instructions
 ```
 
 团队保存在 `~/.config/switchboard/teams.toml` 中，该文件必须属于你，且不得被其他用户写入。
+
+在运行中重命名的会话（`screen -S api-gateway -X sessionname gateway`）仍留在其团队中：switchboard 通过名称前面的 PID 识别它，并把新名称写入团队。它的状态、历史和消息也会一并保留。
 
 每个团队都有自己的颜色，既会显示为 `switchboard team` 列表中名字后面的背景色，也会显示为总览会话列表中成员旁边的一条轨迹：
 
@@ -733,7 +735,7 @@ switchboard team delete store                      # the whole team, with its in
  ╰  checkout    idle     22m   …         …
 ```
 
-颜色由团队名称决定，因此重命名团队后颜色可能会改变。
+团队会保留自己的颜色，即使你重命名它，或者其他团队增加或减少。颜色保存在 `~/.config/switchboard/team-colors.toml` 中，你可以在那里选择其他颜色。
 
 共享同一团队的会话会排在一起，这是对通常"先按等级、再按新旧"排序规则的例外：该区块会占据其中排名最靠前的那个成员的位置，因此一个正在等待的会话，或者一个刚被手动 attach 又 detach 的会话，会把它那些空闲的队友一起拽到上面。共享同一成员的多个团队会合并成一个区块，否则两者都无法保持相邻。最多可以同时有四个团队各自拥有一条轨迹；超出这个数量的团队仍会标记它所在的行，只是用一个简单的 `+` 代替轨迹。`overview.group_by_host` 会保持自己的顺序，只绘制轨迹而不重新分组。`teams.toml` 会在每次轮询时重新读取，因此修改后无需重启总览即可生效。
 
@@ -1004,7 +1006,8 @@ keep_days = 30     # days a room keeps messages; this is the default
 - `host install` 把 `uname -sm` 映射到平台。64 位 ARM 上的 NetBSD 报告 `evbarm`，ARMv7 上的 FreeBSD 报告 `arm`；对于它们，它会提示不认识该架构。请在那里用 release 压缩包安装 switchboard。
 - 只有当 hardcopy 全部是合法的 UTF-8 时，它才会被当作 UTF-8 读取。屏幕上只要有一个其他字节，switchboard 就会把整个屏幕当作 Latin-1 读取；此时智能体无法被识别，在那一行消失之前也无法回答它的对话框。
 - 在 screen 4.09 中，无法向 "Type something." 文本框中回答 Latin-1 之外的文字，因为 hardcopy 不会把它显示为已输入的样子；此时 switchboard 会在提交之前停止。
-- 当所有者重命名一个有访客 attach 着的会话时，即使新名称未被共享，该 attach 也会一直持续到访客 detach 为止。
+- 当所有者重命名一个有访客 attach 着的会话时，即使新名称未被共享，该 attach 也会一直持续到访客 detach 为止。共享不会跟随重命名：请共享新名称。
+- 重命名的会话仍留在其所在机器的团队中。如果另一台机器的团队以 HOST:SESSION 的形式指定它，请在那里修改名称；发往旧地址的消息不会送达。
 - 重启后恢复只会重新启动会话的主窗口，即其智能体所在的窗口或第一个窗口，如果原来有更多窗口，会给出提示。只有当 switchboard 在会话启动之后列出过它所在的主机，才会知道这个会话；此后，其智能体的 hooks 会让它保持最新。对于不是由 switchboard 启动的命令，写在命令前面的环境变量会丢失，见[重启后恢复](#重启后恢复)。恢复 Codex、Qwen Code 和 GitHub Copilot CLI 的方式遵循它们的文档，尚未在它们实际运行的情况下试验过。
 - 不同主机上的智能体需要一个为所有主机服务的中继。如果两台机器互相把对方列为主机并且都在中继，则每台机器都会把自己的视图告诉各主机，两台机器的团队都可能对某条消息做出决定；请在除一台之外的所有机器上，在 `[talk]` 中设置 `relay = false`。
 - 如果两个团队的成员相互交错，且谁都不包含谁（比如一个团队占了某组的第 1 和第 3 位，另一个占了第 2 和第 4 位），那么两者就无法在列表中都做到没有间隔：放不进同一行的那个团队，其轨迹仍会标记出正确的行，只是不会彼此相邻。

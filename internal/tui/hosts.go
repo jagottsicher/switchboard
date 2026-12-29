@@ -112,7 +112,7 @@ func alerts(old, new []sessions.Info, n config.Notify) bool {
 
 // isSelf reports whether s is the session the overview runs in.
 func (m Model) isSelf(s sessions.Info) bool {
-	return m.self != "" && s.Host == "" && s.ID == m.self
+	return m.self != "" && s.Host == "" && state.SameSession(s.ID, m.self)
 }
 
 func (m Model) refreshCmd(hostName string) tea.Cmd {

@@ -29,9 +29,14 @@ func TestTeamRename(t *testing.T) {
 	if out := must(t, "team", "rename", "watchers", "guards"); strings.Contains(out, "instructions") {
 		t.Errorf("a team without instructions: %q", out)
 	}
+	colors := want.Colors()
 	want.Teams[0].Name, want.Teams[1].Name = "store", "guards"
-	if got, err := loadTeams(); err != nil || !reflect.DeepEqual(got, want) {
-		t.Errorf("teams: %+v, %v; want %+v", got, err, want)
+	got1, err := loadTeams()
+	if err != nil || !reflect.DeepEqual(got1.Teams, want.Teams) {
+		t.Errorf("teams: %+v, %v; want %+v", got1, err, want)
+	}
+	if c := got1.Colors(); c["store"] != colors["shop"] || c["guards"] != colors["watchers"] {
+		t.Errorf("colors: %v, before the rename %v", c, colors)
 	}
 	for team, text := range map[string]string{"shop": "", "store": "Work together.", "watchers": "", "guards": ""} {
 		if got, err := talk.LoadInstructions(team); err != nil || got != text {
