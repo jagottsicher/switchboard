@@ -36,8 +36,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case onlineMsg:
-		m.online, m.talkPaused, m.teams = msg.guests, msg.paused, msg.teams
+		m.online, m.talkPaused = msg.guests, msg.paused
+		if msg.teamsSeq == m.teamsSeq {
+			m.setTeams(msg.teams, msg.teamsErr)
+			m.settleTeam()
+		}
 		return m, nil
+
+	case teamsEditedMsg:
+		return m.teamsEdited(msg), nil
 
 	case sessionsMsg:
 		var bell tea.Cmd
@@ -277,16 +284,17 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		// Over ssh, several keys typed quickly can arrive as one message. In the list, each
 		// of them is a command of its own; once one opens an input, the rest is typed there.
-		if m.mode == modeList && msg.Type == tea.KeyRunes && len(msg.Runes) > 1 && !msg.Paste {
+		if (m.mode == modeList || m.mode == modeTeams) && msg.Type == tea.KeyRunes && len(msg.Runes) > 1 && !msg.Paste {
 			// A choice, and restoring, must be confirmed with a key of its own, so the rest of
-			// the burst after a digit or R is dropped.
+			// the burst after a digit or R is dropped. So is what follows t: keys there change teams.
 			var model tea.Model = m
 			var cmds []tea.Cmd
 			for _, r := range msg.Runes {
 				var cmd tea.Cmd
 				model, cmd = model.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
 				cmds = append(cmds, cmd)
-				if mode := model.(Model).mode; mode == modeAnswer || mode == modeRestore {
+				if mode := model.(Model).mode; mode == modeAnswer || mode == modeRestore ||
+					(m.mode == modeList && mode == modeTeams) {
 					break
 				}
 			}
@@ -319,6 +327,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateAnswerText(msg)
 		case modeTeam:
 			return m.updateTeam(msg)
+		case modeTeams:
+			return m.updateTeams(msg)
+		case modeTeamRename:
+			return m.updateTeamRename(msg)
 		case modeRestore:
 			return m.updateRestore(msg)
 		case modeChat:

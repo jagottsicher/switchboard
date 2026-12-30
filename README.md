@@ -495,6 +495,7 @@ screen. The overview refreshes every two seconds.
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
 | `i` | Write or change the standing instructions of the selected session's team in your editor (see [Team instructions](#team-instructions)) |
+| `t` | Show the teams and change them: add or remove members, rename a team (see [Teams in the overview](#teams-in-the-overview)) |
 | `c` | Open the chat of the selected session and write in it, beside its screen or, on a narrow terminal, in its place (see [Chat](#chat)) |
 | `C` | Open the chat with one person directly; `tab` picks the person |
 | `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of a session moved to on purpose, or locally when none was (for instance right after a restart, with only restored remote sessions in the list); `tab` completes the directory |
@@ -1128,6 +1129,28 @@ otherwise stay contiguous. Up to four teams get a lane of their own at a time; a
 still marks its rows, with a plain `+` instead of a lane. `overview.group_by_host` keeps its own
 order and only draws the lanes, without regrouping. `teams.toml` is read again on every poll, so
 a change shows up without restarting the overview.
+
+### Teams in the overview
+
+Below its title, the overview names all teams, each in the color of its lane, and the title of the
+session view names the teams of the selected session. `t` opens the teams in the lower part:
+
+```
+── team  shop  1/2 · 2 of 4 sessions · members see each other and talk ──────────────
+› [x] 41207.api-gateway
+  [ ] 41533.checkout                 in ops
+  [x] 41988.monitor                  via mon*
+  [ ] 42310.web-shop
+  [x] mon*                           pattern, matches 1 of the sessions above
+── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+```
+
+`←` and `→` switch between the teams and `space` adds the marked session to the team or takes it out.
+`r` renames the team, which keeps its members, instructions and color, and `i` opens its
+instructions. A session that belongs to the team through a pattern says so; to take it out, remove
+the pattern in its own row, which also takes out the other sessions it covers. A pattern you just
+removed stays in view until you close the teams, so that `space` brings it back. New teams are
+created, and teams deleted, with `switchboard team`.
 
 ### Team instructions
 

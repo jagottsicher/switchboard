@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b1b76638b06724300408391e108136428ee7ce95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -320,6 +320,7 @@ switchboard                                              # open the overview
 | `h` | 選択したエージェントの画面の代わりに履歴を表示、もう一度押すと戻る |
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
 | `i` | 選択したセッションのチームへの常設の指示を、エディタで書くか変更する([チームへの指示](#チームへの指示) を参照) |
+| `t` | チームを表示して変更する：メンバーの追加と削除、チーム名の変更（[オーバービューでのチーム](#オーバービューでのチーム) を参照） |
 | `c` | 選択したセッションのチャットを開いて書き込む。画面の横に、幅の狭いターミナルでは画面の代わりに表示される([チャット](#チャット)を参照) |
 | `C` | 1 人の相手との直接のチャットを開く。`tab` で相手を選ぶ |
 | `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、意図的に移動したセッションのホストで起動する。意図的に選んだセッションがなければローカルで起動する(たとえば再起動直後、復元されたリモートセッションしか一覧にない場合)。`tab` でディレクトリを補完 |
@@ -690,6 +691,22 @@ switchboard team delete store                      # the whole team, with its in
 チームの色は、チームの名前を変更しても、ほかのチームが増減しても変わりません。色は `~/.config/switchboard/team-colors.toml` に保存され、そこで別の色を選べます。
 
 チームを共有するセッションは隣り合って並びます。これは通常の「ランク、次に経過時間」という順序の例外です。ブロックはその中で最も順位の高いメンバーの位置を取るため、待機中のセッション、または手で attach してから detach したばかりのセッションは、アイドル状態のチームメイトを一緒に引き上げます。メンバーを共有するチームは 1 つのブロックに統合されます。そうしないとどちらも隣り合わせを保てないからです。最大 4 つのチームまで同時に専用のレーンを持てます。それを超えるチームでも行自体はマークされますが、レーンの代わりに単純な `+` が付きます。`overview.group_by_host` は自身の順序を保ち、レーンを描くだけで再グループ化は行いません。`teams.toml` はポーリングのたびに読み直されるため、変更はオーバービューを再起動しなくても反映されます。
+
+### オーバービューでのチーム
+
+オーバービューのタイトルの下には、すべてのチームの名前がそれぞれのレーンの色で表示され、セッション表示のタイトルには選択中のセッションのチームが表示されます。`t` を押すと、下部にチームが開きます。
+
+```
+── team  shop  1/2 · 2 of 4 sessions · members see each other and talk ──────────────
+› [x] 41207.api-gateway
+  [ ] 41533.checkout                 in ops
+  [x] 41988.monitor                  via mon*
+  [ ] 42310.web-shop
+  [x] mon*                           pattern, matches 1 of the sessions above
+── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+```
+
+`←` と `→` でチームを切り替え、`space` で印の付いたセッションをチームに追加または削除します。`r` はチームの名前を変更し、メンバー、指示、色はそのまま残ります。`i` はチームへの指示を開きます。パターンによってチームに属しているセッションには、その旨が表示されます。外すには、パターン自身の行でパターンを削除してください。そのパターンが対象とするほかのセッションも外れます。削除したばかりのパターンはチームの表示を閉じるまで残るので、`space` で元に戻せます。チームの作成と削除は `switchboard team` で行います。
 
 ### チームへの指示
 

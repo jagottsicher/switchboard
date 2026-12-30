@@ -55,9 +55,10 @@ const (
 
 // layout returns the number of list rows and of lines for the view of the selected session,
 // which include its title line. The title and the column header above and the footer below take
-// one line each, so that the overview fills the terminal to the last line.
+// one line each, and so does the legend of the teams, so that the overview fills the terminal to
+// the last line.
 func (m Model) layout() (listRows, peekRows int) {
-	avail := max(m.height-3, 2)
+	avail := max(m.height-3-m.legendRows(), 2)
 	n := max(len(m.visible), 1)
 	limit := max(3, avail*2/5)
 	listRows = min(n, limit, avail-1)
@@ -86,6 +87,10 @@ func (m Model) View() string {
 	var b strings.Builder
 	b.WriteString(m.titleLine())
 	b.WriteByte('\n')
+	if m.legendRows() > 0 {
+		b.WriteString(m.legend())
+		b.WriteByte('\n')
+	}
 	b.WriteString(m.listView(listRows))
 	b.WriteString(m.lowerView(peekRows))
 	b.WriteString(m.footer())
@@ -359,6 +364,9 @@ func (m Model) peekView(rows int) string {
 		if s.Agent != nil {
 			title += limitsText(s.Agent.Limits) + limitsAge(s.Agent.Limits, s.Agent.LimitsAt)
 		}
+		if t := m.teamBadges(m.teamsOf(s)); t != "" && ansi.StringWidth(title)+ansi.StringWidth(t)+6 <= m.width {
+			title += styleDim.Render("· ") + t + " "
+		}
 		// Agents changing the same files come next, in the long form if it fits, then the
 		// branch, which the list shows too.
 		long, short := overlapTitles(m.overlap[s.Key()])
@@ -542,6 +550,8 @@ func (m Model) footer() string {
 		return m.restoreFooter()
 	case modeTeam:
 		return m.teamFooter()
+	case modeTeams, modeTeamRename:
+		return m.teamsFooter()
 	}
 	access := guests.Attach
 	s, ok := m.current()
@@ -575,6 +585,9 @@ func (m Model) footer() string {
 	}
 	if ok && m.guest == nil && len(m.teamsOf(s)) > 0 {
 		keys = append(keys, [2]string{"i", "instruct team"})
+	}
+	if m.guest == nil && m.teams != nil && len(m.teams.Teams) > 0 {
+		keys = append(keys, [2]string{"t", "teams"})
 	}
 	if m.chatOn() {
 		keys = append(keys, [2]string{"c", "chat"})

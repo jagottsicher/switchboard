@@ -21,6 +21,7 @@ type frame struct {
 type cell struct {
 	r     rune
 	fg    string
+	bg    string
 	bold  bool
 	faint bool
 }
@@ -67,6 +68,16 @@ func applySGR(c *cell, params string) {
 			c.bold, c.faint = false, false
 		case n == 39:
 			c.fg = ""
+		case n == 49:
+			c.bg = ""
+		case n >= 40 && n <= 47:
+			c.bg = xterm(n - 40)
+		case n >= 100 && n <= 107:
+			c.bg = xterm(n - 100 + 8)
+		case n == 48 && i+2 < len(ps) && ps[i+1] == "5":
+			k, _ := strconv.Atoi(ps[i+2])
+			c.bg = xterm(k)
+			i += 2
 		case n >= 30 && n <= 37:
 			c.fg = xterm(n - 30)
 		case n >= 90 && n <= 97:
@@ -163,7 +174,12 @@ func renderSVG(frames []frame, title string, cols, rows int) string {
 			if !ok {
 				id = len(ids)
 				ids[body] = id
-				fmt.Fprintf(&defs, `<text id="r%d">%s</text>`+"\n", id, body)
+				if i := strings.LastIndex(body, "/>"); i >= 0 {
+					// Text cannot hold the backgrounds, which come first.
+					fmt.Fprintf(&defs, `<g id="r%d">%s<text>%s</text></g>`+"\n", id, body[:i+2], body[i+2:])
+				} else {
+					fmt.Fprintf(&defs, `<text id="r%d">%s</text>`+"\n", id, body)
+				}
 			}
 			framesRows[i] = append(framesRows[i], id)
 		}
@@ -190,9 +206,19 @@ func renderSVG(frames []frame, title string, cols, rows int) string {
 
 // rowSVG writes the words of a row as tspans at their columns and widths, so that the layout
 // does not depend on the width of the font or on how the viewer treats spaces. An empty row
-// gives "".
+// gives "". The backgrounds come first, as rectangles from above the text to below it.
 func rowSVG(row []cell, pad, cw float64) string {
 	var b strings.Builder
+	for x := 0; x < len(row); {
+		j := x + 1
+		for j < len(row) && row[j].bg == row[x].bg {
+			j++
+		}
+		if row[x].bg != "" {
+			fmt.Fprintf(&b, `<rect x="%.1f" y="-13" width="%.1f" height="17" fill="%s"/>`, pad+cw*float64(x), cw*float64(j-x), row[x].bg)
+		}
+		x = j
+	}
 	for x := 0; x < len(row); {
 		if row[x].r == ' ' {
 			x++
@@ -367,6 +393,7 @@ type cellRun struct {
 	X     int    `json:"x"`
 	Text  string `json:"text"`
 	FG    string `json:"fg,omitempty"`
+	BG    string `json:"bg,omitempty"`
 	Bold  bool   `json:"bold,omitempty"`
 	Faint bool   `json:"faint,omitempty"`
 }
@@ -396,12 +423,12 @@ func writeCells(path string, frames []frame, cols, rows int) error {
 			for x := 0; x < len(row) && x < cols; {
 				j := x
 				var text strings.Builder
-				for j < len(row) && j < cols && row[j].fg == row[x].fg && row[j].bold == row[x].bold && row[j].faint == row[x].faint {
+				for j < len(row) && j < cols && row[j].fg == row[x].fg && row[j].bg == row[x].bg && row[j].bold == row[x].bold && row[j].faint == row[x].faint {
 					text.WriteRune(row[j].r)
 					j++
 				}
-				if strings.TrimSpace(text.String()) != "" {
-					runs = append(runs, cellRun{X: x, Text: text.String(), FG: row[x].fg, Bold: row[x].bold, Faint: row[x].faint})
+				if strings.TrimSpace(text.String()) != "" || row[x].bg != "" {
+					runs = append(runs, cellRun{X: x, Text: text.String(), FG: row[x].fg, BG: row[x].bg, Bold: row[x].bold, Faint: row[x].faint})
 				}
 				x = j
 			}

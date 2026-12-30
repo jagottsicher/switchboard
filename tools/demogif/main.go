@@ -8,6 +8,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -43,6 +44,7 @@ type run struct {
 	X     int    `json:"x"`
 	Text  string `json:"text"`
 	FG    string `json:"fg"`
+	BG    string `json:"bg"`
 	Bold  bool   `json:"bold"`
 	Faint bool   `json:"faint"`
 }
@@ -92,13 +94,13 @@ func run_(inPath, outPath, fontDir string) error {
 
 	// Every rune must have a glyph, and every color a place in the palette.
 	bg := parseHex(in.BG)
-	colorSet := map[color.RGBA]bool{}
+	colorSet := map[inkOn]bool{}
 	var missing []string
 	seen := map[rune]bool{}
 	for _, f := range in.Frames {
 		for _, row := range f.Rows {
 			for _, r := range row {
-				colorSet[runColor(r, in, bg)] = true
+				colorSet[runColor(r, in)] = true
 				for _, c := range r.Text {
 					if seen[c] || c == ' ' || drawn(c) {
 						continue
@@ -114,16 +116,17 @@ func run_(inPath, outPath, fontDir string) error {
 	if len(missing) > 0 {
 		return fmt.Errorf("no font has a glyph for %s", strings.Join(missing, ", "))
 	}
-	colors := make([]color.RGBA, 0, len(colorSet))
+	colors := make([]inkOn, 0, len(colorSet))
 	for c := range colorSet {
 		colors = append(colors, c)
 	}
-	slices.SortFunc(colors, func(a, b color.RGBA) int {
-		return int(a.R)<<16 | int(a.G)<<8 | int(a.B) - (int(b.R)<<16 | int(b.G)<<8 | int(b.B))
+	num := func(c color.RGBA) int { return int(c.R)<<16 | int(c.G)<<8 | int(c.B) }
+	slices.SortFunc(colors, func(a, b inkOn) int {
+		return cmp.Or(cmp.Compare(num(a.bg), num(b.bg)), cmp.Compare(num(a.ink), num(b.ink)))
 	})
 	levels := 0
 	for _, l := range []int{4, 3, 2} {
-		if 1+len(colors)*l <= 256 {
+		if 1+len(colors)*(l+1) <= 256 {
 			levels = l
 			break
 		}
@@ -132,11 +135,11 @@ func run_(inPath, outPath, fontDir string) error {
 		return fmt.Errorf("%d colors do not fit into a GIF palette", len(colors))
 	}
 	pal := color.Palette{bg}
-	index := map[color.RGBA]int{}
+	index := map[inkOn]int{} // of the background, which the levels of the ink follow
 	for _, c := range colors {
 		index[c] = len(pal)
-		for k := 1; k <= levels; k++ {
-			pal = append(pal, blend(bg, c, float64(k)/float64(levels)))
+		for k := 0; k <= levels; k++ {
+			pal = append(pal, blend(c.bg, c.ink, float64(k)/float64(levels)))
 		}
 	}
 
@@ -148,9 +151,12 @@ func run_(inPath, outPath, fontDir string) error {
 		img := image.NewPaletted(image.Rect(0, 0, w, h), pal)
 		for y, row := range f.Rows {
 			for _, rn := range row {
-				base := index[runColor(rn, in, bg)]
+				base := index[runColor(rn, in)]
 				x := rn.X
 				for _, c := range rn.Text {
+					if rn.BG != "" {
+						fillCell(img, margin+x*cellW, margin+y*cellH, uint8(base))
+					}
 					if c != ' ' {
 						r.cell(img, margin+x*cellW, margin+y*cellH, c, rn.Bold, base, levels)
 					}
@@ -190,16 +196,31 @@ func run_(inPath, outPath, fontDir string) error {
 	return file.Close()
 }
 
-// runColor returns the color a run is drawn in: its own or the default, faded if faint.
-func runColor(r run, in input, bg color.RGBA) color.RGBA {
-	c := parseHex(in.FG)
+// inkOn is the color of a text and the one behind it.
+type inkOn struct{ ink, bg color.RGBA }
+
+// runColor returns the colors a run is drawn in: its own or the default ones, faded if faint.
+func runColor(r run, in input) inkOn {
+	c, bg := parseHex(in.FG), parseHex(in.BG)
+	if r.BG != "" {
+		bg = parseHex(r.BG)
+	}
 	if r.FG != "" {
 		c = parseHex(r.FG)
 	}
 	if r.Faint {
 		c = blend(bg, c, faint)
 	}
-	return c
+	return inkOn{c, bg}
+}
+
+// fillCell gives the cell at x, y a background.
+func fillCell(img *image.Paletted, x, y int, c uint8) {
+	for py := range cellH {
+		for px := range cellW {
+			img.Pix[(y+py)*img.Stride+x+px] = c
+		}
+	}
 }
 
 func parseHex(s string) color.RGBA {
@@ -325,7 +346,7 @@ func (r *renderer) cell(img *image.Paletted, x, y int, c rune, bold bool, base, 
 			if k == 0 {
 				continue
 			}
-			img.Pix[(y+py)*img.Stride+x+px] = uint8(base + k - 1)
+			img.Pix[(y+py)*img.Stride+x+px] = uint8(base + k)
 		}
 	}
 }
