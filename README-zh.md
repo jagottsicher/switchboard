@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b1b76638b06724300408391e108136428ee7ce95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -338,6 +338,7 @@ switchboard                                              # open the overview
 | `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
 | `i` | 在编辑器中编写或修改所选会话所属团队的长期指令（参见[团队指令](#团队指令)） |
+| `t` | 显示并更改团队：添加或移除成员、重命名团队（参见[概览中的团队](#概览中的团队)） |
 | `c` | 打开所选会话的聊天并在其中写消息，显示在它的屏幕旁边；终端较窄时则代替屏幕显示（参见[聊天](#聊天)） |
 | `C` | 直接打开与某个人的聊天；`tab` 选择这个人 |
 | `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在特意移动选中的会话所在主机上启动；若未特意选择任何会话（例如重启后列表中只有已恢复的远程会话），则在本地启动；`tab` 可补全目录 |
@@ -740,6 +741,22 @@ switchboard team delete store                      # the whole team, with its in
 团队会保留自己的颜色，即使你重命名它，或者其他团队增加或减少。颜色保存在 `~/.config/switchboard/team-colors.toml` 中，你可以在那里选择其他颜色。
 
 共享同一团队的会话会排在一起，这是对通常"先按等级、再按新旧"排序规则的例外：该区块会占据其中排名最靠前的那个成员的位置，因此一个正在等待的会话，或者一个刚被手动 attach 又 detach 的会话，会把它那些空闲的队友一起拽到上面。共享同一成员的多个团队会合并成一个区块，否则两者都无法保持相邻。最多可以同时有四个团队各自拥有一条轨迹；超出这个数量的团队仍会标记它所在的行，只是用一个简单的 `+` 代替轨迹。`overview.group_by_host` 会保持自己的顺序，只绘制轨迹而不重新分组。`teams.toml` 会在每次轮询时重新读取，因此修改后无需重启总览即可生效。
+
+### 概览中的团队
+
+概览在标题下方列出所有团队的名称，每个团队都使用其泳道的颜色；会话视图的标题则列出所选会话所属的团队。按 `t` 会在下半部分打开团队：
+
+```
+── team  shop  1/2 · 2 of 4 sessions · members see each other and talk ──────────────
+› [x] 41207.api-gateway
+  [ ] 41533.checkout                 in ops
+  [x] 41988.monitor                  via mon*
+  [ ] 42310.web-shop
+  [x] mon*                           pattern, matches 1 of the sessions above
+── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+```
+
+`←` 和 `→` 切换团队，`space` 把标记的会话加入团队或移出团队。`r` 重命名团队，其成员、指令和颜色保持不变；`i` 打开团队的指令。如果会话是通过模式加入团队的，会有相应说明；要将其移出，请在模式自己的那一行移除该模式，它所涵盖的其他会话也会一并移出。刚移除的模式在关闭团队视图之前仍然可见，因此可以用 `space` 恢复。团队的创建和删除使用 `switchboard team`。
 
 ### 团队指令
 

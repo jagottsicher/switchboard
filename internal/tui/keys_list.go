@@ -286,6 +286,8 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	case "i":
 		return m.editInstructions()
+	case "t":
+		return m.openTeams(), nil
 	case "R":
 		if m.guest != nil {
 			return m, nil

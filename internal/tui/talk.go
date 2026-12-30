@@ -51,6 +51,10 @@ type onlineMsg struct {
 	guests []guests.Presence
 	paused bool
 	teams  *talk.Teams
+	// teamsErr is why the teams could not be read, and teamsSeq the state of Model.teamsSeq when
+	// reading them began.
+	teamsErr error
+	teamsSeq int
 }
 
 // talkPaused reports whether messages between agents are paused. Swappable for tests.
@@ -64,18 +68,8 @@ var talkPaused = func() bool {
 }
 
 // loadOverviewTeams reads teams.toml for the overview's lanes and team-aware sorting. Swappable
-// for tests. A missing or unreadable file yields no teams, same as LoadTeams for a missing file.
-var loadOverviewTeams = func() *talk.Teams {
-	p, err := talk.TeamsPath()
-	if err != nil {
-		return nil
-	}
-	t, err := talk.LoadTeams(p)
-	if err != nil {
-		return nil
-	}
-	return t
-}
+// for tests. A missing file yields no teams.
+var loadOverviewTeams = talk.CurrentTeams
 
 // talkLines returns the messages of a session for the lower part of the overview. Swappable for
 // tests.
@@ -136,7 +130,9 @@ func (m Model) onlineCmd() tea.Cmd {
 	if m.guest != nil {
 		return nil
 	}
+	seq := m.teamsSeq
 	return func() tea.Msg {
-		return onlineMsg{guests: onlineGuests(), paused: talkPaused(), teams: loadOverviewTeams()}
+		teams, err := loadOverviewTeams()
+		return onlineMsg{guests: onlineGuests(), paused: talkPaused(), teams: teams, teamsErr: err, teamsSeq: seq}
 	}
 }

@@ -17,7 +17,6 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/spf13/cobra"
 
-	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/relay"
@@ -32,7 +31,8 @@ history. With --allow talk (the default), they also send each other messages and
 idle member is woken when a message arrives, unless the team has --no-wake.
 
 Members are screen session names without the PID, or patterns such as 'api-*', so a team also
-covers sessions started later under those names. Nothing is shared without a team.
+covers sessions started later under those names. Nothing is shared without a team. The overview
+names the teams in their colors; its key t adds and removes members and renames a team.
 
 A new team that may talk starts with default instructions on how its members work together; see
 switchboard team instructions --help.
@@ -63,43 +63,8 @@ func newTeamCmd() *cobra.Command {
 	return cmd
 }
 
-// editTeams loads teams.toml, lets fn change it, and saves it, under the lock of the file.
-func editTeams(fn func(t *talk.Teams) error) error {
-	p, err := talk.TeamsPath()
-	if err != nil {
-		return err
-	}
-	// Before the change, so that members renamed since are found under their new names, and those
-	// running now are known when they are renamed later.
-	noteSessions()
-	return conffile.Edit(p, func() error {
-		t, err := talk.LoadTeams(p)
-		if err != nil {
-			return err
-		}
-		if err := fn(t); err != nil {
-			return err
-		}
-		return talk.SaveTeams(p, t)
-	})
-}
-
 // noteSessions lets the teams follow the sessions that were renamed. Without screen, there are none.
 func noteSessions() { _, _ = talk.ListSessions() }
-
-// teamIndex returns the index of the team name in t, or -1.
-func teamIndex(t *talk.Teams, name string) int {
-	return slices.IndexFunc(t.Teams, func(x talk.Team) bool { return x.Name == name })
-}
-
-// addMembers adds the members that team does not have yet.
-func addMembers(team *talk.Team, members []string) {
-	for _, m := range members {
-		if !slices.Contains(team.Members, m) {
-			team.Members = append(team.Members, m)
-		}
-	}
-}
 
 func validMembers(members []string) error {
 	for _, m := range members {
@@ -132,8 +97,8 @@ func newTeamCreateCmd() *cobra.Command {
 			if err := validMembers(members); err != nil {
 				return err
 			}
-			err := editTeams(func(t *talk.Teams) error {
-				if teamIndex(t, name) >= 0 {
+			err := talk.EditTeams(func(t *talk.Teams) error {
+				if t.Find(name) != nil {
 					return fmt.Errorf("there is already a team %q; add members with: switchboard team add SESSION... --to %s", name, name)
 				}
 				team := talk.Team{Name: name, Allow: allow}
@@ -141,7 +106,7 @@ func newTeamCreateCmd() *cobra.Command {
 					wake := !noWake
 					team.Wake = &wake
 				}
-				addMembers(&team, members)
+				team.Add(members...)
 				t.Teams = append(t.Teams, team)
 				return nil
 			})
@@ -187,19 +152,19 @@ func newTeamAddCmd() *cobra.Command {
 			if err := validMembers(members); err != nil {
 				return err
 			}
-			err := editTeams(func(t *talk.Teams) error {
-				i := teamIndex(t, to)
-				if i < 0 {
+			err := talk.EditTeams(func(t *talk.Teams) error {
+				team := t.Find(to)
+				if team == nil {
 					return fmt.Errorf("there is no team %q; switchboard team create makes a new one", to)
 				}
 				if cmd.Flags().Changed("allow") {
-					t.Teams[i].Allow = allow
+					team.Allow = allow
 				}
 				if cmd.Flags().Changed("no-wake") {
 					wake := !noWake
-					t.Teams[i].Wake = &wake
+					team.Wake = &wake
 				}
-				addMembers(&t.Teams[i], members)
+				team.Add(members...)
 				return nil
 			})
 			if err != nil {
@@ -252,14 +217,12 @@ func newTeamRemoveCmd() *cobra.Command {
 			if _, err := namesOf("from", []string{from}); err != nil {
 				return err
 			}
-			err := editTeams(func(t *talk.Teams) error {
-				i := teamIndex(t, from)
-				if i < 0 {
+			err := talk.EditTeams(func(t *talk.Teams) error {
+				team := t.Find(from)
+				if team == nil {
 					return fmt.Errorf("there is no team %q", from)
 				}
-				before := len(t.Teams[i].Members)
-				t.Teams[i].Members = slices.DeleteFunc(t.Teams[i].Members, func(m string) bool { return slices.Contains(members, m) })
-				if len(t.Teams[i].Members) == before {
+				if !team.Remove(members...) {
 					return fmt.Errorf("team %q has none of these members", from)
 				}
 				return nil
@@ -285,12 +248,11 @@ func newTeamDeleteCmd() *cobra.Command {
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
-			err := editTeams(func(t *talk.Teams) error {
-				i := teamIndex(t, name)
-				if i < 0 {
+			err := talk.EditTeams(func(t *talk.Teams) error {
+				if t.Find(name) == nil {
 					return fmt.Errorf("there is no team %q", name)
 				}
-				t.Teams = slices.Delete(t.Teams, i, i+1)
+				t.Teams = slices.DeleteFunc(t.Teams, func(x talk.Team) bool { return x.Name == name })
 				return nil
 			})
 			if err != nil {

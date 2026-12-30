@@ -104,8 +104,15 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 	saved := []func(){}
 	keep := func(restore func()) { saved = append(saved, restore) }
 	{
-		i, j := talkLines, onlineGuests
-		keep(func() { talkLines, onlineGuests = i, j })
+		i, j, k := talkLines, onlineGuests, loadOverviewTeams
+		keep(func() { talkLines, onlineGuests, loadOverviewTeams = i, j, k })
+	}
+	// Teams of the demo, never those of whoever draws the pictures.
+	loadOverviewTeams = func() (*talk.Teams, error) {
+		return &talk.Teams{Teams: []talk.Team{
+			{Name: "payments", Members: []string{"billing-api", "payment-gateway", "web-frontend"}, Allow: "talk"},
+			{Name: "platform", Members: []string{"k8s-operator", "grpc-gateway"}, Allow: "talk"},
+		}}, nil
 	}
 	t.Cleanup(func() {
 		for _, r := range saved {
@@ -353,6 +360,7 @@ func demoModel(t *testing.T, cols, rows int) Model {
 		{Name: "new proxied", Command: "agent", Env: map[string]string{"AGENT_BASE_URL": "http://127.0.0.1:8787"}},
 	}
 	demoChat(t, &m)
+	settleDemo(t, &m, m.onlineCmd()) // the teams, which the list is sorted by
 	return m
 }
 
