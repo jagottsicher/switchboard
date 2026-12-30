@@ -85,7 +85,8 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 	}
 	must(t, "team", "create", "shop", "api", "web", "box:db")
 	must(t, "team", "instructions", "clear", "shop")
-	expect("no instructions", ask(t, event("SessionStart", "a", "")))
+	// Without instructions, a member still learns its name and its teams.
+	expect("no instructions", ask(t, event("SessionStart", "a", "")), `session "api" (ID 1.api)`, `the team "shop"`, "!outdated", "!$STY")
 	expect("no instructions", ask(t, event("UserPromptSubmit", "a", "")))
 
 	out := must(t, "team", "instructions", "set", "shop", "Work", "together.")
@@ -129,7 +130,7 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 	expect("removed", ask(t, event("UserPromptSubmit", "a", "")), `"shop" no longer apply`)
 	must(t, "team", "create", "shop", "api")
 	must(t, "team", "instructions", "clear", "shop")
-	expect("new team", ask(t, event("SessionStart", "a", "")))
+	expect("new team", ask(t, event("SessionStart", "a", "")), `teams "ops" and "shop"`, "!Old rule", "!user wrote")
 
 	// An agent resumed in another screen session still has the old text in its conversation.
 	must(t, "team", "instructions", "set", "shop", "Old rule.")
@@ -145,6 +146,65 @@ func TestTeamInstructionsReachTheAgents(t *testing.T) {
 	p, _ := talk.TeamsPath()
 	os.WriteFile(p, []byte("not toml ["), 0o600)
 	expect("broken teams", ask(t, event("UserPromptSubmit", "a", "")))
+}
+
+// TestAgentsKnowTheirSessionAndTeams changes the teams of a running agent. Renames of the session
+// itself need processes and are part of TestRenamedSession.
+func TestAgentsKnowTheirSessionAndTeams(t *testing.T) {
+	isolate(t)
+	t.Setenv("STY", "1.api")
+	orig := talk.ListSessions
+	t.Cleanup(func() { talk.ListSessions = orig })
+	talk.ListSessions = func() ([]screen.Session, error) { return []screen.Session{{ID: "1.api", Name: "api"}}, nil }
+	prompt := func(what string, want ...string) {
+		t.Helper()
+		got := ask(t, event("UserPromptSubmit", "a", ""))
+		if len(want) == 0 && got != "" {
+			t.Errorf("%s: want nothing, got %q", what, got)
+		}
+		for _, w := range want {
+			if !strings.Contains(got, w) {
+				t.Errorf("%s: %q missing from %q", what, w, got)
+			}
+		}
+	}
+	if got := ask(t, event("SessionStart", "a", "")); got != "" {
+		t.Errorf("a session without a team was told %q", got)
+	}
+	prompt("no team")
+
+	must(t, "team", "create", "watchers", "api", "--allow", "see")
+	prompt("joined", `the team "watchers"`)
+	prompt("told once")
+	must(t, "team", "rename", "watchers", "lookout")
+	prompt("team renamed", `the team "lookout"`, `before, it was in "watchers"`)
+	prompt("told once")
+	must(t, "team", "create", "ops", "api", "--allow", "see")
+	prompt("second team", `the teams "lookout" and "ops"`)
+	must(t, "team", "delete", "ops")
+	must(t, "team", "delete", "lookout")
+	prompt("left", "in no team at the moment", `before, it was in "lookout" and "ops"`)
+	prompt("told once")
+
+	// An agent that got instructions from an older version was never told its name.
+	must(t, "team", "create", "shop", "api")
+	must(t, "team", "instructions", "set", "shop", "Rule.")
+	ask(t, event("SessionStart", "a", ""))
+	files, _ := filepath.Glob(filepath.Join(os.Getenv("XDG_STATE_HOME"), "switchboard", "instructions", "a.json"))
+	if len(files) != 1 {
+		t.Fatalf("records: %v", files)
+	}
+	var rec map[string]any
+	data, _ := os.ReadFile(files[0])
+	json.Unmarshal(data, &rec)
+	delete(rec, "session")
+	delete(rec, "member_of")
+	data, _ = json.Marshal(rec)
+	os.WriteFile(files[0], data, 0o600)
+	prompt("old record", `session "api"`, `the team "shop"`, "still apply")
+	if got := ask(t, event("UserPromptSubmit", "a", "")); strings.Contains(got, "1.api") {
+		t.Errorf("told twice: %q", got)
+	}
 }
 
 func TestTeamInstructionsInput(t *testing.T) {

@@ -1100,6 +1100,12 @@ A session you rename while it runs (`screen -S api-gateway -X sessionname gatewa
 teams: switchboard recognizes it by the PID in front of its name and puts the new name into the
 team. Its status, history and messages stay with it, too.
 
+The agents know it as well. Through their hooks, switchboard tells each member the name of its session
+and its teams at every start, and again with the next prompt after you renamed the session or a team,
+or changed the members. An agent whose environment (`$STY`) still has the old name thus knows that it
+is outdated. GitHub Copilot CLI learns it only when a session starts; for every agent, `list_agents`
+gives the current names.
+
 Each team gets its own color, shown both behind its name in `switchboard team`'s listing and as a
 lane next to its members in the overview's session list:
 
@@ -1170,7 +1176,7 @@ environment of screen and offers these tools:
 
 | Tool | What it does |
 |---|---|
-| `list_agents` | the colleagues in the agent's teams, with status, current message or question, and directory |
+| `list_agents` | the agent's own session and teams, and the colleagues in them, with status, current message or question, and directory |
 | `read_screen`, `read_history` | what a colleague shows and did |
 | `send_message` | a message, optionally with files and as an answer to a message |
 | `read_inbox` | the messages that arrived |

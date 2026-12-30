@@ -26,8 +26,8 @@ func newHookCmd() *cobra.Command {
 		Short:       "Handle an agent hook event (called by the agent, reads JSON on stdin)",
 		Long: "Handles one agent hook event. The agent calls this command; it reads the event as\n" +
 			"JSON on stdin and stores it for the screen session in $STY. It prints nothing but the\n" +
-			"instructions of the session's teams, as JSON for the agent (see switchboard team\n" +
-			"instructions --help), and always exits with status 0. Problems are logged to hook.log in the state directory.",
+			"name of the session, its teams and their instructions, as JSON for the agent (see\n" +
+			"switchboard team instructions --help), and always exits with status 0. Problems are logged to hook.log in the state directory.",
 		DisableFlagParsing: true,
 		SilenceErrors:      true,
 		SilenceUsage:       true,

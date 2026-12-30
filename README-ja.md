@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -675,6 +675,8 @@ switchboard team delete store                      # the whole team, with its in
 
 実行中に名前を変更したセッション（`screen -S api-gateway -X sessionname gateway`）は、そのままチームに残ります。switchboard は名前の前にある PID でセッションを識別し、新しい名前をチームに書き込みます。ステータス、履歴、メッセージもそのまま引き継がれます。
 
+エージェント自身もそれを把握します。switchboard はフックを通じて、起動のたびに各メンバーへ自分のセッション名と所属チームを伝え、セッションやチームの名前を変更したりメンバーを変えたりした後は、次のプロンプトで改めて伝えます。そのため、環境変数（`$STY`）に古い名前が残っているエージェントも、それが古いことを認識できます。GitHub Copilot CLI に伝わるのはセッションの開始時だけです。どのエージェントも `list_agents` で現在の名前を確認できます。
+
 各チームには専用の色が割り当てられ、`switchboard team` の一覧では名前の背景として、オーバービューのセッション一覧ではメンバーの横のレーンとして表示されます。
 
 ```
@@ -715,7 +717,7 @@ switchboard team instructions clear shop
 
 | ツール | 機能 |
 |---|---|
-| `list_agents` | エージェントが属するチームの仲間を、ステータス、現在のメッセージまたは質問、ディレクトリ付きで一覧表示 |
+| `list_agents` | エージェント自身のセッションとチーム、およびそのチームの仲間を、ステータス、現在のメッセージまたは質問、ディレクトリ付きで一覧表示 |
 | `read_screen`, `read_history` | 仲間が表示している内容と、行ったこと |
 | `send_message` | メッセージを送る。ファイルを添付したり、あるメッセージへの返信として送ったりもできる |
 | `read_inbox` | 届いたメッセージ |

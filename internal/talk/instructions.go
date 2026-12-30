@@ -284,7 +284,11 @@ func InstructionsFor(teams *Teams, session string) ([]Instructions, error) {
 // conversation, and must learn that it no longer applies.
 type delivery struct {
 	Teams map[string]string `json:"teams"` // hash of the instructions per team
-	At    time.Time         `json:"at"`
+	At    time.Time         `json:"at"`    // when it got the instructions
+	// Session and MemberOf are the screen session and the teams it was told that it is in, with or
+	// without instructions. Records of older versions have neither.
+	Session  string   `json:"session,omitempty"`
+	MemberOf []string `json:"member_of,omitempty"`
 }
 
 func (s *Store) deliveriesDir() string {
@@ -331,9 +335,11 @@ const (
 	AtEveryPrompt
 )
 
-// DeliverInstructions returns the text to put into the context of the agent agentSession in the screen session
-// session, or "" for nothing, and records what the agent now knows.
-func (s *Store) DeliverInstructions(teams *Teams, session, agentSession string, at Moment) (string, error) {
+// DeliverInstructions returns the text to put into the context of the agent agentSession in the
+// screen session session, or "" for nothing, and records what the agent now knows. Besides the
+// instructions, it tells the agent the name of its session and its teams: both can change while it
+// runs, but sty, the ID in its $STY, does not.
+func (s *Store) DeliverInstructions(teams *Teams, session, sty, agentSession string, at Moment) (string, error) {
 	current, err := InstructionsFor(teams, session)
 	if err != nil {
 		return "", err
@@ -342,11 +348,17 @@ func (s *Store) DeliverInstructions(teams *Teams, session, agentSession string, 
 		agentSession = session
 	}
 	known := s.delivery(agentSession)
-	if len(current) == 0 && len(known.Teams) == 0 {
-		return "", nil
+	memberOf := teams.Names(session)
+	full := at != AtPrompt
+	// An agent outside all teams that was never told anything has nothing to correct, unless its
+	// session was renamed.
+	concerned := len(memberOf) > 0 || known.Session != "" || len(known.Teams) > 0 || session != sty
+	moved := known.Session != session || !slices.Equal(known.MemberOf, memberOf)
+	identity := ""
+	if concerned && (full || moved) {
+		identity = identityText(session, sty, memberOf, known)
 	}
 
-	full := at != AtPrompt
 	next := map[string]string{}
 	var give []Instructions
 	var keep, gone []string
@@ -366,8 +378,12 @@ func (s *Store) DeliverInstructions(teams *Teams, session, agentSession string, 
 	}
 	slices.Sort(gone)
 
-	if len(give) > 0 || len(gone) > 0 {
-		data, err := json.Marshal(delivery{Teams: next, At: now()})
+	if len(give) > 0 || len(gone) > 0 || (concerned && moved) {
+		d := delivery{Teams: next, At: known.At, Session: session, MemberOf: memberOf}
+		if len(give) > 0 || len(gone) > 0 {
+			d.At = now()
+		}
+		data, err := json.Marshal(d)
 		if err != nil {
 			return "", err
 		}
@@ -378,7 +394,51 @@ func (s *Store) DeliverInstructions(teams *Teams, session, agentSession string, 
 			s.pruneDeliveries()
 		}
 	}
-	return instructionsText(give, keep, gone), nil
+	text := instructionsText(give, keep, gone)
+	if identity != "" && text != "" {
+		text = "\n\n" + text
+	}
+	return identity + text, nil
+}
+
+// identityText tells the agent the name of its session and its teams, and what of that it may
+// still believe is outdated.
+func identityText(session, sty string, memberOf []string, known delivery) string {
+	name := conffile.SessionName(session)
+	text := fmt.Sprintf("switchboard, which connects the agents of the user's teams, reports: you work in "+
+		"the screen session %q (ID %s), which ", name, session)
+	switch len(memberOf) {
+	case 0:
+		text += "is in no team at the moment."
+	case 1:
+		text += fmt.Sprintf("is a member of the team %s.", quoteAll(memberOf))
+	default:
+		text += fmt.Sprintf("is a member of the teams %s.", quoteAll(memberOf))
+	}
+	var old []string
+	for _, id := range []string{known.Session, sty} {
+		if n := conffile.SessionName(id); id != "" && n != name && !slices.Contains(old, n) {
+			old = append(old, n)
+		}
+	}
+	if len(old) > 0 {
+		format := " The name %s is outdated."
+		if len(old) > 1 {
+			format = " The names %s are outdated."
+		}
+		text += fmt.Sprintf(format, quoteAll(old))
+	}
+	if sty != session {
+		text += fmt.Sprintf(" The session was renamed while it ran, so $STY still says %s; do not go by it.", sty)
+	}
+	if known.Session != "" && !slices.Equal(known.MemberOf, memberOf) {
+		before := "in no team"
+		if len(known.MemberOf) > 0 {
+			before = "in " + quoteAll(known.MemberOf)
+		}
+		text += fmt.Sprintf(" Its teams have changed; before, it was %s.", before)
+	}
+	return text + " This replaces what you knew about your session and your teams before."
 }
 
 // instructionsText words the instructions for the agent. It says where they come from: an agent

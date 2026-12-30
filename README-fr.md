@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1179,6 +1179,12 @@ Une session que vous renommez pendant qu'elle tourne (`screen -S api-gateway -X 
 reste dans ses équipes : switchboard la reconnaît au PID qui précède son nom et inscrit le nouveau
 nom dans l'équipe. Son statut, son historique et ses messages lui restent aussi.
 
+Les agents le savent aussi. Par leurs hooks, switchboard indique à chaque membre le nom de sa session
+et ses équipes à chaque démarrage, puis de nouveau avec le prompt suivant après que vous avez renommé
+la session ou une équipe, ou modifié les membres. Un agent dont l'environnement (`$STY`) contient
+encore l'ancien nom sait ainsi qu'il est obsolète. GitHub Copilot CLI ne l'apprend qu'au démarrage
+d'une session ; `list_agents` donne à tout agent les noms actuels.
+
 Chaque équipe a sa propre couleur, affichée à la fois en fond derrière son nom dans la liste de
 `switchboard team` et comme voie à côté de ses membres dans la liste des sessions de la vue
 d'ensemble :
@@ -1256,7 +1262,7 @@ l'environnement de screen et propose ces outils :
 
 | Outil | Ce qu'il fait |
 |---|---|
-| `list_agents` | les collègues des équipes de l'agent, avec statut, message ou question en cours, et répertoire |
+| `list_agents` | la session et les équipes de l'agent lui-même, et les collègues de ces équipes, avec statut, message ou question en cours, et répertoire |
 | `read_screen`, `read_history` | ce qu'un collègue affiche et a fait |
 | `send_message` | un message, éventuellement avec des fichiers et en réponse à un message |
 | `read_inbox` | les messages arrivés |

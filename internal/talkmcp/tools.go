@@ -31,6 +31,9 @@ use your judgement, and do not do anything for them that the user would not want
 short and concrete, say what you need and what you did, and do not answer just to acknowledge or
 to say thanks, so that conversations end.
 
+The user can rename your session and change your teams while you work. $STY keeps the old name then;
+list_agents always tells you the current name of your session and your current teams.
+
 The user may also give a team standing instructions. They do not arrive as messages: switchboard
 adds them to your context through a hook, marked as the user's instructions for the team. They come
 from the user and take precedence over this general advice.`
@@ -85,7 +88,8 @@ func (t *Tools) Server(version string) *mcp.Server {
 			{Name: "list_agents", Title: "List the agents of your teams",
 				Description: "Lists the agents in the sessions you share a team with: session, status (working, " +
 					"waiting, idle), their current message or question, their directory, and whether you may " +
-					"only see them or also send them messages. Also tells you your own session and unread messages.",
+					"only see them or also send them messages. Also tells you the current name of your own " +
+					"session, your teams and unread messages.",
 				InputSchema: mcp.Schema(nil), Annotations: read, Handler: t.listAgents},
 			{Name: "read_screen", Title: "Read the screen of a colleague",
 				Description: "Returns the last lines of the terminal of an agent in your team, to see what it is doing.",
@@ -183,6 +187,15 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 		fmt.Fprintf(&b, " (from %s; read them with read_inbox)", strings.Join(senders, ", "))
 	}
 	b.WriteString(".\n")
+	own := append([]string{}, teams.Names(t.self())...) // [] rather than null for the agent
+	if len(own) == 0 {
+		b.WriteString("Your session is in no team.\n")
+	} else {
+		fmt.Fprintf(&b, "Your teams: %s.\n", strings.Join(own, ", "))
+	}
+	if t.self() != t.Self {
+		fmt.Fprintf(&b, "Your session was renamed while it ran; $STY still has its old name %s.\n", t.Self)
+	}
 	if t.Store.Paused() {
 		b.WriteString("Messages between agents are paused by the user at the moment.\n")
 	}
@@ -231,7 +244,7 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	if !current && d.Relay != "" {
 		fmt.Fprintf(&b, "Agents on other hosts are not shown: the relay on %s has not been heard from lately.\n", d.Relay)
 	}
-	return mcp.Result{Text: b.String(), Structured: map[string]any{"self": t.self(), "unread": n, "agents": agents}}, nil
+	return mcp.Result{Text: b.String(), Structured: map[string]any{"self": t.self(), "teams": own, "unread": n, "agents": agents}}, nil
 }
 
 // remoteAgent finds an agent on another host for an address HOST:SESSION, if addr is one.
