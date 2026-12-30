@@ -423,7 +423,7 @@ func (m Model) chatTitle() string {
 // lowerView draws the lower part of the overview: the view of the selected session, and the
 // chat beside it or in its place when it is open. The teams pane takes the place of both.
 func (m Model) lowerView(rows int) string {
-	if m.mode == modeTeams || m.mode == modeTeamRename {
+	if m.mode == modeTeams || m.mode == modeTeamName || m.mode == modeTeamDelete {
 		return m.teamsView(rows)
 	}
 	if !m.chat.open || rows <= 0 {

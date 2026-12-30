@@ -191,7 +191,7 @@ func TestRenameTeamInOverview(t *testing.T) {
 	for name, want := range map[string]string{"ops": "already a team", "Big Shop": "lower-case"} {
 		m.input.SetValue(name)
 		m = press(t, m, "enter")
-		if m.mode != modeTeamRename || m.input.Value() != name {
+		if m.mode != modeTeamName || m.input.Value() != name {
 			t.Errorf("%s: mode %v, input %q", name, m.mode, m.input.Value())
 		}
 		shows(t, m, want)
@@ -211,7 +211,7 @@ func TestRenameTeamInOverview(t *testing.T) {
 	m = poll(t, m)
 	m.input.SetValue("mine")
 	m = press(t, m, "enter")
-	if m.mode != modeTeamRename || members(t, "market") != "api" || members(t, "mine") != "no team" {
+	if m.mode != modeTeamName || members(t, "market") != "api" || members(t, "mine") != "no team" {
 		t.Errorf("mode %v, teams %+v", m.mode, m.teams)
 	}
 	m = press(t, m, "esc")
@@ -224,13 +224,13 @@ func TestRenameTeamInOverview(t *testing.T) {
 
 func TestTeamsPaneWithoutTeams(t *testing.T) {
 	m := teamsModel(t)
-	m = press(t, m, "t", " ", "r", "i", "tab", "j")
-	shows(t, m, "switchboard team create")
+	m = press(t, m, "t", " ", "r", "i", "tab", "j", "c", "d")
+	shows(t, m, "n creates one", "n new", "!r rename")
 	orig := loadOverviewTeams
 	t.Cleanup(func() { loadOverviewTeams = orig })
 	loadOverviewTeams = func() (*talk.Teams, error) { return nil, errors.New("line 3 is broken") }
 	m = poll(t, m)
-	shows(t, m, "cannot be read: line 3 is broken", "!team create")
+	shows(t, m, "cannot be read: line 3 is broken", "!creates one")
 
 	// Keys typed ahead in one burst do not change a team that was not on the screen yet.
 	loadOverviewTeams = orig
@@ -239,4 +239,63 @@ func TestTeamsPaneWithoutTeams(t *testing.T) {
 	if m.mode != modeTeams || m.teamsPane.busy || members(t, "shop") != "api" {
 		t.Errorf("mode %v, members %s", m.mode, members(t, "shop"))
 	}
+}
+
+func TestCreateRecolorAndDeleteTeam(t *testing.T) {
+	m := teamsModel(t)
+	m.selected = "1.api"
+	m.applyView()
+	m = press(t, m, "t", "n")
+	shows(t, m, "Name of the new team:")
+	m.input.SetValue("Shop")
+	m = press(t, m, "enter")
+	if m.mode != modeTeamName || m.input.Value() != "Shop" {
+		t.Errorf("after a bad name: mode %v, input %q", m.mode, m.input.Value())
+	}
+	m.input.SetValue("shop")
+	m = press(t, m, "enter", " ")
+	if text, _ := talk.LoadInstructions("shop"); members(t, "shop") != "api" || !strings.Contains(text, "TEAM TASKS") {
+		t.Errorf("members %s, instructions %q", members(t, "shop"), text)
+	}
+	m = press(t, m, "n")
+	m.input.SetValue("shop")
+	m = press(t, m, "enter")
+	shows(t, m, "already a team")
+	m.input.SetValue("ops")
+	m = press(t, m, "enter")
+	shows(t, m, "team  ops  2/2", "created team ops")
+
+	// Every color once around, and one step back.
+	before := m.teams.Colors()
+	shared := false
+	for range talk.ColorNames {
+		m = press(t, m, "c")
+		shared = shared || strings.HasSuffix(m.status, ", like shop")
+	}
+	if got := m.teams.Colors(); got["ops"] != before["ops"] || got["shop"] != before["shop"] || !shared {
+		t.Errorf("colors %v, before %v, shared %v", got, before, shared)
+	}
+	m = press(t, m, "c")
+	if m.teams.Colors()["ops"] == before["ops"] {
+		t.Error("the color did not change")
+	}
+	if m = press(t, m, "C"); m.teams.Colors()["ops"] != before["ops"] {
+		t.Error("C does not go back")
+	}
+
+	// Deleting needs a key of its own.
+	m = press(t, m, "tab")
+	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("dy")})
+	shows(t, m, "Delete team shop and its instructions: y deletes (other key cancels)")
+	m = press(t, m, "x")
+	if m.mode != modeTeams || members(t, "shop") != "api" {
+		t.Errorf("mode %v, shop: %s", m.mode, members(t, "shop"))
+	}
+	m = press(t, m, "d", "y")
+	if text, _ := talk.LoadInstructions("shop"); members(t, "shop") != "no team" || text != "" || m.statusErr {
+		t.Errorf("shop: %s, instructions %q, status %q", members(t, "shop"), text, m.status)
+	}
+	shows(t, m, "team  ops ", "deleted team shop")
+	m = press(t, m, "d", "y")
+	shows(t, m, "n creates one", "!teams (t)")
 }

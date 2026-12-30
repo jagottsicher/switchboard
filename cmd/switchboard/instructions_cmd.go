@@ -14,7 +14,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/jagottsicher/switchboard/internal/conffile"
 	"github.com/jagottsicher/switchboard/internal/hook"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
@@ -280,21 +279,6 @@ func showInstructions(out io.Writer, team string) error {
 		fmt.Fprintf(w, "%s\tnot delivered to other hosts\n", m)
 	}
 	return w.Flush()
-}
-
-// removeInstructions deletes the instructions of a removed team, so that a later team of the same
-// name does not inherit them.
-func removeInstructions(team string) error {
-	p, err := talk.InstructionsPath(team)
-	if err != nil {
-		return err
-	}
-	return conffile.Edit(p, func() error {
-		if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
-			return err
-		}
-		return nil
-	})
 }
 
 // instructionsHook answers the hook event in data with what the agent is to know: the name of its

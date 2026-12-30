@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b1b76638b06724300408391e108136428ee7ce95. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2dd42cccbd84c20879a58fcd23302f3ac5a10ea0. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -539,7 +539,7 @@ pour l'écran. La vue d'ensemble se rafraîchit toutes les deux secondes.
 | `h` | Afficher l'historique de l'agent sélectionné à la place de son écran, et inversement |
 | `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |
 | `i` | Écrire ou modifier dans votre éditeur les instructions permanentes de l'équipe de la session sélectionnée (voir [Instructions d'équipe](#instructions-déquipe)) |
-| `t` | Afficher les équipes et les modifier : ajouter ou retirer des membres, renommer une équipe (voir [Les équipes dans la vue d'ensemble](#les-équipes-dans-la-vue-densemble)) |
+| `t` | Afficher les équipes et les modifier : ajouter ou retirer des membres, créer, renommer, recolorer ou supprimer une équipe (voir [Les équipes dans la vue d'ensemble](#les-équipes-dans-la-vue-densemble)) |
 | `c` | Ouvrir le chat de la session sélectionnée et y écrire, à côté de son écran ou, sur un terminal étroit, à sa place (voir [Chat](#chat)) |
 | `C` | Ouvrir le chat directement avec une personne ; `tab` choisit la personne |
 | `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte d'une session sélectionnée délibérément, ou localement si aucune ne l'a été (par exemple juste après un redémarrage, quand seules des sessions distantes restaurées figurent dans la liste) ; `tab` complète le répertoire |
@@ -1225,7 +1225,7 @@ la partie inférieure :
   [x] 41988.monitor                  via mon*
   [ ] 42310.web-shop
   [x] mon*                           pattern, matches 1 of the sessions above
-── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+── ←→ team  space add/remove  n new  r rename  c color  d delete  i instructions  esc close ──
 ```
 
 `←` et `→` passent d'une équipe à l'autre, et `space` ajoute la session marquée à l'équipe ou l'en
@@ -1233,7 +1233,10 @@ retire. `r` renomme l'équipe, qui garde ses membres, ses instructions et sa cou
 instructions. Si une session appartient à l'équipe par un motif, c'est indiqué ; pour l'en retirer,
 supprimez le motif sur sa propre ligne, ce qui retire aussi les autres sessions qu'il couvre. Un motif
 que vous venez de supprimer reste visible jusqu'à la fermeture des équipes, si bien que `space` le
-rétablit. Les équipes se créent et se suppriment avec `switchboard team`.
+rétablit. `n` crée une équipe, qui commence vide et avec les instructions par défaut, et `d` en
+supprime une avec ses instructions, après confirmation par `y` ; les sessions continuent de tourner.
+`c` donne à l'équipe la couleur suivante et `C` la précédente. Ce que les membres peuvent faire, et si
+les messages les réveillent, se règle avec `switchboard team add`.
 
 ### Instructions d'équipe
 

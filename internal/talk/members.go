@@ -1,7 +1,10 @@
 package talk
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"slices"
 	"strings"
 
@@ -49,6 +52,63 @@ func EditTeams(fn func(t *Teams) error) error {
 		}
 		return SaveTeams(p, t)
 	})
+}
+
+// ErrTeamExists says that a new team has the name of another one.
+var ErrTeamExists = errors.New("there is already a team")
+
+// CreateTeam adds a team. Its default instructions are up to the caller, see AddDefaultInstructions.
+func CreateTeam(team Team) error {
+	if err := ValidTeamName(team.Name); err != nil {
+		return err
+	}
+	return EditTeams(func(t *Teams) error {
+		if t.Find(team.Name) != nil {
+			return fmt.Errorf("%w %q", ErrTeamExists, team.Name)
+		}
+		t.Teams = append(t.Teams, team)
+		return nil
+	})
+}
+
+// DeleteTeam removes a team and its instructions, so that a later team of the same name does not
+// inherit them.
+func DeleteTeam(name string) error {
+	p, err := InstructionsPath(name)
+	if err != nil {
+		return err
+	}
+	if err := EditTeams(func(t *Teams) error {
+		if t.Find(name) == nil {
+			return fmt.Errorf("there is no team %q", name)
+		}
+		t.Teams = slices.DeleteFunc(t.Teams, func(x Team) bool { return x.Name == name })
+		return nil
+	}); err != nil {
+		return err
+	}
+	return conffile.Edit(p, func() error {
+		if err := os.Remove(p); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("the team was deleted, but its instructions are still there: %w", err)
+		}
+		return nil
+	})
+}
+
+// RecolorTeam gives a team the color that follows its own in ColorNames, or the one before it for
+// a negative step, and returns it.
+func RecolorTeam(name string, step int) (color string, err error) {
+	err = EditTeams(func(t *Teams) error {
+		if t.Find(name) == nil {
+			return fmt.Errorf("there is no team %q", name)
+		}
+		n := len(ColorNames)
+		t.colors = t.Colors()
+		color = ColorNames[((slices.Index(ColorNames, t.colors[name])+step)%n+n)%n]
+		t.colors[name] = color
+		return nil
+	})
+	return color, err
 }
 
 // Find returns the team name, or nil. It points into t, so changes to it change t.
