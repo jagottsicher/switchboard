@@ -53,38 +53,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 112904,
-      "sha256": "e94f310af67525f16eca2598c245edb2c9bddd4c0701575a23fe24bd884ea24c"
+      "size": 113184,
+      "sha256": "f17e287c7704adf3df40ed7148b13688096a407c3d82dbc63bff0ec76030dcfa"
     },
     {
       "path": "README-es.md",
-      "size": 110664,
-      "sha256": "65e7729e6f39d7f900a54481ebc08ae855a53b8b09b08ab433053337892a3db6"
+      "size": 110938,
+      "sha256": "05d136567f50f98a590073a3b38e9c6fc826b20aaf0a6cf3abf000c31c472e79"
     },
     {
       "path": "README-fr.md",
-      "size": 116465,
-      "sha256": "b21d9490c4304a755a8e59a527bc450ad0b846c8523cf27d4c404612238565ca"
+      "size": 116753,
+      "sha256": "def27e0330c46d95752b1a5edf2cd6d342df1816c72f4f0f06311de35f7e9696"
     },
     {
       "path": "README-ja.md",
-      "size": 140638,
-      "sha256": "33fe954d44c1f401a0fe766be080d924d673f281f99bbd48e18dc4a969e03ac1"
+      "size": 140942,
+      "sha256": "ddc49018d1edd2aff4c2713ae13bbb0de2d39494e98f06671db94faf0188e435"
     },
     {
       "path": "README-ko.md",
-      "size": 124114,
-      "sha256": "3ce3d43781ae602e1292ec7007ddb542f30dcefc9f6803472369f54437d1e42b"
+      "size": 124405,
+      "sha256": "064aedf300d751042cd7995da33d1fc69ca317d8ac71e54838a458485b121488"
     },
     {
       "path": "README-zh.md",
-      "size": 101704,
-      "sha256": "58343d419727e4c45334618557b2ad219b6771ff28a3b71acd19d1979c39713e"
+      "size": 101957,
+      "sha256": "2dcc1b09741dd6c7af0d296e667bbdc2d5bcd242e0e6b8486b273a261ffcc998"
     },
     {
       "path": "README.md",
-      "size": 100105,
-      "sha256": "5b67d5da081094934ad51554ba01793e4afe2494a99d538498d5fc46697e6321"
+      "size": 100377,
+      "sha256": "304a51da3afb0e7fc9071411b09cdc8ec177b8cf00701872374819164b77da5e"
     },
     {
       "path": "SECURITY.md",
@@ -1043,8 +1043,8 @@
     },
     {
       "path": "internal/talk/colors.go",
-      "size": 2673,
-      "sha256": "99db17ef90e3f4c904fc5b1fb552ff12cbb7864c52f00ebc2467d59583ecb287"
+      "size": 3346,
+      "sha256": "726356d4991f8f977b19e3781ed07211497a92850442ebff6c252746f52ed2a9"
     },
     {
       "path": "internal/talk/default_instructions.md",
@@ -1118,13 +1118,13 @@
     },
     {
       "path": "internal/teamcolor/teamcolor.go",
-      "size": 2709,
-      "sha256": "c1c304a013fc79506ec2a137fe69f7283b7791fbc9431cc9f906ddab7d3dd5c3"
+      "size": 3318,
+      "sha256": "f99236a263237099509d731ee20a2af4b7ec1fb24bce51686bab5f5631360868"
     },
     {
       "path": "internal/teamcolor/teamcolor_test.go",
-      "size": 3594,
-      "sha256": "15c1cdf90a8f44d876fe8ebc8aae86e30804d2db098040e801ea406e0a8ab917"
+      "size": 4761,
+      "sha256": "e145cec428336960e4dab85401db53deef61307be888aba1a0a734c78f6c3292"
     },
     {
       "path": "internal/tui/answer.go",
@@ -16961,28 +16961,35 @@
       "file": "internal/talk/colors.go",
       "name": "ColorNames",
       "kind": "var",
-      "line": 15
+      "line": 17
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/talk",
+      "file": "internal/talk/colors.go",
+      "name": "firstColors",
+      "kind": "const",
+      "line": 22
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/colors.go",
       "name": "colorsHeader",
-      "kind": "const",
-      "line": 17
+      "kind": "var",
+      "line": 24
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/colors.go",
       "name": "colorsPath",
       "kind": "function",
-      "line": 23
+      "line": 32
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/colors.go",
       "name": "loadColors",
       "kind": "function",
-      "line": 29
+      "line": 38
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -16990,7 +16997,14 @@
       "name": "Colors",
       "kind": "method",
       "receiver": "*Teams",
-      "line": 46
+      "line": 55
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/talk",
+      "file": "internal/talk/colors.go",
+      "name": "freeColor",
+      "kind": "function",
+      "line": 74
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -16998,7 +17012,7 @@
       "name": "saveColors",
       "kind": "method",
       "receiver": "*Teams",
-      "line": 71
+      "line": 90
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -19038,56 +19052,56 @@
       "file": "internal/teamcolor/teamcolor.go",
       "name": "palette",
       "kind": "var",
-      "line": 25
+      "line": 27
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor.go",
       "name": "badgeText",
       "kind": "var",
-      "line": 37
+      "line": 49
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor.go",
       "name": "Colors",
       "kind": "function",
-      "line": 41
+      "line": 53
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor.go",
       "name": "Lane",
       "kind": "function",
-      "line": 53
+      "line": 65
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor.go",
       "name": "Badge",
       "kind": "function",
-      "line": 58
+      "line": 70
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "TestColorsStableAndDistinct",
       "kind": "function",
-      "line": 11
+      "line": 12
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "TestColorsBeyondPalette",
       "kind": "function",
-      "line": 35
+      "line": 36
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "vec",
       "kind": "type",
-      "line": 47
+      "line": 48
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
@@ -19095,35 +19109,49 @@
       "name": "mul",
       "kind": "method",
       "receiver": "matrix",
-      "line": 49
+      "line": 50
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "matrix",
       "kind": "type",
-      "line": 58
+      "line": 59
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "visions",
       "kind": "var",
-      "line": 61
+      "line": 62
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "oklab",
       "kind": "function",
-      "line": 69
+      "line": 70
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
+      "file": "internal/teamcolor/teamcolor_test.go",
+      "name": "distance",
+      "kind": "function",
+      "line": 96
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
       "file": "internal/teamcolor/teamcolor_test.go",
       "name": "TestPaletteIsDistinct",
       "kind": "function",
-      "line": 95
+      "line": 102
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/teamcolor",
+      "file": "internal/teamcolor/teamcolor_test.go",
+      "name": "TestFirstColorsAreGivenFirst",
+      "kind": "function",
+      "line": 138
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -23616,5 +23644,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "ab90206bfe6e0c1b9ff76154d3c5218a105ac019ec79fc2bc22cc762ccac0358"
+  "merkle_root": "37fc4e1f063a23c7a1aea784e886e0577db7ab081be36f425b0e09edd7b0b8b7"
 }
