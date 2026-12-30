@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 2dd42cccbd84c20879a58fcd23302f3ac5a10ea0. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 09d4522ca9b044c1ae823da1fe738a5561fd48d6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1172,6 +1172,10 @@ vista general:
 
 Un equipo conserva su color, también cuando lo renombras o cuando se añaden o eliminan otros equipos.
 Los colores se guardan en `~/.config/switchboard/team-colors.toml`, donde puedes elegir otros.
+
+Hay 16 colores: `yellow`, `blue`, `green`, `pink`, `cyan`, `ochre`, `white`, `violet`, `emerald`,
+`magenta`, `rose`, `mint`, `peach`, `gray`, `steel`, `brick`. Los equipos nuevos
+reciben primero los siete primeros, fáciles de distinguir incluso con daltonismo rojo-verde.
 
 Las sesiones que comparten un equipo se mantienen juntas, como excepción al orden habitual de
 rango y luego antigüedad: el bloque toma la posición de su miembro mejor situado, así que una
