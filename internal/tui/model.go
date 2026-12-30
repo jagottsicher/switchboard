@@ -48,7 +48,8 @@ const (
 	modeTeam       // choosing the team whose instructions to edit
 	modeChat       // the chat input has the keys
 	modeTeams      // the teams pane has the keys, see teams.go
-	modeTeamRename // typing the new name of the team in the teams pane
+	modeTeamName   // typing the name of a new team, or a new name for the one in the teams pane
+	modeTeamDelete // confirming that the team in the teams pane is deleted
 )
 
 // answerState is a dialog being answered: the choice the user pressed, and the dialog as read

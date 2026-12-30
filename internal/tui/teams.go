@@ -18,7 +18,8 @@ import (
 )
 
 // The teams pane, opened with t, shows the members of one team in the lower part of the overview
-// and changes them. Teams are created and deleted with switchboard team.
+// and changes them. Teams are also created, renamed, recolored and deleted there; what members may
+// do and whether they are woken is set with switchboard team.
 
 // legendMinHeight is the height of the terminal from which the legend of the teams is shown; in a
 // lower one, its line is worth more to the list.
@@ -32,6 +33,7 @@ type teamsPane struct {
 	// for them, by team. They stay as rows, so that the same key brings them back.
 	removed map[string][]string
 	busy    bool // an edit runs; the next one has to see its result
+	naming  bool // the name typed is that of a new team, not a new name for this one
 }
 
 // teamRow is a row of the teams pane: a session, or a member of the team that is a pattern or
@@ -55,6 +57,7 @@ type teamsEditedMsg struct {
 	done     string // what it did, for the footer
 	team     string // the team to show from now on
 	renamed  string // the old name, if it was renamed
+	named    bool   // the edit was a name typed in modeTeamName
 }
 
 // setTeams takes over teams that were just read.
@@ -249,18 +252,85 @@ func (m Model) updateTeams(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	case "r":
 		if m.paneTeam() != nil && !m.teamsPane.busy {
-			m.mode = modeTeamRename
+			return m.typeTeamName(m.teamsPane.team)
+		}
+	case "n":
+		if m.teamsErr == nil && !m.teamsPane.busy {
+			return m.typeTeamName("")
+		}
+	case "d":
+		if m.paneTeam() != nil && !m.teamsPane.busy {
+			m.mode = modeTeamDelete
 			m.setStatus("", false)
-			m.input.SetValue(m.teamsPane.team)
-			m.input.CursorEnd()
-			cmd := m.input.Focus()
-			return m, cmd
+		}
+	case "c", "C":
+		if m.paneTeam() != nil && !m.teamsPane.busy {
+			step := 1
+			if msg.String() == "C" {
+				step = -1
+			}
+			return m.recolorTeam(step)
 		}
 	case "i":
 		if m.paneTeam() != nil {
 			return m, editTeamCmd(m.teamsPane.team, false)
 		}
 	}
+	return m, nil
+}
+
+// typeTeamName asks for a new name of the team old, or for the name of a new team if old is "".
+func (m Model) typeTeamName(old string) (tea.Model, tea.Cmd) {
+	m.mode = modeTeamName
+	m.teamsPane.naming = old == ""
+	m.setStatus("", false)
+	m.input.SetValue(old)
+	m.input.CursorEnd()
+	cmd := m.input.Focus()
+	return m, cmd
+}
+
+// recolorTeam gives the team the next color and says which teams have the same one.
+func (m Model) recolorTeam(step int) (tea.Model, tea.Cmd) {
+	name := m.teamsPane.team
+	return m.changeTeams(teamsEditedMsg{team: name}, func(result *teamsEditedMsg) error {
+		color, err := talk.RecolorTeam(name, step)
+		if err != nil {
+			return err
+		}
+		result.done = "Color of " + name + ": " + color
+		teams, err := loadOverviewTeams()
+		if err != nil {
+			return err
+		}
+		var same []string
+		for n, c := range teams.Colors() {
+			if c == color && n != name {
+				same = append(same, n)
+			}
+		}
+		if slices.Sort(same); len(same) > 0 {
+			result.done += ", like " + strings.Join(same, ", ")
+		}
+		return nil
+	})
+}
+
+// updateTeamDelete deletes the team on y; any other key keeps it.
+func (m Model) updateTeamDelete(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	m.mode = modeTeams
+	switch msg.String() {
+	case "ctrl+c":
+		return m, tea.Quit
+	case "y":
+		name := m.teamsPane.team
+		if m.teamsPane.busy {
+			return m, nil
+		}
+		return m.changeTeams(teamsEditedMsg{done: "Deleted team " + name + "."},
+			func(*teamsEditedMsg) error { return talk.DeleteTeam(name) })
+	}
+	m.settleTeam()
 	return m, nil
 }
 
@@ -309,7 +379,7 @@ func (m Model) toggleMember(row teamRow) (tea.Model, tea.Cmd) {
 // editMembers lets fn change the members of a team in the file, not in the teams shown here,
 // which may be older.
 func (m Model) editMembers(name, done string, fn func(t *talk.Team)) (tea.Model, tea.Cmd) {
-	return m.changeTeams(teamsEditedMsg{done: done, team: name}, func() error {
+	return m.changeTeams(teamsEditedMsg{done: done, team: name}, func(*teamsEditedMsg) error {
 		return talk.EditTeams(func(t *talk.Teams) error {
 			team := t.Find(name)
 			if team == nil {
@@ -321,11 +391,11 @@ func (m Model) editMembers(name, done string, fn func(t *talk.Team)) (tea.Model,
 	})
 }
 
-// changeTeams runs an edit of the teams, and reads them again.
-func (m Model) changeTeams(result teamsEditedMsg, edit func() error) (tea.Model, tea.Cmd) {
+// changeTeams runs an edit of the teams, and reads them again. The edit may complete the result.
+func (m Model) changeTeams(result teamsEditedMsg, edit func(result *teamsEditedMsg) error) (tea.Model, tea.Cmd) {
 	m.teamsPane.busy = true
 	return m, func() tea.Msg {
-		result.err = edit()
+		result.err = edit(&result)
 		result.teams, result.teamsErr = loadOverviewTeams()
 		return result
 	}
@@ -338,8 +408,13 @@ func (m Model) teamsEdited(msg teamsEditedMsg) Model {
 		if msg.renamed != "" {
 			m.teamsPane.removed[msg.team] = m.teamsPane.removed[msg.renamed]
 			delete(m.teamsPane.removed, msg.renamed)
+		}
+		switch {
+		case msg.team == "":
+			m.teamsPane.team = "" // deleted; another one takes its place
+		case msg.named:
 			m.teamsPane.team = msg.team
-			if m.mode == modeTeamRename {
+			if m.mode == modeTeamName {
 				m.mode = modeTeams
 			}
 		}
@@ -348,6 +423,9 @@ func (m Model) teamsEdited(msg teamsEditedMsg) Model {
 		m.setStatus(msg.err.Error(), true)
 	}
 	m.setTeams(msg.teams, msg.teamsErr)
+	if msg.err != nil && m.mode == modeTeams && m.paneTeam() == nil {
+		m.teamsPane.team = "" // the error says more than that the team is gone
+	}
 	m.settleTeam()
 	// The list keeps the members of a team together.
 	m.merge()
@@ -356,7 +434,7 @@ func (m Model) teamsEdited(msg teamsEditedMsg) Model {
 	return m
 }
 
-func (m Model) updateTeamRename(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m Model) updateTeamName(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
@@ -370,13 +448,25 @@ func (m Model) updateTeamRename(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		old, name := m.teamsPane.team, strings.TrimSpace(m.input.Value())
+		if m.teamsPane.naming {
+			return m.changeTeams(teamsEditedMsg{done: "Created team " + name + "; space adds members.", team: name, named: true},
+				func(result *teamsEditedMsg) error {
+					if err := talk.CreateTeam(talk.Team{Name: name, Allow: "talk"}); err != nil {
+						return err
+					}
+					if _, err := talk.AddDefaultInstructions(name); err != nil {
+						result.done = "Created team " + name + ", but without default instructions: " + err.Error()
+					}
+					return nil
+				})
+		}
 		if name == old {
 			m.mode = modeTeams
 			m.setStatus("", false)
 			return m, nil
 		}
-		return m.changeTeams(teamsEditedMsg{done: "Renamed " + old + " to " + name + ".", team: name, renamed: old},
-			func() error { _, err := talk.RenameTeam(old, name); return err })
+		return m.changeTeams(teamsEditedMsg{done: "Renamed " + old + " to " + name + ".", team: name, renamed: old, named: true},
+			func(*teamsEditedMsg) error { _, err := talk.RenameTeam(old, name); return err })
 	}
 	m.setStatus("", false) // the message about the last try
 	var cmd tea.Cmd
@@ -397,7 +487,7 @@ func (m Model) teamsView(rows int) string {
 	case m.teamsErr != nil:
 		out = m.teamsNote(out, styleError, "The teams cannot be read: "+m.teamsErr.Error())
 	case team == nil:
-		out = m.teamsNote(out, styleDim, "There are no teams. Create one with: switchboard team create TEAM SESSION...")
+		out = m.teamsNote(out, styleDim, "There are no teams yet; n creates one.")
 	default:
 		title += m.teamBadges([]string{team.Name})
 		if n := len(m.teams.Teams); n > 1 {
@@ -460,18 +550,25 @@ func (m Model) drawTeamRows(out []string, rows []teamRow) {
 }
 
 func (m Model) teamsFooter() string {
-	if m.mode == modeTeamRename {
+	if m.mode == modeTeamDelete {
+		return fit("Delete team "+m.teamsPane.team+" and its instructions"+
+			styleDim.Render(": y deletes (other key cancels)"), m.width)
+	}
+	if m.mode == modeTeamName {
 		prefix := "New name of team " + m.teamsPane.team + ": "
 		hint := styleDim.Render("  enter rename · esc cancel")
+		if m.teamsPane.naming {
+			prefix, hint = "Name of the new team: ", styleDim.Render("  enter create · esc cancel")
+		}
 		if m.status != "" {
 			hint = "  " + styleError.Render(fit(statusText(m.status), max(m.width-ansi.StringWidth(prefix+m.input.Value())-3, m.width/2, 1)))
 		}
 		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
 		return fit(prefix+m.input.View()+hint, m.width)
 	}
-	var keys [][2]string
+	keys := [][2]string{{"n", "new"}}
 	if m.paneTeam() != nil {
-		keys = append(keys, [2]string{"space", "add/remove"}, [2]string{"r", "rename"}, [2]string{"i", "instructions"})
+		keys = [][2]string{{"space", "add/remove"}, {"n", "new"}, {"r", "rename"}, {"c", "color"}, {"d", "delete"}, {"i", "instructions"}}
 		if len(m.teams.Teams) > 1 {
 			keys = append([][2]string{{"←→", "team"}}, keys...)
 		}

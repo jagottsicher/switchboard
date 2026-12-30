@@ -8,7 +8,6 @@ import (
 	"log"
 	"os"
 	"os/signal"
-	"slices"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -32,7 +31,7 @@ idle member is woken when a message arrives, unless the team has --no-wake.
 
 Members are screen session names without the PID, or patterns such as 'api-*', so a team also
 covers sessions started later under those names. Nothing is shared without a team. The overview
-names the teams in their colors; its key t adds and removes members and renames a team.
+names the teams in their colors, and its key t opens them to change everything but the access.
 
 A new team that may talk starts with default instructions on how its members work together; see
 switchboard team instructions --help.
@@ -97,19 +96,16 @@ func newTeamCreateCmd() *cobra.Command {
 			if err := validMembers(members); err != nil {
 				return err
 			}
-			err := talk.EditTeams(func(t *talk.Teams) error {
-				if t.Find(name) != nil {
-					return fmt.Errorf("there is already a team %q; add members with: switchboard team add SESSION... --to %s", name, name)
-				}
-				team := talk.Team{Name: name, Allow: allow}
-				if cmd.Flags().Changed("no-wake") {
-					wake := !noWake
-					team.Wake = &wake
-				}
-				team.Add(members...)
-				t.Teams = append(t.Teams, team)
-				return nil
-			})
+			team := talk.Team{Name: name, Allow: allow}
+			if cmd.Flags().Changed("no-wake") {
+				wake := !noWake
+				team.Wake = &wake
+			}
+			team.Add(members...)
+			err := talk.CreateTeam(team)
+			if errors.Is(err, talk.ErrTeamExists) {
+				return fmt.Errorf("%w; add members with: switchboard team add SESSION... --to %s", err, name)
+			}
 			if err != nil {
 				return err
 			}
@@ -248,17 +244,7 @@ func newTeamDeleteCmd() *cobra.Command {
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
-			err := talk.EditTeams(func(t *talk.Teams) error {
-				if t.Find(name) == nil {
-					return fmt.Errorf("there is no team %q", name)
-				}
-				t.Teams = slices.DeleteFunc(t.Teams, func(x talk.Team) bool { return x.Name == name })
-				return nil
-			})
-			if err != nil {
-				return err
-			}
-			if err := removeInstructions(name); err != nil {
+			if err := talk.DeleteTeam(name); err != nil {
 				return err
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Deleted team %s.\n", name)

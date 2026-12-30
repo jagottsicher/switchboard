@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b1b76638b06724300408391e108136428ee7ce95. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2dd42cccbd84c20879a58fcd23302f3ac5a10ea0. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -320,7 +320,7 @@ switchboard                                              # open the overview
 | `h` | 選択したエージェントの画面の代わりに履歴を表示、もう一度押すと戻る |
 | `m` | 選択したセッションが送受信したメッセージを表示、もう一度押すと戻る |
 | `i` | 選択したセッションのチームへの常設の指示を、エディタで書くか変更する([チームへの指示](#チームへの指示) を参照) |
-| `t` | チームを表示して変更する：メンバーの追加と削除、チーム名の変更（[オーバービューでのチーム](#オーバービューでのチーム) を参照） |
+| `t` | チームを表示して変更する：メンバーの追加と削除、チームの作成、名前や色の変更、削除（[オーバービューでのチーム](#オーバービューでのチーム) を参照） |
 | `c` | 選択したセッションのチャットを開いて書き込む。画面の横に、幅の狭いターミナルでは画面の代わりに表示される([チャット](#チャット)を参照) |
 | `C` | 1 人の相手との直接のチャットを開く。`tab` で相手を選ぶ |
 | `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、意図的に移動したセッションのホストで起動する。意図的に選んだセッションがなければローカルで起動する(たとえば再起動直後、復元されたリモートセッションしか一覧にない場合)。`tab` でディレクトリを補完 |
@@ -703,10 +703,10 @@ switchboard team delete store                      # the whole team, with its in
   [x] 41988.monitor                  via mon*
   [ ] 42310.web-shop
   [x] mon*                           pattern, matches 1 of the sessions above
-── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+── ←→ team  space add/remove  n new  r rename  c color  d delete  i instructions  esc close ──
 ```
 
-`←` と `→` でチームを切り替え、`space` で印の付いたセッションをチームに追加または削除します。`r` はチームの名前を変更し、メンバー、指示、色はそのまま残ります。`i` はチームへの指示を開きます。パターンによってチームに属しているセッションには、その旨が表示されます。外すには、パターン自身の行でパターンを削除してください。そのパターンが対象とするほかのセッションも外れます。削除したばかりのパターンはチームの表示を閉じるまで残るので、`space` で元に戻せます。チームの作成と削除は `switchboard team` で行います。
+`←` と `→` でチームを切り替え、`space` で印の付いたセッションをチームに追加または削除します。`r` はチームの名前を変更し、メンバー、指示、色はそのまま残ります。`i` はチームへの指示を開きます。パターンによってチームに属しているセッションには、その旨が表示されます。外すには、パターン自身の行でパターンを削除してください。そのパターンが対象とするほかのセッションも外れます。削除したばかりのパターンはチームの表示を閉じるまで残るので、`space` で元に戻せます。`n` はチームを作成します。新しいチームはメンバーなしで、既定の指示を持って始まります。`d` は `y` での確認後に、チームをその指示とともに削除します。セッションは動き続けます。`c` はチームを次の色に、`C` は前の色に変えます。メンバーに許可する操作と、メッセージでメンバーを起こすかどうかは `switchboard team add` で設定します。
 
 ### チームへの指示
 

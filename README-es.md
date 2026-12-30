@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob b1b76638b06724300408391e108136428ee7ce95. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 2dd42cccbd84c20879a58fcd23302f3ac5a10ea0. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -521,7 +521,7 @@ dos segundos.
 | `h` | Mostrar el historial del agente seleccionado en lugar de su pantalla, y volver |
 | `m` | Mostrar los mensajes que la sesión seleccionada envió y recibió, y volver |
 | `i` | Escribir o cambiar en tu editor las instrucciones permanentes del equipo de la sesión seleccionada (consulta [Instrucciones de equipo](#instrucciones-de-equipo)) |
-| `t` | Mostrar los equipos y cambiarlos: añadir o quitar miembros, renombrar un equipo (consulta [Equipos en la vista general](#equipos-en-la-vista-general)) |
+| `t` | Mostrar los equipos y cambiarlos: añadir o quitar miembros, crear, renombrar, recolorear o eliminar un equipo (consulta [Equipos en la vista general](#equipos-en-la-vista-general)) |
 | `c` | Abrir el chat de la sesión seleccionada y escribir en él, junto a la pantalla o, en una terminal estrecha, en su lugar (consulta [Chat](#chat)) |
 | `C` | Abrir un chat directo con una persona; `tab` elige la persona |
 | `n` | Iniciar un agente nuevo: escribe su directorio, luego elige o edita su comando, y se inicia en el host de una sesión a la que se movió a propósito, o localmente si no se movió a ninguna (por ejemplo justo después de un reinicio, cuando la lista solo tiene sesiones remotas restauradas); `tab` completa el directorio |
@@ -1197,15 +1197,18 @@ la parte inferior:
   [x] 41988.monitor                  via mon*
   [ ] 42310.web-shop
   [x] mon*                           pattern, matches 1 of the sessions above
-── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+── ←→ team  space add/remove  n new  r rename  c color  d delete  i instructions  esc close ──
 ```
 
 `←` y `→` cambian de equipo, y `space` añade la sesión marcada al equipo o la quita. `r` renombra el
 equipo, que conserva sus miembros, sus instrucciones y su color, e `i` abre sus instrucciones. Si una
 sesión pertenece al equipo por un patrón, se indica; para quitarla, elimina el patrón en su propia
 fila, lo que también quita las demás sesiones que abarca. Un patrón recién eliminado sigue a la vista
-hasta que cierras los equipos, de modo que `space` lo recupera. Los equipos se crean y se eliminan con
-`switchboard team`.
+hasta que cierras los equipos, de modo que `space` lo recupera. `n` crea un
+equipo, que empieza vacío y con las instrucciones predeterminadas, y `d` elimina uno junto con sus
+instrucciones, tras confirmar con `y`; las sesiones siguen en marcha. `c` da al equipo el color
+siguiente y `C` el anterior. Lo que pueden hacer los miembros, y si los mensajes los despiertan, se
+ajusta con `switchboard team add`.
 
 ### Instrucciones de equipo
 
