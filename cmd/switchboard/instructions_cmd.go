@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"text/tabwriter"
+	"time"
 	"unicode/utf8"
 
 	"github.com/spf13/cobra"
@@ -27,6 +28,10 @@ directory, and the agent hooks put them into the context of each member:
   - after you change them, with the next prompt of a running agent, also when a message from a
     teammate wakes it;
   - as a one-line reminder with every other prompt.
+
+In the same way, the hooks tell each member the name of its session and its teams, also of teams
+without instructions: at every start, and with the next prompt after you renamed the session or a
+team, or changed the members.
 
 Nothing is typed into the sessions, and idle agents are not woken for a change. Instructions are
 context, not a lock: agents follow them like a prompt of yours. What must never happen belongs
@@ -292,7 +297,8 @@ func removeInstructions(team string) error {
 	})
 }
 
-// instructionsHook answers the hook event in data with the team instructions the agent is to get.
+// instructionsHook answers the hook event in data with what the agent is to know: the name of its
+// session, its teams and their instructions.
 // It prints one JSON object or nothing, and never fails the agent.
 func instructionsHook(data []byte, copilot bool, out io.Writer) {
 	defer func() {
@@ -300,9 +306,9 @@ func instructionsHook(data []byte, copilot bool, out io.Writer) {
 			state.LogError("", fmt.Sprintf("hook instructions panic: %v", v))
 		}
 	}()
-	session := ownSession()
+	sty := os.Getenv("STY")
 	var p hook.Payload
-	if session == "" || json.Unmarshal(data, &p) != nil || p.AgentID != "" {
+	if sty == "" || json.Unmarshal(data, &p) != nil || p.AgentID != "" {
 		// A subagent works for an agent that knows the instructions.
 		return
 	}
@@ -321,6 +327,18 @@ func instructionsHook(data []byte, copilot bool, out io.Writer) {
 		// GitHub Copilot CLI drops the output of its other hooks.
 		return
 	}
+	// The session may have been renamed since anybody looked. Its teams follow it only now.
+	// A screen that does not answer must not hold up the prompt.
+	noted := make(chan struct{})
+	go func() {
+		defer close(noted)
+		noteSessions()
+	}()
+	select {
+	case <-noted:
+	case <-time.After(2 * time.Second):
+	}
+	session := ownSession()
 	teams, err := loadTeams()
 	if err != nil {
 		state.LogError("", "hook instructions: "+err.Error())
@@ -331,7 +349,7 @@ func instructionsHook(data []byte, copilot bool, out io.Writer) {
 		state.LogError("", "hook instructions: "+err.Error())
 		return
 	}
-	text, err := store.DeliverInstructions(teams, session, p.SessionID, at)
+	text, err := store.DeliverInstructions(teams, session, sty, p.SessionID, at)
 	if err != nil {
 		state.LogError("", "hook instructions: "+err.Error())
 		return

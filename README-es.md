@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1151,6 +1151,12 @@ Una sesión que renombras mientras se ejecuta (`screen -S api-gateway -X session
 en sus equipos: switchboard la reconoce por el PID que precede a su nombre y anota el nuevo nombre en
 el equipo. También conserva su estado, su historial y sus mensajes.
 
+Los agentes también lo saben. Mediante sus hooks, switchboard comunica a cada miembro el nombre de su
+sesión y sus equipos en cada inicio, y de nuevo con el siguiente prompt después de que renombres la
+sesión o un equipo, o cambies los miembros. Así, un agente cuyo entorno (`$STY`) aún contiene el
+nombre antiguo sabe que está obsoleto. GitHub Copilot CLI solo lo recibe al iniciar una sesión;
+`list_agents` da a cualquier agente los nombres actuales.
+
 Cada equipo tiene su propio color, que se muestra tanto como fondo tras su nombre en el listado de
 `switchboard team` como en forma de carril junto a sus miembros en la lista de sesiones de la
 vista general:
@@ -1227,7 +1233,7 @@ entorno de screen y ofrece estas herramientas:
 
 | Herramienta | Qué hace |
 |---|---|
-| `list_agents` | los colegas de los equipos del agente, con estado, mensaje o pregunta actual y directorio |
+| `list_agents` | la sesión y los equipos del propio agente, y los colegas de esos equipos, con estado, mensaje o pregunta actual y directorio |
 | `read_screen`, `read_history` | lo que un colega muestra y lo que hizo |
 | `send_message` | un mensaje, opcionalmente con archivos y como respuesta a un mensaje |
 | `read_inbox` | los mensajes que han llegado |

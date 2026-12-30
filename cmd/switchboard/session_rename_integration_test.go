@@ -64,6 +64,26 @@ func TestRenamedSession(t *testing.T) {
 	as := func(n string) { t.Setenv("STY", ids[n]) }
 
 	must(t, "team", "create", "shop", "api", "web")
+
+	// The agent learns of a rename with its next prompt, although nothing else looked meanwhile.
+	as("api")
+	told := func(want ...string) {
+		t.Helper()
+		got := ask(t, event("UserPromptSubmit", "agent", ""))
+		for _, w := range want {
+			if absent, ok := strings.CutPrefix(w, "!"); ok == strings.Contains(got, strings.TrimPrefix(w, "!")) {
+				t.Errorf("%q in or missing from %q", absent, got)
+			}
+		}
+	}
+	told(`session "api"`, `the team "shop"`, "!outdated")
+	renamed := rename("api", "backend")
+	told(`session "backend" (ID `+renamed+`)`, `the team "shop"`, `"api" is outdated`, "$STY still says "+ids["api"])
+	told("!backend")
+	rename("api", "core")
+	told(`session "core"`, `"backend" and "api" are outdated`)
+	rename("api", "api")
+	told(`session "api"`, `"core" is outdated`, "!$STY")
 	attachment := filepath.Join(t.TempDir(), "api.yaml")
 	os.WriteFile(attachment, []byte("openapi: 3.1.0"), 0o644)
 	as("api")
@@ -165,7 +185,8 @@ func TestRenamedSession(t *testing.T) {
 			t.Errorf("send_message %s: %q, %v", args, out, err)
 		}
 	}
-	if out, err := call("list_agents", `{}`); err != nil || !strings.Contains(out, "in session "+ids["web"]) || !strings.Contains(out, api) {
+	if out, err := call("list_agents", `{}`); err != nil || !strings.Contains(out, "in session "+ids["web"]) ||
+		!strings.Contains(out, "Your teams: shop.") || !strings.Contains(out, api) {
 		t.Errorf("list_agents: %q, %v", out, err)
 	}
 
