@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1169,6 +1169,12 @@ Eine Session, die du im laufenden Betrieb umbenennst (`screen -S api-gateway -X 
 bleibt in ihren Teams: switchboard erkennt sie an der PID vor ihrem Namen und trägt den neuen Namen
 im Team ein. Auch ihr Status, ihr Verlauf und ihre Nachrichten bleiben ihr erhalten.
 
+Auch die Agenten wissen davon. Über ihre Hooks teilt switchboard jedem Mitglied bei jedem Start den
+Namen seiner Session und seine Teams mit, und erneut mit dem nächsten Prompt, nachdem du die Session
+oder ein Team umbenannt oder die Mitglieder geändert hast. Ein Agent, in dessen Umgebung (`$STY`) noch
+der alte Name steht, weiß dadurch, dass dieser veraltet ist. GitHub Copilot CLI erfährt es nur beim
+Start einer Session; die aktuellen Namen liefert `list_agents` jedem Agenten.
+
 Jedes Team bekommt seine eigene Farbe, die sowohl als Hintergrund hinter seinem Namen in der
 Auflistung von `switchboard team` erscheint als auch als Spur neben seinen Mitgliedern in der
 Sitzungsliste der Übersicht:
@@ -1244,7 +1250,7 @@ der Umgebung von screen und bietet diese Tools an:
 
 | Tool | Was es tut |
 |---|---|
-| `list_agents` | die Kollegen in den Teams des Agenten, mit Status, aktueller Meldung oder Frage und Verzeichnis |
+| `list_agents` | die eigene Session und die Teams des Agenten sowie die Kollegen darin, mit Status, aktueller Meldung oder Frage und Verzeichnis |
 | `read_screen`, `read_history` | was ein Kollege anzeigt und getan hat |
 | `send_message` | eine Nachricht, optional mit Dateien und als Antwort auf eine Nachricht |
 | `read_inbox` | die eingegangenen Nachrichten |

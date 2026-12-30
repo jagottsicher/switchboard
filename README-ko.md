@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1013,6 +1013,12 @@ switchboard team delete store                      # the whole team, with its in
 switchboard는 이름 앞의 PID로 세션을 알아보고 새 이름을 팀에 기록합니다. 상태, 기록, 메시지도 그대로
 유지됩니다.
 
+에이전트도 이를 알고 있습니다. switchboard는 훅을 통해 시작할 때마다 각 구성원에게 자신의 세션 이름과
+소속 팀을 알려 주고, 세션이나 팀의 이름을 바꾸거나 구성원을 변경한 뒤에는 다음 프롬프트와 함께 다시
+알려 줍니다. 따라서 환경 변수(`$STY`)에 이전 이름이 남아 있는 에이전트도 그 이름이 더 이상 유효하지
+않다는 것을 압니다. GitHub Copilot CLI는 세션이 시작될 때만 이를 전달받으며, 모든 에이전트는
+`list_agents`로 현재 이름을 확인할 수 있습니다.
+
 각 팀은 고유한 색을 가지며, `switchboard team` 목록에서는 이름 뒤의 배경으로, 개요 화면의 세션 목록에서는
 구성원 옆의 레인으로 표시됩니다:
 
@@ -1073,7 +1079,7 @@ copilot`을 한 번 더 실행해야 합니다.
 
 | 도구 | 하는 일 |
 |---|---|
-| `list_agents` | 에이전트가 속한 팀의 동료 목록. 상태, 현재 메시지나 질문, 디렉터리 포함 |
+| `list_agents` | 에이전트 자신의 세션과 팀, 그리고 그 팀의 동료 목록. 상태, 현재 메시지나 질문, 디렉터리 포함 |
 | `read_screen`, `read_history` | 동료가 보여 주는 화면과 해 온 일 |
 | `send_message` | 메시지. 선택적으로 파일을 첨부하거나 어떤 메시지에 대한 답으로 보냅니다 |
 | `read_inbox` | 도착한 메시지 |

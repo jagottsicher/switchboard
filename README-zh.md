@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob efbc7b9a50ea65401f62c970437e33456b23bcdd. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -725,6 +725,8 @@ switchboard team delete store                      # the whole team, with its in
 
 在运行中重命名的会话（`screen -S api-gateway -X sessionname gateway`）仍留在其团队中：switchboard 通过名称前面的 PID 识别它，并把新名称写入团队。它的状态、历史和消息也会一并保留。
 
+智能体自己也会知道。switchboard 通过 hooks 在每次启动时告诉每位成员其会话名称和所属团队；在你重命名会话或团队、或更改成员之后，会随下一个提示再次告知。因此，即使智能体的环境变量（`$STY`）中仍是旧名称，它也知道该名称已过时。GitHub Copilot CLI 只在会话启动时获知；任何智能体都可以用 `list_agents` 查询当前名称。
+
 每个团队都有自己的颜色，既会显示为 `switchboard team` 列表中名字后面的背景色，也会显示为总览会话列表中成员旁边的一条轨迹：
 
 ```
@@ -765,7 +767,7 @@ switchboard team instructions clear shop
 
 | 工具 | 作用 |
 |---|---|
-| `list_agents` | 智能体所在团队中的同事，包括状态、当前消息或问题，以及目录 |
+| `list_agents` | 智能体自己的会话和团队，以及团队中的同事，包括状态、当前消息或问题，以及目录 |
 | `read_screen`, `read_history` | 某个同事显示的内容和做过的事 |
 | `send_message` | 一条消息，可附带文件，也可作为对某条消息的回复 |
 | `read_inbox` | 已到达的消息 |
