@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b1b76638b06724300408391e108136428ee7ce95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -539,6 +539,7 @@ pour l'écran. La vue d'ensemble se rafraîchit toutes les deux secondes.
 | `h` | Afficher l'historique de l'agent sélectionné à la place de son écran, et inversement |
 | `m` | Afficher les messages envoyés et reçus par la session sélectionnée, et inversement |
 | `i` | Écrire ou modifier dans votre éditeur les instructions permanentes de l'équipe de la session sélectionnée (voir [Instructions d'équipe](#instructions-déquipe)) |
+| `t` | Afficher les équipes et les modifier : ajouter ou retirer des membres, renommer une équipe (voir [Les équipes dans la vue d'ensemble](#les-équipes-dans-la-vue-densemble)) |
 | `c` | Ouvrir le chat de la session sélectionnée et y écrire, à côté de son écran ou, sur un terminal étroit, à sa place (voir [Chat](#chat)) |
 | `C` | Ouvrir le chat directement avec une personne ; `tab` choisit la personne |
 | `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte d'une session sélectionnée délibérément, ou localement si aucune ne l'a été (par exemple juste après un redémarrage, quand seules des sessions distantes restaurées figurent dans la liste) ; `tab` complète le répertoire |
@@ -1210,6 +1211,29 @@ quatre équipes obtiennent chacune leur propre voie à la fois ; une équipe au-
 continue de marquer ses lignes, avec un simple `+` à la place d'une voie. `overview.group_by_host`
 garde son propre ordre et ne fait que dessiner les voies, sans regroupement. `teams.toml` est relu
 à chaque sondage, de sorte qu'un changement apparaît sans redémarrer la vue d'ensemble.
+
+### Les équipes dans la vue d'ensemble
+
+Sous son titre, la vue d'ensemble nomme toutes les équipes, chacune dans la couleur de sa ligne, et le
+titre de la vue de la session nomme les équipes de la session sélectionnée. `t` ouvre les équipes dans
+la partie inférieure :
+
+```
+── team  shop  1/2 · 2 of 4 sessions · members see each other and talk ──────────────
+› [x] 41207.api-gateway
+  [ ] 41533.checkout                 in ops
+  [x] 41988.monitor                  via mon*
+  [ ] 42310.web-shop
+  [x] mon*                           pattern, matches 1 of the sessions above
+── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+```
+
+`←` et `→` passent d'une équipe à l'autre, et `space` ajoute la session marquée à l'équipe ou l'en
+retire. `r` renomme l'équipe, qui garde ses membres, ses instructions et sa couleur, et `i` ouvre ses
+instructions. Si une session appartient à l'équipe par un motif, c'est indiqué ; pour l'en retirer,
+supprimez le motif sur sa propre ligne, ce qui retire aussi les autres sessions qu'il couvre. Un motif
+que vous venez de supprimer reste visible jusqu'à la fermeture des équipes, si bien que `space` le
+rétablit. Les équipes se créent et se suppriment avec `switchboard team`.
 
 ### Instructions d'équipe
 

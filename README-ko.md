@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b1b76638b06724300408391e108136428ee7ce95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -465,6 +465,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
 | `i` | 선택한 세션이 속한 팀의 상시 지침을 편집기에서 작성하거나 변경합니다([팀 지침](#팀-지침) 참고) |
+| `t` | 팀을 표시하고 변경합니다: 구성원 추가 또는 제거, 팀 이름 변경([개요의 팀](#개요의-팀) 참고) |
 | `c` | 선택한 세션의 채팅을 열어 글을 씁니다. 화면 옆에, 좁은 터미널에서는 화면 대신 표시됩니다([채팅](#채팅) 참고) |
 | `C` | 한 사람과의 일대일 채팅을 엽니다. `tab`으로 상대를 고릅니다 |
 | `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면, 일부러 이동해 선택한 세션의 호스트에서 시작됩니다. 그렇게 선택한 세션이 없으면 로컬에서 시작됩니다(예: 재시작 직후 복원된 원격 세션만 목록에 있을 때). `tab`은 디렉터리를 자동 완성합니다 |
@@ -1040,6 +1041,27 @@ switchboard는 이름 앞의 PID로 세션을 알아보고 새 이름을 팀에 
 최대 4개의 팀까지 동시에 자신만의 레인을 가질 수 있으며, 그 이상인 팀은 레인 대신 단순한 `+` 표시로 해당
 행을 표시합니다. `overview.group_by_host`는 자신의 순서를 유지하며 레인만 그릴 뿐 재그룹화하지 않습니다.
 `teams.toml`은 폴링할 때마다 다시 읽히므로, 변경 사항은 개요 화면을 재시작하지 않아도 바로 나타납니다.
+
+### 개요의 팀
+
+개요는 제목 아래에 모든 팀의 이름을 각 레인의 색으로 표시하며, 세션 보기의 제목에는 선택한 세션의 팀이
+표시됩니다. `t`를 누르면 아래쪽에 팀이 열립니다.
+
+```
+── team  shop  1/2 · 2 of 4 sessions · members see each other and talk ──────────────
+› [x] 41207.api-gateway
+  [ ] 41533.checkout                 in ops
+  [x] 41988.monitor                  via mon*
+  [ ] 42310.web-shop
+  [x] mon*                           pattern, matches 1 of the sessions above
+── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+```
+
+`←`와 `→`로 팀을 전환하고, `space`로 표시된 세션을 팀에 추가하거나 제거합니다. `r`은 팀의 이름을 바꾸며
+구성원, 지침, 색은 그대로 유지됩니다. `i`는 팀의 지침을 엽니다. 패턴을 통해 팀에 속한 세션에는 그 사실이
+표시됩니다. 이런 세션을 빼려면 패턴 자체의 행에서 패턴을 제거하세요. 그러면 그 패턴에 해당하는 다른 세션도
+함께 빠집니다. 방금 제거한 패턴은 팀 보기를 닫을 때까지 남아 있으므로 `space`로 되돌릴 수 있습니다. 팀을
+만들고 삭제하는 일은 `switchboard team`으로 합니다.
 
 ### 팀 지침
 

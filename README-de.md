@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 033715bce65d1bc7b3991f6b67b3781a8fe30e8b. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob b1b76638b06724300408391e108136428ee7ce95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -527,6 +527,7 @@ gibt; der Rest bleibt für den Bildschirm frei. Die Übersicht aktualisiert sich
 | `h` | Statt des Bildschirms den Verlauf des ausgewählten Agenten zeigen, und zurück |
 | `m` | Die Nachrichten zeigen, die die ausgewählte Session gesendet und empfangen hat, und zurück |
 | `i` | Die dauerhaften Anweisungen für das Team der ausgewählten Session im Editor schreiben oder ändern (siehe [Team-Anweisungen](#team-anweisungen)) |
+| `t` | Die Teams anzeigen und ändern: Mitglieder hinzufügen oder entfernen, ein Team umbenennen (siehe [Teams in der Übersicht](#teams-in-der-übersicht)) |
 | `c` | Den Chat der ausgewählten Session öffnen und darin schreiben, neben ihrem Bildschirm oder, bei einem schmalen Terminal, an seiner Stelle (siehe [Chat](#chat)) |
 | `C` | Den Chat direkt mit einer Person öffnen; `tab` wählt die Person |
 | `n` | Einen neuen Agenten starten: sein Verzeichnis eingeben, dann seinen Befehl wählen oder bearbeiten, und er startet auf dem Host einer bewusst ausgewählten Session, oder lokal, wenn keine bewusst ausgewählt wurde (etwa direkt nach einem Neustart, wenn nur wiederhergestellte entfernte Sessions in der Liste stehen); `tab` vervollständigt das Verzeichnis |
@@ -1200,6 +1201,28 @@ markiert seine Zeilen trotzdem, mit einem schlichten `+` statt einer Spur.
 `overview.group_by_host` behält seine eigene Reihenfolge und zeichnet nur die Spuren, ohne
 umzugruppieren. `teams.toml` wird bei jedem Poll neu gelesen, so dass eine Änderung ohne Neustart
 der Übersicht sichtbar wird.
+
+### Teams in der Übersicht
+
+Unter ihrem Titel nennt die Übersicht alle Teams, jedes in der Farbe seiner Linie, und der Titel der
+Session-Ansicht nennt die Teams der ausgewählten Session. `t` öffnet die Teams im unteren Teil:
+
+```
+── team  shop  1/2 · 2 of 4 sessions · members see each other and talk ──────────────
+› [x] 41207.api-gateway
+  [ ] 41533.checkout                 in ops
+  [x] 41988.monitor                  via mon*
+  [ ] 42310.web-shop
+  [x] mon*                           pattern, matches 1 of the sessions above
+── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+```
+
+`←` und `→` wechseln zwischen den Teams, und `space` nimmt die markierte Session ins Team auf oder
+wieder heraus. `r` benennt das Team um, das dabei Mitglieder, Anweisungen und Farbe behält, und `i`
+öffnet seine Anweisungen. Gehört eine Session über ein Muster zum Team, steht das dabei; um sie
+herauszunehmen, entferne das Muster in seiner eigenen Zeile, womit auch die anderen Sessions
+herausfallen, die es abdeckt. Ein gerade entferntes Muster bleibt sichtbar, bis du die Teams
+schließt, sodass `space` es zurückholt. Angelegt und gelöscht werden Teams mit `switchboard team`.
 
 ### Team-Anweisungen
 

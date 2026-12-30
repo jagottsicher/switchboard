@@ -45,8 +45,10 @@ const (
 	modeStartProxy
 	modeAnswerText
 	modeRestore
-	modeTeam // choosing the team whose instructions to edit
-	modeChat // the chat input has the keys
+	modeTeam       // choosing the team whose instructions to edit
+	modeChat       // the chat input has the keys
+	modeTeams      // the teams pane has the keys, see teams.go
+	modeTeamRename // typing the new name of the team in the teams pane
 )
 
 // answerState is a dialog being answered: the choice the user pressed, and the dialog as read
@@ -162,6 +164,11 @@ type Model struct {
 	// editTeams are the teams of the selected session while i asks for one, editTeam the chosen.
 	editTeams []string
 	editTeam  int
+	// teamsErr is why teams could not be read. teamsSeq counts the edits of the teams made here,
+	// so that teams read before an edit are not shown after it.
+	teamsErr  error
+	teamsSeq  int
+	teamsPane teamsPane
 
 	reg   registry // the hosts this overview reaches
 	guest *Guest   // set in the overview of a guest of the SSH server
