@@ -550,7 +550,7 @@ func (m Model) footer() string {
 		return m.restoreFooter()
 	case modeTeam:
 		return m.teamFooter()
-	case modeTeams, modeTeamRename:
+	case modeTeams, modeTeamName, modeTeamDelete:
 		return m.teamsFooter()
 	}
 	access := guests.Attach
@@ -586,7 +586,7 @@ func (m Model) footer() string {
 	if ok && m.guest == nil && len(m.teamsOf(s)) > 0 {
 		keys = append(keys, [2]string{"i", "instruct team"})
 	}
-	if m.guest == nil && m.teams != nil && len(m.teams.Teams) > 0 {
+	if m.guest == nil {
 		keys = append(keys, [2]string{"t", "teams"})
 	}
 	if m.chatOn() {

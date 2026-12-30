@@ -495,7 +495,7 @@ screen. The overview refreshes every two seconds.
 | `h` | Show the history of the selected agent instead of its screen, and back |
 | `m` | Show the messages the selected session sent and received, and back |
 | `i` | Write or change the standing instructions of the selected session's team in your editor (see [Team instructions](#team-instructions)) |
-| `t` | Show the teams and change them: add or remove members, rename a team (see [Teams in the overview](#teams-in-the-overview)) |
+| `t` | Show the teams and change them: add or remove members, create, rename, recolor or delete a team (see [Teams in the overview](#teams-in-the-overview)) |
 | `c` | Open the chat of the selected session and write in it, beside its screen or, on a narrow terminal, in its place (see [Chat](#chat)) |
 | `C` | Open the chat with one person directly; `tab` picks the person |
 | `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of a session moved to on purpose, or locally when none was (for instance right after a restart, with only restored remote sessions in the list); `tab` completes the directory |
@@ -1142,15 +1142,18 @@ session view names the teams of the selected session. `t` opens the teams in the
   [x] 41988.monitor                  via mon*
   [ ] 42310.web-shop
   [x] mon*                           pattern, matches 1 of the sessions above
-── ←→ team  space add/remove  r rename  i instructions  esc close ───────────────────
+── ←→ team  space add/remove  n new  r rename  c color  d delete  i instructions  esc close ──
 ```
 
 `←` and `→` switch between the teams and `space` adds the marked session to the team or takes it out.
 `r` renames the team, which keeps its members, instructions and color, and `i` opens its
 instructions. A session that belongs to the team through a pattern says so; to take it out, remove
 the pattern in its own row, which also takes out the other sessions it covers. A pattern you just
-removed stays in view until you close the teams, so that `space` brings it back. New teams are
-created, and teams deleted, with `switchboard team`.
+removed stays in view until you close the teams, so that `space` brings it back. `n` creates
+a team, which starts empty and with the default instructions, and `d` deletes one with its
+instructions, after confirming with `y`; the sessions keep running. `c` gives the team the next color
+and `C` the previous one. What members may do, and whether messages wake them, is set with
+`switchboard team add`.
 
 ### Team instructions
 
