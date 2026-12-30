@@ -1121,6 +1121,10 @@ lane next to its members in the overview's session list:
 A team keeps its color, also when you rename it or when other teams come and go. The colors are
 kept in `~/.config/switchboard/team-colors.toml`, where you can choose others.
 
+There are 16 colors: `yellow`, `blue`, `green`, `pink`, `cyan`, `ochre`, `white`, `violet`, `emerald`,
+`magenta`, `rose`, `mint`, `peach`, `gray`, `steel`, `brick`. New teams get the
+first seven first, which are easy to tell apart even with a red-green color deficiency.
+
 Sessions that share a team stay next to each other, as an exception to the usual rank-then-age
 order: the block takes the position of its best-ranked member, so a waiting session, or one just
 attached to and detached from by hand, pulls its idle teammates up with it. Teams that share a

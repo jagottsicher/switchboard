@@ -11,10 +11,12 @@ import (
 	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
-// palette are colors that nobody should mix up, not even in a lane one character wide or with a
-// red-green color deficiency; TestPaletteIsDistinct measures it. So there are only seven of them,
-// one per hue plus the neutral one, and no second blue, violet or turquoise. None is close to the
-// orange and red that the overview uses for what needs attention.
+// palette are the colors of the teams. The first seven, one per hue plus the neutral one, nobody
+// should mix up, not even in a lane one character wide or with a red-green color deficiency. Teams
+// get them first. The other nine lie between them, as far apart as sixteen colors can be while
+// each still has a name of its own; with a color deficiency, some of them look alike. None is the
+// orange or red that the overview uses for what needs attention. TestPaletteIsDistinct measures
+// all of this.
 //
 // Each pair reads clearly on a dark terminal, with the Dark value, and on a light one, with the
 // Light value; lipgloss tells the two cases apart on its own. A light background leaves no
@@ -30,6 +32,16 @@ var palette = []lipgloss.AdaptiveColor{
 	{Light: "#0087FF", Dark: "#00D7FF"}, // azure, cyan
 	{Light: "#AF8700", Dark: "#AF8700"}, // ochre
 	{Light: "#000000", Dark: "#FFFFFF"}, // black, white
+
+	{Light: "#875FD7", Dark: "#D787FF"}, // violet
+	{Light: "#008787", Dark: "#00AF5F"}, // teal, emerald
+	{Light: "#D75FD7", Dark: "#D700D7"}, // magenta
+	{Light: "#AF5F5F", Dark: "#FFAFD7"}, // dusky rose, rose
+	{Light: "#00005F", Dark: "#87FFD7"}, // navy, mint
+	{Light: "#875F00", Dark: "#FFD7AF"}, // brown, peach
+	{Light: "#4E4E4E", Dark: "#808080"}, // gray
+	{Light: "#5F5F87", Dark: "#87AFAF"}, // steel
+	{Light: "#5F0000", Dark: "#D78787"}, // maroon, brick
 }
 
 // badgeText is the foreground for a name painted on its team color: white on the deep Light

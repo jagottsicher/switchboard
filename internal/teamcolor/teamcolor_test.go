@@ -2,6 +2,7 @@ package teamcolor
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -92,23 +93,61 @@ func oklab(t *testing.T, hex string, vision matrix) vec {
 	return matrix{{0.2104542553, 0.7936177850, -0.0040720468}, {1.9779984951, -2.4285922050, 0.4505937099}, {0.0259040371, 0.7827717662, -0.8086757660}}.mul(lms)
 }
 
+func distance(t *testing.T, a, b string, vision matrix) float64 {
+	t.Helper()
+	x, y := oklab(t, a, vision), oklab(t, b, vision)
+	return math.Hypot(math.Hypot(x[0]-y[0], x[1]-y[1]), x[2]-y[2])
+}
+
 func TestPaletteIsDistinct(t *testing.T) {
+	if len(palette) != 16 || len(palette) != len(talk.ColorNames) {
+		t.Fatalf("%d colors with %d names", len(palette), len(talk.ColorNames))
+	}
 	for name, vision := range visions {
 		// The violet and the indigo that were once mixed up were 0.05 apart, and 0.01 with
 		// protanopia or deuteranopia.
-		want := 0.20
+		first, all := 0.20, 0.099
 		if name != "normal" {
-			want = 0.11
+			first, all = 0.11, 0.04
 		}
 		for i, a := range palette {
 			for _, b := range palette[:i] {
+				want := all
+				if i < 7 {
+					want = first
+				}
 				for _, pair := range [][2]string{{a.Light, b.Light}, {a.Dark, b.Dark}} {
-					x, y := oklab(t, pair[0], vision), oklab(t, pair[1], vision)
-					if d := math.Hypot(math.Hypot(x[0]-y[0], x[1]-y[1]), x[2]-y[2]); d < want {
-						t.Errorf("%s: %s and %s are only %.3f apart, want %.2f", name, pair[0], pair[1], d, want)
+					if d := distance(t, pair[0], pair[1], vision); d < want {
+						t.Errorf("%s: %s and %s are only %.3f apart, want %.3f", name, pair[0], pair[1], d, want)
 					}
 				}
 			}
+		}
+	}
+	for _, c := range palette {
+		for _, hex := range []string{c.Light, c.Dark} {
+			for _, alert := range []string{"#FF8700", "#FF0000", "#CD0000"} {
+				if d := distance(t, hex, alert, visions["normal"]); d < 0.099 {
+					t.Errorf("%s is only %.3f from the alert color %s", hex, d, alert)
+				}
+			}
+		}
+	}
+}
+
+func TestFirstColorsAreGivenFirst(t *testing.T) {
+	var teams []talk.Team
+	for i := range len(palette) {
+		teams = append(teams, talk.Team{Name: "team-" + strconv.Itoa(i)})
+		used := map[string]bool{}
+		for _, c := range (&talk.Teams{Teams: teams}).Colors() {
+			used[c] = true
+			if n := slices.Index(talk.ColorNames, c); len(teams) <= 7 && n >= 7 {
+				t.Errorf("%d teams, and one is %s", len(teams), c)
+			}
+		}
+		if len(used) != len(teams) {
+			t.Errorf("%d teams share %d colors", len(teams), len(used))
 		}
 	}
 }
