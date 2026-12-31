@@ -37,7 +37,7 @@ func newAnswerCmd() *cobra.Command {
 			}
 			defer h.Close()
 			if s.State == screen.StateDead {
-				return fmt.Errorf("%s is dead; screen -wipe removes it", s.ID)
+				return fmt.Errorf("%s %s", s.ID, s.Wipe())
 			}
 			d, err := h.ReadDialog(s.ID, window)
 			if err != nil {

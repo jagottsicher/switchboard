@@ -1,6 +1,7 @@
 package talk
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"slices"
@@ -10,20 +11,23 @@ import (
 	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
-// listSessions lists the screen sessions, and lets the teams follow those that were renamed.
+// listSessions lists the sessions, and lets the teams follow those that were renamed. With
+// mux.ErrIncomplete, it returns those it knows.
 func listSessions() ([]screen.Session, error) {
-	list, err := mux.List()
-	if err != nil {
-		return nil, err
+	tmux.Tidy()
+	list, incomplete := mux.List()
+	if incomplete != nil && !errors.Is(incomplete, mux.ErrIncomplete) {
+		return nil, incomplete
 	}
 	if dir, err := state.DefaultDir(); err == nil {
 		if err := FollowRenames(dir, list, mux.List); err != nil {
 			state.LogError(dir, err.Error())
 		}
 	}
-	return list, nil
+	return list, incomplete
 }
 
 // FollowRenames records the sessions in list, which relist just returned, in the state directory
@@ -40,6 +44,9 @@ func FollowRenames(dir string, list []screen.Session, relist func() ([]screen.Se
 	}
 	err := state.SyncSessions(dir, ids(list), func() ([]string, error) {
 		list, err := relist()
+		if errors.Is(err, mux.ErrIncomplete) {
+			err = nil // what is missing is forgotten only when its process is gone
+		}
 		return ids(list), err
 	}, func(renames []state.Rename, running []string) error { return followRenames(dir, renames, running) })
 	if err != nil {

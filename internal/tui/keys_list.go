@@ -243,7 +243,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if s.State == screen.StateDead {
-			m.setStatus(s.Key()+" is dead; screen -wipe removes it.", true)
+			m.setStatus(s.Key()+" "+s.Wipe()+".", true)
 			return m, nil
 		}
 		if !m.allowed(s, guests.Send) {
@@ -265,7 +265,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if s.State == screen.StateDead {
-			m.setStatus(s.Key()+" is dead; screen -wipe removes it.", true)
+			m.setStatus(s.Key()+" "+s.Wipe()+".", true)
 			return m, nil
 		}
 		if !m.allowed(s, guests.Send) {
@@ -433,7 +433,7 @@ func (m Model) scrollPeek(n int) (tea.Model, tea.Cmd) {
 func (m Model) canAttach(s sessions.Info) error {
 	switch {
 	case s.State == screen.StateDead:
-		return fmt.Errorf("%s is dead; screen -wipe removes it", s.Key())
+		return fmt.Errorf("%s %s", s.Key(), s.Wipe())
 	case m.isSelf(s):
 		return errors.New("this is the session switchboard runs in; attaching to it would loop")
 	}

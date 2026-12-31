@@ -22,6 +22,9 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
 	"time"
 	"unicode/utf8"
 
@@ -37,6 +40,9 @@ const Backend = "tmux"
 const (
 	option       = "@switchboard"
 	suffixOption = "@switchboard-suffix"
+	// homeOption holds the window in which the pane got its name, and what the window was called
+	// then: only a rename of that window renames the agent, not a move into another one.
+	homeOption = "@switchboard-window"
 )
 
 // OtherNames returns the names that sessions outside tmux have. Package mux sets it.
@@ -45,8 +51,19 @@ var OtherNames = func() []string { return nil }
 // viewPrefix starts the names of the sessions that Attach makes for a view of its own.
 const viewPrefix = "switchboard-view-"
 
-// timeout bounds every call of tmux that is not an attach.
-var timeout = 10 * time.Second
+// timeout bounds every call of tmux that is not an attach, listTimeout the one that lists the panes
+// of a server: the overview waits for it.
+var (
+	timeout     = 10 * time.Second
+	listTimeout = 2 * time.Second
+)
+
+// ErrNoAnswer says that a server of tmux hangs, so that nothing is known about its panes.
+var ErrNoAnswer = errors.New("tmux did not answer")
+
+// silent holds the servers that did not answer lately and when to ask them again, so that each
+// look at the panes does not wait for them anew.
+var silent sync.Map
 
 // ErrNotInstalled reports that the tmux binary was not found.
 var ErrNotInstalled = errors.New("tmux is not installed or not in PATH")
@@ -66,7 +83,11 @@ var run = func(socket, stdin string, args ...string) (string, error) {
 	if err != nil {
 		return "", ErrNotInstalled
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	limit := timeout
+	if args[0] == "list-panes" {
+		limit = listTimeout
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	// Without -u and a UTF-8 locale, as over ssh or in cron, tmux prints "_" for tabs and umlauts.
 	cmd := exec.CommandContext(ctx, path, append([]string{"-u", "-S", socket}, args...)...)
@@ -76,7 +97,7 @@ var run = func(socket, stdin string, args ...string) (string, error) {
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {
-			return "", fmt.Errorf("tmux did not answer within %s", timeout)
+			return "", fmt.Errorf("%w within %s", ErrNoAnswer, limit)
 		}
 		return "", fmt.Errorf("tmux %s: %w: %s", args[0], err, strings.TrimSpace(errOut.String()))
 	}
@@ -90,6 +111,7 @@ type Pane struct {
 	PID             int
 	Mark            string // the name it is marked with, or "" for a pane without an agent
 	Suffix          string
+	Home            string // the value of homeOption
 	WindowName      string
 	AutoName        bool // tmux names the window after what runs in it
 	Dir, Command    string
@@ -102,7 +124,7 @@ type Pane struct {
 
 var fields = []string{"pane_id", "session_id", "window_id", "pane_pid", option, "window_name", "automatic-rename",
 	"pane_current_path", "pane_current_command", "session_attached", "window_active", "pane_dead", "pane_in_mode",
-	"pane_synchronized", "pane_width", "pane_height", "session_name", suffixOption}
+	"pane_synchronized", "pane_width", "pane_height", "session_name", suffixOption, homeOption}
 
 func format() string {
 	f := make([]string, len(fields))
@@ -128,7 +150,7 @@ func parse(socket, out string) []Pane {
 		on := func(s string) bool { return s != "" && s != "0" }
 		p := Pane{Socket: socket, ID: f[0], Session: f[1], Window: f[2], PID: pid, Mark: f[4], WindowName: f[5],
 			AutoName: on(f[6]), Dir: f[7], Command: f[8], Attached: on(f[9]) && on(f[10]), Dead: on(f[11]),
-			Copying: on(f[12]), Synchronized: on(f[13]), view: strings.HasPrefix(f[16], viewPrefix), Suffix: f[17]}
+			Copying: on(f[12]), Synchronized: on(f[13]), view: strings.HasPrefix(f[16], viewPrefix), Suffix: f[17], Home: f[18]}
 		p.Cols, _ = strconv.Atoi(f[14])
 		p.Rows, _ = strconv.Atoi(f[15])
 		if i := slices.IndexFunc(panes, func(x Pane) bool { return x.ID == p.ID }); i >= 0 {
@@ -145,21 +167,83 @@ func parse(socket, out string) []Pane {
 	return panes
 }
 
-// Name is the name of the agent in the pane: the one the user gave its window, or the one it is
-// marked with. A window that only has the name of its shell was not named by anybody.
-func (p Pane) Name() string { return p.base() + p.Suffix }
+// Name is the name of the agent in the pane: the one it is marked with, which settle keeps up to
+// date, or for a pane without a mark the one it would get.
+func (p Pane) Name() string {
+	if name := clean(p.Mark); name != "" {
+		return name + p.Suffix
+	}
+	return p.base() + p.Suffix
+}
+
+// named returns the name the user gave the window, or "". A window that only has the name of its
+// shell was not named by anybody.
+func (p Pane) named() string {
+	if p.AutoName || idle[p.WindowName] {
+		return ""
+	}
+	return clean(p.WindowName)
+}
 
 func (p Pane) base() string {
-	if name := clean(p.WindowName); !p.AutoName && name != "" && !idle[p.WindowName] {
-		return name
-	}
-	if name := clean(p.Mark); name != "" {
+	if name := p.named(); name != "" {
 		return name
 	}
 	if name := clean(filepath.Base(p.Dir)); name != "" {
 		return name
 	}
 	return "tmux"
+}
+
+// home is the value of homeOption for a pane that got its name just now.
+func (p Pane) home() string { return p.Window + " " + p.WindowName }
+
+// settle lets the marked panes follow a rename of their windows, and returns those whose options
+// have to change. A pane that was moved in beside others keeps its name: with that of another agent
+// there, it would also get its teams. Alone in a window, the name of that is meant for it. No two
+// panes get the same name.
+func settle(panes []Pane) (changed []int) {
+	taken := map[string]int{}
+	inWindow := map[string]int{}
+	for _, p := range panes {
+		inWindow[p.Socket+" "+p.Window]++
+		if p.Mark != "" && !p.Dead {
+			taken[p.Name()]++
+		}
+	}
+	for i := range panes {
+		p := &panes[i]
+		if p.Mark == "" || p.home() == p.Home {
+			continue
+		}
+		window, _, _ := strings.Cut(p.Home, " ")
+		before := p.Name()
+		// Versions before 0.24.2 set no home; the name of the window counted then.
+		if name := p.named(); name != "" && name != p.Mark && (p.Home == "" || window == p.Window || inWindow[p.Socket+" "+p.Window] == 1) {
+			taken[before]--
+			p.Mark = name
+			if p.Suffix == "" || taken[p.Name()] > 0 {
+				p.Suffix = ""
+				for n := 2; taken[p.Name()] > 0; n++ {
+					p.Suffix = fmt.Sprintf("-%d", n)
+				}
+			}
+			taken[p.Name()]++
+		}
+		p.Home = p.home()
+		changed = append(changed, i)
+	}
+	return changed
+}
+
+// write stores the options of a marked pane.
+func (p Pane) write() error {
+	for _, o := range [][2]string{{suffixOption, p.Suffix}, {homeOption, p.Home}, {option, p.Mark}} {
+		if _, err := run(p.Socket, "", "set-option", "-p", "-t", p.ID, o[0], o[1]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // SessionID is the ID of the pane as a session.
@@ -226,10 +310,13 @@ func resolved(socket string) string {
 }
 
 func defaultSocket() string {
-	dir := os.Getenv("TMUX_TMPDIR")
-	if dir == "" {
-		dir = "/tmp"
+	if dir := os.Getenv("TMUX_TMPDIR"); dir != "" {
+		return socketIn(dir)
 	}
+	return socketIn("/tmp")
+}
+
+func socketIn(dir string) string {
 	return filepath.Join(dir, fmt.Sprintf("tmux-%d", os.Getuid()), "default")
 }
 
@@ -251,7 +338,8 @@ func knownSockets() (sockets []string) {
 // its panes. Sockets that are gone are forgotten.
 func remember(socket string) {
 	known := knownSockets()
-	if socket == resolved(defaultSocket()) || slices.Contains(known, socket) {
+	// The default is that of all processes: $TMUX_TMPDIR may be set only where the agent runs.
+	if socket == resolved(socketIn("/tmp")) || slices.Contains(known, socket) {
 		return
 	}
 	p, err := socketsPath()
@@ -267,17 +355,68 @@ func remember(socket string) {
 	}
 }
 
-// panes lists the panes of all servers. A server that does not answer is left out: its socket may
-// be all that is left of it.
-func panes() []Pane {
-	var out []Pane
+// panes lists the panes of all servers. A server that is gone is left out, as its socket may be all
+// that is left of it. If one hangs, the error is ErrNoAnswer, and the panes are those of the others.
+func panes() ([]Pane, error) {
+	out, _, _, err := look()
+	return out, err
+}
+
+// look is panes, and also returns which of them are to be written, and the views nobody looks at.
+func look() (out []Pane, changed []int, views []view, err error) {
 	for _, socket := range Sockets() {
-		if text, err := run(socket, "", "list-panes", "-a", "-F", format()); err == nil {
+		if until, ok := silent.Load(socket); ok && time.Now().Before(until.(time.Time)) {
+			err = ErrNoAnswer
+			continue
+		}
+		text, lerr := run(socket, "", "list-panes", "-a", "-F", format())
+		switch {
+		case lerr == nil:
+			silent.Delete(socket)
 			out = append(out, parse(socket, text)...)
+			views = append(views, leftViews(socket, text)...)
+		case errors.Is(lerr, ErrNoAnswer):
+			silent.Store(socket, time.Now().Add(5*listTimeout))
+			err = lerr
 		}
 	}
-	return out
+	return out, settle(out), views, err
 }
+
+type view struct{ socket, session string }
+
+// leftViews returns the sessions that attaching made and that stayed although their client is gone,
+// for example because it was killed. One that holds the last link to a pane is not among them: with
+// it, the agent there would end.
+func leftViews(socket, out string) (views []view) {
+	elsewhere := map[string]bool{}
+	seen := map[string]bool{}
+	hold := map[string]bool{}
+	for pass := range 2 {
+		for _, line := range strings.Split(out, "\n") {
+			f := strings.Split(line, "\t")
+			if len(f) != len(fields) {
+				continue
+			}
+			pid, isView := strings.CutPrefix(f[16], viewPrefix)
+			n, err := strconv.Atoi(pid)
+			switch {
+			case !isView || err != nil:
+				elsewhere[f[0]] = true
+			case pass == 1 && f[9] == "0" && !running(n):
+				if !seen[f[16]] {
+					seen[f[16]] = true
+					views = append(views, view{socket, f[16]})
+				}
+				hold[f[16]] = hold[f[16]] || !elsewhere[f[0]]
+			}
+		}
+	}
+	return slices.DeleteFunc(views, func(v view) bool { return hold[v.session] })
+}
+
+// running reports whether process pid exists. Swappable for tests.
+var running = func(pid int) bool { return !errors.Is(syscall.Kill(pid, 0), syscall.ESRCH) }
 
 // mark makes p one of the panes that run agents, under a name that no other session has yet.
 func mark(p Pane) (Pane, error) {
@@ -285,7 +424,8 @@ func mark(p Pane) (Pane, error) {
 	for _, name := range OtherNames() {
 		taken[name] = true
 	}
-	for _, x := range panes() {
+	all, _ := panes()
+	for _, x := range all {
 		if x.PID == p.PID && x.Mark != "" {
 			return x, nil // somebody else was faster
 		}
@@ -298,29 +438,40 @@ func mark(p Pane) (Pane, error) {
 	for i := 2; taken[p.Name()]; i++ {
 		p.Suffix = fmt.Sprintf("-%d", i)
 	}
-	p.Mark = base
-	if _, err := run(p.Socket, "", "set-option", "-p", "-t", p.ID, suffixOption, p.Suffix); err != nil {
-		return p, err
-	}
-	_, err := run(p.Socket, "", "set-option", "-p", "-t", p.ID, option, p.Mark)
-	return p, err
+	p.Mark, p.Home = base, p.home()
+	return p, p.write()
 }
 
-// List returns the panes that run agents.
-func List() []screen.Session {
+// List returns the panes that run agents. If a server hangs, the error is ErrNoAnswer, and the
+// panes are those of the others. It only reads, see Tidy.
+func List() ([]screen.Session, error) {
+	all, err := panes()
 	var out []screen.Session
-	for _, p := range panes() {
+	for _, p := range all {
 		if p.Mark != "" {
 			out = append(out, p.session())
 		}
 	}
-	return out
+	return out, err
+}
+
+// Tidy stores the names of the panes whose windows were renamed or that moved, and closes the views
+// that stayed behind. What cannot be done now is done the next time.
+func Tidy() {
+	all, changed, views, _ := look()
+	for _, i := range changed {
+		_ = all[i].write()
+	}
+	for _, v := range views {
+		_, _ = run(v.socket, "", "kill-session", "-t", "="+v.session)
+	}
 }
 
 // Discover marks the panes that are not marked yet and in which isAgent recognizes an agent by the
 // visible lines.
 func Discover(isAgent func(lines []string) bool) {
-	for _, p := range panes() {
+	all, _ := panes()
+	for _, p := range all {
 		if p.Mark != "" || p.Dead || idle[p.Command] {
 			continue
 		}
@@ -339,7 +490,9 @@ func Own(socket, id string, claim bool) string {
 	if err != nil {
 		return ""
 	}
-	for _, p := range parse(socket, text) {
+	all := parse(socket, text)
+	settle(all)
+	for _, p := range all {
 		if p.ID != id {
 			continue
 		}
@@ -366,7 +519,8 @@ func PID(socket, id string) string {
 // Find returns the pane of the session id, which may still have the name it had before a rename.
 func Find(id string) (Pane, bool) {
 	pid, _, _ := strings.Cut(id, ".")
-	for _, p := range panes() {
+	all, _ := panes()
+	for _, p := range all {
 		if p.Mark != "" && strconv.Itoa(p.PID) == pid {
 			return p, true
 		}
@@ -411,6 +565,8 @@ func (p Pane) Free() error {
 	return nil
 }
 
+var buffers atomic.Int64
+
 // Type types text into the pane, and presses Enter after pause if enter is set.
 func (p Pane) Type(text string, enter bool, pause func()) error {
 	if err := p.Free(); err != nil {
@@ -420,7 +576,8 @@ func (p Pane) Type(text string, enter bool, pause func()) error {
 		if s == "" {
 			return nil
 		}
-		buffer := fmt.Sprintf("switchboard-%d", os.Getpid())
+		// One of its own for each text: others may be typing into other panes at the same time.
+		buffer := fmt.Sprintf("switchboard-%d-%d", os.Getpid(), buffers.Add(1))
 		if _, err := run(p.Socket, s, "load-buffer", "-b", buffer, "-"); err != nil {
 			return err
 		}
@@ -429,6 +586,9 @@ func (p Pane) Type(text string, enter bool, pause func()) error {
 			args = append(args, "-p") // as one paste, if the program knows those
 		}
 		_, err := run(p.Socket, "", args...)
+		if err != nil {
+			_, _ = run(p.Socket, "", "delete-buffer", "-b", buffer)
+		}
 		return err
 	}
 	at := 0
@@ -459,12 +619,22 @@ func (p Pane) Type(text string, enter bool, pause func()) error {
 }
 
 // attachScript shows the pane $4 in window $3 of session $2 of the server at $1. Inside that
-// server, it switches the client there. Elsewhere it attaches to a session of its own in the same
+// server, it switches the client there, and names the key that leads back: that depends on whether
+// the pane is in the same window or session. Elsewhere it attaches to a session of its own in the same
 // group: attached to $2 itself, it would switch everybody else who looks at it to the window, and
 // shrink the windows they look at to the size of this terminal. That session goes when the client
 // does: the option is for a lost connection. It names its session, because the client may be gone
 // again by then, and tmux would set it for the session of somebody else.
-const attachScript = `if [ -n "$TMUX" ] && [ "${TMUX%%,*}" -ef "$1" ]; then exec tmux -S "$1" switch-client -t "$4"; fi
+const attachScript = `if [ -n "$TMUX" ] && [ "${TMUX%%,*}" -ef "$1" ]; then
+	at() { tmux -S "$1" display-message -p -t "$2" "$3"; }
+	key=L
+	[ "$(at "$1" "$TMUX_PANE" "#{session_id}")" = "$(at "$1" "$4" "#{session_id}")" ] && key=l
+	[ "$(at "$1" "$TMUX_PANE" "#{window_id}")" = "$(at "$1" "$4" "#{window_id}")" ] && key=";"
+	tmux -S "$1" switch-client -t "$4" || exit
+	msg="$(tmux -S "$1" show-options -gv prefix) $key leads back to switchboard"
+	tmux -S "$1" display-message -d 5000 "$msg" 2>/dev/null || tmux -S "$1" display-message "$msg"
+	exit 0
+fi
 unset TMUX TMUX_PANE
 v=` + viewPrefix + `$$
 tmux -S "$1" new-session -d -t "$2" -s "$v" || exit

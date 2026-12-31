@@ -48,7 +48,8 @@ func TestNames(t *testing.T) {
 		p    Pane
 		want string
 	}{
-		{Pane{WindowName: "shop", Mark: "x"}, "shop"},
+		{Pane{WindowName: "shop"}, "shop"},
+		{Pane{WindowName: "shop", Mark: "x"}, "x"}, // see TestSettle
 		{Pane{WindowName: "claude", AutoName: true, Mark: "api"}, "api"},
 		{Pane{WindowName: "zsh", Dir: "/src/web.shop"}, "web-shop"}, // automatic-rename is off for all windows
 		{Pane{WindowName: "a: b/c.d"}, "a-b-c-d"},
@@ -89,5 +90,57 @@ func TestType(t *testing.T) {
 		if err := p.Type("x", true, func() {}); !errors.Is(err, ErrTaken) || len(calls) != 0 {
 			t.Errorf("%+v: %v, %q", p, err, calls)
 		}
+	}
+}
+
+func TestSettle(t *testing.T) {
+	pane := func(pid int, mark, suffix, home, window, name string) Pane {
+		return Pane{PID: pid, Mark: mark, Suffix: suffix, Home: home, Window: window, WindowName: name}
+	}
+	for what, tt := range map[string]struct {
+		in      []Pane
+		want    string
+		changed int
+	}{
+		"nothing new":              {[]Pane{pane(1, "api", "", "@1 api", "@1", "api")}, "api", 0},
+		"renamed":                  {[]Pane{pane(1, "api", "", "@1 api", "@1", "web")}, "web", 1},
+		"renamed, two agents":      {[]Pane{pane(1, "api", "", "@1 api", "@1", "web"), pane(2, "api", "-2", "@1 api", "@1", "web")}, "web web-2", 2},
+		"moved to another agent":   {[]Pane{pane(1, "bot", "", "@1 bot", "@2", "mate"), pane(2, "mate", "", "@2 mate", "@2", "mate")}, "bot mate", 1},
+		"moved to a window alone":  {[]Pane{pane(1, "bot", "", "@1 bot", "@2", "web")}, "web", 1},
+		"both renamed after that":  {[]Pane{pane(1, "bot", "", "@2 mate", "@2", "duo"), pane(2, "mate", "", "@2 mate", "@2", "duo")}, "duo duo-2", 2},
+		"to a name that is taken":  {[]Pane{pane(1, "api", "", "@1 api", "@1", "web"), pane(2, "web", "", "@2 web", "@2", "web")}, "web-2 web", 1},
+		"marked by an old version": {[]Pane{pane(1, "api", "", "", "@1", "web")}, "web", 1},
+		"named by its shell":       {[]Pane{pane(1, "api", "", "@1 api", "@1", "zsh")}, "api", 1},
+		"no agent":                 {[]Pane{pane(1, "", "", "", "@1", "web")}, "web", 0},
+	} {
+		changed := settle(tt.in)
+		var names []string
+		for _, p := range tt.in {
+			names = append(names, p.Name())
+		}
+		if got := strings.Join(names, " "); got != tt.want || len(changed) != tt.changed {
+			t.Errorf("%s: %q, %d changed; want %q, %d", what, got, len(changed), tt.want, tt.changed)
+		}
+		if again := settle(tt.in); len(again) != 0 {
+			t.Errorf("%s: changed again", what)
+		}
+	}
+}
+
+func TestLeftViews(t *testing.T) {
+	orig := running
+	t.Cleanup(func() { running = orig })
+	running = func(pid int) bool { return pid == 42 }
+	v := func(pid, attached, pane string) string {
+		return line(map[string]string{"session_name": viewPrefix + pid, "session_attached": attached, "pane_id": pane})
+	}
+	out := strings.Join([]string{
+		v("7", "0", "%1"), line(nil), // left behind, and the pane has another session
+		v("8", "1", "%1"),                    // still in use
+		v("42", "0", "%1"),                   // just being attached
+		v("9", "0", "%1"), v("9", "0", "%5"), // %5 would end with it
+	}, "\n")
+	if got := leftViews("/s", out); len(got) != 1 || got[0].session != viewPrefix+"7" {
+		t.Errorf("%+v", got)
 	}
 }

@@ -62,7 +62,9 @@ func (l Local) List() (sessions.Listing, error) {
 			for _, s := range list.Sessions {
 				alive[s.ID] = true
 			}
-			ts.Prune(alive, listed)
+			if !list.Incomplete {
+				ts.Prune(alive, listed)
+			}
 			if teams, err := talk.CurrentTeams(); err == nil {
 				sessions.AddReach(list.Sessions, ts, teams)
 			}
