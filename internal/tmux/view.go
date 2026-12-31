@@ -227,6 +227,16 @@ func View(socket, id string, pid int, label string, tty *os.File) error {
 			os.Exit(0)
 		}
 	}()
+	// The signal to end goes to the whole process group. If it hits a tmux that is being asked, that
+	// is the end of the view, not a failure.
+	failed := func(err error) error {
+		select {
+		case <-stop:
+			return nil
+		case <-time.After(200 * time.Millisecond):
+			return err
+		}
+	}
 	resized := make(chan os.Signal, 1)
 	signal.Notify(resized, syscall.SIGWINCH)
 	defer signal.Stop(resized)
@@ -276,20 +286,20 @@ func View(socket, id string, pid int, label string, tty *os.File) error {
 			}
 			// As it is now, not as it was when it was drawn last.
 			if s, err = shoot(socket, id, pid); err != nil {
-				return err
+				return failed(err)
 			}
 			for _, c := range chunks {
 				if s.busy != "" {
 					break
 				}
 				if err := c.send(socket, id, s.appKeys); err != nil {
-					return err
+					return failed(err)
 				}
 			}
 			wait = viewSoon
 		case <-timer.C:
 			if s, err = shoot(socket, id, pid); err != nil {
-				return err
+				return failed(err)
 			}
 			cols, rows, err := term.GetSize(tty.Fd())
 			if err != nil || cols < 1 || rows < 1 {

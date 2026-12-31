@@ -743,13 +743,13 @@
     },
     {
       "path": "internal/guestserver/server.go",
-      "size": 23497,
-      "sha256": "105bc4faa666d57bc377f7bb68691c16dcd6267e8c94d8f417e4eb60315e32b1"
+      "size": 23817,
+      "sha256": "04a6ee95ff7790efc76d1249e8559fe26d96f6ba5ca2d7243706a96f458e7e67"
     },
     {
       "path": "internal/guestserver/server_test.go",
-      "size": 13012,
-      "sha256": "09b5cf8ebf95f6b834f59c8a8c179aec6e7204da87511b9f7e5af3b73cbe3b26"
+      "size": 13526,
+      "sha256": "119f7fef072318c165e464a6d4c558b160091ccfa46b819bb18257171b2e52bd"
     },
     {
       "path": "internal/history/history.go",
@@ -1358,8 +1358,8 @@
     },
     {
       "path": "internal/tmux/view.go",
-      "size": 10100,
-      "sha256": "3842792c688500d7cc8235de277475d2fc6441ed7d4054d7771be9a5190f7354"
+      "size": 10407,
+      "sha256": "5d5a5e198e82c58222c468068b7526abaffc3cdca1028db9efee71a5f6495acb"
     },
     {
       "path": "internal/tmux/view_integration_test.go",
@@ -10082,9 +10082,16 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
       "file": "internal/guestserver/server.go",
+      "name": "forward",
+      "kind": "function",
+      "line": 770
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/guestserver",
+      "file": "internal/guestserver/server.go",
       "name": "guestMessage",
       "kind": "function",
-      "line": 768
+      "line": 776
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
@@ -10092,7 +10099,7 @@
       "name": "stop",
       "kind": "method",
       "receiver": "*guestSession",
-      "line": 776
+      "line": 784
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
@@ -10100,7 +10107,7 @@
       "name": "isStopped",
       "kind": "method",
       "receiver": "*guestSession",
-      "line": 800
+      "line": 808
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
@@ -10404,6 +10411,28 @@
       "name": "TestRemovedGuestWithoutOverviewIsDisconnected",
       "kind": "function",
       "line": 398
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/guestserver",
+      "file": "internal/guestserver/server_test.go",
+      "name": "brokenWriter",
+      "kind": "type",
+      "line": 416
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/guestserver",
+      "file": "internal/guestserver/server_test.go",
+      "name": "Write",
+      "kind": "method",
+      "receiver": "brokenWriter",
+      "line": 418
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/guestserver",
+      "file": "internal/guestserver/server_test.go",
+      "name": "TestForwardReadsOnWithoutAGuest",
+      "kind": "function",
+      "line": 421
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/history",
@@ -22565,7 +22594,7 @@
       "file": "internal/tmux/view.go",
       "name": "buffers",
       "kind": "var",
-      "line": 311
+      "line": 321
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
@@ -22573,28 +22602,28 @@
       "name": "ViewArgs",
       "kind": "method",
       "receiver": "Pane",
-      "line": 314
+      "line": 324
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
       "file": "internal/tmux/view.go",
       "name": "osc",
       "kind": "var",
-      "line": 320
+      "line": 330
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
       "file": "internal/tmux/view.go",
       "name": "lineDrawing",
       "kind": "var",
-      "line": 322
+      "line": 332
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
       "file": "internal/tmux/view.go",
       "name": "plainSGR",
       "kind": "function",
-      "line": 329
+      "line": 339
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
@@ -27300,5 +27329,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "939a37a51b1b6571d7b0a499c4ce3b025c02fe6b2bc4f9f7e62820b0a3aa2881"
+  "merkle_root": "3002ca40e6cbf5cff85f1345740a15660c2f33e6b6a62895a7f336d62d73ab8b"
 }
