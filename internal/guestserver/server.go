@@ -704,7 +704,7 @@ func (g *guestSession) forwardSizes() {
 func (g *guestSession) wait(ctx context.Context) (msg string, status uint32, gone bool) {
 	output := make(chan struct{})
 	go func() {
-		io.Copy(g.ch, g.ptmx)
+		forward(g.ch, g.ptmx)
 		close(output)
 	}()
 	go func() {
@@ -763,6 +763,14 @@ func (g *guestSession) wait(ctx context.Context) (msg string, status uint32, gon
 	mu.Lock()
 	defer mu.Unlock()
 	return msg, status, gone
+}
+
+// forward copies from src to dst. When dst fails, because the guest's connection broke off, it goes
+// on reading src: a terminal that nobody reads blocks the overview, which could then not end.
+func forward(dst io.Writer, src io.Reader) {
+	if _, err := io.Copy(dst, src); err != nil {
+		io.Copy(io.Discard, src)
+	}
 }
 
 func guestMessage(err error) string {
