@@ -120,6 +120,27 @@ func unfold(shares []Share) (entries []Share) {
 	return entries
 }
 
+// Names reports whether the share is one of what pattern stands for in the commands: both entries,
+// also if they were changed apart from each other.
+func (s Share) Names(pattern string) bool {
+	return strings.TrimPrefix(s.Session, tmuxPrefix) == strings.TrimPrefix(pattern, tmuxPrefix) &&
+		(s.Session == pattern || !strings.HasPrefix(pattern, tmuxPrefix))
+}
+
+// Grant gives guest the access allow to what pattern names, in place of what they had.
+func (f *File) Grant(pattern, guest, allow string) {
+	share := Share{Session: pattern, Guest: guest, Allow: allow, Tmux: !strings.HasPrefix(pattern, tmuxPrefix)}
+	i := slices.IndexFunc(f.Shares, func(s Share) bool { return s.Guest == guest && s.Names(pattern) })
+	if i < 0 {
+		f.Shares = append(f.Shares, share)
+		return
+	}
+	f.Shares[i] = share
+	f.Shares = append(f.Shares[:i+1], slices.DeleteFunc(f.Shares[i+1:], func(s Share) bool {
+		return s.Guest == guest && s.Names(pattern)
+	})...)
+}
+
 // covers reports whether the share names the session id, which runs in backend, "" for screen.
 func (s Share) covers(id, backend string) bool {
 	pattern, tmux := strings.CutPrefix(s.Session, tmuxPrefix)
@@ -244,12 +265,12 @@ func (f *File) Access(guest, id, backend string) Access {
 	return best
 }
 
-// Viewers returns the names of the guests who may see the session with the given screen ID,
+// Viewers returns the names of the guests who may see the session with the given ID in backend,
 // sorted as in the file.
-func (f *File) Viewers(id string) []string {
+func (f *File) Viewers(id, backend string) []string {
 	var names []string
 	for _, g := range f.Guests {
-		if max(f.Access(g.Name, id, ""), f.Access(g.Name, id, "tmux")) >= View {
+		if f.Access(g.Name, id, backend) >= View {
 			names = append(names, g.Name)
 		}
 	}

@@ -44,9 +44,11 @@ type Session struct {
 	// Where is the place of a tmux pane now, as SESSION:WINDOW.PANE. It is only shown: the numbers
 	// change when windows are moved or closed, so it names nothing for good.
 	Where string `json:"where,omitempty"`
-	// Server is the PID of the tmux server of the pane, and Group the name of its tmux session.
+	// Server is the PID of the tmux server of the pane, Group the name of its tmux session, and
+	// Socket the path at which the server is reached.
 	Server int    `json:"-"`
 	Group  string `json:"-"`
+	Socket string `json:"-"`
 }
 
 // Place says where the session runs and whether somebody is attached to it, for lists: "detached" for

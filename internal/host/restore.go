@@ -3,6 +3,7 @@ package host
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Restorer is a host that can start its sessions again after it restarted. Local and Remote are;
@@ -119,12 +121,16 @@ func restoreOne(e restore.Entry, size Size) restore.Result {
 	}
 	r.Warning = strings.Join(warnings, "; ")
 	base := restoreName(e.Name)
+	at := place{tmux: e.Tmux, tmuxPlace: tmux.Place{Socket: e.Socket, Group: e.Group}}
+	if e.Socket != "" && !isDir(filepath.Dir(e.Socket)) {
+		at.tmuxPlace.Socket = "" // it was in a directory that is gone
+	}
 	var s screen.Session
 	var err error
 	if p.How == restore.StartAgent {
-		s, err = startAgentNamed(base, place{e.Tmux, e.Group}, dir, p.Command, size)
+		s, err = startAgentNamed(base, at, dir, p.Command, size)
 	} else {
-		s, err = startShellNamed(base, dir, size)
+		s, err = startShellNamed(base, at, dir, size)
 		if err == nil && p.Command != "" {
 			waitForPrompt(s.ID)
 			err = stuffText(s.ID, 0, p.Command, enter)

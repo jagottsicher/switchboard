@@ -647,7 +647,7 @@ func (m Model) footer() string {
 	help := strings.Join(parts, "  ")
 	switch {
 	case access < guests.Attach:
-	case s.Backend == tmux.Backend && s.Host == "" && os.Getenv("TMUX") != "":
+	case s.Backend == tmux.Backend && s.Host == "" && m.guest == nil && os.Getenv("TMUX") != "":
 		// tmux switches to the pane instead of attaching to it from inside itself.
 		help += styleDim.Render("  (back: tmux shows the key)")
 	case s.Backend == tmux.Backend:

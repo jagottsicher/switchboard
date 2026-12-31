@@ -23,6 +23,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 func newListCmd() *cobra.Command {
@@ -472,9 +473,9 @@ func newNewCmd() *cobra.Command {
 			}
 			cols, rows, sized := terminalSize()
 			run = host.AskOnExit(run, host.UserShell())
-			start := func() (screen.Session, error) { return mux.New(false, args[0], "", dir, run, cols, rows) }
+			start := func() (screen.Session, error) { return mux.New(false, args[0], tmux.Place{}, dir, run, cols, rows) }
 			if inTmux {
-				start = func() (screen.Session, error) { return host.NewInTmux(args[0], "", dir, run, cols, rows) }
+				start = func() (screen.Session, error) { return host.NewInTmux(args[0], tmux.Place{}, dir, run, cols, rows) }
 			}
 			s, err := start()
 			if err != nil {

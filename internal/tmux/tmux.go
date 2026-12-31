@@ -24,7 +24,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"syscall"
 	"time"
 	"unicode/utf8"
@@ -124,14 +123,13 @@ type Pane struct {
 	Dead, Copying   bool // Copying is set in the modes of tmux, which take the keys
 	Synchronized    bool // what is typed goes to every pane of the window
 	Cols, Rows      int
-	Panes           int // how many there are in its window
 	view            bool
 }
 
 var fields = []string{"pane_id", "session_id", "window_id", "pane_pid", option, "window_name", "automatic-rename",
 	"pane_current_path", "pane_current_command", "session_attached", "window_active", "pane_dead", "pane_in_mode",
 	"pane_synchronized", "pane_width", "pane_height", "session_name", suffixOption, homeOption,
-	"window_index", "pane_index", "allow-rename", "pid", "window_panes"}
+	"window_index", "pane_index", "allow-rename", "pid"}
 
 func format() string {
 	f := make([]string, len(fields))
@@ -160,7 +158,6 @@ func parse(socket, out string) []Pane {
 			Copying: on(f[12]), Synchronized: on(f[13]), view: strings.HasPrefix(f[16], viewPrefix), Suffix: f[17], Home: f[18],
 			Where: f[16] + ":" + f[19] + "." + f[20], Titles: on(f[21]), Group: f[16]}
 		p.Server, _ = strconv.Atoi(f[22])
-		p.Panes, _ = strconv.Atoi(f[23])
 		p.Cols, _ = strconv.Atoi(f[14])
 		p.Rows, _ = strconv.Atoi(f[15])
 		if i := slices.IndexFunc(panes, func(x Pane) bool { return x.ID == p.ID }); i >= 0 {
@@ -266,7 +263,7 @@ func (p Pane) SessionID() string { return strconv.Itoa(p.PID) + "." + p.Name() }
 
 func (p Pane) session() screen.Session {
 	s := screen.Session{ID: p.SessionID(), PID: p.PID, Name: p.Name(), State: screen.StateDetached, Backend: Backend,
-		Where: p.Where, Server: p.Server, Group: p.Group}
+		Where: p.Where, Server: p.Server, Group: p.Group, Socket: p.Socket}
 	if p.Attached {
 		s.State = screen.StateAttached
 	}
@@ -312,7 +309,12 @@ func Sockets() []string {
 	slices.Sort(out)
 	return slices.DeleteFunc(slices.Compact(out), func(s string) bool {
 		info, err := os.Stat(s)
-		return err != nil || info.Mode()&os.ModeSocket == 0
+		if err != nil || info.Mode()&os.ModeSocket == 0 {
+			return true
+		}
+		// After su, $TMUX still names the server of the user before.
+		st, ok := info.Sys().(*syscall.Stat_t)
+		return ok && int(st.Uid) != os.Getuid()
 	})
 }
 
@@ -573,7 +575,13 @@ func (p Pane) capture(args ...string) ([]string, error) {
 func (p Pane) Visible() ([]string, error) { return p.capture() }
 
 // Snapshot is Visible with the colors as SGR sequences.
-func (p Pane) Snapshot() ([]string, error) { return p.capture("-e") }
+func (p Pane) Snapshot() ([]string, error) {
+	lines, err := p.capture("-e")
+	for i := range lines {
+		lines[i] = plainSGR(lines[i])
+	}
+	return lines, err
+}
 
 // Hardcopy returns the scrollback and the visible lines.
 func (p Pane) Hardcopy() ([]string, error) { return p.capture("-S", "-") }
@@ -597,8 +605,6 @@ func (p Pane) Free() error {
 	}
 	return nil
 }
-
-var buffers atomic.Int64
 
 // Type types text into the pane, and presses Enter after pause if enter is set.
 func (p Pane) Type(text string, enter bool, pause func()) error {
@@ -684,83 +690,14 @@ func (p Pane) AttachArgs() []string {
 		strings.ReplaceAll(p.Name()+" in "+p.Where, "#", "##")} // or tmux would expand it
 }
 
-// Alone returns why a guest must not see the window of the pane, or nil: a client of tmux shows whole
-// windows, and only this pane is shared.
-func (p Pane) Alone() error {
-	if p.Panes != 1 {
-		return fmt.Errorf("there are other panes beside %s, which a guest would see as well; it can be attached again when it is alone in its window", p.Name())
-	}
-	return nil
-}
+// Place is where a new window goes: into the session Group if there is one of that name, otherwise
+// into a new session named Group, or like the window if Group is empty. Socket names the server; empty
+// means the default one.
+type Place struct{ Socket, Group string }
 
-// guestTable starts the names of the key tables of guests.
-const guestTable = "switchboard-guest"
-
-// guestScript attaches a guest to the window $2 of the server at $1, called $3. An ordinary client of
-// tmux could go to every session, open windows and run commands of tmux. So the guest gets a session
-// that holds only this window, in which no key of tmux works but Ctrl-b d, and Ctrl-b Ctrl-b to send
-// one Ctrl-b. When the window closes, the client ends instead of moving on to another session. The
-// guest's terminal only counts for the size if nobody else looks at the window; $4 is ignore-size
-// then. The options are set before the client is there.
-const guestScript = `unset TMUX TMUX_PANE
-t() { tmux -S "$s" "$@"; }
-s=$1
-v=` + viewPrefix + `$$
-trap 't kill-session -t "=$v" 2>/dev/null' EXIT
-trap 'exit 1' HUP TERM
-t bind-key -T ` + guestTable + ` C-b switch-client -T ` + guestTable + `-prefix &&
-t bind-key -T ` + guestTable + `-prefix d detach-client &&
-t bind-key -T ` + guestTable + `-prefix C-b send-keys C-b &&
-t new-session -d -s "$v" "exec sleep 2147483" &&
-t set-option -t "$v" destroy-unattached off &&
-t set-option -t "$v" prefix None &&
-t set-option -t "$v" prefix2 None &&
-t set-option -t "$v" key-table ` + guestTable + ` &&
-t set-option -t "$v" mouse off &&
-t set-option -t "$v" detach-on-destroy on &&
-t set-option -t "$v" lock-after-time 0 &&
-t set-option -t "$v" status-left-length 80 &&
-t set-option -t "$v" status-left "[$3 · Ctrl-b d: back] " &&
-t set-option -t "$v" status-right "" &&
-t link-window -k -s "$2" -t "$v:$(t display-message -p -t "$v:" "#{window_index}")" || exit 1
-t attach-session $4 -t "$v" \; set-option -t "$v" destroy-unattached on`
-
-// GuestArgs returns the command that attaches a guest to the pane, and only to it.
-func (p Pane) GuestArgs() ([]string, error) {
-	if err := p.Alone(); err != nil {
-		return nil, err
-	}
-	out, err := run(p.Socket, "", "display-message", "-p", "#{version}")
-	if err != nil {
-		return nil, err
-	}
-	if v := version(out); v < 302 {
-		return nil, fmt.Errorf("attaching guests needs tmux 3.2 or newer, and this is %s", strings.TrimSpace(out))
-	}
-	args := []string{"sh", "-c", guestScript, "sh", p.Socket, p.Window, strings.ReplaceAll(p.Name(), "#", "##")}
-	if p.Attached {
-		args = append(args, "-fignore-size")
-	}
-	return args, nil
-}
-
-var versionNumber = regexp.MustCompile(`(\d+)\.(\d+)`)
-
-// version returns the version of tmux in out as 302 for "3.2a". One without a number, such as master,
-// is new.
-func version(out string) int {
-	m := versionNumber.FindStringSubmatch(out)
-	if m == nil {
-		return 9999
-	}
-	major, _ := strconv.Atoi(m[1])
-	minor, _ := strconv.Atoi(m[2])
-	return major*100 + minor
-}
-
-// New starts command in dir in a new window named name of the default server: in the session group if
-// there is one of that name, otherwise in a new session named group, or name if group is empty.
-func New(name, group, dir string, command []string, cols, rows int) (screen.Session, error) {
+// New starts command in dir in a new window named name at the place at.
+func New(name string, at Place, dir string, command []string, cols, rows int) (screen.Session, error) {
+	group := at.Group
 	if err := screen.ValidateName(name); err != nil {
 		return screen.Session{}, err
 	}
@@ -776,7 +713,7 @@ func New(name, group, dir string, command []string, cols, rows int) (screen.Sess
 	if cols < 1 || rows < 1 {
 		cols, rows = 80, 24
 	}
-	socket := defaultSocket()
+	socket := cmp.Or(at.Socket, defaultSocket())
 	if err := os.MkdirAll(filepath.Dir(socket), 0o700); err != nil {
 		return screen.Session{}, err
 	}

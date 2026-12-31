@@ -17,6 +17,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Swappable for tests.
@@ -250,31 +251,29 @@ func agentRun(command string) ([]string, error) {
 // startShell starts an interactive login shell in a new detached session in dir on this machine,
 // without an agent. The session is named after the directory and "sh": api-sh, api-sh-2.
 func startShell(dir string, size Size) (screen.Session, error) {
-	return startShellNamed("", dir, size)
+	return startShellNamed("", place{}, dir, size)
 }
 
 // startShellNamed is startShell with the name base for the session; an empty base names it
 // after the directory.
-func startShellNamed(base, dir string, size Size) (screen.Session, error) {
-	s, _, err := startSession(dir, base, place{}, "sh", size, func(shell string) []string { return []string{shell, "-l"} })
+func startShellNamed(base string, at place, dir string, size Size) (screen.Session, error) {
+	s, _, err := startSession(dir, base, at, "sh", size, func(shell string) []string { return []string{shell, "-l"} })
 	return s, err
 }
 
-// place is where a session that is started again by its old name ran: in screen, or in the session
-// group of tmux.
+// place is where a session that is started again by its old name ran: in screen, or in tmux.
 type place struct {
-	tmux  bool
-	group string
+	tmux      bool
+	tmuxPlace tmux.Place
 }
 
 // NewInTmux starts command in a new session of tmux with the environment of this process, as a new
 // session of screen has it. A server of tmux that runs already gives its own to what it starts, so
-// the command gets it through a file: in the arguments, everybody could read its secrets. For
-// group, see tmux.New.
-func NewInTmux(name, group, dir string, command []string, cols, rows int) (screen.Session, error) {
+// the command gets it through a file: in the arguments, everybody could read its secrets.
+func NewInTmux(name string, at tmux.Place, dir string, command []string, cols, rows int) (screen.Session, error) {
 	exe, err := executable()
 	if b := filepath.Base(exe); err != nil || (b != "switchboard" && b != "swb") {
-		return mux.New(true, name, group, dir, command, cols, rows)
+		return mux.New(true, name, at, dir, command, cols, rows)
 	}
 	stateDir, err := storeDir()
 	if err != nil {
@@ -286,7 +285,7 @@ func NewInTmux(name, group, dir string, command []string, cols, rows int) (scree
 	}
 	// respawn-pane runs the same line again when the file is gone; the command then gets the
 	// environment of the server.
-	s, err := mux.New(true, name, group, dir, append([]string{"/bin/sh", "-c",
+	s, err := mux.New(true, name, at, dir, append([]string{"/bin/sh", "-c",
 		`if [ -f "$1" ]; then exec "$0" relaunch "$1"; fi; shift; exec "$@"`, exe, path}, command...), cols, rows)
 	if err != nil {
 		os.Remove(path)
@@ -339,7 +338,7 @@ func startSession(dir, base string, at place, kind string, size Size, args func(
 			name = fmt.Sprintf("%s-%d", base, i)
 		}
 		if inTmux {
-			s, err = NewInTmux(name, at.group, dir, args(UserShell()), size.Cols, size.Rows)
+			s, err = NewInTmux(name, at.tmuxPlace, dir, args(UserShell()), size.Cols, size.Rows)
 		} else {
 			s, err = newSession(name, dir, args(UserShell()))
 		}

@@ -333,6 +333,28 @@ func continued(dir, id string) (now, job string) {
 	return id, ""
 }
 
+// latest returns the conversation in which e goes on: the one it was seen in, or the one that this
+// became in the background.
+func latest(e Entry) string {
+	f, ok := splitWords(e.Command)
+	if !ok || e.AgentSession == "" {
+		return e.AgentSession
+	}
+	if i := agentIndex(f); i < 0 || program(f[i]) != "claude" {
+		return e.AgentSession
+	}
+	dir := os.Getenv("CLAUDE_CONFIG_DIR")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return e.AgentSession
+		}
+		dir = filepath.Join(home, ".claude")
+	}
+	id, _ := continued(dir, e.AgentSession)
+	return id
+}
+
 // continuedIn returns the conversation in which id goes on, or "" if it does not, or if something
 // was said in id itself afterwards.
 func continuedIn(dir, id string) string {

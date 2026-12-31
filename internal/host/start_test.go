@@ -328,7 +328,7 @@ func TestStartTakesTheNextNameWhenTaken(t *testing.T) {
 		}
 		return screen.Session{ID: "9." + name, Name: name}, nil
 	}
-	s, err := startShellNamed("work", home, Size{})
+	s, err := startShellNamed("work", place{}, home, Size{})
 	if err != nil || s.Name != "work-2" {
 		t.Errorf("startShellNamed() = %+v, %v", s, err)
 	}

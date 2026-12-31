@@ -413,12 +413,7 @@ func newShareCmd() *cobra.Command {
 					if _, ok := f.Guest(name); !ok {
 						return fmt.Errorf("there is no guest %q; add one with switchboard guest add", name)
 					}
-					i := slices.IndexFunc(f.Shares, func(s guests.Share) bool { return s.Session == pattern && s.Guest == name })
-					if i >= 0 {
-						f.Shares[i].Allow, f.Shares[i].Tmux = allow, true
-					} else {
-						f.Shares = append(f.Shares, guests.Share{Session: pattern, Guest: name, Allow: allow, Tmux: true})
-					}
+					f.Grant(pattern, name, allow)
 				}
 				return nil
 			})
@@ -479,7 +474,7 @@ func newUnshareCmd() *cobra.Command {
 			err := editGuests(func(f *guests.File) error {
 				before := len(f.Shares)
 				f.Shares = slices.DeleteFunc(f.Shares, func(s guests.Share) bool {
-					return s.Session == pattern && (all || slices.Contains(names, s.Guest))
+					return s.Names(pattern) && (all || slices.Contains(names, s.Guest))
 				})
 				removed = before - len(f.Shares)
 				if removed == 0 {

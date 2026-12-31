@@ -61,8 +61,9 @@ var argFinders = map[string]finder{
 
 	"host install": words(hostToInstall, nil),
 
-	"proxied":  files,
-	"relaunch": words(files, nil),
+	"proxied":   files,
+	"relaunch":  words(files, nil),
+	"pane-view": words(nil, nil, nil, nil),
 }
 
 var (

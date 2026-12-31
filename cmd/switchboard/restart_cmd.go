@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 
 	"github.com/spf13/cobra"
 
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 func newRestartCmd() *cobra.Command {
@@ -190,6 +192,30 @@ func newRelaunchCmd() *cobra.Command {
 			err := host.RunRelaunch(args[0])
 			fmt.Fprintln(cmd.ErrOrStderr(), "[switchboard]", err)
 			return exitWith(127)
+		},
+	}
+}
+
+// newPaneViewCmd is the command that shows an agent in tmux to a guest who attaches.
+func newPaneViewCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:           "pane-view SOCKET PANE PID NAME",
+		Short:         "Show one pane of tmux and type into it (used for guests)",
+		Hidden:        true,
+		SilenceErrors: true,
+		SilenceUsage:  true,
+		Annotations:   byMachine,
+		Args:          cobra.ExactArgs(4),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			pid, err := strconv.Atoi(args[2])
+			if err != nil {
+				return err
+			}
+			if err := tmux.View(args[0], args[1], pid, args[3], os.Stdin); err != nil && !errors.Is(err, tmux.ErrDetached) {
+				fmt.Fprintln(cmd.ErrOrStderr(), "[switchboard]", err)
+				return exitWith(1)
+			}
+			return nil
 		},
 	}
 }

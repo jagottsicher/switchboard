@@ -50,10 +50,11 @@ type Entry struct {
 	PID int `json:"pid,omitempty"`
 	// Seen is when the session was last seen running.
 	Seen time.Time `json:"seen"`
-	// Tmux tells that it ran in a pane of tmux, in the session named Group of the server that
-	// Server identifies. Ended tells that the agent itself said that it ends.
+	// Tmux tells that it ran in a pane of tmux, in the session named Group of the server at Socket,
+	// which Server identifies. Ended tells that the user ended the agent.
 	Tmux   bool   `json:"tmux,omitempty"`
 	Group  string `json:"group,omitempty"`
+	Socket string `json:"socket,omitempty"`
 	Server string `json:"server,omitempty"`
 	Ended  bool   `json:"ended,omitempty"`
 }
@@ -78,6 +79,13 @@ var (
 // rescan is how often the processes of unchanged sessions are read again, for a command or a
 // directory that changed.
 var rescan = time.Minute
+
+// endGrace is how long after the end of an agent its tmux server must still run for that end to count
+// as one of the agent alone.
+const endGrace = 10 * time.Second
+
+// endedByUser are the messages of the hooks for an end that the user asked for.
+var endedByUser = []string{"Session ended: prompt_input_exit", "Session ended: logout"}
 
 // path returns the restore file of this machine in dir. It carries the name of the machine, so
 // that machines that share their home directory keep their own.
@@ -294,9 +302,13 @@ func observe(dir string, k kind, infos []sessions.Info) error {
 				}
 			}
 			if k == inTmux {
-				e.Tmux, e.Group, e.Server = true, i.Group, serverStart(i.Server)
+				e.Tmux, e.Group, e.Socket, e.Server = true, i.Group, i.Socket, serverStart(i.Server)
+				e.Ended = old[i.ID].Ended // the reason may be gone from the record by now
 			}
 			withAgent(&e, i)
+			if rec := i.Agent; k == inTmux && rec != nil && rec.Status == state.StatusExited && now().Sub(rec.StatusSince) > endGrace {
+				e.Ended = true // and its server still runs
+			}
 			e.ID, e.Name = i.ID, i.Name
 			if _, scanned := fresh[i.ID]; scanned || e.Seen.IsZero() {
 				e.Seen = now()
@@ -316,8 +328,13 @@ func withAgent(e *Entry, i sessions.Info) {
 	// were set up, is known by its program.
 	rec := i.Agent
 	exited := i.Status == state.StatusExited || (rec != nil && rec.Status == state.StatusExited)
+	if e.Tmux {
+		// An agent also reports its end when its server or the machine shuts down.
+		if e.Ended = exited && (e.Ended || rec != nil && slices.Contains(endedByUser, rec.Message)); exited && !e.Ended {
+			return
+		}
+	}
 	e.Agent = (i.IsAgent() && !exited) || startsAgent(e.Command)
-	e.Ended = exited && e.Tmux
 	if rec == nil || !rec.Agent || exited {
 		return
 	}

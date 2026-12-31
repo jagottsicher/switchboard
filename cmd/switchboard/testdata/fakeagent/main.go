@@ -3,8 +3,10 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"slices"
@@ -41,9 +43,33 @@ func main() {
 		f.Close()
 	}
 	fmt.Printf("\r\n────────\r\n❯\u00a0%s\r\n────────\r\n  %s (shift+tab to cycle)", os.Getenv("FAKE_DRAFT"), mode)
+	// With $FAKE_HOOKS, the path of a switchboard, it reports its start and its end like the real one.
+	report := func(event, more string) {
+		if sb := os.Getenv("FAKE_HOOKS"); sb != "" {
+			cmd := exec.Command(sb, "hook")
+			cmd.Stdin = strings.NewReader(fmt.Sprintf(`{"hook_event_name":%q,"session_id":%q,"cwd":%q%s}`, event, id, wd, more))
+			_ = cmd.Run()
+		}
+	}
 	end := make(chan os.Signal, 1)
-	signal.Notify(end, syscall.SIGTERM)
-	<-end
+	signal.Notify(end, syscall.SIGTERM, syscall.SIGHUP)
+	report("SessionStart", "")
+	reason := make(chan string, 1)
+	go func() {
+		in := bufio.NewScanner(os.Stdin)
+		for in.Scan() {
+			if strings.TrimSpace(in.Text()) == "/exit" {
+				reason <- "prompt_input_exit"
+				return
+			}
+		}
+	}()
+	select {
+	case <-end:
+		report("SessionEnd", `,"reason":"other"`)
+	case r := <-reason:
+		report("SessionEnd", fmt.Sprintf(`,"reason":%q`, r))
+	}
 	os.Remove(file)
 	fmt.Print("\r\n")
 }

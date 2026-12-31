@@ -343,7 +343,7 @@ func (h *Host) History(id string) ([]state.Event, error) {
 // usually takes about 100 ms; when somebody is attached, the guest waits this long for nothing.
 const previewWait = 400 * time.Millisecond
 
-// AttachCmd returns screen -x, or for an agent in tmux a client that sees nothing but its window, on the guest's terminal, in a process group of its
+// AttachCmd returns screen -x, or for an agent in tmux a view of its pane alone (see tmux.View), on the guest's terminal, in a process group of its
 // own. The terminal is deliberately not its controlling terminal: on macOS and the BSDs, the
 // end of a session leader takes its controlling terminal away from every process, and the
 // guest's overview must go on using it after the detach. Resized tells screen about a new window
@@ -360,9 +360,14 @@ func (h *Host) AttachCmd(id string) *exec.Cmd {
 	}
 	args := screen.AttachArgs(id)
 	if s.Backend != "" {
-		if args, err = mux.GuestArgs(id); err != nil {
+		if args, err = mux.ViewArgs(id); err != nil {
 			return &exec.Cmd{Path: s.Backend, Err: err}
 		}
+		self, err := executable()
+		if err != nil {
+			return &exec.Cmd{Path: s.Backend, Err: err}
+		}
+		args = append([]string{self}, args...)
 	}
 	path, err := exec.LookPath(args[0])
 	if err != nil {
@@ -422,8 +427,8 @@ func (h *Host) Detached(id string) {
 	}
 }
 
-// guestAlone reports why a guest must not look at the window of a pane now. Swappable for tests.
-var guestAlone = mux.GuestAlone
+// executable is this program, which also shows an agent in tmux to a guest. Swappable for tests.
+var executable = os.Executable
 
 // Enforce applies changes of guests.toml to a connected guest. It ends a running attach whose
 // share no longer allows attaching, and returns an error when the guest must be disconnected.
@@ -431,18 +436,9 @@ func (h *Host) Enforce() error {
 	err := h.Check()
 	h.mu.Lock()
 	id, pid := h.attachID, h.attachPID
-	inTmux := h.backends[id] != ""
 	h.mu.Unlock()
-	if id != "" && pid > 0 {
-		detail := ""
-		if err != nil || h.Access(id) < Attach {
-			detail = "attach ended"
-		} else if inTmux && guestAlone(id) != nil {
-			detail = "attach ended: other panes joined the window"
-		}
-		if detail != "" && h.endAttach(id, pid) {
-			h.record(EventRevoked, SessionName(id), detail)
-		}
+	if id != "" && pid > 0 && (err != nil || h.Access(id) < Attach) && h.endAttach(id, pid) {
+		h.record(EventRevoked, SessionName(id), "attach ended")
 	}
 	if err != nil {
 		h.record(EventRevoked, "", err.Error())

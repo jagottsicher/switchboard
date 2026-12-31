@@ -396,96 +396,97 @@ func TestTmuxEnvironment(t *testing.T) {
 	}
 }
 
-// A guest attached to an agent in tmux sees its window and nothing else, whatever keys they press,
-// and does not disturb the owner.
+// A guest attached to an agent in tmux sees its pane and nothing else, whatever keys they press and
+// whatever the owner does around it, and does not disturb the owner.
 func TestTmuxGuestIsConfined(t *testing.T) {
 	tmux := inTmux(t)
 	if exec.Command("script", "-qec", "true", "/dev/null").Run() != nil {
 		t.Skip("no script command of util-linux")
 	}
+	_, agent, _ := restartable(t)
+	bin := filepath.Join(filepath.Dir(agent), "switchboard")
 	dir := t.TempDir()
-	id := strings.TrimSpace(must(t, "new", "bot", "--in", "tmux", "-C", dir, "--", "sh", "-c", "cat -v > got"))
-	tmux("new-session", "-d", "-s", "private", "-n", "secret", "cat")
-	tmux("bind-key", "-n", "F5", "switch-client", "-t", "private") // what the owner has for all clients
-	tmux("bind-key", "-T", "root", "MouseDown1Status", "switch-client", "-t", "private")
-	tmux("set-option", "-g", "mouse", "on")
-	tmux("set-option", "-g", "detach-on-destroy", "off")
-	client := func(cols, rows string, args []string) (*exec.Cmd, io.WriteCloser) {
+	id := strings.TrimSpace(must(t, "new", "bot", "--in", "tmux", "-C", dir, "--", "sh", "-c", "echo hello guest; cat -v > got"))
+	tmux("new-session", "-d", "-s", "private", "-n", "secret", "echo TOPSECRET; cat")
+	tmux("bind-key", "-n", "F5", "switch-client", "-t", "private")
+	client := func(cols string, args []string) (*exec.Cmd, io.WriteCloser, func() string) {
 		t.Helper()
 		var quoted []string
 		for _, a := range args {
 			quoted = append(quoted, "'"+strings.ReplaceAll(a, "'", `'\''`)+"'")
 		}
-		cmd := exec.Command("script", "-qec", "stty cols "+cols+" rows "+rows+"; "+strings.Join(quoted, " "), "/dev/null")
+		log := filepath.Join(t.TempDir(), "log")
+		cmd := exec.Command("script", "-qfec", "stty cols "+cols+" rows 20; "+strings.Join(quoted, " "), log)
 		cmd.Env = append(os.Environ(), "TERM=xterm-256color")
 		in, _ := cmd.StdinPipe()
 		if err := cmd.Start(); err != nil {
 			t.Fatal(err)
 		}
 		t.Cleanup(func() { in.Close(); cmd.Process.Kill(); cmd.Wait() })
-		return cmd, in
+		return cmd, in, func() string { b, _ := os.ReadFile(log); return string(b) }
 	}
-	clients := func() string { return tmux("list-clients", "-F", "#{window_name} #{window_width}") }
-	client("120", "40", []string{"tmux", "attach", "-t", "bot"})
+	clients := func() string { return tmux("list-clients", "-F", "#{session_name} #{window_width}") }
+	client("120", []string{"tmux", "attach", "-t", "bot"})
 	waitUntil(t, "the owner", func() bool { return clients() == "bot 120" })
-
-	args, err := mux.GuestArgs(id)
-	if err != nil {
-		t.Fatal(err)
-	}
-	guest, in := client("60", "20", args)
-	waitUntil(t, "the guest", func() bool { return strings.Count(clients(), "\n") == 1 })
-	if got := clients(); got != "bot 120\nbot 120" {
-		t.Errorf("the guest changed what the owner sees: %q", got)
-	}
-	state := func() string {
-		return tmux("list-windows", "-a", "-F", "#{window_name} #{window_panes}") + "|" + tmux("list-clients", "-F", "#{window_name} #{session_name} #{pane_in_mode}")
-	}
-	before := state()
-	for _, k := range []string{":", "s", "w", "c", "d", "(", ")", "L", "$", "&", "x", "%", "\"", "[", "=", "D", "!", "\x1a", "?", "1", "n", "p", "l", "f"} {
-		if k != "d" {
-			in.Write([]byte("\x02" + k))
+	attach := func() (*exec.Cmd, io.WriteCloser, func() string) {
+		args, err := mux.ViewArgs(id)
+		if err != nil {
+			t.Fatal(err)
 		}
+		return client("60", append([]string{bin}, args...))
 	}
-	in.Write([]byte("\x1b[15~\x1b[<0;5;20M\x1b[<0;5;20m")) // F5 and a click on the status line
-	time.Sleep(500 * time.Millisecond)
-	if after := state(); after != before {
-		t.Errorf("a key did something:\n%s\nbefore:\n%s", after, before)
-	}
-	// What the guest types reaches the agent, also Ctrl-b, and also a prefix of the owner.
-	tmux("set-option", "-g", "prefix", "C-a")
-	in.Write([]byte("typed\x01:\x02\x02\r"))
-	waitUntil(t, "the text of the guest", func() bool {
-		b, _ := os.ReadFile(filepath.Join(dir, "got"))
-		return strings.HasSuffix(string(b), "typed^A:^B\n")
-	})
+	guest, in, saw := attach()
+	waitUntil(t, "the screen of the agent", func() bool { return strings.Contains(saw(), "hello guest") })
 
-	// A pane beside the agent would be seen as well.
-	tmux("split-window", "-d", "-t", "bot:", "cat")
-	if mux.GuestAlone(id) == nil {
-		t.Error("another pane in the window does not count")
+	pane := tmux("list-panes", "-t", "bot:", "-F", "#{pane_id}")
+	got := func() string { b, _ := os.ReadFile(filepath.Join(dir, "got")); return string(b) }
+	in.Write([]byte("one\x02:\x02s\x02c\x02w\x02x\r")) // Ctrl-b takes the next key, and it does nothing
+	waitUntil(t, "typed text", func() bool { return got() == "one\n" })
+	in.Write([]byte("\x1b[15~\x01:\x02\x02\r"))
+	waitUntil(t, "special keys", func() bool { return got() == "one\n^[[15~^A:^B\n" })
+	in.Write([]byte("\x1b[200~a\nb\x1b[201~\r"))
+	waitUntil(t, "a paste", func() bool { return strings.HasSuffix(got(), "a\nb\n") })
+
+	// What the owner opens in the pane is none of the guest's business, and keys do not act on it.
+	before := got()
+	tmux("set-buffer", "of the owner")
+	for _, mode := range [][]string{{"choose-tree", "-s"}, {"choose-buffer"}, {"copy-mode"}} {
+		tmux(append(mode, "-t", pane)...)
+		time.Sleep(300 * time.Millisecond)
+		in.Write([]byte("k\r:q\x1b[A\r"))
+		time.Sleep(300 * time.Millisecond)
+		if c := clients(); c != "bot 120" {
+			t.Fatalf("%v: a key of the guest moved a client: %s", mode, c)
+		}
+		if tmux("display-message", "-p", "-t", pane, "#{pane_in_mode}") != "1" {
+			t.Errorf("%v: a key of the guest ended it", mode)
+		}
+		tmux("send-keys", "-t", pane, "-X", "cancel")
+		tmux("send-keys", "-t", pane, "q")
+		waitUntil(t, "the end of "+mode[0], func() bool { return tmux("display-message", "-p", "-t", pane, "#{pane_in_mode}") == "0" })
 	}
-	if _, err := mux.GuestArgs(id); err == nil {
-		t.Error("a guest may attach beside another pane")
+	// Whatever happens to its window, the view stays with the pane.
+	tmux("split-window", "-d", "-t", pane, "echo TOPSECRET; cat")
+	time.Sleep(300 * time.Millisecond)
+	tmux("swap-pane", "-d", "-s", pane, "-t", "private:secret")
+	time.Sleep(300 * time.Millisecond)
+	in.Write([]byte("still here\r"))
+	waitUntil(t, "text after the swap", func() bool { return strings.HasSuffix(got(), "still here\n") && got() != before })
+	if out := saw(); strings.Contains(out, "TOPSECRET") || strings.Contains(out, "private") || strings.Contains(out, "secret") {
+		t.Errorf("the guest saw more than the agent: %q", out)
 	}
-	tmux("kill-pane", "-t", "bot:0.1")
+	if c := clients(); c != "bot 120" {
+		t.Errorf("clients: %s", c)
+	}
+
 	in.Write([]byte("\x02d"))
-	guest.Wait()
-	waitUntil(t, "the guest to go", func() bool { return clients() == "bot 120" })
-	if s := tmux("list-sessions", "-F", "#{session_name}"); s != "bot\nprivate" {
-		t.Errorf("sessions afterwards: %s", s)
+	if err := guest.Wait(); err != nil {
+		t.Errorf("leaving: %v", err)
 	}
-
-	// When the agent ends, the guest does not land in another session, although that is what the
-	// owner has set for themselves.
-	args, _ = mux.GuestArgs(id)
-	client("60", "20", args)
-	waitUntil(t, "the guest again", func() bool { return strings.Count(clients(), "\n") == 1 })
-	tmux("kill-window", "-t", "bot:")
-	waitUntil(t, "nobody but the owner", func() bool { return !strings.Contains(clients(), "\n") })
-	if s := tmux("list-sessions", "-F", "#{session_name}"); strings.Contains(s, "view") {
-		t.Errorf("sessions at the end: %s", s)
-	}
+	guest, _, _ = attach()
+	time.Sleep(300 * time.Millisecond)
+	tmux("kill-pane", "-t", pane)
+	guest.Wait() // it ends with the agent
 }
 
 // The agent runs with a $TMUX_TMPDIR that the overview does not have.
@@ -606,13 +607,28 @@ func TestTmuxRespawn(t *testing.T) {
 // When the tmux server ends, by itself or with the machine, its agents can be started again where
 // they were. What was closed or ended on purpose stays gone.
 func TestTmuxRestore(t *testing.T) {
-	for name, end := range map[string]func(tmux func(...string) string, pid int){
+	for name, end := range map[string]func(tmux func(...string) string, server int){
 		"kill-server": func(tmux func(...string) string, _ int) { tmux("kill-server") },
-		"killed":      func(_ func(...string) string, pid int) { syscall.Kill(pid, syscall.SIGKILL) },
+		"killed":      func(_ func(...string) string, server int) { syscall.Kill(server, syscall.SIGKILL) },
+		// The agents get SIGTERM first and report their end while tmux still runs.
+		"shutdown": func(tmux func(...string) string, server int) {
+			for _, pid := range strings.Fields(tmux("list-panes", "-a", "-F", "#{pane_pid}")) {
+				n, _ := strconv.Atoi(pid)
+				out, _ := exec.Command("pgrep", "-P", pid).Output()
+				for _, child := range strings.Fields(string(out)) {
+					c, _ := strconv.Atoi(child)
+					syscall.Kill(c, syscall.SIGTERM)
+				}
+				syscall.Kill(n, syscall.SIGTERM)
+			}
+			time.Sleep(500 * time.Millisecond)
+			syscall.Kill(server, syscall.SIGTERM)
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			tmux := inTmux(t)
 			sb, agent, log := restartable(t)
+			t.Setenv("FAKE_HOOKS", filepath.Join(filepath.Dir(agent), "switchboard"))
 			work := t.TempDir()
 			tmux("new-session", "-d", "-s", "work", "-n", "api", "-c", work, "/bin/sh")
 			tmux("send-keys", "-t", "work:api", "FAKE_MODE=auto "+agent+" --model small", "Enter")
@@ -623,8 +639,8 @@ func TestTmuxRestore(t *testing.T) {
 			}
 			waitUntil(t, "all agents", func() bool { out, _ := sb("list"); return len(log()) == 4 && strings.Count(out, "idle") == 4 })
 			tmux("kill-pane", "-t", "closed:")
-			sb("notify", "--session", strings.Fields(tmux("list-panes", "-t", "ended:", "-F", "#{pane_pid}"))[0]+".ended", "--status", "exited", "bye")
-			sb("list")
+			tmux("send-keys", "-t", "ended:", "/exit", "Enter")
+			waitUntil(t, "the end of one", func() bool { out, _ := sb("list"); return strings.Contains(out, "exited") })
 			if out, _ := sb("restore", "-n"); !strings.Contains(out, "Nothing to restore") {
 				t.Errorf("while they run: %s", out)
 			}

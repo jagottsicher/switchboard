@@ -210,9 +210,8 @@ func without(env []string, name string) []string {
 	return out
 }
 
-// New starts command in a new detached session, in tmux if inTmux is set. There, group is the tmux
-// session it belongs in, see tmux.New.
-func New(inTmux bool, name, group, dir string, command []string, cols, rows int) (screen.Session, error) {
+// New starts command in a new detached session, in tmux at the place at if inTmux is set.
+func New(inTmux bool, name string, at tmux.Place, dir string, command []string, cols, rows int) (screen.Session, error) {
 	// screen.New looks among its own.
 	others, _ := tmux.List()
 	if inTmux {
@@ -226,7 +225,7 @@ func New(inTmux bool, name, group, dir string, command []string, cols, rows int)
 		}
 	}
 	if inTmux {
-		return tmux.New(name, group, dir, command, cols, rows)
+		return tmux.New(name, at, dir, command, cols, rows)
 	}
 	return screen.New(name, dir, command)
 }
@@ -319,29 +318,22 @@ var parent = func(pid int) int {
 	return n
 }
 
-// GuestArgs returns the command that attaches the terminal of a guest to the pane id, see
-// tmux.GuestArgs.
-func GuestArgs(id string) ([]string, error) {
-	p, err := guestPane(id)
+// ViewArgs returns the arguments with which switchboard shows the pane id to a guest, see tmux.View.
+func ViewArgs(id string) ([]string, error) {
+	p, err := pane(id)
 	if err != nil {
 		return nil, err
 	}
-	return p.GuestArgs()
+	if p == nil {
+		return nil, fmt.Errorf("%s does not run in tmux", id)
+	}
+	return p.ViewArgs(), nil
 }
 
-// GuestAlone returns why a guest must not be attached to the pane id now, or nil.
-func GuestAlone(id string) error {
-	p, err := guestPane(id)
-	if err != nil {
-		return err
+// BackendOf returns what the session id runs in: "tmux", or "" for screen and for one that is gone.
+func BackendOf(id string) string {
+	if p, _ := pane(id); p != nil {
+		return tmux.Backend
 	}
-	return p.Alone()
-}
-
-func guestPane(id string) (*tmux.Pane, error) {
-	p, err := pane(id)
-	if err == nil && p == nil {
-		err = fmt.Errorf("%s does not run in tmux", id)
-	}
-	return p, err
+	return ""
 }
