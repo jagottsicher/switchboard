@@ -11,15 +11,18 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// ColorNames are the colors a team can have, by their names on a dark terminal. Package teamcolor
-// has the colors themselves, in the same order. The first ones are the easiest to tell apart, see
-// firstColors.
-var ColorNames = []string{"yellow", "blue", "green", "pink", "cyan", "ochre", "white",
-	"violet", "emerald", "magenta", "rose", "mint", "peach", "gray", "steel", "brick"}
+// ColorNames are the colors a team can have. Package teamcolor has the colors themselves, in the
+// same order. The first ones are the easiest to tell apart, see firstColors.
+var ColorNames = []string{"indigo", "rust", "emerald", "pink", "violet", "graphite",
+	"blue", "green", "ruby", "petrol", "olive", "magenta", "brick", "slate", "purple", "mauve"}
 
-// firstColors is how many of ColorNames nobody should mix up, not even with a red-green color
-// deficiency. Teams get these as long as there are any left.
-const firstColors = 7
+// firstColors is how many of ColorNames are given to teams first, as long as there are any left.
+const firstColors = 6
+
+// oldColors are the names of colors before version 0.21.5, which differed between dark and light
+// terminals, and what became of them. No two became the same.
+var oldColors = map[string]string{"yellow": "olive", "cyan": "petrol", "ochre": "rust", "white": "indigo",
+	"rose": "ruby", "mint": "purple", "peach": "mauve", "gray": "graphite", "steel": "slate"}
 
 var colorsHeader = "# The color of each team in the overview:\n" +
 	"# " + strings.Join(ColorNames[:firstColors], ", ") + ",\n" +
@@ -42,7 +45,11 @@ func loadColors(teamsPath string) map[string]string {
 	}
 	colors := map[string]string{}
 	for team, v := range raw {
-		if c, ok := v.(string); ok && slices.Contains(ColorNames, c) {
+		c, _ := v.(string)
+		if now, ok := oldColors[c]; ok {
+			c = now
+		}
+		if slices.Contains(ColorNames, c) {
 			colors[team] = c
 		}
 	}

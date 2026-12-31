@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1034,9 +1034,9 @@ switchboard는 이름 앞의 PID로 세션을 알아보고 새 이름을 팀에 
 팀의 색은 팀 이름을 바꾸거나 다른 팀이 생기거나 없어져도 그대로 유지됩니다. 색은
 `~/.config/switchboard/team-colors.toml`에 보관되며, 거기에서 다른 색을 고를 수 있습니다.
 
-색은 16가지입니다: `yellow`, `blue`, `green`, `pink`, `cyan`, `ochre`, `white`, `violet`, `emerald`,
-`magenta`, `rose`, `mint`, `peach`, `gray`, `steel`, `brick`. 새 팀에는
-적록 색각 이상이 있어도 구별하기 쉬운 처음 일곱 가지 색이 먼저 배정됩니다.
+색은 16가지이며, 어두운 터미널과 밝은 터미널에서 똑같습니다: `indigo`, `rust`, `emerald`, `pink`, `violet`, `graphite`,
+`blue`, `green`, `ruby`, `petrol`, `olive`, `magenta`, `brick`, `slate`, `purple`, `mauve`. 모든 색에서
+흰색 글자가 잘 읽힙니다. 새 팀에는 적록 색각 이상이 있어도 가장 구별하기 쉬운 처음 여섯 가지 색이 먼저 배정됩니다.
 
 팀을 공유하는 세션은 서로 붙어 있게 되는데, 이는 평소의 순위-다음-나이 순서에 대한 예외입니다. 블록은 가장
 순위가 높은 구성원의 위치를 차지하므로, 대기 중인 세션이나 방금 손으로 attach했다가 detach한 세션이 유휴
