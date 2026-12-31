@@ -13,6 +13,10 @@
 //	guest = "anna"
 //	allow = "send"             # view, send or attach
 //
+// Such a share covers sessions of screen only. One that also covers agents in tmux has a second
+// entry with session = "tmux:payments-api": shares from before switchboard knew tmux must not grow,
+// and versions from then find nothing by that name.
+//
 // A guest is known by a public key alone. The user name a guest logs in with and the address
 // a connection comes from play no part, so that guests may reach the server in any way: directly,
 // through a VPN, a port forwarding or a jump host.
@@ -50,7 +54,7 @@ const (
 	View
 	// Send also allows sending text and answering dialogs.
 	Send
-	// Attach also allows attaching to the session with screen -x.
+	// Attach also allows attaching to the session.
 	Attach
 )
 
@@ -82,6 +86,47 @@ type Share struct {
 	Session string `toml:"session"`
 	Guest   string `toml:"guest"`
 	Allow   string `toml:"allow"`
+	// Tmux tells that the share covers agents in tmux as well, for which the file has a second entry.
+	Tmux bool `toml:"-"`
+}
+
+// tmuxPrefix starts the entries for agents in tmux.
+const tmuxPrefix = "tmux:"
+
+// fold makes one share of the two entries for screen and tmux, and unfold two entries of one.
+func fold(entries []Share) (shares []Share) {
+	for _, s := range entries {
+		if p, ok := strings.CutPrefix(s.Session, tmuxPrefix); ok {
+			if i := slices.IndexFunc(shares, func(x Share) bool {
+				return x.Session == p && x.Guest == s.Guest && x.Allow == s.Allow
+			}); i >= 0 {
+				shares[i].Tmux = true
+				continue
+			}
+		}
+		shares = append(shares, s)
+	}
+	return shares
+}
+
+func unfold(shares []Share) (entries []Share) {
+	for _, s := range shares {
+		entries = append(entries, s)
+		if s.Tmux {
+			s.Session = tmuxPrefix + s.Session
+			entries = append(entries, s)
+		}
+	}
+	return entries
+}
+
+// covers reports whether the share names the session id, which runs in backend, "" for screen.
+func (s Share) covers(id, backend string) bool {
+	pattern, tmux := strings.CutPrefix(s.Session, tmuxPrefix)
+	if tmux != (backend != "") && !(s.Tmux && backend != "") {
+		return false
+	}
+	return conffile.Matches(pattern, id)
 }
 
 // File is the content of guests.toml.
@@ -181,15 +226,15 @@ func (f *File) Guest(name string) (Guest, bool) {
 // SessionName returns the name part of a screen session ID "PID.NAME".
 func SessionName(id string) string { return conffile.SessionName(id) }
 
-// Access returns what guest may do with the session with the given screen ID. A session is
-// matched by its name; the highest access of all matching shares counts.
-func (f *File) Access(guest, id string) Access {
+// Access returns what guest may do with the session with the given ID, which runs in backend, "" for
+// screen. A session is matched by its name; the highest access of all matching shares counts.
+func (f *File) Access(guest, id, backend string) Access {
 	best := None
 	for _, s := range f.Shares {
 		if s.Guest != guest {
 			continue
 		}
-		if !conffile.Matches(s.Session, id) {
+		if !s.covers(id, backend) {
 			continue
 		}
 		if a, err := ParseAccess(s.Allow); err == nil && a > best {
@@ -204,7 +249,7 @@ func (f *File) Access(guest, id string) Access {
 func (f *File) Viewers(id string) []string {
 	var names []string
 	for _, g := range f.Guests {
-		if f.Access(g.Name, id) >= View {
+		if max(f.Access(g.Name, id, ""), f.Access(g.Name, id, "tmux")) >= View {
 			names = append(names, g.Name)
 		}
 	}
@@ -258,6 +303,7 @@ func Load(path string) (*File, error) {
 	if err := f.Validate(); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	f.Shares = fold(f.Shares)
 	return f, nil
 }
 
@@ -271,7 +317,7 @@ func Save(path string, f *File) error {
 	}
 	var buf bytes.Buffer
 	buf.WriteString(header)
-	if err := toml.NewEncoder(&buf).Encode(f); err != nil {
+	if err := toml.NewEncoder(&buf).Encode(&File{Guests: f.Guests, Shares: unfold(f.Shares)}); err != nil {
 		return err
 	}
 	dir := filepath.Dir(path)

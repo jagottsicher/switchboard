@@ -294,7 +294,11 @@ func listGuests(out io.Writer) error {
 		var shares []string
 		for _, s := range f.Shares {
 			if s.Guest == g.Name {
-				shares = append(shares, s.Session+" "+s.Allow)
+				share := s.Session + " " + s.Allow
+				if !s.Tmux && !strings.Contains(s.Session, ":") {
+					share += " (only in screen; share it again to include tmux)"
+				}
+				shares = append(shares, share)
 			}
 		}
 		var conns []string
@@ -381,13 +385,13 @@ func newShareCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "share SESSION --with GUEST [--allow view|send|attach]",
 		Short: "Share sessions with guests of the SSH server",
-		Long: "Gives the guests access to the screen sessions named SESSION. SESSION is the name of\n" +
+		Long: "Gives the guests access to the sessions named SESSION, in screen and tmux. SESSION is the name of\n" +
 			"a session without its PID, or a pattern such as \"api-*\" (quote it for the shell), so\n" +
 			"the share also covers sessions started later under that name. Sharing again changes\n" +
 			"the access.\n\n" +
 			"  view    see the session in the overview, its screen and its history\n" +
 			"  send    also send text and answer dialogs\n" +
-			"  attach  also attach to it with screen -x\n\n" +
+			"  attach  also attach to it\n\n" +
 			"send and attach let a guest run commands as you; see switchboard guest --help.",
 		Example: "  switchboard share payments-api --with anna --allow send\n" +
 			"  switchboard share 'api-*' --with anna,tom",
@@ -404,10 +408,6 @@ func newShareCmd() *cobra.Command {
 			if _, err := guests.ParseAccess(allow); err != nil {
 				return err
 			}
-			matches, inTmux := matchingSessions(pattern)
-			if len(matches) == 0 && len(inTmux) > 0 {
-				return fmt.Errorf("%s runs in tmux, and only screen sessions can be shared with guests so far", strings.Join(inTmux, ", "))
-			}
 			err = editGuests(func(f *guests.File) error {
 				for _, name := range names {
 					if _, ok := f.Guest(name); !ok {
@@ -415,9 +415,9 @@ func newShareCmd() *cobra.Command {
 					}
 					i := slices.IndexFunc(f.Shares, func(s guests.Share) bool { return s.Session == pattern && s.Guest == name })
 					if i >= 0 {
-						f.Shares[i].Allow = allow
+						f.Shares[i].Allow, f.Shares[i].Tmux = allow, true
 					} else {
-						f.Shares = append(f.Shares, guests.Share{Session: pattern, Guest: name, Allow: allow})
+						f.Shares = append(f.Shares, guests.Share{Session: pattern, Guest: name, Allow: allow, Tmux: true})
 					}
 				}
 				return nil
@@ -427,10 +427,7 @@ func newShareCmd() *cobra.Command {
 			}
 			out := cmd.OutOrStdout()
 			fmt.Fprintf(out, "Shared %s with %s to %s.\n", pattern, strings.Join(names, ", "), allow)
-			if len(inTmux) > 0 {
-				fmt.Fprintf(out, "Not shared, because guests cannot see tmux so far: %s\n", strings.Join(inTmux, ", "))
-			}
-			if len(matches) > 0 {
+			if matches := matchingSessions(pattern); len(matches) > 0 {
 				fmt.Fprintf(out, "Running now: %s\n", strings.Join(matches, ", "))
 			} else {
 				fmt.Fprintln(out, "No running session matches yet.")
@@ -444,23 +441,17 @@ func newShareCmd() *cobra.Command {
 	return cmd
 }
 
-// matchingSessions returns the IDs of the running sessions that a share of pattern names: those of
-// screen, which it covers, and those of tmux, which it does not.
-func matchingSessions(pattern string) (inScreen, inTmux []string) {
+// matchingSessions returns the IDs of the running sessions that a share of pattern covers.
+func matchingSessions(pattern string) []string {
 	list, _ := mux.List()
+	var out []string
 	for _, s := range list {
-		if ok, _ := path.Match(pattern, s.Name); !ok && s.ID != pattern {
-			continue
-		}
-		if s.Backend == "" {
-			inScreen = append(inScreen, s.ID)
-		} else {
-			inTmux = append(inTmux, s.ID)
+		if ok, _ := path.Match(pattern, s.Name); ok || s.ID == pattern {
+			out = append(out, s.ID)
 		}
 	}
-	sort.Strings(inScreen)
-	sort.Strings(inTmux)
-	return inScreen, inTmux
+	sort.Strings(out)
+	return out
 }
 
 func newUnshareCmd() *cobra.Command {

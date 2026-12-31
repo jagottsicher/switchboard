@@ -318,3 +318,30 @@ var parent = func(pid int) int {
 	n, _ := strconv.Atoi(strings.TrimSpace(string(out)))
 	return n
 }
+
+// GuestArgs returns the command that attaches the terminal of a guest to the pane id, see
+// tmux.GuestArgs.
+func GuestArgs(id string) ([]string, error) {
+	p, err := guestPane(id)
+	if err != nil {
+		return nil, err
+	}
+	return p.GuestArgs()
+}
+
+// GuestAlone returns why a guest must not be attached to the pane id now, or nil.
+func GuestAlone(id string) error {
+	p, err := guestPane(id)
+	if err != nil {
+		return err
+	}
+	return p.Alone()
+}
+
+func guestPane(id string) (*tmux.Pane, error) {
+	p, err := pane(id)
+	if err == nil && p == nil {
+		err = fmt.Errorf("%s does not run in tmux", id)
+	}
+	return p, err
+}

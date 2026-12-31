@@ -20,7 +20,7 @@ func FuzzLoad(f *testing.F) {
 		os.WriteFile(p, []byte(content), 0o600)
 		if file, err := Load(p); err == nil {
 			for _, s := range file.Shares {
-				file.Access(s.Guest, "1."+s.Session)
+				file.Access(s.Guest, "1."+s.Session, "")
 			}
 		}
 	})
