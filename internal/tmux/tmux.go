@@ -196,6 +196,12 @@ func (p Pane) base() string {
 	if name := p.named(); name != "" {
 		return name
 	}
+	// The name of the home directory says nothing: it is that of the user for every agent there.
+	if home, err := os.UserHomeDir(); err == nil && p.Dir == home && !idle[p.Command] {
+		if name := clean(p.Command); name != "" {
+			return name
+		}
+	}
 	if name := clean(filepath.Base(p.Dir)); name != "" {
 		return name
 	}
@@ -685,8 +691,9 @@ func (p Pane) Type(text string, enter bool, pause func()) error {
 // switch from, so there it attaches as well. Elsewhere it attaches to a session of its own in the same
 // group: attached to $2 itself, it would switch everybody else who looks at it to the window, and
 // shrink the windows they look at to the size of this terminal. That session goes when the client
-// does: the option is for a lost connection. It names its session, because the client may be gone
-// again by then, and tmux would set it for the session of somebody else.
+// does, also when the connection is lost; Tidy closes what is left if this script is killed. It does
+// not use the option destroy-unattached: tmux 3.6 crashed, with all its agents, when a client left
+// right after that option was set.
 const attachScript = `if [ -n "$TMUX" ] && [ -n "$TMUX_PANE" ] && [ "${TMUX%%,*}" -ef "$1" ]; then
 	at() { tmux -S "$1" display-message -p -t "$2" "$3"; }
 	key=L
@@ -699,11 +706,13 @@ const attachScript = `if [ -n "$TMUX" ] && [ -n "$TMUX_PANE" ] && [ "${TMUX%%,*}
 fi
 unset TMUX TMUX_PANE
 v=` + viewPrefix + `$$
+trap : HUP TERM
 tmux -S "$1" new-session -d -t "$2" -s "$v" || exit
+tmux -S "$1" set-option -t "$v" destroy-unattached off
 tmux -S "$1" set-option -t "$v" status-left-length 100
 tmux -S "$1" set-option -t "$v" status-left "[$5 · $(tmux -S "$1" show-options -gv prefix) d: back] "
 tmux -S "$1" select-window -t "$v:$3" && tmux -S "$1" select-pane -t "$4"
-tmux -S "$1" attach-session -t "$v" \; set-option -t "$v" destroy-unattached on
+tmux -S "$1" attach-session -t "$v"
 e=$?; tmux -S "$1" kill-session -t "=$v" 2>/dev/null; exit $e`
 
 // AttachArgs returns the command that attaches the terminal it runs on to the pane.

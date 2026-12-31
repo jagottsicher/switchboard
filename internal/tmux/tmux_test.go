@@ -2,6 +2,7 @@ package tmux
 
 import (
 	"errors"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -44,6 +45,8 @@ func TestParse(t *testing.T) {
 }
 
 func TestNames(t *testing.T) {
+	home := "/home/dev"
+	t.Setenv("HOME", home)
 	for _, tt := range []struct {
 		p    Pane
 		want string
@@ -56,6 +59,8 @@ func TestNames(t *testing.T) {
 		{Pane{WindowName: "42"}, "tmux-42"},
 		{Pane{WindowName: "日本 語", Suffix: "-3"}, "日本-語-3"},
 		{Pane{Dir: "/"}, "tmux"},
+		{Pane{Dir: home, Command: "codex"}, "codex"},
+		{Pane{Dir: home, Command: "bash"}, clean(filepath.Base(home))},
 	} {
 		if got := tt.p.Name(); got != tt.want {
 			t.Errorf("%+v: %q, want %q", tt.p, got, tt.want)
