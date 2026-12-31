@@ -183,3 +183,11 @@ func New(name, dir string, command []string) (Session, error) {
 		sleep(50 * time.Millisecond)
 	}
 }
+
+// Wipe says how to remove a session that has ended but is still listed.
+func (s Session) Wipe() string {
+	if s.Backend == "" {
+		return "is dead; screen -wipe removes it"
+	}
+	return "has ended; close its pane in " + s.Backend + " to remove it"
+}

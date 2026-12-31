@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/jagottsicher/switchboard/internal/conffile"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/safetext"
 	"io"
 	"io/fs"
@@ -231,9 +232,9 @@ func Resolve(query string) (screen.Session, error) {
 	if strings.Contains(query, ":") {
 		return screen.Session{}, fmt.Errorf("%q: messages to sessions on other hosts are not possible yet", query)
 	}
-	list, err := ListSessions()
-	if err != nil {
-		return screen.Session{}, err
+	list, incomplete := ListSessions()
+	if incomplete != nil && !errors.Is(incomplete, mux.ErrIncomplete) {
+		return screen.Session{}, incomplete
 	}
 	var alive []screen.Session
 	for _, s := range list {
@@ -242,6 +243,9 @@ func Resolve(query string) (screen.Session, error) {
 		}
 	}
 	found, err := screen.Resolve(alive, query)
+	if err != nil && incomplete != nil {
+		return found, incomplete
+	}
 	if err != nil {
 		// The ID may be from before the session was renamed, as in a message it sent then.
 		if dir, derr := state.DefaultDir(); derr == nil {

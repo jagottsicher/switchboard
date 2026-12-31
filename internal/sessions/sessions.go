@@ -121,6 +121,8 @@ type Listing struct {
 	Sessions []Info
 	// Warn is a problem that leaves Sessions valid, such as failing to clean up old state.
 	Warn error
+	// Incomplete tells that sessions may be missing because a tmux server hangs.
+	Incomplete bool
 }
 
 // Collect lists the screen sessions together with their stored state, sorted so that sessions
@@ -132,11 +134,15 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		discover()
 	}
 	list, err := listScreens()
-	if err != nil {
+	incomplete := errors.Is(err, mux.ErrIncomplete)
+	if err != nil && !incomplete {
 		return Listing{}, err
 	}
 	// Before anything is looked up by ID: a renamed session has a new one.
 	warn := talk.FollowRenames(store.Dir(), list, listScreens)
+	if incomplete {
+		warn = errors.Join(fmt.Errorf("%w; its agents are missing from the list", err), warn)
+	}
 	records, err := store.All()
 	if err != nil {
 		return Listing{}, err
@@ -168,13 +174,13 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 	recordUsed(store, infos, opts.Self, listed)
 	// Pruning only follows a successful screen -ls, so a broken screen setup never wipes state.
 	// Records written after the listing started belong to sessions that may be too new for it.
-	if opts.Prune {
+	if opts.Prune && !incomplete {
 		if err := store.Prune(alive, listed); err != nil {
 			warn = errors.Join(warn, fmt.Errorf("cleaning up old state: %w", err))
 		}
 	}
 	Sort(infos, false)
-	return Listing{Sessions: infos, Warn: warn}, nil
+	return Listing{Sessions: infos, Warn: warn, Incomplete: incomplete}, nil
 }
 
 // screenRead is what reading one session's screen found: the agent detection, if any, and the

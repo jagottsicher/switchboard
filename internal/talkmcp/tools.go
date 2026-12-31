@@ -557,10 +557,12 @@ func (t *Tools) waitForAgent(ctx context.Context, args json.RawMessage) (mcp.Res
 		infos := list.Sessions
 		if err == nil {
 			i := slices.IndexFunc(infos, func(x sessions.Info) bool { return state.SameSession(x.ID, s.ID) })
-			if i < 0 {
+			if i < 0 && !list.Incomplete {
 				return mcp.Result{Text: s.ID + " has ended."}, nil
 			}
-			if st := infos[i].Status; st != state.StatusWorking && st != state.StatusUnknown {
+			if i < 0 {
+				// A hanging tmux; it may still work there.
+			} else if st := infos[i].Status; st != state.StatusWorking && st != state.StatusUnknown {
 				text := fmt.Sprintf("%s is %s now.", s.ID, status(infos[i]))
 				if infos[i].Message != "" {
 					text += " " + infos[i].Message
