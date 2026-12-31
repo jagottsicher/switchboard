@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -219,6 +220,59 @@ func TestSpinnerAboveTheBoxIsWork(t *testing.T) {
 		lines := insertAboveBox(t, fixture(t, "idle"), spinner)
 		if got, ok := Detect(lines); !ok || got.Status != state.StatusWorking {
 			t.Errorf("spinner %q: %+v, want working", spinner, got)
+		}
+	}
+}
+
+// The codex-* fixtures are hardcopies taken with screen 5.0 from Codex 0.155.
+func TestCodexFixtures(t *testing.T) {
+	update := []string{"Update now (runs `npm install -g @openai/codex`)", "Skip", "Skip until next version"}
+	permission := []string{"Yes, proceed (y)", "Yes, and don't ask again for commands that start with `touch d.txt`",
+		"No, and tell Codex what to do differently (esc)"}
+	for _, tt := range []struct {
+		name     string
+		status   state.Status
+		question string
+		options  []string
+	}{
+		{"idle", state.StatusIdle, "", nil},
+		{"interrupted", state.StatusIdle, "", nil},
+		{"working", state.StatusWorking, "", nil},
+		{"permission", state.StatusWaiting, "Would you like to run the following command? touch d.txt", permission},
+		{"update", state.StatusWaiting, "Update Codex?", update},
+	} {
+		lines := fixture(t, "codex-"+tt.name)
+		// As screen 4.09 writes it: the low byte of each character.
+		var old []byte
+		for _, l := range lines {
+			for _, r := range l {
+				old = append(old, byte(r))
+			}
+			old = append(old, '\n')
+		}
+		for version, lines := range map[string][]string{"5.0": lines, "4.09": screen.ParseHardcopy(old)} {
+			got, ok := Detect(lines)
+			if !ok || !got.IsCodex() || got.IsClaudeCode() || got.Status != tt.status || got.Question != tt.question ||
+				!slices.Equal(got.Options, tt.options) || got.Draft != "" {
+				t.Errorf("%s, screen %s: %v %+v", tt.name, version, ok, got)
+			}
+		}
+	}
+
+	footer := "  gpt-5.6 medium · ~/src/api"
+	for name, tt := range map[string]struct {
+		lines []string
+		want  Result
+		ok    bool
+	}{
+		"draft":        {[]string{"• Done", "› run the", "  tests", footer}, Result{Agent: codexName, Status: state.StatusIdle, Draft: "run the"}, true},
+		"quoted busy":  {[]string{"• It says (3s • esc to interrupt)", "a", "b", "c", "d", "› x", footer}, Result{Agent: codexName, Status: state.StatusIdle, Draft: "x"}, true},
+		"trust":        {[]string{"  Do you trust the contents of this directory? Working with", "› 1. Yes, continue", "  2. No, quit", "  Press enter to continue"}, Result{Agent: codexName, Status: state.StatusWaiting, Question: "Do you trust the contents of this directory?"}, true},
+		"an installer": {[]string{"  Pick one", "  1. This", "  2. That", "  Press enter to continue"}, Result{}, false},
+		"shown by cat": {[]string{"› hello", footer, "$ "}, Result{}, false},
+	} {
+		if got, ok := Detect(tt.lines); ok != tt.ok || !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("%s: %v %+v", name, ok, got)
 		}
 	}
 }

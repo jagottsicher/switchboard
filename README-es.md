@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 00d33491ee72898d7a5ab9ace681e040e388bc52. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -857,14 +857,14 @@ reinícialos.
 Codex omite sin avisar los hooks nuevos o modificados hasta que confíes en ellos: abre `/hooks` en
 Codex y confía en ellos tras la instalación, y de nuevo cada vez que `hooks install` los haya
 cambiado, por ejemplo tras una actualización de switchboard. Codex ejecuta sus hooks mediante
-`$SHELL -lc`, así que tu perfil de inicio de sesión no debe imprimir nada y debería arrancar
-rápido. aider no tiene hooks, solo un comando que ejecuta cuando espera una entrada,
-así que switchboard solo se entera de que está inactivo; no ve a aider trabajando ni pidiendo
-confirmación. Codex también informa de sus límites de uso (consulta
-[Límites de uso](#límites-de-uso)). La detección por pantalla y la respuesta a diálogos por
-etiqueta solo están disponibles por ahora para Claude Code; para los demás agentes, conéctate o
-usa `type`. La integración con Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI y aider sigue su
-documentación y todavía no se ha probado con cada uno de ellos en ejecución.
+`$SHELL -lc`, así que tu perfil de inicio de sesión no debe imprimir nada y debería arrancar rápido.
+aider no tiene hooks, solo un comando que ejecuta cuando espera una entrada, así que switchboard
+solo se entera de que está inactivo; no ve a aider trabajando ni pidiendo confirmación. Codex
+también informa de sus límites de uso (consulta [Límites de uso](#límites-de-uso)). La detección del
+estado por pantalla y la respuesta a diálogos por etiqueta funcionan con Claude Code y Codex; para
+los demás agentes, conéctate o usa `type`. Codex se ha probado en ejecución con la versión 0.155. La
+integración con Gemini CLI, Qwen Code, GitHub Copilot CLI y aider sigue su documentación y todavía
+no se ha probado con cada uno de ellos en ejecución.
 
 Los agentes que ejecutan otros modelos a través de Claude Code no necesitan nada más. DeepSeek, por
 ejemplo, documenta cómo ejecutar sus modelos en Claude Code definiendo `ANTHROPIC_BASE_URL` y
@@ -1282,9 +1282,13 @@ remitente los cambie después.
 Cuando llega un mensaje para un agente inactivo, switchboard lo despierta con una nota breve que
 nombra al remitente; el agente lee entonces el mensaje con sus herramientas. Con Claude Code esto
 funciona mientras el agente espera en su prompt, mediante un hook que configura `hooks install` y
-que espera en segundo plano después de cada turno. Codex, Gemini CLI, Qwen Code y GitHub Copilot
-CLI no se pueden despertar de esa forma; se les avisa del correo nuevo al final de su siguiente turno. Despertar nunca escribe
-en la sesión, así que no puede responder a un diálogo por accidente.
+que espera en segundo plano después de cada turno. A Codex lo despierta quien envía el mensaje,
+mediante `codex queue`, que requiere Codex 0.149 o posterior; allí la nota aparece como entrada del
+usuario, así que solo nombra a los remitentes. Después de que interrumpas a Codex con Esc, y antes
+de su primer prompt tras iniciar o reanudar, no acepta esa nota hasta que le des un prompt. Gemini
+CLI, Qwen Code y GitHub Copilot CLI no se pueden despertar de esa forma; se les avisa del correo
+nuevo al final de su siguiente turno. Despertar nunca escribe en la sesión, así que no puede
+responder a un diálogo por accidente.
 
 Un agente espera mensajes desde que se inicia, y hasta 14 días mientras está inactivo. Si nada espera
 por él, por ejemplo porque faltan los hooks de los agentes o son anteriores a la versión 0.21.3, el
@@ -1634,9 +1638,10 @@ máquina; sus salas no se comparten con otros hosts.
   registro de sesión y de cualquier otro agente que los informe con `notify --limit`. Gemini CLI,
   Qwen Code, GitHub Copilot CLI y aider no ponen los suyos a disposición de otros programas. Los
   valores son tan recientes como la última petición de cualquier sesión de la cuenta.
-- El estado a partir de la pantalla y la respuesta a diálogos solo cubren Claude Code por ahora.
-  Codex, Gemini CLI, Qwen Code y GitHub Copilot CLI informan mediante sus hooks, aider mediante su
-  comando de notificación y cualquier otro agente o script mediante `switchboard notify`.
+- El estado leído de la pantalla y la respuesta a diálogos cubren Claude Code y Codex. Gemini CLI,
+  Qwen Code y GitHub Copilot CLI informan mediante sus hooks, aider mediante su comando de
+  notificación, y cualquier otro agente o script mediante `switchboard notify`. La pregunta de si
+  Codex puede confiar en un directorio hay que responderla a mano.
 - Sin hooks, switchboard no sabe qué ventana de una sesión ejecuta el agente y lee la ventana 0.
 - Las opciones de un diálogo dependen del diálogo: "No" es la opción 3 al crear un archivo, pero la
   opción 4 para un comando de shell. Por eso `answer` y la vista general se guían por la etiqueta.
@@ -1660,10 +1665,9 @@ máquina; sus salas no se comparten con otros hosts.
   (0.14.0); adjuntarse a través de uno más antiguo no se nota allí.
 - Cuando los invitados llegan a través de un host de salto o un túnel, el registro de invitados
   muestra la dirección del host de salto o del túnel, no la del invitado.
-- Un agente solo se despierta
-  mientras está inactivo con Claude Code; Codex, Gemini CLI, Qwen Code y GitHub Copilot CLI se
-  enteran del correo nuevo al final de su siguiente turno, y su configuración sigue su documentación sin haberse probado con ellos en
-  ejecución.
+- Un agente solo se despierta mientras está inactivo con Claude Code y Codex; Gemini CLI, Qwen Code
+  y GitHub Copilot CLI se enteran del correo nuevo al final de su siguiente turno, y su
+  configuración sigue su documentación sin haberse probado con ellos en ejecución.
 - Un agente inactivo espera correo durante 14 días; pasado ese tiempo, un mensaje espera hasta el
   siguiente turno del agente. Un agente que Claude Code ha pasado a segundo plano queda separado de su
   sesión de screen y no se le alcanza allí.

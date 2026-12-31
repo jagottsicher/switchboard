@@ -74,6 +74,26 @@ func TestApplyStatusMapping(t *testing.T) {
 	}
 }
 
+// A question that was refused does not stay as the message of the idle agent, and Codex is known
+// from its first event on, also before it reports limits.
+func TestCodexRefusedPermission(t *testing.T) {
+	store, err := state.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	env := func(k string) string { return map[string]string{"STY": "1.api", "CODEX_HOME": "/home/u/cx"}[k] }
+	for _, ev := range []string{"UserPromptSubmit", "PermissionRequest", "Interrupt"} {
+		payload := `{"hook_event_name":"` + ev + `","session_id":"t1","tool_name":"Bash","transcript_path":"/home/u/cx/sessions/rollout-1.jsonl"}`
+		if err := Handle(store, strings.NewReader(payload), env); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec, _, _ := store.Get("1.api")
+	if rec.Status != state.StatusIdle || rec.Message != "" || rec.Account != "codex:/home/u/cx" || rec.AgentSession != "t1" {
+		t.Errorf("record %+v", rec)
+	}
+}
+
 func TestLeavingWaitingClearsItsMessage(t *testing.T) {
 	rec := state.Record{Status: state.StatusWaiting, Message: "Permission requested: Bash"}
 	Apply(&rec, Payload{Event: "PostToolUse"})

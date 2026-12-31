@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 00d33491ee72898d7a5ab9ace681e040e388bc52. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -513,7 +513,7 @@ switchboard hooks install
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | 専用のファイル `~/.copilot/hooks/switchboard.json`(または `$COPILOT_HOME` の下) | 作業中、承認待ち、ターン終了後のアイドル、終了、エラー |
 | aider | `switchboard hooks print --agent aider` | `~/.aider.conf.yml` 用の 2 行。自分で追加する | 入力待ちのときのアイドル |
 
-Codex は、新しいフックや変更されたフックを、信頼するまで何も知らせずにスキップします。インストール後に Codex で `/hooks` を開いて信頼してください。switchboard の更新後など、`hooks install` がフックを変更したときも同様です。Codex はフックを `$SHELL -lc` で実行するため、ログインプロファイルは何も出力してはならず、すぐに起動するようにしてください。aider にはフックがなく、入力を待つときに実行するコマンドがあるだけなので、switchboard にわかるのはアイドルであることだけです。aider が作業中であることや確認を求めていることは見えません。Codex は使用量上限も報告します([使用量の上限](#使用量の上限) を参照)。画面の検出とラベルによるダイアログへの回答は、今のところ Claude Code でのみ利用できます。他のエージェントでは、アタッチするか `type` を使ってください。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI、aider との連携はそれぞれのドキュメントに沿ったもので、実際に動作させての検証はまだすべてについて行われていません。
+Codex は、新しいフックや変更されたフックを、信頼するまで何も知らせずにスキップします。インストール後に Codex で `/hooks` を開いて信頼してください。switchboard の更新後など、`hooks install` がフックを変更したときも同様です。Codex はフックを `$SHELL -lc` で実行するため、ログインプロファイルは何も出力してはならず、すぐに起動するようにしてください。aider にはフックがなく、入力を待つときに実行するコマンドがあるだけなので、switchboard にわかるのはアイドルであることだけです。aider が作業中であることや確認を求めていることは見えません。Codex は使用量上限も報告します([使用量の上限](#使用量の上限) を参照)。画面からのステータス検出とラベルによるダイアログへの回答は、Claude Code と Codex で利用できます。他のエージェントでは、アタッチするか `type` を使ってください。Codex はバージョン 0.155 を実際に動作させて検証済みです。Gemini CLI、Qwen Code、GitHub Copilot CLI、aider との連携はそれぞれのドキュメントに沿ったもので、実際に動作させての検証はまだすべてについて行われていません。
 
 Claude Code を通じて他のモデルを動かすエージェントには、追加の設定は不要です。たとえば DeepSeek は、`ANTHROPIC_BASE_URL` と `ANTHROPIC_AUTH_TOKEN` を設定して Claude Code で自社のモデルを動かす方法をドキュメントで説明しています。そのように起動したエージェントは Claude Code そのものであり、他と同じようにフック経由で報告します。変数はユーザー設定に書くとすべてのセッションが変わってしまうので、代わりに `-e` でそのセッションだけに渡してください。
 
@@ -747,7 +747,7 @@ switchboard team instructions clear shop
 
 ### 起こす仕組み
 
-アイドル中のエージェントにメッセージが届くと、switchboard は送信者の名前を記した短いメモでそのエージェントを起こします。エージェントはその後、ツールを使ってメッセージを読みます。Claude Code では、エージェントがプロンプトで待っている間にこれが機能します。`hooks install` が設定し、各ターンの後にバックグラウンドで待機するフックによるものです。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はこの方法では起こせず、次のターンの終わりに新着メールについて知らされます。起こす際にセッションへ入力することはないので、誤ってダイアログに答えてしまうことはありません。
+アイドル中のエージェントにメッセージが届くと、switchboard は送信者の名前を記した短いメモでそのエージェントを起こします。エージェントはその後、ツールを使ってメッセージを読みます。Claude Code では、エージェントがプロンプトで待っている間にこれが機能します。`hooks install` が設定し、各ターンの後にバックグラウンドで待機するフックによるものです。Codex は、送信側が `codex queue` を使って起こします。これには Codex 0.149 以降が必要です。Codex ではこのメモがユーザーの入力として表示されるため、メモには送信者の名前しか含まれません。Esc で Codex を中断した後、および起動や再開後の最初のプロンプトの前は、あなたがプロンプトを送るまでメモを受け付けません。Gemini CLI、Qwen Code、GitHub Copilot CLI はこの方法では起こせず、次のターンの終わりに新着メールについて知らされます。起こす際にセッションへ入力することはないので、誤ってダイアログに答えてしまうことはありません。
 
 エージェントは起動した時点からメッセージを待ち、アイドル中は最長 14 日間待ちます。エージェントのフックがない、またはバージョン 0.21.3 より古いなどの理由で待機するものがない場合、その表示のタイトルに "cannot be woken" と示され、行には滞っているメッセージが表示されます。起こされたのに読まれなかったメッセージも含まれます。`list_agents` と `send_message` は、ほかのエージェントにもそれを伝えます。あなたが何かプロンプトを送れば解消します。待機がいつ、なぜ終わったかは `switchboard talk log` で確認できます。古いバージョンから更新した後は、`switchboard hooks install` を一度実行し、実行中の各エージェントにプロンプトを送ってください。
 
@@ -949,7 +949,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - `peek`、画面から読み取るステータス、オーバービューのスクロールバックは `screen -X hardcopy` に依存しています。screen 4.09 はハードコピーに各文字の下位バイトしか保存しないため、ウムラウトなどの Latin-1 の文字は正しく出力されますが、罫線文字など Latin-1 以外の記号はそこで文字化けします。オーバービューのライブ画面は別の方法で色付きで読み取られるので、正しく表示されます。
 - `type` は screen が解釈する文字(`\`、`^`、`$`)をエスケープし、長いテキストをチャンクに分割します。screen は約 760 バイトを超える `stuff` の引数を黙って破棄するためです。
 - 使用量上限は、サブスクリプションアカウントの Claude Code から、セッションログ経由で Codex から、そして `notify --limit` で報告するその他のエージェントから得られます。Gemini CLI、Qwen Code、GitHub Copilot CLI、aider は上限を他のプログラムに提供していません。値の新しさは、そのアカウントのいずれかのセッションの最後のリクエスト時点のものです。
-- 画面から読み取るステータスとダイアログへの回答は、今のところ Claude Code にしか対応していません。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はフック経由で、aider は通知コマンド経由で、その他のエージェントやスクリプトは `switchboard notify` で報告します。
+- 画面から読み取るステータスとダイアログへの回答は、Claude Code と Codex に対応しています。Gemini CLI、Qwen Code、GitHub Copilot CLI はフック経由で、aider は通知コマンド経由で、その他のエージェントやスクリプトは `switchboard notify` で報告します。Codex がディレクトリを信頼してよいかという質問には、手動で答える必要があります。
 - フックがない場合、switchboard はセッションのどのウィンドウでエージェントが動いているかを知らないので、ウィンドウ 0 を読み取ります。
 - ダイアログの選択肢はダイアログによって異なります。"No" はファイル作成時には選択肢 3 ですが、シェルコマンドでは選択肢 4 です。このため、`answer` とオーバービューはラベルで判断します。
 - 信頼ダイアログには番号がなく、"No, exit" があらかじめ選択されているので、Enter だけを押すとエージェントが終了します。これには switchboard からは答えられません。アタッチして答えてください。非常に狭いウィンドウでダイアログの選択肢が折り返されて読み取れない場合や、9 を超える選択肢についても同様です。
@@ -960,7 +960,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - switchboard の外で行われる attach や detach、たとえば素の `screen -x` や別のプログラムを通じたものは、オーバービューか `switchboard serve` がちょうどそのときそのセッションをポーリングしている間しか気づかれません。switchboard は常に見張っているデーモンを一切動かしていません。
 - リモートホストには、少なくとも「最後に使われた」が導入されたバージョン(0.14.0)の switchboard が必要です。それより古いものを通じた attach は、そこでは気づかれません。
 - ゲストが踏み台ホストやトンネルを経由して来る場合、ゲストログにはゲストのアドレスではなく、踏み台ホストやトンネルのアドレスが記録されます。
-- アイドル中に起こされるのは Claude Code の場合だけです。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI は次のターンの終わりに新着メールを知り、それらの設定はドキュメントに沿ったもので、実際に動作させての検証はされていません。
+- アイドル中に起こされるのは Claude Code と Codex の場合だけです。Gemini CLI、Qwen Code、GitHub Copilot CLI は次のターンの終わりに新着メールを知り、それらの設定はドキュメントに沿ったもので、実際に動作させての検証はされていません。
 - アイドル中のエージェントは 14 日間メールを待ちます。それを過ぎると、メッセージはエージェントの次のターンまで待機します。Claude Code がバックグラウンドに移したエージェントは screen セッションから切り離され、そこでは届きません。
 - `host install` は `uname -sm` をプラットフォームに対応付けます。64 ビット ARM の NetBSD は `evbarm` を、ARMv7 の FreeBSD は `arm` を報告するため、これらについてはアーキテクチャがわからない旨を表示します。そこではリリースアーカイブから switchboard をインストールしてください。
 - ハードコピーは、全体が有効な UTF-8 である場合にのみ UTF-8 として読み取られます。画面上に 1 バイトでもそれ以外のバイトがあると、switchboard は画面全体を Latin-1 として読み取ります。その場合、その行が消えるまでエージェントは認識されず、そのダイアログにも答えられません。

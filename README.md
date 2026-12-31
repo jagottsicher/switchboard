@@ -823,14 +823,13 @@ restart them.
 Codex skips new or changed hooks without a word until you trust them: open `/hooks` in Codex and
 trust them after installing, and again whenever `hooks install` changed them, for example after an
 update of switchboard. Codex runs its hooks through `$SHELL -lc`, so your login profile must not
-print anything and should start quickly.
-aider has no hooks, only a command it runs when it waits for input, so switchboard only learns
-that it is idle; it does not see aider working or asking for confirmation. Codex reports its
-usage limits as well (see [Usage limits](#usage-limits)). The
-screen detection and answering dialogs by label are only available for Claude Code so far; for
-the other agents, attach or use `type`. The integration with Codex, Gemini CLI, Qwen Code,
-GitHub Copilot CLI and aider follows their documentation and has not yet been tried with each of
-them running.
+print anything and should start quickly. aider has no hooks, only a command it runs when it waits
+for input, so switchboard only learns that it is idle; it does not see aider working or asking for
+confirmation. Codex reports its usage limits as well (see [Usage limits](#usage-limits)). Status
+detection on the screen and answering dialogs by label work with Claude Code and Codex; for the
+other agents, attach or use `type`. Codex was tried live with version 0.155. The integration with
+Gemini CLI, Qwen Code, GitHub Copilot CLI and aider follows their documentation and has not yet been
+tried with each of them running.
 
 Agents that run other models through Claude Code need nothing extra. DeepSeek, for example,
 documents how to run its models in Claude Code by setting `ANTHROPIC_BASE_URL` and
@@ -1220,12 +1219,15 @@ receiver's mailbox, so the receiver gets them even if the sender changes them la
 
 ### Waking up
 
-When a message arrives for an idle agent, switchboard wakes it with a short note naming the
-sender; the agent then reads the message with its tools. With Claude Code this works while the
-agent waits at its prompt, through a hook that `hooks install` sets up and that waits in the
-background after each turn. Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI cannot be woken
-that way; they are told about new mail at the end of their next turn. Waking never types into the session, so it cannot answer a
-dialog by accident.
+When a message arrives for an idle agent, switchboard wakes it with a short note naming the sender;
+the agent then reads the message with its tools. With Claude Code this works while the agent waits
+at its prompt, through a hook that `hooks install` sets up and that waits in the background after
+each turn. Codex is woken by the sender, through `codex queue`, which needs Codex 0.149 or newer;
+there, the note appears as input of the user, so it only ever names the senders. After you
+interrupted Codex with Esc, and before its first prompt after a start or resume, it takes no such
+note until you prompt it. Gemini CLI, Qwen Code and GitHub Copilot CLI cannot be woken that way;
+they are told about new mail at the end of their next turn. Waking never types into the session, so
+it cannot answer a dialog by accident.
 
 An agent waits for messages from its start on, and for up to 14 days while it is idle. If nothing
 waits for it, for example because the agent hooks are missing or older than version 0.21.3, the title
@@ -1557,9 +1559,10 @@ machine; its rooms are not shared with other hosts.
   log, and from any other agent that reports them with `notify --limit`. Gemini CLI, Qwen Code, GitHub
   Copilot CLI and aider do not make theirs available to other programs. The values are as recent as the last request of
   any session of the account.
-- The status from the screen and answering dialogs only cover Claude Code so far. Codex, Gemini
-  CLI, Qwen Code and GitHub Copilot CLI report through their hooks, aider through its notification command, and any other
-  agent or script through `switchboard notify`.
+- The status from the screen and answering dialogs cover Claude Code and Codex. Gemini CLI, Qwen
+  Code and GitHub Copilot CLI report through their hooks, aider through its notification command,
+  and any other agent or script through `switchboard notify`. The question whether Codex may trust a
+  directory has to be answered by hand.
 - Without hooks, switchboard does not know which window of a session runs the agent and reads
   window 0.
 - The choices of a dialog depend on the dialog: "No" is option 3 when creating a file but option
@@ -1583,9 +1586,9 @@ machine; its rooms are not shared with other hosts.
   (0.14.0); attaching through an older one is not noticed there.
 - When guests come through a jump host or a tunnel, the guest log shows the address of the jump
   host or the tunnel, not that of the guest.
-- An agent is only woken while idle with Claude Code; Codex, Gemini CLI, Qwen Code and GitHub
-  Copilot CLI hear of new mail at the end of their next turn, and their setup follows their documentation without having been
-  tried with them running.
+- An agent is only woken while idle with Claude Code and Codex; Gemini CLI, Qwen Code and GitHub
+  Copilot CLI hear of new mail at the end of their next turn, and their setup follows their
+  documentation without having been tried with them running.
 - An agent waits for mail for 14 days while it is idle; after that, a message waits until the
   agent's next turn. An agent that Claude Code moved to the background is cut off from its screen
   session, and is not reached there.
