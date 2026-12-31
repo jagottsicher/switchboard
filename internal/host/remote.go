@@ -49,6 +49,7 @@ type Remote struct {
 	binary string
 
 	mu     sync.Mutex
+	inTmux map[string]bool // the sessions of the last list that are panes of tmux
 	cmd    *exec.Cmd
 	stdin  io.WriteCloser
 	lines  chan []byte
@@ -181,6 +182,13 @@ func remoteBinary(b string) string {
 
 func (r *Remote) AttachCmd(id string) *exec.Cmd {
 	args := r.sshArgs(true)
+	r.mu.Lock()
+	inTmux := r.inTmux[id]
+	r.mu.Unlock()
+	if inTmux {
+		// Only the host knows the server and the pane.
+		return exec.Command(sshCommand, append(args, remoteBinary(r.binary), "attach", shellQuote(id))...)
+	}
 	for _, a := range screen.FitAttachArgs(id) {
 		args = append(args, shellQuote(a))
 	}
@@ -391,7 +399,7 @@ func (r *Remote) callFor(req request, timeout time.Duration) (response, error) {
 }
 
 func (r *Remote) List() (sessions.Listing, error) {
-	resp, err := r.call(request{Op: opList})
+	resp, err := r.call(request{Op: opList, Tmux: true})
 	if err != nil {
 		return sessions.Listing{}, err
 	}
@@ -406,9 +414,16 @@ func (r *Remote) List() (sessions.Listing, error) {
 		warn = fmt.Errorf("%s only serves the relay of messages between agents; set relay_only = true "+
 			"for it in the configuration", r.name)
 	}
+	inTmux := map[string]bool{}
 	for i := range resp.Infos {
 		resp.Infos[i].Host = r.name
+		if resp.Infos[i].Backend != "" {
+			inTmux[resp.Infos[i].ID] = true
+		}
 	}
+	r.mu.Lock()
+	r.inTmux = inTmux
+	r.mu.Unlock()
 	r.remember(resp.Infos)
 	return sessions.Listing{Sessions: resp.Infos, Warn: warn}, nil
 }

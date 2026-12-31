@@ -372,7 +372,7 @@ func newTalkInboxCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			session := ownSession()
 			if session == "" {
-				return errors.New("not running inside screen ($STY is not set)")
+				return errors.New("not running inside screen or tmux")
 			}
 			s, err := talkStore()
 			if err != nil {

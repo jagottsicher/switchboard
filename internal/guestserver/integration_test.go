@@ -44,6 +44,8 @@ func TestMain(m *testing.M) {
 	}
 	os.Chmod(dir, 0o700)
 	os.Setenv("SCREENDIR", dir)
+	os.Setenv("TMUX_TMPDIR", dir)
+	os.Unsetenv("TMUX")
 	code := m.Run()
 	exec.Command("screen", "-wipe").Run()
 	os.RemoveAll(dir)

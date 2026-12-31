@@ -172,9 +172,9 @@ func TestSendRefusals(t *testing.T) {
 		{"empty", "1.api", "web", "  ", "empty"},
 		{"too long", "1.api", "web", strings.Repeat("x", MaxText+1), "longer"},
 		{"self", "1.api", "api", "hi", "own session"},
-		{"dead", "1.api", "gone", "hi", "no screen session"},
+		{"dead", "1.api", "gone", "hi", "no session"},
 		{"other host", "1.api", "box:web", "hi", "other hosts"},
-		{"unknown", "1.api", "nobody", "hi", "no screen session"},
+		{"unknown", "1.api", "nobody", "hi", "no session"},
 	}
 	for _, tt := range tests {
 		if _, err := s.Send(teams, tt.from, tt.to, tt.text, SendOptions{}); err == nil || !strings.Contains(err.Error(), tt.want) {

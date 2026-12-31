@@ -43,6 +43,8 @@ func isolate(t *testing.T) string {
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(dir, "config"))
 	t.Setenv("XDG_STATE_HOME", filepath.Join(dir, "state"))
 	t.Setenv("SCREENDIR", filepath.Join(dir, "screens"))
+	t.Setenv("TMUX_TMPDIR", filepath.Join(dir, "screens"))
+	t.Setenv("TMUX", "")
 	return dir
 }
 

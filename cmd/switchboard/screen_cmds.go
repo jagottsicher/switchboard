@@ -18,6 +18,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -87,7 +88,7 @@ func newListCmd() *cobra.Command {
 				return partialList(failed)
 			}
 			if len(infos) == 0 {
-				fmt.Fprintln(out, "No screen sessions found.")
+				fmt.Fprintln(out, "No sessions found.")
 				return partialList(failed)
 			}
 			tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
@@ -96,6 +97,9 @@ func newListCmd() *cobra.Command {
 				screenState := string(s.State)
 				if s.Multi {
 					screenState += "/multi"
+				}
+				if s.Backend != "" {
+					screenState = s.Backend + " " + screenState
 				}
 				status, since := "-", "-"
 				if s.Status != "" {
@@ -328,7 +332,7 @@ var execAttach = func(args, env []string) error {
 	path, err := exec.LookPath(args[0])
 	if err != nil {
 		if args[0] == "screen" {
-			return screen.ErrNotInstalled
+			return mux.ErrNoneInstalled
 		}
 		return fmt.Errorf("%s not found in PATH", args[0])
 	}
@@ -341,7 +345,7 @@ var execAttach = func(args, env []string) error {
 func newAttachCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "attach SESSION",
-		Short: "Attach to a session (screen -x, detach again with Ctrl-a d)",
+		Short: "Attach to a session (detach again with Ctrl-a d, in tmux with Ctrl-b d)",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			h, s, _, err := target(cmd, args[0], 0)
@@ -355,7 +359,7 @@ func newAttachCmd() *cobra.Command {
 				state.LogError("", "attach: mark used: "+err.Error())
 			}
 			h.Close()
-			if screen.InsideScreen() {
+			if screen.InsideScreen() && s.Backend == "" {
 				fmt.Fprintln(cmd.ErrOrStderr(), "Note: switchboard itself runs inside screen. "+
 					"Ctrl-a goes to the outer screen; reach the inner session with Ctrl-a a.")
 			}
@@ -369,7 +373,7 @@ func newAttachCmd() *cobra.Command {
 var envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 
 // resizeNew gives a new session its size. Swappable for tests.
-var resizeNew = screen.Resize
+var resizeNew = mux.Resize
 
 // proxiedRun returns the command that runs args with the environment variables vars through the
 // configured proxy, if vars set its address as the base URL and it is on another machine.
@@ -398,12 +402,14 @@ func proxiedRun(vars, args []string) ([]string, error) {
 }
 
 func newNewCmd() *cobra.Command {
-	var dir string
+	var dir, in string
 	var env []string
 	cmd := &cobra.Command{
-		Use:   "new NAME [-C DIR] [-e NAME=VALUE]... -- COMMAND [ARGS...]",
-		Short: "Start a command in a new, detached screen session",
-		Long: "Start a command in a new, detached screen session and mark it as an agent.\n" +
+		Use:   "new NAME [-C DIR] [-e NAME=VALUE]... [--in screen|tmux] -- COMMAND [ARGS...]",
+		Short: "Start a command in a new, detached session of screen or tmux",
+		Long: "Start a command in a new, detached session and mark it as an agent. It runs in screen,\n" +
+			"or in tmux with --in tmux, with multiplexer = \"tmux\" under [start] in the configuration, or\n" +
+			"where only tmux is installed.\n" +
 			"Run from a terminal, the new window gets the size of that terminal.",
 		Example: "  switchboard new api -C ~/src/api -- agent --resume\n" +
 			"  switchboard new api -e ANTHROPIC_BASE_URL=http://127.0.0.1:8787 -- agent\n" +
@@ -460,12 +466,20 @@ func newNewCmd() *cobra.Command {
 			}
 			// When the command ends, the session asks whether to close and otherwise keeps a
 			// shell, like a session the overview starts.
-			s, err := screen.New(args[0], dir, host.AskOnExit(run, host.UserShell()))
+			inTmux := host.StartsInTmux()
+			if in != "" {
+				if in != "screen" && in != "tmux" {
+					return fmt.Errorf("--in %q: want screen or tmux", in)
+				}
+				inTmux = in == "tmux"
+			}
+			cols, rows, sized := terminalSize()
+			s, err := mux.New(inTmux, args[0], dir, host.AskOnExit(run, host.UserShell()), cols, rows)
 			if err != nil {
 				return err
 			}
 			// Like the overview, give the new window the size of this terminal, if there is one.
-			if cols, rows, ok := terminalSize(); ok {
+			if sized {
 				if err := resizeNew(s.ID, 0, cols, rows); err != nil {
 					fmt.Fprintln(cmd.ErrOrStderr(), "warning: could not resize the new session:", err)
 				}
@@ -479,6 +493,7 @@ func newNewCmd() *cobra.Command {
 			return nil
 		},
 	}
+	cmd.Flags().StringVar(&in, "in", "", "where the session runs: screen or tmux")
 	cmd.Flags().StringVarP(&dir, "directory", "C", "", "working directory of the command")
 	cmd.Flags().StringArrayVarP(&env, "env", "e", nil, "environment variable NAME=VALUE for the command; repeatable")
 	return cmd

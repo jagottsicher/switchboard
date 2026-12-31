@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 32d6c3a6227106c01fc9db2f7e595c2d0c3cc514. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,14 +11,14 @@
 
 ## *Here we go!*
 
-一个为运行在 GNU screen 会话中的编程智能体打造的控制室。
+一个为运行在 GNU screen 和 tmux 中的编程智能体打造的控制室。
 
 如果你同时运行多个编程智能体，每个都在自己的 `screen` 会话里，那么为了弄清某个智能体是还在工作还是在等你输入，通常不得不从一个会话 detach，再 attach 到下一个。switchboard 则给你一个统一的总览。它列出你的会话及其中智能体的状态，无需 attach 就能显示它们屏幕上的内容。它可以向会话中输入文字、回答它们的对话框，并在你需要完整交互时用
 `screen -x` attach 上去。
 
 ![一间历史悠久的发电厂控制室，配有弧形的配电控制台](docs/images/bergadder-power-plant-344231_1920.jpg)
 
-switchboard 构建在 GNU screen 之上。它本身不是终端复用器，不需要守护进程，并且可以直接使用你已有的 screen 会话。如果你愿意，它还能让其他人进来：访客通过 switchboard 自带的一个小型 SSH 服务器访问你与他们共享的会话。
+switchboard 构建在 GNU screen 和 tmux 之上。它本身不是终端复用器，不需要守护进程，并且可以直接使用你已有的 screen 会话。如果你愿意，它还能让其他人进来：访客通过 switchboard 自带的一个小型 SSH 服务器访问你与他们共享的会话。
 
 ![switchboard 概览：会话及其智能体的状态，以及所选会话的彩色屏幕](docs/images/overview.svg)
 
@@ -103,21 +103,21 @@ switchboard 假定了一种工作方式，遵循它时效果最好：
 3. **在运行智能体的机器上工作。** 用 `ssh -t host` 登录，然后在那里启动 `switchboard`（或 `swb`）。如果想让总览本身在断线后继续运行，就把它放在一个单独的 screen 会话里启动。
 4. **只有真正需要干活时才 attach。** 用总览查看谁需要你、回答简单的对话框、发送简短的回复。想和某个智能体深入交流时用 `enter` attach，再用 `Ctrl-a d` detach 回到总览。
 
-### 为什么是 screen 而不是 tmux
+### screen 与 tmux
 
-switchboard 只支持 GNU screen，这是有意为之：
+switchboard 可以与 GNU screen 和 tmux 配合使用，也可以混用：两者中的智能体出现在同一个列表里，可以加入同一个团队，互相发消息并唤醒对方。无需任何设置，安装了什么就用什么。
 
-- **每个会话一个进程。** 每个 screen 会话都是一个独立的服务器。某个会话卡死、崩溃或被杀死，不会连带其他会话。
-  tmux 把一个用户的所有会话放在同一个服务器进程中；它一旦挂掉，所有智能体都会随之而去。对于一跑就是几个小时、而且常常无人值守的智能体来说，一个进程承载全部智能体，就是全部智能体的单点故障。
-- **默认不共享任何东西。** 每个 screen 会话都有自己的环境、选项和复制缓冲区。在 tmux 中，全局环境、全局选项和粘贴缓冲区属于服务器，会影响到每个会话。而 switchboard 自身在智能体之间的共享是显式的、受限的，并且有日志记录。
-- **随处可用。** 几乎在每个 Unix 系统上，包括老旧和精简的服务器，screen 要么是预装的，要么只需安装一个包；
-  switchboard 的安装包会一并安装它。
-- **switchboard 所需的一切，无需客户端或配置。** `screen -ls` 列出、`screen -X hardcopy` 读取、`screen -X stuff`
-  输入、`screen -x` 共享，适用于任何会话，包括你手动启动的会话。
-- **精确胜过广泛。** 安全地回答对话框，意味着必须确切知道复用器交付的是什么。screen 4.09 和 5 的每一个怪癖都已知、已测试并已处理；再支持第二种复用器会让这些出错面全部翻倍，而在这里一个错误就可能把错误的选项发给智能体。
+screen 的会话与 tmux 的窗格地位相同：
 
-tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能力；
-[wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) 解释了为什么它们不会改变这一决定。你自己的终端用什么都可以；switchboard 只要求智能体运行在 screen 会话中。
+- **列出的内容。** 所有 screen 会话，以及运行着智能体的 tmux 窗格。其他窗格中的 shell 和编辑器不会列出。窗格通过智能体的 hooks 或其屏幕内容识别，即使智能体是你自己启动的也一样。
+- **名称。** 窗格使用你给窗口起的名称，否则使用其目录名。重命名窗口即可重命名智能体；与 screen 一样，团队会随之更新。
+- **Attach。** `enter` 显示该窗格，`Ctrl-b d` 返回。其他正在查看同一 tmux 会话的人会保留各自的窗口及其大小。如果总览本身就运行在该 tmux 中，则会切换到该窗格，用 `Ctrl-b L` 返回。
+- **输入。** 窗格处于复制模式时文字会丢失，`synchronize-panes` 开启时文字会到达窗口的每个窗格，因此 switchboard 在这些情况下拒绝输入。
+- **新会话** 在 screen 中启动；没有安装 screen 时在 tmux 中启动。在 `[start]` 下设置 `multiplexer = "tmux"` 可优先使用 tmux，或用 `switchboard new --in tmux` 仅使用一次。
+
+新的智能体用哪一个由你决定。使用 screen 时，每个会话都是独立的进程，一个崩溃不会牵连其他；tmux 把所有会话放在一个服务器中，更为普及，并能并排显示多个窗格。
+
+tmux 尚不支持：重启后恢复会话、与访客共享以及 `M` 键。如果你使用非默认的 tmux 服务器（`tmux -L`），会通过 hooks 找到其中的智能体。如果你在 0.23.0 之前的版本执行过 `switchboard mcp install`，请再执行一次；它现在还会传递 `TMUX` 和 `TMUX_PANE`。
 
 ### 提示
 
@@ -133,11 +133,11 @@ tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能�
 [herdr](https://herdr.dev) 是另一个用于在终端中运行大量编程智能体的开源工具。两者都能让你一眼看出哪个智能体在工作、哪个已完成、哪个在等你，也都能通过 ssh 访问其他机器。它们建立在不同的基础之上：
 
 - **herdr 本身就是一个终端复用器**，围绕智能体重新构建。智能体运行在它的 pane、tab 和 workspace 中，一个后台服务器在你 detach 时让它们继续运行，你还可以把多个智能体实时并排查看。
-- **switchboard 是构建在 GNU screen 之上的控制室。** 智能体运行在普通的 screen 会话中，包括你手动启动的会话，即使没有 switchboard 也会继续运行，因为 switchboard 不运行任何守护进程。你一次查看一个屏幕，真正干活时用 `screen -x` attach。
+- **switchboard 是构建在 GNU screen 和 tmux 之上的控制室。** 智能体运行在普通的 screen 会话中，包括你手动启动的会话，即使没有 switchboard 也会继续运行，因为 switchboard 不运行任何守护进程。你一次查看一个屏幕，真正干活时用 `screen -x` attach。
 
 | | herdr（终端应用） | switchboard |
 |---|---|---|
-| 智能体运行在 | herdr 自有服务器的 pane 中 | GNU screen 会话中，包括已有的会话 |
+| 智能体运行在 | herdr 自有服务器的 pane 中 | GNU screen 会话和 tmux 窗格中，包括已有的 |
 | 工具不在时 | herdr 服务器保留它们；服务器完全重启后，布局会恢复，进程不会 | screen 保留它们；switchboard 没有可丢失的服务器 |
 | 同时运行多个智能体 | 平铺的 pane，实时并排显示 | 带状态的列表，外加所选智能体的实时屏幕 |
 | 状态 | 根据智能体的进程和其屏幕底部，借助针对 20 多种智能体的检测规则；部分智能体会自行报告状态 | Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 的 hooks，aider 的通知命令，其他一切则用 `switchboard notify`；对 Claude Code 还可读取屏幕作为后备 |
@@ -146,7 +146,7 @@ tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能�
 | 智能体协同工作 | 一个 socket API，智能体可以通过它打开 pane、读取其他 pane、向其中输入并相互等待；其文档未描述智能体之间的访问控制 | 通过 MCP 工具传递消息和文件；由团队决定谁可以看到谁、与谁对话，空闲的智能体会被唤醒，并有限额、暂停和日志，也可跨主机；智能体从不向彼此的终端输入 |
 | 其他人 | 多个客户端可以 attach 到同一个服务器；未描述访客访问 | 通过 switchboard 自带的 SSH 服务器提供[访客](#访客)访问，按会话授予 view、send 或 attach 权限，并有审计日志 |
 | 通知 | 在 herdr 内、在终端中或以系统通知形式，带声音 | 终端响铃、桌面通知、ntfy 推送，或任意命令 |
-| 平台 | Linux、macOS、Windows | Linux、macOS 和各 BSD，凡是 GNU screen 能运行的地方 |
+| 平台 | Linux、macOS、Windows | Linux、macOS 和各 BSD，凡是 GNU screen 或 tmux 能运行的地方 |
 | 许可证 | Apache-2.0 | Apache-2.0 |
 
 如果你想要一个围绕智能体构建的全新终端工作区，有并排的 pane 并能检测众多智能体，herdr 适合你。如果你的智能体运行在 screen 会话中，无论在你的机器上还是在服务器上，并且应当留在那里，而你又希望无需 attach
@@ -158,7 +158,7 @@ tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能�
 ## 系统要求
 
 - Linux 或其他类 Unix 系统
-- GNU screen（已在 4.09 和 5.0 上测试）；安装包会将其作为依赖一并安装
+- GNU screen（已在 4.09 和 5.0 上测试）或 tmux（已在 3.7 上测试）；二者有其一即可
 - 从源码构建需要 Go 1.26 或更高版本
 - 对于其他主机：无需输入密码的 ssh 访问，例如使用 ssh agent 中的密钥
 
@@ -220,7 +220,7 @@ sudo zypper install switchboard-tui
 brew install jagottsicher/switchboard/switchboard
 ```
 
-安装包会把 GNU screen 作为依赖安装，把 `switchboard` 放到 `/usr/bin`（Homebrew：放到它自己的 `bin`），并添加简称 `swb`。更新通过常规的 `apt upgrade`、`dnf upgrade`、`zypper update` 或 `brew upgrade` 完成。每个 release 也都附带了 `.deb` 和 `.rpm` 文件。
+如果 screen 和 tmux 都不存在，apt 和 dnf 的安装包会一并安装 GNU screen。安装包会把 `switchboard` 放到 `/usr/bin`（Homebrew：放到它自己的 `bin`），并添加简称 `swb`。更新通过常规的 `apt upgrade`、`dnf upgrade`、`zypper update` 或 `brew upgrade` 完成。每个 release 也都附带了 `.deb` 和 `.rpm` 文件。
 
 软件包名为 `switchboard-tui` 而不是 `switchboard`：同名但毫无关系的程序（elementary OS 的设置应用）在许多发行版中以高得多的版本号打包，apt 和 zypper 会转而选择那个。改变的只是软件包名称，程序本身仍叫 `switchboard`，简称仍是 `swb`，配置仍在 `~/.config/switchboard/config.toml`。以旧名——`switchboard` 或更近的 `switchboard-ai-tui`——安装的会被 `dnf upgrade` 和 `zypper update` 自动接管；apt 只在新包真正被安装时才执行接管，因此需要执行一次 `sudo apt install switchboard-tui`。
 
@@ -378,7 +378,7 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 会话中的程序可以打开鼠标跟踪。screen 会为该会话保留这一设置，并在你每次 attach 时在你的终端里重新打开它。如果程序退出或崩溃时没有关闭它，之后每次移动鼠标都会以 `35;28;55M` 这样的文本出现在那里。`M` 从外部关闭鼠标跟踪，不会向程序发送任何内容；再按一次则重新打开。Claude Code 会自行打开鼠标跟踪，并在运行期间不断重新打开，而 screen 4 会把它的鼠标报告变成这样的文本。因此，switchboard 启动的智能体会得到 `CLAUDE_CODE_DISABLE_MOUSE=1`，除非命令或 `-e` 已自行设置该变量。对于以其他方式启动的智能体，`M` 无法让跟踪保持关闭：`switchboard hooks install` 会在 `~/.claude/settings.json` 中设置该变量（参见[设置智能体](#设置智能体)），智能体需要重新启动才会生效。当 `M` 关闭这类智能体的鼠标时，状态行会提示这一点。
 
 `n` 和 `N` 会建议总览启动时所在的目录；在其他主机上，则建议那里所选智能体所在目录的上级目录，或者主目录。
-`tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令。这与交互式终端的 `PATH` 并不完全相同：登录 shell 读取 `/etc/profile` 和 `~/.profile`（或 `~/.bash_profile`），而不读取 `~/.bashrc`，因此如果某个命令的目录只在那里添加（许多通过 `nvm` 安装的工具就是如此），就会找不到它。智能体结束时（例如通过 `/exit`），会话不会随之结束，而是询问 `Close this screen session? [y/N]`。`y` 关闭会话；其他任何输入（包括 `Enter` 或 `Ctrl-C`）都会让会话保持打开，并在同一目录中提供一个登录 shell，智能体显示为 `exited`。如果命令失败，会话会先显示退出状态，这样就能当场看到并解决问题，例如在配置中设置绝对路径（见下文），或者让 `~/.profile` 加载 `~/.bashrc`。`switchboard new` 和 `restore` 也以同样方式启动会话。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
+`tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令。这与交互式终端的 `PATH` 并不完全相同：登录 shell 读取 `/etc/profile` 和 `~/.profile`（或 `~/.bash_profile`），而不读取 `~/.bashrc`，因此如果某个命令的目录只在那里添加（许多通过 `nvm` 安装的工具就是如此），就会找不到它。智能体结束时（例如通过 `/exit`），会话不会随之结束，而是询问 `Close this session? [y/N]`。`y` 关闭会话；其他任何输入（包括 `Enter` 或 `Ctrl-C`）都会让会话保持打开，并在同一目录中提供一个登录 shell，智能体显示为 `exited`。如果命令失败，会话会先显示退出状态，这样就能当场看到并解决问题，例如在配置中设置绝对路径（见下文），或者让 `~/.profile` 加载 `~/.bashrc`。`switchboard new` 和 `restore` 也以同样方式启动会话。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
 `switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中；如果 "agents only"（`a`）或过滤器会把它隐藏，概览会关闭它们并给出提示。`~` 代表该主机上的主目录。
 
 输入目录之后，`n` 会询问智能体的命令。它提供 `claude` 和 `claude --resume`；用 `up` 和 `down` 在两者之间切换，按 `enter` 之前还可以编辑这一行，添加参数，或在前面设置环境变量。`esc` 返回目录。下一个智能体会沿用你上次的选择。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的参数和环境变量：

@@ -14,6 +14,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/detect"
 	"github.com/jagottsicher/switchboard/internal/gitinfo"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
@@ -89,8 +90,9 @@ func (i Info) Window() int {
 
 // Swappable for tests.
 var (
-	listScreens = screen.List
-	readScreen  = screen.Visible
+	listScreens = mux.List
+	readScreen  = mux.Visible
+	discover    = mux.Discover
 	now         = time.Now
 )
 
@@ -126,6 +128,9 @@ type Listing struct {
 // list itself is still valid.
 func Collect(store *state.Store, opts Options) (Listing, error) {
 	listed := now()
+	if opts.Detect {
+		discover()
+	}
 	list, err := listScreens()
 	if err != nil {
 		return Listing{}, err

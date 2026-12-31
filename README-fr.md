@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 32d6c3a6227106c01fc9db2f7e595c2d0c3cc514. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,7 +11,7 @@
 
 ## *Here we go!*
 
-Une salle de contrôle pour les agents de codage qui tournent dans des sessions GNU screen.
+Une salle de contrôle pour les agents de codage qui tournent dans GNU screen et tmux.
 
 Si vous faites tourner plusieurs agents de codage, chacun dans sa propre session `screen`, vous
 devez en général vous détacher de l'une et vous attacher à la suivante rien que pour savoir si un
@@ -22,7 +22,7 @@ avec `screen -x` lorsque vous avez besoin d'une interaction complète.
 
 ![Une salle de contrôle historique de centrale électrique avec des pupitres de commande incurvés](docs/images/bergadder-power-plant-344231_1920.jpg)
 
-switchboard s'appuie sur GNU screen. Ce n'est pas un multiplexeur de terminal à part entière, il
+switchboard s'appuie sur GNU screen et tmux. Ce n'est pas un multiplexeur de terminal à part entière, il
 n'a pas besoin de démon et il fonctionne avec les sessions screen que vous avez déjà. Si vous le
 souhaitez, il permet aussi à d'autres personnes d'entrer : des invités accèdent aux sessions que
 vous partagez avec eux via un petit serveur SSH qui lui est propre.
@@ -177,34 +177,37 @@ switchboard part d'une certaine façon de travailler et convient le mieux si vou
    lorsque vous voulez parler longuement à un agent, et détachez-vous avec `Ctrl-a d` pour revenir
    à la vue d'ensemble.
 
-### Pourquoi screen et pas tmux
+### screen et tmux
 
-switchboard ne prend en charge que GNU screen, et c'est voulu :
+switchboard fonctionne avec GNU screen et avec tmux, et les mélange : les agents des deux figurent
+dans une même liste, peuvent faire partie de la même équipe, s'écrire et se réveiller. Aucun réglage
+n'est nécessaire ; ce qui est installé est utilisé.
 
-- **Un processus par session.** Chaque session screen est un serveur à part entière. Une session
-  qui se bloque, plante ou est tuée n'entraîne aucune autre session avec elle. tmux garde toutes
-  les sessions d'un utilisateur dans un seul processus serveur ; quand il tombe, tous les agents
-  tombent avec lui. Pour des agents qui tournent pendant des heures, souvent sans surveillance, un
-  processus qui les porte tous est un point de défaillance unique pour tous.
-- **Rien de partagé par défaut.** Chaque session screen a son propre environnement, ses propres
-  options et son propre tampon de copie. Dans tmux, l'environnement global, les options globales
-  et les tampons de collage appartiennent au serveur et atteignent chaque session. Le partage
-  entre agents propre à switchboard est explicite, limité et journalisé.
-- **Disponible partout.** screen est préinstallé ou à un paquet de distance sur pratiquement tous
-  les systèmes Unix, y compris les serveurs anciens et minimaux ; les paquets de switchboard
-  l'installent.
-- **Tout ce dont switchboard a besoin, sans client ni configuration.** `screen -ls` liste,
-  `screen -X hardcopy` lit, `screen -X stuff` saisit, `screen -x` partage, pour n'importe quelle
-  session, y compris celles que vous avez lancées à la main.
-- **Précis plutôt que large.** Répondre aux dialogues en toute sécurité exige de savoir exactement
-  ce que le multiplexeur fournit. Chaque particularité de screen 4.09 et 5 est connue, testée et
-  prise en charge ; un second multiplexeur doublerait chacune de ces surfaces, là où une erreur
-  envoie un mauvais choix à un agent.
+Une session screen et un panneau tmux tiennent la même place :
 
-tmux a des points forts, comme un `capture-pane` plus riche et ses possibilités de script ; le
-[wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) explique pourquoi
-ils ne changent pas la décision. Utilisez ce que vous voulez pour votre propre terminal ;
-switchboard a seulement besoin que les agents soient dans des sessions screen.
+- **Ce qui est listé.** Toutes les sessions screen, et les panneaux tmux où tourne un agent. Les
+  shells et éditeurs des autres panneaux restent à l'écart. Un panneau est reconnu aux hooks de son
+  agent ou à son écran, même si vous avez lancé l'agent vous-même.
+- **Noms.** Un panneau porte le nom que vous avez donné à sa fenêtre, sinon celui de son répertoire.
+  Renommez la fenêtre pour renommer l'agent ; les équipes suivent, comme avec screen.
+- **S'attacher.** `enter` montre le panneau, et `Ctrl-b d` vous ramène. Les autres qui regardent la
+  même session tmux gardent leur fenêtre et sa taille. Si la vue d'ensemble tourne elle-même dans ce
+  tmux, elle passe au panneau, et `Ctrl-b L` revient en arrière.
+- **Saisie.** switchboard refuse de saisir du texte dans un panneau en mode copie, où il serait
+  perdu, et tant que `synchronize-panes` est actif, où il atteindrait tous les panneaux de la
+  fenêtre.
+- **Les nouvelles sessions** démarrent dans screen, ou dans tmux là où screen n'est pas installé.
+  Mettez `multiplexer = "tmux"` sous `[start]` pour préférer tmux, ou utilisez `switchboard new --in
+  tmux` une seule fois.
+
+Le choix pour les nouveaux agents vous appartient. Avec screen, chaque session est un processus à
+part ; si l'une plante, elle n'en entraîne aucune autre. tmux les garde toutes dans un seul serveur,
+est plus répandu et montre plusieurs panneaux côte à côte.
+
+Pas encore disponible pour tmux : la restauration après un redémarrage, le partage avec des invités
+et la touche `M`. Si vous utilisez un autre serveur tmux que celui par défaut (`tmux -L`), ses
+agents sont trouvés par leurs hooks. Si vous avez exécuté `switchboard mcp install` avant la version
+0.23.0, refaites-le une fois ; il transmet désormais aussi `TMUX` et `TMUX_PANE`.
 
 ### Conseils
 
@@ -239,14 +242,14 @@ fondations différentes :
   agents tournent dans ses panneaux, onglets et espaces de travail, un serveur en arrière-plan les
   maintient en marche lorsque vous vous détachez, et vous voyez plusieurs agents en direct côte à
   côte.
-- **switchboard est une salle de contrôle au-dessus de GNU screen.** Les agents tournent dans des
+- **switchboard est une salle de contrôle au-dessus de GNU screen et tmux.** Les agents tournent dans des
   sessions screen ordinaires, y compris celles que vous avez lancées à la main, et continuent de
   tourner sans switchboard, qui ne fait tourner aucun démon. Vous regardez un écran à la fois et
   vous vous attachez avec `screen -x` pour le vrai travail.
 
 | | herdr (application terminal) | switchboard |
 |---|---|---|
-| Les agents tournent dans | des panneaux du serveur propre à herdr | des sessions GNU screen, y compris existantes |
+| Les agents tournent dans | des panneaux du serveur propre à herdr | des sessions GNU screen et des panneaux tmux, y compris existants |
 | Quand l'outil n'est plus là | le serveur herdr les garde ; après un redémarrage complet du serveur, la disposition revient, les processus non | screen les garde ; switchboard n'a pas de serveur à perdre |
 | Plusieurs agents à la fois | panneaux en mosaïque, en direct côte à côte | une liste avec statut, et l'écran en direct de l'agent sélectionné |
 | Statut | le processus de l'agent et le bas de son écran, par des règles de détection pour plus de 20 agents ; certains agents signalent eux-mêmes leur état | hooks de Claude Code, Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI, la commande de notification d'aider, et `switchboard notify` pour tout le reste ; lecture de l'écran en solution de repli pour Claude Code |
@@ -255,7 +258,7 @@ fondations différentes :
 | Agents qui collaborent | une API socket par laquelle les agents ouvrent des panneaux, lisent d'autres panneaux, y saisissent et s'attendent mutuellement ; sa documentation ne décrit aucun contrôle d'accès entre agents | messages et fichiers via des outils MCP ; les équipes décident qui peut voir qui et parler à qui, les agents inactifs sont réveillés, avec des limites, une pause et un journal, y compris entre hôtes ; les agents ne saisissent jamais dans les terminaux les uns des autres |
 | Autres personnes | plusieurs clients peuvent s'attacher à un serveur ; l'accès invité n'est pas décrit | [invités](#invités) via le serveur SSH propre à switchboard, avec view, send ou attach par session, et un journal d'audit |
 | Notifications | dans herdr, dans le terminal ou en notifications système, avec des sons | cloche du terminal, bureau, push ntfy, ou n'importe quelle commande |
-| Plateformes | Linux, macOS, Windows | Linux, macOS et les BSD, partout où GNU screen tourne |
+| Plateformes | Linux, macOS, Windows | Linux, macOS et les BSD, partout où GNU screen ou tmux tourne |
 | Licence | Apache-2.0 | Apache-2.0 |
 
 herdr vous convient si vous voulez un nouvel espace de travail terminal construit autour des
@@ -273,7 +276,7 @@ d'issues.
 ## Prérequis
 
 - Linux ou un autre système de type Unix
-- GNU screen (testé avec 4.09 et 5.0) ; les paquets l'installent comme dépendance
+- GNU screen (testé avec 4.09 et 5.0) ou tmux (testé avec 3.7) ; l'un des deux suffit
 - Go 1.26 ou plus récent pour compiler depuis les sources
 - Pour les autres hôtes : un accès ssh sans demande de mot de passe, par exemple avec une clé dans
   votre agent ssh
@@ -340,7 +343,7 @@ Sur macOS et Linux, Homebrew l'installe depuis son tap :
 brew install jagottsicher/switchboard/switchboard
 ```
 
-Les paquets installent GNU screen comme dépendance, placent `switchboard` dans `/usr/bin`
+Les paquets apt et dnf apportent GNU screen si ni screen ni tmux n'est présent. Ils placent `switchboard` dans `/usr/bin`
 (Homebrew : son propre `bin`) et ajoutent le nom court `swb`. Les mises à jour arrivent avec les
 habituels `apt upgrade`, `dnf upgrade`, `zypper update` ou `brew upgrade`. Les fichiers `.deb` et
 `.rpm` sont aussi joints à chaque version publiée.
@@ -634,7 +637,7 @@ programme de la commande pour un agent, `sh` pour un shell. Dans `~/src/billing.
 hôte. Ce n'est pas tout à fait le `PATH` d'un terminal interactif : un shell de connexion lit
 `/etc/profile` et `~/.profile` (ou `~/.bash_profile`), pas `~/.bashrc`, si bien qu'une commande dont
 le répertoire n'est ajouté que là, comme beaucoup d'outils installés via `nvm`, est introuvable. Quand l'agent se termine, par exemple avec
-`/exit`, la session ne se termine pas avec lui : elle demande `Close this screen session? [y/N]`.
+`/exit`, la session ne se termine pas avec lui : elle demande `Close this session? [y/N]`.
 `y` la ferme ; toute autre réponse, y compris `Enter` ou `Ctrl-C`, la garde ouverte avec un shell
 de connexion dans le même répertoire, et l'agent apparaît comme `exited`. Si la commande a échoué,
 la session affiche d'abord son code de sortie, afin que le problème soit visible et puisse être

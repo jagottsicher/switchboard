@@ -16,6 +16,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -182,7 +183,7 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 	if err != nil {
 		return err
 	}
-	sty := getenv("STY")
+	sty := mux.Own(getenv)
 	if sty == "" {
 		return nil
 	}

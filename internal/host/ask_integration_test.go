@@ -25,6 +25,8 @@ func TestAskOnExitAgainstRealScreen(t *testing.T) {
 	os.Chmod(screens, 0o700)
 	dir := t.TempDir()
 	t.Setenv("SCREENDIR", screens)
+	t.Setenv("TMUX_TMPDIR", screens)
+	t.Setenv("TMUX", "")
 	t.Setenv("STY", "")
 	t.Setenv("XDG_STATE_HOME", filepath.Join(dir, "state"))
 	t.Cleanup(func() { os.RemoveAll(screens) })
@@ -63,7 +65,7 @@ func TestAskOnExitAgainstRealScreen(t *testing.T) {
 				// too early; everything that must show is checked in one wait.
 				waitFor(t, c.name+": the question and "+c.show, func() bool {
 					text := screenText(s.ID)
-					return strings.Contains(text, "Close this screen session? [y/N]") && strings.Contains(text, c.show)
+					return strings.Contains(text, "Close this session? [y/N]") && strings.Contains(text, c.show)
 				})
 				if err := exec.Command("screen", "-S", s.ID, "-p", "0", "-X", "stuff", c.answer).Run(); err != nil {
 					t.Fatal(err)

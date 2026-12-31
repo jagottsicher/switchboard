@@ -29,6 +29,6 @@ jobs:
       - name: go test
         run: go test -race -cover -timeout 20m ./...
       - name: install screen
-        run: brew install screen && screen -v
+        run: brew install screen tmux && screen -v && tmux -V
       - name: integration tests
         run: go test -race -tags integration -count=1 -timeout 20m ./...

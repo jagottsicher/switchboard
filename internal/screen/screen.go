@@ -38,6 +38,8 @@ type Session struct {
 	State State  `json:"state"`
 	// Multi is set when the session runs in multiuser mode.
 	Multi bool `json:"multi,omitempty"`
+	// Backend names what the session runs in, if it is not screen, such as "tmux".
+	Backend string `json:"backend,omitempty"`
 }
 
 // ErrNotInstalled reports that the screen binary was not found.
@@ -244,7 +246,7 @@ func Resolve(sessions []Session, query string) (Session, error) {
 	case 1:
 		return matches[0], nil
 	case 0:
-		return Session{}, fmt.Errorf("no screen session %q found", query)
+		return Session{}, fmt.Errorf("no session %q found", query)
 	default:
 		ids := make([]string, len(matches))
 		for i, s := range matches {

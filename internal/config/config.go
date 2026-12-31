@@ -175,6 +175,9 @@ type Start struct {
 	Command string `toml:"command"`
 	// Proxy is the base URL that proxied agents send their requests to; empty means DefaultProxy.
 	Proxy string `toml:"proxy"`
+	// Multiplexer is where new sessions of this machine run, "screen" or "tmux"; empty means
+	// screen, or tmux where screen is not installed.
+	Multiplexer string `toml:"multiplexer"`
 	// Profiles are the commands to choose from when the overview starts an agent, in the order
 	// they are offered. Without profiles, the overview offers Command, and for the default
 	// command also its --resume variant, and both of them proxied if Proxy is set.
@@ -396,6 +399,9 @@ func load(path string) (Config, error) {
 		if err := ValidateProxy(c.Start.Proxy); err != nil {
 			return Config{}, fmt.Errorf("%s: start: %w", path, err)
 		}
+	}
+	if m := c.Start.Multiplexer; m != "" && m != "screen" && m != "tmux" {
+		return Config{}, fmt.Errorf("%s: start: multiplexer %q: want screen or tmux", path, m)
 	}
 	for i, p := range c.Start.Profiles {
 		if err := p.validate(); err != nil {

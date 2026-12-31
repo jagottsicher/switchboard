@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/restore"
@@ -86,6 +87,8 @@ type request struct {
 	Fingerprint string `json:"fingerprint,omitempty"`
 	Dir         string `json:"dir,omitempty"`
 	Command     string `json:"command,omitempty"`
+	// Tmux tells that the client knows panes of tmux among the sessions of a list.
+	Tmux bool `json:"tmux,omitempty"`
 	// Size is the size for a new session. Servers before it was added ignore it.
 	Size *Size `json:"size,omitempty"`
 	// Names are the sessions to restore or forget.
@@ -213,6 +216,10 @@ func handle(h Host, req request) response {
 		var list sessions.Listing
 		list, err = h.List()
 		resp.Infos = list.Sessions
+		if !req.Tmux {
+			// An older client would attach to them with screen.
+			resp.Infos = slices.DeleteFunc(resp.Infos, func(s sessions.Info) bool { return s.Backend != "" })
+		}
 		if list.Warn != nil {
 			resp.Warn = list.Warn.Error()
 		}

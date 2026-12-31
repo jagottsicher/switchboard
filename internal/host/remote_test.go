@@ -115,7 +115,7 @@ func (fakeHost) List() (sessions.Listing, error) {
 }
 func (fakeHost) Find(q string) (screen.Session, int, error) {
 	if q != "agent" {
-		return screen.Session{}, 0, fmt.Errorf("no screen session %q found", q)
+		return screen.Session{}, 0, fmt.Errorf("no session %q found", q)
 	}
 	return fakeInfo.Session, 1, nil
 }
@@ -536,6 +536,8 @@ func TestRemoteTalkOperations(t *testing.T) {
 	screens := t.TempDir()
 	os.Chmod(screens, 0o700)
 	t.Setenv("SCREENDIR", screens)
+	t.Setenv("TMUX_TMPDIR", screens)
+	t.Setenv("TMUX", "")
 	r := NewRemote("box", "", self(t))
 	defer r.Close()
 	d := talk.Directory{Self: "box", Relay: "laptop", Updated: time.Now(),
@@ -609,6 +611,8 @@ func TestRemoteOutboxPages(t *testing.T) {
 	screens := t.TempDir()
 	os.Chmod(screens, 0o700)
 	t.Setenv("SCREENDIR", screens)
+	t.Setenv("TMUX_TMPDIR", screens)
+	t.Setenv("TMUX", "")
 	orig := talk.ListSessions
 	t.Cleanup(func() { talk.ListSessions = orig })
 	talk.ListSessions = func() ([]screen.Session, error) {

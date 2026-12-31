@@ -28,6 +28,8 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("SCREENDIR", dir)
+	os.Setenv("TMUX_TMPDIR", dir)
+	os.Unsetenv("TMUX")
 	// screen.Stuff keeps its send locks in the state directory, which must not be the user's.
 	// Not inside the socket directory: screen on macOS lists every entry there.
 	stateDir, err := os.MkdirTemp("", "sbstate")

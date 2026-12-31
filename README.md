@@ -10,7 +10,7 @@
 
 ## *Here we go!*
 
-A control room for coding agents running in GNU screen sessions.
+A control room for coding agents running in GNU screen and tmux.
 
 If you run several coding agents, each in its own `screen` session, you usually have to detach
 from one and attach to the next just to find out whether an agent is still working or waiting
@@ -20,7 +20,7 @@ answers their dialogs, and attaches with `screen -x` when you need full interact
 
 ![A historic power plant control room with curved switchboard desks](docs/images/bergadder-power-plant-344231_1920.jpg)
 
-switchboard builds on GNU screen. It is not a terminal multiplexer of its own, it does not need a
+switchboard builds on GNU screen and tmux. It is not a terminal multiplexer of its own, it does not need a
 daemon, and it works with the screen sessions you already have. If you want to, it also lets
 other people in: guests reach the sessions you share with them through a small SSH server of its
 own.
@@ -161,32 +161,35 @@ switchboard assumes one way of working, and fits best if you follow it:
    and send short replies. Attach with `enter` when you want to talk to an agent at length, and
    detach with `Ctrl-a d` to return to the overview.
 
-### Why screen and not tmux
+### screen and tmux
 
-switchboard supports GNU screen only, on purpose:
+switchboard works with GNU screen and with tmux, and mixes them: agents in both stand in one list,
+can be in one team, and write to and wake each other. It needs no setting; what is installed is
+used.
 
-- **One process per session.** Every screen session is a server of its own. One that hangs,
-  crashes or is killed takes no other session along. tmux keeps all sessions of a user in one
-  server process; when it goes, every agent goes with it. For agents that run for hours, often
-  unattended, one process holding all of them is one point of failure for all of them.
-- **Nothing shared by default.** Each screen session has its own environment, options and copy
-  buffer. In tmux, the global environment, the global options and the paste buffers belong to the
-  server and reach every session. switchboard's own sharing between agents is explicit, limited
-  and logged.
-- **Available everywhere.** screen is preinstalled or one package away on practically every
-  Unix system, including old and minimal servers; the packages of switchboard install it.
-- **Everything switchboard needs, without a client or configuration.** `screen -ls` lists,
-  `screen -X hardcopy` reads, `screen -X stuff` types, `screen -x` shares, for any session, also
-  those you started by hand.
-- **Exact rather than broad.** Answering dialogs safely means knowing exactly what the
-  multiplexer delivers. Every quirk of screen 4.09 and 5 is known, tested and handled; a second
-  multiplexer would double every one of these surfaces, where a mistake sends a wrong choice to
-  an agent.
+A session of screen and a pane of tmux take the same place:
 
-tmux has strengths, such as a richer `capture-pane` and scripting; the
-[wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) explains why
-they do not change the decision. Use whatever you like for your own terminal; switchboard only
-needs the agents in screen sessions.
+- **What is listed.** All screen sessions, and the tmux panes that run an agent. Shells and editors
+  in other panes stay out of the list. A pane is recognized by its agent's hooks or its screen, also
+  when you started the agent yourself.
+- **Names.** A pane has the name you gave its window, or else that of its directory. Rename the
+  window to rename the agent; teams follow, as with screen.
+- **Attaching.** `enter` shows the pane, and `Ctrl-b d` brings you back. Others who look at the same
+  tmux session keep their window and its size. If the overview itself runs in that tmux, it switches
+  to the pane, and `Ctrl-b L` goes back.
+- **Typing.** switchboard refuses to type into a pane in copy mode, where the text would be lost,
+  and while `synchronize-panes` is on, where it would reach every pane of the window.
+- **New sessions** start in screen, or in tmux where screen is not installed. Set `multiplexer =
+  "tmux"` under `[start]` to prefer tmux, or use `switchboard new --in tmux` once.
+
+Which one to use for new agents is up to you. With screen, every session is a process of its own, so
+one that crashes takes no other along; tmux keeps all of them in one server. tmux is more common,
+and shows several panes side by side.
+
+Not yet available for tmux: restoring sessions after a restart, sharing with guests, and the key
+`M`. If you use another tmux server than the default one (`tmux -L`), its agents are found through
+their hooks. If you ran `switchboard mcp install` before version 0.23.0, run it once more; it now
+also passes `TMUX` and `TMUX_PANE`.
 
 ### Tips
 
@@ -216,13 +219,13 @@ both reach other machines over ssh. They stand on different foundations:
 - **herdr is a terminal multiplexer of its own**, rebuilt around agents. The agents run in its
   panes, tabs and workspaces, a background server keeps them running when you detach, and you see
   several agents live side by side.
-- **switchboard is a control room on top of GNU screen.** The agents run in ordinary screen
+- **switchboard is a control room on top of GNU screen and tmux.** The agents run in ordinary screen
   sessions, including ones you started by hand, and keep running without switchboard, which runs
   no daemon. You look at one screen at a time and attach with `screen -x` for real work.
 
 | | herdr (terminal app) | switchboard |
 |---|---|---|
-| Agents run in | panes of herdr's own server | GNU screen sessions, also existing ones |
+| Agents run in | panes of herdr's own server | GNU screen sessions and tmux panes, also existing ones |
 | When the tool is gone | the herdr server keeps them; after a full restart of the server, the layout comes back, the processes do not | screen keeps them; switchboard has no server to lose |
 | Several agents at once | tiled panes, live side by side | a list with status, and the live screen of the selected agent |
 | Status | the agent's process and the bottom of its screen, by detection rules for more than 20 agents; some agents report their state themselves | hooks of Claude Code, Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI, the notification command of aider, and `switchboard notify` for anything else; reading the screen as a fallback for Claude Code |
@@ -231,7 +234,7 @@ both reach other machines over ssh. They stand on different foundations:
 | Agents working together | a socket API through which agents open panes, read other panes, type into them and wait for each other; its documentation describes no access control between agents | messages and files through MCP tools; teams decide who may see and talk to whom, idle agents are woken, with limits, a pause and a log, also across hosts; agents never type into each other's terminals |
 | Other people | several clients can attach to one server; guest access is not described | [guests](#guests) through switchboard's own SSH server, with view, send or attach per session, and an audit log |
 | Notifications | inside herdr, in the terminal or as system notifications, with sounds | terminal bell, desktop, ntfy push, or any command |
-| Platforms | Linux, macOS, Windows | Linux, macOS and the BSDs, wherever GNU screen runs |
+| Platforms | Linux, macOS, Windows | Linux, macOS and the BSDs, wherever GNU screen or tmux runs |
 | License | Apache-2.0 | Apache-2.0 |
 
 herdr suits you if you want a new terminal workspace built around agents, with panes side by side
@@ -248,7 +251,7 @@ may have changed since; corrections are welcome as issues.
 ## Requirements
 
 - Linux or another Unix-like system
-- GNU screen (tested with 4.09 and 5.0); the packages install it as a dependency
+- GNU screen (tested with 4.09 and 5.0) or tmux (tested with 3.7); one of the two is enough
 - Go 1.26 or newer to build from source
 - For other hosts: ssh access without a password prompt, for example with a key in your ssh agent
 
@@ -314,7 +317,7 @@ On macOS and Linux, Homebrew installs it from its tap:
 brew install jagottsicher/switchboard/switchboard
 ```
 
-The packages install GNU screen as a dependency, put `switchboard` into `/usr/bin` (Homebrew: its
+The packages of apt and dnf bring GNU screen along unless screen or tmux is there. They put `switchboard` into `/usr/bin` (Homebrew: its
 own `bin`) and add the short name `swb`. Updates come with the usual `apt upgrade`, `dnf upgrade`,
 `zypper update` or `brew upgrade`. The `.deb` and `.rpm` files are also attached to every release.
 
@@ -585,7 +588,7 @@ through the login shell of its host. That is not quite the `PATH` of an interact
 login shell reads `/etc/profile` and `~/.profile` (or `~/.bash_profile`), not `~/.bashrc`, so a
 command whose directory is only added there, as many tools installed through `nvm` are, is not
 found. When the agent ends, for example with `/exit`, the session does not end with it: it asks
-`Close this screen session? [y/N]`. `y` closes it; anything else, also `Enter` or `Ctrl-C`, keeps
+`Close this session? [y/N]`. `y` closes it; anything else, also `Enter` or `Ctrl-C`, keeps
 it open with a login shell in the same directory, and the agent is listed as `exited`. If the
 command failed, the session shows its exit status first, so the problem can be seen and fixed
 right there, for example by setting an absolute path in the configuration (see below) or by

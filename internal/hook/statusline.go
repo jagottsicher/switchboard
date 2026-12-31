@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
@@ -83,8 +84,11 @@ func HandleStatusLine(store *state.Store, data []byte, getenv func(string) strin
 		return nil, fmt.Errorf("invalid status line input: %w", err)
 	}
 	limits := in.limits()
-	sty := getenv("STY")
-	if sty == "" || limits == nil {
+	if limits == nil {
+		return nil, nil
+	}
+	sty := mux.Own(getenv)
+	if sty == "" {
 		return limits, nil
 	}
 	return limits, StoreLimits(store, sty, getenv("WINDOW"), ClaudeAccount(getenv), limits, state.Now())
