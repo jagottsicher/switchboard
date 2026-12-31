@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -574,7 +574,7 @@ command = "claude"
 [[start.profile]]
 name = "resume proxied"
 command = "claude --resume"
-proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
+proxied = true                # through the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
@@ -604,7 +604,7 @@ proxy = "http://127.0.0.1:8787"   # the default
 로그인 셸에서, 원격 호스트에서도 동작합니다.
 
 **다른 머신의 프록시.** `proxy`가 `127.0.0.1`이나 `localhost` 같은 루프백 주소가 아니면, 토큰을 사용하는
-[headroom](https://github.com/headroomlabs-ai/headroom) 프록시여야 합니다(서버의 `HEADROOM_PROXY_TOKEN`).
+[headroom](https://github.com/headroomlabs-ai/headroom) 프록시로 간주합니다(서버의 `HEADROOM_PROXY_TOKEN`).
 에이전트를 실행하는 모든 머신의 `~/.config/headroom/proxy-token`에 같은 토큰을 본인만 읽을 수 있게 저장합니다.
 
 ```sh
@@ -619,6 +619,25 @@ mkdir -p ~/.config/headroom
 네트워크를 지나갑니다. 신뢰하는 네트워크에서만 사용하고, 그렇지 않으면 `https://`나 WireGuard 같은 VPN을 사용하세요.
 DeepSeek이나 게이트웨이 같은 다른 서비스에는 `proxied` 대신 프로필의 `env`에 `ANTHROPIC_BASE_URL`을 설정합니다.
 그런 서비스에는 토큰을 보내지 않습니다.
+
+**Codex와 다른 프록시.** 각 에이전트는 자신이 읽는 변수로 주소를 받습니다. Claude Code는 `ANTHROPIC_BASE_URL`, Codex와 Qwen Code는
+`/v1`이 붙은 `OPENAI_BASE_URL`, Gemini CLI는 `GOOGLE_GEMINI_BASE_URL`입니다. `proxy`나 `codex_proxy`가 설정되면 `n`은 프록시를 거치는 Codex도
+제안하며, 그 줄에서 `ctrl+p`를 누르면 Codex의 주소만 바뀝니다. 다른 프록시나 게이트웨이도 쓸 수 있으며, 토큰을 고유한 헤더로 받는 경우도 마찬가지입니다.
+
+```toml
+[start]
+proxy = "https://gateway.example.org"
+codex_proxy = "https://gateway.example.org/openai/v1"    # default: proxy with /v1
+proxy_token_header = "x-litellm-api-key"                 # default: the one of headroom
+proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
+```
+
+`proxy_token_header`를 설정하면 switchboard는 그곳에서 headroom이 응답하는지 확인하지 않고 지정한 주소로 토큰을 보내며, 이 머신에서도 그렇습니다. Codex 자체는
+`OPENAI_BASE_URL`을 무시하므로, switchboard가 명령줄에서 이 변수를 읽어 Codex 프로필로 전달하고 세션이 끝나면 그 프로필을 지웁니다(Codex 0.134 이상). 이런 세션에서
+바꾼 내용(예: 모델)은 시작할 때 쓴 프로필이나 `~/.codex/switchboard.config.toml`에 남습니다. Codex의 로그인 정보가 그 주소로 전송되므로 신뢰하는 프록시만 사용하세요.
+여러 서비스를 지원하는 aider, opencode, GitHub Copilot CLI는 프로필의 `env`에 각자의 변수를 설정합니다. Gemini CLI는 Google 로그인이 아니라 API 키를 쓸 때만 이 주소를 따르며, Qwen Code에서는 `/auth`로 저장한 설정이 변수보다 우선합니다. 토큰 설정은 에이전트가 실행되는
+머신에서 읽으며, 토큰 하나가 두 주소에 모두 쓰입니다. Codex 설정에 공급자로 등록된 게이트웨이는 여기서 설정할 것이
+없습니다. `codex --profile NAME`으로 시작하면 됩니다.
 
 **색상.** screen의 hardcopy에는 텍스트만 담깁니다. 화면을 색상과 함께 보여 주기 위해 switchboard는 잠시
 보이지 않는 디스플레이를 세션에 attach합니다. screen이 그 디스플레이에 창을 그리면 switchboard가 이를 기록하고,

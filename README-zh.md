@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -398,7 +398,7 @@ command = "claude"
 [[start.profile]]
 name = "resume proxied"
 command = "claude --resume"
-proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
+proxied = true                # through the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
@@ -416,7 +416,7 @@ proxy = "http://127.0.0.1:8787"   # the default
 
 代理发生变化时，在 `n` 询问命令时按 `ctrl+p`，然后输入新的 URL。`enter` 会把它放入命令行，并作为 `proxy` 保存到配置文件中，因此对之后的智能体同样有效；原本不经由代理的命令也会因此改为经由代理。设置了 `proxy` 之后，只要你没有设置自己的命令或配置档，`n` 还会提供经由代理的 `claude` 和 `claude --resume`。在 `env` 中设置了 `ANTHROPIC_BASE_URL` 的配置档保留自己的地址，`ctrl+p` 只为这一次启动更改它。该地址在智能体所在的主机上使用，因此 `127.0.0.1` 指的是那台主机。已在运行的智能体保留启动时的地址。环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
 
-**另一台机器上的代理。** 如果 `proxy` 不是 `127.0.0.1` 或 `localhost` 这样的回环地址，它就必须是带有令牌的 [headroom](https://github.com/headroomlabs-ai/headroom) 代理（服务器上的 `HEADROOM_PROXY_TOKEN`）。在每台运行智能体的机器上，把同一个令牌放入 `~/.config/headroom/proxy-token`，并且只有你自己可读：
+**另一台机器上的代理。** 如果 `proxy` 不是 `127.0.0.1` 或 `localhost` 这样的回环地址，它就被视为带有令牌的 [headroom](https://github.com/headroomlabs-ai/headroom) 代理（服务器上的 `HEADROOM_PROXY_TOKEN`）。在每台运行智能体的机器上，把同一个令牌放入 `~/.config/headroom/proxy-token`，并且只有你自己可读：
 
 ```sh
 mkdir -p ~/.config/headroom
@@ -424,6 +424,18 @@ mkdir -p ~/.config/headroom
 ```
 
 之后，switchboard 会随每个智能体在回环接口上启动一个小型中继，它只在智能体运行期间存在。中继会把令牌加到智能体以及 headroom 的 MCP 服务器的请求中，因此令牌绝不会出现在命令行、智能体的环境或 switchboard 的文件里。没有令牌文件就不会启动智能体；如果某个地址的响应不像 headroom，它也绝不会收到令牌。使用 `http://` 时，令牌和智能体的登录凭据会未经加密地通过网络：请只在你信任的网络中这样做，否则请使用 `https://` 或 WireGuard 之类的 VPN。对于 DeepSeek 或网关等其他服务，请在配置档的 `env` 中设置 `ANTHROPIC_BASE_URL`，而不要使用 `proxied`；它们绝不会收到令牌。
+
+**Codex 与其他代理。** 每个智能体都通过它所读取的变量获得地址：Claude Code 使用 `ANTHROPIC_BASE_URL`，Codex 和 Qwen Code 使用带 `/v1` 的 `OPENAI_BASE_URL`，Gemini CLI 使用 `GOOGLE_GEMINI_BASE_URL`。设置了 `proxy` 或 `codex_proxy` 之后，`n` 也会提供经由代理的 Codex；在它那一行按 `ctrl+p` 只更改它自己的地址。其他任何代理或网关同样可用，即使它要求把令牌放在自己的标头中：
+
+```toml
+[start]
+proxy = "https://gateway.example.org"
+codex_proxy = "https://gateway.example.org/openai/v1"    # default: proxy with /v1
+proxy_token_header = "x-litellm-api-key"                 # default: the one of headroom
+proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
+```
+
+设置 `proxy_token_header` 后，switchboard 会把令牌发送到你的地址，而不检查那里响应的是不是 headroom，在本机上也是如此。Codex 本身会忽略 `OPENAI_BASE_URL`；switchboard 从命令行读取它，并通过一个 Codex 配置档传递，会话结束时将其删除（需要 Codex 0.134 或更新版本）。你在这样的会话中所做的更改（例如模型）会保留在启动时使用的配置档中，或保留在 `~/.codex/switchboard.config.toml` 中。Codex 的登录凭据会发送到该地址，因此只使用你信任的代理。aider、opencode 和 GitHub Copilot CLI 支持许多服务，请在配置档的 `env` 中设置它们自己的变量。Gemini CLI 只有在使用 API 密钥而非 Google 登录时才会采用该地址；在 Qwen Code 中，`/auth` 保存的设置优先于变量。令牌设置在智能体所在的机器上读取，同一个令牌用于两个地址。已在 Codex 配置中设为提供商的网关在这里无需任何设置：用 `codex --profile NAME` 启动即可。
 
 **颜色。** screen 的 hardcopy 只包含文本。为了带颜色地显示屏幕，switchboard 会短暂地把一个不可见的显示端 attach 到会话上：
 screen 为它绘制窗口，switchboard 记录下来，再 detach，然后显示结果。这个显示端的尺寸与窗口完全相同，因此智能体不会察觉到尺寸变化；会话会在极短的瞬间显示为 attached。如果这一方式不可用，总览只显示纯文本。要关闭它：

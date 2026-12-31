@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -673,7 +673,7 @@ command = "claude"
 [[start.profile]]
 name = "resume proxied"
 command = "claude --resume"
-proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
+proxied = true                # through the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
@@ -710,7 +710,7 @@ erreichen den Befehl über `env`; sie funktionieren deshalb mit jeder Login-Shel
 Hosts.
 
 **Ein Proxy auf einem anderen Rechner.** Ist `proxy` keine Loopback-Adresse wie `127.0.0.1` oder
-`localhost`, muss es ein [headroom](https://github.com/headroomlabs-ai/headroom)-Proxy mit Token sein
+`localhost`, gilt er als [headroom](https://github.com/headroomlabs-ai/headroom)-Proxy mit Token
 (`HEADROOM_PROXY_TOKEN` auf dem Server). Lege denselben Token auf jedem Rechner, auf dem Agenten
 laufen, in `~/.config/headroom/proxy-token` ab, nur für dich lesbar:
 
@@ -727,6 +727,33 @@ Adresse, die nicht wie headroom antwortet, bekommt den Token nie. Mit `http://` 
 die Anmeldung des Agenten unverschlüsselt durchs Netz: Nutze das nur in einem Netz, dem du vertraust,
 sonst `https://` oder ein VPN wie WireGuard. Für jeden anderen Dienst, etwa DeepSeek oder ein Gateway,
 setzt du statt `proxied` `ANTHROPIC_BASE_URL` im `env` eines Profils; er bekommt den Token nie.
+
+**Codex und andere Proxys.** Jeder Agent bekommt die Adresse in der Variablen, die er liest: Claude Code
+in `ANTHROPIC_BASE_URL`, Codex und Qwen Code in `OPENAI_BASE_URL` mit `/v1`, Gemini CLI in
+`GOOGLE_GEMINI_BASE_URL`. Sobald `proxy` oder `codex_proxy` gesetzt ist, bietet `n` auch Codex mit Proxy
+an, und `ctrl+p` ändert auf dessen Zeile nur seine eigene Adresse. Jeder andere Proxy und jedes Gateway
+geht ebenfalls, auch wenn der Token in einem eigenen Header stehen muss:
+
+```toml
+[start]
+proxy = "https://gateway.example.org"
+codex_proxy = "https://gateway.example.org/openai/v1"    # default: proxy with /v1
+proxy_token_header = "x-litellm-api-key"                 # default: the one of headroom
+proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
+```
+
+Mit `proxy_token_header` schickt switchboard den Token an deine Adresse, ohne zu prüfen, ob dort headroom
+antwortet, auch auf diesem Rechner. Codex selbst ignoriert `OPENAI_BASE_URL`; switchboard liest die
+Variable aus der Befehlszeile und reicht sie in einem Profil von Codex weiter, das es am Ende der Session
+entfernt (ab Codex 0.134). Was du in einer solchen Session änderst, etwa das Modell, bleibt in dem Profil,
+mit dem du gestartet hast, oder in `~/.codex/switchboard.config.toml`. Die Anmeldung von Codex geht an
+diese Adresse; nutze also nur einen Proxy, dem du vertraust. Für aider, opencode und GitHub Copilot CLI,
+die viele Dienste kennen, setzt du deren eigene Variablen im `env` eines Profils. Gemini CLI folgt der
+Adresse nur mit API-Schlüssel, nicht mit Google-Anmeldung, und was `/auth` in Qwen Code gespeichert hat,
+geht der Variablen vor. Die Token-Einstellungen gelten auf dem Rechner, auf dem der Agent läuft, und ein
+Token gilt für beide Adressen. Ein Gateway, das in der
+Konfiguration von Codex als Anbieter eingerichtet ist, braucht hier nichts: Starte es mit
+`codex --profile NAME`.
 
 **Farben.** Eine hardcopy von screen enthält nur Text. Um einen Bildschirm mit seinen Farben zu
 zeigen, hängt switchboard kurz ein unsichtbares Display an die Session: screen zeichnet das

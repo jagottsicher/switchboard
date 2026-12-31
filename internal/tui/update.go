@@ -7,7 +7,6 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
 )
@@ -240,7 +239,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		text := "proxy saved"
 		if msg.err != nil {
 			text = "proxy not saved: " + msg.err.Error()
-		} else if !config.Loopback(m.start.proxy) {
+		} else if m.start.config().NeedsToken(msg.url) {
 			text += ", needs its token file on the agent's host"
 		}
 		if m.mode == modeStartCommand {

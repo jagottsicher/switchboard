@@ -27,6 +27,14 @@ func TestSetLineBaseURL(t *testing.T) {
 		{"A='x y' ANTHROPIC_BASE_URL='http://o?a&b' claude", "http://p?c&d", "http://o?a&b",
 			"A='x y' ANTHROPIC_BASE_URL='http://p?c&d' claude"},
 		{`N='it'\''s' ANTHROPIC_BASE_URL=http://o claude`, "http://p", "http://o", `N='it'\''s' ANTHROPIC_BASE_URL=http://p claude`},
+		// Each agent has its own variable.
+		{"codex --no-daemon", "http://p/v1", "", "OPENAI_BASE_URL=http://p/v1 codex --no-daemon"},
+		{"OPENAI_BASE_URL=http://o/v1 /opt/bin/codex", "http://p/v1", "http://o/v1", "OPENAI_BASE_URL=http://p/v1 /opt/bin/codex"},
+		{"ANTHROPIC_BASE_URL=http://o codex", "http://p/v1", "", "OPENAI_BASE_URL=http://p/v1 ANTHROPIC_BASE_URL=http://o codex"},
+		{"gemini", "http://p", "", "GOOGLE_GEMINI_BASE_URL=http://p gemini"},
+		{"qwen", "http://p/v1", "", "OPENAI_BASE_URL=http://p/v1 qwen"},
+		{"my-wrapper", "http://p", "", "ANTHROPIC_BASE_URL=http://p my-wrapper"},
+		{"aider --model x", "http://p", "", "aider --model x"}, // knows many services
 		// Not in front of the command, so it is an argument.
 		{"claude -p ANTHROPIC_BASE_URL=x", "http://p", "", "ANTHROPIC_BASE_URL=http://p claude -p ANTHROPIC_BASE_URL=x"},
 	} {
@@ -62,7 +70,7 @@ func TestSetStartProxy(t *testing.T) {
 			if err := os.WriteFile(path, []byte(c.content), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			if err := SetStartProxy("http://p:1"); err != nil {
+			if err := SetStartProxy("http://p:1", false); err != nil {
 				t.Fatal(err)
 			}
 			got, _ := os.ReadFile(path)
@@ -78,7 +86,7 @@ func TestSetStartProxy(t *testing.T) {
 	os.MkdirAll(filepath.Dir(path), 0o700)
 	const inline = "start = { command = \"claude\" }\n"
 	os.WriteFile(path, []byte(inline), 0o600)
-	if SetStartProxy("http://p:1") == nil {
+	if SetStartProxy("http://p:1", false) == nil {
 		t.Error("an inline table was edited")
 	}
 	if got, _ := os.ReadFile(path); string(got) != inline {
@@ -113,6 +121,59 @@ func TestLoopback(t *testing.T) {
 	} {
 		if Loopback(url) != want {
 			t.Errorf("Loopback(%q) = %v", url, !want)
+		}
+	}
+}
+
+func TestProxyURLFor(t *testing.T) {
+	for _, c := range []struct {
+		s          Start
+		line, want string
+	}{
+		{Start{}, "claude", DefaultProxy},
+		{Start{}, "codex", DefaultProxy + "/v1"},
+		{Start{Proxy: "https://gw.example/"}, "env A=1 codex --no-daemon", "https://gw.example/v1"},
+		{Start{Proxy: "https://gw.example"}, "gemini", "https://gw.example"},
+		{Start{Proxy: "https://gw.example", CodexProxy: "https://gw.example/openai"}, "codex", "https://gw.example/openai"},
+		{Start{CodexProxy: "https://gw.example/openai"}, "claude", DefaultProxy},
+	} {
+		if got := c.s.ProxyURLFor(c.line); got != c.want {
+			t.Errorf("%+v, %s: %s, want %s", c.s, c.line, got, c.want)
+		}
+	}
+}
+
+func TestSetCodexProxy(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	path := filepath.Join(dir, "switchboard", "config.toml")
+	os.MkdirAll(filepath.Dir(path), 0o700)
+	os.WriteFile(path, []byte("[start]\nproxy = \"http://p:1\"\n"), 0o600)
+	for _, url := range []string{"http://c:1/v1", "http://c:2/v1"} {
+		if err := SetStartProxy(url, true); err != nil {
+			t.Fatal(err)
+		}
+		got, _ := os.ReadFile(path)
+		if want := "[start]\ncodex_proxy = \"" + url + "\"\nproxy = \"http://p:1\"\n"; string(got) != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}
+
+func TestProxySettingsAreChecked(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	path := filepath.Join(dir, "switchboard", "config.toml")
+	os.MkdirAll(filepath.Dir(path), 0o700)
+	for text, ok := range map[string]bool{
+		"codex_proxy = \"https://gw/v1\"\nproxy_token_header = \"x-litellm-api-key\"\nproxy_token_file = \"~/k\"": true,
+		"codex_proxy = \"gw\"":              false,
+		"proxy_token_header = \"X: evil\"":  false,
+		"proxy_token_header = \"X\\r\\nA\"": false,
+	} {
+		os.WriteFile(path, []byte("[start]\n"+text+"\n"), 0o600)
+		if _, err := Load(); (err == nil) != ok {
+			t.Errorf("%s: %v", text, err)
 		}
 	}
 }

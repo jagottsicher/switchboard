@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -681,7 +681,7 @@ command = "claude"
 [[start.profile]]
 name = "resume proxied"
 command = "claude --resume"
-proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
+proxied = true                # through the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
@@ -718,7 +718,7 @@ commande via `env` ; elles fonctionnent donc avec tous les shells de connexion, 
 hôtes distants.
 
 **Un proxy sur une autre machine.** Si `proxy` n'est pas une adresse de bouclage comme `127.0.0.1` ou
-`localhost`, il doit s'agir d'un proxy [headroom](https://github.com/headroomlabs-ai/headroom) avec un
+`localhost`, il est considéré comme un proxy [headroom](https://github.com/headroomlabs-ai/headroom) avec un
 jeton (`HEADROOM_PROXY_TOKEN` sur le serveur). Placez le même jeton dans
 `~/.config/headroom/proxy-token` sur chaque machine où tournent des agents, lisible par vous seul :
 
@@ -736,6 +736,32 @@ identifiants de l'agent traversent le réseau sans chiffrement : réservez cela 
 confiance, sinon utilisez `https://` ou un VPN comme WireGuard. Pour tout autre service, comme
 DeepSeek ou une passerelle, définissez `ANTHROPIC_BASE_URL` dans le `env` d'un profil au lieu de
 `proxied` ; il ne reçoit jamais le jeton.
+
+**Codex et autres proxys.** Chaque agent reçoit l'adresse dans la variable qu'il lit : Claude Code dans
+`ANTHROPIC_BASE_URL`, Codex et Qwen Code dans `OPENAI_BASE_URL` avec `/v1`, Gemini CLI dans
+`GOOGLE_GEMINI_BASE_URL`. Une fois `proxy` ou `codex_proxy` défini, `n` propose aussi Codex avec le proxy,
+et `ctrl+p` sur sa ligne ne change que sa propre adresse. Tout autre proxy ou passerelle convient, même
+s'il veut son jeton dans un en-tête à lui :
+
+```toml
+[start]
+proxy = "https://gateway.example.org"
+codex_proxy = "https://gateway.example.org/openai/v1"    # default: proxy with /v1
+proxy_token_header = "x-litellm-api-key"                 # default: the one of headroom
+proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
+```
+
+Avec `proxy_token_header`, switchboard envoie le jeton à votre adresse sans vérifier que headroom y
+répond, y compris sur cette machine. Codex ignore `OPENAI_BASE_URL` ; switchboard la lit dans la ligne de
+commande et la transmet dans un profil de Codex, qu'il supprime à la fin de la session (Codex 0.134 ou
+plus récent). Ce que vous changez dans une telle session, par exemple le modèle, reste dans le profil de
+départ, ou dans `~/.codex/switchboard.config.toml`. Les identifiants de Codex vont à cette adresse :
+n'utilisez qu'un proxy de confiance. Pour aider, opencode et GitHub Copilot CLI, qui connaissent de
+nombreux services, définissez leurs propres variables dans le `env` d'un profil. Gemini CLI ne suit l'adresse
+qu'avec une clé d'API, pas avec une connexion Google, et ce que `/auth` a enregistré dans Qwen Code passe
+avant la variable. Les réglages du jeton sont lus sur la machine où tourne l'agent, et un même jeton sert
+pour les deux adresses. Une passerelle
+configurée comme fournisseur dans Codex n'a besoin de rien ici : démarrez-la avec `codex --profile NAME`.
 
 **Couleurs.** Un hardcopy de screen ne contient que du texte. Pour afficher un écran avec ses
 couleurs, switchboard attache brièvement un affichage invisible à la session : screen y dessine la

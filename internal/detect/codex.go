@@ -73,12 +73,14 @@ func codex(lines []string) (Result, bool) {
 		}
 		return Result{}, false
 	}
-	// Since version 0.180, a line with hints stands below the footer, and rules around the input.
+	// Since version 0.180, the title of the conversation follows in the footer, which takes further lines
+	// in a narrow terminal, a line with hints stands below it, and rules around the input.
 	foot := len(tail) - 1
-	if !codexFooter.MatchString(last) {
-		if foot--; !strings.HasPrefix(last, "  ") || !codexFooter.MatchString(tail[foot]) {
+	for !codexFooter.MatchString(tail[foot]) {
+		if !strings.HasPrefix(tail[foot], "  ") || foot == 0 || foot < len(tail)-5 {
 			return Result{}, false
 		}
+		foot--
 	}
 	// A draft may take several lines; those after the first are indented.
 	for i := foot - 1; i >= 0 && i >= foot-8; i-- {

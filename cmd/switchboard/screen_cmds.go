@@ -9,7 +9,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -373,30 +372,38 @@ var envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 // resizeNew gives a new session its size. Swappable for tests.
 var resizeNew = mux.Resize
 
-// proxiedRun returns the command that runs args with the environment variables vars through the
-// configured proxy, if vars set its address as the base URL and it is on another machine.
-// Otherwise it returns nothing.
-func proxiedRun(vars, args []string) ([]string, error) {
+// proxiedRun returns the command that runs args with the environment variables vars, and the line that
+// starts the same again. If vars set the base URL of the agent to the configured proxy, and that asks
+// for a token, or if the agent is Codex, switchboard brings the requests there.
+func proxiedRun(vars, args []string) (run []string, line string, err error) {
+	name := config.ProxyEnv(filepath.Base(args[0]))
 	base := ""
 	rest := []string{"env"}
 	for _, v := range vars {
-		if u, ok := strings.CutPrefix(v, config.BaseURLEnv+"="); ok {
+		if u, ok := strings.CutPrefix(v, name+"="); ok && name != "" {
 			base = u
 			continue
 		}
 		rest = append(rest, v)
 	}
-	if base == "" || config.Loopback(base) {
-		return nil, nil
+	plain := append(append([]string{"env"}, vars...), args...)
+	if base == "" {
+		return plain, restore.Join(plain), nil
 	}
 	cfg, err := config.Load()
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	if !cfg.Start.IsProxy(base) {
-		return nil, nil
+	// Both variables come first, where host.ProxiedURL finds them.
+	line = restore.Join(append(append([]string{"env", name + "=" + base}, rest[1:]...), args...))
+	line = host.WithEnv(cfg.Start.MarkProxied(line))
+	if run, err = host.ThroughProxy(line); err != nil {
+		return nil, "", err
 	}
-	return host.ProxiedCommand(base, append(rest, args...))
+	if run == nil {
+		return plain, restore.Join(plain), nil
+	}
+	return run, line, nil
 }
 
 func newNewCmd() *cobra.Command {
@@ -447,20 +454,9 @@ func newNewCmd() *cobra.Command {
 				}
 			}
 			vars = append(vars, env...)
-			command := append(append([]string{"env"}, vars...), args[1:]...)
-			run, err := proxiedRun(vars, args[1:])
+			run, command, err := proxiedRun(vars, args[1:])
 			if err != nil {
 				return err
-			}
-			if len(run) == 0 {
-				run = command
-			} else {
-				// So that restore starts it through the proxy again. Both variables come before
-				// any that needs quotes, where host.ProxiedURL finds them.
-				isBase := func(v string) bool { return strings.HasPrefix(v, config.BaseURLEnv+"=") }
-				base := vars[slices.IndexFunc(vars, isBase)]
-				command = append([]string{"env", config.ProxiedEnv + "=1", base}, slices.DeleteFunc(vars, isBase)...)
-				command = append(command, args[1:]...)
 			}
 			// When the command ends, the session asks whether to close and otherwise keeps a
 			// shell, like a session the overview starts.
@@ -489,7 +485,7 @@ func newNewCmd() *cobra.Command {
 			}
 			fmt.Fprintln(cmd.OutOrStdout(), s.ID)
 			// Mark the session as an agent, so that it is listed as one before it reports.
-			err = host.MarkAgent(s.ID, dir, restore.Join(command))
+			err = host.MarkAgent(s.ID, dir, command)
 			if err != nil {
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning: could not mark the session as an agent:", err)
 			}

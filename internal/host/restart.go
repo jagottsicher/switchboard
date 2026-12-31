@@ -1,10 +1,8 @@
 package host
 
 import (
-	"context"
 	"errors"
 	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -215,15 +213,9 @@ func checkProxy(args []string) error {
 	if k < 2 || args[k-1] != "proxied" || k+1 >= len(args) {
 		return nil
 	}
-	u, err := url.Parse(args[k+1])
-	if err != nil {
-		return err
-	}
-	token, err := proxied.ReadToken()
-	if err != nil {
-		return err
-	}
-	return proxied.Check(context.Background(), u, token)
+	p := proxied.New(startConfig(), args[k+1])
+	p.Token = p.Token && (k+2 >= len(args) || args[k+2] != proxied.NoToken)
+	return p.Ready()
 }
 
 func (l Local) Restart(id string, force bool) (Restart, error) {

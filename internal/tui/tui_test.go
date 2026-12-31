@@ -955,7 +955,7 @@ func TestStartAgentChangesProxy(t *testing.T) {
 	var saveErr error
 	orig := saveProxy
 	t.Cleanup(func() { saveProxy = orig })
-	saveProxy = func(p string) error { saved = append(saved, p); return saveErr }
+	saveProxy = func(p string, _ bool) error { saved = append(saved, p); return saveErr }
 
 	open := func(m Model) Model {
 		m, _ = update(t, m, key("n"))
@@ -1747,5 +1747,108 @@ func TestStartInTheChosenPlace(t *testing.T) {
 	}
 	if len(plain) != 1 {
 		t.Errorf("without a choice: %q", plain)
+	}
+}
+
+// TestStartCodexThroughAProxy: once a proxy is set, Codex is offered through it as well, with the
+// variable and the address of its own.
+func TestStartCodexThroughAProxy(t *testing.T) {
+	f := setup(t)
+	var started, saved []string
+	f.start = func(_, _, command string, _ host.Size) (screen.Session, error) {
+		started = append(started, strings.TrimPrefix(command, "env "+host.NoMouseEnv+"=1 "))
+		return screen.Session{ID: "9.x"}, nil
+	}
+	orig := saveProxy
+	t.Cleanup(func() { saveProxy = orig })
+	saveProxy = func(p string, codex bool) error { saved = append(saved, fmt.Sprint(p, " ", codex)); return nil }
+	options := host.StartOptions{In: host.InScreen, Agents: []host.AgentStart{
+		{Program: "claude", Commands: []string{"claude"}},
+		{Program: "codex", Commands: []string{"codex --no-daemon", "codex resume --no-daemon"}},
+		{Program: "aider", Commands: []string{"aider"}},
+	}}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m.width = 200
+	m.start.dir = "/src"
+	m.start.profiles = []config.Profile{{Command: "claude"}}
+	open := func() {
+		m, _ = update(t, m, key("n"))
+		m, _ = update(t, m, startOptionsMsg{options: options})
+		m, _ = update(t, m, key("enter"))
+	}
+	choose := func(line string) {
+		t.Helper()
+		for range len(m.profiles()) {
+			if m.input.Value() == line {
+				return
+			}
+			m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyDown})
+		}
+		t.Fatalf("%q is not offered: %+v", line, m.profiles())
+	}
+	enter := func() {
+		var cmd tea.Cmd
+		m, cmd = update(t, m, key("enter"))
+		if cmd != nil {
+			m, _ = update(t, m, cmd())
+		}
+	}
+	open()
+	if n := len(m.profiles()); n != 4 {
+		t.Errorf("without a proxy: %+v", m.profiles())
+	}
+	m, _ = update(t, m, key("esc"))
+	m, _ = update(t, m, key("esc"))
+
+	m.start.proxy = "http://10.0.0.5:8787"
+	open()
+	choose("OPENAI_BASE_URL=http://10.0.0.5:8787/v1 codex resume --no-daemon")
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "codex resume proxied") {
+		t.Errorf("no name for it:\n%s", v)
+	}
+	choose("OPENAI_BASE_URL=http://10.0.0.5:8787/v1 codex --no-daemon")
+	enter()
+	if want := "SWITCHBOARD_PROXIED=1 OPENAI_BASE_URL=http://10.0.0.5:8787/v1 codex --no-daemon"; len(started) != 1 || started[0] != want {
+		t.Errorf("started %q", started)
+	}
+
+	// ctrl+p on Codex shows and saves its own address, and leaves the one of the others alone.
+	ctrlP := tea.KeyMsg{Type: tea.KeyCtrlP}
+	open()
+	choose("codex --no-daemon")
+	m, _ = update(t, m, ctrlP)
+	if m.input.Value() != "http://10.0.0.5:8787/v1" {
+		t.Errorf("suggested %q", m.input.Value())
+	}
+	enter() // the address that follows from the proxy needs no setting
+	if len(saved) != 0 || m.input.Value() != "OPENAI_BASE_URL=http://10.0.0.5:8787/v1 codex --no-daemon" {
+		t.Errorf("saved %q, line %q", saved, m.input.Value())
+	}
+	m, _ = update(t, m, ctrlP)
+	m.input.SetValue("https://gw.example/openai")
+	enter()
+	if !slices.Equal(saved, []string{"https://gw.example/openai true"}) || m.start.proxy != "http://10.0.0.5:8787" {
+		t.Errorf("saved %q, proxy %q", saved, m.start.proxy)
+	}
+	choose("OPENAI_BASE_URL=https://gw.example/openai codex --no-daemon")
+
+	// A host that would start it without the proxy does not start it.
+	m.start.host = "box"
+	m.start.options["box"] = options
+	if n := len(m.profiles()); n != 4 {
+		t.Errorf("an older host: %+v", m.profiles())
+	}
+	n := len(started)
+	enter()
+	if len(started) != n || !strings.Contains(m.status, "cannot send Codex through a proxy") {
+		t.Errorf("started %q, status %q", started[n:], m.status)
+	}
+	open()
+
+	// Nobody is told that something goes through a proxy that does not.
+	choose("aider")
+	m, _ = update(t, m, ctrlP)
+	if v := ansi.Strip(m.View()); m.mode != modeStartCommand || !strings.Contains(v, "no known way to send aider through a proxy") {
+		t.Errorf("mode %v:\n%s", m.mode, v)
 	}
 }

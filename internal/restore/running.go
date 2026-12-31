@@ -372,11 +372,18 @@ func latest(e Entry) string {
 
 // named returns the conversation that the command line f of an agent resumes by its ID, or "".
 func named(f []string) string {
+	if program(f[0]) == "codex" {
+		// Options may stand before the subcommand.
+		if k := subcommand(f[1:]) + 1; k > 0 && f[k] == "resume" && k+1 < len(f) && isUUID(f[k+1]) {
+			return f[k+1]
+		}
+		return ""
+	}
 	for k, w := range f {
 		if v, ok := strings.CutPrefix(w, "--resume="); ok && isUUID(v) {
 			return v
 		}
-		if k > 0 && isUUID(w) && (f[k-1] == "--resume" || f[k-1] == "-r" || (f[k-1] == "resume" && k == 2)) {
+		if k > 0 && isUUID(w) && (f[k-1] == "--resume" || f[k-1] == "-r") {
 			return w
 		}
 	}
