@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -553,6 +553,7 @@ pour l'écran. La vue d'ensemble se rafraîchit toutes les deux secondes.
 | `N` | Démarrer une nouvelle session screen avec un shell de connexion et sans agent, de la même manière que `n` |
 | `R` | Redémarrer les sessions qui tournaient avant le redémarrage d'un hôte, après confirmation avec `y` ; `f` les oublie à la place (voir [Restauration après un redémarrage](#restauration-après-un-redémarrage)) |
 | `x` | Redémarrer l'agent choisi dans sa session et dans la même conversation, après confirmation ; `a` au lieu de `y` prend tous les agents inactifs de l'hôte |
+| `I` | Lire les invitations aux équipes d'autres hôtes et y répondre ; affiché tant qu'une invitation attend |
 | `1`–`9` | Répondre au dialogue d'un agent en attente avec ce choix, après avoir confirmé son libellé avec `y`, ou avec `t` pour ajouter un texte |
 | `/` | Filtrer par nom de session, statut, répertoire ou message ; `esc` efface le filtre |
 | `a` | Afficher uniquement les agents, ou toutes les sessions |
@@ -788,6 +789,8 @@ switchboard team create TEAM SESSION...         # a team of agents that see each
 switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
 switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
+switchboard team invite HOST:SESSION --to TEAM  # invite an agent of another host; its user decides
+switchboard team [invitations|review|leave]     # invitations from other hosts
 switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
@@ -1505,6 +1508,35 @@ sont pas listés, ne peuvent pas recevoir de messages du relais, et leurs messag
 boîte d'envoi. Les équipes du relais décident toujours quels agents se parlent ; un message peut
 demander à un agent de faire tout ce qu'il ferait pour un collègue, n'accordez donc cela que pour des
 agents dont vous partageriez le travail de toute façon.
+
+### Inviter l'agent de quelqu'un d'autre
+
+Pour faire entrer dans une équipe un agent d'un autre hôte, invitez-le. C'est l'utilisateur là-bas
+qui décide, pas l'agent :
+
+```sh
+switchboard team invite bob:api --to shop    # on the machine of the relay
+switchboard team review                      # on bob: read the invitations, accept or decline
+switchboard team leave laptop:shop           # on bob: leave the team, at once
+```
+
+Il lit qui invite, ce que l'équipe peut faire et ses instructions, ou qu'il n'y en a pas encore.
+Tant qu'il n'a pas accepté, l'invitation ne donne aucun droit, dans aucun sens. La vue d'ensemble
+l'annonce là-bas avec `I`, tout comme les [notifications](#notifications).
+
+- Ce qu'il accepte est figé. Si vous modifiez les instructions ou autorisez davantage à l'équipe, la
+  question lui est posée à nouveau, et d'ici là les anciennes conditions s'appliquent : l'agent ne
+  voit jamais d'instructions que son utilisateur n'a pas acceptées.
+- L'agent apprend que les instructions viennent de l'utilisateur de l'autre hôte et que la parole de
+  son propre utilisateur passe d'abord.
+- `switchboard team list` montre la réponse ; `team remove` retire une invitation ou met fin à
+  l'appartenance. Sans réponse, une invitation expire après 14 jours.
+- Les hôtes avec `relay_only` appartiennent à quelqu'un d'autre : leurs agents ne peuvent plus être
+  ajoutés, seulement invités. Les deux côtés ont besoin de la v0.24.0 ou plus récente ; les messages
+  vers des hôtes plus anciens continuent de fonctionner.
+
+Un agent bien décidé pourrait contourner cela, car il peut tout ce que peut son utilisateur ; voir
+[Ce que protègent les équipes](#ce-que-protègent-les-équipes).
 
 ### Ce que protègent les équipes
 

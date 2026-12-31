@@ -6,9 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"slices"
 
+	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -46,9 +49,11 @@ const (
 	opTalkAck       = "talk_ack"
 	opTalkDeliver   = "talk_deliver"
 	opTalkDirectory = "talk_directory"
-	opStuff         = "stuff"
-	opReadDialog    = "read_dialog"
-	opSendChoice    = "send_choice"
+	// Added for invitations to teams.
+	opTalkInvitations = "talk_invitations"
+	opStuff           = "stuff"
+	opReadDialog      = "read_dialog"
+	opSendChoice      = "send_choice"
 	// Added after protocol 1 was released; older servers do not know them.
 	opStart    = "start"
 	opHistory  = "history"
@@ -102,6 +107,9 @@ type request struct {
 	IDs       []string        `json:"ids,omitempty"`
 	Outgoing  *talk.Outgoing  `json:"outgoing,omitempty"`
 	Directory *talk.Directory `json:"directory,omitempty"`
+	// Relay is the name of the relay's machine and Invitations all its invitations for this host.
+	Relay       string            `json:"relay,omitempty"`
+	Invitations []talk.Invitation `json:"invitations,omitempty"`
 	// After and MaxBytes ask talk_outbox for one page, see talk.Store.OutboxPage. Servers before
 	// they were added ignore them and return the whole outbox.
 	After    string `json:"after,omitempty"`
@@ -136,6 +144,8 @@ type response struct {
 	// Restorable and Restored answer restorable and restore.
 	Restorable []restore.Entry  `json:"restorable,omitempty"`
 	Restored   []restore.Result `json:"restored,omitempty"`
+	// Decisions answers talk_invitations.
+	Decisions []talk.Decision `json:"decisions,omitempty"`
 	// Restarts answers restart_plan and restart.
 	Restarts []Restart `json:"restarts,omitempty"`
 	// Path is the absolute path opPutFile wrote the file to.
@@ -240,6 +250,8 @@ func handle(h Host, req request) response {
 		resp.Lines, err = h.Hardcopy(req.Session, req.Window, req.Scrollback)
 	case opSnapshot:
 		resp.Lines, err = h.Snapshot(req.Session, req.Window)
+	case opTalkInvitations:
+		resp.Decisions, err = syncInvitations(req, nil)
 	case opTalkOutbox, opTalkAck, opTalkDeliver, opTalkDirectory:
 		err = handleTalk(req, &resp)
 	case opStuff:
@@ -317,6 +329,32 @@ func handle(h Host, req request) response {
 		resp.Error, resp.Code = err.Error(), errorCode(err)
 	}
 	return resp
+}
+
+// tellInvited tells the user of this machine about a new invitation, or new terms of one, on the
+// channels of the configuration. Swappable for tests.
+var tellInvited = func(r talk.Received) {
+	cfg, err := config.LoadNotify()
+	if err != nil || !cfg.HookChannels() {
+		return
+	}
+	a := alert.Alert{Kind: alert.Invited, Session: r.Session,
+		Message: "Invitation to the team " + r.Name() + ". Read it with: switchboard team review"}
+	a.Host, _ = os.Hostname()
+	// The channels may be slow, and the relay waits for the answer.
+	go func() {
+		for _, err := range alert.Errors(alert.Send(cfg, a)) {
+			state.LogError("", "alert: "+err.Error())
+		}
+	}()
+}
+
+func syncInvitations(req request, allows func(name string) bool) ([]talk.Decision, error) {
+	decisions, fresh, err := talk.SyncInvitations(req.Relay, req.Invitations, allows)
+	for _, r := range fresh {
+		tellInvited(r)
+	}
+	return decisions, err
 }
 
 // handleTalk answers the operations of a relay on this machine's talk store.

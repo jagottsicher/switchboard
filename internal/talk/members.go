@@ -87,6 +87,9 @@ func DeleteTeam(name string) error {
 	}); err != nil {
 		return err
 	}
+	if _, err := Uninvite(name); err != nil {
+		return fmt.Errorf("the team was deleted, but its invitations are still there: %w", err)
+	}
 	return conffile.Edit(p, func() error {
 		if err := os.Remove(p); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return fmt.Errorf("the team was deleted, but its instructions are still there: %w", err)

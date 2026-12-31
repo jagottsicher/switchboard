@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -542,6 +542,7 @@ gibt; der Rest bleibt für den Bildschirm frei. Die Übersicht aktualisiert sich
 | `N` | Eine neue screen-Session mit einer Login-Shell und ohne Agent starten, genauso wie mit `n` |
 | `R` | Die Sessions wieder starten, die vor dem Neustart eines Hosts liefen, nachdem du mit `y` bestätigt hast; `f` vergisst sie stattdessen (siehe [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart)) |
 | `x` | Den gewählten Agenten nach Rückfrage in seiner Session neu starten, im selben Gespräch; `a` statt `y` nimmt alle untätigen Agenten des Hosts |
+| `I` | Die Einladungen in Teams anderer Hosts lesen und beantworten; erscheint, solange eine wartet |
 | `1`–`9` | Den Dialog eines wartenden Agenten mit dieser Auswahl beantworten, nachdem du ihre Beschriftung mit `y` bestätigt hast, oder mit `t`, um einen Text hinzuzufügen |
 | `/` | Nach Session-Name, Status, Verzeichnis oder Meldung filtern; `esc` löscht den Filter |
 | `a` | Nur Agenten oder alle Sessions zeigen |
@@ -779,6 +780,8 @@ switchboard team create TEAM SESSION...         # a team of agents that see each
 switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
 switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
+switchboard team invite HOST:SESSION --to TEAM  # invite an agent of another host; its user decides
+switchboard team [invitations|review|leave]     # invitations from other hosts
 switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
@@ -1493,6 +1496,35 @@ keine Nachrichten vom Relay empfangen, und ihre Nachrichten bleiben im Postausga
 Relays entscheiden weiterhin, welche Agenten reden; eine Nachricht kann einen Agenten um alles
 bitten, was er auch für einen Kollegen täte, also gewähre sie nur für Agenten, deren Arbeit du
 ohnehin teilen würdest.
+
+### Agenten anderer Nutzer einladen
+
+Um einen Agenten auf einem anderen Host in ein Team zu holen, lade ihn ein. Der Nutzer dort
+entscheidet, nicht der Agent:
+
+```sh
+switchboard team invite bob:api --to shop    # on the machine of the relay
+switchboard team review                      # on bob: read the invitations, accept or decline
+switchboard team leave laptop:shop           # on bob: leave the team, at once
+```
+
+Er liest, wer einlädt, was das Team darf und wie dessen Anweisungen lauten, oder dass es noch keine
+gibt. Bis er zustimmt, gibt die Einladung keine Rechte, in keiner Richtung. Die Übersicht dort zeigt
+sie mit `I` an, ebenso die [Benachrichtigungen](#benachrichtigungen).
+
+- Was er annimmt, steht fest. Änderst du die Anweisungen oder erlaubst dem Team mehr, wird er erneut
+  gefragt, und bis dahin gelten die alten Bedingungen: Der Agent sieht nie Anweisungen, denen sein
+  Nutzer nicht zugestimmt hat.
+- Der Agent erfährt, dass die Anweisungen vom Nutzer des anderen Hosts stammen und dass das Wort des
+  eigenen Nutzers vorgeht.
+- `switchboard team list` zeigt die Antwort, `team remove` zieht eine Einladung zurück oder beendet
+  die Mitgliedschaft. Ohne Antwort verfällt eine Einladung nach 14 Tagen.
+- Hosts mit `relay_only` gehören jemand anderem, deshalb lassen sich ihre Agenten nur noch einladen,
+  nicht mehr hinzufügen. Beide Seiten brauchen v0.24.0 oder neuer; Nachrichten an ältere Hosts
+  funktionieren weiter.
+
+Ein Agent, der es darauf anlegt, könnte das umgehen, denn er kann alles, was sein Nutzer kann; siehe
+[Was Teams schützen](#was-teams-schützen).
 
 ### Was Teams schützen
 

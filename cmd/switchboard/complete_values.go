@@ -889,3 +889,18 @@ func chatFile(*cobra.Command, []string, string) offer {
 	sort.Slice(o.choices, func(i, j int) bool { return o.choices[i].value > o.choices[j].value })
 	return o
 }
+
+// joinedTeam offers the teams of other hosts that agents of this machine joined.
+func joinedTeam(*cobra.Command, []string, string) offer {
+	list, _ := talk.ReceivedInvitations()
+	var out []choice
+	for _, r := range list {
+		if r.State == talk.InviteAccepted {
+			out = append(out, choice{value: r.Name(), text: r.Session})
+		}
+	}
+	if len(out) == 0 {
+		return hint("no agent of this machine is in a team of another host")
+	}
+	return offer{choices: out}
+}

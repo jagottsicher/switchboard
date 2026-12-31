@@ -81,6 +81,9 @@ type Teams struct {
 	Self string `toml:"-"`
 	// colors holds the colors the teams had when they were loaded, see Colors.
 	colors map[string]string
+	// invited are the invitations of this machine, which limit what invited members may do.
+	invited    []Invited
+	invitedErr error
 }
 
 var validTeamName = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,31}$`)
@@ -160,12 +163,9 @@ func SplitAddr(addr string) (host, session string) {
 func (t *Teams) Access(from, to string) Access {
 	best := None
 	for _, team := range t.Teams {
-		if !t.member(team, from) || !t.member(team, to) {
-			continue
-		}
-		if a, err := ParseAccess(team.Allow); err == nil && a > best {
-			best = a
-		}
+		a, _, _ := t.granted(team, from)
+		b, _, _ := t.granted(team, to)
+		best = max(best, min(a, b))
 	}
 	return best
 }
@@ -173,7 +173,14 @@ func (t *Teams) Access(from, to string) Access {
 // Wakes reports whether a message from from wakes to: whether a team that lets them talk wakes.
 func (t *Teams) Wakes(from, to string) bool {
 	for _, team := range t.Teams {
-		if team.Allow == "talk" && team.Wakes() && t.member(team, to) && (from == "" || t.member(team, from)) {
+		a, wake, _ := t.granted(team, to)
+		if a < Talk || !wake {
+			continue
+		}
+		if from == "" {
+			return true
+		}
+		if b, _, _ := t.granted(team, from); b >= Talk {
 			return true
 		}
 	}
@@ -297,6 +304,7 @@ func LoadTeams(path string) (*Teams, error) {
 	// All of them, so that a team that is renamed or removed does not change the others.
 	t.colors = loadColors(path)
 	t.colors = t.Colors()
+	t.invited, t.invitedErr = loadInvited()
 	return t, nil
 }
 

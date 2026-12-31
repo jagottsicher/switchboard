@@ -94,6 +94,14 @@ Agents in a team see each other and exchange messages and files through `switchb
   compromised can therefore reach every agent that its sessions may talk to, and no other. Only a
   shell on the relay's own machine may write to any session. File names from other hosts are
   reduced to a safe base name before they are written.
+- **Invitations** (`switchboard team invite`) let the user of the other host decide before an agent
+  there joins a team. That host checks what it is sent, shows it without control characters, and
+  keeps what its user accepted: other instructions do not reach the agent, and once the user has left,
+  messages that come by the invitation are refused there. Which rights apply between the hosts is
+  decided on the relay's machine, which caps them at what was accepted; its owner could change that
+  program. The name of the inviting host is the one it gives itself. Accepting needs a terminal and is
+  refused below an agent, which guards against an agent that was talked into it, not against one that
+  is set on it: it runs as the same user.
 - **A relay-only key** (`switchboard talk relay-key`) stands in `authorized_keys` with `restrict`
   and the forced command `switchboard serve --stdio --relay-only`: no shell, no terminal, no
   forwarding, whatever the client asks for. The server answers only the relay's operations, from

@@ -284,6 +284,15 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.editInstructions()
 	case "t":
 		return m.openTeams(), nil
+	case "I":
+		if m.guest != nil {
+			return m, nil
+		}
+		if m.invitations == 0 {
+			m.setStatus("No invitation waits for an answer.", false)
+			return m, nil
+		}
+		return m, tea.Exec(execCmd{Cmd: reviewInvitations()}, func(err error) tea.Msg { return reviewedMsg{err: err} })
 	case "x":
 		s, ok := m.current()
 		if !ok || m.guest != nil {

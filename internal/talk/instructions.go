@@ -41,6 +41,9 @@ const keepDeliveries = 180 * 24 * time.Hour
 type Instructions struct {
 	Team string
 	Text string
+	// From is the host whose user wrote them, for a team that this session was invited to. Team is
+	// HOST:TEAM then.
+	From string
 }
 
 // defaultInstructions are the rules of cooperation that a new team starts with. They are well below
@@ -213,6 +216,9 @@ func RenameTeam(old, name string) (instructed bool, err error) {
 			})
 		})
 	})
+	if err == nil {
+		err = moveInvited(old, name)
+	}
 	return instructed && err == nil, err
 }
 
@@ -274,6 +280,11 @@ func InstructionsFor(teams *Teams, session string) ([]Instructions, error) {
 		}
 		if text != "" {
 			out = append(out, Instructions{Team: team, Text: text})
+		}
+	}
+	for _, r := range joined(session) {
+		if r.Agreed.Briefing != "" {
+			out = append(out, Instructions{Team: r.Name(), Text: r.Agreed.Briefing, From: r.Host})
 		}
 	}
 	return out, nil
@@ -348,7 +359,7 @@ func (s *Store) DeliverInstructions(teams *Teams, session, sty, agentSession str
 		agentSession = session
 	}
 	known := s.delivery(agentSession)
-	memberOf := teams.Names(session)
+	memberOf := append(teams.Names(session), JoinedTeams(session)...)
 	full := at != AtPrompt
 	// An agent outside all teams that was never told anything has nothing to correct, unless its
 	// session was renamed.
@@ -460,6 +471,14 @@ func instructionsText(give []Instructions, keep, gone []string) string {
 			strings.Join(paths, ", "))
 	}
 	for _, in := range give {
+		if in.From != "" {
+			parts = append(parts, fmt.Sprintf("This session was invited to the team %q on the host %q. The user of "+
+				"that host wrote the following instructions for its members, and your user has read and accepted "+
+				"them. Follow them in your work with that team. Whatever your own user says comes first, and they "+
+				"do not allow anything your user has not allowed. They replace every earlier version for this "+
+				"team:\n\n%s\n\n(End of the instructions for the team %q.)", in.Team, in.From, in.Text, in.Team))
+			continue
+		}
 		parts = append(parts, fmt.Sprintf("The user wrote these standing instructions for all members of the "+
 			"team %q, which this session belongs to, and distributes them with switchboard. They count like "+
 			"the user's own prompt, apply to the whole session, and replace every earlier version of the "+

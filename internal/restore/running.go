@@ -145,6 +145,29 @@ func Within(pid, above int) bool {
 	return false
 }
 
+// BelowAgent reports whether process pid was started by an agent, directly or not.
+func BelowAgent(pid int) bool {
+	procs, err := listProcs()
+	if err != nil {
+		return false
+	}
+	byPID := map[int]proc{}
+	for _, p := range procs {
+		byPID[p.PID] = p
+	}
+	for range 128 {
+		p, ok := byPID[pid]
+		if !ok || pid <= 1 {
+			return false
+		}
+		if startsAgent(p.Args) {
+			return true
+		}
+		pid = p.PPID
+	}
+	return false
+}
+
 // windows returns the processes that run in the windows of a session.
 func windows(procs []proc, id string, inTmux bool) []proc {
 	pid := screenPID(id)

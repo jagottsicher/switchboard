@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -345,6 +345,7 @@ switchboard                                              # open the overview
 | `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新 screen 会话 |
 | `R` | 重新启动主机重启前运行过的会话，需先用 `y` 确认；按 `f` 则改为忘掉它们（见[重启后恢复](#重启后恢复)） |
 | `x` | 确认后在原会话中重启所选智能体，并继续同一对话；按 `a` 而不是 `y` 则重启该主机上所有空闲的智能体 |
+| `I` | 阅读并答复其他主机团队的邀请；仅在有邀请等待时显示 |
 | `1`–`9` | 用该选项回答等待中的智能体的对话框，需先用 `y` 确认其标签，或用 `t` 附加一段文字 |
 | `/` | 按会话名、状态、目录或消息筛选；`esc` 清除筛选 |
 | `a` | 只显示智能体，或显示所有会话 |
@@ -470,6 +471,8 @@ switchboard team create TEAM SESSION...         # a team of agents that see each
 switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
 switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
+switchboard team invite HOST:SESSION --to TEAM  # invite an agent of another host; its user decides
+switchboard team [invitations|review|leave]     # invitations from other hosts
 switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
@@ -907,6 +910,25 @@ relay_only = true
 relay-only 主机参与中继，但它的会话不会显示在总览或 `list` 中，`peek`、`type` 和 `attach` 会拒绝它。它的 ssh 连接与同一账户的完整登录连接相互分开。`switchboard host check` 会将其报告为 relay only。
 
 仍然会经过中继的是中继所需的内容：那里智能体的名称、状态、当前消息和目录，以及往返于它们的消息和文件。使用 `--sessions` 时，只有会话名称匹配的智能体才参与：其他智能体不会被列出，不能接收来自中继的消息，它们的消息会留在发件箱中。哪些智能体可以对话仍由中继的团队决定；一条消息可以请求智能体做任何它会为同事做的事，因此只为那些你本来就愿意共享其工作的智能体授予这一权限。
+
+### 邀请他人的智能体
+
+要让另一台主机上的智能体加入团队，请邀请它。由那边的用户决定，而不是智能体：
+
+```sh
+switchboard team invite bob:api --to shop    # on the machine of the relay
+switchboard team review                      # on bob: read the invitations, accept or decline
+switchboard team leave laptop:shop           # on bob: leave the team, at once
+```
+
+用户会看到谁发出邀请、团队可以做什么，以及团队的指令，或者目前还没有指令。在接受之前，邀请不会在任何方向上赋予权限。那边的概览会用 `I` 提示，[通知](#通知)也会提醒。
+
+- 接受的内容是固定的。如果你修改指令或允许团队做更多事，对方会再次被询问，在此之前仍适用原来的条件：智能体绝不会看到其用户未接受的指令。
+- 智能体会得知这些指令来自另一台主机的用户，并且自己用户的话优先。
+- `switchboard team list` 显示答复，`team remove` 撤回邀请或结束成员资格。没有答复的邀请会在 14 天后过期。
+- 带有 `relay_only` 的主机属于他人，因此其智能体只能被邀请，不能再直接添加。双方都需要 v0.24.0 或更新版本；发往旧版本主机的消息仍然有效。
+
+执意为之的智能体可以绕过这一点，因为它能做其用户能做的一切；参见[团队能防护什么](#团队能防护什么)。
 
 ### 团队能防护什么
 

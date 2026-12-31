@@ -509,6 +509,7 @@ screen. The overview refreshes every two seconds.
 | `N` | Start a new screen session with a login shell and no agent, the same way as `n` |
 | `R` | Start the sessions again that ran before a host restarted, after confirming with `y`; `f` forgets them instead (see [Restoring after a restart](#restoring-after-a-restart)) |
 | `x` | Restart the selected agent in its session, in the same conversation, after asking; `a` instead of `y` takes every idle agent of the host |
+| `I` | Read and answer the invitations to teams of other hosts; shown while one waits |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
 | `a` | Show only agents, or all sessions |
@@ -735,6 +736,8 @@ switchboard team create TEAM SESSION...         # a team of agents that see each
 switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
 switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
+switchboard team invite HOST:SESSION --to TEAM  # invite an agent of another host; its user decides
+switchboard team [invitations|review|leave]     # invitations from other hosts
 switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
@@ -1400,6 +1403,33 @@ session names match take part: the others are not listed, cannot receive message
 and their messages stay in the outbox. The relay's teams still decide which agents talk; a message
 can ask an agent to do anything it would do for a colleague, so grant it only for agents whose
 work you would share anyway.
+
+### Inviting an agent of somebody else
+
+To bring an agent on another host into a team, invite it. The user there decides, not the agent:
+
+```sh
+switchboard team invite bob:api --to shop    # on the machine of the relay
+switchboard team review                      # on bob: read the invitations, accept or decline
+switchboard team leave laptop:shop           # on bob: leave the team, at once
+```
+
+They read who invites, what the team may do, and its instructions, or that there are none yet. Until
+they accept, the invitation gives no rights, in neither direction. The overview there announces it
+with `I`, and so do the [notifications](#notifications).
+
+- What they accept is fixed. If you change the instructions or allow the team more, they are asked
+  again, and until then the old terms apply: the agent never sees instructions its user has not
+  accepted.
+- The agent learns that the instructions come from the user of the other host, and that its own
+  user's word comes first.
+- `switchboard team list` shows the answer, `team remove` withdraws an invitation or ends the
+  membership. Without an answer, an invitation expires after 14 days.
+- Hosts with `relay_only` belong to somebody else, so their agents can only be invited, no longer
+  added. Both sides need v0.24.0 or newer; messages to older hosts keep working.
+
+An agent that is set on it could get around this, as it can do whatever its user can; see [What
+teams protect](#what-teams-protect).
 
 ### What teams protect
 

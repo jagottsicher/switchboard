@@ -135,6 +135,9 @@ type Message struct {
 	// Wake is set by the relay for a message from another host: whether the teams of the relay
 	// let it wake the receiver. The teams of the receiver's host do not know the sender.
 	Wake bool `json:"wake,omitempty"`
+	// Invited is set by the relay for a message that only reaches the receiver because its user
+	// accepted an invitation: the IDs of those invitations.
+	Invited []string `json:"invited,omitempty"`
 }
 
 // Store holds the mailboxes of the sessions, in the directory "talk" of the state directory, one

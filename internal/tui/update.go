@@ -36,7 +36,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case onlineMsg:
-		m.online, m.talkPaused = msg.guests, msg.paused
+		m.online, m.talkPaused, m.invitations = msg.guests, msg.paused, msg.invitations
 		if msg.teamsSeq == m.teamsSeq {
 			m.setTeams(msg.teams, msg.teamsErr)
 			m.settleTeam()
@@ -256,6 +256,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case restoredMsg:
 		return m.restored(msg)
+
+	case reviewedMsg:
+		if msg.err != nil {
+			m.setStatus("Reviewing the invitations failed: "+msg.err.Error(), true)
+		}
+		return m, m.onlineCmd()
 
 	case restartPlanMsg:
 		return m.restartPlanned(msg)

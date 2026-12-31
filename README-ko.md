@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -472,6 +472,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `N` | 에이전트 없이 로그인 셸로 새 screen 세션을 `n`과 같은 방식으로 시작합니다 |
 | `R` | 호스트가 재시작되기 전에 실행되던 세션을 `y`로 확인한 뒤 다시 시작합니다. `f`는 대신 그 세션들을 잊습니다([재시작 후 복원](#재시작-후-복원) 참고) |
 | `x` | 확인을 거쳐 선택한 에이전트를 같은 세션에서 다시 시작하고 같은 대화를 이어 갑니다. `y` 대신 `a`를 누르면 호스트의 모든 대기 중 에이전트를 다시 시작합니다 |
+| `I` | 다른 호스트 팀의 초대를 읽고 답합니다. 답을 기다리는 초대가 있을 때만 표시됩니다 |
 | `1`–`9` | 대기 중인 에이전트의 대화 상자에 해당 선택지로 응답합니다. `y`로 레이블을 확인하거나 `t`로 텍스트를 덧붙입니다 |
 | `/` | 세션 이름, 상태, 디렉터리, 메시지로 필터링. `esc`는 필터를 지웁니다 |
 | `a` | 에이전트만 또는 모든 세션 표시 |
@@ -668,6 +669,8 @@ switchboard team create TEAM SESSION...         # a team of agents that see each
 switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
 switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
+switchboard team invite HOST:SESSION --to TEAM  # invite an agent of another host; its user decides
+switchboard team [invitations|review|leave]     # invitations from other hosts
 switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
@@ -1281,6 +1284,28 @@ relay-only 호스트는 릴레이에는 참여하지만, 그 세션은 개요 �
 목록에 나오지 않고, 릴레이로부터 메시지를 받을 수 없으며, 그 메시지는 발신함에 남습니다. 어떤 에이전트끼리
 대화할지는 여전히 릴레이의 팀이 정합니다. 메시지는 에이전트가 동료를 위해 할 일이라면 무엇이든 요청할 수
 있으므로, 어차피 작업을 공유할 에이전트에만 허용하세요.
+
+### 다른 사람의 에이전트 초대하기
+
+다른 호스트의 에이전트를 팀에 넣으려면 초대하세요. 결정은 에이전트가 아니라 그쪽 사용자가 합니다:
+
+```sh
+switchboard team invite bob:api --to shop    # on the machine of the relay
+switchboard team review                      # on bob: read the invitations, accept or decline
+switchboard team leave laptop:shop           # on bob: leave the team, at once
+```
+
+사용자는 누가 초대하는지, 팀에 무엇이 허용되는지, 팀의 지침이 무엇인지(아직 없다면 없다는 사실)를 읽습니다. 수락하기 전까지 초대는 어느 방향으로도 권한을 주지 않습니다. 그쪽
+개요에는 `I`로 표시되고 [알림](#알림)으로도 전해집니다.
+
+- 수락한 내용은 고정됩니다. 지침을 바꾸거나 팀에 더 많은 것을 허용하면 다시 묻고, 그때까지는 이전 조건이 적용됩니다. 에이전트는 사용자가 수락하지 않은 지침을 절대 보지
+  못합니다.
+- 에이전트는 지침이 다른 호스트의 사용자에게서 왔으며 자기 사용자의 말이 우선한다는 것을 알게 됩니다.
+- `switchboard team list`는 답을 보여 주고, `team remove`는 초대를 철회하거나 멤버십을 끝냅니다. 답이 없는 초대는 14일 뒤 만료됩니다.
+- `relay_only` 호스트는 다른 사람의 것이므로 그 에이전트는 더 이상 추가할 수 없고 초대만 할 수 있습니다. 양쪽 모두 v0.24.0 이상이 필요하며, 이전 버전
+  호스트와의 메시지는 계속 작동합니다.
+
+에이전트는 사용자가 할 수 있는 모든 일을 할 수 있으므로 마음먹으면 이를 우회할 수 있습니다. [팀이 보호하는 것](#팀이-보호하는-것)를 참고하세요.
 
 ### 팀이 보호하는 것
 

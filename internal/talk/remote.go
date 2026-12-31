@@ -365,6 +365,10 @@ func (s *Store) deliver(o Outgoing) (Message, error) {
 	if !found {
 		return Message{}, fmt.Errorf("session %s has ended", m.To.Session)
 	}
+	if err := checkInvited(m); err != nil {
+		return Message{}, err
+	}
+	m.Invited = nil
 	orig := m.OrigID
 	if orig == "" {
 		orig = m.ID

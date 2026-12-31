@@ -591,6 +591,9 @@ func (m Model) footer() string {
 		// First, so that it is seen: after a restart, this is what to do.
 		keys = append(keys, [2]string{"R", fmt.Sprintf("restore %d", n)})
 	}
+	if m.invitations > 0 && m.guest == nil {
+		keys = append(keys, [2]string{"I", fmt.Sprintf("team invitation %d", m.invitations)})
+	}
 	if ok && access >= guests.Send {
 		if n := min(len(choices(s)), 9); n > 0 {
 			keys = append(keys, [2]string{fmt.Sprintf("1-%d", n), "answer"})

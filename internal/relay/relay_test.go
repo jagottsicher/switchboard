@@ -16,10 +16,15 @@ import (
 
 // machine is a host of the test: a real talk store in a directory of its own, and fixed sessions.
 type machine struct {
-	store    *talk.Store
-	sessions []string
-	offline  bool
-	ackFails int
+	// config is its configuration directory, for tests of invitations. inviteErr is what it answers
+	// to them, and allows limits the sessions the relay reaches.
+	config    string
+	inviteErr error
+	allows    func(string) bool
+	store     *talk.Store
+	sessions  []string
+	offline   bool
+	ackFails  int
 }
 
 func (m *machine) List() (sessions.Listing, error) {
@@ -44,8 +49,30 @@ func (m *machine) TalkAck(ids []string) error {
 	m.store.AckOutbox(ids)
 	return nil
 }
-func (m *machine) TalkDeliver(o talk.Outgoing) (talk.Message, error) { return m.store.Deliver(o) }
-func (m *machine) TalkDirectory(d talk.Directory) error              { return m.store.SetDirectory(d) }
+func (m *machine) TalkDeliver(o talk.Outgoing) (msg talk.Message, err error) {
+	if m.config == "" {
+		return m.store.Deliver(o)
+	}
+	m.at(func() { msg, err = m.store.Deliver(o) })
+	return msg, err
+}
+func (m *machine) TalkDirectory(d talk.Directory) error { return m.store.SetDirectory(d) }
+
+func (m *machine) TalkInvitations(relay string, set []talk.Invitation) (out []talk.Decision, err error) {
+	if m.inviteErr != nil {
+		return nil, m.inviteErr
+	}
+	m.at(func() { out, _, err = talk.SyncInvitations(relay, set, m.allows) })
+	return out, err
+}
+
+// at runs f with the configuration of m.
+func (m *machine) at(f func()) {
+	old := os.Getenv("XDG_CONFIG_HOME")
+	os.Setenv("XDG_CONFIG_HOME", m.config)
+	defer os.Setenv("XDG_CONFIG_HOME", old)
+	f()
+}
 
 type world struct {
 	laptop, boxb, boxc *machine
