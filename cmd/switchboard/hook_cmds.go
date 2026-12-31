@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"slices"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -69,6 +71,20 @@ func mailHook(mode string, stdin io.Reader, stdout, stderr io.Writer) (code int)
 		return 0
 	}
 	if mode == "wake" {
+		// The agent stops the hook at its timeout, and may when it quits.
+		stopped := make(chan os.Signal, 1)
+		signal.Notify(stopped, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGINT)
+		defer signal.Stop(stopped)
+		done := make(chan struct{})
+		defer close(done)
+		go func() {
+			select {
+			case sig := <-stopped:
+				store.LogWaiterEnd(session, "stopped by its agent ("+sig.String()+")")
+				os.Exit(0)
+			case <-done:
+			}
+		}()
 		if result, nudge := store.Wait(session, loadTeams); result == talk.WaitWoke {
 			recordWokenBy(session, store)
 			fmt.Fprintln(stderr, nudge)

@@ -24,14 +24,10 @@ import (
 // itself: it was not started by switchboard, which gives it host.NoMouseEnv. Whether the
 // variable comes from its settings is not known here.
 func mayRestoreMouse(s sessions.Info) bool {
-	claude := s.Detected != nil && s.Detected.IsClaudeCode()
-	if a := s.Agent; a != nil {
-		if strings.Contains(" "+a.Command, " "+host.NoMouseEnv+"=") {
-			return false
-		}
-		claude = claude || strings.HasPrefix(a.Account, "claude:")
+	if s.Agent != nil && strings.Contains(" "+s.Agent.Command, " "+host.NoMouseEnv+"=") {
+		return false
 	}
-	return claude
+	return s.RunsClaudeCode()
 }
 
 // claudeSettingsNoMouse reports whether the settings of Claude Code on this machine set

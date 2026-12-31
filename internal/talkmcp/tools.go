@@ -141,6 +141,8 @@ type Agent struct {
 	Message   string   `json:"message,omitempty"`
 	Directory string   `json:"directory,omitempty"`
 	Choices   []string `json:"choices,omitempty"`
+	// Reach is set for an idle agent if there is something to tell about its messages.
+	Reach *talk.Reach `json:"reach,omitempty"`
 }
 
 // visible lists the sessions self may see, with the access.
@@ -215,10 +217,19 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 		if s.Detected != nil && s.Status == state.StatusWaiting {
 			a.Choices = s.Detected.Options
 		}
+		a.Reach = s.Reach
 		agents = append(agents, a)
 		fmt.Fprintf(&b, "- %s: %s (you may %s)", a.Session, a.Status, a.Access)
 		if a.Directory != "" {
 			fmt.Fprintf(&b, ", in %s", a.Directory)
+		}
+		if r := s.Reach; r != nil {
+			switch {
+			case r.String() != "":
+				fmt.Fprintf(&b, ", %s from the user", r)
+			case r.Deaf:
+				b.WriteString(", cannot be woken: reads messages only after a prompt from the user")
+			}
 		}
 		if a.Message != "" {
 			fmt.Fprintf(&b, ": %s", a.Message)
@@ -228,6 +239,9 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	for _, a := range remote {
 		age := time.Since(a.Seen).Round(time.Second)
 		agent := Agent{Session: a.Addr(), Access: a.Access[t.self()], Status: a.Status, Message: a.Message, Directory: a.Dir}
+		if a.Deaf {
+			agent.Reach = &talk.Reach{Deaf: true}
+		}
 		if agent.Status == "" {
 			agent.Status = "no agent"
 		}
@@ -235,6 +249,9 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 		fmt.Fprintf(&b, "- %s: %s (you may %s; on host %s, as of %s ago)", agent.Session, agent.Status, agent.Access, a.Host, age)
 		if a.Dir != "" {
 			fmt.Fprintf(&b, ", in %s", a.Dir)
+		}
+		if a.Deaf {
+			b.WriteString(", cannot be woken: reads messages only after a prompt from the user")
 		}
 		if a.Message != "" {
 			fmt.Fprintf(&b, ": %s", a.Message)
@@ -377,6 +394,10 @@ func (t *Tools) readHistory(_ context.Context, args json.RawMessage) (mcp.Result
 	return mcp.Result{Text: fmt.Sprintf("History of %s, oldest first:\n%s", s.ID, strings.Join(lines, "\n"))}, nil
 }
 
+// cannotBeWoken tells the sender what to do about an idle receiver without a waiter.
+const cannotBeWoken = " It is idle and cannot be woken at the moment: it reads the message only after the user " +
+	"prompts it. Do not wait for an answer; tell the user that this agent needs a prompt."
+
 func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result, error) {
 	var a struct {
 		To      string   `json:"to"`
@@ -404,6 +425,10 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 			return mcp.Result{}, mcp.Errorf("not sent: %v", err)
 		}
 		d, _ := t.Store.Directory()
+		if ra.Deaf {
+			return mcp.Result{Text: fmt.Sprintf("Queued message %s for %s.", m.ID, ra.Addr()) + cannotBeWoken,
+				Structured: map[string]any{"id": m.ID, "to": ra.Addr(), "cannot_be_woken": true}}, nil
+		}
 		return mcp.Result{Text: fmt.Sprintf("Queued message %s for %s (%s). The relay on %s delivers it within "+
 			"seconds; an idle agent is woken to read it. Use wait_for_message to wait for an answer, if you need one.",
 			m.ID, ra.Addr(), ra.Status, d.Relay), Structured: map[string]any{"id": m.ID, "to": ra.Addr()}}, nil
@@ -421,11 +446,22 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 		return mcp.Result{}, mcp.Errorf("not sent: %v", err)
 	}
 	text := fmt.Sprintf("Sent message %s to %s (%s).", m.ID, s.ID, status(s))
-	if teams.Wakes(t.self(), s.ID) && s.Status == state.StatusIdle {
+	structured := map[string]any{"id": m.ID, "to": s.ID}
+	switch {
+	case s.Status != state.StatusIdle || !teams.Wakes(t.self(), s.ID):
+	case s.Reach != nil && s.Reach.Deaf:
+		structured["cannot_be_woken"] = true
+		return mcp.Result{Text: text + cannotBeWoken, Structured: structured}, nil
+	case s.Reach != nil && !s.Reach.IgnoredSince.IsZero():
+		text += " It is idle and will be woken, but has not read what it was last woken for. " +
+			"If no answer comes, tell the user."
+	case s.Agent != nil && s.Agent.Account != "" && !s.RunsClaudeCode():
+		text += " It is idle, and reads the message in its next turn."
+	default:
 		text += " It is idle and will be woken to read it."
 	}
 	text += " Use wait_for_message to wait for an answer, if you need one."
-	return mcp.Result{Text: text, Structured: map[string]any{"id": m.ID, "to": s.ID}}, nil
+	return mcp.Result{Text: text, Structured: structured}, nil
 }
 
 // format shows messages to the agent, framed as coming from colleagues.

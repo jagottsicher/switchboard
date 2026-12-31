@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 09d4522ca9b044c1ae823da1fe738a5561fd48d6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -800,6 +800,8 @@ switchboard team instructions clear shop
 当有消息发给空闲的智能体时，switchboard 会用一条写明发送者的简短提示唤醒它；随后智能体用自己的工具读取消息。对于 Claude Code，这在智能体停在提示符处等待时即可生效，靠的是 `hooks install` 设置的一个 hook，它在每轮结束后在后台等待。
 Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 无法以这种方式唤醒；它们会在下一轮结束时得知有新邮件。唤醒从不向会话中输入内容，因此不会意外地回答某个对话框。
 
+智能体从启动起就等待消息，空闲时最多等待 14 天。如果没有任何东西在为它等待，例如缺少智能体 hooks 或其版本早于 0.21.3，其视图的标题会显示 "cannot be woken"，它所在的行会显示滞留的消息，包括唤醒了它却没有被读取的消息。`list_agents` 和 `send_message` 也会告知其他智能体。你发送任意提示即可解决。`switchboard talk log` 会显示等待何时以及为何结束。从旧版本更新后，请运行一次 `switchboard hooks install`，并给每个正在运行的智能体发送一个提示。
+
 在处理这次唤醒期间，只要还没有更具体的内容可显示，总览就会在 MESSAGE 列中写出发送者的名字，例如 "Woken by web-shop"，这样一个队友触发另一个队友的工作就不会看起来像是自行发生的。
 
 为了让被唤醒的智能体能够自行读取和回复，`mcp install` 会提议允许 switchboard 的工具，而无需每次都弹出权限提示。否则，被唤醒的智能体会停在权限提示处，你可以像回答其他对话框一样在总览中回答它。
@@ -1023,7 +1025,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 远程主机至少需要引入"最近使用"功能的那个 switchboard 版本（0.14.0）；通过更旧的版本 attach 不会在那里被注意到。
 - 当访客通过跳板机或隧道连接时，访客日志显示的是跳板机或隧道的地址，而不是访客本人的地址。
 - 只有 Claude Code 的智能体能在空闲时被唤醒；Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 会在下一轮结束时得知有新邮件，而且它们的设置遵循各自的文档，尚未在它们实际运行的情况下试验过。
-- 智能体在其最后一轮之后会等待邮件 23 小时；此后，消息会一直等到该智能体的下一轮。
+- 空闲的智能体会等待邮件 14 天；此后，消息会一直等到该智能体的下一轮。被 Claude Code 移到后台的智能体会与其 screen 会话断开，在那里无法联系到它。
 - `host install` 把 `uname -sm` 映射到平台。64 位 ARM 上的 NetBSD 报告 `evbarm`，ARMv7 上的 FreeBSD 报告 `arm`；对于它们，它会提示不认识该架构。请在那里用 release 压缩包安装 switchboard。
 - 只有当 hardcopy 全部是合法的 UTF-8 时，它才会被当作 UTF-8 读取。屏幕上只要有一个其他字节，switchboard 就会把整个屏幕当作 Latin-1 读取；此时智能体无法被识别，在那一行消失之前也无法回答它的对话框。
 - 在 screen 4.09 中，无法向 "Type something." 文本框中回答 Latin-1 之外的文字，因为 hardcopy 不会把它显示为已输入的样子；此时 switchboard 会在提交之前停止。

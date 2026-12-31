@@ -36,7 +36,8 @@ type RemoteAgent struct {
 	Status  string    `json:"status,omitempty"`
 	Message string    `json:"message,omitempty"`
 	Dir     string    `json:"dir,omitempty"`
-	Seen    time.Time `json:"seen"` // when the relay saw this status
+	Deaf    bool      `json:"deaf,omitempty"` // see Reach.Deaf
+	Seen    time.Time `json:"seen"`           // when the relay saw this status
 	// Access tells, per session of this machine, what it may do with this agent: "see" or "talk".
 	Access map[string]string `json:"access"`
 }

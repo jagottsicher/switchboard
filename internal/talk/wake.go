@@ -10,9 +10,9 @@ import (
 
 // Settings of the waiter. Variables so that tests can change them.
 var (
-	// WaitFor is how long a waiter waits for mail after the agent finished a turn. The hook that
-	// runs it must allow at least this long.
-	WaitFor = 23 * time.Hour
+	// WaitFor is how long a waiter waits for mail while the agent is idle. The hook that runs it
+	// must allow longer than that, see hook.WakeTimeout.
+	WaitFor = 14 * 24 * time.Hour
 	// WaitPoll is how often the waiter looks at the mailbox.
 	WaitPoll = time.Second
 	getppid  = os.Getppid
@@ -28,7 +28,7 @@ const (
 // for the agent as soon as mail arrives that the agent's teams want it to be woken for. It ends
 // with WaitEnded when the agent goes away (its process, the waiter's parent, ends), when a newer
 // waiter of the same session starts, or after WaitFor. Of several waiters, only one wakes the
-// agent for the same mail.
+// agent for the same mail. Unless a newer waiter took over, the end is logged with its reason.
 func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string) {
 	own := session // what $STY says, which stays when the session is renamed
 	parent := getppid()
@@ -36,10 +36,15 @@ func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string)
 	if err := s.claimWaiter(session, token); err != nil {
 		return WaitEnded, ""
 	}
+	defer s.holdWaiterLock(session)()
 	deadline := now().Add(WaitFor)
 	lastCheck := now()
 	for now().Before(deadline) {
-		if getppid() != parent || s.waiter(session) != token {
+		if s.waiter(session) != token {
+			return WaitEnded, ""
+		}
+		if getppid() != parent {
+			s.LogWaiterEnd(own, "its agent ended")
 			return WaitEnded, ""
 		}
 		// The parent of the waiter may be a shell that outlives the agent, so the session itself
@@ -47,6 +52,7 @@ func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string)
 		if now().Sub(lastCheck) >= AliveCheck {
 			lastCheck = now()
 			if !s.sessionAlive(own) {
+				s.LogWaiterEnd(own, "its session ended")
 				return WaitEnded, ""
 			}
 		}
@@ -65,6 +71,7 @@ func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string)
 		}
 		time.Sleep(poll)
 	}
+	s.LogWaiterEnd(own, "nothing happened for "+ago(now().Add(-WaitFor)))
 	return WaitEnded, ""
 }
 

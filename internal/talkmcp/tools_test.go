@@ -26,6 +26,7 @@ import (
 type machine struct {
 	mu     sync.Mutex
 	status map[string]state.Status
+	reach  map[string]*talk.Reach
 }
 
 func (m *machine) set(id string, st state.Status) {
@@ -48,6 +49,7 @@ func (m *machine) List() (sessions.Listing, error) {
 	var out []sessions.Info
 	for _, id := range []string{"1.api", "2.web", "3.db", "4.other"} {
 		i := info(id, m.status[id])
+		i.Reach = m.reach[id]
 		if m.status[id] == state.StatusWaiting {
 			i.Message = "Do you want to proceed?"
 			i.Detected = &detect.Result{Status: state.StatusWaiting, Options: []string{"Yes", "No"}}
@@ -325,4 +327,23 @@ func queuedID(t *testing.T, tools *Tools) string {
 		t.Fatalf("%d messages in the outbox, want 1", len(queued))
 	}
 	return queued[0].Message.ID
+}
+
+func TestSendersLearnThatAnAgentCannotBeWoken(t *testing.T) {
+	api, _, m := setup(t)
+	m.reach = map[string]*talk.Reach{"2.web": {Deaf: true}}
+	if out, _ := call(t, api, "list_agents", `{}`); !strings.Contains(out, "2.web: idle (you may talk), in /src/web, cannot be woken") {
+		t.Errorf("list:\n%s", out)
+	}
+	out, err := call(t, api, "send_message", `{"to":"web","text":"hi"}`)
+	if err != nil || !strings.Contains(out, "cannot be woken") || strings.Contains(out, "will be woken") {
+		t.Errorf("send: %v %s", err, out)
+	}
+	m.reach["2.web"] = &talk.Reach{Unread: 2, IgnoredSince: time.Now().Add(-90 * time.Minute)}
+	if out, _ := call(t, api, "list_agents", `{}`); !strings.Contains(out, "2 unread, woken 1h ago without reading; needs a prompt from the user") {
+		t.Errorf("list:\n%s", out)
+	}
+	if out, _ := call(t, api, "send_message", `{"to":"web","text":"hi"}`); !strings.Contains(out, "has not read what it was last woken for") {
+		t.Errorf("send: %s", out)
+	}
 }

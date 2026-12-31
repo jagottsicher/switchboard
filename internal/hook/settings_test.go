@@ -3,11 +3,16 @@ package hook
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 const cmd = "/home/u/go/bin/switchboard hook"
@@ -36,8 +41,20 @@ func TestSnippetIsValidAndComplete(t *testing.T) {
 			t.Errorf("%s: matcher %q", ev.Name, groups[i].Matcher)
 		}
 	}
-	if stop := v.Hooks["Stop"]; len(stop) != 2 || !stop[1].Hooks[0].AsyncRewake || stop[1].Hooks[0].Timeout != 86400 {
-		t.Errorf("the wake hook is missing: %+v", stop)
+	for _, name := range []string{"SessionStart", "Stop", "StopFailure"} {
+		if g := v.Hooks[name]; len(g) != 2 || !g[1].Hooks[0].AsyncRewake || g[1].Hooks[0].Timeout != WakeTimeout {
+			t.Errorf("the wake hook of %s is missing: %+v", name, g)
+		}
+	}
+	if WakeTimeout*time.Second <= talk.WaitFor || WakeTimeout*1000 > math.MaxInt32 {
+		t.Errorf("the wake hook may run for %d seconds, its waiter waits %s", WakeTimeout, talk.WaitFor)
+	}
+
+	// Settings of an older version get the longer timeout and the additional hooks.
+	old := strings.ReplaceAll(string(out), fmt.Sprint(WakeTimeout), "86400")
+	if merged, changed, err := Merge([]byte(old), cmd, false); err != nil || !changed || strings.Contains(string(merged), "86400,") ||
+		strings.Count(string(merged), fmt.Sprint(WakeTimeout)) != 3 {
+		t.Errorf("after an update: %v, %v\n%s", changed, err, merged)
 	}
 }
 
