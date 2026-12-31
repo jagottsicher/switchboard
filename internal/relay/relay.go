@@ -29,6 +29,9 @@ type Endpoint interface {
 	TalkAck(ids []string) error
 	TalkDeliver(o talk.Outgoing) (talk.Message, error)
 	TalkDirectory(d talk.Directory) error
+	// TalkInvitations hands over all invitations of the relay's machine for the host, and returns
+	// what its user decided.
+	TalkInvitations(set talk.InvitationSet) ([]talk.Decision, error)
 }
 
 // Host is an endpoint with the name the relay knows it by.
@@ -62,11 +65,67 @@ type Relay struct {
 	// conflicts holds, per host, the last report that another relay serves it too, so that it
 	// is logged once and not on every cycle.
 	conflicts map[string]string
+
+	// Invitations returns the invitations of this machine for a host, and Decided takes over the
+	// answers. Without them, the relay leaves invitations alone.
+	Invitations func(host string) (talk.InvitationSet, error)
+	Decided     func(host string, decisions []talk.Decision) error
+	// invited counts the invitations each host was last sent; uninvitable holds the hosts whose
+	// switchboard does not know invitations yet, as old does.
+	invited     map[string]int
+	uninvitable map[string]time.Time
 }
 
 // RecheckOld is how long the relay leaves alone a host whose switchboard is too old to talk
 // across hosts, before it tries again.
 var RecheckOld = 10 * time.Minute
+
+// noInvitations reports whether err says that the host does not know invitations yet. An older
+// server that only serves the relay refuses them like everything else it does not know.
+func noInvitations(err error) bool {
+	return tooOld(err) || (err != nil && strings.Contains(err.Error(), "only serves the relay"))
+}
+
+// syncInvitations exchanges the invitations of this machine with h. It asks a host that has none
+// only once, in case the last ones were withdrawn while no relay ran.
+func (r *Relay) syncInvitations(h Host) {
+	if r.Invitations == nil {
+		return
+	}
+	if at, old := r.uninvitable[h.Name]; old && r.now().Sub(at) < RecheckOld {
+		return
+	}
+	set, err := r.Invitations(h.Name)
+	if err != nil {
+		// Sending nothing would withdraw them all.
+		r.logf("%s: reading the invitations: %v", h.Name, err)
+		return
+	}
+	sent, asked := r.invited[h.Name]
+	if len(set.Invitations) == 0 && asked && sent == 0 {
+		return
+	}
+	set.Relay = r.Hosts[0].Name
+	decisions, err := h.TalkInvitations(set)
+	if r.invited == nil {
+		r.invited, r.uninvitable = map[string]int{}, map[string]time.Time{}
+	}
+	switch {
+	case noInvitations(err):
+		if _, known := r.uninvitable[h.Name]; !known && len(set.Invitations) > 0 {
+			r.logf("%s: its switchboard does not know invitations to teams yet; update it there", h.Name)
+		}
+		r.uninvitable[h.Name] = r.now()
+	case err != nil:
+		r.logf("%s: exchanging the invitations: %v", h.Name, err)
+	default:
+		delete(r.uninvitable, h.Name)
+		r.invited[h.Name] = len(set.Invitations)
+		if err := r.Decided(h.Name, decisions); err != nil {
+			r.logf("%s: taking over the answers to invitations: %v", h.Name, err)
+		}
+	}
+}
 
 // tooOld reports whether err comes from a switchboard that does not know an operation of the
 // relay: either as host.Remote reports it, or as the server error itself.
@@ -125,11 +184,6 @@ func (r *Relay) Cycle() (Stats, error) {
 	if len(r.Hosts) == 0 {
 		return st, nil
 	}
-	teams, err := r.Teams()
-	if err != nil {
-		return st, err
-	}
-	teams.Self = r.Hosts[0].Name
 	lists := map[string][]sessions.Info{}
 	for _, h := range r.Hosts {
 		list, err := h.List()
@@ -140,6 +194,18 @@ func (r *Relay) Cycle() (Stats, error) {
 		}
 		lists[h.Name] = infos
 	}
+	// First, so that a team somebody just left is left for this round already. While talking is
+	// paused as well: an invitation must be possible to withdraw at any time.
+	for _, h := range r.Hosts[1:] {
+		if _, ok := lists[h.Name]; ok {
+			r.syncInvitations(h)
+		}
+	}
+	teams, err := r.Teams()
+	if err != nil {
+		return st, err
+	}
+	teams.Self = r.Hosts[0].Name
 	r.sendDirectories(teams, lists)
 	if r.Paused != nil && r.Paused() {
 		return st, nil
@@ -259,23 +325,36 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 			return bounce("no team lets these sessions talk")
 		}
 		m.Wake = teams.Wakes(r.addr(from, m.From.Session), target)
+		m.Invited = teams.InvitedBy(r.addr(from, m.From.Session), target)
 	case from.Name == r.Hosts[0].Name:
-		// A shell on this machine belongs to the one whose teams decide, and may write to anyone.
-		m.Wake = teams.Wakes("", target)
+		// A shell here may write to any session, but not beyond what an invited user agreed to.
+		may, by := teams.ShellMay(target)
+		if !may {
+			return bounce("the user there did not agree to messages")
+		}
+		m.Wake, m.Invited = teams.Wakes("", target), by
 	default:
 		// A shell on another host, which may belong to someone else, may write only where one of
 		// the sessions of its host may, and wakes only where one of them would.
-		allowed := false
+		allowed, stamped := false, true
 		m.Wake = false
 		for _, s := range lists[from.Name] {
 			sender := r.addr(from, s.ID)
 			if teams.Access(sender, target) >= talk.Talk {
+				if by := teams.InvitedBy(sender, target); len(by) == 0 {
+					stamped = false
+				} else {
+					m.Invited = append(m.Invited, by...)
+				}
 				allowed = true
 				m.Wake = m.Wake || teams.Wakes(sender, target)
 			}
 		}
 		if !allowed {
 			return bounce("no team lets a session of host " + from.Name + " talk to " + target)
+		}
+		if !stamped {
+			m.Invited = nil // a team that did not invite it allows it as well
 		}
 	}
 	o.Message = m
@@ -361,14 +440,15 @@ func (l Local) List() (sessions.Listing, error) { return l.Machine.List() }
 func (l Local) TalkOutboxPage(after string, maxBytes int64) ([]talk.Outgoing, bool, error) {
 	return l.Store.OutboxPage(after, maxBytes)
 }
-func (l Local) TalkAck(ids []string) error                        { l.Store.AckOutbox(ids); return nil }
-func (l Local) TalkDeliver(o talk.Outgoing) (talk.Message, error) { return l.Store.Deliver(o) }
-func (l Local) TalkDirectory(d talk.Directory) error              { return l.Store.SetDirectory(d) }
+func (l Local) TalkAck(ids []string) error                                  { l.Store.AckOutbox(ids); return nil }
+func (l Local) TalkDeliver(o talk.Outgoing) (talk.Message, error)           { return l.Store.Deliver(o) }
+func (l Local) TalkInvitations(talk.InvitationSet) ([]talk.Decision, error) { return nil, nil }
+func (l Local) TalkDirectory(d talk.Directory) error                        { return l.Store.SetDirectory(d) }
 
 // New returns the relay for this machine, named name, with the given other hosts, which must
 // carry the operations of a relay, as host.Remote does.
 func New(name string, local Local, hosts []NamedHost, teams func() (*talk.Teams, error)) *Relay {
-	r := &Relay{Teams: teams, Paused: local.Store.Paused}
+	r := &Relay{Teams: teams, Paused: local.Store.Paused, Invitations: talk.InvitationsFor, Decided: talk.ApplyDecisions}
 	r.Hosts = append(r.Hosts, Host{Name: name, Endpoint: local})
 	for _, h := range hosts {
 		if e, ok := h.Host.(Endpoint); ok && h.Name != name {

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -331,6 +331,7 @@ switchboard                                              # open the overview
 | `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しい screen セッションを起動 |
 | `R` | ホストの再起動前に動いていたセッションを、`y` で確認した後に再び起動。`f` なら代わりにそれらを忘れる([再起動後の復元](#再起動後の復元)を参照) |
 | `x` | 確認のうえ、選択したエージェントをそのセッションで再起動し、同じ会話を続けます。`y` の代わりに `a` を押すと、そのホストの待機中のエージェントすべてが対象です |
+| `I` | ほかのホストのチームへの招待を読み、回答します。未回答の招待がある間だけ表示されます |
 | `1`–`9` | 待機中エージェントのダイアログにその選択肢で回答。`y` でラベルを確認するか、`t` でテキストを添える |
 | `/` | セッション名、ステータス、ディレクトリ、メッセージで絞り込み。`esc` で絞り込みを解除 |
 | `a` | エージェントのみ、またはすべてのセッションを表示 |
@@ -449,6 +450,8 @@ switchboard team create TEAM SESSION...         # a team of agents that see each
 switchboard team add SESSION... --to TEAM       # more members; remove SESSION... --from TEAM takes them out
 switchboard team [list|rename|delete]           # show the teams, rename or delete one
 switchboard team instructions edit TEAM         # standing instructions for all members; also show, set, add, clear
+switchboard team invite HOST:SESSION --to TEAM  # invite an agent of another host; its user decides
+switchboard team [invitations|review|leave]     # invitations from other hosts
 switchboard talk [inbox|log|pause|resume|relay|relay-key]  # messages between agents and hosts
 switchboard mcp [install|uninstall]             # the tools for agents that talk; set up for an agent
 switchboard guest [add|remove|list|log]         # manage guests, see who is connected and what they did
@@ -749,7 +752,7 @@ switchboard team instructions clear shop
 
 指示はコンテキストであり、ロックではありません。エージェントは、あなたのプロンプトと同じように指示に従います。決して起きてはならないことは、エージェントの権限設定で防いでください。テキストは短く保ってください。エージェントはフックからの長いテキストを切り詰めるため、switchboard が受け付けるのはチームごとに 7,000 文字までです。
 
-指示は `~/.config/switchboard/teams/TEAM.md` に保存され、このマシンのセッションにだけ届きます。他のホストにいるメンバーには、そのホストでもチームと指示を作成してください。動作は Claude Code と、セッション開始時の Codex で確認しています。Gemini CLI と Qwen Code には、それぞれのドキュメントに基づいて対応しています。GitHub Copilot CLI はセッション開始時にのみ指示を取り込みます。また、チームへの指示がない版から更新した後は、`switchboard hooks install --agent copilot` をもう一度実行する必要があります。
+指示は `~/.config/switchboard/teams/TEAM.md` に保存され、このマシンのセッションにだけ届きます。他のホストにいるメンバーには、招待した場合を除き、そのホストでもチームと指示を作成してください。動作は Claude Code と、セッション開始時の Codex で確認しています。Gemini CLI と Qwen Code には、それぞれのドキュメントに基づいて対応しています。GitHub Copilot CLI はセッション開始時にのみ指示を取り込みます。また、チームへの指示がない版から更新した後は、`switchboard hooks install --agent copilot` をもう一度実行する必要があります。
 
 ### エージェントにできること
 
@@ -859,6 +862,25 @@ relay_only = true
 リレー専用のホストはリレーには参加しますが、そのセッションはオーバービューにも `list` にも表示されず、`peek`、`type`、`attach` はそのホストを拒否します。その ssh 接続は、同じアカウントへのフルログインの接続とは別に保たれます。`switchboard host check` はそのホストをリレー専用として報告します。
 
 それでも通過するのは、リレーに必要なものです。そこにあるエージェントの名前、ステータス、現在のメッセージ、ディレクトリと、それらとの間のメッセージやファイルです。`--sessions` を指定すると、セッション名が一致するエージェントだけが参加します。それ以外はリストに表示されず、リレーからメッセージを受け取れず、そのメッセージはアウトボックスに残ります。どのエージェントが会話するかは、引き続きリレーのチームが決めます。メッセージは、同僚のためにエージェントがすることなら何でもエージェントに頼めるので、どのみち作業を共有してよいエージェントにだけ許可してください。
+
+### ほかの人のエージェントを招待する
+
+別のホストのエージェントをチームに入れるには、招待します。決めるのはエージェントではなく、そのホストのユーザーです：
+
+```sh
+switchboard team invite bob:api --to shop    # on the machine of the relay
+switchboard team review                      # on bob: read the invitations, accept or decline
+switchboard team leave laptop:shop           # on bob: leave the team, at once
+```
+
+ユーザーは、誰からの招待か、チームに何が許されるか、チームの指示の内容（まだない場合はその旨）を読みます。承諾するまで、招待はどちらの方向にも権限を与えません。招待は、相手側の一覧に `I` として表示され、[通知](#通知)でも知らされます。
+
+- 承諾した内容は固定されます。指示を変更したり、チームに許すことを増やしたりすると、もう一度確認が求められ、それまでは以前の条件が適用されます。ユーザーが承諾していない指示がエージェントに渡ることはありません。
+- エージェントには、指示が別のホストのユーザーによるものであり、自分のユーザーの言葉が優先することが伝えられます。
+- `switchboard team list` で回答を確認できます。`team remove` は招待を取り消すか、メンバーから外します。回答のない招待は 14 日で失効します。
+- `relay_only` のホストはほかの人のものなので、そのエージェントは追加できず、招待だけができます。両側に v0.24.0 以降が必要です。古いホストとのメッセージはこれまでどおり届きます。
+
+エージェントはユーザーにできることは何でもできるため、その気になればこれを回避できます。[チームが守るもの](#チームが守るもの)を参照してください。
 
 ### チームが守るもの
 

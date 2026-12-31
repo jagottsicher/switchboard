@@ -2,6 +2,8 @@ package tui
 
 import (
 	"fmt"
+	"os"
+	"os/exec"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -55,7 +57,34 @@ type onlineMsg struct {
 	// reading them began.
 	teamsErr error
 	teamsSeq int
+	// invitations is how many invitations of other hosts wait for an answer.
+	invitations int
 }
+
+// openInvitations counts the invitations that wait for the user. Swappable for tests.
+var openInvitations = func() int {
+	list, _ := talk.ReceivedInvitations()
+	n := 0
+	for _, r := range list {
+		if r.Open() {
+			n++
+		}
+	}
+	return n
+}
+
+// reviewInvitations returns the command that shows the invitations and asks for the decisions. It
+// is a program of its own, because an invitation holds a text that may be longer than the screen.
+// Swappable for tests.
+var reviewInvitations = func() *exec.Cmd {
+	exe, err := os.Executable()
+	if err != nil {
+		return &exec.Cmd{Path: "switchboard", Err: err}
+	}
+	return exec.Command(exe, "team", "review")
+}
+
+type reviewedMsg struct{ err error }
 
 // talkPaused reports whether messages between agents are paused. Swappable for tests.
 var talkPaused = func() bool {
@@ -135,6 +164,7 @@ func (m Model) onlineCmd() tea.Cmd {
 	seq := m.teamsSeq
 	return func() tea.Msg {
 		teams, err := loadOverviewTeams()
-		return onlineMsg{guests: onlineGuests(), paused: talkPaused(), teams: teams, teamsErr: err, teamsSeq: seq}
+		return onlineMsg{guests: onlineGuests(), paused: talkPaused(), teams: teams, teamsErr: err, teamsSeq: seq,
+			invitations: openInvitations()}
 	}
 }

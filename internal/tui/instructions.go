@@ -97,7 +97,7 @@ func (m Model) instructionsSaved(msg instructionsMsg) Model {
 	case !msg.changed:
 		m.setStatus("Instructions of team "+msg.team+" unchanged.", false)
 	case msg.remote:
-		m.setStatus("Instructions of team "+msg.team+" saved for this machine only; they do not reach other hosts.", false)
+		m.setStatus("Instructions of team "+msg.team+" saved; on other hosts, only invited agents get them, once their user accepts.", false)
 	default:
 		m.setStatus("Instructions of team "+msg.team+" saved; running agents get them with their next prompt.", false)
 	}

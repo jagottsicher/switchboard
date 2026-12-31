@@ -481,6 +481,12 @@ func (r *Remote) TalkDirectory(d talk.Directory) error {
 	return err
 }
 
+// TalkInvitations exchanges the invitations to teams with the host, see talk.SyncInvitations.
+func (r *Remote) TalkInvitations(set talk.InvitationSet) ([]talk.Decision, error) {
+	resp, err := r.call(request{Op: opTalkInvitations, Invitations: &set})
+	return resp.Decisions, err
+}
+
 func (r *Remote) Snapshot(id string, window int) ([]string, error) {
 	resp, err := r.call(request{Op: opSnapshot, Session: id, Window: window})
 	return resp.Lines, err
