@@ -463,3 +463,40 @@ func TestTmuxSwitchNamesTheWayBack(t *testing.T) {
 		waitUntil(t, "the way back with "+tt.key, func() bool { return where() == over })
 	}
 }
+
+// The view goes as well when the connection of its client is lost, and tmux keeps running however
+// quickly clients come and go.
+func TestTmuxViewsGoWithTheirClients(t *testing.T) {
+	tmux := inTmux(t)
+	if exec.Command("script", "-qec", "true", "/dev/null").Run() != nil {
+		t.Skip("no script command of util-linux")
+	}
+	id := strings.TrimSpace(must(t, "new", "one", "--in", "tmux", "--", "cat"))
+	server := tmux("display-message", "-p", "#{pid}")
+	args := mux.AttachCmd(id).Args
+	var quoted []string
+	for _, a := range args {
+		quoted = append(quoted, "'"+strings.ReplaceAll(a, "'", `'\''`)+"'")
+	}
+	for n := range 12 {
+		cmd := exec.Command("script", "-qec", strings.Join(quoted, " "), "/dev/null")
+		cmd.Env = append(os.Environ(), "TERM=xterm-256color")
+		in, _ := cmd.StdinPipe()
+		if err := cmd.Start(); err != nil {
+			t.Fatal(err)
+		}
+		tty := ""
+		waitUntil(t, "a client", func() bool { tty = tmux("list-clients", "-F", "#{client_tty}"); return tty != "" })
+		if n%2 == 0 {
+			tmux("detach-client", "-t", tty)
+		} else {
+			cmd.Process.Kill() // the terminal is gone, as when ssh breaks off
+		}
+		waitUntil(t, "the view to go", func() bool { return tmux("list-sessions", "-F", "#{session_name}") == "one" })
+		in.Close()
+		cmd.Wait()
+	}
+	if now := tmux("display-message", "-p", "#{pid}"); now != server {
+		t.Errorf("another tmux server: %s, before %s", now, server)
+	}
+}
