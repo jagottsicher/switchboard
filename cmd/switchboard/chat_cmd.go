@@ -13,6 +13,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
@@ -277,7 +278,7 @@ func guestViewers() (func(session string) []string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return f.Viewers, nil
+	return func(session string) []string { return f.Viewers(session, mux.BackendOf(session)) }, nil
 }
 
 // logChatReset records in the guest log that the owner me wiped room for everyone.

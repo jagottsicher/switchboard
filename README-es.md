@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -189,8 +189,8 @@ Una sesión de screen y un panel de tmux ocupan el mismo lugar:
   varios agentes en una ventana, el segundo se llama `NAME-2`.
 - **Conectarse.** `enter` muestra el panel y `Ctrl-b d` te devuelve. Quienes miran otra ventana de
   la misma sesión de tmux la conservan con su tamaño; en la misma ventana, todos comparten el tamaño
-  y el panel activo. Si la vista general se ejecuta en ese mismo tmux, cambia al panel, y `Ctrl-b L`
-  vuelve.
+  y el panel activo. Si la vista general se ejecuta en ese mismo tmux, cambia al panel, y tmux muestra la
+  tecla para volver.
 - **Escribir.** switchboard se niega a escribir en un panel en modo copia, donde el texto se
   perdería, y mientras `synchronize-panes` esté activo, donde llegaría a todos los paneles de la
   ventana.
@@ -202,10 +202,18 @@ Cuál usar para los agentes nuevos depende de ti. Con screen, cada sesión es un
 que si una falla no arrastra a las demás; tmux las mantiene todas en un servidor, está más extendido
 y muestra varios paneles uno junto a otro.
 
-Se necesita tmux 3.0 o posterior. Aún no disponible para tmux: restaurar sesiones tras un reinicio,
-compartir con invitados y la tecla `M`. Si usas otro servidor de tmux que no sea el predeterminado
-(`tmux -L`), sus agentes se encuentran mediante sus hooks. Si ejecutaste `switchboard mcp install`
-antes de la versión 0.23.0, repítelo una vez; ahora también pasa `TMUX` y `TMUX_PANE`.
+Se recomienda tmux 3.2 o posterior; 3.0 funciona, pero da a todos el tamaño del terminal más pequeño.
+La lista indica en qué lugar de tmux está un agente, como `tmux work:2.1`, y lo sigue cuando mueves su
+panel; conserva su nombre y sus equipos. Cuando termina el servidor de tmux, por sí solo o con la
+máquina, sus agentes se pueden [restaurar](#restauración-tras-un-reinicio) como las sesiones de screen, cada uno en su
+antigua sesión de tmux. Un invitado que se conecta a un agente en tmux ve solo su panel, nunca tus otras
+ventanas; lo compartido antes de la versión 0.25.0 abarca solo screen hasta que lo compartas de nuevo.
+tmux tiene su propio interruptor para el ratón, `set -g mouse on` u `off`, así que la tecla `M` es solo
+para screen. Iniciado dentro de tmux, switchboard también inicia los agentes nuevos en tmux.
+
+Si usas otro servidor de tmux que no sea el predeterminado (`tmux -L`), sus agentes se encuentran
+mediante sus hooks. Si ejecutaste `switchboard mcp install` antes de la versión 0.23.0, repítelo una vez;
+ahora también pasa `TMUX` y `TMUX_PANE`.
 
 ### Consejos
 
@@ -1545,7 +1553,7 @@ compartir cambia el acceso.
 |---|---|
 | `view` | ver la sesión en la vista general, su pantalla y su historial |
 | `send` | además enviar texto y responder a sus diálogos |
-| `attach` | además conectarse a ella con `screen -x` y desconectarse con `Ctrl-a d` |
+| `attach` | además, conectarse a ella y desconectarse con `Ctrl-a d`, en tmux con `Ctrl-b d` |
 
 La vista general de un invitado solo ofrece las teclas que permite la compartición, y el servidor
 vuelve a comprobar cada petición, así que un invitado no puede hacer más por otros medios. Los

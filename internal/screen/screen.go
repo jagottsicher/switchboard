@@ -41,6 +41,24 @@ type Session struct {
 	Multi bool `json:"multi,omitempty"`
 	// Backend names what the session runs in, if it is not screen, such as "tmux".
 	Backend string `json:"backend,omitempty"`
+	// Where is the place of a tmux pane now, as SESSION:WINDOW.PANE. It is only shown: the numbers
+	// change when windows are moved or closed, so it names nothing for good.
+	Where string `json:"where,omitempty"`
+	// Server is the PID of the tmux server of the pane, Group the name of its tmux session, and
+	// Socket the path at which the server is reached.
+	Server int    `json:"-"`
+	Group  string `json:"-"`
+	Socket string `json:"-"`
+}
+
+// Place says where the session runs and whether somebody is attached to it, for lists: "detached" for
+// screen, "tmux work:2.1 detached" for a pane.
+func (s Session) Place() string {
+	place := string(s.State)
+	if s.Backend != "" {
+		place = strings.Join(strings.Fields(s.Backend+" "+s.Where+" "+place), " ")
+	}
+	return place
 }
 
 // ErrNotInstalled reports that the screen binary was not found.

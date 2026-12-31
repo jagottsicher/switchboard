@@ -104,7 +104,7 @@ func newRootCmd() *cobra.Command {
 	root.SetVersionTemplate("{{.Name}} {{.Version}}\n")
 	root.AddCommand(newListCmd(), newPeekCmd(), newTypeCmd(), newTellCmd(), newAnswerCmd(), newAttachCmd(), newNewCmd(), newHistoryCmd(),
 		newHookCmd(), newStatusLineCmd(), newNotifyCmd(), newNotificationsCmd(), newHooksCmd(), newHostCmd(), newServeCmd(),
-		newGuestCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd(), newMCPCmd(), newRestoreCmd(), newRestartCmd(), newRelaunchCmd(), newChatCmd(), newProxiedCmd(), newCompletionCmd())
+		newGuestCmd(), newShareCmd(), newUnshareCmd(), newTeamCmd(), newTalkCmd(), newMCPCmd(), newRestoreCmd(), newRestartCmd(), newRelaunchCmd(), newPaneViewCmd(), newChatCmd(), newProxiedCmd(), newCompletionCmd())
 	registerCompletions(root)
 	refuseUnknownSubcommands(root)
 	markUsageErrors(root)

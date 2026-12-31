@@ -91,7 +91,7 @@ func TestGuestsAndShares(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.Access("anna", "1.api-x") != guests.Attach || f.Access("tom", "1.api-x") != guests.Send || len(f.Shares) != 2 {
+	if f.Access("anna", "1.api-x", "") != guests.Attach || f.Access("tom", "1.api-x", "") != guests.Send || len(f.Shares) != 2 {
 		t.Errorf("shares %+v", f.Shares)
 	}
 

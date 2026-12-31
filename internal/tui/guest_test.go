@@ -36,9 +36,9 @@ func guestModelWithFile(t *testing.T) (Model, *[]string, string) {
 	err := guests.Save(path, &guests.File{
 		Guests: []guests.Guest{{Name: "anna", Keys: []string{line}}},
 		Shares: []guests.Share{
-			{Session: "view", Guest: "anna", Allow: "view"},
-			{Session: "send", Guest: "anna", Allow: "send"},
-			{Session: "attach", Guest: "anna", Allow: "attach"},
+			{Session: "view", Guest: "anna", Allow: "view", Tmux: true},
+			{Session: "send", Guest: "anna", Allow: "send", Tmux: true},
+			{Session: "attach", Guest: "anna", Allow: "attach", Tmux: true},
 		},
 	})
 	if err != nil {

@@ -1,6 +1,7 @@
 package host
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -70,7 +71,7 @@ func (l Local) List() (sessions.Listing, error) {
 			}
 		}
 		// Remember what runs, to start it again after a restart.
-		observe(store.Dir(), list.Sessions, l.ObserveInBackground)
+		observe(store.Dir(), list.Sessions, list.Incomplete, l.ObserveInBackground)
 		addGit(store.Dir(), list.Sessions)
 	}
 	return list, err
@@ -79,16 +80,22 @@ func (l Local) List() (sessions.Listing, error) {
 var (
 	observeMu sync.Mutex
 	// observeDone is closed when the observation in the background ends; nil while none runs.
-	observeDone     chan struct{}
-	observeSessions = restore.Observe // replaced in tests
+	observeDone chan struct{}
+	// Replaced in tests.
+	observeSessions = restore.Observe
+	observeTmux     = restore.ObserveTmux
 )
 
 // observe records infos for restore, in the background if background is set.
-func observe(dir string, infos []sessions.Info, background bool) {
-	// Only screen sessions can be started again so far.
-	infos = slices.DeleteFunc(slices.Clone(infos), func(s sessions.Info) bool { return s.Backend != "" })
+func observe(dir string, infos []sessions.Info, incomplete, background bool) {
 	record := func(infos []sessions.Info) {
-		if err := observeSessions(dir, infos); err != nil {
+		inTmux := func(s sessions.Info) bool { return s.Backend != "" }
+		err := observeSessions(dir, slices.DeleteFunc(slices.Clone(infos), inTmux))
+		if !incomplete { // or a tmux that hangs would look like agents that were closed
+			err = errors.Join(err, observeTmux(dir, slices.DeleteFunc(slices.Clone(infos),
+				func(s sessions.Info) bool { return !inTmux(s) })))
+		}
+		if err != nil {
 			state.LogError(dir, "restore: "+err.Error())
 		}
 	}

@@ -61,15 +61,16 @@ var argFinders = map[string]finder{
 
 	"host install": words(hostToInstall, nil),
 
-	"proxied":  files,
-	"relaunch": words(files, nil),
+	"proxied":   files,
+	"relaunch":  words(files, nil),
+	"pane-view": words(nil, nil, nil, nil),
 }
 
 var (
 	accessOfTeams = fixed("talk\tmembers also send each other messages and files",
 		"see\tmembers see each other's status, screen and history")
 	accessOfGuests = fixed("view\tsee the session, its screen and its history",
-		"send\talso send text and answer dialogs", "attach\talso attach with screen -x")
+		"send\talso send text and answer dialogs", "attach\talso attach")
 	agentsWithHooks = fixed("claude\tClaude Code", "codex\tCodex", "gemini\tGemini CLI", "qwen\tQwen Code",
 		"copilot\tGitHub Copilot CLI", "aider\taider")
 	agentsWithMCP = fixed("claude\tClaude Code", "codex\tCodex", "gemini\tGemini CLI", "qwen\tQwen Code",

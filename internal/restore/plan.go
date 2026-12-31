@@ -65,7 +65,7 @@ func Select(pending []Entry, keys []string, out *[]Result) []Entry {
 // get their command as it was. Anything else gets a shell, in which its command runs again.
 func PlanFor(e Entry) Plan {
 	if e.Agent && e.Command != "" {
-		return Plan{How: StartAgent, Dir: e.Dir, Command: Resume(e.Command, e.AgentSession)}
+		return Plan{How: StartAgent, Dir: e.Dir, Command: Resume(e.Command, latest(e))}
 	}
 	return Plan{How: StartShell, Dir: e.Dir, Command: e.Command}
 }

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -195,7 +195,8 @@ Une session screen et un panneau tmux tiennent la même place :
 - **S'attacher.** `enter` montre le panneau, et `Ctrl-b d` vous ramène. Les autres qui regardent une
   autre fenêtre de la même session tmux la gardent avec sa taille ; dans la même fenêtre, tous
   partagent la taille et le panneau actif. Si la vue d'ensemble tourne elle-même dans ce tmux, elle
-  passe au panneau, et `Ctrl-b L` revient en arrière.
+  passe au panneau, et tmux affiche la touche pour
+  revenir.
 - **Saisie.** switchboard refuse de saisir du texte dans un panneau en mode copie, où il serait
   perdu, et tant que `synchronize-panes` est actif, où il atteindrait tous les panneaux de la
   fenêtre.
@@ -207,11 +208,18 @@ Le choix pour les nouveaux agents vous appartient. Avec screen, chaque session e
 part ; si l'une plante, elle n'en entraîne aucune autre. tmux les garde toutes dans un seul serveur,
 est plus répandu et montre plusieurs panneaux côte à côte.
 
-Il faut tmux 3.0 ou plus récent. Pas encore disponible pour tmux : la restauration après un
-redémarrage, le partage avec des invités et la touche `M`. Si vous utilisez un autre serveur tmux
-que celui par défaut (`tmux -L`), ses agents sont trouvés par leurs hooks. Si vous avez exécuté
-`switchboard mcp install` avant la version 0.23.0, refaites-le une fois ; il transmet désormais
-aussi `TMUX` et `TMUX_PANE`.
+tmux 3.2 ou plus récent est recommandé ; la version 3.0 fonctionne, mais donne à tous la taille du plus
+petit terminal. La liste indique où se trouve un agent dans tmux, par exemple `tmux work:2.1`, et le suit
+quand vous déplacez son panneau ; il garde son nom et ses équipes. Quand le serveur tmux s'arrête, seul
+ou avec la machine, ses agents peuvent être [restaurés](#restauration-après-un-redémarrage) comme les sessions screen, chacun
+dans son ancienne session tmux. Un invité qui s'attache à un agent dans tmux ne voit que son panneau,
+jamais vos autres fenêtres ; les partages antérieurs à la version 0.25.0 ne couvrent que screen tant que
+vous ne les renouvelez pas. tmux a son propre réglage pour la souris, `set -g mouse on` ou `off`, la
+touche `M` ne sert donc que pour screen. Lancé dans tmux, switchboard y démarre aussi les nouveaux agents.
+
+Si vous utilisez un autre serveur tmux que celui par défaut (`tmux -L`), ses agents sont trouvés par
+leurs hooks. Si vous avez exécuté `switchboard mcp install` avant la version 0.23.0, refaites-le une
+fois ; il transmet désormais aussi `TMUX` et `TMUX_PANE`.
 
 ### Conseils
 
@@ -1584,7 +1592,7 @@ modifie l'accès.
 |---|---|
 | `view` | voir la session dans la vue d'ensemble, son écran et son historique |
 | `send` | en plus envoyer du texte et répondre à ses dialogues |
-| `attach` | en plus s'y attacher avec `screen -x` et se détacher avec `Ctrl-a d` |
+| `attach` | en plus, s'y attacher et se détacher avec `Ctrl-a d`, dans tmux avec `Ctrl-b d` |
 
 La vue d'ensemble d'un invité ne propose que les touches que le partage autorise, et le serveur
 vérifie de nouveau chaque requête ; un invité ne peut donc pas faire davantage par d'autres moyens.

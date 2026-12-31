@@ -261,3 +261,7 @@ func psStart(pid string) string {
 	psStarts.start[pid] = strings.TrimSpace(string(out))
 	return psStarts.start[pid]
 }
+
+// ProcessStart identifies the start of a running process, also across restarts of the machine, or
+// is "" if there is no such process.
+func ProcessStart(pid int) string { return processStart(strconv.Itoa(pid)) }

@@ -111,7 +111,7 @@ func TestAccess(t *testing.T) {
 		{"nobody", "1.api-users", None},
 	}
 	for _, tt := range tests {
-		if got := f.Access(tt.guest, tt.id); got != tt.want {
+		if got := f.Access(tt.guest, tt.id, ""); got != tt.want {
 			t.Errorf("Access(%s, %s) = %v, want %v", tt.guest, tt.id, got, tt.want)
 		}
 	}
@@ -125,10 +125,10 @@ func TestViewers(t *testing.T) {
 			{Session: "api-users", Guest: "tom", Allow: "send"},
 		},
 	}
-	if got := f.Viewers("1.api-users"); !slices.Equal(got, []string{"anna", "tom"}) {
+	if got := f.Viewers("1.api-users", ""); !slices.Equal(got, []string{"anna", "tom"}) {
 		t.Errorf("Viewers(api-users) = %v", got)
 	}
-	if got := f.Viewers("2.web"); len(got) != 0 {
+	if got := f.Viewers("2.web", ""); len(got) != 0 {
 		t.Errorf("Viewers(web) = %v", got)
 	}
 }
@@ -153,7 +153,7 @@ func TestSaveLoadAndPermissions(t *testing.T) {
 		t.Errorf("mode %v", info.Mode().Perm())
 	}
 	got, err := Load(path)
-	if err != nil || len(got.Guests) != 1 || got.Access("anna", "1.api") != Send {
+	if err != nil || len(got.Guests) != 1 || got.Access("anna", "1.api", "") != Send {
 		t.Fatalf("Load = %+v, %v", got, err)
 	}
 	os.Chmod(path, 0o666)
@@ -449,7 +449,7 @@ func TestWatcherSeesEveryChange(t *testing.T) {
 	checkEvery = 0
 	t.Cleanup(func() { checkEvery = orig })
 	w := NewWatcher(path)
-	if f, _ := w.Current(); f.Access("anna", "1.api") != Send {
+	if f, _ := w.Current(); f.Access("anna", "1.api", "") != Send {
 		t.Fatal("not loaded")
 	}
 	f, _ := Load(path)
@@ -459,7 +459,7 @@ func TestWatcherSeesEveryChange(t *testing.T) {
 	if after, _ := os.Stat(path); after.Size() != info.Size() {
 		t.Fatalf("the test needs the same size: %d and %d", after.Size(), info.Size())
 	}
-	if f, err := w.Current(); err != nil || f.Access("anna", "1.api") != View {
+	if f, err := w.Current(); err != nil || f.Access("anna", "1.api", "") != View {
 		t.Errorf("a same-size rewrite with the old time was missed: %v", err)
 	}
 
@@ -468,7 +468,7 @@ func TestWatcherSeesEveryChange(t *testing.T) {
 		t.Fatalf("writable file: %v", err)
 	}
 	os.Chmod(path, 0o600)
-	if f, err := w.Current(); err != nil || f.Access("anna", "1.api") != View {
+	if f, err := w.Current(); err != nil || f.Access("anna", "1.api", "") != View {
 		t.Errorf("chmod go-w did not make the file usable again: %v", err)
 	}
 }
@@ -544,5 +544,77 @@ func TestGuestsSeeNoChangedFiles(t *testing.T) {
 	}
 	if orig := innerSessions[0].Git; len(orig.Files) != 1 {
 		t.Error("the owner's list was changed")
+	}
+}
+
+// A share from before switchboard knew tmux does not cover agents there, not even by a pattern. A new
+// one does, and is kept in two entries that an older version reads without covering more.
+func TestSharesAndTmux(t *testing.T) {
+	old := innerSessions
+	t.Cleanup(func() { innerSessions = old })
+	innerSessions = []sessions.Info{
+		{Session: screen.Session{ID: "1.api", Name: "api"}},
+		{Session: screen.Session{ID: "4.api-x", Name: "api-x", Backend: "tmux", Where: "private:1.0"}},
+	}
+	see := func(h *Host) string {
+		list, err := h.List()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var ids []string
+		for _, s := range list.Sessions {
+			ids = append(ids, s.ID)
+			if s.Where != "" {
+				t.Error("a guest learns the name of the owner's tmux session")
+			}
+		}
+		return strings.Join(ids, " ")
+	}
+	h, _, _, _ := guestHost(t, Share{Session: "api*", Guest: "anna", Allow: "attach"})
+	if got := see(h); got != "1.api" {
+		t.Errorf("an old share shows %q", got)
+	}
+	if h.Access("4.api-x") != None || h.Access("9.api-gone") != None {
+		t.Error("an old share gives access to tmux, or to a session of which nothing is known")
+	}
+	h, _, path, _ := guestHost(t, Share{Session: "api*", Guest: "anna", Allow: "send", Tmux: true})
+	if got := see(h); got != "1.api 4.api-x" || h.Access("4.api-x") != Send || h.Access("9.api-gone") != Send {
+		t.Errorf("a new share shows %q", got)
+	}
+	data, _ := os.ReadFile(path)
+	if n := strings.Count(string(data), "[[share]]"); n != 2 || !strings.Contains(string(data), `"tmux:api*"`) {
+		t.Errorf("the file:\n%s", data)
+	}
+	if f, err := Load(path); err != nil || len(f.Shares) != 1 || !f.Shares[0].Tmux {
+		t.Errorf("read again: %+v, %v", f, err)
+	}
+	h, _, _, _ = guestHost(t, Share{Session: "tmux:api*", Guest: "anna", Allow: "view"})
+	if got := see(h); got != "4.api-x" {
+		t.Errorf("a share for tmux alone shows %q", got)
+	}
+}
+
+// The two entries of a share may have been changed apart from each other, by hand or by an older
+// version. The commands still mean both.
+func TestSharesChangedApart(t *testing.T) {
+	apart := func() *File {
+		return &File{Guests: []Guest{{Name: "anna"}, {Name: "tom"}}, Shares: fold([]Share{
+			{Session: "api", Guest: "anna", Allow: "view"},
+			{Session: "tmux:api", Guest: "anna", Allow: "attach"},
+			{Session: "tmux:api", Guest: "tom", Allow: "attach"},
+		})}
+	}
+	f := apart()
+	f.Grant("api", "anna", "send")
+	if a, b := f.Access("anna", "1.api", ""), f.Access("anna", "1.api", "tmux"); a != Send || b != Send || len(f.Shares) != 2 {
+		t.Errorf("after a new share: %v in screen, %v in tmux, %+v", a, b, f.Shares)
+	}
+	f = apart()
+	f.Shares = slices.DeleteFunc(f.Shares, func(s Share) bool { return s.Guest == "anna" && s.Names("api") })
+	if f.Access("anna", "1.api", "") != None || f.Access("anna", "1.api", "tmux") != None || f.Access("tom", "1.api", "tmux") != Attach {
+		t.Errorf("after taking it back: %+v", f.Shares)
+	}
+	if (Share{Session: "api"}).Names("tmux:api") {
+		t.Error("the share for tmux alone also names the one for screen")
 	}
 }

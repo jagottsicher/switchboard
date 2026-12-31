@@ -78,3 +78,24 @@ func TestSelect(t *testing.T) {
 		t.Errorf("Select(named) = %v, %+v", got, res)
 	}
 }
+
+// Two agents in one directory must each get their own conversation back, also when nothing newer is
+// known than the command they were started with.
+func TestPlanKeepsTheConversationOfTheCommand(t *testing.T) {
+	const a, b = "0199aaaa-1111-7111-8111-111111111111", "0199bbbb-1111-7111-8111-111111111111"
+	for command, want := range map[string]string{
+		"codex resume " + a + " -a never":    "codex resume " + a + " -a never -C .",
+		"env X=1 codex resume --last":        "env X=1 codex resume --last -C .",
+		"claude --model small --resume " + a: "claude --model small --resume " + a,
+		"claude -r " + a:                     "claude --resume " + a,
+		"copilot --resume=" + a:              "copilot --resume=" + a,
+		"claude 'what is " + a + " about?'":  "claude --continue",
+	} {
+		if got := PlanFor(Entry{Agent: true, Command: command}).Command; got != want {
+			t.Errorf("%s: %s, want %s", command, got, want)
+		}
+	}
+	if got := PlanFor(Entry{Agent: true, Command: "codex resume " + a, AgentSession: b}).Command; got != "codex resume "+b+" -C ." {
+		t.Errorf("what is known is newer: %s", got)
+	}
+}
