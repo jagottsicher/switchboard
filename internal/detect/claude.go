@@ -2,6 +2,7 @@ package detect
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -57,6 +58,9 @@ func working(footer []string) bool {
 	}
 	return false
 }
+
+// moreLines matches the line that tells that a dialog does not fit into the window.
+var moreLines = regexp.MustCompile(`^\s*\S\s+\d+ more lines?\s*$`)
 
 // placeholder matches the suggestion an empty input line shows, such as `Try "how do I log an
 // error?"`. A hardcopy has no colors, so it looks like typed text otherwise.
@@ -123,19 +127,24 @@ func claudeCode(lines []string) (Result, bool) {
 		}
 	}
 	last := tail[len(tail)-1]
-	if !isInputLine(last) && !strings.HasPrefix(last, " ") && !strings.Contains(last, "Esc to cancel") {
+	if strings.TrimSpace(last) == codexConfirm {
+		return Result{}, false
+	}
+	help := strings.ToLower(last) // versions differ in the case of these hints
+	if !isInputLine(last) && !strings.HasPrefix(last, " ") && !strings.Contains(help, "esc to cancel") {
 		return Result{}, false
 	}
 
 	if input && working(footer) {
 		return Result{Agent: claudeCodeName, Status: state.StatusWorking}, true
 	}
-	if strings.Contains(last, "Esc to cancel") {
+	if strings.Contains(help, "esc to cancel") {
 		question, options := dialog(tail[:len(tail)-1])
 		if (question != "" && len(options) >= 2) ||
-			strings.Contains(last, "Enter to confirm") || strings.Contains(last, "Enter to select") ||
-			strings.Contains(last, "Tab to amend") {
-			return Result{Agent: claudeCodeName, Status: state.StatusWaiting, Question: question, Options: options}, true
+			strings.Contains(help, "enter to confirm") || strings.Contains(help, "enter to select") ||
+			strings.Contains(help, "tab to amend") {
+			return Result{Agent: claudeCodeName, Status: state.StatusWaiting, Question: question, Options: options,
+				Clipped: slices.ContainsFunc(footer, moreLines.MatchString)}, true
 		}
 	}
 	if input {
@@ -152,7 +161,8 @@ func isMenuLine(l string) bool {
 	if !strings.HasPrefix(l, " ") {
 		return false
 	}
-	for _, s := range []string{"Esc to cancel", "Esc to close", "Esc to go back"} {
+	l = strings.ToLower(l)
+	for _, s := range []string{"esc to cancel", "esc to close", "esc to go back"} {
 		if strings.Contains(l, s) {
 			return true
 		}
