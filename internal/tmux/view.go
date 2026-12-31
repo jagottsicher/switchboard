@@ -36,6 +36,9 @@ var (
 	viewIdle = 150 * time.Millisecond
 )
 
+// viewEnd is how long a view that is told to end may take to put the terminal in order.
+const viewEnd = 500 * time.Millisecond
+
 // Shot is the content of a pane at one moment.
 type shot struct {
 	lines      []string
@@ -203,9 +206,27 @@ func View(socket, id string, pid int, label string, tty *os.File) error {
 	if err != nil {
 		return err
 	}
-	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, syscall.SIGHUP, syscall.SIGTERM, syscall.SIGINT)
-	defer signal.Stop(stop)
+	told := make(chan os.Signal, 1)
+	signal.Notify(told, syscall.SIGHUP, syscall.SIGTERM, syscall.SIGINT)
+	defer signal.Stop(told)
+	stop, done := make(chan struct{}), make(chan struct{})
+	defer close(done)
+	go func() {
+		select {
+		case <-told:
+		case <-done:
+			return
+		}
+		close(stop)
+		select {
+		case <-done:
+		case <-time.After(viewEnd):
+			// When the connection of the guest breaks off, nobody reads the terminal any more, and
+			// writing to it waits for ever.
+			discard(tty.Fd())
+			os.Exit(0)
+		}
+	}()
 	resized := make(chan os.Signal, 1)
 	signal.Notify(resized, syscall.SIGWINCH)
 	defer signal.Stop(resized)
@@ -241,6 +262,7 @@ func View(socket, id string, pid int, label string, tty *os.File) error {
 		wait := viewIdle
 		select {
 		case <-stop:
+			discard(tty.Fd())
 			return nil
 		case <-resized:
 			shown = ""
