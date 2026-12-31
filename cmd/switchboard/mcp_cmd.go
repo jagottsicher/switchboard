@@ -19,6 +19,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/hook"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/talk"
 	"github.com/jagottsicher/switchboard/internal/talkmcp"
 )
@@ -30,7 +31,7 @@ func newMCPCmd() *cobra.Command {
 		Short:       "Serve the tools for agents that work together (an MCP server on standard input and output)",
 		Long: "Runs the MCP server through which the agents of a team see each other and exchange messages\n" +
 			"and files (see switchboard team --help). The agent starts it; it identifies the agent's\n" +
-			"session by $STY. switchboard mcp install sets it up for an agent.",
+			"session by its environment. switchboard mcp install sets it up for an agent.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			store, err := talkStore()
@@ -38,7 +39,7 @@ func newMCPCmd() *cobra.Command {
 				return err
 			}
 			tools := &talkmcp.Tools{
-				Self: os.Getenv("STY"), Host: host.NewLocal(), Store: store,
+				Self: mux.Claim(os.Getenv), Host: host.NewLocal(), Store: store,
 				Teams: func() (*talk.Teams, error) { return loadTeams() },
 			}
 			srv := tools.Server(version)
@@ -122,14 +123,14 @@ func newMCPInstallCmd(remove bool) *cobra.Command {
 					return err
 				}
 				return mcpJSON(out, path, hook.MCPServer{Command: bin, Args: []string{"mcp"},
-					Env: map[string]string{"STY": "$STY", "WINDOW": "$WINDOW"}}, remove, confirm)
+					Env: map[string]string{"STY": "$STY", "WINDOW": "$WINDOW", "TMUX": "$TMUX", "TMUX_PANE": "$TMUX_PANE"}}, remove, confirm)
 			case "copilot":
 				d, err := hook.CopilotHome()
 				if err != nil {
 					return err
 				}
 				return mcpJSON(out, filepath.Join(d, "mcp-config.json"), hook.MCPServer{Type: "local", Command: bin,
-					Args: []string{"mcp"}, Env: map[string]string{"STY": "${STY}", "WINDOW": "${WINDOW}"},
+					Args: []string{"mcp"}, Env: map[string]string{"STY": "${STY}", "WINDOW": "${WINDOW}", "TMUX": "${TMUX}", "TMUX_PANE": "${TMUX_PANE}"},
 					Tools: []string{"*"}}, remove, confirm)
 			}
 			return fmt.Errorf("unknown agent %q (known: claude, codex, gemini, qwen, copilot)", agent)
@@ -208,10 +209,10 @@ func codexConfigPath() (string, error) {
 const codexSection = "[mcp_servers.switchboard]"
 
 // codexBlock is the section for config.toml. Codex starts MCP servers with an empty environment
-// apart from a few variables, so STY and WINDOW must be passed on by name.
+// apart from a few variables, so those that name the session must be passed on by name.
 func codexBlock(bin string) string {
 	quoted, _ := json.Marshal(bin)
-	return codexSection + "\ncommand = " + string(quoted) + "\nargs = [\"mcp\"]\nenv_vars = [\"STY\", \"WINDOW\"]\n"
+	return codexSection + "\ncommand = " + string(quoted) + "\nargs = [\"mcp\"]\nenv_vars = [\"STY\", \"WINDOW\", \"TMUX\", \"TMUX_PANE\"]\n"
 }
 
 // withoutCodexSection removes the switchboard section from config.toml, up to the next section.

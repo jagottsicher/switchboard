@@ -17,6 +17,7 @@ func TestMain(m *testing.M) {
 	os.Setenv("XDG_CONFIG_HOME", dir)
 	os.Setenv("XDG_STATE_HOME", dir)
 	state.SessionRuns = func(string) bool { return false } // 1.api may be a process of this machine
+	discover = func() {}
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)

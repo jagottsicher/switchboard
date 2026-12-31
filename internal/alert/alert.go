@@ -24,14 +24,14 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/detect"
-	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Swappable for tests.
 var (
 	sleep      = time.Sleep
-	readScreen = screen.Visible
+	readScreen = mux.Visible
 	httpClient = &http.Client{Timeout: 10 * time.Second}
 	hostname   = os.Hostname
 	goos       = runtime.GOOS

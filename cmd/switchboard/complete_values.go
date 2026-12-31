@@ -21,6 +21,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -30,7 +31,7 @@ import (
 
 // Swappable for tests.
 var (
-	completeScreens = screen.List
+	completeScreens = mux.List
 	completeDialog  = func(id string, window int) (answer.Dialog, error) { return answer.Read(id, window) }
 )
 

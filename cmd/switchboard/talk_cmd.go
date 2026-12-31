@@ -29,7 +29,7 @@ see each other through the tools of switchboard mcp: their status, their screens
 history. With --allow talk (the default), they also send each other messages and files, and an
 idle member is woken when a message arrives, unless the team has --no-wake.
 
-Members are screen session names without the PID, or patterns such as 'api-*', so a team also
+Members are session names without the PID, or patterns such as 'api-*', so a team also
 covers sessions started later under those names. Nothing is shared without a team. The overview
 names the teams in their colors, and its key t opens them to change everything but the access.
 
@@ -324,7 +324,7 @@ func newTalkCmd() *cobra.Command {
 		Short: "Read the messages between agents, show the log, pause and resume",
 		Long: "Messages between the agents of the teams (see switchboard team --help). Agents use\n" +
 			"the tools of switchboard mcp; these commands do the same from a shell, for tests and\n" +
-			"for scripts, and switchboard tell sends a message. inbox acts as the screen session\n" +
+			"for scripts, and switchboard tell sends a message. inbox acts as the session\n" +
 			"it runs in.",
 	}
 	cmd.AddCommand(newTalkInboxCmd(), newTalkLogCmd(), newTalkRelayCmd(), newTalkRelayKeyCmd(),
@@ -367,12 +367,12 @@ func newTalkInboxCmd() *cobra.Command {
 	var all, keep bool
 	cmd := &cobra.Command{
 		Use:   "inbox [--all] [--keep]",
-		Short: "Show the messages of this session (run inside its screen session)",
+		Short: "Show the messages of this session (run inside it)",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			session := ownSession()
 			if session == "" {
-				return errors.New("not running inside screen ($STY is not set)")
+				return errors.New("not running inside screen or tmux")
 			}
 			s, err := talkStore()
 			if err != nil {

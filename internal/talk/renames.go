@@ -7,18 +7,19 @@ import (
 	"strings"
 
 	"github.com/jagottsicher/switchboard/internal/conffile"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // listSessions lists the screen sessions, and lets the teams follow those that were renamed.
 func listSessions() ([]screen.Session, error) {
-	list, err := screen.List()
+	list, err := mux.List()
 	if err != nil {
 		return nil, err
 	}
 	if dir, err := state.DefaultDir(); err == nil {
-		if err := FollowRenames(dir, list, screen.List); err != nil {
+		if err := FollowRenames(dir, list, mux.List); err != nil {
 			state.LogError(dir, err.Error())
 		}
 	}

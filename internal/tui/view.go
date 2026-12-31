@@ -21,6 +21,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 var (
@@ -149,9 +150,19 @@ func (m Model) sessionWidth() int {
 	}
 	w++
 	if m.width > 0 {
-		w = min(w, max(m.width-colMarker-colStatus-colAge-colScreen-4*gap, len("SESSION")+1))
+		w = min(w, max(m.width-colMarker-colStatus-colAge-m.screenWidth()-4*gap, len("SESSION")+1))
 	}
 	return w
+}
+
+// screenWidth is the width of the SCREEN column, which also names tmux where a session runs in it.
+func (m Model) screenWidth() int {
+	for _, s := range m.visible {
+		if s.Backend != "" {
+			return colScreen + len(s.Backend) + 1
+		}
+	}
+	return colScreen
 }
 
 func (m Model) sessionLabel(s sessions.Info) string {
@@ -191,7 +202,7 @@ func (m Model) listView(rows int) string {
 		lanePrefix, laneBudget = strings.Repeat(" ", lw)+spaces(gap), lw+gap
 	}
 	sw := m.sessionWidth()
-	infoW := max(m.width-laneBudget-colMarker-sw-colStatus-colAge-colScreen-4*gap, 0)
+	infoW := max(m.width-laneBudget-colMarker-sw-colStatus-colAge-m.screenWidth()-4*gap, 0)
 	gw := m.gitWidth(infoW)
 	gitHeader := ""
 	if gw > 0 {
@@ -199,7 +210,7 @@ func (m Model) listView(rows int) string {
 		gitHeader = pad("GIT", gw) + spaces(gap)
 	}
 	header := lanePrefix + strings.Repeat(" ", colMarker) + pad("SESSION", sw) + spaces(gap) + pad("STATUS", colStatus) +
-		spaces(gap) + pad("AGE", colAge) + spaces(gap) + pad("SCREEN", colScreen) + spaces(gap) + gitHeader +
+		spaces(gap) + pad("AGE", colAge) + spaces(gap) + pad("SCREEN", m.screenWidth()) + spaces(gap) + gitHeader +
 		"MESSAGE / DIRECTORY"
 	b.WriteString(styleHeader.Render(fit(header, m.width)))
 	b.WriteByte('\n')
@@ -207,13 +218,13 @@ func (m Model) listView(rows int) string {
 	lines := 0
 	switch {
 	case !m.loaded:
-		b.WriteString(styleDim.Render("  Reading screen sessions …") + "\n")
+		b.WriteString(styleDim.Render("  Reading the sessions …") + "\n")
 		lines++
 	case m.listErr != nil:
 		b.WriteString(styleError.Render(fit("  "+m.listErr.Error(), m.width)) + "\n")
 		lines++
 	case len(m.visible) == 0:
-		msg := "  No screen sessions found."
+		msg := "  No sessions found."
 		switch {
 		case len(m.all) > 0:
 			msg = "  No session matches."
@@ -265,6 +276,9 @@ func (m Model) row(s sessions.Info, selected bool, laneCell string, sw, gw, info
 	if s.Multi {
 		scr = "multi"
 	}
+	if s.Backend != "" {
+		scr = s.Backend + " " + scr
+	}
 	gitCol := ""
 	if gw > 0 {
 		gitCol = gitCell(s.Git, len(m.overlapFiles(s)), gw) + spaces(gap)
@@ -274,7 +288,7 @@ func (m Model) row(s sessions.Info, selected bool, laneCell string, sw, gw, info
 		name = styleSelected.Render(name)
 	}
 	return fit(laneCell+marker+name+spaces(gap)+statusStyle.Render(pad(status, colStatus))+spaces(gap)+
-		pad(since, colAge)+spaces(gap)+styleDim.Render(pad(scr, colScreen))+spaces(gap)+gitCol+
+		pad(since, colAge)+spaces(gap)+styleDim.Render(pad(scr, m.screenWidth()))+spaces(gap)+gitCol+
 		infoStyle.Render(fit(sessions.Shorten(info, max(infoW, 1)), infoW)), m.width)
 }
 
@@ -363,7 +377,11 @@ func (m Model) peekView(rows int) string {
 	} else if ok && m.showMessages {
 		title += styleDim.Render(m.displayKey(s) + " · messages (m: screen) ")
 	} else if ok {
-		title += styleDim.Render(fmt.Sprintf("%s · window %d ", m.displayKey(s), s.Window()))
+		if s.Backend != "" {
+			title += styleDim.Render(m.displayKey(s) + " · " + s.Backend + " ")
+		} else {
+			title += styleDim.Render(fmt.Sprintf("%s · window %d ", m.displayKey(s), s.Window()))
+		}
 		if s.Agent != nil {
 			title += limitsText(s.Agent.Limits) + limitsAge(s.Agent.Limits, s.Agent.LimitsAt)
 		}
@@ -609,7 +627,12 @@ func (m Model) footer() string {
 	help := strings.Join(parts, "  ")
 	switch {
 	case access < guests.Attach:
-	case m.self != "":
+	case s.Backend == tmux.Backend && s.Host == "" && os.Getenv("TMUX") != "":
+		// tmux switches to the pane instead of attaching to it from inside itself.
+		help += styleDim.Render("  (back: Ctrl-b L)")
+	case s.Backend == tmux.Backend:
+		help += styleDim.Render("  (back: Ctrl-b d)")
+	case m.self != "" && os.Getenv("STY") != "":
 		help += styleDim.Render("  (back: Ctrl-a a d)")
 	default:
 		help += styleDim.Render("  (back: Ctrl-a d)")

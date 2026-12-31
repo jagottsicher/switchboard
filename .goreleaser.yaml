@@ -120,15 +120,12 @@ nfpms:
     maintainer: jagottsicher <jagottsicher@gmx.net>
     homepage: https://github.com/jagottsicher/switchboard
     description: >-
-      Control room for coding agents running in GNU screen sessions: see their status, look at
+      Control room for coding agents running in GNU screen and tmux: see their status, look at
       their screens, send input, answer their dialogs and attach when needed.
     license: Apache-2.0
     formats:
       - deb
       - rpm
-    # switchboard drives GNU screen; both Debian and the RPM distributions call the package screen.
-    dependencies:
-      - screen
     contents:
       # swb is the short name; nothing in the binary depends on the name it was started with.
       # For a symlink, src is the target of the link and dst the link itself.
@@ -220,7 +217,10 @@ nfpms:
     # "apt install switchboard-tui" once, whichever of the two old names it is coming from. The
     # READMEs say so.
     overrides:
+      # switchboard drives GNU screen or tmux: one is enough, so whoever has tmux gets no screen.
       deb:
+        recommends:
+          - screen | tmux
         replaces:
           - switchboard (<< 0.10.0)
           - switchboard-ai-tui (<< 0.12.0)
@@ -228,6 +228,8 @@ nfpms:
           - switchboard (<< 0.10.0)
           - switchboard-ai-tui (<< 0.12.0)
       rpm:
+        recommends:
+          - (screen or tmux)
         replaces:
           - switchboard < 0.10.0
           - switchboard-ai-tui < 0.12.0
@@ -247,10 +249,13 @@ brews:
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     directory: Formula
     homepage: https://github.com/jagottsicher/switchboard
-    description: Control room for coding agents running in GNU screen sessions
+    description: Control room for coding agents running in GNU screen and tmux
     license: Apache-2.0
     dependencies:
       - name: screen
+        type: recommended
+      - name: tmux
+        type: optional
     commit_author:
       name: jagottsicher
       email: jagottsicher@gmx.net
@@ -294,7 +299,7 @@ release:
   header: |
     ## switchboard {{ .Tag }}
 
-    A control room for coding agents running in GNU screen sessions: see their status, look at
+    A control room for coding agents running in GNU screen and tmux: see their status, look at
     their screens without attaching, send input, answer their dialogs and attach with
     `screen -x` when needed.
 
@@ -314,7 +319,7 @@ release:
     ```
 
     Verify a download against `checksums.txt` with `sha256sum -c --ignore-missing checksums.txt`.
-    GNU screen must be installed. To use other machines from the overview, install the same
+    GNU screen or tmux must be installed. To use other machines from the overview, install the same
     version there as well.
   footer: |
     ---

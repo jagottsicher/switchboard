@@ -26,6 +26,8 @@ func TestCollectIgnoresItsOwnColoredCapture(t *testing.T) {
 	}
 	os.Chmod(screens, 0o700)
 	t.Setenv("SCREENDIR", screens)
+	t.Setenv("TMUX_TMPDIR", screens)
+	t.Setenv("TMUX", "")
 	t.Cleanup(func() { os.RemoveAll(screens) })
 
 	dir := t.TempDir()

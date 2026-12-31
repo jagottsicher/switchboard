@@ -12,6 +12,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/relay"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
@@ -26,7 +27,7 @@ var saveProxy = config.SetStartProxy
 // Run starts the overview on the terminal with this machine and the configured hosts, and
 // returns when the user quits.
 func Run() error {
-	m, hosts := newFromConfig(os.Getenv("STY"))
+	m, hosts := newFromConfig(mux.Own(os.Getenv))
 	for _, h := range append(hosts, m.relayOnlyHosts...) {
 		defer h.Close()
 	}

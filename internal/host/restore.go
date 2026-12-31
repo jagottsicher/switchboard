@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -31,8 +32,8 @@ var (
 
 // Swappable for tests.
 var (
-	stuffText   = screen.Stuff
-	readVisible = screen.Visible
+	stuffText   = mux.Stuff
+	readVisible = mux.Visible
 	// shellReady is how long Restore waits for a new shell to show its prompt before it types.
 	shellReady = 5 * time.Second
 	promptPoll = 150 * time.Millisecond

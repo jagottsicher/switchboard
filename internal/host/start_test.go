@@ -74,7 +74,7 @@ func TestAskOnExit(t *testing.T) {
 		return string(out)
 	}
 	for _, c := range []struct{ command, input, want, not string }{
-		{"echo ran", "y\n", "Close this screen session? [y/N]", "-l"},
+		{"echo ran", "y\n", "Close this session? [y/N]", "-l"},
 		{"echo ran", "Yes\n", "ran", "-l"},
 		{"echo ran", "\n", "[y/N] -l\n", "exited with status"},
 		{"echo ran", "", "[y/N] -l\n", "noise"},

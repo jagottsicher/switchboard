@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -22,7 +22,7 @@ ihre Dialoge und hängt sich mit `screen -x` an, wenn du volle Interaktion brauc
 
 ![Eine historische Kraftwerksleitwarte mit geschwungenen Schaltpulten](docs/images/bergadder-power-plant-344231_1920.jpg)
 
-switchboard baut auf GNU screen auf. Es ist kein eigener Terminal-Multiplexer, braucht keinen
+switchboard baut auf GNU screen und tmux auf. Es ist kein eigener Terminal-Multiplexer, braucht keinen
 Daemon und arbeitet mit den screen-Sessions, die du schon hast. Wenn du willst, lässt es auch
 andere Leute herein: Gäste erreichen die Sessions, die du für sie freigibst, über einen kleinen
 eigenen SSH-Server.
@@ -176,33 +176,41 @@ switchboard geht von einer bestimmten Arbeitsweise aus und passt am besten, wenn
    du dich ausführlich mit einem Agenten unterhalten willst, und kehre mit `Ctrl-a d` zur
    Übersicht zurück.
 
-### Warum screen und nicht tmux
+### screen und tmux
 
-switchboard unterstützt bewusst nur GNU screen:
+switchboard arbeitet mit GNU screen und mit tmux und mischt beide: Agenten aus beiden stehen in
+einer Liste, können im selben Team sein, sich schreiben und wecken. Es braucht keine Einstellung;
+benutzt wird, was installiert ist.
 
-- **Ein Prozess pro Session.** Jede screen-Session ist ein eigener Server. Hängt eine, stürzt ab
-  oder wird beendet, reißt sie keine andere Session mit. tmux hält alle Sessions eines Benutzers in
-  einem einzigen Serverprozess; fällt er aus, fällt jeder Agent mit ihm. Für Agenten, die stundenlang
-  laufen, oft unbeaufsichtigt, ist ein Prozess, der sie alle hält, ein gemeinsamer Ausfallpunkt
-  für alle.
-- **Standardmäßig nichts geteilt.** Jede screen-Session hat ihre eigene Umgebung, eigene Optionen
-  und einen eigenen Kopierpuffer. In tmux gehören die globale Umgebung, die globalen Optionen und
-  die Paste-Puffer dem Server und erreichen jede Session. Das Teilen zwischen Agenten, das
-  switchboard selbst anbietet, ist explizit, begrenzt und protokolliert.
-- **Überall verfügbar.** screen ist auf praktisch jedem Unix-System vorinstalliert oder nur ein
-  Paket entfernt, auch auf alten und minimalen Servern; die Pakete von switchboard installieren es.
-- **Alles, was switchboard braucht, ohne Client oder Konfiguration.** `screen -ls` listet,
-  `screen -X hardcopy` liest, `screen -X stuff` tippt, `screen -x` teilt, für jede Session, auch
-  für die, die du von Hand gestartet hast.
-- **Genau statt breit.** Dialoge sicher zu beantworten heißt, genau zu wissen, was der
-  Multiplexer liefert. Jede Eigenheit von screen 4.09 und 5 ist bekannt, getestet und behandelt;
-  ein zweiter Multiplexer würde jede dieser Angriffsflächen verdoppeln, bei denen ein Fehler eine
-  falsche Auswahl an einen Agenten schickt.
+Eine Session von screen und eine Pane von tmux nehmen denselben Platz ein:
 
-tmux hat Stärken, etwa ein reichhaltigeres `capture-pane` und Skripting; das
-[Wiki](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux) erklärt, warum
-sie an der Entscheidung nichts ändern. Nimm für dein eigenes Terminal, was dir gefällt;
-switchboard braucht nur die Agenten in screen-Sessions.
+- **Was aufgelistet wird.** Alle screen-Sessions und die tmux-Panes, in denen ein Agent läuft.
+  Shells und Editoren in anderen Panes bleiben draußen. Erkannt wird eine Pane an den Hooks ihres
+  Agenten oder an ihrem Bildschirm, auch wenn du den Agenten selbst gestartet hast. Endet der Agent,
+  bleibt die Pane als `exited` in der Liste, bis sie geschlossen wird.
+- **Namen.** Eine Pane heißt wie ihr Fenster, wenn du es benannt hast, sonst wie ihr Verzeichnis.
+  Benenne das Fenster um, um den Agenten umzubenennen; Teams ziehen mit, wie bei screen. Von
+  mehreren Agenten in einem Fenster heißt der zweite `NAME-2`.
+- **Anhängen.** `enter` zeigt die Pane, und `Ctrl-b d` bringt dich zurück. Andere, die ein anderes
+  Fenster derselben tmux-Session ansehen, behalten es samt Größe; im selben Fenster teilen sich alle
+  Größe und aktive Pane. Läuft die Übersicht selbst in diesem tmux, wechselt sie zur Pane, und
+  `Ctrl-b L` führt zurück.
+- **Tippen.** switchboard weigert sich, in eine Pane im Kopiermodus zu tippen, wo der Text verloren
+  ginge, und solange `synchronize-panes` eingeschaltet ist, wo er jede Pane des Fensters erreichen
+  würde.
+- **Neue Sessions** starten in screen, oder in tmux, wo screen nicht installiert oder so alt ist wie
+  das von macOS mitgelieferte. Mit `multiplexer = "tmux"` unter `[start]` bevorzugst du tmux, mit
+  `switchboard new --in tmux` nur einmal.
+
+Was du für neue Agenten nimmst, bleibt dir überlassen. Bei screen ist jede Session ein eigener
+Prozess; stürzt eine ab, reißt sie keine andere mit. tmux hält alle in einem Server, ist
+verbreiteter und zeigt mehrere Panes nebeneinander.
+
+Nötig ist tmux 3.0 oder neuer. Für tmux noch nicht verfügbar: das Wiederherstellen nach einem
+Neustart, Freigaben für Gäste und die Taste `M`. Benutzt du einen anderen tmux-Server als den
+üblichen (`tmux -L`), werden seine Agenten über ihre Hooks gefunden. Wer `switchboard mcp install`
+vor Version 0.23.0 ausgeführt hat, wiederholt es einmal; es gibt jetzt auch `TMUX` und `TMUX_PANE`
+weiter.
 
 ### Tipps
 
@@ -236,7 +244,7 @@ unterschiedlichen Fundamenten:
 - **herdr ist ein eigener Terminal-Multiplexer**, neu um Agenten herum gebaut. Die Agenten laufen
   in seinen Panes, Tabs und Workspaces, ein Hintergrundserver hält sie am Laufen, wenn du dich
   abhängst, und du siehst mehrere Agenten live nebeneinander.
-- **switchboard ist eine Leitstelle auf GNU screen.** Die Agenten laufen in gewöhnlichen
+- **switchboard ist eine Leitstelle auf GNU screen und tmux.** Die Agenten laufen in gewöhnlichen
   screen-Sessions, auch in solchen, die du von Hand gestartet hast, und laufen ohne switchboard
   weiter, das keinen Daemon betreibt. Du siehst dir jeweils einen Bildschirm an und hängst dich
   für echte Arbeit mit `screen -x` an.
@@ -252,7 +260,7 @@ unterschiedlichen Fundamenten:
 | Zusammenarbeit von Agenten | eine Socket-API, über die Agenten Panes öffnen, andere Panes lesen, in sie tippen und aufeinander warten; ihre Dokumentation beschreibt keine Zugriffskontrolle zwischen Agenten | Nachrichten und Dateien über MCP-Tools; Teams legen fest, wer wen sehen und mit wem reden darf, untätige Agenten werden geweckt, mit Limits, einer Pause und einem Protokoll, auch über Hosts hinweg; Agenten tippen nie in die Terminals anderer |
 | Andere Leute | mehrere Clients können sich an einen Server hängen; Gastzugang ist nicht beschrieben | [Gäste](#gäste) über switchboards eigenen SSH-Server, mit Zusehen, Senden oder Anhängen pro Session und einem Audit-Log |
 | Benachrichtigungen | innerhalb von herdr, im Terminal oder als Systembenachrichtigungen, mit Tönen | Terminal-Glocke, Desktop, ntfy-Push oder ein beliebiger Befehl |
-| Plattformen | Linux, macOS, Windows | Linux, macOS und die BSDs, überall wo GNU screen läuft |
+| Plattformen | Linux, macOS, Windows | Linux, macOS und die BSDs, überall wo GNU screen oder tmux läuft |
 | Lizenz | Apache-2.0 | Apache-2.0 |
 
 herdr passt zu dir, wenn du eine neue, um Agenten herum gebaute Terminal-Arbeitsumgebung willst,
@@ -270,7 +278,7 @@ App an. Sie können sich inzwischen geändert haben; Korrekturen sind als Issues
 ## Voraussetzungen
 
 - Linux oder ein anderes unixartiges System
-- GNU screen (getestet mit 4.09 und 5.0); die Pakete installieren es als Abhängigkeit
+- GNU screen (getestet mit 4.09 und 5.0) oder tmux (getestet mit 3.7); eines von beiden genügt
 - Go 1.26 oder neuer, um aus dem Quellcode zu bauen
 - Für andere Hosts: ssh-Zugang ohne Passwortabfrage, zum Beispiel mit einem Schlüssel in deinem
   ssh-agent
@@ -338,7 +346,7 @@ Auf macOS und Linux installiert Homebrew es aus seinem Tap:
 brew install jagottsicher/switchboard/switchboard
 ```
 
-Die Pakete installieren GNU screen als Abhängigkeit, legen `switchboard` nach `/usr/bin`
+Die Pakete für apt und dnf bringen GNU screen mit, falls weder screen noch tmux da ist. Sie legen `switchboard` nach `/usr/bin`
 (Homebrew: in sein eigenes `bin`) und fügen den Kurznamen `swb` hinzu. Updates kommen mit dem
 üblichen `apt upgrade`, `dnf upgrade`, `zypper update` oder `brew upgrade`. Die `.deb`- und
 `.rpm`-Dateien hängen außerdem an jedem Release.
@@ -625,7 +633,7 @@ Befehl über die Login-Shell ihres Hosts aus. Das ist nicht ganz der `PATH` eine
 Terminals: Eine Login-Shell liest `/etc/profile` und `~/.profile` (oder `~/.bash_profile`), nicht
 `~/.bashrc`. Ein Befehl, dessen Verzeichnis nur dort ergänzt wird, wie bei vielen über `nvm`
 installierten Werkzeugen, wird deshalb nicht gefunden. Endet der Agent, etwa mit `/exit`, endet die
-Session nicht mit ihm: Sie fragt `Close this screen session? [y/N]`. `y` schließt sie; jede
+Session nicht mit ihm: Sie fragt `Close this session? [y/N]`. `y` schließt sie; jede
 andere Antwort, auch `Enter` oder `Ctrl-C`, hält sie mit einer Login-Shell im selben Verzeichnis
 offen, und der Agent wird als `exited` angezeigt. Ist der Befehl fehlgeschlagen, zeigt die Session
 zuerst den Exit-Status, sodass man das Problem gleich dort sieht und beheben kann, etwa mit einem absoluten Pfad in der

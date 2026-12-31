@@ -12,6 +12,7 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/gitinfo"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -21,7 +22,7 @@ import (
 
 // Local is this machine.
 type Local struct {
-	// Self is the screen session switchboard runs in ($STY), if any. Its screen is not read.
+	// Self is the session switchboard runs in, if any. Its screen is not read.
 	Self string
 	// ObserveInBackground makes List record the running sessions for restore in the background,
 	// so that a slow ps or lsof never holds up the list. Processes that list again and again, such
@@ -31,8 +32,8 @@ type Local struct {
 	ObserveInBackground bool
 }
 
-// NewLocal returns this machine, with Self taken from $STY.
-func NewLocal() Local { return Local{Self: os.Getenv("STY")} }
+// NewLocal returns this machine, with Self taken from the environment.
+func NewLocal() Local { return Local{Self: mux.Own(os.Getenv)} }
 
 func (Local) Name() string { return "" }
 
@@ -82,6 +83,8 @@ var (
 
 // observe records infos for restore, in the background if background is set.
 func observe(dir string, infos []sessions.Info, background bool) {
+	// Only screen sessions can be started again so far.
+	infos = slices.DeleteFunc(slices.Clone(infos), func(s sessions.Info) bool { return s.Backend != "" })
 	record := func(infos []sessions.Info) {
 		if err := observeSessions(dir, infos); err != nil {
 			state.LogError(dir, "restore: "+err.Error())
@@ -157,7 +160,7 @@ func addGit(stateDir string, infos []sessions.Info) {
 }
 
 func (Local) Find(query string) (screen.Session, int, error) {
-	s, err := screen.Find(query)
+	s, err := mux.Find(query)
 	if err != nil {
 		return s, 0, err
 	}
@@ -173,21 +176,21 @@ func (Local) Find(query string) (screen.Session, int, error) {
 
 func (Local) Hardcopy(id string, window int, scrollback bool) ([]string, error) {
 	if scrollback {
-		return screen.Hardcopy(id, window)
+		return mux.Hardcopy(id, window)
 	}
-	return screen.Visible(id, window)
+	return mux.Visible(id, window)
 }
 
 func (Local) Snapshot(id string, window int) ([]string, error) {
-	return screen.Snapshot(id, window)
+	return mux.Snapshot(id, window)
 }
 
 func (Local) Stuff(id string, window int, text string, enter bool) error {
-	return screen.Stuff(id, window, text, enter)
+	return mux.Stuff(id, window, text, enter)
 }
 
 func (Local) ToggleMouse(id string, window int) (bool, error) {
-	return screen.ToggleMouse(id, window)
+	return mux.ToggleMouse(id, window)
 }
 
 // MarkUsed stores that id was just attached to and worked in by hand.
@@ -251,15 +254,6 @@ func (Local) History(id string) ([]state.Event, error) {
 	return store.Events(id, maxHistory)
 }
 
-func (Local) AttachCmd(id string) *exec.Cmd {
-	args := screen.FitAttachArgs(id)
-	if _, err := exec.LookPath("screen"); err != nil {
-		// Let the command fail with the name of what is missing, not somewhere in the shell.
-		args = screen.AttachArgs(id)
-	}
-	cmd := exec.Command(args[0], args[1:]...)
-	cmd.Env = screen.AttachEnv()
-	return cmd
-}
+func (Local) AttachCmd(id string) *exec.Cmd { return mux.AttachCmd(id) }
 
 func (Local) Close() error { return nil }

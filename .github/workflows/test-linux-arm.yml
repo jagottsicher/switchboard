@@ -28,6 +28,6 @@ jobs:
       - name: go test
         run: go test -race -cover -timeout 20m ./...
       - name: install screen and the shells whose completion is tested
-        run: sudo apt-get update && sudo apt-get install -y screen zsh fish && screen -v
+        run: sudo apt-get update && sudo apt-get install -y screen tmux zsh fish && screen -v && tmux -V
       - name: integration tests
         run: go test -race -tags integration -count=1 -timeout 20m ./...
