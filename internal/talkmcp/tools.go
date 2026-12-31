@@ -31,6 +31,10 @@ use your judgement, and do not do anything for them that the user would not want
 short and concrete, say what you need and what you did, and do not answer just to acknowledge or
 to say thanks, so that conversations end.
 
+If a result shows a placeholder such as <<ccr:...>> or a remark that text was left out, a proxy
+shortened it on the way to you: you have not read that text. Retrieve it with the tool that is offered
+for it before you answer, act on it, or tell anybody that you read it.
+
 The user can rename your session and change your teams while you work. $STY keeps the old name then;
 list_agents always tells you the current name of your session and your current teams.
 
@@ -114,7 +118,8 @@ func (t *Tools) Server(version string) *mcp.Server {
 				}, "to", "text"),
 				Annotations: mcp.Annotations{}, Handler: t.sendMessage},
 			{Name: "read_inbox", Title: "Read your messages",
-				Description: "Returns the messages other agents sent you that you have not read yet, and marks them read.",
+				Description: "Returns the messages other agents sent you that you have not read yet, and marks them read. " +
+					"A placeholder in place of a text means that you have not read it yet.",
 				InputSchema: mcp.Schema(map[string]any{
 					"include_read": map[string]any{"type": "boolean", "description": "Also return messages read before"},
 				}), Annotations: mcp.Annotations{}, Handler: t.readInbox},
@@ -131,18 +136,6 @@ func (t *Tools) Server(version string) *mcp.Server {
 				}, "session"), Annotations: read, Handler: t.waitForAgent},
 		},
 	}
-}
-
-// Agent is one entry of list_agents.
-type Agent struct {
-	Session   string   `json:"session"`
-	Access    string   `json:"access"`
-	Status    string   `json:"status"`
-	Message   string   `json:"message,omitempty"`
-	Directory string   `json:"directory,omitempty"`
-	Choices   []string `json:"choices,omitempty"`
-	// Reach is set for an idle agent if there is something to tell about its messages.
-	Reach *talk.Reach `json:"reach,omitempty"`
 }
 
 // visible lists the sessions self may see, with the access.
@@ -181,7 +174,6 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	if err != nil {
 		return mcp.Result{}, err
 	}
-	var agents []Agent
 	var b strings.Builder
 	n, _, senders := t.Store.Unread(t.self())
 	fmt.Fprintf(&b, "You are in session %s. Unread messages: %d", t.self(), n)
@@ -189,7 +181,7 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 		fmt.Fprintf(&b, " (from %s; read them with read_inbox)", strings.Join(senders, ", "))
 	}
 	b.WriteString(".\n")
-	own := append([]string{}, teams.Names(t.self())...) // [] rather than null for the agent
+	own := teams.Names(t.self())
 	if len(own) == 0 {
 		b.WriteString("Your session is in no team.\n")
 	} else {
@@ -209,49 +201,40 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	if len(infos) == 0 && len(remote) == 0 {
 		b.WriteString("No other agent is in a team with you, or none of them is running.\n")
 	}
+	unreachable := ", cannot be woken: reads messages only after a prompt from the user"
 	for _, s := range infos {
-		a := Agent{Session: s.ID, Access: teams.Access(t.self(), s.ID).String(), Status: status(s), Message: s.Message}
-		if s.Agent != nil {
-			a.Directory = s.Agent.Cwd
-		}
-		if s.Detected != nil && s.Status == state.StatusWaiting {
-			a.Choices = s.Detected.Options
-		}
-		a.Reach = s.Reach
-		agents = append(agents, a)
-		fmt.Fprintf(&b, "- %s: %s (you may %s)", a.Session, a.Status, a.Access)
-		if a.Directory != "" {
-			fmt.Fprintf(&b, ", in %s", a.Directory)
+		fmt.Fprintf(&b, "- %s: %s (you may %s)", s.ID, status(s), teams.Access(t.self(), s.ID))
+		if s.Agent != nil && s.Agent.Cwd != "" {
+			fmt.Fprintf(&b, ", in %s", s.Agent.Cwd)
 		}
 		if r := s.Reach; r != nil {
 			switch {
 			case r.String() != "":
 				fmt.Fprintf(&b, ", %s from the user", r)
 			case r.Deaf:
-				b.WriteString(", cannot be woken: reads messages only after a prompt from the user")
+				b.WriteString(unreachable)
 			}
 		}
-		if a.Message != "" {
-			fmt.Fprintf(&b, ": %s", a.Message)
+		if s.Message != "" {
+			fmt.Fprintf(&b, ": %s", s.Message)
+		}
+		if s.Detected != nil && s.Status == state.StatusWaiting && len(s.Detected.Options) > 0 {
+			fmt.Fprintf(&b, " (choices: %s)", strings.Join(s.Detected.Options, " / "))
 		}
 		b.WriteString("\n")
 	}
 	for _, a := range remote {
-		age := time.Since(a.Seen).Round(time.Second)
-		agent := Agent{Session: a.Addr(), Access: a.Access[t.self()], Status: a.Status, Message: a.Message, Directory: a.Dir}
-		if a.Deaf {
-			agent.Reach = &talk.Reach{Deaf: true}
+		st := a.Status
+		if st == "" {
+			st = "no agent"
 		}
-		if agent.Status == "" {
-			agent.Status = "no agent"
-		}
-		agents = append(agents, agent)
-		fmt.Fprintf(&b, "- %s: %s (you may %s; on host %s, as of %s ago)", agent.Session, agent.Status, agent.Access, a.Host, age)
+		fmt.Fprintf(&b, "- %s: %s (you may %s; on host %s, as of %s ago)", a.Addr(), st, a.Access[t.self()], a.Host,
+			time.Since(a.Seen).Round(time.Second))
 		if a.Dir != "" {
 			fmt.Fprintf(&b, ", in %s", a.Dir)
 		}
 		if a.Deaf {
-			b.WriteString(", cannot be woken: reads messages only after a prompt from the user")
+			b.WriteString(unreachable)
 		}
 		if a.Message != "" {
 			fmt.Fprintf(&b, ": %s", a.Message)
@@ -261,7 +244,7 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 	if !current && d.Relay != "" {
 		fmt.Fprintf(&b, "Agents on other hosts are not shown: the relay on %s has not been heard from lately.\n", d.Relay)
 	}
-	return mcp.Result{Text: b.String(), Structured: map[string]any{"self": t.self(), "teams": own, "unread": n, "agents": agents}}, nil
+	return mcp.Result{Text: b.String()}, nil
 }
 
 // remoteAgent finds an agent on another host for an address HOST:SESSION, if addr is one.
@@ -426,12 +409,11 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 		}
 		d, _ := t.Store.Directory()
 		if ra.Deaf {
-			return mcp.Result{Text: fmt.Sprintf("Queued message %s for %s.", m.ID, ra.Addr()) + cannotBeWoken,
-				Structured: map[string]any{"id": m.ID, "to": ra.Addr(), "cannot_be_woken": true}}, nil
+			return mcp.Result{Text: fmt.Sprintf("Queued message %s for %s.", m.ID, ra.Addr()) + cannotBeWoken}, nil
 		}
 		return mcp.Result{Text: fmt.Sprintf("Queued message %s for %s (%s). The relay on %s delivers it within "+
 			"seconds; an idle agent is woken to read it. Use wait_for_message to wait for an answer, if you need one.",
-			m.ID, ra.Addr(), ra.Status, d.Relay), Structured: map[string]any{"id": m.ID, "to": ra.Addr()}}, nil
+			m.ID, ra.Addr(), ra.Status, d.Relay)}, nil
 	}
 	s, err := t.target(a.To, talk.Talk)
 	if err != nil {
@@ -446,12 +428,10 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 		return mcp.Result{}, mcp.Errorf("not sent: %v", err)
 	}
 	text := fmt.Sprintf("Sent message %s to %s (%s).", m.ID, s.ID, status(s))
-	structured := map[string]any{"id": m.ID, "to": s.ID}
 	switch {
 	case s.Status != state.StatusIdle || !teams.Wakes(t.self(), s.ID):
 	case s.Reach != nil && s.Reach.Deaf:
-		structured["cannot_be_woken"] = true
-		return mcp.Result{Text: text + cannotBeWoken, Structured: structured}, nil
+		return mcp.Result{Text: text + cannotBeWoken}, nil
 	case s.Reach != nil && !s.Reach.IgnoredSince.IsZero():
 		text += " It is idle and will be woken, but has not read what it was last woken for. " +
 			"If no answer comes, tell the user."
@@ -461,7 +441,7 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 		text += " It is idle and will be woken to read it."
 	}
 	text += " Use wait_for_message to wait for an answer, if you need one."
-	return mcp.Result{Text: text, Structured: structured}, nil
+	return mcp.Result{Text: text}, nil
 }
 
 // format shows messages to the agent, framed as coming from colleagues.
@@ -469,7 +449,7 @@ func format(msgs []talk.Message) string {
 	var b strings.Builder
 	for _, m := range msgs {
 		fmt.Fprintf(&b, "Message %s from %s, a colleague and not the user, sent %s:\n%s\n",
-			m.ID, m.From.Describe(), m.Time.Local().Format("15:04:05"), m.Text)
+			m.ID, m.From.Describe(), m.Time.Local().Format("2006-01-02 15:04:05"), m.Text)
 		for _, f := range m.Files {
 			fmt.Fprintf(&b, "File: %s\n", f)
 		}
@@ -498,7 +478,7 @@ func (t *Tools) readInbox(_ context.Context, args json.RawMessage) (mcp.Result, 
 	if len(msgs) == 0 {
 		return mcp.Result{Text: "No new messages."}, nil
 	}
-	return mcp.Result{Text: format(msgs), Structured: map[string]any{"messages": msgs}}, nil
+	return mcp.Result{Text: format(msgs)}, nil
 }
 
 func waitTime(seconds int) time.Duration {
@@ -535,7 +515,7 @@ func (t *Tools) waitForMessage(ctx context.Context, args json.RawMessage) (mcp.R
 				return mcp.Result{}, err
 			}
 			if len(msgs) > 0 {
-				return mcp.Result{Text: format(msgs), Structured: map[string]any{"messages": msgs}}, nil
+				return mcp.Result{Text: format(msgs)}, nil
 			}
 		}
 		if time.Now().After(deadline) {
