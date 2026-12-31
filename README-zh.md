@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -344,6 +344,7 @@ switchboard                                              # open the overview
 | `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在特意移动选中的会话所在主机上启动；若未特意选择任何会话（例如重启后列表中只有已恢复的远程会话），则在本地启动；`tab` 可补全目录 |
 | `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新 screen 会话 |
 | `R` | 重新启动主机重启前运行过的会话，需先用 `y` 确认；按 `f` 则改为忘掉它们（见[重启后恢复](#重启后恢复)） |
+| `x` | 确认后在原会话中重启所选智能体，并继续同一对话；按 `a` 而不是 `y` 则重启该主机上所有空闲的智能体 |
 | `1`–`9` | 用该选项回答等待中的智能体的对话框，需先用 `y` 确认其标签，或用 `t` 附加一段文字 |
 | `/` | 按会话名、状态、目录或消息筛选；`esc` 清除筛选 |
 | `a` | 只显示智能体，或显示所有会话 |
@@ -459,6 +460,7 @@ switchboard attach SESSION                      # screen -x; detach again with C
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
+switchboard restart [SESSION...] [--all] [-n]   # start agents again in their sessions
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -616,6 +618,21 @@ switchboard restore --forget           # forget them instead
 - 其他任何会话都会得到一个登录 shell，其中运行过的命令会连同 Enter 一起输入进去，这样它会像以前一样运行，结束后 shell 仍然保留。只运行了 shell 的会话会得到一个 shell。如果原来的目录已不存在，会话会在主目录中启动，命令输入后不按 Enter，留给你先检查。在没有 `/proc` 的系统上（例如 macOS）也是如此：`ps` 显示命令的参数时不带引号，因此这一行可能与实际运行的那一行不同。
 
 从总览或用 `new` 启动的智能体，会以它启动时的完整命令行重新启动，包括其环境变量。对于以其他方式启动的会话，switchboard 只能看到进程的命令行；写在命令前面的变量不属于命令行。
+
+### 重启智能体
+
+更新智能体或 switchboard 之后，正在运行的智能体仍在使用旧版本。概览中的 `x` 和 `switchboard restart` 会就地重启它们：
+
+```sh
+switchboard restart api-claude       # ends the agent and starts it again, after asking
+switchboard restart --all -n         # show for every agent how it would be started
+switchboard restart --all            # every idle agent of this machine, one after the other
+switchboard restart --on agents      # every idle agent of a configured host
+```
+
+智能体保留其会话、团队和消息，并继续当前对话。它会得到启动时的参数、环境变量、代理和目录，即使是你手动启动的也一样；Claude Code 还会保留当前显示的权限模式。只在智能体内部设置的内容，例如模型或 Codex 的权限，可能会恢复为默认值。
+
+正在工作、等待回答、在后台运行任务或输入行中有未发送文本的智能体不会被触动；`--force` 会连同它们一起重启。switchboard 从不重启调用它的那个智能体、对话未知的智能体，以及不在 shell 中运行的智能体，因为其会话会随之关闭。在 macOS 和 BSD 上，只能重启由 switchboard 启动的智能体：系统不提供其他智能体的启动方式。
 
 ## 通知
 

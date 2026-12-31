@@ -80,15 +80,25 @@ func Resume(command, id string) string {
 	if !ok {
 		return command
 	}
-	p := programIndex(f)
-	if p < 0 {
+	args, ok := ResumeArgs(f, id)
+	if !ok {
 		return command
+	}
+	return Join(args)
+}
+
+// ResumeArgs is Resume for the words of a command line. It reports false if they do not start an
+// agent that can continue a conversation.
+func ResumeArgs(f []string, id string) ([]string, bool) {
+	p := agentIndex(f)
+	if p < 0 {
+		return f, false
 	}
 	head, args := f[:p+1], f[p+1:]
 	switch program(f[p]) {
 	case "claude", "qwen":
 		args = dropPrompt(drop(args, map[string]bool{"-r": true, "--resume": true, "--session-id": true},
-			map[string]bool{"-c": true, "--continue": true}))
+			map[string]bool{"-c": true, "--continue": true, "--fork-session": true}))
 		if id != "" {
 			args = append(args, "--resume", id)
 		} else {
@@ -104,7 +114,7 @@ func Resume(command, id string) string {
 	case "codex":
 		if len(args) > 0 && args[0] == "resume" {
 			// The conversation it resumed is the one argument that is a session ID.
-			args = slices.DeleteFunc(args[1:], isUUID)
+			args = slices.DeleteFunc(slices.Clone(args[1:]), isUUID)
 		}
 		// -C names the directory, so that Codex does not ask whether to resume in the one
 		// it was started in.
@@ -116,10 +126,42 @@ func Resume(command, id string) string {
 			args = append([]string{"resume", "--last"}, args...)
 		}
 	default:
-		return command
+		return f, false
 	}
-	return Join(append(slices.Clone(head), args...))
+	return append(slices.Clone(head), args...), true
 }
+
+// WithMode lets the words of a command line start Claude Code in the permission mode it was in:
+// a resumed conversation starts in the default one otherwise. It never grants more than that mode.
+func WithMode(f []string, mode string) []string {
+	p := agentIndex(f)
+	if mode == "" || p < 0 || program(f[p]) != "claude" {
+		return f
+	}
+	args := drop(f[p+1:], map[string]bool{"--permission-mode": true}, nil)
+	if mode != "bypassPermissions" {
+		for k, a := range args {
+			if a == "--dangerously-skip-permissions" {
+				args[k] = "--allow-dangerously-skip-permissions" // still offered, but not on
+			}
+		}
+	}
+	return append(append(slices.Clone(f[:p+1]), "--permission-mode", mode), args...)
+}
+
+// LineWithMode is WithMode for a command line.
+func LineWithMode(line, mode string) string {
+	if f, ok := splitWords(line); ok && mode != "" {
+		return Join(WithMode(f, mode))
+	}
+	return line
+}
+
+// flagsAlone are options of the agents that take no value, so that a word after them is a prompt.
+var flagsAlone = map[string]bool{"--dangerously-skip-permissions": true, "--allow-dangerously-skip-permissions": true,
+	"--verbose": true, "--ide": true, "--chrome": true, "--no-chrome": true, "--strict-mcp-config": true,
+	"--dangerously-bypass-approvals-and-sandbox": true, "--yolo": true, "--full-auto": true, "--oss": true,
+	"--search": true, "--no-alt-screen": true}
 
 // dropPrompt removes the arguments that are not options and do not follow an option as its value:
 // the prompt an agent was started with. Everything after "--" is a prompt.
@@ -133,7 +175,7 @@ func dropPrompt(args []string) []string {
 		if k > 0 {
 			prev = args[k-1]
 		}
-		if !strings.HasPrefix(a, "-") && (!strings.HasPrefix(prev, "-") || strings.Contains(prev, "=")) {
+		if !strings.HasPrefix(a, "-") && (!strings.HasPrefix(prev, "-") || strings.Contains(prev, "=") || flagsAlone[prev]) {
 			continue
 		}
 		out = append(out, a)
@@ -206,14 +248,31 @@ func programIndex(f []string) int {
 	})
 }
 
-// commandProgram returns the name of the program a command line starts.
-func commandProgram(command string) string {
-	f := strings.Fields(command)
-	if p := programIndex(f); p >= 0 {
-		return program(f[p])
+// agentIndex returns the index of the agent among the words of a command line, or -1: behind env,
+// behind `switchboard proxied --url URL --`, and behind the interpreter that runs its script, as
+// npm installs Codex.
+func agentIndex(f []string) int {
+	p := programIndex(f)
+	if p < 0 {
+		return -1
 	}
-	return ""
+	switch name := program(f[p]); {
+	case agentPrograms[name]:
+		return p
+	case (name == "node" || name == "bun") && p+1 < len(f) && agentPrograms[program(f[p+1])]:
+		return p + 1
+	case (name == "switchboard" || name == "swb") && p+1 < len(f) && f[p+1] == "proxied":
+		if k := slices.Index(f, "--"); k > p {
+			if q := agentIndex(f[k+1:]); q >= 0 {
+				return k + 1 + q
+			}
+		}
+	}
+	return -1
 }
+
+// startsAgent reports whether a command line starts an agent.
+func startsAgent(command string) bool { return agentIndex(strings.Fields(command)) >= 0 }
 
 // drop removes the options in withValue together with a value that follows them, and the
 // options in alone. "--opt=value" counts as the option.

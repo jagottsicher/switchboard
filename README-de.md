@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -541,6 +541,7 @@ gibt; der Rest bleibt für den Bildschirm frei. Die Übersicht aktualisiert sich
 | `n` | Einen neuen Agenten starten: sein Verzeichnis eingeben, dann seinen Befehl wählen oder bearbeiten, und er startet auf dem Host einer bewusst ausgewählten Session, oder lokal, wenn keine bewusst ausgewählt wurde (etwa direkt nach einem Neustart, wenn nur wiederhergestellte entfernte Sessions in der Liste stehen); `tab` vervollständigt das Verzeichnis |
 | `N` | Eine neue screen-Session mit einer Login-Shell und ohne Agent starten, genauso wie mit `n` |
 | `R` | Die Sessions wieder starten, die vor dem Neustart eines Hosts liefen, nachdem du mit `y` bestätigt hast; `f` vergisst sie stattdessen (siehe [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart)) |
+| `x` | Den gewählten Agenten nach Rückfrage in seiner Session neu starten, im selben Gespräch; `a` statt `y` nimmt alle untätigen Agenten des Hosts |
 | `1`–`9` | Den Dialog eines wartenden Agenten mit dieser Auswahl beantworten, nachdem du ihre Beschriftung mit `y` bestätigt hast, oder mit `t`, um einen Text hinzuzufügen |
 | `/` | Nach Session-Name, Status, Verzeichnis oder Meldung filtern; `esc` löscht den Filter |
 | `a` | Nur Agenten oder alle Sessions zeigen |
@@ -768,6 +769,7 @@ switchboard attach SESSION                      # screen -x; detach again with C
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
+switchboard restart [SESSION...] [--all] [-n]   # start agents again in their sessions
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -1021,6 +1023,31 @@ Ein Agent, der aus der Übersicht oder mit `new` gestartet wurde, wird mit genau
 neu gestartet, mit der er gestartet wurde, einschließlich seiner Umgebungsvariablen. Bei einer
 anders gestarteten Session sieht switchboard nur die Befehlszeile des Prozesses; Variablen, die vor
 den Befehl gesetzt wurden, gehören nicht dazu.
+
+### Agenten neu starten
+
+Nach einem Update eines Agenten oder von switchboard nutzen die laufenden Agenten noch die alte
+Version. `x` in der Übersicht und `switchboard restart` starten sie an Ort und Stelle neu:
+
+```sh
+switchboard restart api-claude       # ends the agent and starts it again, after asking
+switchboard restart --all -n         # show for every agent how it would be started
+switchboard restart --all            # every idle agent of this machine, one after the other
+switchboard restart --on agents      # every idle agent of a configured host
+```
+
+Der Agent behält seine Session, seine Teams und seine Nachrichten und setzt sein aktuelles Gespräch
+fort. Er bekommt die Argumente, Umgebungsvariablen, den Proxy und das Verzeichnis, mit denen er
+gestartet wurde, auch wenn du ihn von Hand gestartet hast, und Claude Code den angezeigten
+Berechtigungsmodus. Was nur im Agenten selbst eingestellt wurde, etwa das Modell oder die
+Berechtigungen von Codex, kann wieder auf dem Standard stehen.
+
+Agenten, die arbeiten, auf eine Antwort warten, etwas im Hintergrund ausführen oder nicht
+abgeschickten Text in der Eingabezeile haben, bleiben unberührt; `--force` startet auch sie neu. Nie
+neu gestartet wird der Agent, aus dem switchboard aufgerufen wurde, einer mit unbekanntem Gespräch
+und einer, der ohne Shell läuft, weil sich seine Session schließen würde. Auf macOS und den BSDs
+geht das nur mit Agenten, die switchboard gestartet hat: Das System verrät nicht, wie die anderen
+gestartet wurden.
 
 ## Benachrichtigungen
 

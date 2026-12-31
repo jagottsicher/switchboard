@@ -48,6 +48,7 @@ const (
 	modeStartProxy
 	modeAnswerText
 	modeRestore
+	modeRestart
 	modeTeam       // choosing the team whose instructions to edit
 	modeChat       // the chat input has the keys
 	modeTeams      // the teams pane has the keys, see teams.go
@@ -188,6 +189,7 @@ type Model struct {
 	// restorable holds per host the sessions that ran before it restarted, see restore.go.
 	restorable map[string][]restore.Entry
 	restoring  bool // a restore runs; R waits for it
+	restart    restartState
 }
 
 // New returns the initial model for this machine and the given other hosts. self is the ID of

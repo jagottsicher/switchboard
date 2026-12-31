@@ -65,6 +65,9 @@ const (
 	opPutFile = "put_file"
 	// Added so the overview can show which session was last attached to by hand.
 	opMarkUsed = "mark_used"
+	// Added for starting agents again in their sessions.
+	opRestartPlan = "restart_plan"
+	opRestart     = "restart"
 )
 
 // UploadFile is a file to write into a session's working directory, for opPutFile.
@@ -93,6 +96,8 @@ type request struct {
 	Size *Size `json:"size,omitempty"`
 	// Names are the sessions to restore or forget.
 	Names []string `json:"names,omitempty"`
+	// Force restarts an agent although something speaks against it, see Restart.Forcible.
+	Force bool `json:"force,omitempty"`
 	// For the relay of messages between hosts.
 	IDs       []string        `json:"ids,omitempty"`
 	Outgoing  *talk.Outgoing  `json:"outgoing,omitempty"`
@@ -131,6 +136,8 @@ type response struct {
 	// Restorable and Restored answer restorable and restore.
 	Restorable []restore.Entry  `json:"restorable,omitempty"`
 	Restored   []restore.Result `json:"restored,omitempty"`
+	// Restarts answers restart_plan and restart.
+	Restarts []Restart `json:"restarts,omitempty"`
 	// Path is the absolute path opPutFile wrote the file to.
 	Path string `json:"path,omitempty"`
 }
@@ -290,6 +297,18 @@ func handle(h Host, req request) response {
 			resp.Restored, err = r.Restore(req.Names, req.size())
 		default:
 			err = r.Forget(req.Names)
+		}
+	case opRestartPlan, opRestart:
+		r, ok := h.(Restarter)
+		switch {
+		case !ok:
+			err = fmt.Errorf("restarting agents is not available here")
+		case req.Op == opRestartPlan:
+			resp.Restarts, err = r.RestartPlan(req.Names)
+		default:
+			var one Restart
+			one, err = r.Restart(req.Session, req.Force)
+			resp.Restarts = []Restart{one}
 		}
 	default:
 		err = fmt.Errorf("unknown operation %q", req.Op)

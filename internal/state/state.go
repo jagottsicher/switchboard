@@ -71,6 +71,9 @@ type Record struct {
 	// Command is the command line switchboard started the agent with, with its environment
 	// variables, so that it can be started again after the machine restarted.
 	Command string `json:"command,omitempty"`
+	// CommandPID is the process of Command when it was started again in the shell of its session,
+	// see package restore. It is zero for a command that a session was started with.
+	CommandPID int `json:"command_pid,omitempty"`
 	// Limits is the use of the usage limits of the agent's account. All returns the latest report
 	// of any session of the same account here, not only this session's own.
 	Limits []Limit `json:"limits,omitempty"`

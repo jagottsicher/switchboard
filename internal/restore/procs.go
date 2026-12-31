@@ -155,7 +155,7 @@ func entryFor(i sessions.Info, procs []proc, scan bool) Entry {
 	main := wins[0]
 	if i.IsAgent() {
 		for _, w := range wins {
-			if c, _ := command(procs, w); agentPrograms[program(c.Args)] {
+			if c, _ := command(procs, w); startsAgent(c.Args) {
 				main = w
 				break
 			}
@@ -167,6 +167,7 @@ func entryFor(i sessions.Info, procs []proc, scan bool) Entry {
 		var exact bool
 		e.Command, exact = commandLine(c)
 		e.Unquoted = !exact
+		e.PID = c.PID
 		e.Dir = cwd(c.PID)
 	}
 	if e.Dir == "" {

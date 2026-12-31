@@ -257,6 +257,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case restoredMsg:
 		return m.restored(msg)
 
+	case restartPlanMsg:
+		return m.restartPlanned(msg)
+
+	case restartedMsg:
+		return m.restarted(msg)
+
 	case attachedMsg:
 		if m.guest != nil {
 			m.guest.Host.Detached(msg.id)
@@ -335,6 +341,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateTeamDelete(msg)
 		case modeRestore:
 			return m.updateRestore(msg)
+		case modeRestart:
+			return m.updateRestart(msg)
 		case modeChat:
 			return m.updateChat(msg)
 		}

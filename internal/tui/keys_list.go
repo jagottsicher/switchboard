@@ -284,6 +284,12 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.editInstructions()
 	case "t":
 		return m.openTeams(), nil
+	case "x":
+		s, ok := m.current()
+		if !ok || m.guest != nil {
+			return m, nil
+		}
+		return m.askRestart(s)
 	case "R":
 		if m.guest != nil {
 			return m, nil

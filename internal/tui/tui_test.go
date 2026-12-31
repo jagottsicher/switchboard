@@ -59,6 +59,8 @@ type fakes struct {
 	restorable  func(hostName string) ([]restore.Entry, error)
 	restore     func(hostName string, size host.Size) ([]restore.Result, error)
 	forget      func(hostName string) error
+	restartPlan func(hostName string) ([]host.Restart, error)
+	restart     func(hostName, id string, force bool) (host.Restart, error)
 }
 
 var errNotFaked = errors.New("not faked in this test")
@@ -175,6 +177,20 @@ func (h fakeHost) Restore(_ []string, size host.Size) ([]restore.Result, error) 
 	}
 	return h.f.restore(h.name, size)
 }
+func (h fakeHost) RestartPlan([]string) ([]host.Restart, error) {
+	if h.f.restartPlan == nil {
+		return nil, errNotFaked
+	}
+	return h.f.restartPlan(h.name)
+}
+
+func (h fakeHost) Restart(id string, force bool) (host.Restart, error) {
+	if h.f.restart == nil {
+		return host.Restart{}, errNotFaked
+	}
+	return h.f.restart(h.name, id, force)
+}
+
 func (h fakeHost) Forget([]string) error {
 	if h.f.forget == nil {
 		return errNotFaked
