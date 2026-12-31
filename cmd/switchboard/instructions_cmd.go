@@ -210,7 +210,7 @@ func reportInstructions(out io.Writer, team string, changed bool) error {
 		}
 	}
 	if len(remoteMembers(teams, team)) > 0 {
-		fmt.Fprintln(out, "Members on other hosts do not get them; create the team and its instructions there as well.")
+		fmt.Fprintln(out, "On other hosts, agents you invited get them once their user accepts; for other members, create the team and its instructions there as well.")
 	}
 	return nil
 }
@@ -276,8 +276,13 @@ func showInstructions(out io.Writer, team string) error {
 			fmt.Fprintf(w, "%s\tpending, with its next prompt\n", s.Name)
 		}
 	}
+	sent, _ := talk.Invitations(team)
 	for _, m := range remoteMembers(teams, team) {
-		fmt.Fprintf(w, "%s\tnot delivered to other hosts\n", m)
+		what := "not delivered to other hosts"
+		if slices.ContainsFunc(sent, func(i talk.Invited) bool { return i.Member() == m && i.State == talk.InviteAccepted }) {
+			what = "invited; gets them once its user accepts"
+		}
+		fmt.Fprintf(w, "%s\t%s\n", m, what)
 	}
 	return w.Flush()
 }

@@ -36,6 +36,7 @@ type ServeOptions struct {
 // operations added later, is refused.
 var relayOps = map[string]bool{
 	opList: true, opTalkOutbox: true, opTalkAck: true, opTalkDeliver: true, opTalkDirectory: true,
+	opTalkInvitations: true,
 }
 
 // allows reports whether the session with the given screen ID may be seen by the relay.
@@ -91,6 +92,13 @@ func handleRelayOnly(h Host, req request, o ServeOptions) response {
 		err := fmt.Errorf("%w: session %s does not take messages from the relay here", talk.ErrRefused,
 			req.Outgoing.Message.To.Session)
 		return response{ID: req.ID, Error: err.Error(), Code: errorCode(err)}
+	}
+	if req.Op == opTalkInvitations {
+		decisions, err := syncInvitations(req, func(name string) bool { return o.allows("0." + name) })
+		if err != nil {
+			return response{ID: req.ID, Error: err.Error(), Code: errorCode(err)}
+		}
+		return response{ID: req.ID, Decisions: decisions}
 	}
 	if req.Op == opTalkOutbox && len(o.Sessions) > 0 {
 		return relayOutbox(h, req, o)

@@ -82,6 +82,9 @@ func followRenames(dir string, renames []state.Rename, running []string) error {
 		}
 	}
 	for _, r := range renames {
+		if err := renameInvited(r.Old, r.New, running); err != nil {
+			return err
+		}
 		s.addLog(LogEntry{Event: "renamed", From: PartyOf(r.Old), To: PartyOf(r.New)})
 	}
 	return nil

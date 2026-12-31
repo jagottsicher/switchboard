@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"slices"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -51,7 +52,7 @@ func newTeamCmd() *cobra.Command {
 		},
 	}
 	cmd.AddCommand(newTeamCreateCmd(), newTeamAddCmd(), newTeamRemoveCmd(), newTeamRenameCmd(), newTeamDeleteCmd(),
-		newTeamInstructionsCmd(), &cobra.Command{
+		newTeamInstructionsCmd(), newTeamInviteCmd(), newTeamInvitationsCmd(), newTeamReviewCmd(), newTeamLeaveCmd(), &cobra.Command{
 			Use:   "list",
 			Short: "Show the teams and their members",
 			Args:  cobra.NoArgs,
@@ -94,6 +95,9 @@ func newTeamCreateCmd() *cobra.Command {
 				return err
 			}
 			if err := validMembers(members); err != nil {
+				return err
+			}
+			if err := refuseUnasked(members, name); err != nil {
 				return err
 			}
 			team := talk.Team{Name: name, Allow: allow}
@@ -160,6 +164,11 @@ func newTeamAddCmd() *cobra.Command {
 					wake := !noWake
 					team.Wake = &wake
 				}
+				if err := refuseUnasked(slices.DeleteFunc(slices.Clone(members), func(m string) bool {
+					return slices.Contains(team.Members, m)
+				}), to); err != nil {
+					return err
+				}
 				team.Add(members...)
 				return nil
 			})
@@ -205,25 +214,34 @@ func newTeamRemoveCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "remove SESSION... --from TEAM",
 		Short: "Remove members from a team",
-		Long: "Removes members from a team, written exactly as switchboard team list shows them. The team\n" +
-			"stays, even without members; switchboard team delete removes it.",
+		Long: "Removes members from a team, written exactly as switchboard team list shows them, or withdraws\n" +
+			"an invitation. The team stays, even without members; switchboard team delete removes it.",
 		Example: "  switchboard team remove web-shop --from shop",
 		Args:    cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, members []string) error {
 			if _, err := namesOf("from", []string{from}); err != nil {
 				return err
 			}
-			err := talk.EditTeams(func(t *talk.Teams) error {
+			sent, err := talk.Invitations(from)
+			if err != nil {
+				return err
+			}
+			invited := slices.ContainsFunc(sent, func(i talk.Invited) bool { return slices.Contains(members, i.Host+":"+i.Session) })
+			err = talk.EditTeams(func(t *talk.Teams) error {
 				team := t.Find(from)
 				if team == nil {
 					return fmt.Errorf("there is no team %q", from)
 				}
-				if !team.Remove(members...) {
+				if !team.Remove(members...) && !invited {
 					return fmt.Errorf("team %q has none of these members", from)
 				}
 				return nil
 			})
 			if err != nil {
+				return err
+			}
+			// Only now: without its invitation, a member would count as added by the user here.
+			if _, err := talk.Uninvite(from, members...); err != nil {
 				return err
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Removed %s from team %s.\n", strings.Join(members, ", "), from)
@@ -299,6 +317,7 @@ func listTeams(out io.Writer) error {
 		fmt.Fprintf(out, "%s  %s  %s  %s\n", name, padRight(team.Allow, allowWidth), padRight(wake, wakeWidth),
 			strings.Join(team.Members, ", "))
 	}
+	printInvitations(out)
 	return nil
 }
 

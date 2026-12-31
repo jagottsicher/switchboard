@@ -35,6 +35,8 @@ var argFinders = map[string]finder{
 	"team remove": memberToRemove,
 	"team rename": words(anyTeam, say("the new name of the team"), nil),
 	"team delete": words(anyTeam, nil),
+	"team invite": func(*cobra.Command, []string, string) offer { return hint("the agent to invite, as HOST:SESSION") },
+	"team leave":  words(joinedTeam, nil),
 
 	"team instructions show":  words(anyTeam, nil),
 	"team instructions edit":  words(anyTeam, nil),

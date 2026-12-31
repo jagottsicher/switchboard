@@ -71,9 +71,12 @@ var (
 	}
 )
 
+// Invited is the kind of an alert about an invitation to a team of another host.
+const Invited = "invited"
+
 // Alert is one message to the user.
 type Alert struct {
-	Kind    string // config.AlertWaiting or config.AlertDone
+	Kind    string // config.AlertWaiting, config.AlertDone or Invited
 	Session string // screen session ID
 	Host    string // name of the machine the agent runs on
 	Message string // what the agent asks or reported last
@@ -96,6 +99,9 @@ func (a Alert) Title() string {
 	}
 	if a.Kind == config.AlertDone {
 		return who + " is done"
+	}
+	if a.Kind == Invited {
+		return who + " is invited to a team"
 	}
 	return who + " is waiting"
 }

@@ -190,6 +190,8 @@ type Model struct {
 	restorable map[string][]restore.Entry
 	restoring  bool // a restore runs; R waits for it
 	restart    restartState
+	// invitations is how many invitations to teams of other hosts wait for an answer.
+	invitations int
 }
 
 // New returns the initial model for this machine and the given other hosts. self is the ID of

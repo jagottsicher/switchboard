@@ -181,7 +181,7 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 		fmt.Fprintf(&b, " (from %s; read them with read_inbox)", strings.Join(senders, ", "))
 	}
 	b.WriteString(".\n")
-	own := teams.Names(t.self())
+	own := append(teams.Names(t.self()), talk.JoinedTeams(t.self())...)
 	if len(own) == 0 {
 		b.WriteString("Your session is in no team.\n")
 	} else {
