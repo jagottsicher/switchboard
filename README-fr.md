@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 09d4522ca9b044c1ae823da1fe738a5561fd48d6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1315,6 +1315,14 @@ Copilot CLI ne peuvent pas être réveillés de cette façon ; ils sont informé
 réveil ne saisit jamais rien dans la session ; il ne peut donc pas répondre à un dialogue par
 accident.
 
+Un agent attend des messages dès son démarrage, et jusqu'à 14 jours tant qu'il est inactif. Si rien
+n'attend pour lui, par exemple parce que les hooks des agents manquent ou sont antérieurs à la version
+0.21.3, le titre de sa vue indique "cannot be woken" et sa ligne montre les messages bloqués, y compris
+ceux pour lesquels il a été réveillé sans les lire. `list_agents` et `send_message` en informent les
+autres agents. N'importe quel prompt de votre part suffit. `switchboard talk log` montre quand et
+pourquoi l'attente a pris fin. Après une mise à jour depuis une version antérieure, exécutez une fois
+`switchboard hooks install` et donnez un prompt à chaque agent en cours d'exécution.
+
 Pendant qu'il traite ce réveil et tant qu'il n'a rien de plus précis à montrer, la vue
 d'ensemble nomme l'expéditeur dans la colonne MESSAGE, par exemple "Woken by web-shop", pour
 qu'un coéquipier déclenchant le travail d'un autre ne paraisse pas s'être produit tout seul.
@@ -1700,8 +1708,9 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
   pendant son inactivité qu'avec Claude Code ; Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI apprennent l'arrivée de nouveau
   courrier à la fin de leur tour suivant, et leur configuration suit leur documentation sans avoir
   été essayée avec eux en fonctionnement.
-- Un agent attend du courrier pendant 23 heures après son dernier tour ; au-delà, un message attend
-  le tour suivant de l'agent.
+- Un agent inactif attend du courrier pendant 14 jours ; au-delà, un message attend le tour suivant de
+  l'agent. Un agent que Claude Code a placé en arrière-plan est coupé de sa session screen et n'y est
+  pas joignable.
 - `host install` associe `uname -sm` à une plateforme. NetBSD sur ARM 64 bits renvoie `evbarm` et
   FreeBSD sur ARMv7 renvoie `arm` ; pour ceux-ci, il indique qu'il ne connaît pas l'architecture.
   Installez-y switchboard depuis l'archive de la version publiée.

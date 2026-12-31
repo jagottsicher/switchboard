@@ -255,6 +255,9 @@ func (m Model) row(s sessions.Info, selected bool, laneCell string, sw, gw, info
 			info, infoStyle = homeShort(s.Agent.Cwd), styleDim
 		}
 	}
+	if s.Reach != nil && s.Reach.String() != "" {
+		info, infoStyle = s.Reach.String(), styleLimitWarning
+	}
 	if n := m.chat.unread[chat.SessionRoom(s.Key())]; n > 0 {
 		info = strings.TrimSpace(fmt.Sprintf("+%d %s", n, info))
 	}
@@ -363,6 +366,9 @@ func (m Model) peekView(rows int) string {
 		title += styleDim.Render(fmt.Sprintf("%s · window %d ", m.displayKey(s), s.Window()))
 		if s.Agent != nil {
 			title += limitsText(s.Agent.Limits) + limitsAge(s.Agent.Limits, s.Agent.LimitsAt)
+		}
+		if t := "· cannot be woken "; s.Reach != nil && s.Reach.Deaf && ansi.StringWidth(title)+ansi.StringWidth(t)+3 <= m.width {
+			title += styleLimitWarning.Render(t)
 		}
 		if t := m.teamBadges(m.teamsOf(s)); t != "" && ansi.StringWidth(title)+ansi.StringWidth(t)+6 <= m.width {
 			title += styleDim.Render("· ") + t + " "

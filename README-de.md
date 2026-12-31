@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 09d4522ca9b044c1ae823da1fe738a5561fd48d6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1301,6 +1301,14 @@ funktioniert das, während der Agent an seinem Prompt wartet, über einen Hook, 
 CLI, Qwen Code und GitHub Copilot CLI lassen sich so nicht wecken; sie erfahren von neuer Post am Ende ihres nächsten Durchlaufs.
 Das Aufwecken tippt nie in die Session, kann also nicht versehentlich einen Dialog beantworten.
 
+Ein Agent wartet ab seinem Start auf Nachrichten, und solange er untätig ist bis zu 14 Tage. Wartet
+nichts für ihn, etwa weil die Agenten-Hooks fehlen oder älter als Version 0.21.3 sind, steht im Titel
+seiner Ansicht „cannot be woken", und seine Zeile zeigt Nachrichten, die festhängen, auch solche, für
+die er geweckt wurde, ohne sie zu lesen. `list_agents` und `send_message` sagen es den anderen
+Agenten. Ein beliebiger Prompt von dir hilft. `switchboard talk log` zeigt, wann und warum das Warten
+endete. Führe nach einem Update von einer älteren Version einmal `switchboard hooks install` aus und
+gib jedem laufenden Agenten einen Prompt.
+
 Solange der Agent das Aufwecken noch bearbeitet und nichts Genaueres zu zeigen hat, nennt die
 Übersicht den Absender in der MESSAGE-Spalte, etwa „Woken by web-shop", damit ein Teammitglied,
 das die Arbeit eines anderen auslöst, nicht wie von selbst geschehen aussieht.
@@ -1680,8 +1688,9 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
 - Ein Agent wird nur bei Claude Code geweckt, während er untätig ist; Codex, Gemini CLI, Qwen Code
   und GitHub Copilot CLI erfahren am Ende ihres nächsten Durchlaufs von neuer Post, und ihre
   Einrichtung folgt ihrer Dokumentation, ohne dass sie im laufenden Betrieb ausprobiert wurde.
-- Ein Agent wartet nach seinem letzten Durchlauf 23 Stunden lang auf Post; danach wartet eine
-  Nachricht bis zum nächsten Durchlauf des Agenten.
+- Ein untätiger Agent wartet 14 Tage lang auf Post; danach wartet eine Nachricht bis zum nächsten
+  Durchlauf des Agenten. Ein Agent, den Claude Code in den Hintergrund verschoben hat, ist von seiner
+  screen-Session abgeschnitten und dort nicht erreichbar.
 - `host install` ordnet `uname -sm` einer Plattform zu. NetBSD auf 64-Bit-ARM meldet `evbarm` und
   FreeBSD auf ARMv7 meldet `arm`; für diese sagt es, dass es die Architektur nicht kennt.
   Installiere switchboard dort aus dem Release-Archiv.

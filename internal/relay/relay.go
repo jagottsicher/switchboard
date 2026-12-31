@@ -311,7 +311,8 @@ func (r *Relay) sendDirectories(teams *talk.Teams, lists map[string][]sessions.I
 				continue
 			}
 			for _, s := range lists[other.Name] {
-				a := talk.RemoteAgent{Host: other.Name, Session: s.ID, Name: s.Name, Status: string(s.Status),
+				a := talk.RemoteAgent{Deaf: s.Reach != nil && s.Reach.Deaf,
+					Host: other.Name, Session: s.ID, Name: s.Name, Status: string(s.Status),
 					Message: s.Message, Seen: now, Access: map[string]string{}}
 				if s.Agent != nil {
 					a.Dir = s.Agent.Cwd

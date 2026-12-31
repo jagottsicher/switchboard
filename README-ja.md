@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 09d4522ca9b044c1ae823da1fe738a5561fd48d6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -749,6 +749,8 @@ switchboard team instructions clear shop
 
 アイドル中のエージェントにメッセージが届くと、switchboard は送信者の名前を記した短いメモでそのエージェントを起こします。エージェントはその後、ツールを使ってメッセージを読みます。Claude Code では、エージェントがプロンプトで待っている間にこれが機能します。`hooks install` が設定し、各ターンの後にバックグラウンドで待機するフックによるものです。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI はこの方法では起こせず、次のターンの終わりに新着メールについて知らされます。起こす際にセッションへ入力することはないので、誤ってダイアログに答えてしまうことはありません。
 
+エージェントは起動した時点からメッセージを待ち、アイドル中は最長 14 日間待ちます。エージェントのフックがない、またはバージョン 0.21.3 より古いなどの理由で待機するものがない場合、その表示のタイトルに "cannot be woken" と示され、行には滞っているメッセージが表示されます。起こされたのに読まれなかったメッセージも含まれます。`list_agents` と `send_message` は、ほかのエージェントにもそれを伝えます。あなたが何かプロンプトを送れば解消します。待機がいつ、なぜ終わったかは `switchboard talk log` で確認できます。古いバージョンから更新した後は、`switchboard hooks install` を一度実行し、実行中の各エージェントにプロンプトを送ってください。
+
 この起こされた理由をまだ処理している間、他に表示すべき具体的な内容がなければ、オーバービューは MESSAGE 列に送信者の名前を、たとえば "Woken by web-shop" のように示します。これは、あるチームメンバーが別のメンバーの作業のきっかけになったことが、ひとりでに起きたことのように見えないようにするためです。
 
 起こされたエージェントが自分でメッセージを読んで返答できるよう、`mcp install` は、switchboard のツールを毎回の許可プロンプトなしで使えるようにすることを提案します。そうしない場合、起こされたエージェントはプロンプトで止まります。これは他のダイアログと同じようにオーバービューから答えられます。
@@ -959,7 +961,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - リモートホストには、少なくとも「最後に使われた」が導入されたバージョン(0.14.0)の switchboard が必要です。それより古いものを通じた attach は、そこでは気づかれません。
 - ゲストが踏み台ホストやトンネルを経由して来る場合、ゲストログにはゲストのアドレスではなく、踏み台ホストやトンネルのアドレスが記録されます。
 - アイドル中に起こされるのは Claude Code の場合だけです。Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI は次のターンの終わりに新着メールを知り、それらの設定はドキュメントに沿ったもので、実際に動作させての検証はされていません。
-- エージェントは最後のターンから 23 時間メールを待ちます。それを過ぎると、メッセージはエージェントの次のターンまで待機します。
+- アイドル中のエージェントは 14 日間メールを待ちます。それを過ぎると、メッセージはエージェントの次のターンまで待機します。Claude Code がバックグラウンドに移したエージェントは screen セッションから切り離され、そこでは届きません。
 - `host install` は `uname -sm` をプラットフォームに対応付けます。64 ビット ARM の NetBSD は `evbarm` を、ARMv7 の FreeBSD は `arm` を報告するため、これらについてはアーキテクチャがわからない旨を表示します。そこではリリースアーカイブから switchboard をインストールしてください。
 - ハードコピーは、全体が有効な UTF-8 である場合にのみ UTF-8 として読み取られます。画面上に 1 バイトでもそれ以外のバイトがあると、switchboard は画面全体を Latin-1 として読み取ります。その場合、その行が消えるまでエージェントは認識されず、そのダイアログにも答えられません。
 - screen 4.09 では、ハードコピーに入力どおりに表示されないため、Latin-1 以外のテキストを "Type something." フィールドに回答として入力することはできません。その場合、switchboard は送信前に処理を止めます。

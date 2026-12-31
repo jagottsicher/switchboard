@@ -10,6 +10,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
 )
@@ -298,4 +299,17 @@ func TestCreateRecolorAndDeleteTeam(t *testing.T) {
 	shows(t, m, "team  ops ", "deleted team shop")
 	m = press(t, m, "d", "y")
 	shows(t, m, "n creates one", "!teams (t)")
+}
+
+func TestAgentsThatCannotBeWoken(t *testing.T) {
+	m := teamsModel(t, talk.Team{Name: "shop", Members: []string{"api"}, Allow: "talk"})
+	api := agent("1.api", state.StatusIdle, "waiting for input")
+	api.Reach = &talk.Reach{Deaf: true}
+	m, _ = update(t, m, sessionsMsg{infos: []sessions.Info{api}})
+	m.selected = "1.api"
+	m.applyView()
+	shows(t, m, "waiting for input", "· cannot be woken")
+	api.Reach = &talk.Reach{Deaf: true, Unread: 3}
+	m, _ = update(t, m, sessionsMsg{infos: []sessions.Info{api}})
+	shows(t, m, "3 unread, cannot be woken; needs a prompt", "!waiting for input")
 }

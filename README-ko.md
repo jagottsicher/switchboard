@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 09d4522ca9b044c1ae823da1fe738a5561fd48d6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1126,6 +1126,13 @@ copilot`을 한 번 더 실행해야 합니다.
 Gemini CLI, Qwen Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없으며, 다음 차례가 끝날 때 새 메일이 있다는 것을 전달받습니다. 깨우기는
 절대 세션에 입력하지 않으므로, 실수로 대화 상자에 응답하는 일은 없습니다.
 
+에이전트는 시작할 때부터 메시지를 기다리며, 유휴 상태에서는 최대 14일 동안 기다립니다. 에이전트 훅이
+없거나 0.21.3보다 오래된 경우처럼 기다리는 것이 없으면, 해당 보기의 제목에 "cannot be woken"이 표시되고
+행에는 전달되지 못한 메시지가 표시됩니다. 깨웠지만 읽지 않은 메시지도 포함됩니다. `list_agents`와
+`send_message`는 다른 에이전트에게도 이를 알려 줍니다. 아무 프롬프트나 보내면 해결됩니다. 기다림이 언제, 왜
+끝났는지는 `switchboard talk log`에서 볼 수 있습니다. 이전 버전에서 업데이트한 뒤에는 `switchboard hooks install`을
+한 번 실행하고 실행 중인 각 에이전트에 프롬프트를 보내세요.
+
 깨우기를 처리하는 동안 아직 더 구체적으로 보여줄 것이 없으면, 개요는 MESSAGE 열에 보낸 쪽의 이름을
 "Woken by web-shop"처럼 표시합니다. 한 팀원이 다른 팀원의 작업을 유발한 것이 저절로 일어난 일처럼
 보이지 않도록 하기 위해서입니다.
@@ -1466,8 +1473,8 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 깨우기는 Claude Code에서 유휴 상태일 때만 동작합니다.
   Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI는 다음 차례가 끝날 때 새 메일 소식을 들으며, 이들의 설정은 문서를 따랐을 뿐 실제로 실행한
   상태에서 시험해 보지는 않았습니다.
-- 에이전트는 마지막 차례 이후 23시간 동안 메일을 기다립니다. 그 이후에는 메시지가 에이전트의 다음 차례까지
-  기다립니다.
+- 유휴 에이전트는 14일 동안 메일을 기다립니다. 그 이후에는 메시지가 에이전트의 다음 차례까지 기다립니다.
+  Claude Code가 백그라운드로 옮긴 에이전트는 screen 세션과 분리되어 그곳에서는 연락이 닿지 않습니다.
 - `host install`은 `uname -sm`을 플랫폼에 대응시킵니다. 64비트 ARM의 NetBSD는 `evbarm`을, ARMv7의 FreeBSD는
   `arm`을 보고하므로, 이 경우에는 아키텍처를 모른다고 알려 줍니다.
   그곳에는 릴리스 아카이브로 switchboard를 설치하세요.
