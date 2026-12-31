@@ -80,10 +80,22 @@ func TestType(t *testing.T) {
 	if err := p.Type("a;\x1b[A\x03b\nc", true, func() { calls = append(calls, "pause") }); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"load-buffer a;-", "paste-buffer -d -r", "send-keys -H 1b 5b 41", "send-keys -H 03",
-		"load-buffer b\nc-", "paste-buffer -d -r -p", "pause", "send-keys Enter"}
+	const press = "if-shell -F #{||:#{pane_in_mode},#{pane_synchronized}} display-message -p busy send-keys -t %1 "
+	want := []string{"load-buffer a;-", "paste-buffer -d -r", press + "-H 1b 5b 41", press + "-H 03",
+		"load-buffer b\nc-", "paste-buffer -d -r -p", "pause", press + "Enter"}
 	if !slices.Equal(calls, want) {
 		t.Errorf("%q\nwant %q", calls, want)
+	}
+	// Somebody opened something in the pane between the text and Enter.
+	inner := run
+	run = func(socket, stdin string, args ...string) (string, error) {
+		if strings.HasSuffix(args[len(args)-1], "Enter") {
+			return "busy\n", nil
+		}
+		return inner(socket, stdin, args...)
+	}
+	if err := p.Type("x", true, func() {}); !errors.Is(err, ErrTaken) || !strings.Contains(err.Error(), "Enter was not pressed") {
+		t.Errorf("Enter into a mode: %v", err)
 	}
 	for _, p := range []Pane{{Copying: true}, {Synchronized: true}, {Dead: true}} {
 		calls = nil

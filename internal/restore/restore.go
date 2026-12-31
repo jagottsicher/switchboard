@@ -316,6 +316,9 @@ func observe(dir string, k kind, infos []sessions.Info) error {
 				e.Tmux, e.Group, e.Socket, e.Server = true, i.Group, i.Socket, serverStart(i.Server)
 				e.Ended = old[i.ID].Ended // the reason may be gone from the record by now
 			}
+			if o := old[i.ID]; e.AgentSession == "" && o.PID == e.PID {
+				e.AgentSession = o.AgentSession // seen before, and the same agent still runs
+			}
 			withAgent(&e, i)
 			if rec := i.Agent; k == inTmux && rec != nil && rec.Status == state.StatusExited && now().Sub(rec.StatusSince) > endGrace {
 				e.Ended = true // and its server still runs

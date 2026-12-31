@@ -338,22 +338,45 @@ func continued(dir, id string) (now, job string) {
 // became in the background.
 func latest(e Entry) string {
 	f, ok := splitWords(e.Command)
-	if !ok || e.AgentSession == "" {
+	i := -1
+	if ok {
+		i = agentIndex(f)
+	}
+	if i < 0 {
 		return e.AgentSession
 	}
-	if i := agentIndex(f); i < 0 || program(f[i]) != "claude" {
-		return e.AgentSession
+	id := e.AgentSession
+	if id == "" {
+		// Nothing newer is known than the conversation it was started in. The latest one of its
+		// directory may be that of another agent.
+		id = named(f[i:])
+	}
+	if id == "" || program(f[i]) != "claude" {
+		return id
 	}
 	dir := os.Getenv("CLAUDE_CONFIG_DIR")
 	if dir == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {
-			return e.AgentSession
+			return id
 		}
 		dir = filepath.Join(home, ".claude")
 	}
-	id, _ := continued(dir, e.AgentSession)
+	id, _ = continued(dir, id)
 	return id
+}
+
+// named returns the conversation that the command line f of an agent resumes by its ID, or "".
+func named(f []string) string {
+	for k, w := range f {
+		if v, ok := strings.CutPrefix(w, "--resume="); ok && isUUID(v) {
+			return v
+		}
+		if k > 0 && isUUID(w) && (f[k-1] == "--resume" || f[k-1] == "-r" || (f[k-1] == "resume" && k == 2)) {
+			return w
+		}
+	}
+	return ""
 }
 
 // continuedIn returns the conversation in which id goes on, or "" if it does not, or if something

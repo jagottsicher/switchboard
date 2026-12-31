@@ -606,6 +606,27 @@ func (p Pane) Free() error {
 	return nil
 }
 
+// pressKeys sends keys, as send-keys takes them, to the program in the pane id. tmux checks in the same
+// step that they get there: in a mode, such as copy mode or a list of sessions that somebody just
+// opened, they would act on that, and with synchronize-panes on other panes as well.
+func pressKeys(socket, id, keys string) error {
+	out, err := run(socket, "", "if-shell", "-F", "-t", id, "#{||:#{pane_in_mode},#{pane_synchronized}}",
+		"display-message -p busy", "send-keys -t "+id+" "+keys)
+	if err == nil && strings.TrimSpace(out) == "busy" {
+		return fmt.Errorf("%w: something of tmux is open in the pane, or synchronize-panes is on", ErrTaken)
+	}
+	return err
+}
+
+// hexKeys writes the bytes of text the way send-keys -H takes them.
+func hexKeys(text string) string {
+	var b strings.Builder
+	for i := range len(text) {
+		fmt.Fprintf(&b, " %02x", text[i])
+	}
+	return b.String()
+}
+
 // Type types text into the pane, and presses Enter after pause if enter is set.
 func (p Pane) Type(text string, enter bool, pause func()) error {
 	if err := p.Free(); err != nil {
@@ -635,11 +656,7 @@ func (p Pane) Type(text string, enter bool, pause func()) error {
 		if err := paste(text[at:m[0]]); err != nil {
 			return err
 		}
-		keys := []string{"send-keys", "-t", p.ID, "-H"}
-		for _, b := range []byte(text[m[0]:m[1]]) {
-			keys = append(keys, fmt.Sprintf("%02x", b))
-		}
-		if _, err := run(p.Socket, "", keys...); err != nil {
+		if err := pressKeys(p.Socket, p.ID, "-H"+hexKeys(text[m[0]:m[1]])); err != nil {
 			return err
 		}
 		at = m[1]
@@ -653,8 +670,13 @@ func (p Pane) Type(text string, enter bool, pause func()) error {
 	if text != "" {
 		pause()
 	}
-	_, err := run(p.Socket, "", "send-keys", "-t", p.ID, "Enter")
-	return err
+	if err := pressKeys(p.Socket, p.ID, "Enter"); err != nil {
+		if text != "" && errors.Is(err, ErrTaken) {
+			err = fmt.Errorf("the text stands in the input line, but Enter was not pressed: %w", err)
+		}
+		return err
+	}
+	return nil
 }
 
 // attachScript shows the pane $4 in window $3 of session $2 of the server at $1. Inside that

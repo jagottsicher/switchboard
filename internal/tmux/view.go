@@ -187,13 +187,8 @@ func (c chunk) send(socket, id string, appKeys bool) error {
 	}
 	for len(text) > 0 {
 		n := min(len(text), 500)
-		// tmux checks once more in the same step: in a mode, the keys would act on what the owner has
-		// open there.
-		send := "send-keys -t " + id + " -H"
-		for _, b := range []byte(text[:n]) {
-			send += fmt.Sprintf(" %02x", b)
-		}
-		if _, err := run(socket, "", "if-shell", "-F", "-t", id, "#{||:#{pane_in_mode},#{pane_synchronized}}", "", send); err != nil {
+		// Keys for what the owner has open in the pane are dropped.
+		if err := pressKeys(socket, id, "-H"+hexKeys(text[:n])); err != nil && !errors.Is(err, ErrTaken) {
 			return err
 		}
 		text = text[n:]
