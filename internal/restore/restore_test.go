@@ -277,11 +277,11 @@ func TestFilePerMachine(t *testing.T) {
 	Observe(dir, []sessions.Info{info("2831.proxy", nil)})
 	hostName = func() string { return "b/c" }
 	Observe(dir, nil)
-	if filepath.Base(path(dir)) != "restore-b-c.json" {
-		t.Errorf("path = %s", path(dir))
+	if filepath.Base(path(dir, inScreen)) != "restore-b-c.json" {
+		t.Errorf("path = %s", path(dir, inScreen))
 	}
 	hostName = func() string { return "a" }
-	if f := read(dir); len(f.Live) != 1 {
+	if f := read(dir, inScreen); len(f.Live) != 1 {
 		t.Errorf("machine a lost its sessions: %+v", f)
 	}
 }
@@ -312,7 +312,7 @@ func TestObserveScansOnlyWhenNeeded(t *testing.T) {
 	if err := Observe(dir, one); err != nil {
 		t.Fatal(err)
 	}
-	f, _ := update(dir, func(*file) {})
+	f, _ := update(dir, inScreen, func(*file) {})
 	if len(f.Live) != 1 || f.Live[0].Command == "" {
 		t.Errorf("live after a failing ps = %+v", f.Live)
 	}
@@ -346,18 +346,18 @@ func TestTouchWithoutFile(t *testing.T) {
 	if err := Touch(dir, "1.x", state.Record{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(path(dir)); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := os.Stat(path(dir, inScreen)); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("Touch created the file: %v", err)
 	}
 }
 
 func TestDamagedFileStartsOver(t *testing.T) {
 	dir, _ := lifecycle(t)
-	os.WriteFile(path(dir), []byte("{not json"), 0o600)
+	os.WriteFile(path(dir, inScreen), []byte("{not json"), 0o600)
 	if err := Observe(dir, []sessions.Info{info("2831.proxy", nil)}); err != nil {
 		t.Fatal(err)
 	}
-	f, _ := update(dir, func(*file) {})
+	f, _ := update(dir, inScreen, func(*file) {})
 	if len(f.Live) != 1 {
 		t.Errorf("live = %+v", f.Live)
 	}
@@ -391,7 +391,7 @@ func TestTouchThatChangesNothingStaysCheap(t *testing.T) {
 	if err := Touch(dir, "4000.api-claude", rec); err != nil || boots != 1 {
 		t.Fatalf("Touch with a change: %v, boots %d", err, boots)
 	}
-	f, _ := update(dir, func(*file) {})
+	f, _ := update(dir, inScreen, func(*file) {})
 	if len(f.Live) != 1 || f.Live[0].AgentSession != "s-2" {
 		t.Errorf("live = %+v", f.Live)
 	}

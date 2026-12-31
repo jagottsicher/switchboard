@@ -122,7 +122,7 @@ func restoreOne(e restore.Entry, size Size) restore.Result {
 	var s screen.Session
 	var err error
 	if p.How == restore.StartAgent {
-		s, err = startAgentNamed(base, dir, p.Command, size)
+		s, err = startAgentNamed(base, place{e.Tmux, e.Group}, dir, p.Command, size)
 	} else {
 		s, err = startShellNamed(base, dir, size)
 		if err == nil && p.Command != "" {

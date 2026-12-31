@@ -297,6 +297,25 @@ func claudeDir(agent proc) string {
 	return filepath.Join(home, ".claude")
 }
 
+// conversationOf returns the conversation of the agent that p is or runs, or "". The hooks tell it as
+// well, but not every agent has them; without it, agents in one directory would all continue the
+// latest conversation there.
+func conversationOf(procs []proc, p proc) string {
+	agent, ok := agentBelow(procs, p)
+	if !ok {
+		return ""
+	}
+	words := strings.Fields(agent.Args)
+	name := program(words[agentIndex(words)])
+	id := conversation(procs, agent, name)
+	if name == "claude" && id != "" {
+		if id, _ = continued(claudeDir(agent), id); unused(agent, id) {
+			return ""
+		}
+	}
+	return id
+}
+
 // continued follows a conversation that the user sent to the background, where it goes on under an
 // ID of its own. It returns the ID under which it goes on, and the job that is still at it, if any.
 func continued(dir, id string) (now, job string) {

@@ -208,18 +208,18 @@ func UserShell() string {
 // machine and marks the session as an agent. The session is named after the directory and the
 // program that command starts; a name that is in use gets a number: api-claude, api-claude-2.
 func startAgent(dir, command string, size Size) (screen.Session, error) {
-	return startAgentNamed("", dir, command, size)
+	return startAgentNamed("", place{}, dir, command, size)
 }
 
 // startAgentNamed is startAgent with the name base for the session; an empty base names it
 // after the directory and the program.
-func startAgentNamed(base, dir, command string, size Size) (screen.Session, error) {
+func startAgentNamed(base string, at place, dir, command string, size Size) (screen.Session, error) {
 	command = AgentCommand(command)
 	run, err := agentRun(command)
 	if err != nil {
 		return screen.Session{}, err
 	}
-	s, dir, err := startSession(dir, base, commandKind(command), size, func(shell string) []string {
+	s, dir, err := startSession(dir, base, at, commandKind(command), size, func(shell string) []string {
 		return AskOnExit(run, shell)
 	})
 	if err != nil {
@@ -256,17 +256,25 @@ func startShell(dir string, size Size) (screen.Session, error) {
 // startShellNamed is startShell with the name base for the session; an empty base names it
 // after the directory.
 func startShellNamed(base, dir string, size Size) (screen.Session, error) {
-	s, _, err := startSession(dir, base, "sh", size, func(shell string) []string { return []string{shell, "-l"} })
+	s, _, err := startSession(dir, base, place{}, "sh", size, func(shell string) []string { return []string{shell, "-l"} })
 	return s, err
+}
+
+// place is where a session that is started again by its old name ran: in screen, or in the session
+// group of tmux.
+type place struct {
+	tmux  bool
+	group string
 }
 
 // NewInTmux starts command in a new session of tmux with the environment of this process, as a new
 // session of screen has it. A server of tmux that runs already gives its own to what it starts, so
-// the command gets it through a file: in the arguments, everybody could read its secrets.
-func NewInTmux(name, dir string, command []string, cols, rows int) (screen.Session, error) {
+// the command gets it through a file: in the arguments, everybody could read its secrets. For
+// group, see tmux.New.
+func NewInTmux(name, group, dir string, command []string, cols, rows int) (screen.Session, error) {
 	exe, err := executable()
 	if b := filepath.Base(exe); err != nil || (b != "switchboard" && b != "swb") {
-		return mux.New(true, name, dir, command, cols, rows)
+		return mux.New(true, name, group, dir, command, cols, rows)
 	}
 	stateDir, err := storeDir()
 	if err != nil {
@@ -278,7 +286,7 @@ func NewInTmux(name, dir string, command []string, cols, rows int) (screen.Sessi
 	}
 	// respawn-pane runs the same line again when the file is gone; the command then gets the
 	// environment of the server.
-	s, err := mux.New(true, name, dir, append([]string{"/bin/sh", "-c",
+	s, err := mux.New(true, name, group, dir, append([]string{"/bin/sh", "-c",
 		`if [ -f "$1" ]; then exec "$0" relaunch "$1"; fi; shift; exec "$@"`, exe, path}, command...), cols, rows)
 	if err != nil {
 		os.Remove(path)
@@ -290,7 +298,7 @@ func NewInTmux(name, dir string, command []string, cols, rows int) (screen.Sessi
 // session in dir, named base, or after the directory and kind if base is empty, with a number if
 // that name is taken. It gives the window its size unless size is zero. It also returns dir with
 // the home directory expanded.
-func startSession(dir, base, kind string, size Size, args func(shell string) []string) (screen.Session, string, error) {
+func startSession(dir, base string, at place, kind string, size Size, args func(shell string) []string) (screen.Session, string, error) {
 	dir, err := expandHome(strings.TrimSpace(dir))
 	if err != nil {
 		return screen.Session{}, "", err
@@ -305,8 +313,10 @@ func startSession(dir, base, kind string, size Size, args func(shell string) []s
 	if !info.IsDir() {
 		return screen.Session{}, "", fmt.Errorf("%s is not a directory", dir)
 	}
-	// What restore starts again, by its old name, ran in screen.
-	inTmux := base == "" && startInTmux()
+	inTmux := at.tmux
+	if base == "" {
+		inTmux = startInTmux()
+	}
 	list, err := listSessions()
 	if err != nil && !errors.Is(err, mux.ErrIncomplete) {
 		return screen.Session{}, "", err
@@ -329,7 +339,7 @@ func startSession(dir, base, kind string, size Size, args func(shell string) []s
 			name = fmt.Sprintf("%s-%d", base, i)
 		}
 		if inTmux {
-			s, err = NewInTmux(name, dir, args(UserShell()), size.Cols, size.Rows)
+			s, err = NewInTmux(name, at.group, dir, args(UserShell()), size.Cols, size.Rows)
 		} else {
 			s, err = newSession(name, dir, args(UserShell()))
 		}

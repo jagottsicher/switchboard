@@ -210,8 +210,9 @@ func without(env []string, name string) []string {
 	return out
 }
 
-// New starts command in a new detached session, in tmux if inTmux is set.
-func New(inTmux bool, name, dir string, command []string, cols, rows int) (screen.Session, error) {
+// New starts command in a new detached session, in tmux if inTmux is set. There, group is the tmux
+// session it belongs in, see tmux.New.
+func New(inTmux bool, name, group, dir string, command []string, cols, rows int) (screen.Session, error) {
 	// screen.New looks among its own.
 	others, _ := tmux.List()
 	if inTmux {
@@ -225,7 +226,7 @@ func New(inTmux bool, name, dir string, command []string, cols, rows int) (scree
 		}
 	}
 	if inTmux {
-		return tmux.New(name, dir, command, cols, rows)
+		return tmux.New(name, group, dir, command, cols, rows)
 	}
 	return screen.New(name, dir, command)
 }

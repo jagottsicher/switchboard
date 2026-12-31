@@ -517,3 +517,54 @@ func TestTmuxRespawn(t *testing.T) {
 	tmux("respawn-pane", "-k", "-t", "bot:")
 	waitUntil(t, "the second start", shows)
 }
+
+// When the tmux server ends, by itself or with the machine, its agents can be started again where
+// they were. What was closed or ended on purpose stays gone.
+func TestTmuxRestore(t *testing.T) {
+	for name, end := range map[string]func(tmux func(...string) string, pid int){
+		"kill-server": func(tmux func(...string) string, _ int) { tmux("kill-server") },
+		"killed":      func(_ func(...string) string, pid int) { syscall.Kill(pid, syscall.SIGKILL) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			tmux := inTmux(t)
+			sb, agent, log := restartable(t)
+			work := t.TempDir()
+			tmux("new-session", "-d", "-s", "work", "-n", "api", "-c", work, "/bin/sh")
+			tmux("send-keys", "-t", "work:api", "FAKE_MODE=auto "+agent+" --model small", "Enter")
+			for _, n := range []string{"bot", "closed", "ended"} {
+				if out, err := sb("new", n, "--in", "tmux", "-C", work, "--", agent); err != nil {
+					t.Fatalf("%v %s", err, out)
+				}
+			}
+			waitUntil(t, "all agents", func() bool { out, _ := sb("list"); return len(log()) == 4 && strings.Count(out, "idle") == 4 })
+			tmux("kill-pane", "-t", "closed:")
+			sb("notify", "--session", strings.Fields(tmux("list-panes", "-t", "ended:", "-F", "#{pane_pid}"))[0]+".ended", "--status", "exited", "bye")
+			sb("list")
+			if out, _ := sb("restore", "-n"); !strings.Contains(out, "Nothing to restore") {
+				t.Errorf("while they run: %s", out)
+			}
+			pid, _ := strconv.Atoi(tmux("display-message", "-p", "#{pid}"))
+			end(tmux, pid)
+			waitUntil(t, "the end of the server", func() bool { return syscall.Kill(pid, 0) != nil })
+			out, err := sb("restore", "-n")
+			if err != nil || !strings.Contains(out, "api") || !strings.Contains(out, "bot") || strings.Contains(out, "closed") || strings.Contains(out, "ended") {
+				t.Fatalf("restorable: %v %s", err, out)
+			}
+			if out, err := sb("restore"); err != nil {
+				t.Fatalf("restore: %v %s", err, out)
+			}
+			waitUntil(t, "both agents again", func() bool { return len(log()) == 6 })
+			if out, _ := sb("list"); !strings.Contains(out, ".api ") || !strings.Contains(out, "tmux work:0.0") || !strings.Contains(out, "tmux bot:0.0") {
+				t.Errorf("list: %s", out)
+			}
+			for _, l := range log()[4:] {
+				if !strings.Contains(l, "--resume "+fakeConversation) || !strings.HasSuffix(l, "|"+work) {
+					t.Errorf("started as %q", l)
+				}
+			}
+			if out, _ := sb("restore", "-n"); !strings.Contains(out, "Nothing to restore") {
+				t.Errorf("afterwards: %s", out)
+			}
+		})
+	}
+}

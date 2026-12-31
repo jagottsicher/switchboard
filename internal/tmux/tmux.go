@@ -11,6 +11,7 @@ package tmux
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -113,6 +114,8 @@ type Pane struct {
 	Suffix          string
 	Home            string // the value of homeOption
 	Where           string // SESSION:WINDOW.PANE
+	Server          int    // the PID of the server
+	Group           string // the name of the session
 	WindowName      string
 	AutoName        bool // tmux names the window after what runs in it
 	Titles          bool // programs may name the window
@@ -127,7 +130,7 @@ type Pane struct {
 var fields = []string{"pane_id", "session_id", "window_id", "pane_pid", option, "window_name", "automatic-rename",
 	"pane_current_path", "pane_current_command", "session_attached", "window_active", "pane_dead", "pane_in_mode",
 	"pane_synchronized", "pane_width", "pane_height", "session_name", suffixOption, homeOption,
-	"window_index", "pane_index", "allow-rename"}
+	"window_index", "pane_index", "allow-rename", "pid"}
 
 func format() string {
 	f := make([]string, len(fields))
@@ -154,7 +157,8 @@ func parse(socket, out string) []Pane {
 		p := Pane{Socket: socket, ID: f[0], Session: f[1], Window: f[2], PID: pid, Mark: f[4], WindowName: f[5],
 			AutoName: on(f[6]), Dir: f[7], Command: f[8], Attached: on(f[9]) && on(f[10]), Dead: on(f[11]),
 			Copying: on(f[12]), Synchronized: on(f[13]), view: strings.HasPrefix(f[16], viewPrefix), Suffix: f[17], Home: f[18],
-			Where: f[16] + ":" + f[19] + "." + f[20], Titles: on(f[21])}
+			Where: f[16] + ":" + f[19] + "." + f[20], Titles: on(f[21]), Group: f[16]}
+		p.Server, _ = strconv.Atoi(f[22])
 		p.Cols, _ = strconv.Atoi(f[14])
 		p.Rows, _ = strconv.Atoi(f[15])
 		if i := slices.IndexFunc(panes, func(x Pane) bool { return x.ID == p.ID }); i >= 0 {
@@ -260,7 +264,7 @@ func (p Pane) SessionID() string { return strconv.Itoa(p.PID) + "." + p.Name() }
 
 func (p Pane) session() screen.Session {
 	s := screen.Session{ID: p.SessionID(), PID: p.PID, Name: p.Name(), State: screen.StateDetached, Backend: Backend,
-		Where: p.Where}
+		Where: p.Where, Server: p.Server, Group: p.Group}
 	if p.Attached {
 		s.State = screen.StateAttached
 	}
@@ -678,8 +682,9 @@ func (p Pane) AttachArgs() []string {
 		strings.ReplaceAll(p.Name()+" in "+p.Where, "#", "##")} // or tmux would expand it
 }
 
-// New starts command in dir in a new session of the default server, named name.
-func New(name, dir string, command []string, cols, rows int) (screen.Session, error) {
+// New starts command in dir in a new window named name of the default server: in the session group if
+// there is one of that name, otherwise in a new session named group, or name if group is empty.
+func New(name, group, dir string, command []string, cols, rows int) (screen.Session, error) {
 	if err := screen.ValidateName(name); err != nil {
 		return screen.Session{}, err
 	}
@@ -700,8 +705,13 @@ func New(name, dir string, command []string, cols, rows int) (screen.Session, er
 		return screen.Session{}, err
 	}
 	socket = resolved(socket)
-	args := []string{"new-session", "-d", "-P", "-F", "#{pane_id}", "-s", name, "-n", name, "-c", dir,
+	args := []string{"new-session", "-d", "-P", "-F", "#{pane_id}", "-s", cmp.Or(group, name), "-n", name, "-c", dir,
 		"-x", strconv.Itoa(cols), "-y", strconv.Itoa(rows), "--"}
+	if group != "" {
+		if _, err := run(socket, "", "has-session", "-t", "="+group); err == nil {
+			args = []string{"new-window", "-d", "-P", "-F", "#{pane_id}", "-t", "=" + group + ":", "-n", name, "-c", dir, "--"}
+		}
+	}
 	for _, a := range command {
 		if strings.HasSuffix(a, ";") {
 			a = a[:len(a)-1] + `\;` // or tmux takes what follows for a command of its own
