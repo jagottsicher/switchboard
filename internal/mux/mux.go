@@ -36,8 +36,12 @@ func init() {
 	}
 }
 
+// ErrIncomplete comes with a list that lacks the panes of a tmux that hangs. Sessions that are
+// missing from it may well be running.
+var ErrIncomplete = tmux.ErrNoAnswer
+
 // List lists the screen sessions and the tmux panes that run agents. That one of the two is not
-// installed is no error.
+// installed is no error. With ErrIncomplete, the list holds what is known.
 func List() ([]screen.Session, error) {
 	list, err := screen.List()
 	if err != nil && !errors.Is(err, screen.ErrNotInstalled) {
@@ -49,11 +53,13 @@ func List() ([]screen.Session, error) {
 	for _, s := range list {
 		screens.Store(s.ID, true)
 	}
-	return append(list, tmux.List()...), nil
+	panes, err := tmux.List()
+	return append(list, panes...), err
 }
 
 // Discover finds the agents that run in tmux and have not reported themselves, by their screens.
 func Discover() {
+	tmux.Tidy()
 	tmux.Discover(func(lines []string) bool { _, ok := detect.Detect(lines); return ok })
 }
 
@@ -67,11 +73,15 @@ func pane(id string) (tmux.Pane, bool) {
 
 // Find lists the sessions and resolves query.
 func Find(query string) (screen.Session, error) {
-	list, err := List()
-	if err != nil {
-		return screen.Session{}, err
+	list, incomplete := List()
+	if incomplete != nil && !errors.Is(incomplete, ErrIncomplete) {
+		return screen.Session{}, incomplete
 	}
-	return screen.Resolve(list, query)
+	s, err := screen.Resolve(list, query)
+	if err != nil && incomplete != nil {
+		return s, incomplete
+	}
+	return s, err
 }
 
 // Visible reads the visible lines of a session. For a pane of tmux, window means nothing here and
@@ -169,9 +179,9 @@ func without(env []string, name string) []string {
 // New starts command in a new detached session, in tmux if inTmux is set.
 func New(inTmux bool, name, dir string, command []string, cols, rows int) (screen.Session, error) {
 	// screen.New looks among its own.
-	others := tmux.List()
+	others, _ := tmux.List()
 	if inTmux {
-		if list, err := List(); err == nil {
+		if list, err := List(); err == nil || errors.Is(err, ErrIncomplete) {
 			others = list
 		}
 	}

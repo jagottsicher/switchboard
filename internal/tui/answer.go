@@ -31,7 +31,7 @@ func (m Model) startAnswer(n int) (tea.Model, tea.Cmd) {
 	opts := choices(s)
 	switch {
 	case s.State == screen.StateDead:
-		m.setStatus(s.Key()+" is dead; screen -wipe removes it.", true)
+		m.setStatus(s.Key()+" "+s.Wipe()+".", true)
 		return m, nil
 	case m.isSelf(s):
 		m.setStatus("This is the session switchboard runs in.", true)

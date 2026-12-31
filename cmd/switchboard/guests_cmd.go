@@ -24,8 +24,8 @@ import (
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/guestserver"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/safetext"
-	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
@@ -404,6 +404,10 @@ func newShareCmd() *cobra.Command {
 			if _, err := guests.ParseAccess(allow); err != nil {
 				return err
 			}
+			matches, inTmux := matchingSessions(pattern)
+			if len(matches) == 0 && len(inTmux) > 0 {
+				return fmt.Errorf("%s runs in tmux, and only screen sessions can be shared with guests so far", strings.Join(inTmux, ", "))
+			}
 			err = editGuests(func(f *guests.File) error {
 				for _, name := range names {
 					if _, ok := f.Guest(name); !ok {
@@ -423,7 +427,10 @@ func newShareCmd() *cobra.Command {
 			}
 			out := cmd.OutOrStdout()
 			fmt.Fprintf(out, "Shared %s with %s to %s.\n", pattern, strings.Join(names, ", "), allow)
-			if matches := matchingSessions(pattern); len(matches) > 0 {
+			if len(inTmux) > 0 {
+				fmt.Fprintf(out, "Not shared, because guests cannot see tmux so far: %s\n", strings.Join(inTmux, ", "))
+			}
+			if len(matches) > 0 {
 				fmt.Fprintf(out, "Running now: %s\n", strings.Join(matches, ", "))
 			} else {
 				fmt.Fprintln(out, "No running session matches yet.")
@@ -437,20 +444,23 @@ func newShareCmd() *cobra.Command {
 	return cmd
 }
 
-// matchingSessions returns the IDs of the running screen sessions that a share of pattern covers.
-func matchingSessions(pattern string) []string {
-	list, err := screen.List()
-	if err != nil {
-		return nil
-	}
-	var out []string
+// matchingSessions returns the IDs of the running sessions that a share of pattern names: those of
+// screen, which it covers, and those of tmux, which it does not.
+func matchingSessions(pattern string) (inScreen, inTmux []string) {
+	list, _ := mux.List()
 	for _, s := range list {
-		if ok, _ := path.Match(pattern, s.Name); ok || s.ID == pattern {
-			out = append(out, s.ID)
+		if ok, _ := path.Match(pattern, s.Name); !ok && s.ID != pattern {
+			continue
+		}
+		if s.Backend == "" {
+			inScreen = append(inScreen, s.ID)
+		} else {
+			inTmux = append(inTmux, s.ID)
 		}
 	}
-	sort.Strings(out)
-	return out
+	sort.Strings(inScreen)
+	sort.Strings(inTmux)
+	return inScreen, inTmux
 }
 
 func newUnshareCmd() *cobra.Command {

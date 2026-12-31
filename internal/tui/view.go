@@ -637,7 +637,7 @@ func (m Model) footer() string {
 	case access < guests.Attach:
 	case s.Backend == tmux.Backend && s.Host == "" && os.Getenv("TMUX") != "":
 		// tmux switches to the pane instead of attaching to it from inside itself.
-		help += styleDim.Render("  (back: Ctrl-b L)")
+		help += styleDim.Render("  (back: tmux shows the key)")
 	case s.Backend == tmux.Backend:
 		help += styleDim.Render("  (back: Ctrl-b d)")
 	case m.self != "" && os.Getenv("STY") != "":

@@ -260,6 +260,29 @@ func startShellNamed(base, dir string, size Size) (screen.Session, error) {
 	return s, err
 }
 
+// NewInTmux starts command in a new session of tmux with the environment of this process, as a new
+// session of screen has it. A server of tmux that runs already gives its own to what it starts, so
+// the command gets it through a file: in the arguments, everybody could read its secrets.
+func NewInTmux(name, dir string, command []string, cols, rows int) (screen.Session, error) {
+	exe, err := executable()
+	if b := filepath.Base(exe); err != nil || (b != "switchboard" && b != "swb") {
+		return mux.New(true, name, dir, command, cols, rows)
+	}
+	stateDir, err := storeDir()
+	if err != nil {
+		return screen.Session{}, err
+	}
+	path, err := restore.Relaunch{Args: command, Env: os.Environ()}.Write(stateDir)
+	if err != nil {
+		return screen.Session{}, err
+	}
+	s, err := mux.New(true, name, dir, []string{exe, "relaunch", path}, cols, rows)
+	if err != nil {
+		os.Remove(path)
+	}
+	return s, err
+}
+
 // startSession starts the command that args returns for the user's login shell in a new detached
 // session in dir, named base, or after the directory and kind if base is empty, with a number if
 // that name is taken. It gives the window its size unless size is zero. It also returns dir with
@@ -282,7 +305,7 @@ func startSession(dir, base, kind string, size Size, args func(shell string) []s
 	// What restore starts again, by its old name, ran in screen.
 	inTmux := base == "" && startInTmux()
 	list, err := listSessions()
-	if err != nil {
+	if err != nil && !errors.Is(err, mux.ErrIncomplete) {
 		return screen.Session{}, "", err
 	}
 	taken := map[string]bool{}
@@ -303,7 +326,7 @@ func startSession(dir, base, kind string, size Size, args func(shell string) []s
 			name = fmt.Sprintf("%s-%d", base, i)
 		}
 		if inTmux {
-			s, err = mux.New(true, name, dir, args(UserShell()), size.Cols, size.Rows)
+			s, err = NewInTmux(name, dir, args(UserShell()), size.Cols, size.Rows)
 		} else {
 			s, err = newSession(name, dir, args(UserShell()))
 		}

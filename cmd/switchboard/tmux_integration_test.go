@@ -3,13 +3,19 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
+	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/mux"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // inTmux gives the test a tmux server and a screen directory of its own, and returns a function
@@ -178,11 +184,26 @@ func TestTmuxAttachKeepsOthers(t *testing.T) {
 	if out := must(t, "list"); strings.Count(out, id) != 1 || !strings.Contains(out, "tmux attached") {
 		t.Errorf("list: %s", out)
 	}
-	for _, c := range strings.Split(tmux("list-clients", "-F", "#{client_tty} #{window_name}"), "\n") {
+	detached := false
+	clients := tmux("list-clients", "-F", "#{client_tty} #{window_name}")
+	for _, c := range strings.Split(clients, "\n") {
 		if tty, ok := strings.CutSuffix(c, " one"); ok {
-			tmux("detach-client", "-t", tty)
+			detached = true
+			if out := tmux("detach-client", "-t", tty); out != "" {
+				t.Errorf("detaching %s: %s", tty, out)
+			}
 		}
 	}
+	if !detached {
+		t.Fatalf("no client to detach: %s", clients)
+	}
+	t.Cleanup(func() {
+		if t.Failed() { // It hung twice in CI, and never elsewhere.
+			ps, _ := exec.Command("ps", "-eo", "pid,ppid,stat,args").Output()
+			t.Logf("sessions:\n%s\nclients:\n%s\nprocesses:\n%s", tmux("list-sessions"),
+				tmux("list-clients", "-F", "#{client_tty} #{session_name} #{window_name} #{client_flags}"), ps)
+		}
+	})
 	waitUntil(t, "the view to go", func() bool { return tmux("list-sessions", "-F", "#{session_name}") == "one" })
 }
 
@@ -260,5 +281,185 @@ func TestTmuxAgentsInOneWindow(t *testing.T) {
 		if out, err := run(t, "", "new", "store", "--in", "screen", "--", "sleep", "5"); err == nil {
 			t.Errorf("screen and tmux with one name: %s", out)
 		}
+	}
+}
+
+// Moving a pane into the window of another agent and back must not change the teams of either.
+func TestTmuxMovedPaneKeepsItsTeams(t *testing.T) {
+	tmux := inTmux(t)
+	for _, n := range []string{"bot", "mate"} {
+		must(t, "new", n, "--in", "tmux", "--", "cat")
+	}
+	must(t, "team", "create", "one", "bot")
+	must(t, "team", "create", "two", "mate")
+	pane := tmux("list-panes", "-t", "bot:", "-F", "#{pane_id}")
+	check := func(what, bot string) {
+		t.Helper()
+		if out := must(t, "list"); !strings.Contains(out, "."+bot+" ") || !strings.Contains(out, ".mate ") {
+			t.Errorf("%s: list: %s", what, out)
+		}
+		teams, err := loadTeams()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if a, b := teams.Teams[0].Members, teams.Teams[1].Members; strings.Join(a, " ") != bot || strings.Join(b, " ") != "mate" {
+			t.Errorf("%s: teams %v and %v", what, a, b)
+		}
+	}
+	tmux("join-pane", "-d", "-s", pane, "-t", "mate:")
+	check("joined", "bot")
+	tmux("break-pane", "-d", "-s", pane, "-n", "bot")
+	check("broken out", "bot")
+	tmux("rename-window", "-t", pane, "renamed")
+	check("renamed", "renamed")
+}
+
+// A server that hangs is no server without agents.
+func TestTmuxThatHangs(t *testing.T) {
+	tmux := inTmux(t)
+	id := strings.TrimSpace(must(t, "new", "bot", "--in", "tmux", "--", "cat"))
+	must(t, "team", "create", "shop", "bot", "other")
+	must(t, "tell", "bot", "keep this")
+	pid, _ := strconv.Atoi(tmux("display-message", "-p", "#{pid}"))
+	syscall.Kill(pid, syscall.SIGSTOP)
+	t.Cleanup(func() { syscall.Kill(pid, syscall.SIGCONT) })
+	start := time.Now()
+	list, err := host.NewLocal().List()
+	if err != nil || !list.Incomplete || list.Warn == nil || !strings.Contains(list.Warn.Error(), "tmux did not answer") {
+		t.Errorf("list: %+v, %v", list, err)
+	}
+	if _, err := talk.Resolve("bot"); err == nil || !strings.Contains(err.Error(), "did not answer") {
+		t.Errorf("resolve: %v", err)
+	}
+	if d := time.Since(start); d > 5*time.Second {
+		t.Errorf("it took %s", d)
+	}
+	syscall.Kill(pid, syscall.SIGCONT)
+	store, err := talkStore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, _, _ := store.Unread(id); n != 1 {
+		t.Errorf("%d messages left", n)
+	}
+}
+
+// Two texts at the same time go to one agent each.
+func TestTmuxTypesInParallel(t *testing.T) {
+	inTmux(t)
+	dir := t.TempDir()
+	ids := map[string]string{}
+	for _, n := range []string{"a", "b"} {
+		ids[n] = strings.TrimSpace(must(t, "new", n, "--in", "tmux", "-C", dir, "--", "sh", "-c", "cat > "+n))
+	}
+	done := make(chan error)
+	for n, id := range ids {
+		go func() {
+			var err error
+			for range 15 {
+				err = errors.Join(err, mux.Stuff(id, 0, n, true))
+			}
+			done <- err
+		}()
+	}
+	for range ids {
+		if err := <-done; err != nil {
+			t.Error(err)
+		}
+	}
+	for n := range ids {
+		waitUntil(t, "all lines of "+n, func() bool {
+			got, _ := os.ReadFile(filepath.Join(dir, n))
+			return string(got) == strings.Repeat(n+"\n", 15)
+		})
+	}
+}
+
+// A new agent gets the environment of whoever starts it, as in screen, and not that of the server.
+// Secrets in it do not show up in the arguments of a process.
+func TestTmuxEnvironment(t *testing.T) {
+	tmux := inTmux(t)
+	sb, _, _ := restartable(t)
+	tmux("new-session", "-d", "-s", "first", "cat")
+	t.Setenv("SB_TEST_TOKEN", "s3cret")
+	if out, err := sb("new", "bot", "--in", "tmux", "--", "sh", "-c", "echo got $SB_TEST_TOKEN in $TMUX_PANE; cat"); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	waitUntil(t, "the variable", func() bool { out, _ := sb("peek", "bot"); return strings.Contains(out, "got s3cret in %") })
+	if out, _ := exec.Command("ps", "-eo", "args").Output(); strings.Contains(string(out), "s3cret") {
+		t.Error("the secret is in the arguments of a process")
+	}
+	if left, _ := filepath.Glob(filepath.Join(os.Getenv("XDG_STATE_HOME"), "switchboard", "relaunch-*")); len(left) != 0 {
+		t.Errorf("left behind: %v", left)
+	}
+}
+
+func TestTmuxIsNotSharedSilently(t *testing.T) {
+	inTmux(t)
+	must(t, "new", "bot", "--in", "tmux", "--", "cat")
+	if _, err := run(t, "", "share", "bot", "--with", "anna"); err == nil || !strings.Contains(err.Error(), "runs in tmux") {
+		t.Errorf("share: %v", err)
+	}
+}
+
+// The agent runs with a $TMUX_TMPDIR that the overview does not have.
+func TestTmuxServerElsewhere(t *testing.T) {
+	tmux := inTmux(t)
+	tmux("new-session", "-d", "-s", "0", "-n", "api", "cat")
+	f := strings.Fields(tmux("list-panes", "-a", "-F", "#{socket_path} #{pane_id}"))
+	t.Setenv("TMUX", f[0]+",1,0")
+	t.Setenv("TMUX_PANE", f[1])
+	ask(t, event("SessionStart", "a", ""))
+	t.Setenv("TMUX", "")
+	t.Setenv("TMUX_PANE", "")
+	t.Setenv("TMUX_TMPDIR", t.TempDir())
+	if out := must(t, "list"); !strings.Contains(out, ".api ") {
+		t.Errorf("list: %s", out)
+	}
+}
+
+// From inside the same tmux, the client switches, and the key that is named leads back.
+func TestTmuxSwitchNamesTheWayBack(t *testing.T) {
+	tmux := inTmux(t)
+	if exec.Command("script", "-qec", "true", "/dev/null").Run() != nil {
+		t.Skip("no script command of util-linux")
+	}
+	tmux("new-session", "-d", "-s", "main", "-n", "over", "cat")
+	tmux("set-option", "-g", "prefix", "C-a")
+	client := exec.Command("script", "-qec", "tmux attach -t main", "/dev/null")
+	client.Env = append(os.Environ(), "TERM=xterm-256color")
+	in, _ := client.StdinPipe()
+	if err := client.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { in.Close(); client.Process.Kill(); client.Wait() })
+	where := func() string { return tmux("list-clients", "-F", "#{pane_id}") }
+	over := tmux("list-panes", "-t", "main:over", "-F", "#{pane_id}")
+	waitUntil(t, "the client", func() bool { return where() == over })
+	socket := tmux("display-message", "-p", "#{socket_path}")
+	far := strings.TrimSpace(must(t, "new", "far", "--in", "tmux", "--", "cat"))
+	mark := func(pane string) string {
+		t.Setenv("TMUX", socket+",1,0")
+		t.Setenv("TMUX_PANE", pane)
+		defer t.Setenv("TMUX", "")
+		return mux.Claim(os.Getenv)
+	}
+	window := mark(tmux("new-window", "-d", "-P", "-F", "#{pane_id}", "-t", "main:", "-n", "near", "cat"))
+	pane := mark(tmux("split-window", "-d", "-P", "-F", "#{pane_id}", "-t", "main:over", "cat"))
+	for _, tt := range []struct{ id, key string }{{far, "L"}, {window, "l"}, {pane, ";"}} {
+		t.Setenv("TMUX", socket+",1,0")
+		t.Setenv("TMUX_PANE", over)
+		cmd := mux.AttachCmd(tt.id)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("%s: %v %s", tt.id, err, out)
+		}
+		if where() == over {
+			t.Errorf("%s: the client did not switch", tt.id)
+		}
+		if log := tmux("show-messages"); !strings.Contains(log, "C-a "+tt.key+" leads back to switchboard") {
+			t.Errorf("%s: not told %q in %s", tt.id, tt.key, log)
+		}
+		in.Write([]byte("\x01" + tt.key))
+		waitUntil(t, "the way back with "+tt.key, func() bool { return where() == over })
 	}
 }
