@@ -1,5 +1,5 @@
-<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+<!-- Translated from README.md, git blob 00d33491ee72898d7a5ab9ace681e040e388bc52. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
@@ -217,7 +217,7 @@ screen 세션 안에 있기만 하면 됩니다.
 | 다른 사람 | 여러 클라이언트가 한 서버에 attach할 수 있습니다. 게스트 접근은 설명되어 있지 않습니다 | switchboard 자체 SSH 서버를 통한 [게스트](#게스트). 세션마다 view, send, attach 권한과 감사 로그 |
 | 알림 | herdr 안에서, 터미널에서, 또는 시스템 알림으로, 소리와 함께 | 터미널 벨, 데스크톱, ntfy 푸시, 또는 임의의 명령 |
 | 플랫폼 | Linux, macOS, Windows | Linux, macOS, BSD 계열 등 GNU screen이 실행되는 모든 곳 |
-| 라이선스 | Apache-2.0 | AGPL-3.0 |
+| 라이선스 | Apache-2.0 | Apache-2.0 |
 
 에이전트를 중심으로 만들어진 새로운 터미널 작업 공간에서 pane을 나란히 놓고 많은 에이전트를 감지하고 싶다면
 herdr가 맞습니다. 에이전트가 여러분의 머신이나 서버의 screen 세션에 있고 거기에 계속 머물러야 한다면, 그리고
@@ -1533,4 +1533,4 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## 라이선스
 
-[GNU Affero General Public License v3.0](LICENSE)
+[Apache License 2.0](LICENSE)

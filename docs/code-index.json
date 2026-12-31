@@ -43,48 +43,53 @@
     },
     {
       "path": ".goreleaser.yaml",
-      "size": 13234,
-      "sha256": "a35913e2a0d305d56eb5a7bb3ff8d086c1e980fdedddb3e3859e824a2ccef3b8"
+      "size": 13243,
+      "sha256": "22f89b112d6afdcdefe58a4410233e5af943f0c5fa7618edd594efce276639e3"
     },
     {
       "path": "LICENSE",
-      "size": 34523,
-      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
+      "size": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "NOTICE",
+      "size": 128,
+      "sha256": "1a150d28f09c8f0458ecf7d659f52f675709d698b3402f867daa28df8c3ab317"
     },
     {
       "path": "README-de.md",
-      "size": 114047,
-      "sha256": "f68eee9e57b60e12d2b995cc09971845b56cae6c7cbb75c178dce18147a34b4d"
+      "size": 114005,
+      "sha256": "18c4f8de9e7c3760133188c6c6aee0cbccb3cccd79ebe1c2e33f19e88e0625ce"
     },
     {
       "path": "README-es.md",
-      "size": 111796,
-      "sha256": "42a7cda54e72e2aab98b092b2faf3cc90bb2214433a499d8ba1a833baf5a4312"
+      "size": 111754,
+      "sha256": "0e517c949da0713afad4429e3f6232567e2a6d48ffcf31ef61024aee5ff2dd5c"
     },
     {
       "path": "README-fr.md",
-      "size": 117665,
-      "sha256": "f85349412cd9711f8caea5ea664e9023d101beb82421a5a5c093b14767030998"
+      "size": 117623,
+      "sha256": "81300bc7d6a20120d206d311fc0bafe2aff718c7b46f78aa434822f9bf76e4ea"
     },
     {
       "path": "README-ja.md",
-      "size": 142137,
-      "sha256": "2eb2d0d6bf2037b43731f2963b707fab77313dd00735cb91465c10c58f588bd5"
+      "size": 142095,
+      "sha256": "646b65d40199937cf269aa6122a3fabcbf3c20a1c41668abc8f4a1fcd9371fc1"
     },
     {
       "path": "README-ko.md",
-      "size": 125437,
-      "sha256": "39fe24ac1aa917739267f974fa7913aa7b56db862e478d434da08069f3ba750a"
+      "size": 125395,
+      "sha256": "4bf84745838ffd153b741b143f87890afac05411709e98d2528de74f5349bf58"
     },
     {
       "path": "README-zh.md",
-      "size": 102749,
-      "sha256": "837ede4b0f03217cf543237f9f572f73be6e069738ebb2a3b9ee578169b74a06"
+      "size": 102707,
+      "sha256": "d47342c4ad04f8b9fcc0e3eb51edc0d8221ac863d16f03f12e70a39f7b234ff0"
     },
     {
       "path": "README.md",
-      "size": 101168,
-      "sha256": "23027cb5b2bae66a97e913e2eb9c20b3f736e9a146306e04a629d11f7c6fcbe3"
+      "size": 101126,
+      "sha256": "a91cc44f91ae5c6b5fa842615853486e9efa1f8b48eee29877de1826630aae13"
     },
     {
       "path": "SECURITY.md",
@@ -23833,5 +23838,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "03bed7c029b2b0a2c05946b82b32ca7de209f0848f457ea1ee061229c9b1269d"
+  "merkle_root": "3cba3c9846ab660f0cabd7f30b0d831f4db8fb9c3d9fafbd114b951fee471301"
 }

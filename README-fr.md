@@ -1,5 +1,5 @@
-<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+<!-- Translated from README.md, git blob 00d33491ee72898d7a5ab9ace681e040e388bc52. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
@@ -256,7 +256,7 @@ fondations différentes :
 | Autres personnes | plusieurs clients peuvent s'attacher à un serveur ; l'accès invité n'est pas décrit | [invités](#invités) via le serveur SSH propre à switchboard, avec view, send ou attach par session, et un journal d'audit |
 | Notifications | dans herdr, dans le terminal ou en notifications système, avec des sons | cloche du terminal, bureau, push ntfy, ou n'importe quelle commande |
 | Plateformes | Linux, macOS, Windows | Linux, macOS et les BSD, partout où GNU screen tourne |
-| Licence | Apache-2.0 | AGPL-3.0 |
+| Licence | Apache-2.0 | Apache-2.0 |
 
 herdr vous convient si vous voulez un nouvel espace de travail terminal construit autour des
 agents, avec des panneaux côte à côte et la détection de nombreux agents. switchboard vous convient
@@ -1784,4 +1784,4 @@ atteignent quand même les agents, qui y donnent suite.
 
 ## Licence
 
-[GNU Affero General Public License v3.0](LICENSE)
+[Apache License 2.0](LICENSE)

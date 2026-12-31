@@ -73,6 +73,7 @@ archives:
       {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}
     files:
       - LICENSE
+      - NOTICE
       - README.md
       - SECURITY.md
       - src: internal/config/example.toml
@@ -121,7 +122,7 @@ nfpms:
     description: >-
       Control room for coding agents running in GNU screen sessions: see their status, look at
       their screens, send input, answer their dialogs and attach when needed.
-    license: AGPL-3.0-only
+    license: Apache-2.0
     formats:
       - deb
       - rpm
@@ -142,6 +143,14 @@ nfpms:
           mode: 0o644
       - src: SECURITY.md
         dst: /usr/share/doc/switchboard-tui/SECURITY.md
+        file_info:
+          mode: 0o644
+      - src: LICENSE
+        dst: /usr/share/doc/switchboard-tui/LICENSE
+        file_info:
+          mode: 0o644
+      - src: NOTICE
+        dst: /usr/share/doc/switchboard-tui/NOTICE
         file_info:
           mode: 0o644
       # Every setting commented out; switchboard writes the same file to
@@ -239,7 +248,7 @@ brews:
     directory: Formula
     homepage: https://github.com/jagottsicher/switchboard
     description: Control room for coding agents running in GNU screen sessions
-    license: AGPL-3.0-only
+    license: Apache-2.0
     dependencies:
       - name: screen
     commit_author:

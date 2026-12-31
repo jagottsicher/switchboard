@@ -1,5 +1,5 @@
-<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+<!-- Translated from README.md, git blob 00d33491ee72898d7a5ab9ace681e040e388bc52. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
@@ -147,7 +147,7 @@ tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能�
 | 其他人 | 多个客户端可以 attach 到同一个服务器；未描述访客访问 | 通过 switchboard 自带的 SSH 服务器提供[访客](#访客)访问，按会话授予 view、send 或 attach 权限，并有审计日志 |
 | 通知 | 在 herdr 内、在终端中或以系统通知形式，带声音 | 终端响铃、桌面通知、ntfy 推送，或任意命令 |
 | 平台 | Linux、macOS、Windows | Linux、macOS 和各 BSD，凡是 GNU screen 能运行的地方 |
-| 许可证 | Apache-2.0 | AGPL-3.0 |
+| 许可证 | Apache-2.0 | Apache-2.0 |
 
 如果你想要一个围绕智能体构建的全新终端工作区，有并排的 pane 并能检测众多智能体，herdr 适合你。如果你的智能体运行在 screen 会话中，无论在你的机器上还是在服务器上，并且应当留在那里，而你又希望无需 attach
 就能回答它们的对话框、以受限的权限让其他人进来，或让智能体在你制定的规则下协同工作，那么 switchboard 适合你。
@@ -1057,4 +1057,4 @@ Merkle 根、各 Go 包及其导入，以及声明的函数、方法、类型、
 
 ## 许可证
 
-[GNU Affero General Public License v3.0](LICENSE)
+[Apache License 2.0](LICENSE)

@@ -1,5 +1,5 @@
-<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+<!-- Translated from README.md, git blob 00d33491ee72898d7a5ab9ace681e040e388bc52. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
@@ -138,7 +138,7 @@ tmux には、より高機能な `capture-pane` やスクリプティングと�
 | 他の人 | 複数のクライアントが 1 つのサーバーにアタッチできる。ゲストアクセスについての記述はない | switchboard 独自の SSH サーバーを通じた[ゲスト](#ゲスト)。セッションごとに閲覧、送信、アタッチを設定でき、監査ログもある |
 | 通知 | herdr 内で、ターミナルまたはシステム通知として、サウンド付き | ターミナルベル、デスクトップ、ntfy プッシュ、または任意のコマンド |
 | プラットフォーム | Linux、macOS、Windows | Linux、macOS、BSD 系。GNU screen が動く場所ならどこでも |
-| ライセンス | Apache-2.0 | AGPL-3.0 |
+| ライセンス | Apache-2.0 | Apache-2.0 |
 
 エージェントを中心に作られた新しいターミナルワークスペースで、ペインを並べ、多数のエージェントを検出したいなら herdr が向いています。エージェントが手元のマシンやサーバーの screen セッションで動いていて、今後もそうあるべきで、アタッチせずにダイアログに答えたい、権限を絞って他の人を招き入れたい、あるいは自分で決めたルールの下でエージェントを協調させたいなら、switchboard が向いています。詳細は [wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr) にあります。
 
@@ -990,4 +990,4 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## ライセンス
 
-[GNU Affero General Public License v3.0](LICENSE)
+[Apache License 2.0](LICENSE)

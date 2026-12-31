@@ -1,4 +1,4 @@
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
@@ -232,7 +232,7 @@ both reach other machines over ssh. They stand on different foundations:
 | Other people | several clients can attach to one server; guest access is not described | [guests](#guests) through switchboard's own SSH server, with view, send or attach per session, and an audit log |
 | Notifications | inside herdr, in the terminal or as system notifications, with sounds | terminal bell, desktop, ntfy push, or any command |
 | Platforms | Linux, macOS, Windows | Linux, macOS and the BSDs, wherever GNU screen runs |
-| License | Apache-2.0 | AGPL-3.0 |
+| License | Apache-2.0 | Apache-2.0 |
 
 herdr suits you if you want a new terminal workspace built around agents, with panes side by side
 and detection for many agents. switchboard suits you if your agents live in screen sessions, on
@@ -1651,4 +1651,4 @@ See [SECURITY.md](SECURITY.md) for details and for how to report a vulnerability
 
 ## License
 
-[GNU Affero General Public License v3.0](LICENSE)
+[Apache License 2.0](LICENSE)
