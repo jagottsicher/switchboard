@@ -126,7 +126,7 @@ func TestListAgentsShowsOnlyTheTeams(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"You are in session 1.api", "Your teams: ops, shop.", "- 2.web: idle (you may talk)", "- 3.db: waiting (you may see)", "Do you want to proceed?"} {
+	for _, want := range []string{"You are in session 1.api", "Your teams: ops, shop.", "- 2.web: idle (you may talk)", "- 3.db: waiting (you may see)", "Do you want to proceed? (choices: Yes / No)"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("list lacks %q:\n%s", want, out)
 		}

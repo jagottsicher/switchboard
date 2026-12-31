@@ -40,10 +40,11 @@ type Annotations struct {
 	OpenWorldHint   bool   `json:"openWorldHint"`
 }
 
-// Result is what a tool returns: text for the model, and optionally the same as structured data.
+// Result is what a tool returns: text for the model. There is no structured data next to it on
+// purpose: Claude Code then shows the model only that data and drops the text, with all it explains,
+// and proxies that shorten requests replace long strings in JSON by placeholders.
 type Result struct {
-	Text       string
-	Structured any
+	Text string
 }
 
 // ToolError is an error the model should see as the result of the call, so that it can react,
@@ -324,9 +325,6 @@ func (s *Server) call(ctx context.Context, tool Tool, args json.RawMessage) (res
 
 func toolResult(r Result, isError bool) map[string]any {
 	out := map[string]any{"content": []map[string]any{{"type": "text", "text": r.Text}}}
-	if r.Structured != nil && !isError {
-		out["structuredContent"] = r.Structured
-	}
 	if isError {
 		out["isError"] = true
 	}

@@ -79,7 +79,7 @@ func testServer(blocked chan struct{}, cancelled chan struct{}) *Server {
 					if a.Text == "panic" {
 						panic("boom")
 					}
-					return Result{Text: a.Text, Structured: map[string]any{"text": a.Text}}, nil
+					return Result{Text: a.Text}, nil
 				}},
 			{Name: "block", Description: "waits", InputSchema: Schema(nil),
 				Handler: func(ctx context.Context, _ json.RawMessage) (Result, error) {
@@ -142,7 +142,7 @@ func TestToolCalls(t *testing.T) {
 	c.send(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":{"text":"hi\nthere"}}}`)
 	res, _ := c.recv()["result"].(map[string]any)
 	content, _ := res["content"].([]any)
-	if len(content) != 1 || content[0].(map[string]any)["text"] != "hi\nthere" || res["isError"] != nil || res["structuredContent"] == nil {
+	if len(content) != 1 || content[0].(map[string]any)["text"] != "hi\nthere" || res["isError"] != nil || res["structuredContent"] != nil {
 		t.Errorf("echo: %v", res)
 	}
 	c.send(`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"echo","arguments":{"text":"fail"}}}`)
