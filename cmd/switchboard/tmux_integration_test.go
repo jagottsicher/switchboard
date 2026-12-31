@@ -178,11 +178,26 @@ func TestTmuxAttachKeepsOthers(t *testing.T) {
 	if out := must(t, "list"); strings.Count(out, id) != 1 || !strings.Contains(out, "tmux attached") {
 		t.Errorf("list: %s", out)
 	}
-	for _, c := range strings.Split(tmux("list-clients", "-F", "#{client_tty} #{window_name}"), "\n") {
+	detached := false
+	clients := tmux("list-clients", "-F", "#{client_tty} #{window_name}")
+	for _, c := range strings.Split(clients, "\n") {
 		if tty, ok := strings.CutSuffix(c, " one"); ok {
-			tmux("detach-client", "-t", tty)
+			detached = true
+			if out := tmux("detach-client", "-t", tty); out != "" {
+				t.Errorf("detaching %s: %s", tty, out)
+			}
 		}
 	}
+	if !detached {
+		t.Fatalf("no client to detach: %s", clients)
+	}
+	t.Cleanup(func() {
+		if t.Failed() { // It hung twice in CI, and never elsewhere.
+			ps, _ := exec.Command("ps", "-eo", "pid,ppid,stat,args").Output()
+			t.Logf("sessions:\n%s\nclients:\n%s\nprocesses:\n%s", tmux("list-sessions"),
+				tmux("list-clients", "-F", "#{client_tty} #{session_name} #{window_name} #{client_flags}"), ps)
+		}
+	})
 	waitUntil(t, "the view to go", func() bool { return tmux("list-sessions", "-F", "#{session_name}") == "one" })
 }
 

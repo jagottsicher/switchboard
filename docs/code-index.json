@@ -323,8 +323,8 @@
     },
     {
       "path": "cmd/switchboard/tmux_integration_test.go",
-      "size": 10479,
-      "sha256": "6e095064ace5aabe35aa5de2c53a7c56bb7f7e4b52cdd3ba9ed8ea6434125034"
+      "size": 11014,
+      "sha256": "acf7998076122aa7f2ff0526179b81b34e1a1a6e684c7215122484a7a4b96c62"
     },
     {
       "path": "cmd/switchboard/version.go",
@@ -5279,21 +5279,21 @@
       "file": "cmd/switchboard/tmux_integration_test.go",
       "name": "TestTmuxCommandsDoNotMarkTheirPane",
       "kind": "function",
-      "line": 190
+      "line": 205
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/tmux_integration_test.go",
       "name": "TestTmuxPlainLocaleAndLinkedSocket",
       "kind": "function",
-      "line": 211
+      "line": 226
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/tmux_integration_test.go",
       "name": "TestTmuxAgentsInOneWindow",
       "kind": "function",
-      "line": 233
+      "line": 248
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -26373,5 +26373,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "9e5523a2ed361e6fd6c65fca9892cde8f9b890a18d8934caa4fd2d2f532d6f36"
+  "merkle_root": "7eaeb2cd87ad88d642f810b9a5017d623d41150796a5c8a7a9b34cc2c1d2fcf2"
 }
