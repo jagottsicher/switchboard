@@ -148,6 +148,10 @@ func Apply(rec *state.Record, p Payload) {
 			rec.Status = state.StatusIdle
 		}
 	case "Stop", "AfterAgent", "Interrupt":
+		if rec.Status == state.StatusWaiting {
+			// The question is off the table, for example because the user refused.
+			rec.Message, rec.MessageAt = "", now
+		}
 		// WokenBy is left as it is: the overview only shows it while working, and the
 		// synchronous Stop hook races the asynchronous wake hook of the same turn (both start
 		// when the turn ends), so clearing it here could as well undo what the wake just set.
@@ -194,7 +198,9 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 		if window != "" {
 			rec.Window = window
 		}
-		if account := transcriptAccount(p.TranscriptPath); account != "" && rec.Account == "" {
+		if isCodexLog(p.TranscriptPath) {
+			rec.Account = CodexAccount(getenv)
+		} else if account := transcriptAccount(p.TranscriptPath); account != "" && rec.Account == "" {
 			// So that the session shows the limits of its account before its own status
 			// line reports any.
 			rec.Account = account

@@ -427,6 +427,11 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 	if err != nil {
 		return mcp.Result{}, mcp.Errorf("not sent: %v", err)
 	}
+	if s.RunsCodex() && s.Status == state.StatusIdle {
+		// Sending woke it, or tried to.
+		r := t.Store.Reach(s.ID, teams, s.Agent, true)
+		s.Reach = &r
+	}
 	text := fmt.Sprintf("Sent message %s to %s (%s).", m.ID, s.ID, status(s))
 	switch {
 	case s.Status != state.StatusIdle || !teams.Wakes(t.self(), s.ID):
@@ -435,7 +440,7 @@ func (t *Tools) sendMessage(_ context.Context, args json.RawMessage) (mcp.Result
 	case s.Reach != nil && !s.Reach.IgnoredSince.IsZero():
 		text += " It is idle and will be woken, but has not read what it was last woken for. " +
 			"If no answer comes, tell the user."
-	case s.Agent != nil && s.Agent.Account != "" && !s.RunsClaudeCode():
+	case s.Agent != nil && s.Agent.Account != "" && !s.CanWake():
 		text += " It is idle, and reads the message in its next turn."
 	default:
 		text += " It is idle and will be woken to read it."

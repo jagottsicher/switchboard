@@ -1,12 +1,13 @@
 package talk
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"syscall"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Reach tells whether messages get to an idle agent that is woken for them.
@@ -55,18 +56,15 @@ func ago(t time.Time) string {
 	}
 }
 
-// Reach reports on session, whose agent is idle and of a kind that can be woken. Sessions that no
-// team wakes have nothing to report.
-func (s *Store) Reach(session string, teams *Teams) Reach {
+// Reach reports on session, whose agent is idle and of a kind that can be woken; rec is its record,
+// if it has one. Sessions that no team wakes have nothing to report.
+func (s *Store) Reach(session string, teams *Teams, rec *state.Record, codex bool) Reach {
 	if !teams.WakesAny(session) && !s.wakesRemote(session) {
 		return Reach{}
 	}
 	n, newest, _ := s.Unread(session)
 	r := Reach{Unread: n}
-	var st wakeState
-	if data, err := os.ReadFile(filepath.Join(s.boxDir(session), "wake")); err == nil {
-		json.Unmarshal(data, &st)
-	}
+	st := s.wakeState(session)
 	var last time.Time
 	if len(st.Times) > 0 {
 		last = st.Times[len(st.Times)-1]
@@ -78,7 +76,13 @@ func (s *Store) Reach(session string, teams *Teams) Reach {
 		}
 		r.IgnoredSince = last
 	}
-	r.Deaf = awake >= wakeGrace && !s.Paused() && s.noWaiter(session)
+	switch {
+	case s.Paused():
+	case codex:
+		r.Deaf = rec == nil || !codexListens(*rec) || (n > 0 && st.Failed == newest)
+	default:
+		r.Deaf = awake >= wakeGrace && s.noWaiter(session)
+	}
 	return r
 }
 

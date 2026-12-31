@@ -334,6 +334,14 @@ const seenLimit = 1000
 // gets an ID of this machine, so that the clock of the other host cannot keep it from waking the
 // session, and a message delivered twice is dropped. It returns the message as stored.
 func (s *Store) Deliver(o Outgoing) (Message, error) {
+	m, err := s.deliver(o)
+	if err == nil && m.Wake {
+		s.wakeCodex(m.To.Session)
+	}
+	return m, err
+}
+
+func (s *Store) deliver(o Outgoing) (Message, error) {
 	m := o.Message
 	if m.To.Session == "" {
 		return Message{}, errors.New("the message has no receiver")

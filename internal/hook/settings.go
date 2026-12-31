@@ -99,7 +99,8 @@ var (
 		{Name: "PermissionRequest", ToolMatcher: true},
 		{Name: "PostToolUse", ToolMatcher: true},
 		{Name: "Stop"},
-		// Codex cannot be woken while idle; at the end of a turn it is told to read new mail.
+		// At the end of a turn it is told to read new mail. While idle, it is woken without a hook,
+		// see talk/codex.go.
 		{Name: "Stop", Suffix: " remind"},
 		{Name: "Interrupt", Timeout: 3},
 		{Name: "SessionEnd", Timeout: 3},

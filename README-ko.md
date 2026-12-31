@@ -1,5 +1,5 @@
-<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
@@ -217,7 +217,7 @@ screen 세션 안에 있기만 하면 됩니다.
 | 다른 사람 | 여러 클라이언트가 한 서버에 attach할 수 있습니다. 게스트 접근은 설명되어 있지 않습니다 | switchboard 자체 SSH 서버를 통한 [게스트](#게스트). 세션마다 view, send, attach 권한과 감사 로그 |
 | 알림 | herdr 안에서, 터미널에서, 또는 시스템 알림으로, 소리와 함께 | 터미널 벨, 데스크톱, ntfy 푸시, 또는 임의의 명령 |
 | 플랫폼 | Linux, macOS, Windows | Linux, macOS, BSD 계열 등 GNU screen이 실행되는 모든 곳 |
-| 라이선스 | Apache-2.0 | AGPL-3.0 |
+| 라이선스 | Apache-2.0 | Apache-2.0 |
 
 에이전트를 중심으로 만들어진 새로운 터미널 작업 공간에서 pane을 나란히 놓고 많은 에이전트를 감지하고 싶다면
 herdr가 맞습니다. 에이전트가 여러분의 머신이나 서버의 screen 세션에 있고 거기에 계속 머물러야 한다면, 그리고
@@ -754,16 +754,13 @@ uninstall`을 사용하세요. 실행 중인 에이전트는 보통 변경 사�
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | 별도 파일 `~/.copilot/hooks/switchboard.json`(또는 `$COPILOT_HOME` 아래) | 작업 중, 승인 대기, 차례 종료 후 유휴, 종료, 오류 |
 | aider | `switchboard hooks print --agent aider` | `~/.aider.conf.yml`에 직접 추가하는 두 줄 | 입력을 기다릴 때 유휴 |
 
-Codex는 새로 추가되거나 바뀐 훅을 신뢰하기 전까지 아무 말 없이 건너뜁니다. 설치 후 Codex에서 `/hooks`를 열어
-훅을 신뢰해 주세요. `hooks install`이 훅을 바꾼 경우(예: switchboard를 업데이트한 뒤)에도 다시 그렇게 해야
-합니다. Codex는 훅을 `$SHELL -lc`로 실행하므로, 로그인 프로필은 아무것도 출력하지 않아야 하며 빨리 시작되어야
-합니다.
-aider에는 훅이 없고 입력을 기다릴 때 실행하는 명령만 있으므로, switchboard는 aider가 유휴 상태라는 것만 알 수
-있습니다. aider가 작업 중이거나 확인을 요청하는 것은 보지 못합니다. Codex는 사용량 한도도 보고합니다
-([사용량 한도](#사용량-한도) 참고). 화면 감지와 레이블로 대화 상자에 응답하는 기능은 아직 Claude Code에서만
-사용할 수 있습니다. 다른 에이전트에서는 attach하거나 `type`을 사용하세요. Codex, Gemini CLI, Qwen Code,
-GitHub Copilot CLI, aider와의 연동은 각 도구의 문서를 따랐으며, 아직 각각을 실제로 실행한 상태에서 시험해
-보지는 않았습니다.
+Codex는 새로 추가되거나 바뀐 훅을 신뢰하기 전까지 아무 말 없이 건너뜁니다. 설치 후 Codex에서 `/hooks`를 열어 훅을 신뢰해 주세요. `hooks install`이
+훅을 바꾼 경우(예: switchboard를 업데이트한 뒤)에도 다시 그렇게 해야 합니다. Codex는 훅을 `$SHELL -lc`로 실행하므로, 로그인 프로필은 아무것도 출력하지
+않아야 하며 빨리 시작되어야 합니다. aider에는 훅이 없고 입력을 기다릴 때 실행하는 명령만 있으므로, switchboard는 aider가 유휴 상태라는 것만 알 수 있습니다.
+aider가 작업 중이거나 확인을 요청하는 것은 보지 못합니다. Codex는 사용량 한도도 보고합니다 ([사용량 한도](#사용량-한도) 참고). 화면에서 상태를 감지하고 레이블로
+대화 상자에 응답하는 기능은 Claude Code와 Codex에서 동작합니다. 다른 에이전트에서는 attach하거나 `type`을 사용하세요. Codex는 0.155 버전을 실제로
+실행한 상태에서 시험했습니다. Gemini CLI, Qwen Code, GitHub Copilot CLI, aider와의 연동은 각 도구의 문서를 따랐으며, 아직 각각을 실제로
+실행한 상태에서 시험해 보지는 않았습니다.
 
 Claude Code를 통해 다른 모델을 실행하는 에이전트에는 따로 필요한 것이 없습니다. 예를 들어 DeepSeek은
 `ANTHROPIC_BASE_URL`과 `ANTHROPIC_AUTH_TOKEN`을 설정해 Claude Code에서 자사 모델을 실행하는 방법을 문서로
@@ -1120,11 +1117,12 @@ copilot`을 한 번 더 실행해야 합니다.
 
 ### 깨우기
 
-유휴 상태의 에이전트에게 메시지가 도착하면, switchboard는 보낸 쪽을 밝힌 짧은 안내로 그 에이전트를 깨웁니다.
-그러면 에이전트가 도구로 메시지를 읽습니다. Claude Code에서는 에이전트가 프롬프트에서 기다리는 동안 이 방식이
-동작하며, `hooks install`이 설정하고 매 차례가 끝난 뒤 백그라운드에서 기다리는 훅을 통해 이루어집니다. Codex,
-Gemini CLI, Qwen Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없으며, 다음 차례가 끝날 때 새 메일이 있다는 것을 전달받습니다. 깨우기는
-절대 세션에 입력하지 않으므로, 실수로 대화 상자에 응답하는 일은 없습니다.
+유휴 상태의 에이전트에게 메시지가 도착하면, switchboard는 보낸 쪽을 밝힌 짧은 안내로 그 에이전트를 깨웁니다. 그러면 에이전트가 도구로 메시지를 읽습니다. Claude
+Code에서는 에이전트가 프롬프트에서 기다리는 동안 이 방식이 동작하며, `hooks install`이 설정하고 매 차례가 끝난 뒤 백그라운드에서 기다리는 훅을 통해 이루어집니다.
+Codex는 보낸 쪽이 `codex queue`로 깨우며, Codex 0.149 이상이 필요합니다. Codex에서는 이 안내가 사용자의 입력으로 표시되므로 보낸 쪽의 이름만
+담습니다. Esc로 Codex를 중단한 뒤, 그리고 시작하거나 재개한 뒤 첫 프롬프트 전에는 사용자가 프롬프트를 보낼 때까지 안내를 받지 않습니다. Gemini CLI, Qwen
+Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없으며, 다음 차례가 끝날 때 새 메일이 있다는 것을 전달받습니다. 깨우기는 절대 세션에 입력하지 않으므로,
+실수로 대화 상자에 응답하는 일은 없습니다.
 
 에이전트는 시작할 때부터 메시지를 기다리며, 유휴 상태에서는 최대 14일 동안 기다립니다. 에이전트 훅이
 없거나 0.21.3보다 오래된 경우처럼 기다리는 것이 없으면, 해당 보기의 제목에 "cannot be woken"이 표시되고
@@ -1444,9 +1442,9 @@ keep_days = 30     # days a room keeps messages; this is the default
   그 밖의 에이전트에서 옵니다. Gemini CLI, Qwen Code, GitHub Copilot CLI,
   aider는 이를 다른 프로그램에 제공하지 않습니다. 값은 해당 계정의
   어느 세션이든 마지막 요청 시점만큼 최신입니다.
-- 화면에서 읽는 상태와 대화 상자 응답은 아직 Claude Code만 지원합니다. Codex, Gemini CLI,
-  Qwen Code, GitHub Copilot CLI는 훅으로, aider는
-  알림 명령으로, 그 밖의 에이전트나 스크립트는 `switchboard notify`로 보고합니다.
+- 화면에서 읽는 상태와 대화 상자 응답은 Claude Code와 Codex를 지원합니다. Gemini CLI, Qwen Code, GitHub Copilot CLI는 훅으로,
+  aider는 알림 명령으로, 그 밖의 에이전트나 스크립트는 `switchboard notify`로 보고합니다. Codex가 디렉터리를 신뢰해도 되는지 묻는 질문에는 직접 답해야
+  합니다.
 - 훅이 없으면 switchboard는 세션의 어느 창에서 에이전트가 실행되는지 모르므로
   창 0을 읽습니다.
 - 대화 상자의 선택지는 대화 상자마다 다릅니다. "No"는 파일을 만들 때는 3번이지만 셸 명령에서는
@@ -1470,9 +1468,8 @@ keep_days = 30     # days a room keeps messages; this is the default
   버전을 통한 attach는 그곳에서 감지되지 않습니다.
 - 게스트가 점프 호스트나 터널을 통해 들어오면, 게스트 로그에는 게스트의 주소가 아니라 점프 호스트나 터널의
   주소가 표시됩니다.
-- 깨우기는 Claude Code에서 유휴 상태일 때만 동작합니다.
-  Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI는 다음 차례가 끝날 때 새 메일 소식을 들으며, 이들의 설정은 문서를 따랐을 뿐 실제로 실행한
-  상태에서 시험해 보지는 않았습니다.
+- 유휴 상태에서 깨우는 것은 Claude Code와 Codex에서만 동작합니다. Gemini CLI, Qwen Code, GitHub Copilot CLI는 다음 차례가 끝날 때
+  새 메일 소식을 들으며, 이들의 설정은 문서를 따랐을 뿐 실제로 실행한 상태에서 시험해 보지는 않았습니다.
 - 유휴 에이전트는 14일 동안 메일을 기다립니다. 그 이후에는 메시지가 에이전트의 다음 차례까지 기다립니다.
   Claude Code가 백그라운드로 옮긴 에이전트는 screen 세션과 분리되어 그곳에서는 연락이 닿지 않습니다.
 - `host install`은 `uname -sm`을 플랫폼에 대응시킵니다. 64비트 ARM의 NetBSD는 `evbarm`을, ARMv7의 FreeBSD는
@@ -1533,4 +1530,4 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## 라이선스
 
-[GNU Affero General Public License v3.0](LICENSE)
+[Apache License 2.0](LICENSE)

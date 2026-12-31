@@ -21,21 +21,21 @@ func TestReach(t *testing.T) {
 		return log[0]
 	}
 
-	if r := s.Reach("2.web", teams); !r.Deaf || r.String() != "" {
+	if r := s.Reach("2.web", teams, nil, false); !r.Deaf || r.String() != "" {
 		t.Errorf("without a waiter: %+v %q", r, r)
 	}
-	if r := s.Reach("2.web", &Teams{}); r != (Reach{}) {
+	if r := s.Reach("2.web", &Teams{}, nil, false); r != (Reach{}) {
 		t.Errorf("outside all teams: %+v", r)
 	}
 
 	// Waiters of older versions take no lock: until they end, nobody knows.
 	s.claimWaiter("2.web", "old")
-	if s.Reach("2.web", teams).Deaf {
+	if s.Reach("2.web", teams, nil, false).Deaf {
 		t.Error("deaf although an old waiter may run")
 	}
 	past := time.Now().Add(-oldWaitFor - time.Minute)
 	os.Chtimes(s.waiterPath("2.web"), past, past)
-	if !s.Reach("2.web", teams).Deaf {
+	if !s.Reach("2.web", teams, nil, false).Deaf {
 		t.Error("an old waiter counts beyond its time")
 	}
 
@@ -55,7 +55,7 @@ func TestReach(t *testing.T) {
 	// A newer one takes over: somebody waits all the time, and the log stays quiet.
 	second := start()
 	<-first
-	if s.Reach("2.web", teams).Deaf {
+	if s.Reach("2.web", teams, nil, false).Deaf {
 		t.Error("deaf although the second waiter runs")
 	}
 	if log, _ := s.Log(1, ""); len(log) != 0 {
@@ -67,22 +67,22 @@ func TestReach(t *testing.T) {
 		t.Fatalf("the waiter returned %d", r)
 	}
 	// The agent gets some time to read, then the wake counts as ignored.
-	if r := s.Reach("2.web", teams); r != (Reach{Unread: 1}) {
+	if r := s.Reach("2.web", teams, nil, false); r != (Reach{Unread: 1}) {
 		t.Errorf("just woken: %+v", r)
 	}
 	oNow := now
 	t.Cleanup(func() { now = oNow })
 	now = func() time.Time { return oNow().Add(3 * time.Hour) }
-	r := s.Reach("2.web", teams)
+	r := s.Reach("2.web", teams, nil, false)
 	if !r.Deaf || r.IgnoredSince.IsZero() || r.String() != "1 unread, woken 3h ago without reading; needs a prompt" {
 		t.Errorf("woken without reading: %+v %q", r, r)
 	}
 	now = func() time.Time { return oNow().Add(30 * time.Second) }
-	if r := s.Reach("2.web", teams); r != (Reach{Unread: 1}) {
+	if r := s.Reach("2.web", teams, nil, false); r != (Reach{Unread: 1}) {
 		t.Errorf("woken 30 seconds ago: %+v", r)
 	}
 	s.Send(teams, "1.api", "web", "still there?", SendOptions{})
-	if r := s.Reach("2.web", teams); r.String() != "2 unread, cannot be woken; needs a prompt" {
+	if r := s.Reach("2.web", teams, nil, false); r.String() != "2 unread, cannot be woken; needs a prompt" {
 		t.Errorf("new mail for a deaf agent: %q", r)
 	}
 	now = oNow

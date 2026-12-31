@@ -49,8 +49,15 @@ func (i Info) IsAgent() bool {
 	return (i.Agent != nil && i.Agent.Agent) || i.Detected != nil
 }
 
-// RunsClaudeCode reports whether the agent is known to be Claude Code, the only one that can be
-// woken while it is idle.
+// RunsCodex reports whether the agent is known to be Codex.
+func (i Info) RunsCodex() bool {
+	return (i.Detected != nil && i.Detected.IsCodex()) || (i.Agent != nil && talk.RunsCodex(*i.Agent))
+}
+
+// CanWake reports whether the agent is of a kind that can be woken while it is idle.
+func (i Info) CanWake() bool { return i.RunsClaudeCode() || i.RunsCodex() }
+
+// RunsClaudeCode reports whether the agent is known to be Claude Code.
 func (i Info) RunsClaudeCode() bool {
 	return (i.Detected != nil && i.Detected.IsClaudeCode()) ||
 		(i.Agent != nil && strings.HasPrefix(i.Agent.Account, "claude:"))
@@ -61,10 +68,10 @@ func AddReach(infos []Info, store *talk.Store, teams *talk.Teams) {
 	for i := range infos {
 		s := &infos[i]
 		// Right after a turn, its waiter is still starting.
-		if s.Status != state.StatusIdle || !s.RunsClaudeCode() || (s.Agent != nil && now().Sub(s.Agent.UpdatedAt) < hookGrace) {
+		if s.Status != state.StatusIdle || !s.CanWake() || (s.Agent != nil && now().Sub(s.Agent.UpdatedAt) < hookGrace) {
 			continue
 		}
-		if r := store.Reach(s.ID, teams); r != (talk.Reach{}) {
+		if r := store.Reach(s.ID, teams, s.Agent, s.RunsCodex()); r != (talk.Reach{}) {
 			s.Reach = &r
 		}
 	}

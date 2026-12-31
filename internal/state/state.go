@@ -723,7 +723,7 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) error {
 		}
 	}
 	for session, rec := range recs {
-		if keys[SessionKey(s.dir, session)] || (!before.IsZero() && !rec.UpdatedAt.Before(before)) {
+		if keys[SessionKey(s.dir, session)] || (!before.IsZero() && !rec.UpdatedAt.Before(before)) || SessionRuns(session) {
 			continue
 		}
 		if err := s.prune(session, before); err != nil {
