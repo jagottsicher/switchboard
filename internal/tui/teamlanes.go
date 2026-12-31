@@ -102,7 +102,7 @@ func groupByTeam(infos []sessions.Info, t *talk.Teams) []sessions.Info {
 // laneGlyph is one colored box-drawing character, or a single dot for a team with only one
 // visible member, that buildLanes places in a row's lane column.
 type laneGlyph struct {
-	color lipgloss.AdaptiveColor
+	color lipgloss.Color
 	glyph string
 }
 
