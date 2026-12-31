@@ -60,7 +60,7 @@ func MarkAgent(id, dir, command string) error {
 		if r.Cwd == "" {
 			r.Cwd = dir
 		}
-		r.Command = command
+		r.Command, r.CommandPID = command, 0
 	})
 	return err
 }
@@ -215,18 +215,9 @@ func startAgent(dir, command string, size Size) (screen.Session, error) {
 // after the directory and the program.
 func startAgentNamed(base, dir, command string, size Size) (screen.Session, error) {
 	command = AgentCommand(command)
-	shell := UserShell()
-	proxy, line := ProxiedURL(command)
-	run := []string{shell, "-lc", line}
-	if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
-		// csh and tcsh accept -l only as their only option.
-		run[1] = "-c"
-	}
-	if proxy != "" {
-		var err error
-		if run, err = ProxiedCommand(proxy, run); err != nil {
-			return screen.Session{}, err
-		}
+	run, err := agentRun(command)
+	if err != nil {
+		return screen.Session{}, err
 	}
 	s, dir, err := startSession(dir, base, commandKind(command), size, func(shell string) []string {
 		return AskOnExit(run, shell)
@@ -238,6 +229,22 @@ func startAgentNamed(base, dir, command string, size Size) (screen.Session, erro
 		state.LogError("", "marking "+s.ID+" as an agent: "+err.Error())
 	}
 	return s, nil
+}
+
+// agentRun returns what runs the command line of an agent: the login shell, behind the relay to its
+// proxy if it uses one that asks for a token.
+func agentRun(command string) ([]string, error) {
+	shell := UserShell()
+	proxy, line := ProxiedURL(command)
+	run := []string{shell, "-lc", line}
+	if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
+		// csh and tcsh accept -l only as their only option.
+		run[1] = "-c"
+	}
+	if proxy != "" {
+		return ProxiedCommand(proxy, run)
+	}
+	return run, nil
 }
 
 // startShell starts an interactive login shell in a new detached session in dir on this machine,

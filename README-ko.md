@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -471,6 +471,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면, 일부러 이동해 선택한 세션의 호스트에서 시작됩니다. 그렇게 선택한 세션이 없으면 로컬에서 시작됩니다(예: 재시작 직후 복원된 원격 세션만 목록에 있을 때). `tab`은 디렉터리를 자동 완성합니다 |
 | `N` | 에이전트 없이 로그인 셸로 새 screen 세션을 `n`과 같은 방식으로 시작합니다 |
 | `R` | 호스트가 재시작되기 전에 실행되던 세션을 `y`로 확인한 뒤 다시 시작합니다. `f`는 대신 그 세션들을 잊습니다([재시작 후 복원](#재시작-후-복원) 참고) |
+| `x` | 확인을 거쳐 선택한 에이전트를 같은 세션에서 다시 시작하고 같은 대화를 이어 갑니다. `y` 대신 `a`를 누르면 호스트의 모든 대기 중 에이전트를 다시 시작합니다 |
 | `1`–`9` | 대기 중인 에이전트의 대화 상자에 해당 선택지로 응답합니다. `y`로 레이블을 확인하거나 `t`로 텍스트를 덧붙입니다 |
 | `/` | 세션 이름, 상태, 디렉터리, 메시지로 필터링. `esc`는 필터를 지웁니다 |
 | `a` | 에이전트만 또는 모든 세션 표시 |
@@ -657,6 +658,7 @@ switchboard attach SESSION                      # screen -x; detach again with C
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
+switchboard restart [SESSION...] [--all] [-n]   # start agents again in their sessions
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -872,6 +874,25 @@ switchboard restore --forget           # forget them instead
 개요 화면이나 `new`로 시작한 에이전트는 환경 변수를 포함해 시작할 때와 정확히 같은 명령줄로 다시 시작됩니다.
 다른 방식으로 시작한 세션의 경우 switchboard는 프로세스의 명령줄만 볼 수 있으며, 명령 앞에 설정한 변수는 그
 일부가 아닙니다.
+
+### 에이전트 다시 시작
+
+에이전트나 switchboard를 업데이트해도 실행 중인 에이전트는 이전 버전을 계속 씁니다. 개요의 `x`와 `switchboard restart`는 그 자리에서 다시
+시작합니다:
+
+```sh
+switchboard restart api-claude       # ends the agent and starts it again, after asking
+switchboard restart --all -n         # show for every agent how it would be started
+switchboard restart --all            # every idle agent of this machine, one after the other
+switchboard restart --on agents      # every idle agent of a configured host
+```
+
+에이전트는 세션, 팀, 메시지를 유지하고 현재 대화를 이어 갑니다. 직접 시작한 경우에도 시작할 때의 인수, 환경 변수, 프록시, 디렉터리를 그대로 받으며, Claude Code는
+표시된 권한 모드도 유지합니다. 모델이나 Codex의 권한처럼 에이전트 안에서만 설정한 것은 기본값으로 돌아갈 수 있습니다.
+
+작업 중이거나, 답을 기다리거나, 백그라운드에서 무언가를 실행하거나, 입력 줄에 보내지 않은 텍스트가 있는 에이전트는 건드리지 않습니다. `--force`를 쓰면 이들도 다시
+시작합니다. switchboard를 호출한 에이전트, 대화를 알 수 없는 에이전트, 셸 없이 실행되어 세션이 닫힐 에이전트는 다시 시작하지 않습니다. macOS와 BSD에서는
+switchboard가 시작한 에이전트만 가능합니다. 나머지가 어떻게 시작되었는지 시스템이 알려 주지 않기 때문입니다.
 
 ## 알림
 

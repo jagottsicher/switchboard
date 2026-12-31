@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -330,6 +330,7 @@ switchboard                                              # open the overview
 | `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、意図的に移動したセッションのホストで起動する。意図的に選んだセッションがなければローカルで起動する(たとえば再起動直後、復元されたリモートセッションしか一覧にない場合)。`tab` でディレクトリを補完 |
 | `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しい screen セッションを起動 |
 | `R` | ホストの再起動前に動いていたセッションを、`y` で確認した後に再び起動。`f` なら代わりにそれらを忘れる([再起動後の復元](#再起動後の復元)を参照) |
+| `x` | 確認のうえ、選択したエージェントをそのセッションで再起動し、同じ会話を続けます。`y` の代わりに `a` を押すと、そのホストの待機中のエージェントすべてが対象です |
 | `1`–`9` | 待機中エージェントのダイアログにその選択肢で回答。`y` でラベルを確認するか、`t` でテキストを添える |
 | `/` | セッション名、ステータス、ディレクトリ、メッセージで絞り込み。`esc` で絞り込みを解除 |
 | `a` | エージェントのみ、またはすべてのセッションを表示 |
@@ -438,6 +439,7 @@ switchboard attach SESSION                      # screen -x; detach again with C
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
+switchboard restart [SESSION...] [--all] [-n]   # start agents again in their sessions
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -583,6 +585,21 @@ switchboard restore --forget           # forget them instead
 - その他のセッションはログインシェルを得て、そこで動いていたコマンドが Enter 付きで入力されます。これにより、コマンドは以前と同じように動き、終了してもシェルが残ります。シェルだけが動いていたセッションはシェルを得ます。元のディレクトリがなくなっている場合、セッションはホームディレクトリで起動し、コマンドは Enter なしで入力されるので、先に確認できます。macOS のように `/proc` がない環境でも同様です。`ps` はコマンドの引数を引用符なしで表示するため、その行は実際に動いていたものと異なる可能性があります。
 
 オーバービューから、または `new` で起動したエージェントは、環境変数を含め、起動時とまったく同じコマンドラインで再起動されます。それ以外の方法で起動したセッションについては、switchboard にはプロセスのコマンドラインしか見えません。コマンドの前で設定した変数はそれに含まれません。
+
+### エージェントの再起動
+
+エージェントや switchboard を更新しても、実行中のエージェントは古いバージョンのままです。一覧の `x` と `switchboard restart` は、その場で再起動します：
+
+```sh
+switchboard restart api-claude       # ends the agent and starts it again, after asking
+switchboard restart --all -n         # show for every agent how it would be started
+switchboard restart --all            # every idle agent of this machine, one after the other
+switchboard restart --on agents      # every idle agent of a configured host
+```
+
+エージェントのセッション、チーム、メッセージはそのまま残り、現在の会話が続きます。引数、環境変数、プロキシ、ディレクトリは起動時と同じで、手動で起動した場合も同様です。Claude Code は表示中の権限モードも引き継ぎます。モデルや Codex の権限など、エージェント内でだけ設定したものは既定値に戻ることがあります。
+
+作業中、回答待ち、バックグラウンドで何かを実行中、または入力行に未送信のテキストがあるエージェントには触れません。`--force` を付けるとそれらも再起動します。switchboard を呼び出したエージェント自身、会話がわからないエージェント、シェルなしで動いているエージェント（セッションが閉じてしまうため）は再起動しません。macOS と BSD では、switchboard が起動したエージェントだけが対象です。ほかのエージェントがどう起動されたかをシステムから取得できないためです。
 
 ## 通知
 

@@ -45,6 +45,8 @@ type Entry struct {
 	AgentSession string `json:"agent_session,omitempty"`
 	// Windows is the number of windows of the session. Only the main window is restored.
 	Windows int `json:"windows,omitempty"`
+	// PID is the process of Command, where the processes could be read.
+	PID int `json:"pid,omitempty"`
 	// Seen is when the session was last seen running.
 	Seen time.Time `json:"seen"`
 }
@@ -249,7 +251,7 @@ func withAgent(e *Entry, i sessions.Info) {
 	// were set up, is known by its program.
 	rec := i.Agent
 	exited := i.Status == state.StatusExited || (rec != nil && rec.Status == state.StatusExited)
-	e.Agent = (i.IsAgent() && !exited) || agentPrograms[commandProgram(e.Command)]
+	e.Agent = (i.IsAgent() && !exited) || startsAgent(e.Command)
 	if rec == nil || !rec.Agent || exited {
 		return
 	}
@@ -259,8 +261,10 @@ func withAgent(e *Entry, i sessions.Info) {
 	if rec.Cwd != "" {
 		e.Dir = rec.Cwd
 	}
-	if rec.Command != "" {
-		e.Command, e.Shell = rec.Command, false
+	// What switchboard started may have ended since, and the user started the agent again in the
+	// shell that was left, with other options or through another proxy. Then what runs counts.
+	if rec.Command != "" && (!e.Shell || e.Command == "" || (rec.CommandPID != 0 && rec.CommandPID == e.PID)) {
+		e.Command, e.Shell, e.Unquoted = rec.Command, false, false
 	}
 }
 

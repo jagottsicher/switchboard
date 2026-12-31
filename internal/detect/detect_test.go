@@ -276,3 +276,22 @@ func TestCodexFixtures(t *testing.T) {
 		}
 	}
 }
+
+func TestModeAndSuggestion(t *testing.T) {
+	r, _ := Detect([]string{"────", "❯\u00a0plan mode on", "────", "  ⏵⏵ auto mode on (shift+tab to cycle)"})
+	if r.Mode != "auto" {
+		t.Errorf("mode %q", r.Mode)
+	}
+	for line, want := range map[string]bool{
+		"❯\u00a0\x1b[0m\x1b[2mcommit this\x1b[0m":            true,
+		"❯\u00a0\x1b[2mcommit this\x1b[0m":                   true,
+		"❯\u00a0commit this":                                 false,
+		"❯\u00a0\x1b[38;5;2mcommit this\x1b[0m":              false,
+		"❯\u00a0typed \x1b[2mand completed\x1b[0m":           false,
+		"❯\u00a0\x1b[0m\x1b[2mfaint\x1b[0m and typed\x1b[0m": false,
+	} {
+		if got := Suggested([]string{"❯\u00a0\x1b[2mold\x1b[0m", line, "  footer"}); got != want {
+			t.Errorf("Suggested(%q) = %v", line, got)
+		}
+	}
+}

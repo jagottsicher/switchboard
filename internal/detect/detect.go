@@ -25,6 +25,9 @@ type Result struct {
 	Options  []string `json:"options,omitempty"`
 	// Draft is text that stands unsent in the input line of an idle agent.
 	Draft string `json:"draft,omitempty"`
+	// Mode is the permission mode an idle Claude Code shows, as its option --permission-mode
+	// takes it.
+	Mode string `json:"mode,omitempty"`
 }
 
 // Detect looks at the visible lines of a screen and reports the state of a known agent. It
