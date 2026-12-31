@@ -4328,7 +4328,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/teamcolor.Badge -->
 <g id="node316" class="node">
 <title>github.com/jagottsicher/switchboard/internal/teamcolor.Badge</title>
-<g id="a_node316"><a xlink:title="github.com/jagottsicher/switchboard/internal/teamcolor.Badge | defined in teamcolor.go:69">
+<g id="a_node316"><a xlink:title="github.com/jagottsicher/switchboard/internal/teamcolor.Badge | defined in teamcolor.go:68">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M18413.7663,-176.2C18413.7663,-176.2 18378.2337,-176.2 18378.2337,-176.2 18372.2337,-176.2 18366.2337,-170.2 18366.2337,-164.2 18366.2337,-164.2 18366.2337,-152.2 18366.2337,-152.2 18366.2337,-146.2 18372.2337,-140.2 18378.2337,-140.2 18378.2337,-140.2 18413.7663,-140.2 18413.7663,-140.2 18419.7663,-140.2 18425.7663,-146.2 18425.7663,-152.2 18425.7663,-152.2 18425.7663,-164.2 18425.7663,-164.2 18425.7663,-170.2 18419.7663,-176.2 18413.7663,-176.2"/>
 <text text-anchor="middle" x="18396" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Badge</text>
 </a>
@@ -4346,7 +4346,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/teamcolor.Colors -->
 <g id="node317" class="node">
 <title>github.com/jagottsicher/switchboard/internal/teamcolor.Colors</title>
-<g id="a_node317"><a xlink:title="github.com/jagottsicher/switchboard/internal/teamcolor.Colors | defined in teamcolor.go:52">
+<g id="a_node317"><a xlink:title="github.com/jagottsicher/switchboard/internal/teamcolor.Colors | defined in teamcolor.go:51">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M18500.8333,-176.2C18500.8333,-176.2 18463.1667,-176.2 18463.1667,-176.2 18457.1667,-176.2 18451.1667,-170.2 18451.1667,-164.2 18451.1667,-164.2 18451.1667,-152.2 18451.1667,-152.2 18451.1667,-146.2 18457.1667,-140.2 18463.1667,-140.2 18463.1667,-140.2 18500.8333,-140.2 18500.8333,-140.2 18506.8333,-140.2 18512.8333,-146.2 18512.8333,-152.2 18512.8333,-152.2 18512.8333,-164.2 18512.8333,-164.2 18512.8333,-170.2 18506.8333,-176.2 18500.8333,-176.2"/>
 <text text-anchor="middle" x="18482" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Colors</text>
 </a>

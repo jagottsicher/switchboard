@@ -11,10 +11,9 @@ import (
 	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
-// palette are the colors of the teams, the same on dark and on light terminals. They are always
-// used as a background: white text on them has a contrast of at least 4.5, which leaves no room
-// for light colors such as yellow, and a filled cell shows them well where a thin line in the same
-// color would vanish on a dark terminal.
+// palette are the colors of the teams, the same on dark and on light terminals. White text on them
+// has a contrast of at least 4.5, which leaves no room for light colors such as yellow. As lines on
+// the background of the terminal, they have a contrast of about 2 or more.
 //
 // All of them have a name of their own and are as far apart as that allows. The first six are the
 // easiest to tell apart, also with a red-green color deficiency, with which some of the others look
@@ -44,7 +43,7 @@ var palette = []lipgloss.Color{
 	"#875F87", // mauve
 }
 
-// text is the color of everything that is written or drawn on a team color.
+// text is the color of everything that is written on a team color.
 const text = lipgloss.Color("#FFFFFF")
 
 // Colors maps every team of t to its color, see talk.Teams.Colors. It covers every team, not only
@@ -60,9 +59,9 @@ func Colors(t *talk.Teams) map[string]lipgloss.Color {
 	return colors
 }
 
-// Lane renders a box-drawing glyph for a team's lane as a cell filled with color c.
+// Lane renders a box-drawing glyph for a team's lane in color c.
 func Lane(c lipgloss.Color, glyph string) string {
-	return lipgloss.NewStyle().Background(c).Foreground(text).Render(glyph)
+	return lipgloss.NewStyle().Foreground(c).Render(glyph)
 }
 
 // Badge renders name on a background of color c, for switchboard team's listing.

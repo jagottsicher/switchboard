@@ -26,8 +26,11 @@ const (
 	peekDelay = 150 * time.Millisecond
 )
 
-// now is the clock; swappable for tests.
-var now = time.Now
+// now is the clock, and tick sends a message later; swappable for tests.
+var (
+	now  = time.Now
+	tick = tea.Tick
+)
 
 // ringBell rings the terminal bell. It is a single byte, written in one call, so it cannot end up
 // inside a frame of the view. Swappable for tests.

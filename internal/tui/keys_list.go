@@ -113,7 +113,7 @@ func (m *Model) selectionChanged(before string) tea.Cmd {
 		return chatCmd
 	}
 	seq := m.peek.seq
-	return tea.Batch(tea.Tick(peekDelay, func(time.Time) tea.Msg { return peekStartMsg{seq: seq} }), chatCmd)
+	return tea.Batch(tick(peekDelay, func(time.Time) tea.Msg { return peekStartMsg{seq: seq} }), chatCmd)
 }
 
 // startPeek reads the selected session now.
