@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -636,6 +636,8 @@ switchboard restart --on agents      # every idle agent of a configured host
 智能体保留其会话、团队和消息，并继续当前对话。它会得到启动时的参数、环境变量、代理和目录，即使是你手动启动的也一样；Claude Code 还会保留当前显示的权限模式。只在智能体内部设置的内容，例如模型或 Codex 的权限，可能会恢复为默认值。
 
 正在工作、等待回答、在后台运行任务或输入行中有未发送文本的智能体不会被触动；`--force` 会连同它们一起重启。switchboard 从不重启调用它的那个智能体、对话未知的智能体，以及不在 shell 中运行的智能体，因为其会话会随之关闭。在 macOS 和 BSD 上，只能重启由 switchboard 启动的智能体：系统不提供其他智能体的启动方式。
+
+如果你把 Claude Code 的对话转到了后台，会话中的智能体仍保留着较早的状态。只要后台任务还在运行，即使使用 `--force` 也不会重启它；用显示的 `claude stop` 命令结束该任务后，重启会继续较新的对话。
 
 ## 通知
 

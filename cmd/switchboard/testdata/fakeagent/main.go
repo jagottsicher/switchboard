@@ -25,6 +25,16 @@ func main() {
 	os.MkdirAll(dir, 0o700)
 	file := filepath.Join(dir, fmt.Sprintf("%d.json", os.Getpid()))
 	os.WriteFile(file, fmt.Appendf(nil, `{"pid":%d,"sessionId":%q}`, os.Getpid(), id), 0o600)
+	// Like the real one, it keeps a conversation only once something was said in it.
+	transcript := filepath.Join(os.Getenv("CLAUDE_CONFIG_DIR"), "projects", "x", id+".jsonl")
+	os.MkdirAll(filepath.Dir(transcript), 0o700)
+	if os.Getenv("FAKE_UNUSED") == "" {
+		os.WriteFile(transcript, nil, 0o600)
+	}
+	if _, err := os.Stat(transcript); err != nil && slices.Contains(os.Args, "--resume") {
+		fmt.Println("No conversation found with session ID:", id)
+		os.Exit(1)
+	}
 	wd, _ := os.Getwd()
 	if f, err := os.OpenFile(os.Getenv("FAKE_LOG"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
 		fmt.Fprintf(f, "%s|%s|%s\n", strings.Join(os.Args[1:], " "), os.Getenv("FAKE_MARK"), wd)

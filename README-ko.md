@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -896,6 +896,10 @@ switchboard restart --on agents      # every idle agent of a configured host
 작업 중이거나, 답을 기다리거나, 백그라운드에서 무언가를 실행하거나, 입력 줄에 보내지 않은 텍스트가 있는 에이전트는 건드리지 않습니다. `--force`를 쓰면 이들도 다시
 시작합니다. switchboard를 호출한 에이전트, 대화를 알 수 없는 에이전트, 셸 없이 실행되어 세션이 닫힐 에이전트는 다시 시작하지 않습니다. macOS와 BSD에서는
 switchboard가 시작한 에이전트만 가능합니다. 나머지가 어떻게 시작되었는지 시스템이 알려 주지 않기 때문입니다.
+
+Claude Code의 대화를 백그라운드로 보냈다면 세션의 에이전트에는 아직 그 대화의 이전 상태가 남아 있습니다.
+백그라운드 작업이 실행되는 동안에는 `--force`를 붙여도 다시 시작하지 않습니다. 표시되는 `claude stop`
+명령으로 작업을 끝내면 다시 시작할 때 더 최근의 대화를 이어 갑니다.
 
 ## 알림
 

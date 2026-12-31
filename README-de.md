@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1051,6 +1051,11 @@ neu gestartet wird der Agent, aus dem switchboard aufgerufen wurde, einer mit un
 und einer, der ohne Shell läuft, weil sich seine Session schließen würde. Auf macOS und den BSDs
 geht das nur mit Agenten, die switchboard gestartet hat: Das System verrät nicht, wie die anderen
 gestartet wurden.
+
+Hast du das Gespräch von Claude Code in den Hintergrund geschickt, hat der Agent in der Session noch
+dessen älteren Stand. Solange der Hintergrundauftrag läuft, bleibt er unberührt, auch mit `--force`.
+Beende den Auftrag mit dem angezeigten Befehl `claude stop`, dann setzt der Neustart das neuere
+Gespräch fort.
 
 ## Benachrichtigungen
 

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1061,6 +1061,11 @@ switchboard ne redémarre jamais l'agent depuis lequel il est appelé, un agent 
 la conversation, ni un agent lancé sans shell, car sa session se fermerait. Sous macOS et les BSD,
 cela ne marche qu'avec les agents lancés par switchboard : le système ne dit pas comment les autres
 ont été lancés.
+
+Si vous avez envoyé la conversation de Claude Code en arrière-plan, l'agent de la session en a encore
+l'état antérieur. Il n'est pas touché tant que la tâche d'arrière-plan tourne, même avec `--force` ;
+terminez-la avec la commande `claude stop` affichée, et le redémarrage poursuit la conversation la plus
+récente.
 
 ## Notifications
 

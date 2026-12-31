@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1032,6 +1032,10 @@ enviar en la línea de entrada no se tocan; `--force` los reinicia también. swi
 reinicia el agente desde el que se llama, uno cuya conversación no conoce ni uno que se ejecuta sin
 shell, porque su sesión se cerraría. En macOS y los BSD solo funciona con agentes que inició
 switchboard: el sistema no revela cómo se iniciaron los demás.
+
+Si enviaste la conversación de Claude Code al segundo plano, el agente de la sesión aún tiene su estado
+anterior. No se toca mientras se ejecuta la tarea en segundo plano, tampoco con `--force`; termínala
+con el comando `claude stop` que se muestra y el reinicio continuará la conversación más reciente.
 
 ## Notificaciones
 
