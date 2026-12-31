@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/tmux"
 )
@@ -30,6 +31,9 @@ type StartOptions struct {
 	Places []string `json:"places,omitempty"`
 	// Agents are the installed agents that switchboard knows how to start.
 	Agents []AgentStart `json:"agents,omitempty"`
+	// ProxiesCodex tells that the host sends the requests of Codex to the address in OPENAI_BASE_URL,
+	// which Codex itself ignores without a word.
+	ProxiesCodex bool `json:"proxies_codex,omitempty"`
 }
 
 // AgentStart is an agent that is installed on a host.
@@ -141,6 +145,27 @@ var findIn = func(dirs []string, name string) string {
 	return ""
 }
 
+// offersNoDaemon reports whether the Codex at file knows the option noDaemon.
+func offersNoDaemon(file string, dirs []string) bool {
+	return strings.Contains(probe(append([]string{filepath.Dir(file)}, dirs...), file, "--help"), noDaemon)
+}
+
+// codexKnowsNoDaemon is offersNoDaemon for the Codex that word, a name or a path, starts.
+func codexKnowsNoDaemon(word string) bool {
+	dirs := slices.Concat(filepath.SplitList(os.Getenv("PATH")), toolDirs())
+	if !strings.Contains(word, "/") {
+		dir := findIn(dirs, word)
+		if dir == "" {
+			return false
+		}
+		word = filepath.Join(dir, word)
+	}
+	if home, err := expandHome(word); err == nil {
+		word = home
+	}
+	return filepath.IsAbs(word) && offersNoDaemon(word, dirs)
+}
+
 // systemDirs are in the $PATH of every shell.
 var systemDirs = []string{"/usr/bin", "/bin", "/usr/local/bin"}
 
@@ -151,7 +176,7 @@ var interpreter = regexp.MustCompile(`^#!\s*/\S*/env\s+(?:-S\s+)?([A-Za-z0-9._+-
 // extraPath returns the directories of the program that command starts, and of its interpreter, that a
 // login shell may not have in its $PATH: those that only this process has, and those of toolDirs.
 func extraPath(command string) []string {
-	name := programWord(command)
+	name := config.ProgramWord(command)
 	if name == "" || strings.ContainsAny(name, `'"$\~`) {
 		return nil
 	}
@@ -190,7 +215,7 @@ func extraPath(command string) []string {
 
 // startOptions looks for what this machine can start.
 func startOptions() StartOptions {
-	o := StartOptions{In: InScreen}
+	o := StartOptions{In: InScreen, ProxiesCodex: true}
 	if startInTmux() {
 		o.In = InTmux
 	}
@@ -206,7 +231,7 @@ func startOptions() StartOptions {
 		if dir == "" {
 			continue
 		}
-		if a.Program == "codex" && strings.Contains(probe(append([]string{dir}, dirs...), filepath.Join(dir, a.Program), "--help"), noDaemon) {
+		if a.Program == "codex" && offersNoDaemon(filepath.Join(dir, a.Program), dirs) {
 			a.Commands = []string{"codex " + noDaemon, "codex resume " + noDaemon}
 		}
 		o.Agents = append(o.Agents, a)

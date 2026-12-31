@@ -633,7 +633,7 @@ command = "claude"
 [[start.profile]]
 name = "resume proxied"
 command = "claude --resume"
-proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
+proxied = true                # through the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
@@ -669,7 +669,7 @@ variables reach the command through `env`, so they work with every login shell, 
 well.
 
 **A proxy on another machine.** If `proxy` is not a loopback address such as `127.0.0.1` or
-`localhost`, it has to be a [headroom](https://github.com/headroomlabs-ai/headroom) proxy with a
+`localhost`, it is taken for a [headroom](https://github.com/headroomlabs-ai/headroom) proxy with a
 token (`HEADROOM_PROXY_TOKEN` on the server). Put the same token into
 `~/.config/headroom/proxy-token` on every machine that runs agents, readable only for you:
 
@@ -686,6 +686,31 @@ the token. With `http://`, the token and the login of the agent cross the networ
 that only in a network you trust, otherwise `https://` or a VPN such as WireGuard. For any other
 service, such as DeepSeek or a gateway, set `ANTHROPIC_BASE_URL` in the `env` of a profile instead of
 `proxied`; it never gets the token.
+
+**Codex and other proxies.** Each agent gets the address in the variable it reads: Claude Code in
+`ANTHROPIC_BASE_URL`, Codex and Qwen Code in `OPENAI_BASE_URL` with `/v1`, Gemini CLI in
+`GOOGLE_GEMINI_BASE_URL`. Once `proxy` or `codex_proxy` is set, `n` offers Codex proxied as well, and
+`ctrl+p` on its line changes only its own address. Any other proxy or gateway works too, also one that
+wants its token in a header of its own:
+
+```toml
+[start]
+proxy = "https://gateway.example.org"
+codex_proxy = "https://gateway.example.org/openai/v1"    # default: proxy with /v1
+proxy_token_header = "x-litellm-api-key"                 # default: the one of headroom
+proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
+```
+
+With `proxy_token_header`, switchboard sends the token to your address without checking that headroom
+answers there, also on this machine. Codex itself ignores `OPENAI_BASE_URL`; switchboard reads it from
+the command line and hands it on in a profile of Codex, which it removes when the session ends (Codex
+0.134 or newer). What you change in such a session, for example the model, stays in the profile you
+started with, or in `~/.codex/switchboard.config.toml`. The login of Codex goes to that address, so use
+only a proxy you trust. For aider, opencode and GitHub Copilot CLI, which know many services, set their
+own variables in the `env` of a profile. Gemini CLI follows the address only with an API key, not with a
+Google login, and what `/auth` in Qwen Code saved goes before the variable. The token settings are read
+on the machine the agent runs on, and one token serves both addresses. A gateway that is set up as a provider in the configuration of
+Codex needs nothing here: start it with `codex --profile NAME`.
 
 **Colors.** A hardcopy of screen holds only text. To show a screen with its colors, switchboard
 attaches an invisible display to the session for a moment: screen draws the window for it,

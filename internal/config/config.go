@@ -175,6 +175,12 @@ type Start struct {
 	Command string `toml:"command"`
 	// Proxy is the base URL that proxied agents send their requests to; empty means DefaultProxy.
 	Proxy string `toml:"proxy"`
+	// CodexProxy is the base URL of proxied Codex; empty means Proxy with /v1, as headroom has it.
+	CodexProxy string `toml:"codex_proxy"`
+	// ProxyTokenHeader is the header in which the proxy wants its token; empty means that of headroom.
+	// ProxyTokenFile holds the token on the machine of the agent; empty means the file of headroom.
+	ProxyTokenHeader string `toml:"proxy_token_header"`
+	ProxyTokenFile   string `toml:"proxy_token_file"`
 	// Multiplexer is where new sessions of this machine run, "screen" or "tmux"; empty means
 	// screen, or tmux where screen is not installed.
 	Multiplexer string `toml:"multiplexer"`
@@ -190,7 +196,8 @@ type Profile struct {
 	Name string `toml:"name"`
 	// Command runs through the login shell of the host, like Start.Command.
 	Command string `toml:"command"`
-	// Proxied sets ANTHROPIC_BASE_URL to Start.Proxy for the command.
+	// Proxied sets the variable of the agent for its base URL, such as ANTHROPIC_BASE_URL, to
+	// Start.Proxy for the command.
 	Proxied bool `toml:"proxied"`
 	// Env holds environment variables for the command.
 	Env map[string]string `toml:"env"`
@@ -199,12 +206,15 @@ type Profile struct {
 // envName matches the names of environment variables that a shell can set.
 var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
+// headerName matches the names of HTTP headers.
+var headerName = regexp.MustCompile("^[A-Za-z0-9!#$%&'*+.^_`|~-]+$")
+
 func (p Profile) validate() error {
 	if strings.TrimSpace(p.Command) == "" {
 		return fmt.Errorf("%q has no command", p.Name)
 	}
-	if _, ok := p.Env[BaseURLEnv]; ok && p.Proxied {
-		return fmt.Errorf("%q: use either proxied or %s in env, not both", p.Label(), BaseURLEnv)
+	if _, ok := p.Env[p.proxyEnv()]; ok && p.Proxied {
+		return fmt.Errorf("%q: use either proxied or %s in env, not both", p.Label(), p.proxyEnv())
 	}
 	for k, v := range p.Env {
 		if !envName.MatchString(k) {
@@ -394,6 +404,14 @@ func load(path string) (Config, error) {
 	}
 	if err := c.Notify.validate(); err != nil {
 		return Config{}, fmt.Errorf("%s: %w", path, err)
+	}
+	if c.Start.CodexProxy != "" {
+		if err := ValidateProxy(c.Start.CodexProxy); err != nil {
+			return Config{}, fmt.Errorf("%s: start: codex_proxy: %w", path, err)
+		}
+	}
+	if h := c.Start.ProxyTokenHeader; h != "" && !headerName.MatchString(h) {
+		return Config{}, fmt.Errorf("%s: start: proxy_token_header %q is not the name of a header", path, h)
 	}
 	if c.Start.Proxy != "" {
 		if err := ValidateProxy(c.Start.Proxy); err != nil {
