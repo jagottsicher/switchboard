@@ -209,14 +209,15 @@ func UserShell() string {
 // machine and marks the session as an agent. The session is named after the directory and the
 // program that command starts; a name that is in use gets a number: api-claude, api-claude-2.
 func startAgent(dir, command string, size Size) (screen.Session, error) {
-	return startAgentNamed("", place{}, dir, command, size)
+	return startAgentNamed("", place{}, dir, command, "", size)
 }
 
-// startAgentNamed is startAgent with the name base for the session; an empty base names it
+// startAgentNamed is startAgent with the name base for the session and with path, see agentRun; an
+// empty base names it
 // after the directory and the program.
-func startAgentNamed(base string, at place, dir, command string, size Size) (screen.Session, error) {
+func startAgentNamed(base string, at place, dir, command, path string, size Size) (screen.Session, error) {
 	command = AgentCommand(command)
-	run, err := agentRun(command)
+	run, err := agentRun(command, path)
 	if err != nil {
 		return screen.Session{}, err
 	}
@@ -234,9 +235,15 @@ func startAgentNamed(base string, at place, dir, command string, size Size) (scr
 
 // agentRun returns what runs the command line of an agent: the login shell, behind the relay to its
 // proxy if it uses one that asks for a token.
-func agentRun(command string) ([]string, error) {
+//
+// path is the $PATH the agent ran with before, if it did. The login shell sets one of its own, which
+// may lack what only an interactive shell adds, such as the directory of nvm.
+func agentRun(command, path string) ([]string, error) {
 	shell := UserShell()
 	proxy, line := ProxiedURL(command)
+	if path != "" {
+		line = "env " + restore.Join([]string{"PATH=" + path}) + " " + strings.TrimPrefix(line, "env ")
+	}
 	run := []string{shell, "-lc", line}
 	if b := filepath.Base(shell); b == "csh" || b == "tcsh" {
 		// csh and tcsh accept -l only as their only option.

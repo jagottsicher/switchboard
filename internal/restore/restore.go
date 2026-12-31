@@ -44,6 +44,8 @@ type Entry struct {
 	// Agent marks a session that runs an agent; AgentSession is the agent's own session ID.
 	Agent        bool   `json:"agent,omitempty"`
 	AgentSession string `json:"agent_session,omitempty"`
+	// Path is the $PATH of the agent, with which its program was found.
+	Path string `json:"path,omitempty"`
 	// Windows is the number of windows of the session. Only the main window is restored.
 	Windows int `json:"windows,omitempty"`
 	// PID is the process of Command, where the processes could be read.
@@ -79,6 +81,9 @@ var (
 // rescan is how often the processes of unchanged sessions are read again, for a command or a
 // directory that changed.
 var rescan = time.Minute
+
+// rescanNew is rescan while the conversation of an agent is not known.
+var rescanNew = 10 * time.Second
 
 // endGrace is how long after the end of an agent its tmux server must still run for that end to count
 // as one of the agent alone.
@@ -262,6 +267,12 @@ func observe(dir string, k kind, infos []sessions.Info) error {
 		known[e.ID] = true
 	}
 	scan := now().Sub(last.Scanned) >= rescan
+	for _, e := range last.Live {
+		// An agent without hooks has a conversation only once something was said in it.
+		if e.Agent && !e.Ended && e.AgentSession == "" && now().Sub(last.Scanned) >= rescanNew {
+			scan = true
+		}
+	}
 	for _, i := range infos {
 		if !known[i.ID] && i.State != screen.StateDead {
 			scan = true

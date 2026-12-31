@@ -171,6 +171,7 @@ func entryFor(i sessions.Info, procs []proc, scan bool) Entry {
 		e.Dir = cwd(c.PID)
 		if i.IsAgent() {
 			e.AgentSession = conversationOf(procs, c)
+			e.Path = Getenv(environ(c.PID), "PATH")
 		}
 	}
 	if e.Dir == "" {

@@ -30,6 +30,9 @@ var (
 		"Improve documentation in @filename", "Run /review on my current changes", "Use /skills to list available skills"}
 )
 
+// codexConfirm is the last line of its permission dialog.
+const codexConfirm = "Press enter to confirm or esc to cancel"
+
 func codex(lines []string) (Result, bool) {
 	tail := bottom(lines, 24)
 	if len(tail) < 2 {
@@ -37,7 +40,7 @@ func codex(lines []string) (Result, bool) {
 	}
 	last := tail[len(tail)-1]
 	switch strings.TrimSpace(last) {
-	case "Press enter to confirm or esc to cancel":
+	case codexConfirm:
 		question, options := codexDialog(tail[:len(tail)-1])
 		return Result{Agent: codexName, Status: state.StatusWaiting, Question: question, Options: options}, true
 	case "Press enter to continue":

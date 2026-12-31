@@ -128,7 +128,7 @@ func restoreOne(e restore.Entry, size Size) restore.Result {
 	var s screen.Session
 	var err error
 	if p.How == restore.StartAgent {
-		s, err = startAgentNamed(base, at, dir, p.Command, size)
+		s, err = startAgentNamed(base, at, dir, p.Command, e.Path, size)
 	} else {
 		s, err = startShellNamed(base, at, dir, size)
 		if err == nil && p.Command != "" {

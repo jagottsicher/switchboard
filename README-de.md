@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -194,7 +194,7 @@ Eine Session von screen und eine Pane von tmux nehmen denselben Platz ein:
 - **Anhängen.** `enter` zeigt die Pane, und `Ctrl-b d` bringt dich zurück. Andere, die ein anderes
   Fenster derselben tmux-Session ansehen, behalten es samt Größe; im selben Fenster teilen sich alle
   Größe und aktive Pane. Läuft die Übersicht selbst in diesem tmux, wechselt sie zur Pane, und
-  `Ctrl-b L` führt zurück.
+  tmux zeigt die Taste für den Rückweg an.
 - **Tippen.** switchboard weigert sich, in eine Pane im Kopiermodus zu tippen, wo der Text verloren
   ginge, und solange `synchronize-panes` eingeschaltet ist, wo er jede Pane des Fensters erreichen
   würde.
@@ -206,11 +206,18 @@ Was du für neue Agenten nimmst, bleibt dir überlassen. Bei screen ist jede Ses
 Prozess; stürzt eine ab, reißt sie keine andere mit. tmux hält alle in einem Server, ist
 verbreiteter und zeigt mehrere Panes nebeneinander.
 
-Nötig ist tmux 3.0 oder neuer. Für tmux noch nicht verfügbar: das Wiederherstellen nach einem
-Neustart, Freigaben für Gäste und die Taste `M`. Benutzt du einen anderen tmux-Server als den
-üblichen (`tmux -L`), werden seine Agenten über ihre Hooks gefunden. Wer `switchboard mcp install`
-vor Version 0.23.0 ausgeführt hat, wiederholt es einmal; es gibt jetzt auch `TMUX` und `TMUX_PANE`
-weiter.
+Empfohlen ist tmux 3.2 oder neuer; 3.0 geht, gibt aber allen die Größe des kleinsten Terminals. Die
+Liste zeigt, wo in tmux ein Agent läuft, etwa `tmux work:2.1`, und folgt ihm, wenn du seine Pane
+verschiebst; Name und Teams behält er. Endet der tmux-Server, von selbst oder mit dem Rechner, lassen
+sich seine Agenten [wiederherstellen](#wiederherstellen-nach-einem-neustart) wie screen-Sessions, jeder in seiner alten
+tmux-Session. Ein Gast, der sich an einen Agenten in tmux anhängt, sieht nur dessen Pane, nie deine
+anderen Fenster; Freigaben von vor Version 0.25.0 gelten nur für screen, bis du sie erneut erteilst.
+Für die Maus hat tmux einen eigenen Schalter, `set -g mouse on` oder `off`, die Taste `M` ist daher nur
+für screen. In tmux gestartet, startet switchboard auch neue Agenten in tmux.
+
+Benutzt du einen anderen tmux-Server als den üblichen (`tmux -L`), werden seine Agenten über ihre Hooks
+gefunden. Wer `switchboard mcp install` vor Version 0.23.0 ausgeführt hat, wiederholt es einmal; es gibt
+jetzt auch `TMUX` und `TMUX_PANE` weiter.
 
 ### Tipps
 
@@ -1572,7 +1579,7 @@ erneute Freigabe ändert den Zugriff.
 |---|---|
 | `view` | die Session in der Übersicht sehen, ihren Bildschirm und ihren Verlauf |
 | `send` | außerdem Text senden und ihre Dialoge beantworten |
-| `attach` | sich außerdem mit `screen -x` an sie anhängen und mit `Ctrl-a d` wieder abhängen |
+| `attach` | sich außerdem an sie anhängen und mit `Ctrl-a d`, in tmux mit `Ctrl-b d`, wieder abhängen |
 
 Die Übersicht eines Gastes bietet nur die Tasten an, die die Freigabe erlaubt, und der Server prüft
 jede Anfrage erneut, sodass ein Gast auf anderem Weg nicht mehr tun kann. Gäste sehen nur Sessions

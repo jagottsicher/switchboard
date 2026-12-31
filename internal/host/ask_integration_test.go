@@ -56,7 +56,7 @@ func TestAskOnExitAgainstRealScreen(t *testing.T) {
 				{"interrupt", "true", "\003", true, ""},
 				{"failure", "sh -c 'exit 3'", "n\r", true, "The command exited with status 3."},
 			} {
-				s, err := startAgentNamed(shell+"-"+c.name, place{}, dir, c.command, Size{})
+				s, err := startAgentNamed(shell+"-"+c.name, place{}, dir, c.command, "", Size{})
 				if err != nil {
 					t.Fatal(err)
 				}

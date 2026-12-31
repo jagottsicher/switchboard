@@ -178,8 +178,8 @@ A session of screen and a pane of tmux take the same place:
   second is called `NAME-2`.
 - **Attaching.** `enter` shows the pane, and `Ctrl-b d` brings you back. Others who look at another
   window of the same tmux session keep it and its size; in the same window, everybody shares the
-  size and the active pane. If the overview itself runs in that tmux, it switches to the pane, and
-  `Ctrl-b L` goes back.
+  size and the active pane. If the overview itself runs in that tmux, it switches to the pane, and tmux
+  shows the key that leads back.
 - **Typing.** switchboard refuses to type into a pane in copy mode, where the text would be lost,
   and while `synchronize-panes` is on, where it would reach every pane of the window.
 - **New sessions** start in screen, or in tmux where screen is not installed or as old as the one
@@ -190,10 +190,18 @@ Which one to use for new agents is up to you. With screen, every session is a pr
 one that crashes takes no other along; tmux keeps all of them in one server. tmux is more common,
 and shows several panes side by side.
 
-tmux 3.0 or newer is needed. Not yet available for tmux: restoring sessions after a restart, sharing
-with guests, and the key `M`. If you use another tmux server than the default one (`tmux -L`), its
-agents are found through their hooks. If you ran `switchboard mcp install` before version 0.23.0,
-run it once more; it now also passes `TMUX` and `TMUX_PANE`.
+tmux 3.2 or newer is recommended; 3.0 works, but gives everybody the size of the smallest terminal.
+The list says where in tmux an agent is, as in `tmux work:2.1`, and follows it when you move its
+pane; it keeps its name and its teams. When the tmux server ends, by itself or with the machine, its
+agents can be [restored](#restoring-after-a-restart) like sessions of screen, each in its old tmux
+session. A guest who attaches to an agent in tmux sees its pane alone, never your other windows;
+shares from before version 0.25.0 cover only screen until you give them again. The mouse has a switch
+of its own in tmux, `set -g mouse on` or `off`, so the key `M` is only for screen. Started inside tmux,
+switchboard starts new agents in tmux as well.
+
+If you use another tmux server than the default one (`tmux -L`), its agents are found through their
+hooks. If you ran `switchboard mcp install` before version 0.23.0, run it once more; it now also passes
+`TMUX` and `TMUX_PANE`.
 
 ### Tips
 
@@ -1472,7 +1480,7 @@ so it also covers sessions you start later under that name. Sharing again change
 |---|---|
 | `view` | see the session in the overview, its screen and its history |
 | `send` | also send text and answer its dialogs |
-| `attach` | also attach to it with `screen -x` and detach with `Ctrl-a d` |
+| `attach` | also attach to it and detach with `Ctrl-a d`, in tmux with `Ctrl-b d` |
 
 The overview of a guest only offers the keys the share allows, and the server checks every request
 again, so a guest cannot do more by other means. Guests see only sessions of this machine, not

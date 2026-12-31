@@ -23,6 +23,8 @@ type Result struct {
 	// Question and Options describe the dialog of a waiting agent, if it could be read.
 	Question string   `json:"question,omitempty"`
 	Options  []string `json:"options,omitempty"`
+	// Clipped tells that the window is too low for the whole dialog, so there may be more choices.
+	Clipped bool `json:"clipped,omitempty"`
 	// Draft is text that stands unsent in the input line of an idle agent.
 	Draft string `json:"draft,omitempty"`
 	// Mode is the permission mode an idle Claude Code shows, as its option --permission-mode
@@ -55,7 +57,8 @@ func bottom(lines []string, n int) []string {
 
 // optionLine matches a numbered choice such as "❯ 1. Yes" or "  2. No". The marker of the
 // selected choice is "❯", or "›" in Codex, which a hardcopy of screen 4.09 turns into "o" and ":".
-var optionLine = regexp.MustCompile(`^\s*(?:[o❯>›:]\s+)?(\d+)\.\s+(\S.*)$`)
+// In a low window, Claude Code marks the first or last visible choice with an arrow instead.
+var optionLine = regexp.MustCompile(`^\s*(?:[o❯>›:↓↑\x{91}\x{93}]\s+)?(\d+)\.\s+(\S.*)$`)
 
 // dialog reads the question and the choices of a dialog at the end of lines. It walks up from
 // the bottom, collecting choices from the highest number down to 1, so that a numbered list

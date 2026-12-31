@@ -88,7 +88,9 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 	t.Cleanup(func() { sbQuit("api"); sbQuit("web"); sbQuit("echo"); sbQuit("gateway") })
 
 	run("start", "new", "api", "--in", in, "-C", work, "--", agent)
-	run("start another", "new", "web", "--in", in, "-C", work, "--", agent, "--resume", "77777777-2222-4333-8444-555555555555")
+	// This one is found only through a $PATH that no login shell sets.
+	t.Setenv("PATH", filepath.Dir(agent)+":"+os.Getenv("PATH"))
+	run("start another", "new", "web", "--in", in, "-C", work, "--", filepath.Base(agent), "--resume", "77777777-2222-4333-8444-555555555555")
 	run("start a program", "new", "echo", "--in", in, "-C", work, "--", "sh", "-c", "echo ready; cat -v > typed")
 	waitUntil(t, "the agents", func() bool { out, _ := sb("list"); return len(log()) == 2 && strings.Count(out, "idle") == 2 })
 	waitUntil(t, "the program", func() bool { out, _ := sb("peek", "echo"); return strings.Contains(out, "ready") })

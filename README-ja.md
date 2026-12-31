@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -107,13 +107,15 @@ screen のセッションと tmux のペインは同じ役割を果たします�
 
 - **一覧に出るもの。** すべての screen セッションと、エージェントが動いている tmux のペインです。ほかのペインのシェルやエディターは表示されません。ペインは、エージェントのフックまたは画面から認識されます。エージェントを自分で起動した場合も同様です。エージェントが終了したペインは、閉じるまで `exited` として一覧に残ります。
 - **名前。** ペインの名前は、ウィンドウに付けた名前、なければディレクトリ名です。ウィンドウの名前を変えればエージェントの名前も変わり、screen と同じくチームもそれに従います。1 つのウィンドウに複数のエージェントがある場合、2 つ目は `NAME-2` という名前になります。
-- **アタッチ。** `enter` でペインを表示し、`Ctrl-b d` で戻ります。同じ tmux セッションの別のウィンドウを見ている人には影響しません。同じウィンドウでは、大きさとアクティブなペインを全員が共有します。オーバービュー自体がその tmux で動いている場合は、そのペインに切り替わり、`Ctrl-b L` で戻ります。
+- **アタッチ。** `enter` でペインを表示し、`Ctrl-b d` で戻ります。同じ tmux セッションの別のウィンドウを見ている人には影響しません。同じウィンドウでは、大きさとアクティブなペインを全員が共有します。オーバービュー自体がその tmux で動いている場合は、そのペインに切り替わり、戻るためのキーは tmux が表示します。
 - **入力。** コピーモードのペインでは入力が失われ、`synchronize-panes` が有効な間はウィンドウのすべてのペインに届いてしまうため、switchboard はこれらの場合に入力を拒否します。
 - **新しいセッション** は screen で、screen がない環境や、macOS 付属のもののように screen が古い環境では tmux で起動します。tmux を優先するには `[start]` に `multiplexer = "tmux"` を設定し、一度だけなら `switchboard new --in tmux` を使います。
 
 新しいエージェントにどちらを使うかは自由です。screen ではセッションごとに独立したプロセスなので、1 つがクラッシュしてもほかを巻き込みません。tmux はすべてを 1 つのサーバーで保持し、より普及していて、複数のペインを並べて表示できます。
 
-tmux 3.0 以降が必要です。tmux でまだ使えないもの：再起動後のセッションの復元、ゲストとの共有、`M` キー。既定以外の tmux サーバー(`tmux -L`)を使う場合、そのエージェントはフックを通じて見つかります。バージョン 0.23.0 より前に `switchboard mcp install` を実行した場合は、もう一度実行してください。`TMUX` と `TMUX_PANE` も渡すようになりました。
+tmux 3.2 以降を推奨します。3.0 でも動作しますが、全員の画面が最も小さい端末の大きさになります。一覧には `tmux work:2.1` のように tmux 内の場所が表示され、ペインを移動しても追従します。名前とチームは変わりません。tmux サーバーが単独で、またはマシンごと終了した場合、そのエージェントは screen セッションと同じように、それぞれ元の tmux セッションに[復元](#再起動後の復元)できます。tmux のエージェントにアタッチしたゲストに見えるのはそのペインだけで、ほかのウィンドウは見えません。バージョン 0.25.0 より前の共有は、もう一度共有し直すまで screen だけが対象です。マウスには tmux 独自の設定 `set -g mouse on` / `off` があるため、`M` キーは screen 専用です。tmux の中で起動した switchboard は、新しいエージェントも tmux で起動します。
+
+既定以外の tmux サーバー（`tmux -L`）を使う場合、そのエージェントはフックを通じて見つかります。バージョン 0.23.0 より前に `switchboard mcp install` を実行した場合は、もう一度実行してください。`TMUX` と `TMUX_PANE` も渡すようになりました。
 
 ### ヒント
 
@@ -910,7 +912,7 @@ switchboard serve --ssh                                  # the server, on port 2
 |---|---|
 | `view` | オーバービューでセッション、その画面、その履歴を見る |
 | `send` | さらに、テキストを送り、ダイアログに答える |
-| `attach` | さらに、`screen -x` でアタッチし、`Ctrl-a d` でデタッチする |
+| `attach` | さらに、アタッチし、`Ctrl-a d`（tmux では `Ctrl-b d`）でデタッチする |
 
 ゲストのオーバービューは共有で許可されたキーしか提供せず、サーバーもすべてのリクエストを改めて確認するので、ゲストが他の手段でそれ以上のことをすることはできません。ゲストが見られるのはこのマシンのセッションだけで、あなたの他のホストのセッションは見られず、エージェントを起動することもできません。
 

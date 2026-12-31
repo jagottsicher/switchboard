@@ -77,7 +77,7 @@ func Inspect(id string, inTmux bool, window int) (Running, error) {
 		words := strings.Fields(agent.Args)
 		r.Program = program(words[agentIndex(words)])
 		r.Env = environ(c.PID)
-		if n, err := strconv.Atoi(getenv(environ(agent.PID), "WINDOW")); err == nil && !inTmux {
+		if n, err := strconv.Atoi(Getenv(environ(agent.PID), "WINDOW")); err == nil && !inTmux {
 			r.Window = n
 		}
 		r.Conversation = conversation(procs, agent, r.Program)
@@ -239,7 +239,8 @@ func environ(pid int) []string {
 	return strings.FieldsFunc(string(data), func(r rune) bool { return r == 0 })
 }
 
-func getenv(env []string, name string) string {
+// Getenv returns the value of name in env, or "".
+func Getenv(env []string, name string) string {
 	for _, e := range env {
 		if v, ok := strings.CutPrefix(e, name+"="); ok {
 			return v
@@ -287,7 +288,7 @@ func conversation(procs []proc, agent proc, name string) string {
 
 // claudeDir returns the directory in which the Claude Code agent keeps its files, or "".
 func claudeDir(agent proc) string {
-	if dir := getenv(environ(agent.PID), "CLAUDE_CONFIG_DIR"); dir != "" {
+	if dir := Getenv(environ(agent.PID), "CLAUDE_CONFIG_DIR"); dir != "" {
 		return dir
 	}
 	home, err := os.UserHomeDir()
@@ -511,7 +512,7 @@ func (r Relaunch) Program(env []string) (string, error) {
 		}
 		return "", fmt.Errorf("%s is gone", name)
 	}
-	for _, dir := range filepath.SplitList(getenv(env, "PATH")) {
+	for _, dir := range filepath.SplitList(Getenv(env, "PATH")) {
 		if path := filepath.Join(dir, name); filepath.IsAbs(dir) && executable(path) {
 			return path, nil
 		}

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -111,13 +111,15 @@ screen 的会话与 tmux 的窗格地位相同：
 
 - **列出的内容。** 所有 screen 会话，以及运行着智能体的 tmux 窗格。其他窗格中的 shell 和编辑器不会列出。窗格通过智能体的 hooks 或其屏幕内容识别，即使智能体是你自己启动的也一样。智能体结束后，窗格会以 `exited` 状态留在列表中，直到关闭。
 - **名称。** 窗格使用你给窗口起的名称，否则使用其目录名。重命名窗口即可重命名智能体；与 screen 一样，团队会随之更新。同一窗口中有多个智能体时，第二个名为 `NAME-2`。
-- **Attach。** `enter` 显示该窗格，`Ctrl-b d` 返回。其他人查看同一 tmux 会话的另一个窗口时不受影响；在同一个窗口中，所有人共享窗口大小和活动窗格。如果总览本身就运行在该 tmux 中，则会切换到该窗格，用 `Ctrl-b L` 返回。
+- **Attach。** `enter` 显示该窗格，`Ctrl-b d` 返回。其他人查看同一 tmux 会话的另一个窗口时不受影响；在同一个窗口中，所有人共享窗口大小和活动窗格。如果总览本身就运行在该 tmux 中，则会切换到该窗格，tmux 会显示返回所用的按键。
 - **输入。** 窗格处于复制模式时文字会丢失，`synchronize-panes` 开启时文字会到达窗口的每个窗格，因此 switchboard 在这些情况下拒绝输入。
 - **新会话** 在 screen 中启动；没有安装 screen，或 screen 像 macOS 自带的那样过旧时，在 tmux 中启动。在 `[start]` 下设置 `multiplexer = "tmux"` 可优先使用 tmux，或用 `switchboard new --in tmux` 仅使用一次。
 
 新的智能体用哪一个由你决定。使用 screen 时，每个会话都是独立的进程，一个崩溃不会牵连其他；tmux 把所有会话放在一个服务器中，更为普及，并能并排显示多个窗格。
 
-需要 tmux 3.0 或更新版本。tmux 尚不支持：重启后恢复会话、与访客共享以及 `M` 键。如果你使用非默认的 tmux 服务器（`tmux -L`），会通过 hooks 找到其中的智能体。如果你在 0.23.0 之前的版本执行过 `switchboard mcp install`，请再执行一次；它现在还会传递 `TMUX` 和 `TMUX_PANE`。
+建议使用 tmux 3.2 或更新版本；3.0 也能用，但所有人的画面都会变成最小终端的大小。列表会显示智能体在 tmux 中的位置，例如 `tmux work:2.1`，移动窗格后也会随之更新；它的名称和团队保持不变。当 tmux 服务器自行结束或随机器一起关闭时，其中的智能体可以像 screen 会话一样[恢复](#重启后恢复)，各自回到原来的 tmux 会话。attach 到 tmux 中智能体的访客只能看到该窗格，看不到你的其他窗口；0.25.0 之前创建的共享在重新共享之前只适用于 screen。tmux 有自己的鼠标开关 `set -g mouse on` 或 `off`，因此 `M` 键只用于 screen。在 tmux 中启动的 switchboard 也会在 tmux 中启动新的智能体。
+
+如果你使用非默认的 tmux 服务器（`tmux -L`），会通过 hooks 找到其中的智能体。如果你在 0.23.0 之前的版本执行过 `switchboard mcp install`，请再执行一次；它现在还会传递 `TMUX` 和 `TMUX_PANE`。
 
 ### 提示
 
@@ -959,7 +961,7 @@ switchboard serve --ssh                                  # the server, on port 2
 |---|---|
 | `view` | 在总览中看到该会话、它的屏幕和历史 |
 | `send` | 此外还能发送文字并回答它的对话框 |
-| `attach` | 此外还能用 `screen -x` attach 到它，并用 `Ctrl-a d` detach |
+| `attach` | 此外还能 attach 到它，并用 `Ctrl-a d` detach，在 tmux 中用 `Ctrl-b d` |
 
 访客的总览只提供共享所允许的按键，服务器还会再次检查每个请求，因此访客无法通过其他途径做更多事情。访客只能看到本机的会话，看不到你其他主机上的会话，也不能启动智能体。
 
