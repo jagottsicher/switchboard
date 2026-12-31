@@ -363,8 +363,8 @@
     },
     {
       "path": "internal/answer/answer.go",
-      "size": 9045,
-      "sha256": "b59a735236bed5ea27af3971d333ae1794679e36cb6b14ee2f6f9dd5ca0a70fa"
+      "size": 9368,
+      "sha256": "3662f0b7effd1f5f4de003c5b038649c3e5ea708097ce8b07980a58e00e1d0a1"
     },
     {
       "path": "internal/answer/answer_test.go",
@@ -478,23 +478,23 @@
     },
     {
       "path": "internal/detect/claude.go",
-      "size": 5842,
-      "sha256": "cdc8b5c204f659aa89e2570ad1007011e9386581d4a5ae3cf959f8a8f160c1f9"
+      "size": 6245,
+      "sha256": "225c369b7dc9d35c1d43778663a76fc97d88aa673381c44d63ff979ae2ba2559"
     },
     {
       "path": "internal/detect/codex.go",
-      "size": 3745,
-      "sha256": "30591e670f283c4cc300c5b506216ebe6e68fb05c7cd2a5e20c73e1b717b1c05"
+      "size": 3839,
+      "sha256": "f07315c74972963bf5b7e9b3e38841890a3005e849a5acdc78ed91e105df8a8b"
     },
     {
       "path": "internal/detect/detect.go",
-      "size": 4452,
-      "sha256": "95a40be966b8e1c280de52ee34cdb190244a2c1401adb13e51cd5b748edb161d"
+      "size": 4702,
+      "sha256": "153d9adfc345dccdbf5c2251b1ba094eb77c2df0bff33ef80ee8299cf262d033"
     },
     {
       "path": "internal/detect/detect_test.go",
-      "size": 11493,
-      "sha256": "0e761959aca100ff3401e4d019cc7cc77996de9ef15335602be7d0597ea3f7f6"
+      "size": 12911,
+      "sha256": "836cbfcca677df2e2327b6eaf779e89ffe81dda5855ea2fb7bb176ae10d04122"
     },
     {
       "path": "internal/detect/fuzz_test.go",
@@ -600,6 +600,36 @@
       "path": "internal/detect/testdata/utf8-working.txt",
       "size": 654,
       "sha256": "bdfcda4cfca5b785cba568edda27eba6518fc463643c0e90edfef1a5d6cdaeb5"
+    },
+    {
+      "path": "internal/detect/testdata/v21358-idle.txt",
+      "size": 660,
+      "sha256": "d0ef27b1a8e3dc154c684c979e535316aab013cb076cd19512bc6d32fb26fd61"
+    },
+    {
+      "path": "internal/detect/testdata/v21358-menu.txt",
+      "size": 1043,
+      "sha256": "fe001b9b1d7714a7c541bf918cdb93c99283f9eafccc80fe638ba9e68bcf6866"
+    },
+    {
+      "path": "internal/detect/testdata/v21358-permission-low.txt",
+      "size": 845,
+      "sha256": "a2e053fe01c9c406ea866a7ad0177c7e18bba032c93529178ec0c53126c55396"
+    },
+    {
+      "path": "internal/detect/testdata/v21358-permission-lowest.txt",
+      "size": 697,
+      "sha256": "7eb00a985ef917da5a030f17f91f0b8c3b784b1088b682e5c06e5ec378ba2b16"
+    },
+    {
+      "path": "internal/detect/testdata/v21358-permission.txt",
+      "size": 1169,
+      "sha256": "f10fa62917ea69258b54b306e30a4231e3e4272428e72b11dbb3820a598c58c4"
+    },
+    {
+      "path": "internal/detect/testdata/v21358-question.txt",
+      "size": 517,
+      "sha256": "5a9026648dcf6f071925c5e2630e2d8608062fc74f22fb6e01ec50f9c1d707dc"
     },
     {
       "path": "internal/detect/testdata/working-tokens.txt",
@@ -5721,105 +5751,105 @@
       "name": "Choices",
       "kind": "method",
       "receiver": "Dialog",
-      "line": 57
+      "line": 58
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "Read",
       "kind": "function",
-      "line": 66
+      "line": 67
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "fingerprint",
       "kind": "function",
-      "line": 81
+      "line": 82
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "Match",
       "kind": "function",
-      "line": 89
+      "line": 90
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "Send",
       "kind": "function",
-      "line": 112
+      "line": 116
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "pollEvery",
       "kind": "var",
-      "line": 128
+      "line": 132
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "pollFor",
       "kind": "var",
-      "line": 129
+      "line": 133
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "sleep",
       "kind": "var",
-      "line": 130
+      "line": 134
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "ErrTextNotSent",
       "kind": "var",
-      "line": 135
+      "line": 139
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "IsTextChoice",
       "kind": "function",
-      "line": 139
+      "line": 143
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "SendText",
       "kind": "function",
-      "line": 154
+      "line": 159
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "selectedLine",
       "kind": "var",
-      "line": 196
+      "line": 201
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "selected",
       "kind": "function",
-      "line": 199
+      "line": 204
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "typeIntoChoice",
       "kind": "function",
-      "line": 212
+      "line": 217
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
       "file": "internal/answer/answer.go",
       "name": "waitFor",
       "kind": "function",
-      "line": 237
+      "line": 242
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/answer",
@@ -7625,7 +7655,7 @@
       "file": "internal/detect/claude.go",
       "name": "claudeCodeName",
       "kind": "const",
-      "line": 29
+      "line": 30
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
@@ -7633,84 +7663,91 @@
       "name": "IsClaudeCode",
       "kind": "method",
       "receiver": "Result",
-      "line": 32
+      "line": 33
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "isInputLine",
       "kind": "function",
-      "line": 34
+      "line": 35
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "spinner",
       "kind": "var",
-      "line": 41
+      "line": 42
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "working",
       "kind": "function",
-      "line": 46
+      "line": 47
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
-      "name": "placeholder",
+      "name": "moreLines",
       "kind": "var",
       "line": 63
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
+      "name": "placeholder",
+      "kind": "var",
+      "line": 67
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/detect",
+      "file": "internal/detect/claude.go",
       "name": "draft",
       "kind": "function",
-      "line": 66
+      "line": 70
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "faint",
       "kind": "var",
-      "line": 77
+      "line": 81
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "Suggested",
       "kind": "function",
-      "line": 81
+      "line": 85
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "modes",
       "kind": "var",
-      "line": 91
+      "line": 95
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "mode",
       "kind": "function",
-      "line": 96
+      "line": 100
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "claudeCode",
       "kind": "function",
-      "line": 112
+      "line": 116
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/claude.go",
       "name": "isMenuLine",
       "kind": "function",
-      "line": 151
+      "line": 160
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
@@ -7758,16 +7795,23 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/codex.go",
+      "name": "codexConfirm",
+      "kind": "const",
+      "line": 34
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/detect",
+      "file": "internal/detect/codex.go",
       "name": "codex",
       "kind": "function",
-      "line": 33
+      "line": 36
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/codex.go",
       "name": "codexDialog",
       "kind": "function",
-      "line": 83
+      "line": 86
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
@@ -7781,56 +7825,56 @@
       "file": "internal/detect/detect.go",
       "name": "Detect",
       "kind": "function",
-      "line": 35
+      "line": 37
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect.go",
       "name": "bottom",
       "kind": "function",
-      "line": 43
+      "line": 45
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect.go",
       "name": "optionLine",
       "kind": "var",
-      "line": 58
+      "line": 61
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect.go",
       "name": "dialog",
       "kind": "function",
-      "line": 63
+      "line": 66
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect.go",
       "name": "joinWrapped",
       "kind": "function",
-      "line": 100
+      "line": 103
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect.go",
       "name": "startsUpper",
       "kind": "function",
-      "line": 115
+      "line": 118
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect.go",
       "name": "indentation",
       "kind": "function",
-      "line": 120
+      "line": 123
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect.go",
       "name": "plainText",
       "kind": "function",
-      "line": 126
+      "line": 129
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
@@ -7842,86 +7886,100 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
+      "name": "v21358",
+      "kind": "var",
+      "line": 27
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/detect",
+      "file": "internal/detect/detect_test.go",
       "name": "TestClaudeCodeFixtures",
       "kind": "function",
-      "line": 27
+      "line": 30
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestOtherScreensAreNotRecognized",
       "kind": "function",
-      "line": 73
+      "line": 86
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/detect",
+      "file": "internal/detect/detect_test.go",
+      "name": "TestChoicesWithArrows",
+      "kind": "function",
+      "line": 104
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestDialogIgnoresListsAboveIt",
       "kind": "function",
-      "line": 89
+      "line": 114
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestSecondhandAgentScreensAreNotRecognized",
       "kind": "function",
-      "line": 108
+      "line": 133
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestDialogJoinsWrappedQuestions",
       "kind": "function",
-      "line": 123
+      "line": 148
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestPermissionWithUnreadableChoicesIsWaiting",
       "kind": "function",
-      "line": 146
+      "line": 171
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestDraftInTheInputLine",
       "kind": "function",
-      "line": 166
+      "line": 191
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "insertAboveBox",
       "kind": "function",
-      "line": 184
+      "line": 209
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestTranscriptTextAboutEscIsNotWork",
       "kind": "function",
-      "line": 199
+      "line": 224
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestSpinnerAboveTheBoxIsWork",
       "kind": "function",
-      "line": 215
+      "line": 240
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestCodexFixtures",
       "kind": "function",
-      "line": 228
+      "line": 253
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
       "file": "internal/detect/detect_test.go",
       "name": "TestModeAndSuggestion",
       "kind": "function",
-      "line": 280
+      "line": 305
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/detect",
@@ -26570,5 +26628,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "0abb1b118a25d0a6e13f0792e06bbb0d198b61f4a6f4dfca956f2e707cc2ebbc"
+  "merkle_root": "6acecbcf8fcad2369f7eec269e276562ddacc924a3b53706aae91f5221556fe3"
 }
