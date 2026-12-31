@@ -323,8 +323,8 @@
     },
     {
       "path": "cmd/switchboard/tmux_integration_test.go",
-      "size": 17837,
-      "sha256": "833e026ef6cc979ee5fa78224ca30d9306445ecd275a27c1662ccde3820176bb"
+      "size": 19219,
+      "sha256": "f87787eb1638b6b12c4a57163a3162920b052637792668517264fa446e3f8e05"
     },
     {
       "path": "cmd/switchboard/version.go",
@@ -1288,8 +1288,8 @@
     },
     {
       "path": "internal/tmux/tmux.go",
-      "size": 23323,
-      "sha256": "e109c70efafbbb6f2f371de4d15e932d153db2ae1cd5117d5abd0b6bb426091a"
+      "size": 23415,
+      "sha256": "bc4d435f94844d4693955a43655c22dc7de11a23376541540c8015d446f3c6d7"
     },
     {
       "path": "internal/tmux/tmux_test.go",
@@ -5377,6 +5377,13 @@
       "name": "TestTmuxSwitchNamesTheWayBack",
       "kind": "function",
       "line": 422
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
+      "file": "cmd/switchboard/tmux_integration_test.go",
+      "name": "TestTmuxViewsGoWithTheirClients",
+      "kind": "function",
+      "line": 469
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -21908,7 +21915,7 @@
       "file": "internal/tmux/tmux.go",
       "name": "attachScript",
       "kind": "const",
-      "line": 628
+      "line": 629
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
@@ -21916,14 +21923,14 @@
       "name": "AttachArgs",
       "kind": "method",
       "receiver": "Pane",
-      "line": 646
+      "line": 649
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
       "file": "internal/tmux/tmux.go",
       "name": "New",
       "kind": "function",
-      "line": 651
+      "line": 654
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
@@ -26628,5 +26635,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "6acecbcf8fcad2369f7eec269e276562ddacc924a3b53706aae91f5221556fe3"
+  "merkle_root": "f50d2294b973b6ff5371eb11cb9f87b9c8704c8807a63709e3614b590390a249"
 }
