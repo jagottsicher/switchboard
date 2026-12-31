@@ -126,6 +126,11 @@ func (l Local) plan(s sessions.Info) step {
 	if !run.InShell && !run.Asks {
 		return never("it was started without a shell, so the session would close with it")
 	}
+	if run.Moved != "" {
+		// Not even with force: the agent would come back with the conversation as it was before.
+		return never("its conversation goes on in the background; end that with claude stop %s, then restart it "+
+			"to continue here", run.Moved)
+	}
 	id := run.Conversation
 	if id == "" && s.Agent != nil {
 		id = s.Agent.AgentSession
@@ -133,7 +138,9 @@ func (l Local) plan(s sessions.Info) step {
 	if id == "" {
 		return never("its conversation is not known, so it could not be continued")
 	}
-	st.resumes = id
+	if st.resumes = id; run.Unused {
+		st.resumes = "" // it gets a new one
+	}
 
 	mode := ""
 	if s.Detected != nil {
@@ -146,6 +153,9 @@ func (l Local) plan(s sessions.Info) step {
 		if !strings.Contains(r.Command, id) {
 			return never("%s cannot continue a conversation", run.Program)
 		}
+		if run.Unused {
+			r.Command = restore.LineWithoutConversation(r.Command, id)
+		}
 		if r.Args, err = agentRun(r.Command); err != nil {
 			return never("%v", err)
 		}
@@ -157,6 +167,9 @@ func (l Local) plan(s sessions.Info) step {
 		var ok bool
 		if r.Args, ok = restore.ResumeArgs(run.Args, id); !ok {
 			return never("%s cannot continue a conversation", run.Program)
+		}
+		if run.Unused {
+			r.Args = restore.WithoutConversation(r.Args, id)
 		}
 		r.Args = restore.WithMode(r.Args, mode)
 		st.Command = restore.Shown(r.Args)
@@ -308,7 +321,7 @@ func (st *step) carryOut(dir string) error {
 		}
 		seen, quiet = true, 0
 		if run.Conversation != "" {
-			return run.Conversation == st.resumes
+			return st.resumes == "" || run.Conversation == st.resumes
 		}
 		if st.run.Conversation != "" && run.Program == "claude" {
 			return false

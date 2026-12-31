@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -603,6 +603,8 @@ switchboard restart --on agents      # every idle agent of a configured host
 エージェントのセッション、チーム、メッセージはそのまま残り、現在の会話が続きます。引数、環境変数、プロキシ、ディレクトリは起動時と同じで、手動で起動した場合も同様です。Claude Code は表示中の権限モードも引き継ぎます。モデルや Codex の権限など、エージェント内でだけ設定したものは既定値に戻ることがあります。
 
 作業中、回答待ち、バックグラウンドで何かを実行中、または入力行に未送信のテキストがあるエージェントには触れません。`--force` を付けるとそれらも再起動します。switchboard を呼び出したエージェント自身、会話がわからないエージェント、シェルなしで動いているエージェント（セッションが閉じてしまうため）は再起動しません。macOS と BSD では、switchboard が起動したエージェントだけが対象です。ほかのエージェントがどう起動されたかをシステムから取得できないためです。
+
+Claude Code の会話をバックグラウンドに送った場合、セッション内のエージェントが持っているのはその古い状態です。バックグラウンドのジョブが動いている間は、`--force` を付けても再起動されません。表示される `claude stop` コマンドでジョブを終了すると、再起動は新しいほうの会話を続けます。
 
 ## 通知
 
