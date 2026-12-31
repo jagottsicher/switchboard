@@ -115,6 +115,24 @@ func TestRestartInScreen(t *testing.T) {
 	}
 }
 
+// An agent nobody has said anything to yet has no conversation that could be continued.
+func TestRestartWithoutConversation(t *testing.T) {
+	tmux := inTmux(t)
+	sb, agent, log := restartable(t)
+	t.Setenv("FAKE_UNUSED", "1")
+	work := t.TempDir()
+	tmux("new-session", "-d", "-s", "0", "-n", "api", "-c", work, "-x", "100", "-y", "30", "/bin/sh")
+	tmux("send-keys", "-t", "0:", agent+" --model small", "Enter")
+	waitUntil(t, "the agent runs", func() bool {
+		out, _ := sb("list")
+		return len(log()) == 1 && log()[0] != "" && strings.Contains(out, ".api")
+	})
+	out, err := sb("restart", "api", "--yes")
+	if l := log(); err != nil || !strings.Contains(out, "api restarted\n") || len(l) != 2 || l[1] != "--model small||"+work {
+		t.Errorf("restart: %v %s\nstarted as %q", err, out, l)
+	}
+}
+
 func mustOut(out string, _ error) string { return out }
 
 func sbQuit(name string) { exec.Command("screen", "-S", name, "-X", "quit").Run() }

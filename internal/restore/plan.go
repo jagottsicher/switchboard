@@ -131,6 +131,15 @@ func ResumeArgs(f []string, id string) ([]string, bool) {
 	return append(slices.Clone(head), args...), true
 }
 
+// WithoutConversation removes from the words of a command line what ResumeArgs added for Claude Code,
+// to start it in a new conversation.
+func WithoutConversation(f []string, id string) []string {
+	if n := len(f); n > 2 && f[n-2] == "--resume" && f[n-1] == id {
+		return f[:n-2]
+	}
+	return f
+}
+
 // WithMode lets the words of a command line start Claude Code in the permission mode it was in:
 // a resumed conversation starts in the default one otherwise. It never grants more than that mode.
 func WithMode(f []string, mode string) []string {
@@ -153,6 +162,14 @@ func WithMode(f []string, mode string) []string {
 func LineWithMode(line, mode string) string {
 	if f, ok := splitWords(line); ok && mode != "" {
 		return Join(WithMode(f, mode))
+	}
+	return line
+}
+
+// LineWithoutConversation is WithoutConversation for a command line.
+func LineWithoutConversation(line, id string) string {
+	if f, ok := splitWords(line); ok {
+		return Join(WithoutConversation(f, id))
 	}
 	return line
 }

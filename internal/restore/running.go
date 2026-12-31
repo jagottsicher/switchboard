@@ -37,6 +37,9 @@ type Running struct {
 	InShell, Asks bool
 	// Conversation is the ID of the conversation the agent is in, if the agent tells.
 	Conversation string
+	// Unused tells that nothing was said in the conversation yet. Claude Code keeps none then, so
+	// there is none to continue.
+	Unused bool
 	// Background names what the agent runs in the background and would lose.
 	Background string
 }
@@ -73,6 +76,7 @@ func Inspect(id string, inTmux bool, window int) (Running, error) {
 			r.Window = n
 		}
 		r.Conversation = conversation(procs, agent, r.Program)
+		r.Unused = r.Program == "claude" && r.Conversation != "" && unused(agent, r.Conversation)
 		r.Background = background(procs, agent)
 		found = append(found, r)
 	}
@@ -244,13 +248,9 @@ var rollout = regexp.MustCompile(`/rollout-[^/]*-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-
 func conversation(procs []proc, agent proc, name string) string {
 	switch name {
 	case "claude":
-		dir := getenv(environ(agent.PID), "CLAUDE_CONFIG_DIR")
+		dir := claudeDir(agent)
 		if dir == "" {
-			home, err := os.UserHomeDir()
-			if err != nil {
-				return ""
-			}
-			dir = filepath.Join(home, ".claude")
+			return ""
 		}
 		var s struct {
 			PID       int    `json:"pid"`
@@ -275,6 +275,28 @@ func conversation(procs []proc, agent proc, name string) string {
 		}
 	}
 	return ""
+}
+
+// claudeDir returns the directory in which the Claude Code agent keeps its files, or "".
+func claudeDir(agent proc) string {
+	if dir := getenv(environ(agent.PID), "CLAUDE_CONFIG_DIR"); dir != "" {
+		return dir
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, ".claude")
+}
+
+// unused reports whether agent certainly has no transcript of the conversation id.
+func unused(agent proc, id string) bool {
+	projects := filepath.Join(claudeDir(agent), "projects")
+	if _, err := os.ReadDir(projects); err != nil {
+		return false
+	}
+	found, err := filepath.Glob(filepath.Join(projects, "*", id+".jsonl"))
+	return err == nil && len(found) == 0
 }
 
 // background names what ends with agent although it is idle: commands it left running, and

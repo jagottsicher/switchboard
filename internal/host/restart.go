@@ -133,7 +133,9 @@ func (l Local) plan(s sessions.Info) step {
 	if id == "" {
 		return never("its conversation is not known, so it could not be continued")
 	}
-	st.resumes = id
+	if st.resumes = id; run.Unused {
+		st.resumes = "" // it gets a new one
+	}
 
 	mode := ""
 	if s.Detected != nil {
@@ -146,6 +148,9 @@ func (l Local) plan(s sessions.Info) step {
 		if !strings.Contains(r.Command, id) {
 			return never("%s cannot continue a conversation", run.Program)
 		}
+		if run.Unused {
+			r.Command = restore.LineWithoutConversation(r.Command, id)
+		}
 		if r.Args, err = agentRun(r.Command); err != nil {
 			return never("%v", err)
 		}
@@ -157,6 +162,9 @@ func (l Local) plan(s sessions.Info) step {
 		var ok bool
 		if r.Args, ok = restore.ResumeArgs(run.Args, id); !ok {
 			return never("%s cannot continue a conversation", run.Program)
+		}
+		if run.Unused {
+			r.Args = restore.WithoutConversation(r.Args, id)
 		}
 		r.Args = restore.WithMode(r.Args, mode)
 		st.Command = restore.Shown(r.Args)
@@ -308,7 +316,7 @@ func (st *step) carryOut(dir string) error {
 		}
 		seen, quiet = true, 0
 		if run.Conversation != "" {
-			return run.Conversation == st.resumes
+			return st.resumes == "" || run.Conversation == st.resumes
 		}
 		if st.run.Conversation != "" && run.Program == "claude" {
 			return false
