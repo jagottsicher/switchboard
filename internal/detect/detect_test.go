@@ -24,6 +24,9 @@ func fixture(t *testing.T, name string) []string {
 	return screen.ParseHardcopy(data)
 }
 
+var v21358 = []string{"Yes", "Yes, and always allow access to /tmp from this project",
+	"Yes, and switch to auto mode · auto mode handles these prompts for you", "No"}
+
 func TestClaudeCodeFixtures(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -53,10 +56,20 @@ func TestClaudeCodeFixtures(t *testing.T) {
 		{"utf8-working", state.StatusWorking, "", nil},
 		{"utf8-permission", state.StatusWaiting, "Do you want to create sb-detect-probe.txt?",
 			[]string{"Yes", "Yes, and switch to accept edits (auto-approve file edits and common file", "No"}},
+		// Version 2.1.358, which writes the hints in lower case and lets a dialog scroll in a low window.
+		{"v21358-idle", state.StatusIdle, "", nil},
+		{"v21358-menu", state.StatusUnknown, "", nil},
+		{"v21358-permission", state.StatusWaiting, "Do you want to proceed?", v21358},
+		{"v21358-permission-low", state.StatusWaiting, "Do you want to proceed?", v21358},
+		{"v21358-permission-lowest", state.StatusWaiting, "Do you want to proceed?", v21358[:1]},
+		{"v21358-question", state.StatusWaiting, "Which color do you like better?", []string{"Red", "Blue", "Type something else"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, ok := Detect(fixture(t, tt.name))
+			if low := strings.Contains(tt.name, "-low"); ok && got.Clipped != low {
+				t.Errorf("clipped: %v", got.Clipped)
+			}
 			if !ok {
 				t.Fatal("not recognized")
 			}
@@ -82,6 +95,18 @@ func TestOtherScreensAreNotRecognized(t *testing.T) {
 	for name, text := range screens {
 		if got, ok := Detect(strings.Split(text, "\n")); ok {
 			t.Errorf("%s: recognized as %+v", name, got)
+		}
+	}
+}
+
+// The first or last choice that a low window shows has an arrow, which a hardcopy of screen 4.09 turns
+// into a control character.
+func TestChoicesWithArrows(t *testing.T) {
+	for _, down := range []string{"↓", "\u0093"} {
+		got, ok := Detect([]string{" Do you want to proceed?", " ❯ 1. Yes", "   2. Always", " " + down + " 3. Auto", " ↑ 1 more line",
+			" tab to amend · esc to cancel"})
+		if !ok || !got.Clipped || !reflect.DeepEqual(got.Options, []string{"Yes", "Always", "Auto"}) {
+			t.Errorf("%q: %+v, %v", down, got, ok)
 		}
 	}
 }

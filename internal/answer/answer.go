@@ -47,6 +47,7 @@ var (
 type Dialog struct {
 	Question string   `json:"question,omitempty"`
 	Options  []string `json:"options"`
+	Clipped  bool     `json:"clipped,omitempty"` // there may be more, see detect.Result
 	// Fingerprint identifies the screen the dialog was read from. A waiting dialog does not
 	// change, so the same fingerprint means the same dialog, even if two dialogs ask the same
 	// question with the same choices.
@@ -75,7 +76,7 @@ func Read(id string, window int) (Dialog, error) {
 	if len(r.Options) == 0 {
 		return Dialog{}, ErrNoChoices
 	}
-	return Dialog{Question: r.Question, Options: r.Options, Fingerprint: fingerprint(lines)}, nil
+	return Dialog{Question: r.Question, Options: r.Options, Clipped: r.Clipped, Fingerprint: fingerprint(lines)}, nil
 }
 
 func fingerprint(lines []string) string {
@@ -98,6 +99,9 @@ func Match(d Dialog, label string) (int, error) {
 		}
 	}
 	if n == 0 {
+		if d.Clipped {
+			return 0, fmt.Errorf("the dialog shows no choice %q, but its window is too low to show all; it shows: %s", label, d.Choices())
+		}
 		return 0, fmt.Errorf("the dialog has no choice %q; it offers: %s", label, d.Choices())
 	}
 	if n > maxChoice {
@@ -137,7 +141,8 @@ var ErrTextNotSent = errors.New("the text was not sent")
 // IsTextChoice reports whether picking label opens a text field inside the dialog, as "Type
 // something." does in a question. Other choices close the dialog.
 func IsTextChoice(label string) bool {
-	return strings.EqualFold(strings.TrimSpace(label), "Type something.")
+	label = strings.TrimSpace(label)
+	return strings.EqualFold(label, "Type something.") || strings.EqualFold(label, "Type something else")
 }
 
 // SendText picks choice n like Send and then types text as the answer, never while a dialog
