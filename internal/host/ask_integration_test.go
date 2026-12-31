@@ -54,6 +54,10 @@ func TestAskOnExitAgainstRealScreen(t *testing.T) {
 				{"yes", "true", "y\r", false, ""},
 				{"enter", "true", "\r", true, ""},
 				{"interrupt", "true", "\003", true, ""},
+				// As Codex ends: in the middle of its picture, with the terminal still raw.
+				{"killed", `sh -c "stty raw -echo; clear; printf 'old picture\r\nstill here\033[1;4H'; kill -TERM \$\$"`, "y\r", false,
+					"The command exited with status 143."},
+				{"killed-kept", `sh -c "stty raw -echo; kill -TERM \$\$"`, "\r", true, "The command exited with status 143."},
 				{"failure", "sh -c 'exit 3'", "n\r", true, "The command exited with status 3."},
 			} {
 				s, err := startAgentNamed(shell+"-"+c.name, place{}, dir, c.command, "", Size{})

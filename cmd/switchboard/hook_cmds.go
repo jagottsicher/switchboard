@@ -187,6 +187,10 @@ func newNotifyCmd() *cobra.Command {
 					window = os.Getenv("WINDOW")
 				}
 			}
+			if session == "" && mux.InSharedServer() {
+				return errors.New("the background server that sessions of Codex share runs this, so the session is " +
+					"not known; start Codex with --no-daemon, or use --session")
+			}
 			if session == "" {
 				return errors.New("not running inside screen or tmux; use --session")
 			}

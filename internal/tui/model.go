@@ -97,10 +97,15 @@ type startState struct {
 	note    string // result of editing the proxy, shown instead of the key hints until the next key
 	// profiles are the commands offered after the directory; see profiles.
 	profiles    []config.Profile
-	profile     int      // the profile chosen last
+	profile     int      // the profile shown
+	chosen      string   // the line of the profile chosen last, on whatever host
 	dirValue    string   // the directory typed in the first step
 	dir         string   // working directory of the overview, the first suggestion on this machine
 	completions []string // directories offered by the last tab that did not complete further
+	// options are what the hosts can start, as far as they have answered, and in is where the next
+	// session runs, or "" for where the host puts it.
+	options map[string]host.StartOptions
+	in      string
 }
 
 // Model is the Bubble Tea model of the overview.

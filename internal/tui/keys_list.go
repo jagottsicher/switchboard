@@ -319,7 +319,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.start.shell = msg.String() == "N"
-		m.start.host = ""
+		m.start.host, m.start.in, m.start.note = "", "", ""
 		var cwd string
 		// Only a session the user actually moved to lends its host to the new one; one that
 		// merely happens to be at the top of the list (nothing selected yet, or every local
@@ -344,7 +344,7 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.input.SetValue(dir)
 		m.input.CursorEnd()
 		m.setStatus("", false)
-		cmd := m.input.Focus()
+		cmd := tea.Batch(m.input.Focus(), m.startOptionsCmd())
 		return m, cmd
 	case "1", "2", "3", "4", "5", "6", "7", "8", "9":
 		n, _ := strconv.Atoi(msg.String())

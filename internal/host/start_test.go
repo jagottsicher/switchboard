@@ -39,13 +39,14 @@ func TestCommandKind(t *testing.T) {
 		"/opt/bin/aider --model x":     "aider",
 		"env FOO=1 BAR=2 codex":        "codex",
 		"exec gemini":                  "gemini",
+		`env A='x y' B="1 2" codex -m`: "codex",
 		"FOO=1 claude":                 "claude",
 		"":                             "agent",
 		"my.agent.sh":                  "my-agent-sh",
 		strings.Repeat("x", 40) + " a": strings.Repeat("x", maxKind),
 	} {
-		if got := commandKind(command); got != want {
-			t.Errorf("commandKind(%q) = %q, want %q", command, got, want)
+		if got := CommandKind(command); got != want {
+			t.Errorf("CommandKind(%q) = %q, want %q", command, got, want)
 		}
 	}
 }
@@ -308,7 +309,7 @@ func TestWithEnv(t *testing.T) {
 			t.Errorf("WithEnv(%q) = %q, want %q", line, got, want)
 		}
 	}
-	if k := commandKind(WithEnv("ANTHROPIC_BASE_URL=http://x claude --resume")); k != "claude" {
+	if k := CommandKind(WithEnv("ANTHROPIC_BASE_URL=http://x claude --resume")); k != "claude" {
 		t.Errorf("kind = %q", k)
 	}
 }

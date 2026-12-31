@@ -135,6 +135,10 @@ func (l Local) plan(s sessions.Info) step {
 	if id == "" && s.Agent != nil {
 		id = s.Agent.AgentSession
 	}
+	if id == "" && run.Program == "codex" {
+		return never("its conversation is not known, so it could not be continued: either nothing was said in it yet, " +
+			"or it is in the background server that sessions of Codex share, unless they start with " + noDaemon)
+	}
 	if id == "" {
 		return never("its conversation is not known, so it could not be continued")
 	}
@@ -268,6 +272,13 @@ func poll(d time.Duration, done func() bool) bool {
 	}
 }
 
+// asksToClose reports whether a screen shows the question of AskOnExit, which may be broken across
+// lines anywhere.
+func asksToClose(lines []string) bool {
+	text := strings.Join(strings.Fields(strings.Join(lines, "")), "")
+	return strings.Contains(text, "Closethis") && strings.Contains(text, "[y/N]")
+}
+
 func (st *step) carryOut(dir string) error {
 	inTmux := st.info.Backend == tmux.Backend
 	idle := func() bool {
@@ -286,7 +297,7 @@ func (st *step) carryOut(dir string) error {
 	if st.run.Asks {
 		asks := func() bool {
 			lines, err := readVisible(st.Session, st.window)
-			return err == nil && strings.Contains(strings.Join(lines, " "), "Close this ") && strings.Contains(strings.Join(lines, " "), "[y/N]")
+			return err == nil && asksToClose(lines)
 		}
 		if !poll(endWait, asks) {
 			return errors.New("the agent did not end in time; have a look at the session")

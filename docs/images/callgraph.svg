@@ -523,7 +523,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.aiderSnippet -->
 <g id="node5" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.aiderSnippet</title>
-<g id="a_node5"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.aiderSnippet | defined in hook_cmds.go:252&#10;at hook_cmds.go:254: calling [encoding/json.Marshal]&#10;at hook_cmds.go:253: calling [strings.TrimSuffix]">
+<g id="a_node5"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.aiderSnippet | defined in hook_cmds.go:256&#10;at hook_cmds.go:258: calling [encoding/json.Marshal]&#10;at hook_cmds.go:257: calling [strings.TrimSuffix]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M10358.2591,-176.2C10358.2591,-176.2 10287.7409,-176.2 10287.7409,-176.2 10281.7409,-176.2 10275.7409,-170.2 10275.7409,-164.2 10275.7409,-164.2 10275.7409,-152.2 10275.7409,-152.2 10275.7409,-146.2 10281.7409,-140.2 10287.7409,-140.2 10287.7409,-140.2 10358.2591,-140.2 10358.2591,-140.2 10364.2591,-140.2 10370.2591,-146.2 10370.2591,-152.2 10370.2591,-152.2 10370.2591,-164.2 10370.2591,-164.2 10370.2591,-170.2 10364.2591,-176.2 10358.2591,-176.2"/>
 <text text-anchor="middle" x="10323" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">aiderSnippet</text>
 </a>
@@ -541,7 +541,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.aiderSnippet&#45;&gt;encoding/json.Marshal -->
 <g id="edge8" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.aiderSnippet&#45;&gt;encoding/json.Marshal</title>
-<g id="a_edge8"><a xlink:title="at hook_cmds.go:254: calling [encoding/json.Marshal]">
+<g id="a_edge8"><a xlink:title="at hook_cmds.go:258: calling [encoding/json.Marshal]">
 <path fill="none" stroke="#8b4513" d="M10287.6053,-140.0934C10279.7008,-136.8405 10271.2197,-133.9358 10263,-132.2 10155.3979,-109.4772 6413.9731,-103.876 6304,-103.2 6292.8195,-103.1313 4703.9603,-100.2794 4694,-95.2 4682.8742,-89.5262 4674.1501,-79.0321 4667.8004,-68.8542"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="4670.8185,-67.0812 4662.831,-60.1205 4664.7344,-70.543 4670.8185,-67.0812"/>
 </a>
@@ -559,7 +559,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.aiderSnippet&#45;&gt;strings.TrimSuffix -->
 <g id="edge9" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.aiderSnippet&#45;&gt;strings.TrimSuffix</title>
-<g id="a_edge9"><a xlink:title="at hook_cmds.go:253: calling [strings.TrimSuffix]">
+<g id="a_edge9"><a xlink:title="at hook_cmds.go:257: calling [strings.TrimSuffix]">
 <path fill="none" stroke="#8b4513" d="M10358.3957,-140.0983C10366.3002,-136.8451 10374.781,-133.939 10383,-132.2 10480.321,-111.609 13864.5263,-103.795 13964,-103.2 13978.3749,-103.114 16020.7093,-100.6772 16034,-95.2 16047.7685,-89.5259 16059.9156,-78.4738 16069.1847,-67.9065"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="16072.0286,-69.9591 16075.6909,-60.0173 16066.6282,-65.5053 16072.0286,-69.9591"/>
 </a>
@@ -3090,7 +3090,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand -->
 <g id="node49" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand</title>
-<g id="a_node49"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand | defined in hook_cmds.go:237&#10;at hook_cmds.go:242: calling [fmt.Errorf]&#10;at hook_cmds.go:247: calling [github.com/jagottsicher/switchboard/internal/hook.Command]&#10;at hook_cmds.go:241: calling [github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand]">
+<g id="a_node49"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand | defined in hook_cmds.go:241&#10;at hook_cmds.go:246: calling [fmt.Errorf]&#10;at hook_cmds.go:251: calling [github.com/jagottsicher/switchboard/internal/hook.Command]&#10;at hook_cmds.go:245: calling [github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M16406.3329,-292.4C16406.3329,-292.4 16319.6671,-292.4 16319.6671,-292.4 16313.6671,-292.4 16307.6671,-286.4 16307.6671,-280.4 16307.6671,-280.4 16307.6671,-268.4 16307.6671,-268.4 16307.6671,-262.4 16313.6671,-256.4 16319.6671,-256.4 16319.6671,-256.4 16406.3329,-256.4 16406.3329,-256.4 16412.3329,-256.4 16418.3329,-262.4 16418.3329,-268.4 16418.3329,-268.4 16418.3329,-280.4 16418.3329,-280.4 16418.3329,-286.4 16412.3329,-292.4 16406.3329,-292.4"/>
 <text text-anchor="middle" x="16363" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">hookCommand</text>
 </a>
@@ -3099,7 +3099,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand&#45;&gt;fmt.Errorf -->
 <g id="edge162" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand&#45;&gt;fmt.Errorf</title>
-<g id="a_edge162"><a xlink:title="at hook_cmds.go:242: calling [fmt.Errorf]">
+<g id="a_edge162"><a xlink:title="at hook_cmds.go:246: calling [fmt.Errorf]">
 <path fill="none" stroke="#8b4513" d="M16307.8088,-271.0226C16136.4581,-260.7241 15598.3169,-229.789 15152,-219.4 15129.1867,-218.869 11887.8219,-218.0734 11866,-211.4 11805.5991,-192.9287 11807.9027,-152.2282 11748,-132.2 11604.0542,-84.0722 11216.8944,-111.5575 11066,-95.2 10961.9845,-83.9244 10840.6497,-61.6998 10779.5121,-49.8593"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="10780.0057,-46.3898 10769.5209,-47.9128 10778.667,-53.2606 10780.0057,-46.3898"/>
 </a>
@@ -3117,7 +3117,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand&#45;&gt;github.com/jagottsicher/switchboard/internal/hook.Command -->
 <g id="edge163" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand&#45;&gt;github.com/jagottsicher/switchboard/internal/hook.Command</title>
-<g id="a_edge163"><a xlink:title="at hook_cmds.go:247: calling [github.com/jagottsicher/switchboard/internal/hook.Command]">
+<g id="a_edge163"><a xlink:title="at hook_cmds.go:251: calling [github.com/jagottsicher/switchboard/internal/hook.Command]">
 <path fill="none" stroke="#8b4513" d="M16409.5361,-256.3984C16418.5484,-253.3842 16427.9921,-250.5445 16437,-248.4 16560.8283,-218.9208 16606.5911,-267.195 16721,-211.4 16734.1022,-205.0103 16745.9757,-194.1904 16755.2309,-183.9702"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="16757.9119,-186.2204 16761.775,-176.3549 16752.6029,-181.6581 16757.9119,-186.2204"/>
 </a>
@@ -3135,7 +3135,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand&#45;&gt;github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand -->
 <g id="edge164" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.hookCommand&#45;&gt;github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand</title>
-<g id="a_edge164"><a xlink:title="at hook_cmds.go:241: calling [github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand]">
+<g id="a_edge164"><a xlink:title="at hook_cmds.go:245: calling [github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand]">
 <path fill="none" stroke="#8b4513" d="M16414.4598,-256.3525C16456.1756,-241.5328 16511.4488,-221.4134 16533,-211.4 16551.9402,-202.5998 16572.1922,-191.3873 16589.0296,-181.5272"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="16591.1821,-184.3201 16598.0024,-176.2124 16587.6147,-178.2974 16591.1821,-184.3201"/>
 </a>
@@ -3589,7 +3589,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/mux.Own -->
 <g id="node286" class="node">
 <title>github.com/jagottsicher/switchboard/internal/mux.Own</title>
-<g id="a_node286"><a xlink:title="github.com/jagottsicher/switchboard/internal/mux.Own | defined in mux.go:255">
+<g id="a_node286"><a xlink:title="github.com/jagottsicher/switchboard/internal/mux.Own | defined in mux.go:256">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M5803,-60C5803,-60 5773,-60 5773,-60 5767,-60 5761,-54 5761,-48 5761,-48 5761,-36 5761,-36 5761,-30 5767,-24 5773,-24 5773,-24 5803,-24 5803,-24 5809,-24 5815,-30 5815,-36 5815,-36 5815,-48 5815,-48 5815,-54 5809,-60 5803,-60"/>
 <text text-anchor="middle" x="5788" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">Own</text>
 </a>
@@ -5350,7 +5350,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/mux.List -->
 <g id="node285" class="node">
 <title>github.com/jagottsicher/switchboard/internal/mux.List</title>
-<g id="a_node285"><a xlink:title="github.com/jagottsicher/switchboard/internal/mux.List | defined in mux.go:46">
+<g id="a_node285"><a xlink:title="github.com/jagottsicher/switchboard/internal/mux.List | defined in mux.go:47">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M5882,-60C5882,-60 5852,-60 5852,-60 5846,-60 5840,-54 5840,-48 5840,-48 5840,-36 5840,-36 5840,-30 5846,-24 5852,-24 5852,-24 5882,-24 5882,-24 5888,-24 5894,-30 5894,-36 5894,-36 5894,-48 5894,-48 5894,-54 5888,-60 5882,-60"/>
 <text text-anchor="middle" x="5867" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">List</text>
 </a>
@@ -5404,7 +5404,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath -->
 <g id="node199" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath</title>
-<g id="a_node199"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath | defined in hook_cmds.go:227&#10;at hook_cmds.go:230: calling [errors.Is]&#10;at hook_cmds.go:233: calling [fmt.Sprintf]&#10;at hook_cmds.go:230: calling [os.Lstat]">
+<g id="a_node199"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath | defined in hook_cmds.go:231&#10;at hook_cmds.go:234: calling [errors.Is]&#10;at hook_cmds.go:237: calling [fmt.Sprintf]&#10;at hook_cmds.go:234: calling [os.Lstat]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M13387.493,-176.2C13387.493,-176.2 13324.507,-176.2 13324.507,-176.2 13318.507,-176.2 13312.507,-170.2 13312.507,-164.2 13312.507,-164.2 13312.507,-152.2 13312.507,-152.2 13312.507,-146.2 13318.507,-140.2 13324.507,-140.2 13324.507,-140.2 13387.493,-140.2 13387.493,-140.2 13393.493,-140.2 13399.493,-146.2 13399.493,-152.2 13399.493,-152.2 13399.493,-164.2 13399.493,-164.2 13399.493,-170.2 13393.493,-176.2 13387.493,-176.2"/>
 <text text-anchor="middle" x="13356" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">uniquePath</text>
 </a>
@@ -6646,7 +6646,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd -->
 <g id="node102" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd</title>
-<g id="a_node102"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd | defined in hook_cmds.go:217&#10;at hook_cmds.go:222: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd]&#10;at hook_cmds.go:222: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd]&#10;at hook_cmds.go:222: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd]&#10;at hook_cmds.go:222: calling [(*github.com/spf13/cobra.Command).AddCommand]">
+<g id="a_node102"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd | defined in hook_cmds.go:221&#10;at hook_cmds.go:226: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd]&#10;at hook_cmds.go:226: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd]&#10;at hook_cmds.go:226: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd]&#10;at hook_cmds.go:226: calling [(*github.com/spf13/cobra.Command).AddCommand]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M22507.5996,-292.4C22507.5996,-292.4 22420.4004,-292.4 22420.4004,-292.4 22414.4004,-292.4 22408.4004,-286.4 22408.4004,-280.4 22408.4004,-280.4 22408.4004,-268.4 22408.4004,-268.4 22408.4004,-262.4 22414.4004,-256.4 22420.4004,-256.4 22420.4004,-256.4 22507.5996,-256.4 22507.5996,-256.4 22513.5996,-256.4 22519.5996,-262.4 22519.5996,-268.4 22519.5996,-268.4 22519.5996,-280.4 22519.5996,-280.4 22519.5996,-286.4 22513.5996,-292.4 22507.5996,-292.4"/>
 <text text-anchor="middle" x="22464" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">newHooksCmd</text>
 </a>
@@ -6655,7 +6655,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd -->
 <g id="node103" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd</title>
-<g id="a_node103"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd | defined in hook_cmds.go:290&#10;at hook_cmds.go:395: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:397: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:398: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:399: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:399: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]&#10;at hook_cmds.go:395: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:397: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:398: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
+<g id="a_node103"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd | defined in hook_cmds.go:294&#10;at hook_cmds.go:399: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:401: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:402: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:403: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:403: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]&#10;at hook_cmds.go:399: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:401: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:402: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M20765.0912,-176.2C20765.0912,-176.2 20642.9088,-176.2 20642.9088,-176.2 20636.9088,-176.2 20630.9088,-170.2 20630.9088,-164.2 20630.9088,-164.2 20630.9088,-152.2 20630.9088,-152.2 20630.9088,-146.2 20636.9088,-140.2 20642.9088,-140.2 20642.9088,-140.2 20765.0912,-140.2 20765.0912,-140.2 20771.0912,-140.2 20777.0912,-146.2 20777.0912,-152.2 20777.0912,-152.2 20777.0912,-164.2 20777.0912,-164.2 20777.0912,-170.2 20771.0912,-176.2 20765.0912,-176.2"/>
 <text text-anchor="middle" x="20704" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newHooksInstallCmd</text>
 </a>
@@ -6664,7 +6664,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd -->
 <g id="edge407" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd</title>
-<g id="a_edge407"><a xlink:title="at hook_cmds.go:222: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd]&#10;at hook_cmds.go:222: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd]">
+<g id="a_edge407"><a xlink:title="at hook_cmds.go:226: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd]&#10;at hook_cmds.go:226: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd]">
 <path fill="none" stroke="#000000" d="M22417.4529,-256.3647C22380.9639,-243.2234 22328.5728,-226.5247 22281,-219.4 22240.0121,-213.2615 20828.8046,-222.9451 20789,-211.4 20768.9675,-205.5897 20749.0676,-193.5651 20733.5642,-182.4157"/>
 <polygon fill="#000000" stroke="#000000" points="20735.541,-179.5238 20725.4306,-176.3566 20731.3592,-185.1375 20735.541,-179.5238"/>
 </a>
@@ -6673,7 +6673,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd -->
 <g id="node104" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd</title>
-<g id="a_node104"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd | defined in hook_cmds.go:258&#10;at hook_cmds.go:285: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:286: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:285: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:286: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
+<g id="a_node104"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd | defined in hook_cmds.go:262&#10;at hook_cmds.go:289: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:290: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:289: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:290: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M21768.3244,-176.2C21768.3244,-176.2 21653.6756,-176.2 21653.6756,-176.2 21647.6756,-176.2 21641.6756,-170.2 21641.6756,-164.2 21641.6756,-164.2 21641.6756,-152.2 21641.6756,-152.2 21641.6756,-146.2 21647.6756,-140.2 21653.6756,-140.2 21653.6756,-140.2 21768.3244,-140.2 21768.3244,-140.2 21774.3244,-140.2 21780.3244,-146.2 21780.3244,-152.2 21780.3244,-152.2 21780.3244,-164.2 21780.3244,-164.2 21780.3244,-170.2 21774.3244,-176.2 21768.3244,-176.2"/>
 <text text-anchor="middle" x="21711" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newHooksPrintCmd</text>
 </a>
@@ -6682,7 +6682,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd -->
 <g id="edge408" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd&#45;&gt;github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd</title>
-<g id="a_edge408"><a xlink:title="at hook_cmds.go:222: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd]">
+<g id="a_edge408"><a xlink:title="at hook_cmds.go:226: calling [github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd]">
 <path fill="none" stroke="#000000" d="M22446.1552,-256.2682C22432.0228,-243.2615 22411.0484,-226.7819 22389,-219.4 22326.0928,-198.3384 21855.4297,-230.8313 21792,-211.4 21772.9049,-205.5503 21754.1027,-193.6873 21739.4273,-182.6452"/>
 <polygon fill="#000000" stroke="#000000" points="21741.3277,-179.6884 21731.2926,-176.2903 21737.0183,-185.2047 21741.3277,-179.6884"/>
 </a>
@@ -6691,7 +6691,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd&#45;&gt;(*github.com/spf13/cobra.Command).AddCommand -->
 <g id="edge406" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksCmd&#45;&gt;(*github.com/spf13/cobra.Command).AddCommand</title>
-<g id="a_edge406"><a xlink:title="at hook_cmds.go:222: calling [(*github.com/spf13/cobra.Command).AddCommand]">
+<g id="a_edge406"><a xlink:title="at hook_cmds.go:226: calling [(*github.com/spf13/cobra.Command).AddCommand]">
 <path fill="none" stroke="#8b4513" d="M22519.5565,-260.638C22540.2854,-256.0124 22564.1014,-251.2965 22586,-248.4 22662.8839,-238.2308 23223.6927,-261.3718 23283,-211.4 23310.6049,-188.1404 23273.1429,-155.157 23301,-132.2 23340.8485,-99.361 24178.3771,-104.3744 24230,-103.2 24261.1062,-102.4924 24759.7896,-102.6451 24790,-95.2 24814.3233,-89.2058 24839.4284,-76.7535 24858.9894,-65.4026"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="24861.0457,-68.2514 24867.8407,-60.1226 24857.4596,-62.2398 24861.0457,-68.2514"/>
 </a>
@@ -6700,7 +6700,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge409" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge409"><a xlink:title="at hook_cmds.go:395: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:397: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:398: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:399: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge409"><a xlink:title="at hook_cmds.go:399: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:401: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:402: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:403: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M20755.6421,-140.1408C20766.5369,-136.9722 20778.0508,-134.0891 20789,-132.2 20930.6079,-107.7677 21291.3435,-106.74 21435,-103.2 21460.1732,-102.5797 23223.933,-102.6062 23248,-95.2 23266.7597,-89.427 23285.1075,-77.5695 23299.3919,-66.5114"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="23301.7078,-69.1404 23307.3053,-60.1449 23297.3198,-63.6863 23301.7078,-69.1404"/>
 </a>
@@ -6709,7 +6709,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVarP -->
 <g id="edge410" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).BoolVarP</title>
-<g id="a_edge410"><a xlink:title="at hook_cmds.go:399: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
+<g id="a_edge410"><a xlink:title="at hook_cmds.go:403: calling [(*github.com/spf13/pflag.FlagSet).BoolVarP]">
 <path fill="none" stroke="#8b4513" d="M20758.5188,-140.0768C20768.5785,-137.1469 20779.0485,-134.3685 20789,-132.2 20884.5015,-111.3901 20909.7375,-112.8739 21007,-103.2 21033.8153,-100.5329 21102.3808,-103.5564 21128,-95.2 21147.2062,-88.9354 21166.4071,-77.2804 21181.5937,-66.4726"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="21184.0627,-69.0012 21190.0412,-60.2542 21179.9129,-63.3638 21184.0627,-69.0012"/>
 </a>
@@ -6718,7 +6718,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVar -->
 <g id="edge411" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksInstallCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVar</title>
-<g id="a_edge411"><a xlink:title="at hook_cmds.go:395: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:397: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:398: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
+<g id="a_edge411"><a xlink:title="at hook_cmds.go:399: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:401: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:402: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
 <path fill="none" stroke="#8b4513" d="M20756.1112,-140.0936C20766.8703,-136.9704 20778.2124,-134.1169 20789,-132.2 21020.3956,-91.0827 21082.1245,-111.4502 21317,-103.2 21345.93,-102.1838 21810.2831,-103.5519 21838,-95.2 21857.4529,-89.3383 21876.711,-77.4744 21891.7726,-66.4348"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="21894.2849,-68.9214 21900.1254,-60.0818 21890.0472,-63.3498 21894.2849,-68.9214"/>
 </a>
@@ -6727,7 +6727,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge412" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge412"><a xlink:title="at hook_cmds.go:285: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:286: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge412"><a xlink:title="at hook_cmds.go:289: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:290: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M21760.611,-140.0843C21770.8676,-136.9619 21781.6895,-134.111 21792,-132.2 22018.7215,-90.179 22079.537,-110.6298 22310,-103.2 22336.043,-102.3604 23223.1119,-102.915 23248,-95.2 23266.7478,-89.3884 23285.0947,-77.5281 23299.3817,-66.4781"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="23301.6943,-69.1098 23307.2968,-60.1174 23297.3094,-63.6533 23301.6943,-69.1098"/>
 </a>
@@ -6736,7 +6736,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVar -->
 <g id="edge413" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newHooksPrintCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVar</title>
-<g id="a_edge413"><a xlink:title="at hook_cmds.go:285: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:286: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
+<g id="a_edge413"><a xlink:title="at hook_cmds.go:289: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:290: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
 <path fill="none" stroke="#8b4513" d="M21718.7435,-140.1271C21725.1706,-127.5079 21735.5945,-111.4926 21750,-103.2 21784.0358,-83.6071 21800.8508,-107.9381 21838,-95.2 21856.9477,-88.703 21875.9175,-77.028 21890.9293,-66.2671"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="21893.327,-68.8468 21899.2806,-60.083 21889.1612,-63.2213 21893.327,-68.8468"/>
 </a>
@@ -7159,7 +7159,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd -->
 <g id="node115" class="node">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd</title>
-<g id="a_node115"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd | defined in hook_cmds.go:153&#10;at hook_cmds.go:209: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:210: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:211: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:212: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:213: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:210: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVar]&#10;at hook_cmds.go:209: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:211: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:212: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:213: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
+<g id="a_node115"><a xlink:title="github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd | defined in hook_cmds.go:153&#10;at hook_cmds.go:213: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:214: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:215: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:216: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:217: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:214: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVar]&#10;at hook_cmds.go:213: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:215: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:216: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:217: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
 <path fill="#add8e6" stroke="#000000" stroke-width=".5" d="M21277.5968,-176.2C21277.5968,-176.2 21190.4032,-176.2 21190.4032,-176.2 21184.4032,-176.2 21178.4032,-170.2 21178.4032,-164.2 21178.4032,-164.2 21178.4032,-152.2 21178.4032,-152.2 21178.4032,-146.2 21184.4032,-140.2 21190.4032,-140.2 21190.4032,-140.2 21277.5968,-140.2 21277.5968,-140.2 21283.5968,-140.2 21289.5968,-146.2 21289.5968,-152.2 21289.5968,-152.2 21289.5968,-164.2 21289.5968,-164.2 21289.5968,-170.2 21283.5968,-176.2 21277.5968,-176.2"/>
 <text text-anchor="middle" x="21234" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">newNotifyCmd</text>
 </a>
@@ -7168,7 +7168,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags -->
 <g id="edge447" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd&#45;&gt;(*github.com/spf13/cobra.Command).Flags</title>
-<g id="a_edge447"><a xlink:title="at hook_cmds.go:209: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:210: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:211: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:212: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:213: calling [(*github.com/spf13/cobra.Command).Flags]">
+<g id="a_edge447"><a xlink:title="at hook_cmds.go:213: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:214: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:215: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:216: calling [(*github.com/spf13/cobra.Command).Flags]&#10;at hook_cmds.go:217: calling [(*github.com/spf13/cobra.Command).Flags]">
 <path fill="none" stroke="#8b4513" d="M21289.7978,-140.614C21302.5601,-137.2412 21316.1523,-134.1553 21329,-132.2 21511.456,-104.4315 21974.4842,-107.1005 22159,-103.2 22189.2441,-102.5607 23219.1003,-104.1398 23248,-95.2 23266.7512,-89.3995 23285.0984,-77.54 23299.3846,-66.4876"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="23301.6981,-69.1186 23307.2992,-60.1253 23297.3124,-63.6628 23301.6981,-69.1186"/>
 </a>
@@ -7186,7 +7186,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringArrayVar -->
 <g id="edge448" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringArrayVar</title>
-<g id="a_edge448"><a xlink:title="at hook_cmds.go:210: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVar]">
+<g id="a_edge448"><a xlink:title="at hook_cmds.go:214: calling [(*github.com/spf13/pflag.FlagSet).StringArrayVar]">
 <path fill="none" stroke="#8b4513" d="M21281.1492,-140.0797C21290.2848,-137.0764 21299.8606,-134.2711 21309,-132.2 21326.9382,-128.135 21620.431,-100.6435 21638,-95.2 21660.4382,-88.2479 21683.7093,-76.2005 21702.1506,-65.3266"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="21704.0389,-68.275 21710.7908,-60.1102 21700.421,-62.2824 21704.0389,-68.275"/>
 </a>
@@ -7195,7 +7195,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVar -->
 <g id="edge449" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.newNotifyCmd&#45;&gt;(*github.com/spf13/pflag.FlagSet).StringVar</title>
-<g id="a_edge449"><a xlink:title="at hook_cmds.go:209: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:211: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:212: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:213: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
+<g id="a_edge449"><a xlink:title="at hook_cmds.go:213: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:215: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:216: calling [(*github.com/spf13/pflag.FlagSet).StringVar]&#10;at hook_cmds.go:217: calling [(*github.com/spf13/pflag.FlagSet).StringVar]">
 <path fill="none" stroke="#8b4513" d="M21279.8746,-140.1624C21289.3762,-137.0339 21299.4139,-134.1608 21309,-132.2 21323.4315,-129.248 21824.017,-99.8325 21838,-95.2 21857.0144,-88.9007 21875.9899,-77.2426 21890.9883,-66.4419"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="21893.4008,-69.0092 21899.3297,-60.2286 21889.2192,-63.3954 21893.4008,-69.0092"/>
 </a>
@@ -11829,7 +11829,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath&#45;&gt;errors.Is -->
 <g id="edge828" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath&#45;&gt;errors.Is</title>
-<g id="a_edge828"><a xlink:title="at hook_cmds.go:230: calling [errors.Is]">
+<g id="a_edge828"><a xlink:title="at hook_cmds.go:234: calling [errors.Is]">
 <path fill="none" stroke="#8b4513" d="M13399.5117,-151.3518C13438.1554,-145.491 13496.2132,-137.2268 13547,-132.2 13753.9442,-111.7171 13806.2411,-112.2365 14014,-103.2 14031.822,-102.4248 14319.1899,-103.4624 14335,-95.2 14346.0687,-89.4155 14354.7843,-78.9051 14361.1431,-68.7448"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="14364.1985,-70.4523 14366.1243,-60.0339 14358.1219,-66.9774 14364.1985,-70.4523"/>
 </a>
@@ -11838,7 +11838,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath&#45;&gt;fmt.Sprintf -->
 <g id="edge829" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath&#45;&gt;fmt.Sprintf</title>
-<g id="a_edge829"><a xlink:title="at hook_cmds.go:233: calling [fmt.Sprintf]">
+<g id="a_edge829"><a xlink:title="at hook_cmds.go:237: calling [fmt.Sprintf]">
 <path fill="none" stroke="#8b4513" d="M13312.4211,-153.1001C13258.9359,-147.0534 13165.4328,-137.1708 13085,-132.2 12622.1484,-103.5952 12505.6687,-111.025 12042,-103.2 12023.3357,-102.885 10714.8662,-103.1993 10698,-95.2 10686.0706,-89.5422 10676.2608,-78.9031 10668.9551,-68.6173"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="10671.829,-66.6171 10663.4159,-60.1773 10665.9768,-70.458 10671.829,-66.6171"/>
 </a>
@@ -11856,7 +11856,7 @@
 <!-- github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath&#45;&gt;os.Lstat -->
 <g id="edge830" class="edge">
 <title>github.com/jagottsicher/switchboard/cmd/switchboard.uniquePath&#45;&gt;os.Lstat</title>
-<g id="a_edge830"><a xlink:title="at hook_cmds.go:230: calling [os.Lstat]">
+<g id="a_edge830"><a xlink:title="at hook_cmds.go:234: calling [os.Lstat]">
 <path fill="none" stroke="#8b4513" d="M13399.5173,-144.2122C13424.3226,-134.0739 13447.6283,-119.3535 13432,-103.2 13413.2932,-83.8646 13213.8687,-107.6132 13190,-95.2 13178.8197,-89.3855 13169.906,-78.8706 13163.3568,-68.7152"/>
 <polygon fill="#8b4513" stroke="#8b4513" points="13166.3134,-66.8387 13158.2124,-60.0104 13160.2871,-70.4002 13166.3134,-66.8387"/>
 </a>

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -344,7 +344,7 @@ switchboard                                              # open the overview
 | `c` | 打开所选会话的聊天并在其中写消息，显示在它的屏幕旁边；终端较窄时则代替屏幕显示（参见[聊天](#聊天)） |
 | `C` | 直接打开与某个人的聊天；`tab` 选择这个人 |
 | `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在特意移动选中的会话所在主机上启动；若未特意选择任何会话（例如重启后列表中只有已恢复的远程会话），则在本地启动；`tab` 可补全目录 |
-| `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新 screen 会话 |
+| `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新会话 |
 | `R` | 重新启动主机重启前运行过的会话，需先用 `y` 确认；按 `f` 则改为忘掉它们（见[重启后恢复](#重启后恢复)） |
 | `x` | 确认后在原会话中重启所选智能体，并继续同一对话；按 `a` 而不是 `y` 则重启该主机上所有空闲的智能体 |
 | `I` | 阅读并答复其他主机团队的邀请；仅在有邀请等待时显示 |
@@ -382,16 +382,16 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 会话中的程序可以打开鼠标跟踪。screen 会为该会话保留这一设置，并在你每次 attach 时在你的终端里重新打开它。如果程序退出或崩溃时没有关闭它，之后每次移动鼠标都会以 `35;28;55M` 这样的文本出现在那里。`M` 从外部关闭鼠标跟踪，不会向程序发送任何内容；再按一次则重新打开。Claude Code 会自行打开鼠标跟踪，并在运行期间不断重新打开，而 screen 4 会把它的鼠标报告变成这样的文本。因此，switchboard 启动的智能体会得到 `CLAUDE_CODE_DISABLE_MOUSE=1`，除非命令或 `-e` 已自行设置该变量。对于以其他方式启动的智能体，`M` 无法让跟踪保持关闭：`switchboard hooks install` 会在 `~/.claude/settings.json` 中设置该变量（参见[设置智能体](#设置智能体)），智能体需要重新启动才会生效。当 `M` 关闭这类智能体的鼠标时，状态行会提示这一点。
 
 `n` 和 `N` 会建议总览启动时所在的目录；在其他主机上，则建议那里所选智能体所在目录的上级目录，或者主目录。
-`tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令。这与交互式终端的 `PATH` 并不完全相同：登录 shell 读取 `/etc/profile` 和 `~/.profile`（或 `~/.bash_profile`），而不读取 `~/.bashrc`，因此如果某个命令的目录只在那里添加（许多通过 `nvm` 安装的工具就是如此），就会找不到它。智能体结束时（例如通过 `/exit`），会话不会随之结束，而是询问 `Close this session? [y/N]`。`y` 关闭会话；其他任何输入（包括 `Enter` 或 `Ctrl-C`）都会让会话保持打开，并在同一目录中提供一个登录 shell，智能体显示为 `exited`。如果命令失败，会话会先显示退出状态，这样就能当场看到并解决问题，例如在配置中设置绝对路径（见下文），或者让 `~/.profile` 加载 `~/.bashrc`。`switchboard new` 和 `restore` 也以同样方式启动会话。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
+`tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令。这与交互式终端的 `PATH` 并不完全相同：登录 shell 读取 `/etc/profile` 和 `~/.profile`（或 `~/.bash_profile`），而不读取 `~/.bashrc`，因此当 switchboard 在自己的 `PATH` 中，或在 `npm`、`nvm` 等安装工具存放程序的位置找到智能体时，会把它的目录加进去。智能体结束时（例如通过 `/exit`），会话不会随之结束，而是询问 `Close this session? [y/N]`。`y` 关闭会话；其他任何输入（包括 `Enter` 或 `Ctrl-C`）都会让会话保持打开，并在同一目录中提供一个登录 shell，智能体显示为 `exited`。如果命令失败，会话会先显示退出状态，这样就能当场看到并解决问题，例如在配置中设置绝对路径（见下文），或者让 `~/.profile` 加载 `~/.bashrc`。`switchboard new` 和 `restore` 也以同样方式启动会话。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
 `switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中；如果 "agents only"（`a`）或过滤器会把它隐藏，概览会关闭它们并给出提示。`~` 代表该主机上的主目录。
 
 输入目录之后，`n` 会询问智能体的命令。它提供 `claude` 和 `claude --resume`；用 `up` 和 `down` 在两者之间切换，按 `enter` 之前还可以编辑这一行，添加参数，或在前面设置环境变量。`esc` 返回目录。下一个智能体会沿用你上次的选择。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的参数和环境变量：
 
 ```toml
 [start]
-command = "claude --resume"   # offered alone, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude and claude --resume
 
-[[start.profile]]             # with profiles, these are offered instead, in this order
+[[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
 command = "claude"
 
@@ -404,6 +404,8 @@ proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
+
+随后是该主机上安装的其他智能体，每个都可以全新启动，除 opencode 外也可以接着先前的对话启动：Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI、opencode 和 aider。它们排在你自己的命令之后，除非其中已有命令启动同一个智能体。`ctrl+t` 在 `n` 和 `N` 中选择 screen 或 tmux；该行会显示会话将在哪里运行。Codex 以 `--no-daemon` 提供：自 0.157 版起，它的会话否则会共用一个后台服务器，而该服务器保留启动它的那个会话的环境。该服务器的 hooks 所报告的内容可能属于它的任何一个会话，因此 switchboard 会忽略它们，改以屏幕为准。使用 `--no-daemon` 时，该会话没有 `codex agents` 和远程控制。
 
 **经由代理的智能体（proxied）。** 这样的智能体就是设置了 `ANTHROPIC_BASE_URL` 的 Claude Code，它会把请求发送到另一个地址：通常是精简上下文的 headroom 代理。所有带有 `proxied = true` 的配置档共用一个地址：
 
@@ -552,7 +554,7 @@ switchboard hooks install
 
 Codex 会在你信任新的或已更改的 hooks 之前一声不响地跳过它们：安装后在 Codex 中打开 `/hooks` 并信任它们；每当 `hooks install` 更改了它们（例如在更新 switchboard 之后），都要再做一次。Codex 通过 `$SHELL -lc` 运行它的 hooks，因此你的登录配置文件不能输出任何内容，并且应当启动得很快。
 aider 没有 hooks，只有一个在等待输入时运行的命令，因此 switchboard 只能得知它处于空闲；它看不到 aider 正在工作或请求确认。
-Codex 也会报告它的用量限额（参见[用量限额](#用量限额)）。屏幕状态检测和按标签回答对话框支持 Claude Code 和 Codex；对于其他智能体，请 attach 或使用 `type`。Codex 已在 0.155 版本实际运行的情况下试验过。与 Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 的集成遵循它们的文档，尚未在它们各自实际运行的情况下逐一试验过。
+Codex 也会报告它的用量限额（参见[用量限额](#用量限额)）。屏幕状态检测和按标签回答对话框支持 Claude Code 和 Codex；对于其他智能体，请 attach 或使用 `type`。Codex 已在 0.180 版本实际运行的情况下试验过。与 Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 的集成遵循它们的文档，尚未在它们各自实际运行的情况下逐一试验过。
 
 通过 Claude Code 运行其他模型的智能体不需要额外配置。例如，DeepSeek 在其文档中说明了如何通过设置 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN` 在 Claude Code 中运行它的模型；以这种方式启动时，智能体就是 Claude Code，并像其他会话一样通过它的 hooks 报告状态。请用 `-e` 把这些变量只传给这一个会话，而不要写进用户设置，否则会改变所有会话：
 
