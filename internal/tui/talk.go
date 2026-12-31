@@ -112,6 +112,8 @@ func formatTalk(entries []talk.LogEntry) []string {
 			out = append(out, line)
 		case "wake":
 			out = append(out, fmt.Sprintf("%s%s was woken (%s)", at, e.To.Name, e.Detail))
+		case "waiter":
+			out = append(out, fmt.Sprintf("%s%s no longer waits for messages: %s", at, e.To.Name, e.Detail))
 		case "read":
 			out = append(out, fmt.Sprintf("%s%s read %s", at, e.To.Name, e.Detail))
 		case "refused":

@@ -123,6 +123,7 @@ func (h *Host) List() (sessions.Listing, error) {
 				g := s.Git.Public()
 				s.Git = &g
 			}
+			s.Reach = nil // about messages between agents
 			// "Woken by ..." names another session, which may not be shared with this guest
 			// at all; whether it is or not, a guest does not need to know who runs it.
 			if strings.HasPrefix(s.Message, sessions.WokenByPrefix) {

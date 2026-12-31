@@ -56,10 +56,23 @@ type Agent struct {
 // agents started by hand.
 const NoMouseEnv = "CLAUDE_CODE_DISABLE_MOUSE"
 
+// WakeTimeout is the timeout in seconds of the hook that waits for messages. It is an hour longer
+// than talk.WaitFor, so that the waiter ends by itself and can say so. Claude Code counts it in
+// milliseconds in 32 bits, which leaves room for 24 days.
+const WakeTimeout = 14*86400 + 3600
+
+// wakeHook returns the hook that waits in the background from event on, and wakes the agent when a
+// message arrives from a colleague of its team. It ends by itself when a newer one starts or the
+// agent quits.
+func wakeHook(event string) hookEvent {
+	return hookEvent{Name: event, Suffix: " wake", AsyncRewake: true, Timeout: WakeTimeout}
+}
+
 // Events lists the hook events switchboard installs for Claude Code, in the order they are
 // written.
 var Events = []hookEvent{
 	{Name: "SessionStart"},
+	wakeHook("SessionStart"), // an agent that was started or resumed is idle before its first turn
 	{Name: "UserPromptSubmit"},
 	{Name: "PreToolUse", ToolMatcher: true},
 	{Name: "PostToolUse", ToolMatcher: true},
@@ -67,10 +80,9 @@ var Events = []hookEvent{
 	{Name: "PermissionRequest", ToolMatcher: true},
 	{Name: "Notification"},
 	{Name: "Stop"},
-	// Waits in the background after each turn and wakes the agent when a message arrives from
-	// a colleague of its team. It ends by itself when a newer one starts or the agent quits.
-	{Name: "Stop", Suffix: " wake", AsyncRewake: true, Timeout: 86400},
+	wakeHook("Stop"),
 	{Name: "StopFailure"},
+	wakeHook("StopFailure"), // a turn that fails does not fire Stop
 	{Name: "SessionEnd"},
 }
 

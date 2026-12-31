@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 09d4522ca9b044c1ae823da1fe738a5561fd48d6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1285,6 +1285,14 @@ que espera en segundo plano después de cada turno. Codex, Gemini CLI, Qwen Code
 CLI no se pueden despertar de esa forma; se les avisa del correo nuevo al final de su siguiente turno. Despertar nunca escribe
 en la sesión, así que no puede responder a un diálogo por accidente.
 
+Un agente espera mensajes desde que se inicia, y hasta 14 días mientras está inactivo. Si nada espera
+por él, por ejemplo porque faltan los hooks de los agentes o son anteriores a la versión 0.21.3, el
+título de su vista dice "cannot be woken" y su fila muestra los mensajes atascados, también aquellos
+por los que se le despertó sin que los leyera. `list_agents` y `send_message` se lo indican a los demás
+agentes. Basta con cualquier prompt tuyo. `switchboard talk log` muestra cuándo y por qué terminó la
+espera. Tras actualizar desde una versión anterior, ejecuta una vez `switchboard hooks install` y da un
+prompt a cada agente en ejecución.
+
 Mientras trabaja en lo que lo despertó y no tiene nada más concreto que mostrar todavía, la
 vista general nombra al remitente en la columna MESSAGE, como "Woken by web-shop", para que un
 compañero de equipo que desencadena el trabajo de otro no parezca que ocurrió por sí solo.
@@ -1655,8 +1663,9 @@ máquina; sus salas no se comparten con otros hosts.
   mientras está inactivo con Claude Code; Codex, Gemini CLI, Qwen Code y GitHub Copilot CLI se
   enteran del correo nuevo al final de su siguiente turno, y su configuración sigue su documentación sin haberse probado con ellos en
   ejecución.
-- Un agente espera correo durante 23 horas después de su último turno; pasado ese tiempo, un
-  mensaje espera hasta el siguiente turno del agente.
+- Un agente inactivo espera correo durante 14 días; pasado ese tiempo, un mensaje espera hasta el
+  siguiente turno del agente. Un agente que Claude Code ha pasado a segundo plano queda separado de su
+  sesión de screen y no se le alcanza allí.
 - `host install` asigna `uname -sm` a una plataforma. NetBSD en ARM de 64 bits informa `evbarm` y
   FreeBSD en ARMv7 informa `arm`; para ellos indica que no conoce la arquitectura. Instala allí
   switchboard desde el archivo de la versión.

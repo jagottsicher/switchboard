@@ -62,6 +62,9 @@ func (l Local) List() (sessions.Listing, error) {
 				alive[s.ID] = true
 			}
 			ts.Prune(alive, listed)
+			if teams, err := talk.CurrentTeams(); err == nil {
+				sessions.AddReach(list.Sessions, ts, teams)
+			}
 		}
 		// Remember what runs, to start it again after a restart.
 		observe(store.Dir(), list.Sessions, l.ObserveInBackground)

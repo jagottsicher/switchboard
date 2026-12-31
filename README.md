@@ -1226,6 +1226,13 @@ background after each turn. Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI 
 that way; they are told about new mail at the end of their next turn. Waking never types into the session, so it cannot answer a
 dialog by accident.
 
+An agent waits for messages from its start on, and for up to 14 days while it is idle. If nothing
+waits for it, for example because the agent hooks are missing or older than version 0.21.3, the title
+of its view says "cannot be woken", and its row shows messages that are stuck, also those it was
+woken for but did not read. `list_agents` and `send_message` tell the other agents. Any prompt of
+yours helps. `switchboard talk log` shows when and why the waiting ended. After an update from an
+older version, run `switchboard hooks install` once and give each running agent a prompt.
+
 While it works through the wake and has nothing more specific to show yet, the overview names
 the sender in the MESSAGE column, such as "Woken by web-shop", so that one teammate triggering
 another's work does not look like it happened on its own.
@@ -1578,8 +1585,9 @@ machine; its rooms are not shared with other hosts.
 - An agent is only woken while idle with Claude Code; Codex, Gemini CLI, Qwen Code and GitHub
   Copilot CLI hear of new mail at the end of their next turn, and their setup follows their documentation without having been
   tried with them running.
-- An agent waits for mail for 23 hours after its last turn; after that, a message waits until the
-  agent's next turn.
+- An agent waits for mail for 14 days while it is idle; after that, a message waits until the
+  agent's next turn. An agent that Claude Code moved to the background is cut off from its screen
+  session, and is not reached there.
 - `host install` maps `uname -sm` to a platform. NetBSD on 64-bit ARM reports `evbarm` and
   FreeBSD on ARMv7 reports `arm`; for them, it says that it does not know the architecture.
   Install switchboard there from the release archive.

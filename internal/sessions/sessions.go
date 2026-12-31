@@ -30,6 +30,8 @@ type Info struct {
 	Detected *detect.Result `json:"detected,omitempty"`
 	Status   state.Status   `json:"status,omitempty"`
 	Message  string         `json:"message,omitempty"`
+	// Reach tells whether messages of teammates get to the agent while it is idle.
+	Reach *talk.Reach `json:"reach,omitempty"`
 	// Git is the git state of the session's working directory, when that is in a repository.
 	Git *gitinfo.Info `json:"git,omitempty"`
 	// Active is when the session's screen was last seen to change, used to order sessions of the
@@ -45,6 +47,27 @@ type Info struct {
 // IsAgent reports whether the session is known to run an agent.
 func (i Info) IsAgent() bool {
 	return (i.Agent != nil && i.Agent.Agent) || i.Detected != nil
+}
+
+// RunsClaudeCode reports whether the agent is known to be Claude Code, the only one that can be
+// woken while it is idle.
+func (i Info) RunsClaudeCode() bool {
+	return (i.Detected != nil && i.Detected.IsClaudeCode()) ||
+		(i.Agent != nil && strings.HasPrefix(i.Agent.Account, "claude:"))
+}
+
+// AddReach finds out which idle agents cannot be woken for the messages of their teams.
+func AddReach(infos []Info, store *talk.Store, teams *talk.Teams) {
+	for i := range infos {
+		s := &infos[i]
+		// Right after a turn, its waiter is still starting.
+		if s.Status != state.StatusIdle || !s.RunsClaudeCode() || (s.Agent != nil && now().Sub(s.Agent.UpdatedAt) < hookGrace) {
+			continue
+		}
+		if r := store.Reach(s.ID, teams); r != (talk.Reach{}) {
+			s.Reach = &r
+		}
+	}
 }
 
 // Window returns the screen window the agent reported, or 0.
