@@ -94,6 +94,13 @@ func TestType(t *testing.T) {
 }
 
 func TestSettle(t *testing.T) {
+	names := OtherNames
+	t.Cleanup(func() { OtherNames = names })
+	OtherNames = func() []string { return []string{"elsewhere"} }
+	titles := []Pane{{PID: 1, Mark: "api", Home: "@1 api", Window: "@1", WindowName: "vim notes", Titles: true}}
+	if settle(titles); titles[0].Name() != "api" {
+		t.Errorf("it follows the title of a program: %s", titles[0].Name())
+	}
 	pane := func(pid int, mark, suffix, home, window, name string) Pane {
 		return Pane{PID: pid, Mark: mark, Suffix: suffix, Home: home, Window: window, WindowName: name}
 	}
@@ -106,7 +113,8 @@ func TestSettle(t *testing.T) {
 		"renamed":                  {[]Pane{pane(1, "api", "", "@1 api", "@1", "web")}, "web", 1},
 		"renamed, two agents":      {[]Pane{pane(1, "api", "", "@1 api", "@1", "web"), pane(2, "api", "-2", "@1 api", "@1", "web")}, "web web-2", 2},
 		"moved to another agent":   {[]Pane{pane(1, "bot", "", "@1 bot", "@2", "mate"), pane(2, "mate", "", "@2 mate", "@2", "mate")}, "bot mate", 1},
-		"moved to a window alone":  {[]Pane{pane(1, "bot", "", "@1 bot", "@2", "web")}, "web", 1},
+		"moved to a window alone":  {[]Pane{pane(1, "bot", "", "@1 bot", "@2", "web")}, "bot", 1}, // the agent web may just have ended there
+		"name of a screen session": {[]Pane{pane(1, "api", "", "@1 api", "@1", "elsewhere")}, "elsewhere-2", 1},
 		"both renamed after that":  {[]Pane{pane(1, "bot", "", "@2 mate", "@2", "duo"), pane(2, "mate", "", "@2 mate", "@2", "duo")}, "duo duo-2", 2},
 		"to a name that is taken":  {[]Pane{pane(1, "api", "", "@1 api", "@1", "web"), pane(2, "web", "", "@2 web", "@2", "web")}, "web-2 web", 1},
 		"marked by an old version": {[]Pane{pane(1, "api", "", "", "@1", "web")}, "web", 1},
@@ -142,5 +150,19 @@ func TestLeftViews(t *testing.T) {
 	}, "\n")
 	if got := leftViews("/s", out); len(got) != 1 || got[0].session != viewPrefix+"7" {
 		t.Errorf("%+v", got)
+	}
+}
+
+func TestGone(t *testing.T) {
+	for msg, want := range map[string]bool{
+		"exit status 1: no server running on /tmp/tmux-1000/default":        true,
+		"exit status 1: error connecting to /x (No such file or directory)": true,
+		"exit status 1: error connecting to /x (Connection refused)":        true,
+		"exit status 1: error connecting to /x (Permission denied)":         false,
+		"exit status 1: protocol version mismatch":                          false,
+	} {
+		if got := gone(errors.New(msg)); got != want {
+			t.Errorf("%s: %v", msg, got)
+		}
 	}
 }

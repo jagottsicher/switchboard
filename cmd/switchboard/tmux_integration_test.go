@@ -55,7 +55,7 @@ func TestTmuxSessions(t *testing.T) {
 	if !strings.HasSuffix(id, ".api") {
 		t.Fatalf("new: %q", id)
 	}
-	if out := must(t, "list"); !strings.Contains(out, id) || !strings.Contains(out, "tmux detached") {
+	if out := must(t, "list"); !strings.Contains(out, id) || !strings.Contains(out, "tmux api:0.0 detached") {
 		t.Errorf("list: %s", out)
 	}
 	waitUntil(t, "output", func() bool { return strings.Contains(must(t, "peek", "api"), "ready") })
@@ -88,6 +88,7 @@ func TestTmuxSessions(t *testing.T) {
 	// A renamed window and a moved pane stay the same member of a team, as with screen.
 	must(t, "team", "create", "shop", "api", "web")
 	tmux("rename-window", "-t", pane, "gateway")
+	must(t, "list")
 	tmux("break-pane", "-d", "-s", pane, "-n", "gateway")
 	if out := must(t, "team", "list"); !strings.Contains(out, "gateway, web") {
 		t.Errorf("team: %s", out)
@@ -181,7 +182,7 @@ func TestTmuxAttachKeepsOthers(t *testing.T) {
 	if !strings.Contains(views, "two 120") || !strings.Contains(views, "one 70") {
 		t.Errorf("clients: %s", views)
 	}
-	if out := must(t, "list"); strings.Count(out, id) != 1 || !strings.Contains(out, "tmux attached") {
+	if out := must(t, "list"); strings.Count(out, id) != 1 || !strings.Contains(out, "tmux one:0.0 attached") {
 		t.Errorf("list: %s", out)
 	}
 	detached := false
@@ -199,7 +200,7 @@ func TestTmuxAttachKeepsOthers(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		if t.Failed() { // It hung twice in CI, and never elsewhere.
-			ps, _ := exec.Command("ps", "-eo", "pid,ppid,stat,args").Output()
+			ps, _ := exec.Command("sh", "-c", "ps -eo pid,ppid,stat,args | grep -E '[s]witchboard-view|[t]mux.*attach|[s]cript -q' | cut -c1-160").Output()
 			t.Logf("sessions:\n%s\nclients:\n%s\nprocesses:\n%s", tmux("list-sessions"),
 				tmux("list-clients", "-F", "#{client_tty} #{session_name} #{window_name} #{client_flags}"), ps)
 		}
@@ -462,4 +463,57 @@ func TestTmuxSwitchNamesTheWayBack(t *testing.T) {
 		in.Write([]byte("\x01" + tt.key))
 		waitUntil(t, "the way back with "+tt.key, func() bool { return where() == over })
 	}
+}
+
+// The place of a pane is shown as it is now, whatever happens to its window, and the agent stays
+// the same one all the while.
+func TestTmuxPlaceFollowsThePane(t *testing.T) {
+	tmux := inTmux(t)
+	id := strings.TrimSpace(must(t, "new", "bot", "--in", "tmux", "--", "cat"))
+	must(t, "team", "create", "shop", "bot", "mate")
+	tmux("new-session", "-d", "-s", "work", "-n", "code", "cat")
+	tmux("new-window", "-d", "-t", "work:", "-n", "logs", "cat")
+	pane := tmux("list-panes", "-t", "bot:", "-F", "#{pane_id}")
+	for _, step := range []struct {
+		do   []string
+		want string
+	}{
+		{nil, "bot:0.0"},
+		{[]string{"rename-session", "-t", "bot", "agents"}, "agents:0.0"},
+		{[]string{"join-pane", "-d", "-s", pane, "-t", "work:code"}, "work:0.1"},
+		{[]string{"swap-pane", "-d", "-s", pane, "-t", "work:code.0"}, "work:0.0"},
+		{[]string{"break-pane", "-d", "-s", pane, "-t", "work:"}, "work:2.0"},
+		{[]string{"kill-window", "-t", "work:logs"}, "work:2.0"},
+		{[]string{"move-window", "-r", "-t", "work:"}, "work:1.0"},
+		{[]string{"set-option", "-g", "pane-base-index", "1"}, "work:1.1"},
+	} {
+		if step.do != nil {
+			if out := tmux(step.do...); out != "" {
+				t.Fatalf("%v: %s", step.do, out)
+			}
+		}
+		if out := must(t, "list"); !strings.Contains(out, id+" ") || !strings.Contains(out, "tmux "+step.want+" ") {
+			t.Errorf("%v: want %s at %s in %s", step.do, id, step.want, out)
+		}
+		if out := must(t, "team", "list"); !strings.Contains(out, "bot, mate") {
+			t.Errorf("%v: team: %s", step.do, out)
+		}
+	}
+	tmux("kill-pane", "-t", pane)
+	if _, err := mux.Visible(id, 0); err == nil || !strings.Contains(err.Error(), "has closed") {
+		t.Errorf("reading a closed pane: %v", err)
+	}
+}
+
+// Respawned with the line it was started with, the pane runs its command again.
+func TestTmuxRespawn(t *testing.T) {
+	tmux := inTmux(t)
+	sb, _, _ := restartable(t)
+	if out, err := sb("new", "bot", "--in", "tmux", "--", "sh", "-c", "echo hello; cat"); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	shows := func() bool { out, _ := sb("peek", "bot"); return strings.Contains(out, "hello") }
+	waitUntil(t, "the first start", shows)
+	tmux("respawn-pane", "-k", "-t", "bot:")
+	waitUntil(t, "the second start", shows)
 }

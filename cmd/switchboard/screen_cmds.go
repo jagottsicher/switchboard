@@ -94,12 +94,9 @@ func newListCmd() *cobra.Command {
 			tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 			fmt.Fprintln(tw, "SESSION\tSCREEN\tSTATUS\tAGE\tGIT\tMESSAGE")
 			for _, s := range infos {
-				screenState := string(s.State)
+				screenState := s.Place()
 				if s.Multi {
 					screenState += "/multi"
-				}
-				if s.Backend != "" {
-					screenState = s.Backend + " " + screenState
 				}
 				status, since := "-", "-"
 				if s.Status != "" {

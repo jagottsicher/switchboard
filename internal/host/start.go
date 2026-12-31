@@ -276,7 +276,10 @@ func NewInTmux(name, dir string, command []string, cols, rows int) (screen.Sessi
 	if err != nil {
 		return screen.Session{}, err
 	}
-	s, err := mux.New(true, name, dir, []string{exe, "relaunch", path}, cols, rows)
+	// respawn-pane runs the same line again when the file is gone; the command then gets the
+	// environment of the server.
+	s, err := mux.New(true, name, dir, append([]string{"/bin/sh", "-c",
+		`if [ -f "$1" ]; then exec "$0" relaunch "$1"; fi; shift; exec "$@"`, exe, path}, command...), cols, rows)
 	if err != nil {
 		os.Remove(path)
 	}

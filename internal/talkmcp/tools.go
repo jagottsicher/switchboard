@@ -207,6 +207,9 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 		if s.Agent != nil && s.Agent.Cwd != "" {
 			fmt.Fprintf(&b, ", in %s", s.Agent.Cwd)
 		}
+		if s.Where != "" {
+			fmt.Fprintf(&b, ", in tmux at %s", s.Where)
+		}
 		if r := s.Reach; r != nil {
 			switch {
 			case r.String() != "":
