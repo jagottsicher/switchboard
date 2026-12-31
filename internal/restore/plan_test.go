@@ -99,12 +99,14 @@ func TestSelect(t *testing.T) {
 func TestPlanKeepsTheConversationOfTheCommand(t *testing.T) {
 	const a, b = "0199aaaa-1111-7111-8111-111111111111", "0199bbbb-1111-7111-8111-111111111111"
 	for command, want := range map[string]string{
-		"codex resume " + a + " -a never":    "codex resume " + a + " -a never -C .",
-		"env X=1 codex resume --last":        "env X=1 codex resume --last -C .",
-		"claude --model small --resume " + a: "claude --model small --resume " + a,
-		"claude -r " + a:                     "claude --resume " + a,
-		"copilot --resume=" + a:              "copilot --resume=" + a,
-		"claude 'what is " + a + " about?'":  "claude --continue",
+		"codex resume " + a + " -a never":     "codex resume " + a + " -a never -C .",
+		"env X=1 codex resume --last":         "env X=1 codex resume --last -C .",
+		"codex --no-daemon -m o3 resume " + a: "codex resume " + a + " --no-daemon -m o3 -C .",
+		"codex 'why does resume " + a + "?'":  "codex resume --last -C .",
+		"claude --model small --resume " + a:  "claude --model small --resume " + a,
+		"claude -r " + a:                      "claude --resume " + a,
+		"copilot --resume=" + a:               "copilot --resume=" + a,
+		"claude 'what is " + a + " about?'":   "claude --continue",
 	} {
 		if got := PlanFor(Entry{Agent: true, Command: command}).Command; got != want {
 			t.Errorf("%s: %s, want %s", command, got, want)

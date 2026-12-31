@@ -80,7 +80,7 @@ func newFromConfig(self string) (Model, []host.Host) {
 	m.notify = cfg.Notify
 	m.start.command = cfg.Start.Command
 	m.start.profiles = cfg.Start.Profiles
-	m.start.proxy = cfg.Start.Proxy
+	m.start.proxy, m.start.codexProxy, m.start.tokenHeader = cfg.Start.Proxy, cfg.Start.CodexProxy, cfg.Start.ProxyTokenHeader
 	if wd, err := os.Getwd(); err == nil {
 		m.start.dir = wd
 	}

@@ -134,6 +134,10 @@ var flagFinders = map[string]finder{
 	"notifications deliver --kind":  fixed("waiting", "done"),
 	"notifications deliver --since": say("the time of the status change"),
 	"proxied --url":                 say("the base URL of the proxy"),
+	"proxied --env":                 say("the environment variable for the base URL"),
+	"proxied --codex":               say("the profile of Codex to write"),
+	"proxied --codex-home":          say("the directory of the configuration of Codex"),
+	"proxied --codex-from":          say("the profile of Codex to start from"),
 }
 
 // registerCompletions gives every command below root its completion. It panics on an entry for a

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/config"
 )
 
 const testToken = "test-token-0123456789"
@@ -113,7 +115,7 @@ func TestCheck(t *testing.T) {
 }
 
 func TestHandler(t *testing.T) {
-	relay := httptest.NewServer(handler(fakeProxy(t, "headroom-proxy", nil), testToken, "/secret"))
+	relay := httptest.NewServer(handler(fakeProxy(t, "headroom-proxy", nil), TokenHeader, testToken, "/secret"))
 	defer relay.Close()
 	req, _ := http.NewRequest("POST", relay.URL+"/secret/v1/messages?beta=true", strings.NewReader("body"))
 	req.Header.Set("Authorization", "Bearer login")
@@ -159,7 +161,7 @@ func TestRun(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "env")
 	t.Setenv("OUT", out)
 	t.Setenv("SWITCHBOARD_PROXIED", "1")
-	code, err := Run(u.String(), []string{"/bin/sh", "-c", `env > "$OUT"; exit 7`})
+	code, err := Run(New(config.Start{ProxyTokenHeader: TokenHeader}, u.String()), config.BaseURLEnv, CodexProfile{}, []string{"/bin/sh", "-c", `env > "$OUT"; exit 7`})
 	if err != nil || code != 7 {
 		t.Fatalf("Run() = %d, %v", code, err)
 	}
@@ -171,7 +173,7 @@ func TestRun(t *testing.T) {
 	if strings.Contains(env, testToken) || strings.Contains(env, "SWITCHBOARD_PROXIED") {
 		t.Error("the token or the marker is in the environment of the agent")
 	}
-	if code, _ := Run(u.String(), []string{"/bin/sh", "-c", "kill -TERM $$"}); code != 143 {
+	if code, _ := Run(New(config.Start{ProxyTokenHeader: TokenHeader}, u.String()), config.BaseURLEnv, CodexProfile{}, []string{"/bin/sh", "-c", "kill -TERM $$"}); code != 143 {
 		t.Errorf("killed by SIGTERM: %d", code)
 	}
 }

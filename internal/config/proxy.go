@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -14,6 +15,63 @@ const DefaultProxy = "http://127.0.0.1:8787"
 
 // BaseURLEnv is the environment variable that tells Claude Code where to send its requests.
 const BaseURLEnv = "ANTHROPIC_BASE_URL"
+
+// proxyEnv has the variable that sets the base URL for each agent whose requests can be sent through a
+// proxy, and what a proxy for all of them, such as headroom, has below its address for that agent.
+//
+// Codex ignores OPENAI_BASE_URL since version 0.119. switchboard reads it all the same and passes it on
+// in a way that Codex takes, see package proxied.
+var proxyEnv = map[string]struct{ name, suffix string }{
+	"claude": {BaseURLEnv, ""},
+	"codex":  {"OPENAI_BASE_URL", "/v1"},
+	"qwen":   {"OPENAI_BASE_URL", "/v1"},
+	"gemini": {"GOOGLE_GEMINI_BASE_URL", ""},
+}
+
+// notProxied are the agents that choose among the services of many providers, each with an address of
+// its own. Any other program, such as a script around an agent, is taken for one that starts Claude Code.
+var notProxied = map[string]bool{"aider": true, "opencode": true, "copilot": true}
+
+// beforeProgram matches what may stand in front of the program in a command line: env, exec and
+// variables, whose values may be quoted.
+var beforeProgram = regexp.MustCompile(`^(?:\s+|env\s+|exec\s+|[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"[^"]*"|[^\s'"\\]|\\.)*(?:\s+|$))*`)
+
+// ProgramStart returns where in a command line the program stands.
+func ProgramStart(command string) int { return len(beforeProgram.FindString(command)) }
+
+// ProgramWord returns the word of a command line that names the program, or "".
+func ProgramWord(command string) string {
+	f := strings.Fields(command[ProgramStart(command):])
+	if len(f) == 0 {
+		return ""
+	}
+	return f[0]
+}
+
+// Program returns the name of the program that a command line starts, without its directory, or "".
+func Program(line string) string { return path.Base("/" + ProgramWord(strings.TrimSpace(line))) }
+
+// ProxyEnv returns the environment variable that sets the base URL for the agent that a command line
+// starts, or "" if switchboard knows none.
+func ProxyEnv(line string) string {
+	program := Program(line)
+	if notProxied[program] {
+		return ""
+	}
+	if e, ok := proxyEnv[program]; ok {
+		return e.name
+	}
+	return BaseURLEnv
+}
+
+// ProxyURLFor returns the base URL with which the agent that a command line starts uses the proxy.
+func (s Start) ProxyURLFor(line string) string {
+	program := Program(line)
+	if program == "codex" && s.CodexProxy != "" {
+		return s.CodexProxy
+	}
+	return strings.TrimRight(s.ProxyURL(), "/") + proxyEnv[program].suffix
+}
 
 // ProxyURL returns the base URL of proxied agents.
 func (s Start) ProxyURL() string {
@@ -33,12 +91,21 @@ func ValidateProxy(s string) error {
 	return nil
 }
 
-// WithProxy returns p with proxy as its base URL if p is proxied, and p itself otherwise.
-func (p Profile) WithProxy(proxy string) Profile {
+// proxyEnv is ProxyEnv for a profile. Where that knows none, the user who asks for a proxy gets what
+// proxied always meant.
+func (p Profile) proxyEnv() string {
+	if name := ProxyEnv(p.Command); name != "" {
+		return name
+	}
+	return BaseURLEnv
+}
+
+// WithProxy returns p with the proxy of s as its base URL if p is proxied, and p itself otherwise.
+func (p Profile) WithProxy(s Start) Profile {
 	if !p.Proxied {
 		return p
 	}
-	env := map[string]string{BaseURLEnv: proxy}
+	env := map[string]string{p.proxyEnv(): s.ProxyURLFor(p.Command)}
 	for k, v := range p.Env {
 		env[k] = v
 	}
@@ -58,8 +125,6 @@ func lineAssignment(name string) *regexp.Regexp {
 		`^((?:env\s+)?(?:[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"[^"]*"|[^\s'"\\]|\\.)*\s+)*?` + name + `=)('[^']*'|"[^"]*"|\S*)`)
 }
 
-var baseURLAssignment = lineAssignment(BaseURLEnv)
-
 // CutLineEnv returns the value that a command line gives the environment variable name in front
 // of its command, and the line without it. ok is false if it does not set the variable there.
 func CutLineEnv(line, name string) (value, rest string, ok bool) {
@@ -72,9 +137,13 @@ func CutLineEnv(line, name string) (value, rest string, ok bool) {
 	return value, line[:m[3]-len(name)-1] + strings.TrimLeft(line[m[5]:], " \t"), true
 }
 
-// LineBaseURL returns the base URL that a command line sets in front of its command, or "".
+// LineBaseURL returns the base URL that a command line sets for its agent in front of the command, or "".
 func LineBaseURL(line string) string {
-	value, _, _ := CutLineEnv(line, BaseURLEnv)
+	name := ProxyEnv(line)
+	if name == "" {
+		return ""
+	}
+	value, _, _ := CutLineEnv(line, name)
 	return value
 }
 
@@ -92,15 +161,19 @@ func Loopback(rawURL string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// IsProxy reports whether url is the address of the proxy.
-func (s Start) IsProxy(url string) bool {
-	return strings.TrimRight(url, "/") == strings.TrimRight(s.ProxyURL(), "/")
+// IsProxy reports whether url is the address of the proxy for the agent that line starts.
+func (s Start) IsProxy(url, line string) bool {
+	return strings.TrimRight(url, "/") == strings.TrimRight(s.ProxyURLFor(line), "/")
 }
 
-// MarkProxied puts ProxiedEnv in front of a command line whose base URL is the proxy of s on
-// another machine, and returns other lines as they are.
+// NeedsToken reports whether the proxy at url asks for a token: one on another machine does, and one on
+// this machine if the configuration says in which header.
+func (s Start) NeedsToken(url string) bool { return !Loopback(url) || s.ProxyTokenHeader != "" }
+
+// MarkProxied puts ProxiedEnv in front of a command line whose base URL is the proxy of s and needs
+// its token, and returns other lines as they are.
 func (s Start) MarkProxied(line string) string {
-	if url := LineBaseURL(line); !s.IsProxy(url) || Loopback(url) {
+	if url := LineBaseURL(line); url == "" || !s.IsProxy(url, line) || !s.NeedsToken(url) {
 		return line
 	}
 	if _, _, ok := CutLineEnv(line, ProxiedEnv); ok {
@@ -113,10 +186,14 @@ func (s Start) MarkProxied(line string) string {
 // left as it is.
 func SetLineBaseURL(line, proxy string) string {
 	line = strings.TrimSpace(line)
-	if m := baseURLAssignment.FindStringSubmatchIndex(line); m != nil {
+	name := ProxyEnv(line)
+	if name == "" {
+		return line
+	}
+	if m := lineAssignment(name).FindStringSubmatchIndex(line); m != nil {
 		return line[:m[3]] + shellQuote(proxy) + line[m[5]:]
 	}
-	assignment := BaseURLEnv + "=" + shellQuote(proxy) + " "
+	assignment := name + "=" + shellQuote(proxy) + " "
 	if rest, ok := strings.CutPrefix(line, "env "); ok {
 		return "env " + assignment + rest
 	}
@@ -126,12 +203,12 @@ func SetLineBaseURL(line, proxy string) string {
 var (
 	startHeader        = regexp.MustCompile(`^\s*\[\s*start\s*\]\s*(#.*)?$`)
 	startProfileHeader = regexp.MustCompile(`^\s*\[\[\s*start\s*\.\s*profile\s*\]\]\s*(#.*)?$`)
-	proxyLine          = regexp.MustCompile(`^(\s*proxy\s*=\s*)(?:"[^"]*"|'[^']*')(.*)$`)
 )
 
-// setStartProxyText sets proxy in the [start] table of content, the text of the configuration
+// setStartProxyText sets key, proxy or codex_proxy, in the [start] table of content, the text of the configuration
 // file, and adds the line or the table if it is missing. Comments and formatting stay.
-func setStartProxyText(content, proxy string) string {
+func setStartProxyText(content, key, proxy string) string {
+	proxyLine := regexp.MustCompile(`^(\s*` + key + `\s*=\s*)(?:"[^"]*"|'[^']*')(.*)$`)
 	var lines []string
 	if strings.TrimSpace(content) != "" {
 		lines = strings.Split(strings.TrimRight(content, "\n"), "\n")
@@ -141,7 +218,7 @@ func setStartProxyText(content, proxy string) string {
 		out = append(append(out, add...), lines[at:]...)
 		return strings.Join(out, "\n") + "\n"
 	}
-	line := "proxy = " + strconv.Quote(proxy)
+	line := key + " = " + strconv.Quote(proxy)
 	for i, l := range lines {
 		if !startHeader.MatchString(l) {
 			continue
@@ -170,17 +247,26 @@ func setStartProxyText(content, proxy string) string {
 	return insert(0, "[start]", line)
 }
 
-// SetStartProxy saves proxy as the base URL of proxied agents in the configuration file. Like
-// SetHostBinary, it keeps comments and formatting, and writes nothing that would not load back.
-func SetStartProxy(proxy string) error {
+// SetStartProxy saves proxy in the configuration file, as the base URL of Codex or as that of all
+// proxied agents. Like SetHostBinary, it keeps comments and formatting, and writes nothing that would
+// not load back.
+func SetStartProxy(proxy string, codex bool) error {
 	if err := ValidateProxy(proxy); err != nil {
 		return err
 	}
-	_, err := edit(func(content string) string { return setStartProxyText(content, proxy) },
+	key := "proxy"
+	if codex {
+		key = "codex_proxy"
+	}
+	_, err := edit(func(content string) string { return setStartProxyText(content, key, proxy) },
 		func(c Config) error {
-			if c.Start.Proxy != proxy {
-				path, _ := Path()
-				return fmt.Errorf("cannot set proxy in %s, please edit it by hand", path)
+			saved := c.Start.Proxy
+			if codex {
+				saved = c.Start.CodexProxy
+			}
+			if saved != proxy {
+				file, _ := Path()
+				return fmt.Errorf("cannot set %s in %s, please edit it by hand", key, file)
 			}
 			return nil
 		})

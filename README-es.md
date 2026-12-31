@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -662,7 +662,7 @@ command = "claude"
 [[start.profile]]
 name = "resume proxied"
 command = "claude --resume"
-proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
+proxied = true                # through the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
@@ -699,7 +699,7 @@ marcha conservan la dirección con la que se iniciaron. Las variables de entorno
 través de `env`, así que funcionan con cualquier shell de inicio de sesión, también en hosts remotos.
 
 **Un proxy en otra máquina.** Si `proxy` no es una dirección de loopback como `127.0.0.1` o
-`localhost`, tiene que ser un proxy [headroom](https://github.com/headroomlabs-ai/headroom) con token
+`localhost`, se considera un proxy [headroom](https://github.com/headroomlabs-ai/headroom) con token
 (`HEADROOM_PROXY_TOKEN` en el servidor). Guarda el mismo token en `~/.config/headroom/proxy-token` en
 cada máquina que ejecute agentes, legible solo para ti:
 
@@ -716,6 +716,32 @@ responda como headroom nunca recibe el token. Con `http://`, el token y las cred
 cruzan la red sin cifrar: úsalo solo en una red de confianza; si no, usa `https://` o una VPN como
 WireGuard. Para cualquier otro servicio, como DeepSeek o una pasarela, define `ANTHROPIC_BASE_URL` en
 el `env` de un perfil en lugar de `proxied`; nunca recibe el token.
+
+**Codex y otros proxies.** Cada agente recibe la dirección en la variable que lee: Claude Code en
+`ANTHROPIC_BASE_URL`, Codex y Qwen Code en `OPENAI_BASE_URL` con `/v1`, Gemini CLI en
+`GOOGLE_GEMINI_BASE_URL`. Una vez definido `proxy` o `codex_proxy`, `n` ofrece también Codex con proxy, y
+`ctrl+p` en su línea cambia solo su propia dirección. Funciona cualquier otro proxy o pasarela, también
+si quiere su token en una cabecera propia:
+
+```toml
+[start]
+proxy = "https://gateway.example.org"
+codex_proxy = "https://gateway.example.org/openai/v1"    # default: proxy with /v1
+proxy_token_header = "x-litellm-api-key"                 # default: the one of headroom
+proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
+```
+
+Con `proxy_token_header`, switchboard envía el token a tu dirección sin comprobar que allí responda
+headroom, también en esta máquina. Codex ignora `OPENAI_BASE_URL`; switchboard la lee de la línea de
+comandos y la pasa en un perfil de Codex, que elimina al terminar la sesión (Codex 0.134 o posterior). Lo
+que cambies en una sesión así, por ejemplo el modelo, queda en el perfil con el que empezaste, o en
+`~/.codex/switchboard.config.toml`. Las credenciales de Codex van a esa dirección, así que usa solo un
+proxy de confianza. Para aider, opencode y GitHub Copilot CLI, que conocen muchos servicios, define sus
+propias variables en el `env` de un perfil. Gemini CLI solo sigue la dirección con una clave de API, no
+con un inicio de sesión de Google, y lo que `/auth` guardó en Qwen Code tiene prioridad sobre la
+variable. Los ajustes del token se leen en la máquina donde se ejecuta el agente, y un token sirve para
+ambas direcciones. Una pasarela configurada como proveedor en Codex no necesita
+nada aquí: iníciala con `codex --profile NAME`.
 
 **Colores.** Un hardcopy de screen contiene solo texto. Para mostrar una pantalla con sus colores,
 switchboard conecta por un momento un display invisible a la sesión: screen dibuja la ventana para

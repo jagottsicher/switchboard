@@ -93,8 +93,11 @@ type startState struct {
 	shell   bool   // n starts an agent, N a plain shell
 	command string // command for new agents; empty means the host's default
 	proxy   string // base URL of proxied agents; empty means config.DefaultProxy
-	line    string // the command line while its proxy is edited
-	note    string // result of editing the proxy, shown instead of the key hints until the next key
+	// codexProxy is that of Codex, empty if it follows from proxy, and tokenHeader the header in which
+	// the proxy wants its token, empty for headroom.
+	codexProxy, tokenHeader string
+	line                    string // the command line while its proxy is edited
+	note                    string // result of editing the proxy, shown instead of the key hints until the next key
 	// profiles are the commands offered after the directory; see profiles.
 	profiles    []config.Profile
 	profile     int      // the profile shown

@@ -138,25 +138,12 @@ func cut(s string, n int) string {
 // "claude --resume" gives "claude", "/opt/bin/aider" gives "aider". Leading variable
 // assignments and env or exec are skipped.
 func CommandKind(command string) string {
-	if f := programWord(command); f != "" {
+	if f := config.ProgramWord(command); f != "" {
 		if k := cut(cleanName(filepath.Base(f)), maxKind); k != "" {
 			return k
 		}
 	}
 	return "agent"
-}
-
-// beforeProgram matches what may stand in front of the program in a command line: env, exec and
-// variables, whose values may be quoted.
-var beforeProgram = regexp.MustCompile(`^(?:\s+|env\s+|exec\s+|[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"[^"]*"|[^\s'"\\]|\\.)*(?:\s+|$))*`)
-
-// programWord returns the word of a command line that names the program, or "".
-func programWord(command string) string {
-	f := strings.Fields(command[len(beforeProgram.FindString(command)):])
-	if len(f) == 0 {
-		return ""
-	}
-	return f[0]
 }
 
 // sessionName names a session after the last element of dir and what runs in it, kind:
@@ -252,7 +239,14 @@ func startAgentNamed(base string, at place, dir, command, path string, size Size
 // may lack what only an interactive shell adds, such as the directory of nvm.
 func agentRun(command, path string) ([]string, error) {
 	shell := UserShell()
-	proxy, line := ProxiedURL(command)
+	proxy, line, token := ProxiedURL(command)
+	how := []string{"--env", config.ProxyEnv(command)}
+	if proxy != "" && config.Program(command) == "codex" {
+		var err error
+		if how, line, err = codexThrough(line); err != nil {
+			return nil, err
+		}
+	}
 	if dirs := extraPath(line); path == "" && len(dirs) > 0 {
 		// Last, so that the login shell decides which one it is if it knows the program itself.
 		line = `env PATH="$PATH":` + restore.Join([]string{strings.Join(dirs, ":")}) + " " + strings.TrimPrefix(line, "env ")
@@ -266,7 +260,7 @@ func agentRun(command, path string) ([]string, error) {
 		run[1] = "-c"
 	}
 	if proxy != "" {
-		return ProxiedCommand(proxy, run)
+		return proxiedCommand(proxy, token, how, run)
 	}
 	return run, nil
 }

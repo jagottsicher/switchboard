@@ -30,9 +30,27 @@ func TokenPath() (string, error) {
 	return filepath.Join(filepath.Dir(dir), "headroom", "proxy-token"), nil
 }
 
-// ReadToken reads the token of the proxy. It refuses a file that other users can read.
-func ReadToken() (string, error) {
-	path, err := TokenPath()
+// expand returns the path of the token file, with the home directory for a leading "~/".
+func expand(path string) (string, error) {
+	if path == "" {
+		return TokenPath()
+	}
+	if rest, ok := strings.CutPrefix(path, "~/"); ok {
+		home, err := os.UserHomeDir()
+		return filepath.Join(home, rest), err
+	}
+	return path, nil
+}
+
+// ReadToken reads the token of headroom. It refuses a file that other users can read.
+func ReadToken() (string, error) { return readToken("") }
+
+// ReadToken returns the token of p.
+func (p Proxy) ReadToken() (string, error) { return readToken(p.TokenFile) }
+
+// readToken is ReadToken for the file path, or the one of headroom if path is empty.
+func readToken(path string) (string, error) {
+	path, err := expand(path)
 	if err != nil {
 		return "", err
 	}

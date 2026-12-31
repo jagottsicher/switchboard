@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -379,7 +379,7 @@ command = "claude"
 [[start.profile]]
 name = "resume proxied"
 command = "claude --resume"
-proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
+proxied = true                # through the proxy, see below
 
 [[start.profile]]
 command = "aider --model sonnet"
@@ -397,7 +397,7 @@ proxy = "http://127.0.0.1:8787"   # the default
 
 プロキシが変わったら、`n` がコマンドを尋ねているときに `ctrl+p` を押し、新しい URL を入力します。`enter` を押すと URL がコマンドラインに入り、設定ファイルに `proxy` として保存されるため、次のエージェントからも使われます。プロキシを使わないコマンドも、これでプロキシ経由になります。`proxy` を設定すると、独自のコマンドやプロファイルを設定していない限り、`n` はプロキシ経由の `claude` と `claude --resume` も提示します。`env` で `ANTHROPIC_BASE_URL` を設定したプロファイルは独自のアドレスを保ち、`ctrl+p` はその 1 回の起動に限って変更します。アドレスはエージェントが動くホスト上で使われるため、`127.0.0.1` はそのホストを指します。すでに動いているエージェントは、起動時のアドレスのままです。環境変数は `env` 経由でコマンドに渡されるため、どのログインシェルでも、リモートホストでも動作します。
 
-**別のマシン上のプロキシ。** `proxy` が `127.0.0.1` や `localhost` のようなループバックアドレスでない場合、トークンを設定した [headroom](https://github.com/headroomlabs-ai/headroom) プロキシである必要があります（サーバー側の `HEADROOM_PROXY_TOKEN`）。エージェントを動かすすべてのマシンで、同じトークンを `~/.config/headroom/proxy-token` に、自分だけが読めるように保存します。
+**別のマシン上のプロキシ。** `proxy` が `127.0.0.1` や `localhost` のようなループバックアドレスでない場合、トークンを設定した [headroom](https://github.com/headroomlabs-ai/headroom) プロキシとみなされます（サーバー側の `HEADROOM_PROXY_TOKEN`）。エージェントを動かすすべてのマシンで、同じトークンを `~/.config/headroom/proxy-token` に、自分だけが読めるように保存します。
 
 ```sh
 mkdir -p ~/.config/headroom
@@ -405,6 +405,18 @@ mkdir -p ~/.config/headroom
 ```
 
 すると switchboard は、エージェントごとにループバックインターフェース上で小さなリレーを起動します。リレーはエージェントが動いている間だけ存在し、エージェントと headroom の MCP サーバーのリクエストにトークンを追加します。そのため、トークンがコマンドライン、エージェントの環境、switchboard のファイルに現れることはありません。トークンのファイルがなければエージェントは起動せず、headroom として応答しないアドレスにトークンが送られることもありません。`http://` では、トークンとエージェントのログイン情報が暗号化されずにネットワークを流れます。信頼できるネットワークでのみ使い、それ以外では `https://` か WireGuard のような VPN を使ってください。DeepSeek やゲートウェイなど他のサービスには、`proxied` の代わりにプロファイルの `env` で `ANTHROPIC_BASE_URL` を設定します。それらにトークンが送られることはありません。
+
+**Codex とその他のプロキシ。** 各エージェントは、自分が読む変数でアドレスを受け取ります。Claude Code は `ANTHROPIC_BASE_URL`、Codex と Qwen Code は `/v1` 付きの `OPENAI_BASE_URL`、Gemini CLI は `GOOGLE_GEMINI_BASE_URL` です。`proxy` か `codex_proxy` を設定すると、`n` はプロキシ経由の Codex も提示し、その行での `ctrl+p` は Codex 自身のアドレスだけを変更します。他のプロキシやゲートウェイも使えます。独自のヘッダーでトークンを受け取るものでもかまいません。
+
+```toml
+[start]
+proxy = "https://gateway.example.org"
+codex_proxy = "https://gateway.example.org/openai/v1"    # default: proxy with /v1
+proxy_token_header = "x-litellm-api-key"                 # default: the one of headroom
+proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
+```
+
+`proxy_token_header` を設定すると、switchboard は headroom が応答するかを確認せずに、指定したアドレスへトークンを送ります。このマシン上でも同様です。Codex 自体は `OPENAI_BASE_URL` を無視するため、switchboard がコマンドラインから読み取って Codex のプロファイルとして渡し、セッションの終了時に削除します（Codex 0.134 以降）。そのようなセッションでの変更（モデルなど）は、起動時に使ったプロファイルか `~/.codex/switchboard.config.toml` に残ります。Codex のログイン情報はそのアドレスに送られるため、信頼できるプロキシだけを使ってください。多くのサービスに対応する aider、opencode、GitHub Copilot CLI では、それぞれ独自の変数をプロファイルの `env` で設定します。Gemini CLI がこのアドレスに従うのは API キーを使う場合だけで、Google ログインでは従いません。Qwen Code では `/auth` で保存した設定が変数より優先されます。トークンの設定はエージェントが動くマシンで読み込まれ、1 つのトークンが両方のアドレスに使われます。Codex の設定でプロバイダーとして登録したゲートウェイには、ここでの設定は不要です。`codex --profile NAME` で起動してください。
 
 **色。** screen のハードコピーにはテキストしか含まれません。画面を色付きで表示するために、switchboard は不可視のディスプレイを一瞬だけセッションにアタッチします。screen がそのディスプレイ向けにウィンドウを描画し、switchboard はそれを記録してから再びデタッチし、結果を表示します。ディスプレイはウィンドウとまったく同じサイズになるので、エージェントからはサイズの変化が見えません。セッションはほんの一瞬だけアタッチ済みとして表示されます。これがうまくいかない場合、オーバービューはテキストだけを表示します。無効にするには次のようにします。
 

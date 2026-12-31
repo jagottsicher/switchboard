@@ -63,6 +63,11 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
+// config returns the settings of the dialog as they are in the configuration file.
+func (s startState) config() config.Start {
+	return config.Start{Proxy: s.proxy, CodexProxy: s.codexProxy, ProxyTokenHeader: s.tokenHeader}
+}
+
 // startOptionsMsg is what a host can start.
 type startOptionsMsg struct {
 	host    string
@@ -126,6 +131,12 @@ func (m Model) startPlace() string {
 	return m.start.options[m.start.host].In
 }
 
+// proxiesCodex reports whether the host of the dialog brings Codex to a proxy. An older one would
+// start it without.
+func (m Model) proxiesCodex() bool {
+	return m.start.host == "" || m.start.options[m.start.host].ProxiesCodex
+}
+
 // togglePlace changes between screen and tmux for the session of the dialog.
 func (m Model) togglePlace() Model {
 	o, ok := m.start.options[m.start.host]
@@ -154,6 +165,7 @@ func (m Model) togglePlace() Model {
 // each can be started without configuring anything.
 func (m Model) profiles() []config.Profile {
 	out := m.configured()
+	start := m.start.config()
 	agents := m.start.options[m.start.host].Agents
 	starts := func(program string) func(config.Profile) bool {
 		return func(p config.Profile) bool { return host.CommandKind(p.Command) == program }
@@ -170,17 +182,28 @@ func (m Model) profiles() []config.Profile {
 		for _, c := range a.Commands {
 			out = append(out, config.Profile{Command: c})
 		}
+		// Codex is the other agent that every proxy for all of them can take.
+		if a.Program != "codex" || !m.proxiesCodex() || (start.Proxy == "" && start.CodexProxy == "") {
+			continue
+		}
+		for _, c := range a.Commands {
+			name := "codex proxied"
+			if strings.HasPrefix(c, "codex resume") {
+				name = "codex resume proxied"
+			}
+			out = append(out, config.Profile{Name: name, Command: c, Proxied: true}.WithProxy(start))
+		}
 	}
 	return out
 }
 
 // configured returns the part of profiles that does not depend on the host.
 func (m Model) configured() []config.Profile {
-	proxy := config.Start{Proxy: m.start.proxy}.ProxyURL()
+	start := m.start.config()
 	if len(m.start.profiles) > 0 {
 		out := make([]config.Profile, len(m.start.profiles))
 		for i, p := range m.start.profiles {
-			out[i] = p.WithProxy(proxy)
+			out[i] = p.WithProxy(start)
 		}
 		return out
 	}
@@ -193,8 +216,8 @@ func (m Model) configured() []config.Profile {
 		out = append(out, config.Profile{Command: command + " --resume"})
 		if m.start.proxy != "" {
 			out = append(out,
-				config.Profile{Name: "new proxied", Command: command, Proxied: true}.WithProxy(proxy),
-				config.Profile{Name: "resume proxied", Command: command + " --resume", Proxied: true}.WithProxy(proxy))
+				config.Profile{Name: "new proxied", Command: command, Proxied: true}.WithProxy(start),
+				config.Profile{Name: "resume proxied", Command: command + " --resume", Proxied: true}.WithProxy(start))
 		}
 	}
 	return out
@@ -219,9 +242,13 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.togglePlace(), nil
 	case "ctrl+p":
 		m.start.line = m.input.Value()
+		if config.ProxyEnv(m.start.line) == "" {
+			m.start.note = "no known way to send " + config.Program(m.start.line) + " through a proxy; set its variables in front"
+			return m, nil
+		}
 		proxy := config.LineBaseURL(m.start.line)
 		if proxy == "" {
-			proxy = config.Start{Proxy: m.start.proxy}.ProxyURL()
+			proxy = m.start.config().ProxyURLFor(m.start.line)
 		}
 		m.mode = modeStartProxy
 		m.input.SetValue(proxy)
@@ -245,8 +272,12 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setStatus("Nothing started: no command given.", true)
 			return m, nil
 		}
+		if config.Program(line) == "codex" && config.LineBaseURL(line) != "" && !m.proxiesCodex() {
+			m.setStatus("Nothing started: the switchboard on "+m.hostLabel(m.start.host)+" cannot send Codex through a proxy; update it there.", true)
+			return m, nil
+		}
 		// The host the agent runs on needs to know that this is the proxy, for its token.
-		line = config.Start{Proxy: m.start.proxy}.MarkProxied(line)
+		line = m.start.config().MarkProxied(line)
 		return m, m.startCmd(m.start.dirValue, host.AgentCommand(line))
 	}
 	var cmd tea.Cmd
@@ -255,7 +286,10 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 // proxySavedMsg is the result of saving the proxy in the configuration file.
-type proxySavedMsg struct{ err error }
+type proxySavedMsg struct {
+	url string
+	err error
+}
 
 // updateStartProxy reads the base URL for the agent about to start. Enter puts it into the command
 // line and saves it as the proxy of all proxied agents, unless the chosen profile has a base URL of
@@ -280,13 +314,25 @@ func (m Model) updateStartProxy(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		back(config.SetLineBaseURL(m.start.line, proxy))
-		if p := m.profiles()[m.start.profile]; !p.Proxied && p.Env[config.BaseURLEnv] != "" {
+		if p := m.profiles()[m.start.profile]; !p.Proxied && p.Env[config.ProxyEnv(p.Command)] != "" {
 			m.start.note = "proxy set for this start only"
 			return m, nil
 		}
-		m.start.proxy = proxy
+		// Codex gets an address of its own, unless it is the one that follows from that of the others.
+		codex := config.Program(m.start.line) == "codex"
+		switch {
+		case !codex:
+			m.start.proxy = proxy
+		case m.start.config().IsProxy(proxy, m.start.line):
+			if m.start.proxy != "" || m.start.codexProxy != "" {
+				return m, nil // nothing new
+			}
+			fallthrough
+		default:
+			m.start.codexProxy = proxy
+		}
 		save := saveProxy
-		return m, func() tea.Msg { return proxySavedMsg{err: save(proxy)} }
+		return m, func() tea.Msg { return proxySavedMsg{url: proxy, err: save(proxy, codex)} }
 	}
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
