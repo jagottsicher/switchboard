@@ -17,7 +17,7 @@ func newRestoreCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "restore [NAME...]",
 		Short: "Start the sessions again that ran before the machine restarted",
-		Long: "Starts the screen sessions again that ran before the machine restarted, or only those\n" +
+		Long: "Starts the sessions again that ran before the machine or tmux restarted, or only those\n" +
 			"named. Each gets its old name and directory. An agent resumes its conversation:\n" +
 			"Claude Code with --resume and its session ID, Codex with `codex resume`. Any other\n" +
 			"session gets a login shell, into which the command that ran in it is typed again.\n" +

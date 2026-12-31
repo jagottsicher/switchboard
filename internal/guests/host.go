@@ -363,7 +363,7 @@ func (h *Host) AttachCmd(id string) *exec.Cmd {
 		if args, err = mux.ViewArgs(id); err != nil {
 			return &exec.Cmd{Path: s.Backend, Err: err}
 		}
-		self, err := executable()
+		self, err := Executable()
 		if err != nil {
 			return &exec.Cmd{Path: s.Backend, Err: err}
 		}
@@ -427,8 +427,8 @@ func (h *Host) Detached(id string) {
 	}
 }
 
-// executable is this program, which also shows an agent in tmux to a guest. Swappable for tests.
-var executable = os.Executable
+// Executable is this program, which also shows an agent in tmux to a guest. Swappable for tests.
+var Executable = os.Executable
 
 // Enforce applies changes of guests.toml to a connected guest. It ends a running attach whose
 // share no longer allows attaching, and returns an error when the guest must be disconnected.

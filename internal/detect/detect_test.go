@@ -320,3 +320,41 @@ func TestModeAndSuggestion(t *testing.T) {
 		}
 	}
 }
+
+// The codex180-* fixtures are screens of Codex 0.180, which added a line below the footer.
+func TestCodex180Fixtures(t *testing.T) {
+	permission := []string{"Yes, proceed (y)", "Yes, and don't ask again for commands that start with `touch /tmp/switchboard-demo` (p)",
+		"No, and tell Codex what to do differently (esc)"}
+	const question = "Would you like to run the following command?"
+	for name, want := range map[string]Result{
+		"idle":           {Status: state.StatusIdle},
+		"recap":          {Status: state.StatusIdle},
+		"draft":          {Status: state.StatusIdle, Draft: "a draft text"},
+		"working":        {Status: state.StatusWorking},
+		"declined":       {Status: state.StatusIdle},
+		"interrupted":    {Status: state.StatusIdle},
+		"permission":     {Status: state.StatusWaiting, Question: question + " touch /tmp/switchboard-demo", Options: permission},
+		"permission-low": {Status: state.StatusWaiting, Question: question, Options: permission},
+	} {
+		want.Agent = codexName
+		lines := fixture(t, "codex180-"+name)
+		var old []byte // as screen 4.09 writes it
+		for _, l := range lines {
+			for _, r := range l {
+				old = append(old, byte(r))
+			}
+			old = append(old, '\n')
+		}
+		for version, lines := range map[string][]string{"5.0": lines, "4.09": screen.ParseHardcopy(old)} {
+			if got, ok := Detect(lines); !ok || !reflect.DeepEqual(got, want) {
+				t.Errorf("%s, screen %s: %v %+v\nwant %+v", name, version, ok, got, want)
+			}
+		}
+		if got, ok := Detect(append(lines, "user@host:~$ ")); ok {
+			t.Errorf("%s shown in a shell: %+v", name, got)
+		}
+	}
+	if got, ok := Detect(fixture(t, "codex180-menu")); ok && got.Status == state.StatusIdle {
+		t.Errorf("a menu counts as idle: %+v", got)
+	}
+}

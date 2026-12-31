@@ -26,7 +26,9 @@ import (
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/guests"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // TestMain isolates the tests in their own socket directory, so they never touch the user's
@@ -108,7 +110,10 @@ type world struct {
 	ssh             *exec.Cmd
 }
 
-func newWorld(t *testing.T, allow string) *world {
+func newWorld(t *testing.T, allow string) *world { return newWorldIn(t, allow, false) }
+
+// newWorldIn is newWorld with the sessions in tmux if inTmux is set.
+func newWorldIn(t *testing.T, allow string, inTmux bool) *world {
 	t.Helper()
 	w := &world{t: t}
 	dir := t.TempDir()
@@ -119,12 +124,21 @@ func newWorld(t *testing.T, allow string) *world {
 
 	// A session that echoes what it gets, one line at a time.
 	var err error
-	w.session, err = screen.New("itest-api", dir, []string{"sh", "-c", "while read -r line; do echo \"got: $line\"; [ \"$line\" = size ] && stty size; done"})
+	start := func(name string, command []string) (screen.Session, error) {
+		return mux.New(inTmux, name, tmux.Place{}, dir, command, 80, 24)
+	}
+	w.session, err = start("itest-api", []string{"sh", "-c", "while read -r line; do echo \"got: $line\"; [ \"$line\" = size ] && stty size; done"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { exec.Command("screen", "-S", w.session.ID, "-X", "quit").Run() })
-	w.hidden, err = screen.New("itest-hidden", dir, []string{"sleep", "600"})
+	t.Cleanup(func() {
+		if inTmux {
+			exec.Command("tmux", "kill-server").Run()
+			return
+		}
+		exec.Command("screen", "-S", w.session.ID, "-X", "quit").Run()
+	})
+	w.hidden, err = start("itest-hidden", []string{"sleep", "600"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +155,7 @@ func newWorld(t *testing.T, allow string) *world {
 	w.save = func(allow string) {
 		err := guests.Save(guestsFile, &guests.File{
 			Guests: []guests.Guest{{Name: "anna", Keys: []string{authorized(signer, "anna")}}},
-			Shares: []guests.Share{{Session: "itest-api", Guest: "anna", Allow: allow}},
+			Shares: []guests.Share{{Session: "itest-api", Guest: "anna", Allow: allow, Tmux: inTmux}},
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -343,4 +357,87 @@ func TestGuestChatThroughOpenSSH(t *testing.T) {
 	if strings.Contains(term.text(), "secret") {
 		t.Error("the guest sees the chat of a session that is not shared")
 	}
+}
+
+// TestGuestInTmuxThroughOpenSSH is TestGuestThroughOpenSSH with an agent in tmux: the guest sees its
+// pane alone and does not change it.
+func TestGuestInTmuxThroughOpenSSH(t *testing.T) {
+	if _, err := exec.LookPath("tmux"); err != nil {
+		t.Skip("tmux is not installed")
+	}
+	bin := filepath.Join(t.TempDir(), "switchboard")
+	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/switchboard").CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	orig := guests.Executable
+	t.Cleanup(func() { guests.Executable = orig })
+	guests.Executable = func() (string, error) { return bin, nil }
+
+	w := newWorldIn(t, "attach", true)
+	term, id := w.term, w.session.ID
+	term.waitFor("enter attach")
+	if text := term.text(); strings.Contains(text, "itest-hidden") || strings.Contains(text, "itest-api:0") {
+		t.Error("the guest learns of other sessions, or of the names in the owner's tmux")
+	}
+	shows := func(text string) {
+		t.Helper()
+		for end := time.Now().Add(10 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+			lines, err := mux.Hardcopy(id, 0)
+			if strings.Contains(strings.Join(lines, "\n"), text) {
+				return
+			}
+			if time.Now().After(end) {
+				t.Fatalf("%q does not show up: %v %q", text, err, lines)
+			}
+		}
+	}
+	term.send("s")
+	term.waitFor("Send to " + id)
+	term.send("hello from anna\r")
+	shows("got: hello from anna")
+
+	term.send("\r")
+	term.waitFor("Ctrl-b d: back")
+	for i := range 40 {
+		pty.Setsize(term.ptmx, &pty.Winsize{Cols: uint16(80 + i%30), Rows: uint16(20 + i%10)})
+		time.Sleep(5 * time.Millisecond)
+	}
+	term.send("typed while attached\r")
+	shows("got: typed while attached")
+	pty.Setsize(term.ptmx, &pty.Winsize{Cols: 60, Rows: 15})
+	term.send("size\r")
+	shows("24 80") // the size it has for its owner
+	pty.Setsize(term.ptmx, &pty.Winsize{Cols: 100, Rows: 24})
+	term.send("\x02d")
+	term.waitFor("back from " + id)
+
+	term.send("\r")
+	time.Sleep(time.Second)
+	w.save("send")
+	term.waitFor("attaching is no longer shared with you")
+	shows("got: typed while attached") // the agent goes on
+	w.save("attach")
+	time.Sleep(3 * time.Second)
+
+	// The connection breaks while the guest is attached.
+	term.send("\r")
+	time.Sleep(time.Second)
+	w.ssh.Process.Kill()
+	w.ssh.Wait()
+	want := "connect send attach detach attach revoked detach attach detach disconnect"
+	for end := time.Now().Add(10 * time.Second); w.events() != want; time.Sleep(100 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("audit log: %s, want %s", w.events(), want)
+		}
+	}
+	for end := time.Now().Add(5 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+		out, _ := exec.Command("pgrep", "-f", bin+" pane-view").Output()
+		if len(out) == 0 {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatalf("a view is left behind: %s", out)
+		}
+	}
+	shows("got: typed while attached")
 }
