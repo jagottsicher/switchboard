@@ -17,6 +17,7 @@ var argFinders = map[string]finder{
 	"history": words(anySession, nil),
 	"new":     newSession,
 	"restore": restorable,
+	"restart": otherSession,
 	"notify":  say("the message to report"),
 
 	"tell": func(cmd *cobra.Command, args []string, word string) offer {
@@ -58,7 +59,8 @@ var argFinders = map[string]finder{
 
 	"host install": words(hostToInstall, nil),
 
-	"proxied": files,
+	"proxied":  files,
+	"relaunch": words(files, nil),
 }
 
 var (

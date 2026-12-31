@@ -508,6 +508,7 @@ screen. The overview refreshes every two seconds.
 | `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of a session moved to on purpose, or locally when none was (for instance right after a restart, with only restored remote sessions in the list); `tab` completes the directory |
 | `N` | Start a new screen session with a login shell and no agent, the same way as `n` |
 | `R` | Start the sessions again that ran before a host restarted, after confirming with `y`; `f` forgets them instead (see [Restoring after a restart](#restoring-after-a-restart)) |
+| `x` | Restart the selected agent in its session, in the same conversation, after asking; `a` instead of `y` takes every idle agent of the host |
 | `1`–`9` | Answer the dialog of a waiting agent with that choice, after confirming its label with `y`, or with `t` to add a text |
 | `/` | Filter by session name, status, directory or message; `esc` clears the filter |
 | `a` | Show only agents, or all sessions |
@@ -724,6 +725,7 @@ switchboard attach SESSION                      # screen -x; detach again with C
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
+switchboard restart [SESSION...] [--all] [-n]   # start agents again in their sessions
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -961,6 +963,29 @@ An agent started from the overview or with `new` is restarted with the exact com
 started with, including its environment variables. For a session started otherwise, switchboard
 only sees the command line of the process; variables set in front of the command are not part of
 it.
+
+### Restarting agents
+
+After an update of an agent or of switchboard, the running agents still use the old version. `x` in
+the overview and `switchboard restart` start them again in place:
+
+```sh
+switchboard restart api-claude       # ends the agent and starts it again, after asking
+switchboard restart --all -n         # show for every agent how it would be started
+switchboard restart --all            # every idle agent of this machine, one after the other
+switchboard restart --on agents      # every idle agent of a configured host
+```
+
+The agent keeps its session, its teams and its messages, and continues the conversation it is in. It
+gets the arguments, environment variables, proxy and directory it was started with, also if you
+started it by hand, and Claude Code the permission mode it shows. What was set only inside the
+agent, such as the model or the permissions of Codex, may be back at its default.
+
+Agents that work, wait for an answer, run something in the background or have unsent text in their
+input line are left alone; `--force` restarts them too. switchboard never restarts the agent it is
+called from, one whose conversation it does not know, or one that runs without a shell, because its
+session would close. On macOS and the BSDs, this works only for agents that switchboard started: the
+system does not tell how the others were started.
 
 ## Notifications
 

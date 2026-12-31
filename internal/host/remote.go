@@ -631,3 +631,19 @@ func (r *Remote) Forget(names []string) error {
 	_, err := r.call(request{Op: opRestoreForget, Names: names})
 	return err
 }
+
+func (r *Remote) RestartPlan(ids []string) ([]Restart, error) {
+	resp, err := r.call(request{Op: opRestartPlan, Names: ids})
+	return resp.Restarts, err
+}
+
+func (r *Remote) Restart(id string, force bool) (Restart, error) {
+	resp, err := r.callFor(request{Op: opRestart, Session: id, Force: force}, restartCheck)
+	if err != nil {
+		return Restart{}, err
+	}
+	if len(resp.Restarts) != 1 {
+		return Restart{}, fmt.Errorf("%s: no answer to the restart", r.name)
+	}
+	return resp.Restarts[0], nil
+}

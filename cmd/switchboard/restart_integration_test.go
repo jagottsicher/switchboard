@@ -1,0 +1,120 @@
+//go:build integration
+
+package main
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const fakeConversation = "11111111-2222-4333-8444-555555555555"
+
+// restartable builds switchboard and an agent that can be restarted, and returns a function that
+// runs that switchboard, the path of the agent (a login shell resets PATH, and the real one must
+// never start here), and one that reads what the agent logged.
+func restartable(t *testing.T) (sb func(args ...string) (string, error), agent string, log func() []string) {
+	t.Helper()
+	if _, err := os.Stat("/proc/self/environ"); err != nil {
+		t.Skip("without /proc, only agents started by switchboard can be restarted")
+	}
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "bin")
+	for name, pkg := range map[string]string{"switchboard": ".", "claude": "./testdata/fakeagent"} {
+		if out, err := exec.Command("go", "build", "-o", filepath.Join(bin, name), pkg).CombinedOutput(); err != nil {
+			t.Fatalf("building %s: %v %s", name, err, out)
+		}
+	}
+	t.Setenv("SHELL", "/bin/sh")
+	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(dir, "agent"))
+	logFile := filepath.Join(dir, "log")
+	t.Setenv("FAKE_LOG", logFile)
+	sb = func(args ...string) (string, error) {
+		out, err := exec.Command(filepath.Join(bin, "switchboard"), args...).CombinedOutput()
+		return string(out), err
+	}
+	log = func() []string {
+		data, _ := os.ReadFile(logFile)
+		return strings.Split(strings.TrimSpace(string(data)), "\n")
+	}
+	return sb, filepath.Join(bin, "claude"), log
+}
+
+func TestRestartInTmux(t *testing.T) {
+	tmux := inTmux(t)
+	sb, agent, log := restartable(t)
+	work := t.TempDir()
+	tmux("new-session", "-d", "-s", "0", "-n", "api", "-c", work, "-x", "100", "-y", "30", "/bin/sh")
+	tmux("send-keys", "-t", "0:", "FAKE_MODE=auto FAKE_MARK=secret1 "+agent+" --model small 'the first task'", "Enter")
+	waitUntil(t, "the agent runs", func() bool { return len(log()) == 1 && strings.Contains(log()[0], "small") })
+	waitUntil(t, "it is listed", func() bool { out, _ := sb("list"); return strings.Contains(out, ".api") })
+	before, _ := sb("list")
+
+	for n := 2; n <= 3; n++ {
+		out, err := sb("restart", "api", "--yes")
+		if err != nil || !strings.Contains(out, "api restarted\n") {
+			t.Fatalf("restart: %v %s", err, out)
+		}
+		want := "--permission-mode auto --model small --resume " + fakeConversation + "|secret1|" + work
+		if l := log(); len(l) != n || l[n-1] != want {
+			t.Errorf("started as %q\nwant %q", l, want)
+		}
+	}
+	if after, _ := sb("list"); strings.Fields(after)[4] != strings.Fields(before)[4] {
+		t.Errorf("another session:\n%s%s", before, after)
+	}
+	if screen := tmux("capture-pane", "-p", "-S", "-", "-t", "0:"); strings.Count(screen, "secret1") != 1 {
+		t.Errorf("the variable was typed again:\n%s", screen)
+	}
+	if left, _ := filepath.Glob(filepath.Join(os.Getenv("XDG_STATE_HOME"), "switchboard", "relaunch-*")); len(left) != 0 {
+		t.Errorf("left behind: %v", left)
+	}
+}
+
+func TestRestartInScreen(t *testing.T) {
+	inTmux(t) // for directories of its own
+	if _, err := exec.LookPath("screen"); err != nil {
+		t.Skip("screen is not installed")
+	}
+	sb, agent, log := restartable(t)
+	work := t.TempDir()
+	t.Cleanup(func() { sbQuit("api"); sbQuit("draft") })
+	if out, err := sb("new", "api", "--in", "screen", "-C", work, "--", "env", "FAKE_MARK=x y", agent); err != nil {
+		t.Fatalf("new: %v %s", err, out)
+	}
+	t.Setenv("FAKE_DRAFT", "half a sentence")
+	if out, err := sb("new", "draft", "--in", "screen", "-C", work, "--", agent); err != nil {
+		t.Fatalf("new: %v %s", err, out)
+	}
+	waitUntil(t, "both run", func() bool {
+		out, _ := sb("list")
+		return len(log()) == 2 && strings.Count(out, "idle") == 2
+	})
+
+	out, err := sb("restart", "--all", "--dry-run")
+	if err != nil || !strings.Contains(out, "unsent text") || !strings.Contains(out, "--resume "+fakeConversation) || len(log()) != 2 {
+		t.Fatalf("dry run: %v %s", err, out)
+	}
+	// Twice: the first time the session asks whether to close, then a shell runs in it.
+	for n := 3; n <= 4; n++ {
+		if out, err := sb("restart", "--all", "--yes"); err != nil || !strings.Contains(out, "api restarted\n") {
+			t.Fatalf("restart: %v %s", err, out)
+		}
+		if l := log(); len(l) != n || !strings.HasSuffix(l[n-1], "--resume "+fakeConversation+"|x y|"+work) {
+			t.Errorf("started as %q", l)
+		}
+	}
+	if out, err := sb("restart", "draft", "--yes", "--force"); err != nil || !strings.Contains(out, "draft restarted\n") {
+		t.Errorf("with --force: %v %s", err, out)
+	}
+	t.Setenv("STY", strings.Fields(strings.SplitN(mustOut(sb("list")), "\n", 3)[1])[0])
+	if out, _ := sb("restart", "--all", "--dry-run"); !strings.Contains(out, "switchboard itself runs in it") {
+		t.Errorf("its own session: %s", out)
+	}
+}
+
+func mustOut(out string, _ error) string { return out }
+
+func sbQuit(name string) { exec.Command("screen", "-S", name, "-X", "quit").Run() }

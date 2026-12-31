@@ -572,6 +572,8 @@ func (m Model) footer() string {
 		return fit(prefix+m.input.View()+hint, m.width)
 	case modeRestore:
 		return m.restoreFooter()
+	case modeRestart:
+		return m.restartFooter()
 	case modeTeam:
 		return m.teamFooter()
 	case modeTeams, modeTeamName, modeTeamDelete:
@@ -618,6 +620,9 @@ func (m Model) footer() string {
 		if len(m.chat.people) > 0 {
 			keys = append(keys, [2]string{"C", "direct"})
 		}
+	}
+	if ok && m.guest == nil && s.IsAgent() {
+		keys = append(keys, [2]string{"x", "restart"})
 	}
 	keys = append(keys, [2]string{"q", "quit"})
 	var parts []string

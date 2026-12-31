@@ -113,6 +113,14 @@ func Stuff(id string, window int, text string, enter bool) error {
 	return screen.Stuff(id, window, text, enter)
 }
 
+// Free returns why nothing can be typed into a session now, or nil.
+func Free(id string) error {
+	if p, ok := pane(id); ok {
+		return p.Free()
+	}
+	return nil
+}
+
 // ToggleMouse switches the mouse tracking of a session, see screen.ToggleMouse. tmux passes mouse
 // reports on whole, and has its own switch for them.
 func ToggleMouse(id string, window int) (bool, error) {

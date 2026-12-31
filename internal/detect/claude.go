@@ -73,6 +73,42 @@ func draft(l string) string {
 	return rest
 }
 
+// faint matches a line that is all in faint text after the input marker.
+var faint = regexp.MustCompile("^\u00a0(?:\x1b\\[0?m)*\x1b\\[(?:0;)?2(?:;[0-9;]*)?m[^\x1b]*(?:\x1b\\[[0-9;]*m)*\\s*$")
+
+// Suggested reports whether the text in the input line is only a suggestion of the agent, which
+// it shows in faint text. lines are the visible lines with their colors as SGR sequences.
+func Suggested(lines []string) bool {
+	for i := len(lines) - 1; i >= 0; i-- {
+		if k := strings.Index(lines[i], "❯\u00a0"); k >= 0 {
+			return faint.MatchString(lines[i][k+len("❯"):])
+		}
+	}
+	return false
+}
+
+// modes are the names of the permission modes below the input line, and as an option.
+var modes = []struct{ shown, option string }{{"auto mode on", "auto"}, {"accept edits on", "acceptEdits"},
+	{"plan mode on", "plan"}, {"bypass permissions on", "bypassPermissions"}, {"manual mode on", "manual"},
+	{"don't ask on", "dontAsk"}}
+
+// mode returns the permission mode that the hint line below the input line shows, or "".
+func mode(footer []string) string {
+	below := false
+	for _, l := range footer {
+		if isInputLine(l) {
+			below = true
+			continue
+		}
+		for _, m := range modes {
+			if k := strings.Index(l, m.shown); below && k >= 0 && k < 12 {
+				return m.option
+			}
+		}
+	}
+	return ""
+}
+
 func claudeCode(lines []string) (Result, bool) {
 	tail := bottom(lines, 20)
 	if len(tail) == 0 {
@@ -103,7 +139,7 @@ func claudeCode(lines []string) (Result, bool) {
 		}
 	}
 	if input {
-		return Result{Agent: claudeCodeName, Status: state.StatusIdle, Draft: draft(inputLine)}, true
+		return Result{Agent: claudeCodeName, Status: state.StatusIdle, Draft: draft(inputLine), Mode: mode(footer)}, true
 	}
 	if isMenuLine(last) {
 		return Result{Agent: claudeCodeName, Status: state.StatusUnknown}, true

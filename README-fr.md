@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob eff6be766a1c2dd0e204c6acdfb9a86cbe138549. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -552,6 +552,7 @@ pour l'écran. La vue d'ensemble se rafraîchit toutes les deux secondes.
 | `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte d'une session sélectionnée délibérément, ou localement si aucune ne l'a été (par exemple juste après un redémarrage, quand seules des sessions distantes restaurées figurent dans la liste) ; `tab` complète le répertoire |
 | `N` | Démarrer une nouvelle session screen avec un shell de connexion et sans agent, de la même manière que `n` |
 | `R` | Redémarrer les sessions qui tournaient avant le redémarrage d'un hôte, après confirmation avec `y` ; `f` les oublie à la place (voir [Restauration après un redémarrage](#restauration-après-un-redémarrage)) |
+| `x` | Redémarrer l'agent choisi dans sa session et dans la même conversation, après confirmation ; `a` au lieu de `y` prend tous les agents inactifs de l'hôte |
 | `1`–`9` | Répondre au dialogue d'un agent en attente avec ce choix, après avoir confirmé son libellé avec `y`, ou avec `t` pour ajouter un texte |
 | `/` | Filtrer par nom de session, statut, répertoire ou message ; `esc` efface le filtre |
 | `a` | Afficher uniquement les agents, ou toutes les sessions |
@@ -777,6 +778,7 @@ switchboard attach SESSION                      # screen -x; detach again with C
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
+switchboard restart [SESSION...] [--all] [-n]   # start agents again in their sessions
 switchboard notify [--status S] [--limit W=P] "text"  # report status, message, usage limits
 switchboard notifications test                  # send a test alert to the configured channels
 switchboard hooks print|install|uninstall       # manage the agent hooks
@@ -1031,6 +1033,31 @@ Un agent démarré depuis la vue d'ensemble ou avec `new` est redémarré avec e
 commande avec laquelle il a été démarré, y compris ses variables d'environnement. Pour une session
 démarrée autrement, switchboard ne voit que la ligne de commande du processus ; les variables
 définies devant la commande n'en font pas partie.
+
+### Redémarrer des agents
+
+Après une mise à jour d'un agent ou de switchboard, les agents en cours utilisent encore l'ancienne
+version. `x` dans la vue d'ensemble et `switchboard restart` les redémarrent sur place :
+
+```sh
+switchboard restart api-claude       # ends the agent and starts it again, after asking
+switchboard restart --all -n         # show for every agent how it would be started
+switchboard restart --all            # every idle agent of this machine, one after the other
+switchboard restart --on agents      # every idle agent of a configured host
+```
+
+L'agent garde sa session, ses équipes et ses messages, et poursuit sa conversation en cours. Il
+reçoit les arguments, les variables d'environnement, le proxy et le répertoire de son lancement,
+même si vous l'avez lancé à la main, et Claude Code le mode d'autorisation qu'il affiche. Ce qui n'a
+été réglé que dans l'agent, comme le modèle ou les autorisations de Codex, peut revenir à sa valeur
+par défaut.
+
+Les agents qui travaillent, attendent une réponse, exécutent quelque chose en arrière-plan ou ont du
+texte non envoyé dans leur ligne de saisie ne sont pas touchés ; `--force` les redémarre aussi.
+switchboard ne redémarre jamais l'agent depuis lequel il est appelé, un agent dont il ne connaît pas
+la conversation, ni un agent lancé sans shell, car sa session se fermerait. Sous macOS et les BSD,
+cela ne marche qu'avec les agents lancés par switchboard : le système ne dit pas comment les autres
+ont été lancés.
 
 ## Notifications
 

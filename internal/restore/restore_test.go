@@ -123,7 +123,10 @@ func TestEntryFor(t *testing.T) {
 		{"7000.gone", nil, Entry{}},
 	} {
 		got := entryFor(info(c.id, c.rec), procs, true)
-		c.want.ID, c.want.Name = got.ID, got.Name
+		c.want.ID, c.want.Name, c.want.PID = got.ID, got.Name, got.PID
+		if (got.PID != 0) != (got.Command != "") {
+			t.Errorf("%s: command %q of process %d", c.id, got.Command, got.PID)
+		}
 		if got != c.want {
 			t.Errorf("%s: got %+v, want %+v", c.id, got, c.want)
 		}
