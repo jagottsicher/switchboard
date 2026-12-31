@@ -73,6 +73,10 @@ const (
 	// Added for starting agents again in their sessions.
 	opRestartPlan = "restart_plan"
 	opRestart     = "restart"
+	// Added for choosing between screen and tmux and between the agents of the host. A server that
+	// does not know start_in must not start the session elsewhere, so it is not a field of start.
+	opStartOptions = "start_options"
+	opStartIn      = "start_in"
 )
 
 // UploadFile is a file to write into a session's working directory, for opPutFile.
@@ -95,6 +99,9 @@ type request struct {
 	Fingerprint string `json:"fingerprint,omitempty"`
 	Dir         string `json:"dir,omitempty"`
 	Command     string `json:"command,omitempty"`
+	// In and Shell belong to start_in, see Starter.
+	In    string `json:"in,omitempty"`
+	Shell bool   `json:"shell,omitempty"`
 	// Tmux tells that the client knows panes of tmux among the sessions of a list.
 	Tmux bool `json:"tmux,omitempty"`
 	// Size is the size for a new session. Servers before it was added ignore it.
@@ -146,6 +153,8 @@ type response struct {
 	Decisions []talk.Decision `json:"decisions,omitempty"`
 	// Restarts answers restart_plan and restart.
 	Restarts []Restart `json:"restarts,omitempty"`
+	// StartOptions answers start_options.
+	StartOptions *StartOptions `json:"start_options,omitempty"`
 	// Path is the absolute path opPutFile wrote the file to.
 	Path string `json:"path,omitempty"`
 }
@@ -275,6 +284,23 @@ func handle(h Host, req request) response {
 	case opStartShell:
 		var s screen.Session
 		s, err = h.StartShell(req.Dir, req.size())
+		if err == nil {
+			resp.Session = &s
+		}
+	case opStartOptions, opStartIn:
+		st, ok := h.(Starter)
+		if !ok {
+			err = fmt.Errorf("unknown operation %q", req.Op)
+			break
+		}
+		if req.Op == opStartOptions {
+			var o StartOptions
+			o, err = st.StartOptions()
+			resp.StartOptions = &o
+			break
+		}
+		var s screen.Session
+		s, err = st.StartIn(req.In, req.Dir, req.Command, req.Shell, req.size())
 		if err == nil {
 			resp.Session = &s
 		}

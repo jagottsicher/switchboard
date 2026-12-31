@@ -30,6 +30,9 @@ func TestMain(m *testing.M) {
 	case "serve":
 		Serve(os.Stdin, os.Stdout, fakeHost{log: os.Getenv("SB_LOG")}, "test")
 		os.Exit(0)
+	case "starter":
+		Serve(os.Stdin, os.Stdout, starterHost{}, "test")
+		os.Exit(0)
 	case "forced-relay":
 		// sshd runs the forced command of the key, whatever the client asked for.
 		ServeWith(os.Stdin, os.Stdout, fakeHost{log: os.Getenv("SB_LOG")}, "test", ServeOptions{RelayOnly: true})
@@ -88,6 +91,9 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("XDG_STATE_HOME", dir)
+	// What is installed on this machine must not decide how a test ends.
+	realFindIn = findIn
+	findIn = func([]string, string) string { return "" }
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)

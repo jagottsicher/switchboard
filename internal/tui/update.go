@@ -233,6 +233,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case completedMsg:
 		return m.completed(msg), nil
 
+	case startOptionsMsg:
+		return m.startOptions(msg), nil
+
 	case proxySavedMsg:
 		text := "proxy saved"
 		if msg.err != nil {

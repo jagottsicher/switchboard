@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -147,9 +148,10 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 		tmux("kill-server")
 	} else {
 		out, _ := exec.Command("screen", "-ls").Output()
-		for _, f := range strings.Fields(string(out)) {
-			var pid int
-			if n, _ := fmt.Sscanf(f, "%d.", &pid); n == 1 {
+		// Only the IDs at the start of the lines: the list also holds times, and 00:15 is no process but,
+		// as 0, the whole group of this test.
+		for _, m := range regexp.MustCompile(`(?m)^\s+(\d{2,})\.`).FindAllStringSubmatch(string(out), -1) {
+			if pid, _ := strconv.Atoi(m[1]); pid > 1 {
 				syscall.Kill(pid, syscall.SIGKILL)
 			}
 		}

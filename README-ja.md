@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -330,7 +330,7 @@ switchboard                                              # open the overview
 | `c` | 選択したセッションのチャットを開いて書き込む。画面の横に、幅の狭いターミナルでは画面の代わりに表示される([チャット](#チャット)を参照) |
 | `C` | 1 人の相手との直接のチャットを開く。`tab` で相手を選ぶ |
 | `n` | 新しいエージェントを起動: ディレクトリを入力し、次にコマンドを選ぶか編集すると、意図的に移動したセッションのホストで起動する。意図的に選んだセッションがなければローカルで起動する(たとえば再起動直後、復元されたリモートセッションしか一覧にない場合)。`tab` でディレクトリを補完 |
-| `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しい screen セッションを起動 |
+| `N` | `n` と同じ方法で、エージェントなしのログインシェルを持つ新しいセッションを起動 |
 | `R` | ホストの再起動前に動いていたセッションを、`y` で確認した後に再び起動。`f` なら代わりにそれらを忘れる([再起動後の復元](#再起動後の復元)を参照) |
 | `x` | 確認のうえ、選択したエージェントをそのセッションで再起動し、同じ会話を続けます。`y` の代わりに `a` を押すと、そのホストの待機中のエージェントすべてが対象です |
 | `I` | ほかのホストのチームへの招待を読み、回答します。未回答の招待がある間だけ表示されます |
@@ -364,15 +364,15 @@ switchboard                                              # open the overview
 
 セッション内のプログラムはマウストラッキングをオンにできます。screen はその設定をセッションごとに保持し、アタッチするたびに端末でもオンにします。プログラムがオフにしないまま終了またはクラッシュすると、以後マウスを動かすたびに `35;28;55M` のようなテキストが表示されます。`M` はプログラムに何も送らずに外部からこれをオフにし、もう一度押すと再びオンにします。Claude Code は自分でマウストラッキングをオンにし、動作中は何度もオンに戻します。screen 4 はそのマウスレポートをこのようなテキストに変えてしまいます。そのため、switchboard が起動するエージェントには、コマンドや `-e` が変数を自分で設定していない限り `CLAUDE_CODE_DISABLE_MOUSE=1` が渡されます。別の方法で起動したエージェントでは、`M` でトラッキングをオフのまま保つことはできません。`switchboard hooks install` が `~/.claude/settings.json` にこの変数を設定します（[エージェントの設定](#エージェントの設定)を参照）。エージェントは再起動するとこれを反映します。`M` でこのようなエージェントのマウスをオフにすると、ステータス行にその旨が表示されます。
 
-`n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ホストのログインシェルを通じてコマンドを実行します。これは対話型ターミナルの `PATH` と完全に同じではありません。ログインシェルは `~/.bashrc` ではなく `/etc/profile` と `~/.profile`（または `~/.bash_profile`）を読むため、`nvm` でインストールした多くのツールのように、ディレクトリが `~/.bashrc` でしか追加されないコマンドは見つかりません。エージェントが `/exit` などで終了しても、セッションは一緒には終了せず、`Close this session? [y/N]` と尋ねます。`y` でセッションを閉じ、それ以外の入力（`Enter` や `Ctrl-C` も含む）では同じディレクトリのログインシェルでセッションを開いたままにし、エージェントは `exited` と表示されます。コマンドが失敗した場合は、先に終了ステータスを表示するので、問題をすぐに確認して直せます。たとえば設定で絶対パスを指定するか（後述）、`~/.profile` から `~/.bashrc` を読み込むようにします。`switchboard new` と `restore` も同じ方法でセッションを起動します。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。"agents only"（`a`）やフィルターで隠れてしまう場合、オーバービューはそれらをオフにしてその旨を表示します。`~` はそのホストのホームディレクトリを表します。
+`n` と `N` は、オーバービューを起動したディレクトリを提案します。別のホストでは、そこで選択しているエージェントの親ディレクトリ、またはホームディレクトリを提案します。`tab` は、そのホスト上でシェルと同じようにディレクトリを補完します。候補はディレクトリだけで、名前がドットで始まる場合は隠しディレクトリも含まれ、複数が一致するときは 2 回目の `tab` で一覧を表示します。新しいセッションには、ディレクトリと実行内容にちなんだ名前が付きます。エージェントならコマンドのプログラム名、シェルなら `sh` です。`~/src/billing.api` では、`n` は `billing-api-claude` を、`N` は `billing-api-sh` を起動します。名前がすでに使われている場合は、`billing-api-claude-2` のように番号が付きます。エージェントのセッションは、ホストのログインシェルを通じてコマンドを実行します。これは対話型ターミナルの `PATH` と完全に同じではありません。ログインシェルは `~/.bashrc` ではなく `/etc/profile` と `~/.profile`（または `~/.bash_profile`）を読みます。そのため switchboard は、自身の `PATH` か、`npm` や `nvm` などのインストーラーがプログラムを置く場所でエージェントを見つけると、そのディレクトリを追加します。エージェントが `/exit` などで終了しても、セッションは一緒には終了せず、`Close this session? [y/N]` と尋ねます。`y` でセッションを閉じ、それ以外の入力（`Enter` や `Ctrl-C` も含む）では同じディレクトリのログインシェルでセッションを開いたままにし、エージェントは `exited` と表示されます。コマンドが失敗した場合は、先に終了ステータスを表示するので、問題をすぐに確認して直せます。たとえば設定で絶対パスを指定するか（後述）、`~/.profile` から `~/.bashrc` を読み込むようにします。`switchboard new` と `restore` も同じ方法でセッションを起動します。新しいウィンドウには、screen がデタッチ状態のセッションに与える 80×24 ではなく、オーバービューが動いているターミナルのサイズが適用されます。そのため、オーバービューで全体が表示され、アタッチしたときにはターミナル全体を使えます。`switchboard new` もターミナルで実行されたときは同じように動作します。新しいセッションは表示されるとすぐに選択されます。"agents only"（`a`）やフィルターで隠れてしまう場合、オーバービューはそれらをオフにしてその旨を表示します。`~` はそのホストのホームディレクトリを表します。
 
 ディレクトリの次に、`n` はエージェントのコマンドを尋ねます。`claude` と `claude --resume` が提示され、`up` と `down` で切り替えられます。`enter` を押す前に行を編集して、フラグを追加したり、前に環境変数を置いたりできます。`esc` でディレクトリに戻ります。次のエージェントは前回の選択で起動します。別のコマンドを提示するには、設定ファイルで 1 つ指定するか、それぞれ独自のフラグと環境変数を持つ複数のプロファイルとして指定します。
 
 ```toml
 [start]
-command = "claude --resume"   # offered alone, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude and claude --resume
 
-[[start.profile]]             # with profiles, these are offered instead, in this order
+[[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
 command = "claude"
 
@@ -385,6 +385,8 @@ proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
+
+続いて、そのホストにインストールされている他のエージェントが、新規または（opencode を除き）以前の会話の続きとして並びます: Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI、opencode、aider。自分で設定したコマンドの後に表示され、そのいずれかが同じエージェントを起動する場合は省かれます。`ctrl+t` で、`n` と `N` のどちらでも screen と tmux を選べます。行には、セッションがどちらで動くかが表示されます。Codex は `--no-daemon` 付きで提示されます。バージョン 0.157 以降、これがないと Codex のセッションは 1 つのバックグラウンドサーバーを共有し、そのサーバーは自分を起動したセッションの環境を保持し続けるためです。このサーバーのフックが報告する内容はどのセッションのものかわからないので、switchboard はそれを無視し、画面で判断します。`--no-daemon` を付けたセッションでは、`codex agents` とリモート操作は使えません。
 
 **プロキシ経由のエージェント（proxied）。** これは `ANTHROPIC_BASE_URL` を設定した Claude Code で、リクエストを別のアドレスに送ります。送り先は通常、コンテキストを削る headroom プロキシです。`proxied = true` を指定したすべてのプロファイルは 1 つのアドレスを共有します。
 
@@ -524,7 +526,7 @@ switchboard hooks install
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | 専用のファイル `~/.copilot/hooks/switchboard.json`(または `$COPILOT_HOME` の下) | 作業中、承認待ち、ターン終了後のアイドル、終了、エラー |
 | aider | `switchboard hooks print --agent aider` | `~/.aider.conf.yml` 用の 2 行。自分で追加する | 入力待ちのときのアイドル |
 
-Codex は、新しいフックや変更されたフックを、信頼するまで何も知らせずにスキップします。インストール後に Codex で `/hooks` を開いて信頼してください。switchboard の更新後など、`hooks install` がフックを変更したときも同様です。Codex はフックを `$SHELL -lc` で実行するため、ログインプロファイルは何も出力してはならず、すぐに起動するようにしてください。aider にはフックがなく、入力を待つときに実行するコマンドがあるだけなので、switchboard にわかるのはアイドルであることだけです。aider が作業中であることや確認を求めていることは見えません。Codex は使用量上限も報告します([使用量の上限](#使用量の上限) を参照)。画面からのステータス検出とラベルによるダイアログへの回答は、Claude Code と Codex で利用できます。他のエージェントでは、アタッチするか `type` を使ってください。Codex はバージョン 0.155 を実際に動作させて検証済みです。Gemini CLI、Qwen Code、GitHub Copilot CLI、aider との連携はそれぞれのドキュメントに沿ったもので、実際に動作させての検証はまだすべてについて行われていません。
+Codex は、新しいフックや変更されたフックを、信頼するまで何も知らせずにスキップします。インストール後に Codex で `/hooks` を開いて信頼してください。switchboard の更新後など、`hooks install` がフックを変更したときも同様です。Codex はフックを `$SHELL -lc` で実行するため、ログインプロファイルは何も出力してはならず、すぐに起動するようにしてください。aider にはフックがなく、入力を待つときに実行するコマンドがあるだけなので、switchboard にわかるのはアイドルであることだけです。aider が作業中であることや確認を求めていることは見えません。Codex は使用量上限も報告します([使用量の上限](#使用量の上限) を参照)。画面からのステータス検出とラベルによるダイアログへの回答は、Claude Code と Codex で利用できます。他のエージェントでは、アタッチするか `type` を使ってください。Codex はバージョン 0.180 を実際に動作させて検証済みです。Gemini CLI、Qwen Code、GitHub Copilot CLI、aider との連携はそれぞれのドキュメントに沿ったもので、実際に動作させての検証はまだすべてについて行われていません。
 
 Claude Code を通じて他のモデルを動かすエージェントには、追加の設定は不要です。たとえば DeepSeek は、`ANTHROPIC_BASE_URL` と `ANTHROPIC_AUTH_TOKEN` を設定して Claude Code で自社のモデルを動かす方法をドキュメントで説明しています。そのように起動したエージェントは Claude Code そのものであり、他と同じようにフック経由で報告します。変数はユーザー設定に書くとすべてのセッションが変わってしまうので、代わりに `-e` でそのセッションだけに渡してください。
 

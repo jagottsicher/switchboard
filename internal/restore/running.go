@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jagottsicher/switchboard/internal/detect"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
@@ -216,6 +217,9 @@ func agentBelow(procs []proc, p proc) (proc, bool) {
 func below(procs []proc, pid int) []proc {
 	var out []proc
 	for _, c := range children(procs, pid) {
+		if detect.SharedServer(c.Args) {
+			continue // it works for other sessions as well
+		}
 		out = append(append(out, c), below(procs, c.PID)...)
 	}
 	return out

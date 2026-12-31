@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // updateStart reads the directory for a new agent or shell. It starts on the host of the session
@@ -16,6 +18,7 @@ import (
 // agent, enter leads to the command, see updateStartCommand.
 func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	m.start.completions = nil
+	m.start.note = ""
 	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
@@ -30,6 +33,8 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			dirs, err := onHost(reg, hostName, func(h host.Host) ([]string, error) { return h.CompleteDir(prefix) })
 			return completedMsg{prefix: prefix, dirs: dirs, err: err}
 		}
+	case "ctrl+t":
+		return m.togglePlace(), nil
 	case "enter":
 		dir := strings.TrimSpace(m.input.Value())
 		if dir == "" {
@@ -41,7 +46,8 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if !m.start.shell {
 			// An agent: choose or edit its command in a second step.
 			profiles := m.profiles()
-			m.start.profile = min(m.start.profile, len(profiles)-1)
+			// The choice made last, if this host offers it.
+			m.start.profile = max(slices.IndexFunc(profiles, func(p config.Profile) bool { return p.Line() == m.start.chosen }), 0)
 			m.start.dirValue = dir
 			m.mode = modeStartCommand
 			m.input.SetValue(profiles[m.start.profile].Line())
@@ -57,10 +63,119 @@ func (m Model) updateStart(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
-// profiles returns the commands that the overview offers for a new agent: the configured
-// profiles, or the configured command, and for the default command also its --resume variant, and
-// both of them proxied once a proxy is configured.
+// startOptionsMsg is what a host can start.
+type startOptionsMsg struct {
+	host    string
+	options host.StartOptions
+	err     error
+}
+
+// startOptionsCmd asks the host of the dialog what it can start. A host that does not know the
+// question starts sessions as it always did.
+func (m Model) startOptionsCmd() tea.Cmd {
+	reg, name := m.reg, m.start.host
+	return func() tea.Msg {
+		o, err := onHost(reg, name, func(h host.Host) (host.StartOptions, error) {
+			if s, ok := h.(host.Starter); ok {
+				return s.StartOptions()
+			}
+			return host.StartOptions{}, talk.ErrTooOld
+		})
+		return startOptionsMsg{host: name, options: o, err: err}
+	}
+}
+
+// startOptions keeps the answer of a host. The dialog may be open already: it goes on with the
+// command line that it shows.
+func (m Model) startOptions(msg startOptionsMsg) Model {
+	if msg.err != nil {
+		return m // the dialog works without
+	}
+	line := ""
+	if m.mode == modeStartCommand || m.mode == modeStartProxy {
+		line = m.profiles()[m.start.profile].Line()
+	}
+	options := map[string]host.StartOptions{msg.host: msg.options}
+	for k, v := range m.start.options {
+		if k != msg.host {
+			options[k] = v
+		}
+	}
+	m.start.options = options
+	if msg.host != m.start.host || line == "" {
+		return m
+	}
+	profiles := m.profiles()
+	if i := slices.IndexFunc(profiles, func(p config.Profile) bool { return p.Line() == line }); i >= 0 {
+		m.start.profile = i
+		return m
+	}
+	m.start.profile = 0
+	if m.mode == modeStartCommand && m.input.Value() == line {
+		m.input.SetValue(profiles[0].Line())
+		m.input.CursorEnd()
+	}
+	return m
+}
+
+// startPlace returns where the next session of the dialog runs, or "" while that is not known.
+func (m Model) startPlace() string {
+	if m.start.in != "" {
+		return m.start.in
+	}
+	return m.start.options[m.start.host].In
+}
+
+// togglePlace changes between screen and tmux for the session of the dialog.
+func (m Model) togglePlace() Model {
+	o, ok := m.start.options[m.start.host]
+	if !ok {
+		m.start.note = "this host does not say yet what it can start"
+		if m.start.host != "" {
+			m.start.note += "; it may need an update of switchboard"
+		}
+		return m
+	}
+	other := host.InTmux
+	if m.startPlace() == host.InTmux {
+		other = host.InScreen
+	}
+	if !slices.Contains(o.Places, other) {
+		m.start.note = "no usable " + other + " is installed there"
+		return m
+	}
+	m.start.in = other
+	return m
+}
+
+// profiles returns the commands that the overview offers for a new agent. First come the configured
+// profiles, or the configured command, or the default command with its --resume variant, and both of
+// them proxied once a proxy is configured. The other agents installed on the host follow, so that
+// each can be started without configuring anything.
 func (m Model) profiles() []config.Profile {
+	out := m.configured()
+	agents := m.start.options[m.start.host].Agents
+	starts := func(program string) func(config.Profile) bool {
+		return func(p config.Profile) bool { return host.CommandKind(p.Command) == program }
+	}
+	if len(m.start.profiles) == 0 && strings.TrimSpace(m.start.command) == "" && len(agents) > 0 &&
+		!slices.ContainsFunc(agents, func(a host.AgentStart) bool { return a.Program == host.DefaultStartCommand }) {
+		out = nil // what nobody configured is not offered where it is not installed
+	}
+	configured := len(out)
+	for _, a := range agents {
+		if slices.ContainsFunc(out[:configured], starts(a.Program)) {
+			continue
+		}
+		for _, c := range a.Commands {
+			out = append(out, config.Profile{Command: c})
+		}
+	}
+	return out
+}
+
+// configured returns the part of profiles that does not depend on the host.
+func (m Model) configured() []config.Profile {
 	proxy := config.Start{Proxy: m.start.proxy}.ProxyURL()
 	if len(m.start.profiles) > 0 {
 		out := make([]config.Profile, len(m.start.profiles))
@@ -100,6 +215,8 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.input.SetValue(m.start.dirValue)
 		m.input.CursorEnd()
 		return m, nil
+	case "ctrl+t":
+		return m.togglePlace(), nil
 	case "ctrl+p":
 		m.start.line = m.input.Value()
 		proxy := config.LineBaseURL(m.start.line)
@@ -116,6 +233,7 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			step = len(profiles) - 1
 		}
 		m.start.profile = (m.start.profile + step) % len(profiles)
+		m.start.chosen = profiles[m.start.profile].Line()
 		m.input.SetValue(profiles[m.start.profile].Line())
 		m.input.CursorEnd()
 		return m, nil
@@ -182,7 +300,7 @@ func (m *Model) startCmd(dir, command string) tea.Cmd {
 	if m.start.shell {
 		what = "a session"
 	}
-	reg, hostName, shell := m.reg, m.start.host, m.start.shell
+	reg, hostName, shell, in := m.reg, m.start.host, m.start.shell, m.start.in
 	// The new window gets the size of this terminal, so that it fills it when attached and shows
 	// in full in the overview right away.
 	size := host.Size{Cols: m.width, Rows: m.height}
@@ -190,7 +308,15 @@ func (m *Model) startCmd(dir, command string) tea.Cmd {
 	return func() tea.Msg {
 		var s screen.Session
 		var err error
-		if shell {
+		if in != "" {
+			s, err = onHost(reg, hostName, func(h host.Host) (screen.Session, error) {
+				st, ok := h.(host.Starter)
+				if !ok {
+					return screen.Session{}, talk.ErrTooOld
+				}
+				return st.StartIn(in, dir, command, shell, size)
+			})
+		} else if shell {
 			s, err = onHost(reg, hostName, func(h host.Host) (screen.Session, error) { return h.StartShell(dir, size) })
 		} else {
 			s, err = onHost(reg, hostName, func(h host.Host) (screen.Session, error) { return h.Start(dir, command, size) })

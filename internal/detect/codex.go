@@ -33,6 +33,10 @@ var (
 // codexConfirm is the last line of its permission dialog.
 const codexConfirm = "Press enter to confirm or esc to cancel"
 
+// codexOffer is the last line where it offers another model. The dot is one of the characters that a
+// hardcopy of screen 4.09 keeps.
+const codexOffer = "enter/esc confirm · ^c quit"
+
 func codex(lines []string) (Result, bool) {
 	tail := bottom(lines, 24)
 	if len(tail) < 2 {
@@ -42,6 +46,18 @@ func codex(lines []string) (Result, bool) {
 	switch strings.TrimSpace(last) {
 	case codexConfirm:
 		question, options := codexDialog(tail[:len(tail)-1])
+		return Result{Agent: codexName, Status: state.StatusWaiting, Question: question, Options: options}, true
+	case codexOffer:
+		// The offer of another model at the start.
+		question, options := dialog(tail[:len(tail)-1])
+		for _, l := range tail {
+			if l = strings.TrimSpace(l); strings.HasPrefix(l, "Meet ") {
+				question = l
+			}
+		}
+		if len(options) < 2 {
+			return Result{}, false
+		}
 		return Result{Agent: codexName, Status: state.StatusWaiting, Question: question, Options: options}, true
 	case "Press enter to continue":
 		// Whether to trust the directory, or to update. Other programs ask like this as well.
