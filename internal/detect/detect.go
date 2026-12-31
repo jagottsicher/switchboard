@@ -30,7 +30,10 @@ type Result struct {
 // Detect looks at the visible lines of a screen and reports the state of a known agent. It
 // returns false if the screen does not clearly belong to an agent it knows.
 func Detect(lines []string) (Result, bool) {
-	return claudeCode(lines)
+	if r, ok := claudeCode(lines); ok {
+		return r, true
+	}
+	return codex(lines)
 }
 
 // bottom returns the last n non-empty lines, oldest first.
@@ -48,8 +51,8 @@ func bottom(lines []string, n int) []string {
 }
 
 // optionLine matches a numbered choice such as "❯ 1. Yes" or "  2. No". The marker of the
-// selected choice is "❯", which a hardcopy of screen 4.09 turns into "o".
-var optionLine = regexp.MustCompile(`^\s*(?:[o❯>]\s+)?(\d+)\.\s+(\S.*)$`)
+// selected choice is "❯", or "›" in Codex, which a hardcopy of screen 4.09 turns into "o" and ":".
+var optionLine = regexp.MustCompile(`^\s*(?:[o❯>›:]\s+)?(\d+)\.\s+(\S.*)$`)
 
 // dialog reads the question and the choices of a dialog at the end of lines. It walks up from
 // the bottom, collecting choices from the highest number down to 1, so that a numbered list

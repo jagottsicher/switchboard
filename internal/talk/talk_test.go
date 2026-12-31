@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 func ptr(b bool) *bool { return &b }
@@ -18,6 +19,9 @@ func ptr(b bool) *bool { return &b }
 // world fakes the screen sessions 1.api, 2.web, 3.db and 4.other.
 func world(t *testing.T) (*Store, *Teams) {
 	t.Helper()
+	oRuns := state.SessionRuns
+	t.Cleanup(func() { state.SessionRuns = oRuns })
+	state.SessionRuns = func(string) bool { return false } // 1.api may be a process of this machine
 	orig := ListSessions
 	t.Cleanup(func() { ListSessions = orig })
 	ListSessions = func() ([]screen.Session, error) {

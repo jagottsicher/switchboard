@@ -1768,7 +1768,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/sessions.Age -->
 <g id="node280" class="node">
 <title>github.com/jagottsicher/switchboard/internal/sessions.Age</title>
-<g id="a_node280"><a xlink:title="github.com/jagottsicher/switchboard/internal/sessions.Age | defined in sessions.go:464">
+<g id="a_node280"><a xlink:title="github.com/jagottsicher/switchboard/internal/sessions.Age | defined in sessions.go:471">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M5033,-176.2C5033,-176.2 5003,-176.2 5003,-176.2 4997,-176.2 4991,-170.2 4991,-164.2 4991,-164.2 4991,-152.2 4991,-152.2 4991,-146.2 4997,-140.2 5003,-140.2 5003,-140.2 5033,-140.2 5033,-140.2 5039,-140.2 5045,-146.2 5045,-152.2 5045,-152.2 5045,-164.2 5045,-164.2 5045,-170.2 5039,-176.2 5033,-176.2"/>
 <text text-anchor="middle" x="5018" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Age</text>
 </a>
@@ -3091,7 +3091,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/hook.Command -->
 <g id="node255" class="node">
 <title>github.com/jagottsicher/switchboard/internal/hook.Command</title>
-<g id="a_node255"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.Command | defined in settings.go:239">
+<g id="a_node255"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.Command | defined in settings.go:240">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M17482.3331,-176.2C17482.3331,-176.2 17423.6669,-176.2 17423.6669,-176.2 17417.6669,-176.2 17411.6669,-170.2 17411.6669,-164.2 17411.6669,-164.2 17411.6669,-152.2 17411.6669,-152.2 17411.6669,-146.2 17417.6669,-140.2 17423.6669,-140.2 17423.6669,-140.2 17482.3331,-140.2 17482.3331,-140.2 17488.3331,-140.2 17494.3331,-146.2 17494.3331,-152.2 17494.3331,-152.2 17494.3331,-164.2 17494.3331,-164.2 17494.3331,-170.2 17488.3331,-176.2 17482.3331,-176.2"/>
 <text text-anchor="middle" x="17453" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Command</text>
 </a>
@@ -3109,7 +3109,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand -->
 <g id="node256" class="node">
 <title>github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand</title>
-<g id="a_node256"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand | defined in settings.go:293">
+<g id="a_node256"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.IsSwitchboardCommand | defined in settings.go:294">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M17670.6979,-176.2C17670.6979,-176.2 17531.3021,-176.2 17531.3021,-176.2 17525.3021,-176.2 17519.3021,-170.2 17519.3021,-164.2 17519.3021,-164.2 17519.3021,-152.2 17519.3021,-152.2 17519.3021,-146.2 17525.3021,-140.2 17531.3021,-140.2 17531.3021,-140.2 17670.6979,-140.2 17670.6979,-140.2 17676.6979,-140.2 17682.6979,-146.2 17682.6979,-152.2 17682.6979,-152.2 17682.6979,-164.2 17682.6979,-164.2 17682.6979,-170.2 17676.6979,-176.2 17670.6979,-176.2"/>
 <text text-anchor="middle" x="17601" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">IsSwitchboardCommand</text>
 </a>
@@ -4526,7 +4526,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/sessions.Shorten -->
 <g id="node281" class="node">
 <title>github.com/jagottsicher/switchboard/internal/sessions.Shorten</title>
-<g id="a_node281"><a xlink:title="github.com/jagottsicher/switchboard/internal/sessions.Shorten | defined in sessions.go:484">
+<g id="a_node281"><a xlink:title="github.com/jagottsicher/switchboard/internal/sessions.Shorten | defined in sessions.go:491">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M4953.5499,-176.2C4953.5499,-176.2 4910.4501,-176.2 4910.4501,-176.2 4904.4501,-176.2 4898.4501,-170.2 4898.4501,-164.2 4898.4501,-164.2 4898.4501,-152.2 4898.4501,-152.2 4898.4501,-146.2 4904.4501,-140.2 4910.4501,-140.2 4910.4501,-140.2 4953.5499,-140.2 4953.5499,-140.2 4959.5499,-140.2 4965.5499,-146.2 4965.5499,-152.2 4965.5499,-152.2 4965.5499,-164.2 4965.5499,-164.2 4965.5499,-170.2 4959.5499,-176.2 4953.5499,-176.2"/>
 <text text-anchor="middle" x="4932" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Shorten</text>
 </a>
@@ -5027,7 +5027,7 @@
 <!-- (*github.com/jagottsicher/switchboard/internal/talk.Store).LogWaiterEnd -->
 <g id="node293" class="node">
 <title>(*github.com/jagottsicher/switchboard/internal/talk.Store).LogWaiterEnd</title>
-<g id="a_node293"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).LogWaiterEnd | defined in reach.go:120">
+<g id="a_node293"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).LogWaiterEnd | defined in reach.go:124">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M13603.061,-60C13603.061,-60 13470.939,-60 13470.939,-60 13464.939,-60 13458.939,-54 13458.939,-48 13458.939,-48 13458.939,-36 13458.939,-36 13458.939,-30 13464.939,-24 13470.939,-24 13470.939,-24 13603.061,-24 13603.061,-24 13609.061,-24 13615.061,-30 13615.061,-36 13615.061,-36 13615.061,-48 13615.061,-48 13615.061,-54 13609.061,-60 13603.061,-60"/>
 <text text-anchor="middle" x="13537" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">(*Store).LogWaiterEnd</text>
 </a>
@@ -5360,7 +5360,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/hook.MergeAllow -->
 <g id="node257" class="node">
 <title>github.com/jagottsicher/switchboard/internal/hook.MergeAllow</title>
-<g id="a_node257"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.MergeAllow | defined in settings.go:936">
+<g id="a_node257"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.MergeAllow | defined in settings.go:937">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M18068.53,-176.2C18068.53,-176.2 17997.47,-176.2 17997.47,-176.2 17991.47,-176.2 17985.47,-170.2 17985.47,-164.2 17985.47,-164.2 17985.47,-152.2 17985.47,-152.2 17985.47,-146.2 17991.47,-140.2 17997.47,-140.2 17997.47,-140.2 18068.53,-140.2 18068.53,-140.2 18074.53,-140.2 18080.53,-146.2 18080.53,-152.2 18080.53,-152.2 18080.53,-164.2 18080.53,-164.2 18080.53,-170.2 18074.53,-176.2 18068.53,-176.2"/>
 <text text-anchor="middle" x="18033" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">MergeAllow</text>
 </a>
@@ -5378,7 +5378,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/hook.SettingsPath -->
 <g id="node259" class="node">
 <title>github.com/jagottsicher/switchboard/internal/hook.SettingsPath</title>
-<g id="a_node259"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.SettingsPath | defined in settings.go:219">
+<g id="a_node259"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.SettingsPath | defined in settings.go:220">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M18188.0014,-176.2C18188.0014,-176.2 18117.9986,-176.2 18117.9986,-176.2 18111.9986,-176.2 18105.9986,-170.2 18105.9986,-164.2 18105.9986,-164.2 18105.9986,-152.2 18105.9986,-152.2 18105.9986,-146.2 18111.9986,-140.2 18117.9986,-140.2 18117.9986,-140.2 18188.0014,-140.2 18188.0014,-140.2 18194.0014,-140.2 18200.0014,-146.2 18200.0014,-152.2 18200.0014,-152.2 18200.0014,-164.2 18200.0014,-164.2 18200.0014,-170.2 18194.0014,-176.2 18188.0014,-176.2"/>
 <text text-anchor="middle" x="18153" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">SettingsPath</text>
 </a>
@@ -5396,7 +5396,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/hook.WriteSettings -->
 <g id="node260" class="node">
 <title>github.com/jagottsicher/switchboard/internal/hook.WriteSettings</title>
-<g id="a_node260"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.WriteSettings | defined in settings.go:892">
+<g id="a_node260"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.WriteSettings | defined in settings.go:893">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M17948.4846,-176.2C17948.4846,-176.2 17871.5154,-176.2 17871.5154,-176.2 17865.5154,-176.2 17859.5154,-170.2 17859.5154,-164.2 17859.5154,-164.2 17859.5154,-152.2 17859.5154,-152.2 17859.5154,-146.2 17865.5154,-140.2 17871.5154,-140.2 17871.5154,-140.2 17948.4846,-140.2 17948.4846,-140.2 17954.4846,-140.2 17960.4846,-146.2 17960.4846,-152.2 17960.4846,-152.2 17960.4846,-164.2 17960.4846,-164.2 17960.4846,-170.2 17954.4846,-176.2 17948.4846,-176.2"/>
 <text text-anchor="middle" x="17910" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">WriteSettings</text>
 </a>
@@ -5684,7 +5684,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/hook.MergeMCPServer -->
 <g id="node258" class="node">
 <title>github.com/jagottsicher/switchboard/internal/hook.MergeMCPServer</title>
-<g id="a_node258"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.MergeMCPServer | defined in settings.go:1006">
+<g id="a_node258"><a xlink:title="github.com/jagottsicher/switchboard/internal/hook.MergeMCPServer | defined in settings.go:1007">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M17822.1317,-176.2C17822.1317,-176.2 17719.8683,-176.2 17719.8683,-176.2 17713.8683,-176.2 17707.8683,-170.2 17707.8683,-164.2 17707.8683,-164.2 17707.8683,-152.2 17707.8683,-152.2 17707.8683,-146.2 17713.8683,-140.2 17719.8683,-140.2 17719.8683,-140.2 17822.1317,-140.2 17822.1317,-140.2 17828.1317,-140.2 17834.1317,-146.2 17834.1317,-152.2 17834.1317,-152.2 17834.1317,-164.2 17834.1317,-164.2 17834.1317,-170.2 17828.1317,-176.2 17822.1317,-176.2"/>
 <text text-anchor="middle" x="17771" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">MergeMCPServer</text>
 </a>
@@ -5873,7 +5873,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/talk.Peek -->
 <g id="node310" class="node">
 <title>github.com/jagottsicher/switchboard/internal/talk.Peek</title>
-<g id="a_node310"><a xlink:title="github.com/jagottsicher/switchboard/internal/talk.Peek | defined in store.go:521">
+<g id="a_node310"><a xlink:title="github.com/jagottsicher/switchboard/internal/talk.Peek | defined in store.go:529">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M15426,-60C15426,-60 15396,-60 15396,-60 15390,-60 15384,-54 15384,-48 15384,-48 15384,-36 15384,-36 15384,-30 15390,-24 15396,-24 15396,-24 15426,-24 15426,-24 15432,-24 15438,-30 15438,-36 15438,-36 15438,-48 15438,-48 15438,-54 15432,-60 15426,-60"/>
 <text text-anchor="middle" x="15411" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">Peek</text>
 </a>
@@ -8546,7 +8546,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/state.CurrentSession -->
 <g id="node286" class="node">
 <title>github.com/jagottsicher/switchboard/internal/state.CurrentSession</title>
-<g id="a_node286"><a xlink:title="github.com/jagottsicher/switchboard/internal/state.CurrentSession | defined in names.go:105">
+<g id="a_node286"><a xlink:title="github.com/jagottsicher/switchboard/internal/state.CurrentSession | defined in names.go:107">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M4162.541,-60C4162.541,-60 4077.459,-60 4077.459,-60 4071.459,-60 4065.459,-54 4065.459,-48 4065.459,-48 4065.459,-36 4065.459,-36 4065.459,-30 4071.459,-24 4077.459,-24 4077.459,-24 4162.541,-24 4162.541,-24 4168.541,-24 4174.541,-30 4174.541,-36 4174.541,-36 4174.541,-48 4174.541,-48 4174.541,-54 4168.541,-60 4162.541,-60"/>
 <text text-anchor="middle" x="4120" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">CurrentSession</text>
 </a>
@@ -9023,7 +9023,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/talk.PeekDirectory -->
 <g id="node311" class="node">
 <title>github.com/jagottsicher/switchboard/internal/talk.PeekDirectory</title>
-<g id="a_node311"><a xlink:title="github.com/jagottsicher/switchboard/internal/talk.PeekDirectory | defined in store.go:540">
+<g id="a_node311"><a xlink:title="github.com/jagottsicher/switchboard/internal/talk.PeekDirectory | defined in store.go:548">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M14651.3501,-60C14651.3501,-60 14570.6499,-60 14570.6499,-60 14564.6499,-60 14558.6499,-54 14558.6499,-48 14558.6499,-48 14558.6499,-36 14558.6499,-36 14558.6499,-30 14564.6499,-24 14570.6499,-24 14570.6499,-24 14651.3501,-24 14651.3501,-24 14657.3501,-24 14663.3501,-30 14663.3501,-36 14663.3501,-36 14663.3501,-48 14663.3501,-48 14663.3501,-54 14657.3501,-60 14651.3501,-60"/>
 <text text-anchor="middle" x="14611" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">PeekDirectory</text>
 </a>
@@ -9095,7 +9095,7 @@
 <!-- (*github.com/jagottsicher/switchboard/internal/talk.Store).Unread -->
 <g id="node298" class="node">
 <title>(*github.com/jagottsicher/switchboard/internal/talk.Store).Unread</title>
-<g id="a_node298"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).Unread | defined in store.go:546">
+<g id="a_node298"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).Unread | defined in store.go:554">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M13343.0668,-60C13343.0668,-60 13252.9332,-60 13252.9332,-60 13246.9332,-60 13240.9332,-54 13240.9332,-48 13240.9332,-48 13240.9332,-36 13240.9332,-36 13240.9332,-30 13246.9332,-24 13252.9332,-24 13252.9332,-24 13343.0668,-24 13343.0668,-24 13349.0668,-24 13355.0668,-30 13355.0668,-36 13355.0668,-36 13355.0668,-48 13355.0668,-48 13355.0668,-54 13349.0668,-60 13343.0668,-60"/>
 <text text-anchor="middle" x="13298" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">(*Store).Unread</text>
 </a>

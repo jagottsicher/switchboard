@@ -1,5 +1,5 @@
-<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
@@ -256,7 +256,7 @@ fondations différentes :
 | Autres personnes | plusieurs clients peuvent s'attacher à un serveur ; l'accès invité n'est pas décrit | [invités](#invités) via le serveur SSH propre à switchboard, avec view, send ou attach par session, et un journal d'audit |
 | Notifications | dans herdr, dans le terminal ou en notifications système, avec des sons | cloche du terminal, bureau, push ntfy, ou n'importe quelle commande |
 | Plateformes | Linux, macOS, Windows | Linux, macOS et les BSD, partout où GNU screen tourne |
-| Licence | Apache-2.0 | AGPL-3.0 |
+| Licence | Apache-2.0 | Apache-2.0 |
 
 herdr vous convient si vous voulez un nouvel espace de travail terminal construit autour des
 agents, avec des panneaux côte à côte et la détection de nombreux agents. switchboard vous convient
@@ -878,17 +878,17 @@ modification d'eux-mêmes ; sinon, redémarrez-les.
 | aider | `switchboard hooks print --agent aider` | deux lignes pour `~/.aider.conf.yml`, que vous ajoutez vous-même | idle lorsqu'il attend votre saisie |
 
 Codex ignore sans le moindre message les hooks nouveaux ou modifiés tant que vous ne leur faites pas
-confiance : ouvrez `/hooks` dans Codex et approuvez-les après l'installation, puis de nouveau
-chaque fois que `hooks install` les a modifiés, par exemple après une mise à jour de switchboard.
-Codex exécute ses hooks via `$SHELL -lc` ; votre profil de connexion ne doit donc rien afficher et
-doit démarrer rapidement. aider n'a pas de hooks, seulement une commande qu'il exécute
-lorsqu'il attend une saisie ; switchboard apprend donc seulement qu'il est inactif ; il ne voit pas
-aider travailler ni demander une confirmation. Codex signale aussi ses limites d'utilisation (voir
-[Limites d'utilisation](#limites-dutilisation)). La détection à l'écran et la réponse aux dialogues
-par libellé ne sont pour l'instant disponibles que pour Claude Code ; pour les autres agents,
-attachez-vous ou utilisez `type`. L'intégration avec Codex, Gemini CLI, Qwen Code, GitHub Copilot
-CLI et aider suit leur documentation et n'a pas encore été essayée avec chacun d'eux en
-fonctionnement.
+confiance : ouvrez `/hooks` dans Codex et approuvez-les après l'installation, puis de nouveau chaque
+fois que `hooks install` les a modifiés, par exemple après une mise à jour de switchboard. Codex
+exécute ses hooks via `$SHELL -lc` ; votre profil de connexion ne doit donc rien afficher et doit
+démarrer rapidement. aider n'a pas de hooks, seulement une commande qu'il exécute lorsqu'il attend
+une saisie ; switchboard apprend donc seulement qu'il est inactif ; il ne voit pas aider travailler
+ni demander une confirmation. Codex signale aussi ses limites d'utilisation (voir [Limites
+d'utilisation](#limites-dutilisation)). La détection du statut à l'écran et la réponse aux dialogues
+par libellé fonctionnent avec Claude Code et Codex ; pour les autres agents, attachez-vous ou
+utilisez `type`. Codex a été essayé en fonctionnement avec la version 0.155. L'intégration avec
+Gemini CLI, Qwen Code, GitHub Copilot CLI et aider suit leur documentation et n'a pas encore été
+essayée avec chacun d'eux en fonctionnement.
 
 Les agents qui exécutent d'autres modèles via Claude Code n'ont besoin de rien de plus. DeepSeek,
 par exemple, documente comment exécuter ses modèles dans Claude Code en définissant
@@ -1309,11 +1309,15 @@ reçoit donc même si l'expéditeur les modifie ensuite.
 
 ### Réveil
 
-Lorsqu'un message arrive pour un agent inactif, switchboard le réveille avec une courte note
-nommant l'expéditeur ; l'agent lit alors le message avec ses outils. Avec Claude Code, cela
-fonctionne pendant que l'agent attend à son invite, grâce à un hook que `hooks install` met en
-place et qui attend en arrière-plan après chaque tour. Codex, Gemini CLI, Qwen Code et GitHub
-Copilot CLI ne peuvent pas être réveillés de cette façon ; ils sont informés du nouveau courrier à la fin de leur tour suivant. Le
+Lorsqu'un message arrive pour un agent inactif, switchboard le réveille avec une courte note nommant
+l'expéditeur ; l'agent lit alors le message avec ses outils. Avec Claude Code, cela fonctionne
+pendant que l'agent attend à son invite, grâce à un hook que `hooks install` met en place et qui
+attend en arrière-plan après chaque tour. Codex est réveillé par l'expéditeur, au moyen de `codex
+queue`, ce qui nécessite Codex 0.149 ou plus récent ; la note y apparaît comme une saisie de
+l'utilisateur et ne nomme donc que les expéditeurs. Après une interruption de Codex avec Échap, et
+avant son premier prompt après un démarrage ou une reprise, il n'accepte une telle note qu'une fois
+que vous lui donnez un prompt. Gemini CLI, Qwen Code et GitHub Copilot CLI ne peuvent pas être
+réveillés de cette façon ; ils sont informés du nouveau courrier à la fin de leur tour suivant. Le
 réveil ne saisit jamais rien dans la session ; il ne peut donc pas répondre à un dialogue par
 accident.
 
@@ -1675,9 +1679,10 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
   son journal de session, et de tout autre agent qui les signale avec `notify --limit`. Gemini CLI,
   Qwen Code, GitHub Copilot CLI et aider ne mettent pas les leurs à disposition d'autres programmes. Les valeurs sont aussi
   récentes que la dernière requête de n'importe quelle session du compte.
-- Le statut lu à l'écran et la réponse aux dialogues ne couvrent pour l'instant que Claude Code.
-  Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI signalent leur statut via leurs hooks, aider via sa commande de notification,
-  et tout autre agent ou script via `switchboard notify`.
+- Le statut lu à l'écran et la réponse aux dialogues couvrent Claude Code et Codex. Gemini CLI, Qwen
+  Code et GitHub Copilot CLI se signalent par leurs hooks, aider par sa commande de notification, et
+  tout autre agent ou script par `switchboard notify`. La question de savoir si Codex peut faire
+  confiance à un répertoire doit recevoir une réponse à la main.
 - Sans hooks, switchboard ne sait pas quelle fenêtre d'une session exécute l'agent et lit la
   fenêtre 0.
 - Les choix d'un dialogue dépendent du dialogue : « No » est l'option 3 lors de la création d'un
@@ -1706,10 +1711,9 @@ même machine ; ses salons ne sont pas partagés avec d'autres hôtes.
   utilisation » (0.14.0) ; s'attacher via un hôte plus ancien n'y est pas remarqué.
 - Lorsque les invités passent par un hôte de rebond ou un tunnel, le journal des invités affiche
   l'adresse de l'hôte de rebond ou du tunnel, pas celle de l'invité.
-- Un agent n'est réveillé
-  pendant son inactivité qu'avec Claude Code ; Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI apprennent l'arrivée de nouveau
-  courrier à la fin de leur tour suivant, et leur configuration suit leur documentation sans avoir
-  été essayée avec eux en fonctionnement.
+- Un agent n'est réveillé pendant son inactivité qu'avec Claude Code et Codex ; Gemini CLI, Qwen
+  Code et GitHub Copilot CLI apprennent l'arrivée de nouveau courrier à la fin de leur tour suivant,
+  et leur configuration suit leur documentation sans avoir été essayée avec eux en fonctionnement.
 - Un agent inactif attend du courrier pendant 14 jours ; au-delà, un message attend le tour suivant de
   l'agent. Un agent que Claude Code a placé en arrière-plan est coupé de sa session screen et n'y est
   pas joignable.
@@ -1784,4 +1788,4 @@ atteignent quand même les agents, qui y donnent suite.
 
 ## Licence
 
-[GNU Affero General Public License v3.0](LICENSE)
+[Apache License 2.0](LICENSE)

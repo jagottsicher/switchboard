@@ -257,8 +257,16 @@ type SendOptions struct {
 }
 
 // Send sends text from the session from (or "" for a shell) to the session addressed by to, as
-// far as the teams allow and the limits permit.
+// far as the teams allow and the limits permit. It also wakes the agents that no waiter wakes.
 func (s *Store) Send(teams *Teams, from, to, text string, opts SendOptions) (Message, error) {
+	m, err := s.send(teams, from, to, text, opts)
+	if err == nil && m.To.Host == "" && teams.Wakes(s.Current(from), m.To.Session) {
+		s.wakeCodex(m.To.Session)
+	}
+	return m, err
+}
+
+func (s *Store) send(teams *Teams, from, to, text string, opts SendOptions) (Message, error) {
 	if s.Paused() {
 		return Message{}, ErrPaused
 	}
@@ -571,6 +579,29 @@ type wakeState struct {
 	// Woken is the ID of the newest message the session was woken for.
 	Woken string      `json:"woken"`
 	Times []time.Time `json:"times"`
+	// Failed is the ID of the newest message for which waking the session failed.
+	Failed string `json:"failed,omitempty"`
+}
+
+func (s *Store) wakeState(session string) (st wakeState) {
+	if data, err := os.ReadFile(filepath.Join(s.boxDir(session), "wake")); err == nil {
+		json.Unmarshal(data, &st)
+	}
+	return st
+}
+
+// wakeFailed takes a claim of ClaimWake back, before being the state it found: the agent does not
+// know of its messages yet and is still to be told.
+func (s *Store) wakeFailed(session string, before wakeState) {
+	unlock, err := s.lock(session)
+	if err != nil {
+		return
+	}
+	defer unlock()
+	before.Failed = s.wakeState(session).Woken
+	if data, err := json.Marshal(before); err == nil {
+		writeFile(filepath.Join(s.boxDir(session), "wake"), data)
+	}
 }
 
 // ClaimWake reports whether session should be woken now: it has unread mail it was not woken
@@ -590,10 +621,7 @@ func (s *Store) ClaimWake(session string) (bool, string, error) {
 	}
 	defer unlock()
 	p := filepath.Join(s.boxDir(session), "wake")
-	var st wakeState
-	if data, err := os.ReadFile(p); err == nil {
-		json.Unmarshal(data, &st)
-	}
+	st := s.wakeState(session)
 	if newest <= st.Woken {
 		return false, "", nil
 	}
@@ -607,7 +635,7 @@ func (s *Store) ClaimWake(session string) (bool, string, error) {
 	if len(kept) >= MaxWakesPerHour {
 		return false, "", nil
 	}
-	st.Woken, st.Times = newest, append(kept, now())
+	st.Woken, st.Times, st.Failed = newest, append(kept, now()), ""
 	data, _ := json.Marshal(st)
 	if err := writeFile(p, data); err != nil {
 		return false, "", err
@@ -642,7 +670,7 @@ func (s *Store) Prune(alive map[string]bool, before time.Time) {
 			continue
 		}
 		session, err := url.PathUnescape(e.Name())
-		if err != nil || keys[state.SessionKey(stateDir, session)] {
+		if err != nil || keys[state.SessionKey(stateDir, session)] || state.SessionRuns(session) {
 			continue
 		}
 		if info, err := e.Info(); err == nil && !info.ModTime().Before(before) {

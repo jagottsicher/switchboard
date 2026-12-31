@@ -1,5 +1,5 @@
-<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
+<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
 
@@ -147,7 +147,7 @@ tmux 也有它的长处，比如功能更丰富的 `capture-pane` 和脚本能�
 | 其他人 | 多个客户端可以 attach 到同一个服务器；未描述访客访问 | 通过 switchboard 自带的 SSH 服务器提供[访客](#访客)访问，按会话授予 view、send 或 attach 权限，并有审计日志 |
 | 通知 | 在 herdr 内、在终端中或以系统通知形式，带声音 | 终端响铃、桌面通知、ntfy 推送，或任意命令 |
 | 平台 | Linux、macOS、Windows | Linux、macOS 和各 BSD，凡是 GNU screen 能运行的地方 |
-| 许可证 | Apache-2.0 | AGPL-3.0 |
+| 许可证 | Apache-2.0 | Apache-2.0 |
 
 如果你想要一个围绕智能体构建的全新终端工作区，有并排的 pane 并能检测众多智能体，herdr 适合你。如果你的智能体运行在 screen 会话中，无论在你的机器上还是在服务器上，并且应当留在那里，而你又希望无需 attach
 就能回答它们的对话框、以受限的权限让其他人进来，或让智能体在你制定的规则下协同工作，那么 switchboard 适合你。
@@ -545,7 +545,7 @@ switchboard hooks install
 
 Codex 会在你信任新的或已更改的 hooks 之前一声不响地跳过它们：安装后在 Codex 中打开 `/hooks` 并信任它们；每当 `hooks install` 更改了它们（例如在更新 switchboard 之后），都要再做一次。Codex 通过 `$SHELL -lc` 运行它的 hooks，因此你的登录配置文件不能输出任何内容，并且应当启动得很快。
 aider 没有 hooks，只有一个在等待输入时运行的命令，因此 switchboard 只能得知它处于空闲；它看不到 aider 正在工作或请求确认。
-Codex 也会报告它的用量限额（参见[用量限额](#用量限额)）。屏幕检测和按标签回答对话框目前只支持 Claude Code；对于其他智能体，请 attach 或使用 `type`。与 Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 的集成遵循它们的文档，尚未在它们各自实际运行的情况下逐一试验过。
+Codex 也会报告它的用量限额（参见[用量限额](#用量限额)）。屏幕状态检测和按标签回答对话框支持 Claude Code 和 Codex；对于其他智能体，请 attach 或使用 `type`。Codex 已在 0.155 版本实际运行的情况下试验过。与 Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 的集成遵循它们的文档，尚未在它们各自实际运行的情况下逐一试验过。
 
 通过 Claude Code 运行其他模型的智能体不需要额外配置。例如，DeepSeek 在其文档中说明了如何通过设置 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN` 在 Claude Code 中运行它的模型；以这种方式启动时，智能体就是 Claude Code，并像其他会话一样通过它的 hooks 报告状态。请用 `-e` 把这些变量只传给这一个会话，而不要写进用户设置，否则会改变所有会话：
 
@@ -798,7 +798,7 @@ switchboard team instructions clear shop
 ### 唤醒
 
 当有消息发给空闲的智能体时，switchboard 会用一条写明发送者的简短提示唤醒它；随后智能体用自己的工具读取消息。对于 Claude Code，这在智能体停在提示符处等待时即可生效，靠的是 `hooks install` 设置的一个 hook，它在每轮结束后在后台等待。
-Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 无法以这种方式唤醒；它们会在下一轮结束时得知有新邮件。唤醒从不向会话中输入内容，因此不会意外地回答某个对话框。
+Codex 由发送方通过 `codex queue` 唤醒，这需要 Codex 0.149 或更新版本；在 Codex 中，这条提示会显示为用户输入，因此其中只写明发送者。在你用 Esc 中断 Codex 之后，以及在启动或恢复后的第一个提示之前，它要等你发送提示后才会接收这样的提示。Gemini CLI、Qwen Code 和 GitHub Copilot CLI 无法以这种方式唤醒；它们会在下一轮结束时得知有新邮件。唤醒从不向会话中输入内容，因此不会意外地回答某个对话框。
 
 智能体从启动起就等待消息，空闲时最多等待 14 天。如果没有任何东西在为它等待，例如缺少智能体 hooks 或其版本早于 0.21.3，其视图的标题会显示 "cannot be woken"，它所在的行会显示滞留的消息，包括唤醒了它却没有被读取的消息。`list_agents` 和 `send_message` 也会告知其他智能体。你发送任意提示即可解决。`switchboard talk log` 会显示等待何时以及为何结束。从旧版本更新后，请运行一次 `switchboard hooks install`，并给每个正在运行的智能体发送一个提示。
 
@@ -1013,7 +1013,7 @@ keep_days = 30     # days a room keeps messages; this is the default
   760 字节的 `stuff` 参数。
 - 用量限额来自使用订阅账户的 Claude Code、通过会话日志得到的 Codex，以及任何用 `notify --limit` 报告限额的其他智能体。
   Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 不向其他程序提供它们的限额。这些数值的新旧程度取决于该账户任一会话的最后一次请求。
-- 从屏幕识别状态和回答对话框目前只支持 Claude Code。Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 通过它们的 hooks 报告，aider 通过其通知命令报告，任何其他智能体或脚本则通过 `switchboard notify` 报告。
+- 从屏幕识别状态和回答对话框支持 Claude Code 和 Codex。Gemini CLI、Qwen Code 和 GitHub Copilot CLI 通过它们的 hooks 报告，aider 通过其通知命令报告，任何其他智能体或脚本则通过 `switchboard notify` 报告。Codex 是否可以信任某个目录的问题需要手动回答。
 - 没有 hooks 时，switchboard 不知道会话中哪个窗口在运行智能体，因此读取窗口 0。
 - 对话框的选项取决于具体对话框：创建文件时 "No" 是选项 3，而对 shell 命令则是选项 4。这就是 `answer` 和总览按标签作答的原因。
 - 信任对话框没有编号，并且预选了 "No, exit"，因此直接按 Enter 会让智能体退出。它无法通过 switchboard 回答；请 attach 后回答。当窗口过窄、对话框的选项折行到无法读取时，以及选项超过 9 个时，情况也是如此。
@@ -1024,7 +1024,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 在 switchboard 之外进行的 attach 和 detach，比如直接执行 `screen -x`，或者通过其他程序进行，只有在总览或 `switchboard serve` 恰好在那个时刻轮询该会话时才会被注意到；switchboard 不会运行一个始终在监视的守护进程。
 - 远程主机至少需要引入"最近使用"功能的那个 switchboard 版本（0.14.0）；通过更旧的版本 attach 不会在那里被注意到。
 - 当访客通过跳板机或隧道连接时，访客日志显示的是跳板机或隧道的地址，而不是访客本人的地址。
-- 只有 Claude Code 的智能体能在空闲时被唤醒；Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 会在下一轮结束时得知有新邮件，而且它们的设置遵循各自的文档，尚未在它们实际运行的情况下试验过。
+- 只有 Claude Code 和 Codex 的智能体能在空闲时被唤醒；Gemini CLI、Qwen Code 和 GitHub Copilot CLI 会在下一轮结束时得知有新邮件，而且它们的设置遵循各自的文档，尚未在它们实际运行的情况下试验过。
 - 空闲的智能体会等待邮件 14 天；此后，消息会一直等到该智能体的下一轮。被 Claude Code 移到后台的智能体会与其 screen 会话断开，在那里无法联系到它。
 - `host install` 把 `uname -sm` 映射到平台。64 位 ARM 上的 NetBSD 报告 `evbarm`，ARMv7 上的 FreeBSD 报告 `arm`；对于它们，它会提示不认识该架构。请在那里用 release 压缩包安装 switchboard。
 - 只有当 hardcopy 全部是合法的 UTF-8 时，它才会被当作 UTF-8 读取。屏幕上只要有一个其他字节，switchboard 就会把整个屏幕当作 Latin-1 读取；此时智能体无法被识别，在那一行消失之前也无法回答它的对话框。
@@ -1057,4 +1057,4 @@ Merkle 根、各 Go 包及其导入，以及声明的函数、方法、类型、
 
 ## 许可证
 
-[GNU Affero General Public License v3.0](LICENSE)
+[Apache License 2.0](LICENSE)

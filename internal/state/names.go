@@ -9,8 +9,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -115,6 +117,15 @@ func SessionIDs(dir, id string) []string {
 		return append(slices.Clone(n.Past), n.ID)
 	}
 	return []string{id}
+}
+
+// SessionRuns reports whether the process that the ID of session names still runs and is the user's
+// own, unlike most that get the same PID after a restart of the machine. The state of such
+// a session is kept even when it is not listed: it may belong to something that only another
+// version of switchboard lists. Swappable for tests.
+var SessionRuns = func(session string) bool {
+	pid, err := strconv.Atoi(sessionPID(session))
+	return err == nil && pid > 0 && syscall.Kill(pid, 0) == nil
 }
 
 // SyncSessions records the IDs of the running sessions, as just listed. For sessions that have a
