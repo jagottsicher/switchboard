@@ -155,8 +155,8 @@ func newNotifyCmd() *cobra.Command {
 	var limitFlags []string
 	cmd := &cobra.Command{
 		Use:   "notify [--status STATUS] [--limit WINDOW=PERCENT[@RESET]]... [TEXT...]",
-		Short: "Report a message and status for the current screen session",
-		Long: "Stores a message, and optionally a status, for the screen session the command runs\n" +
+		Short: "Report a message and status for the current session",
+		Long: "Stores a message, and optionally a status, for the session the command runs\n" +
 			"in, of screen or tmux. Agents and scripts without hook support can use it to report\n" +
 			"progress. STATUS is one of working, waiting, idle, exited, unknown.\n\n" +
 			"--limit reports the use of a usage-limit window of the agent's account, such as\n" +
@@ -182,7 +182,7 @@ func newNotifyCmd() *cobra.Command {
 				return errors.New("nothing to report: give a text, --status or --limit")
 			}
 			if session == "" {
-				session = mux.Own(os.Getenv)
+				session = mux.Claim(os.Getenv)
 				if window == "" {
 					window = os.Getenv("WINDOW")
 				}

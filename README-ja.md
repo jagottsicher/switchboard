@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 32d6c3a6227106c01fc9db2f7e595c2d0c3cc514. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -105,15 +105,15 @@ switchboard は GNU screen と tmux の両方で動作し、混在させるこ�
 
 screen のセッションと tmux のペインは同じ役割を果たします。
 
-- **一覧に出るもの。** すべての screen セッションと、エージェントが動いている tmux のペインです。ほかのペインのシェルやエディターは表示されません。ペインは、エージェントのフックまたは画面から認識されます。エージェントを自分で起動した場合も同様です。
-- **名前。** ペインの名前は、ウィンドウに付けた名前、なければディレクトリ名です。ウィンドウの名前を変えればエージェントの名前も変わり、screen と同じくチームもそれに従います。
-- **アタッチ。** `enter` でペインを表示し、`Ctrl-b d` で戻ります。同じ tmux セッションを見ているほかの人のウィンドウとその大きさは変わりません。オーバービュー自体がその tmux で動いている場合は、そのペインに切り替わり、`Ctrl-b L` で戻ります。
+- **一覧に出るもの。** すべての screen セッションと、エージェントが動いている tmux のペインです。ほかのペインのシェルやエディターは表示されません。ペインは、エージェントのフックまたは画面から認識されます。エージェントを自分で起動した場合も同様です。エージェントが終了したペインは、閉じるまで `exited` として一覧に残ります。
+- **名前。** ペインの名前は、ウィンドウに付けた名前、なければディレクトリ名です。ウィンドウの名前を変えればエージェントの名前も変わり、screen と同じくチームもそれに従います。1 つのウィンドウに複数のエージェントがある場合、2 つ目は `NAME-2` という名前になります。
+- **アタッチ。** `enter` でペインを表示し、`Ctrl-b d` で戻ります。同じ tmux セッションの別のウィンドウを見ている人には影響しません。同じウィンドウでは、大きさとアクティブなペインを全員が共有します。オーバービュー自体がその tmux で動いている場合は、そのペインに切り替わり、`Ctrl-b L` で戻ります。
 - **入力。** コピーモードのペインでは入力が失われ、`synchronize-panes` が有効な間はウィンドウのすべてのペインに届いてしまうため、switchboard はこれらの場合に入力を拒否します。
-- **新しいセッション** は screen で、screen がない環境では tmux で起動します。tmux を優先するには `[start]` に `multiplexer = "tmux"` を設定し、一度だけなら `switchboard new --in tmux` を使います。
+- **新しいセッション** は screen で、screen がない環境や、macOS 付属のもののように screen が古い環境では tmux で起動します。tmux を優先するには `[start]` に `multiplexer = "tmux"` を設定し、一度だけなら `switchboard new --in tmux` を使います。
 
 新しいエージェントにどちらを使うかは自由です。screen ではセッションごとに独立したプロセスなので、1 つがクラッシュしてもほかを巻き込みません。tmux はすべてを 1 つのサーバーで保持し、より普及していて、複数のペインを並べて表示できます。
 
-tmux でまだ使えないもの：再起動後のセッションの復元、ゲストとの共有、`M` キー。既定以外の tmux サーバー(`tmux -L`)を使う場合、そのエージェントはフックを通じて見つかります。バージョン 0.23.0 より前に `switchboard mcp install` を実行した場合は、もう一度実行してください。`TMUX` と `TMUX_PANE` も渡すようになりました。
+tmux 3.0 以降が必要です。tmux でまだ使えないもの：再起動後のセッションの復元、ゲストとの共有、`M` キー。既定以外の tmux サーバー(`tmux -L`)を使う場合、そのエージェントはフックを通じて見つかります。バージョン 0.23.0 より前に `switchboard mcp install` を実行した場合は、もう一度実行してください。`TMUX` と `TMUX_PANE` も渡すようになりました。
 
 ### ヒント
 

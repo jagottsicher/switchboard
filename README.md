@@ -171,25 +171,29 @@ A session of screen and a pane of tmux take the same place:
 
 - **What is listed.** All screen sessions, and the tmux panes that run an agent. Shells and editors
   in other panes stay out of the list. A pane is recognized by its agent's hooks or its screen, also
-  when you started the agent yourself.
+  when you started the agent yourself. After the agent has ended, the pane stays listed as `exited`
+  until it closes.
 - **Names.** A pane has the name you gave its window, or else that of its directory. Rename the
-  window to rename the agent; teams follow, as with screen.
-- **Attaching.** `enter` shows the pane, and `Ctrl-b d` brings you back. Others who look at the same
-  tmux session keep their window and its size. If the overview itself runs in that tmux, it switches
-  to the pane, and `Ctrl-b L` goes back.
+  window to rename the agent; teams follow, as with screen. Of several agents in one window, the
+  second is called `NAME-2`.
+- **Attaching.** `enter` shows the pane, and `Ctrl-b d` brings you back. Others who look at another
+  window of the same tmux session keep it and its size; in the same window, everybody shares the
+  size and the active pane. If the overview itself runs in that tmux, it switches to the pane, and
+  `Ctrl-b L` goes back.
 - **Typing.** switchboard refuses to type into a pane in copy mode, where the text would be lost,
   and while `synchronize-panes` is on, where it would reach every pane of the window.
-- **New sessions** start in screen, or in tmux where screen is not installed. Set `multiplexer =
-  "tmux"` under `[start]` to prefer tmux, or use `switchboard new --in tmux` once.
+- **New sessions** start in screen, or in tmux where screen is not installed or as old as the one
+  macOS brings along. Set `multiplexer = "tmux"` under `[start]` to prefer tmux, or use `switchboard
+  new --in tmux` once.
 
 Which one to use for new agents is up to you. With screen, every session is a process of its own, so
 one that crashes takes no other along; tmux keeps all of them in one server. tmux is more common,
 and shows several panes side by side.
 
-Not yet available for tmux: restoring sessions after a restart, sharing with guests, and the key
-`M`. If you use another tmux server than the default one (`tmux -L`), its agents are found through
-their hooks. If you ran `switchboard mcp install` before version 0.23.0, run it once more; it now
-also passes `TMUX` and `TMUX_PANE`.
+tmux 3.0 or newer is needed. Not yet available for tmux: restoring sessions after a restart, sharing
+with guests, and the key `M`. If you use another tmux server than the default one (`tmux -L`), its
+agents are found through their hooks. If you ran `switchboard mcp install` before version 0.23.0,
+run it once more; it now also passes `TMUX` and `TMUX_PANE`.
 
 ### Tips
 

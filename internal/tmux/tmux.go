@@ -32,8 +32,15 @@ import (
 // Backend is the value of screen.Session.Backend for a pane of tmux.
 const Backend = "tmux"
 
-// option is the pane option that marks a pane and holds its name.
-const option = "@switchboard"
+// option is the pane option that marks a pane and holds its name, and suffixOption holds what tells
+// it from others of that name, such as "-2". It stays when the window is renamed.
+const (
+	option       = "@switchboard"
+	suffixOption = "@switchboard-suffix"
+)
+
+// OtherNames returns the names that sessions outside tmux have. Package mux sets it.
+var OtherNames = func() []string { return nil }
 
 // viewPrefix starts the names of the sessions that Attach makes for a view of its own.
 const viewPrefix = "switchboard-view-"
@@ -61,7 +68,8 @@ var run = func(socket, stdin string, args ...string) (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, path, append([]string{"-S", socket}, args...)...)
+	// Without -u and a UTF-8 locale, as over ssh or in cron, tmux prints "_" for tabs and umlauts.
+	cmd := exec.CommandContext(ctx, path, append([]string{"-u", "-S", socket}, args...)...)
 	cmd.WaitDelay = time.Second
 	cmd.Stdin = strings.NewReader(stdin)
 	var out, errOut bytes.Buffer
@@ -81,6 +89,7 @@ type Pane struct {
 	Session, Window string // their IDs, such as $1 and @2
 	PID             int
 	Mark            string // the name it is marked with, or "" for a pane without an agent
+	Suffix          string
 	WindowName      string
 	AutoName        bool // tmux names the window after what runs in it
 	Dir, Command    string
@@ -93,7 +102,7 @@ type Pane struct {
 
 var fields = []string{"pane_id", "session_id", "window_id", "pane_pid", option, "window_name", "automatic-rename",
 	"pane_current_path", "pane_current_command", "session_attached", "window_active", "pane_dead", "pane_in_mode",
-	"pane_synchronized", "pane_width", "pane_height", "session_name"}
+	"pane_synchronized", "pane_width", "pane_height", "session_name", suffixOption}
 
 func format() string {
 	f := make([]string, len(fields))
@@ -119,7 +128,7 @@ func parse(socket, out string) []Pane {
 		on := func(s string) bool { return s != "" && s != "0" }
 		p := Pane{Socket: socket, ID: f[0], Session: f[1], Window: f[2], PID: pid, Mark: f[4], WindowName: f[5],
 			AutoName: on(f[6]), Dir: f[7], Command: f[8], Attached: on(f[9]) && on(f[10]), Dead: on(f[11]),
-			Copying: on(f[12]), Synchronized: on(f[13]), view: strings.HasPrefix(f[16], viewPrefix)}
+			Copying: on(f[12]), Synchronized: on(f[13]), view: strings.HasPrefix(f[16], viewPrefix), Suffix: f[17]}
 		p.Cols, _ = strconv.Atoi(f[14])
 		p.Rows, _ = strconv.Atoi(f[15])
 		if i := slices.IndexFunc(panes, func(x Pane) bool { return x.ID == p.ID }); i >= 0 {
@@ -138,7 +147,9 @@ func parse(socket, out string) []Pane {
 
 // Name is the name of the agent in the pane: the one the user gave its window, or the one it is
 // marked with. A window that only has the name of its shell was not named by anybody.
-func (p Pane) Name() string {
+func (p Pane) Name() string { return p.base() + p.Suffix }
+
+func (p Pane) base() string {
 	if name := clean(p.WindowName); !p.AutoName && name != "" && !idle[p.WindowName] {
 		return name
 	}
@@ -195,11 +206,23 @@ func Sockets() []string {
 		out = append(out, s)
 	}
 	out = append(out, knownSockets()...)
+	for i := range out {
+		out[i] = resolved(out[i])
+	}
 	slices.Sort(out)
 	return slices.DeleteFunc(slices.Compact(out), func(s string) bool {
 		info, err := os.Stat(s)
 		return err != nil || info.Mode()&os.ModeSocket == 0
 	})
+}
+
+// resolved follows the links in the path of a socket. tmux names its socket that way, and on macOS
+// /tmp is a link: the same server must not count twice.
+func resolved(socket string) string {
+	if s, err := filepath.EvalSymlinks(socket); err == nil {
+		return s
+	}
+	return socket
 }
 
 func defaultSocket() string {
@@ -228,7 +251,7 @@ func knownSockets() (sockets []string) {
 // its panes. Sockets that are gone are forgotten.
 func remember(socket string) {
 	known := knownSockets()
-	if socket == defaultSocket() || slices.Contains(known, socket) {
+	if socket == resolved(defaultSocket()) || slices.Contains(known, socket) {
 		return
 	}
 	p, err := socketsPath()
@@ -256,6 +279,33 @@ func panes() []Pane {
 	return out
 }
 
+// mark makes p one of the panes that run agents, under a name that no other session has yet.
+func mark(p Pane) (Pane, error) {
+	taken := map[string]bool{}
+	for _, name := range OtherNames() {
+		taken[name] = true
+	}
+	for _, x := range panes() {
+		if x.PID == p.PID && x.Mark != "" {
+			return x, nil // somebody else was faster
+		}
+		if x.Mark != "" && !x.Dead {
+			taken[x.Name()] = true
+		}
+	}
+	p.Suffix = ""
+	base := p.base()
+	for i := 2; taken[p.Name()]; i++ {
+		p.Suffix = fmt.Sprintf("-%d", i)
+	}
+	p.Mark = base
+	if _, err := run(p.Socket, "", "set-option", "-p", "-t", p.ID, suffixOption, p.Suffix); err != nil {
+		return p, err
+	}
+	_, err := run(p.Socket, "", "set-option", "-p", "-t", p.ID, option, p.Mark)
+	return p, err
+}
+
 // List returns the panes that run agents.
 func List() []screen.Session {
 	var out []screen.Session
@@ -275,19 +325,16 @@ func Discover(isAgent func(lines []string) bool) {
 			continue
 		}
 		if lines, err := p.capture(); err == nil && isAgent(lines) {
-			p.mark()
+			mark(p)
 		}
 	}
 }
 
-func (p Pane) mark() error {
-	_, err := run(p.Socket, "", "set-option", "-p", "-t", p.ID, option, p.Name())
-	return err
-}
-
 // Own returns the session ID of the pane id of the server at socket, as $TMUX and $TMUX_PANE name
-// them in its environment, and marks the pane. It returns "" if there is no such pane.
-func Own(socket, id string) string {
+// them in its environment. A pane that is not marked is marked if claim is set, which only an agent
+// may ask for; otherwise, and if there is no such pane, Own returns "".
+func Own(socket, id string, claim bool) string {
+	socket = resolved(socket)
 	text, err := run(socket, "", "list-panes", "-a", "-F", format())
 	if err != nil {
 		return ""
@@ -296,15 +343,24 @@ func Own(socket, id string) string {
 		if p.ID != id {
 			continue
 		}
-		if p.Mark == "" {
-			if p.mark() == nil {
-				remember(socket)
+		if claim {
+			remember(socket)
+			if p.Mark == "" {
+				p, _ = mark(p)
 			}
-			p.Mark = p.Name()
+		}
+		if p.Mark == "" {
+			return ""
 		}
 		return p.SessionID()
 	}
 	return ""
+}
+
+// PID returns the PID of the process in the pane id of the server at socket, or "".
+func PID(socket, id string) string {
+	out, _ := run(resolved(socket), "", "display-message", "-p", "-t", id, "#{pane_pid}")
+	return strings.TrimSpace(out)
 }
 
 // Find returns the pane of the session id, which may still have the name it had before a rename.
@@ -399,7 +455,7 @@ func (p Pane) Type(text string, enter bool, pause func()) error {
 // group: attached to $2 itself, it would switch everybody else who looks at it to the window, and
 // shrink the windows they look at to the size of this terminal. That session goes when the client
 // does.
-const attachScript = `if [ -n "$TMUX" ] && [ "${TMUX%%,*}" = "$1" ]; then exec tmux -S "$1" switch-client -t "$4"; fi
+const attachScript = `if [ -n "$TMUX" ] && [ "${TMUX%%,*}" -ef "$1" ]; then exec tmux -S "$1" switch-client -t "$4"; fi
 unset TMUX TMUX_PANE
 v=` + viewPrefix + `$$
 tmux -S "$1" new-session -d -t "$2" -s "$v" || exit
@@ -419,9 +475,10 @@ func New(name, dir string, command []string, cols, rows int) (screen.Session, er
 	if len(command) == 0 {
 		return screen.Session{}, errors.New("no command given")
 	}
-	for _, s := range List() {
-		if s.Name == name && s.State != screen.StateDead {
-			return screen.Session{}, &screen.NameTakenError{Name: name, ID: s.ID}
+	if dir == "" {
+		var err error
+		if dir, err = os.Getwd(); err != nil {
+			return screen.Session{}, err
 		}
 	}
 	if cols < 1 || rows < 1 {
@@ -431,6 +488,7 @@ func New(name, dir string, command []string, cols, rows int) (screen.Session, er
 	if err := os.MkdirAll(filepath.Dir(socket), 0o700); err != nil {
 		return screen.Session{}, err
 	}
+	socket = resolved(socket)
 	args := []string{"new-session", "-d", "-P", "-F", "#{pane_id}", "-s", name, "-n", name, "-c", dir,
 		"-x", strconv.Itoa(cols), "-y", strconv.Itoa(rows), "--"}
 	for _, a := range command {
@@ -454,11 +512,8 @@ func New(name, dir string, command []string, cols, rows int) (screen.Session, er
 	}
 	for _, p := range parse(socket, text) {
 		if p.ID == id {
-			if p.Mark == "" {
-				p.Mark = name
-				p.mark()
-			}
-			return p.session(), nil
+			p, err := mark(p)
+			return p.session(), err
 		}
 	}
 	return screen.Session{}, fmt.Errorf("the tmux session %q ended at once", name)

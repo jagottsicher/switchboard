@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 32d6c3a6227106c01fc9db2f7e595c2d0c3cc514. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -157,20 +157,22 @@ switchboard는 GNU screen과 tmux 모두에서 동작하며 둘을 섞을 수 �
 screen 세션과 tmux pane은 같은 역할을 합니다.
 
 - **목록에 나오는 것.** 모든 screen 세션과 에이전트가 실행 중인 tmux pane입니다. 다른 pane의 셸과 편집기는 나오지 않습니다. pane은 에이전트의 훅이나
-  화면으로 알아보며, 에이전트를 직접 시작한 경우에도 마찬가지입니다.
-- **이름.** pane의 이름은 창에 붙인 이름이고, 없으면 디렉터리 이름입니다. 창 이름을 바꾸면 에이전트 이름이 바뀌고, screen처럼 팀도 따라갑니다.
-- **연결.** `enter`는 pane을 보여 주고 `Ctrl-b d`로 돌아옵니다. 같은 tmux 세션을 보는 다른 사람의 창과 크기는 그대로입니다. 개요 자체가 그
-  tmux에서 실행 중이면 해당 pane으로 전환하며, `Ctrl-b L`로 돌아갑니다.
+  화면으로 알아보며, 에이전트를 직접 시작한 경우에도 마찬가지입니다. 에이전트가 끝난 pane은 닫힐 때까지 `exited`로 목록에 남습니다.
+- **이름.** pane의 이름은 창에 붙인 이름이고, 없으면 디렉터리 이름입니다. 창 이름을 바꾸면 에이전트 이름이 바뀌고, screen처럼 팀도 따라갑니다. 한 창에
+  에이전트가 여럿이면 두 번째는 `NAME-2`라는 이름을 갖습니다.
+- **연결.** `enter`는 pane을 보여 주고 `Ctrl-b d`로 돌아옵니다. 같은 tmux 세션의 다른 창을 보는 사람에게는 영향이 없으며, 같은 창에서는 크기와 활성
+  pane을 모두가 공유합니다. 개요 자체가 그 tmux에서 실행 중이면 해당 pane으로 전환하며, `Ctrl-b L`로 돌아갑니다.
 - **입력.** 복사 모드의 pane에서는 글이 사라지고, `synchronize-panes`가 켜져 있으면 창의 모든 pane에 전달되므로, switchboard는 이런 경우
   입력을 거부합니다.
-- **새 세션**은 screen에서 시작하고, screen이 없는 곳에서는 tmux에서 시작합니다. tmux를 우선하려면 `[start]` 아래에 `multiplexer =
-  "tmux"`를 설정하고, 한 번만 쓰려면 `switchboard new --in tmux`를 사용하세요.
+- **새 세션**은 screen에서 시작하고, screen이 없거나 macOS에 포함된 것처럼 오래된 곳에서는 tmux에서 시작합니다. tmux를 우선하려면 `[start]`
+  아래에 `multiplexer = "tmux"`를 설정하고, 한 번만 쓰려면 `switchboard new --in tmux`를 사용하세요.
 
 새 에이전트에 무엇을 쓸지는 여러분의 선택입니다. screen에서는 세션마다 별도의 프로세스라서 하나가 죽어도 다른 세션에 영향을 주지 않습니다. tmux는 모두를 한 서버에
 두며, 더 널리 쓰이고 여러 pane을 나란히 보여 줍니다.
 
-tmux에서 아직 지원하지 않는 것: 재시작 후 세션 복원, 게스트와의 공유, `M` 키. 기본이 아닌 tmux 서버(`tmux -L`)를 쓰면 그 에이전트는 훅을 통해 찾습니다.
-0.23.0 이전 버전에서 `switchboard mcp install`을 실행했다면 한 번 더 실행하세요. 이제 `TMUX`와 `TMUX_PANE`도 전달합니다.
+tmux 3.0 이상이 필요합니다. tmux에서 아직 지원하지 않는 것: 재시작 후 세션 복원, 게스트와의 공유, `M` 키. 기본이 아닌 tmux 서버(`tmux -L`)를 쓰면
+그 에이전트는 훅을 통해 찾습니다. 0.23.0 이전 버전에서 `switchboard mcp install`을 실행했다면 한 번 더 실행하세요. 이제 `TMUX`와
+`TMUX_PANE`도 전달합니다.
 
 ### 팁
 

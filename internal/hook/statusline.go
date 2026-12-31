@@ -87,7 +87,7 @@ func HandleStatusLine(store *state.Store, data []byte, getenv func(string) strin
 	if limits == nil {
 		return nil, nil
 	}
-	sty := mux.Own(getenv)
+	sty := mux.Claim(getenv)
 	if sty == "" {
 		return limits, nil
 	}

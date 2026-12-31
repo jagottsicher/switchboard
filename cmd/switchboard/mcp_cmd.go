@@ -39,7 +39,7 @@ func newMCPCmd() *cobra.Command {
 				return err
 			}
 			tools := &talkmcp.Tools{
-				Self: mux.Own(os.Getenv), Host: host.NewLocal(), Store: store,
+				Self: mux.Claim(os.Getenv), Host: host.NewLocal(), Store: store,
 				Teams: func() (*talk.Teams, error) { return loadTeams() },
 			}
 			srv := tools.Server(version)

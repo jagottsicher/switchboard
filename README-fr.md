@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 32d6c3a6227106c01fc9db2f7e595c2d0c3cc514. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -187,27 +187,31 @@ Une session screen et un panneau tmux tiennent la même place :
 
 - **Ce qui est listé.** Toutes les sessions screen, et les panneaux tmux où tourne un agent. Les
   shells et éditeurs des autres panneaux restent à l'écart. Un panneau est reconnu aux hooks de son
-  agent ou à son écran, même si vous avez lancé l'agent vous-même.
+  agent ou à son écran, même si vous avez lancé l'agent vous-même. Une fois l'agent terminé, le
+  panneau reste listé comme `exited` jusqu'à sa fermeture.
 - **Noms.** Un panneau porte le nom que vous avez donné à sa fenêtre, sinon celui de son répertoire.
-  Renommez la fenêtre pour renommer l'agent ; les équipes suivent, comme avec screen.
-- **S'attacher.** `enter` montre le panneau, et `Ctrl-b d` vous ramène. Les autres qui regardent la
-  même session tmux gardent leur fenêtre et sa taille. Si la vue d'ensemble tourne elle-même dans ce
-  tmux, elle passe au panneau, et `Ctrl-b L` revient en arrière.
+  Renommez la fenêtre pour renommer l'agent ; les équipes suivent, comme avec screen. De plusieurs
+  agents dans une fenêtre, le deuxième s'appelle `NAME-2`.
+- **S'attacher.** `enter` montre le panneau, et `Ctrl-b d` vous ramène. Les autres qui regardent une
+  autre fenêtre de la même session tmux la gardent avec sa taille ; dans la même fenêtre, tous
+  partagent la taille et le panneau actif. Si la vue d'ensemble tourne elle-même dans ce tmux, elle
+  passe au panneau, et `Ctrl-b L` revient en arrière.
 - **Saisie.** switchboard refuse de saisir du texte dans un panneau en mode copie, où il serait
   perdu, et tant que `synchronize-panes` est actif, où il atteindrait tous les panneaux de la
   fenêtre.
-- **Les nouvelles sessions** démarrent dans screen, ou dans tmux là où screen n'est pas installé.
-  Mettez `multiplexer = "tmux"` sous `[start]` pour préférer tmux, ou utilisez `switchboard new --in
-  tmux` une seule fois.
+- **Les nouvelles sessions** démarrent dans screen, ou dans tmux là où screen n'est pas installé ou
+  est aussi ancien que celui fourni par macOS. Mettez `multiplexer = "tmux"` sous `[start]` pour
+  préférer tmux, ou utilisez `switchboard new --in tmux` une seule fois.
 
 Le choix pour les nouveaux agents vous appartient. Avec screen, chaque session est un processus à
 part ; si l'une plante, elle n'en entraîne aucune autre. tmux les garde toutes dans un seul serveur,
 est plus répandu et montre plusieurs panneaux côte à côte.
 
-Pas encore disponible pour tmux : la restauration après un redémarrage, le partage avec des invités
-et la touche `M`. Si vous utilisez un autre serveur tmux que celui par défaut (`tmux -L`), ses
-agents sont trouvés par leurs hooks. Si vous avez exécuté `switchboard mcp install` avant la version
-0.23.0, refaites-le une fois ; il transmet désormais aussi `TMUX` et `TMUX_PANE`.
+Il faut tmux 3.0 ou plus récent. Pas encore disponible pour tmux : la restauration après un
+redémarrage, le partage avec des invités et la touche `M`. Si vous utilisez un autre serveur tmux
+que celui par défaut (`tmux -L`), ses agents sont trouvés par leurs hooks. Si vous avez exécuté
+`switchboard mcp install` avant la version 0.23.0, refaites-le une fois ; il transmet désormais
+aussi `TMUX` et `TMUX_PANE`.
 
 ### Conseils
 

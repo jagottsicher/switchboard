@@ -253,7 +253,7 @@ brews:
     license: Apache-2.0
     dependencies:
       - name: screen
-        type: optional
+        type: recommended
       - name: tmux
         type: optional
     commit_author:

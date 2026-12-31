@@ -223,7 +223,7 @@ func TestOutsideScreen(t *testing.T) {
 	api, _, _ := setup(t)
 	api.Self = ""
 	for _, tool := range []string{"list_agents", "read_inbox", "wait_for_message"} {
-		if _, err := call(t, api, tool, `{}`); err == nil || !strings.Contains(err.Error(), "STY") {
+		if _, err := call(t, api, tool, `{}`); err == nil || !strings.Contains(err.Error(), "outside GNU screen and tmux") {
 			t.Errorf("%s outside screen: %v", tool, err)
 		}
 	}

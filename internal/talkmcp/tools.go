@@ -35,7 +35,7 @@ If a result shows a placeholder such as <<ccr:...>> or a remark that text was le
 shortened it on the way to you: you have not read that text. Retrieve it with the tool that is offered
 for it before you answer, act on it, or tell anybody that you read it.
 
-The user can rename your session and change your teams while you work. $STY keeps the old name then;
+The user can rename your session and change your teams while you work. $STY of GNU screen keeps the old name then;
 list_agents always tells you the current name of your session and your current teams.
 
 The user may also give a team standing instructions. They do not arrive as messages: switchboard
@@ -66,9 +66,9 @@ func (t *Tools) self() string { return t.Store.Current(t.Self) }
 
 func (t *Tools) identity() error {
 	if t.Self == "" {
-		return mcp.Errorf("switchboard mcp does not know your terminal session: it runs outside GNU screen, " +
-			"or your agent does not pass $STY to it (for Codex: env_vars = [\"STY\", \"WINDOW\"] in its " +
-			"configuration). Start the agent inside a screen session.")
+		return mcp.Errorf("switchboard mcp does not know your terminal session: it runs outside GNU screen and " +
+			"tmux, or your agent does not pass on the variables that name the session. The user can fix the latter " +
+			"with: switchboard mcp install, and a restart of the agent")
 	}
 	return nil
 }
@@ -188,7 +188,7 @@ func (t *Tools) listAgents(_ context.Context, _ json.RawMessage) (mcp.Result, er
 		fmt.Fprintf(&b, "Your teams: %s.\n", strings.Join(own, ", "))
 	}
 	if t.self() != t.Self {
-		fmt.Fprintf(&b, "Your session was renamed while it ran; $STY still has its old name %s.\n", t.Self)
+		fmt.Fprintf(&b, "Your session was renamed while it ran; its old name was %s.\n", t.Self)
 	}
 	if t.Store.Paused() {
 		b.WriteString("Messages between agents are paused by the user at the moment.\n")

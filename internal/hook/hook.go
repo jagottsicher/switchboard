@@ -183,7 +183,7 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 	if err != nil {
 		return err
 	}
-	sty := mux.Own(getenv)
+	sty := mux.Claim(getenv)
 	if sty == "" {
 		return nil
 	}

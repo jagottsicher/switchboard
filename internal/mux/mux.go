@@ -24,6 +24,18 @@ var ErrNoneInstalled = errors.New("neither GNU screen nor tmux is installed or i
 // ask tmux.
 var screens sync.Map
 
+func init() {
+	tmux.OtherNames = func() (names []string) {
+		list, _ := screen.List()
+		for _, s := range list {
+			if s.State != screen.StateDead {
+				names = append(names, s.Name)
+			}
+		}
+		return names
+	}
+}
+
 // List lists the screen sessions and the tmux panes that run agents. That one of the two is not
 // installed is no error.
 func List() ([]screen.Session, error) {
@@ -148,26 +160,45 @@ func without(env []string, name string) []string {
 
 // New starts command in a new detached session, in tmux if inTmux is set.
 func New(inTmux bool, name, dir string, command []string, cols, rows int) (screen.Session, error) {
+	// screen.New looks among its own.
+	others := tmux.List()
+	if inTmux {
+		if list, err := List(); err == nil {
+			others = list
+		}
+	}
+	for _, s := range others {
+		if s.Name == name && s.State != screen.StateDead {
+			return screen.Session{}, &screen.NameTakenError{Name: name, ID: s.ID}
+		}
+	}
 	if inTmux {
 		return tmux.New(name, dir, command, cols, rows)
 	}
 	return screen.New(name, dir, command)
 }
 
-// UseTmux decides where a new session starts: setting is "screen", "tmux" or "" for screen where
-// it is installed and tmux elsewhere.
+// UseTmux decides where a new session starts: setting is "screen", "tmux" or "" for screen where a
+// usable one is installed and tmux elsewhere. The screen that macOS brings along is from 2006.
 func UseTmux(setting string) bool {
 	if setting != "" {
 		return setting == tmux.Backend
 	}
-	_, err := exec.LookPath("screen")
-	return err != nil && tmux.Installed()
+	return tmux.Installed() && !screen.Usable()
 }
 
-// Own returns the ID of the session a process with the given environment runs in, or "". A server
+// Own returns the ID of the session a process with the given environment runs in, or "". Of the
+// panes of tmux, only those that run agents are sessions.
+func Own(getenv func(string) string) string { return own(getenv, false) }
+
+// Claim is Own for what an agent calls, such as its hooks: a pane of tmux is a
+// session from then on.
+func Claim(getenv func(string) string) string { return own(getenv, true) }
+
+// A server
 // of tmux that was started inside screen hands $STY on to its panes, and a screen session started
 // inside tmux gets $TMUX. With both set, the one closer among the parents of this process counts.
-func Own(getenv func(string) string) string {
+func own(getenv func(string) string, claim bool) string {
 	get := func(name string) string {
 		if v := getenv(name); !strings.HasPrefix(v, "$") {
 			return v
@@ -180,10 +211,9 @@ func Own(getenv func(string) string) string {
 		return sty
 	}
 	if sty == "" {
-		return tmux.Own(socket, id)
+		return tmux.Own(socket, id, claim)
 	}
-	own := tmux.Own(socket, id)
-	tmuxPID, _, _ := strings.Cut(own, ".")
+	panePID := tmux.PID(socket, id)
 	screenPID, _, _ := strings.Cut(sty, ".")
 	pid := os.Getppid()
 	for range 64 {
@@ -193,8 +223,8 @@ func Own(getenv func(string) string) string {
 		switch strconv.Itoa(pid) {
 		case screenPID:
 			return sty
-		case tmuxPID:
-			return own
+		case panePID:
+			return tmux.Own(socket, id, claim)
 		}
 		pid = parent(pid)
 	}

@@ -185,3 +185,80 @@ func TestTmuxAttachKeepsOthers(t *testing.T) {
 	}
 	waitUntil(t, "the view to go", func() bool { return tmux("list-sessions", "-F", "#{session_name}") == "one" })
 }
+
+// What the user runs in a pane is no agent, and does not become one by calling switchboard.
+func TestTmuxCommandsDoNotMarkTheirPane(t *testing.T) {
+	tmux := inTmux(t)
+	tmux("new-session", "-d", "-s", "0", "cat")
+	f := strings.Fields(tmux("list-panes", "-a", "-F", "#{socket_path} #{pane_id}"))
+	t.Setenv("TMUX", f[0]+",1,0")
+	t.Setenv("TMUX_PANE", f[1])
+	must(t, "team", "list")
+	run(t, "", "talk", "inbox")
+	if out := must(t, "list"); strings.Contains(out, "tmux") {
+		t.Errorf("the pane of the user is listed: %s", out)
+	}
+	if ownSession() != "" {
+		t.Errorf("own session %q", ownSession())
+	}
+	must(t, "notify", "from an agent")
+	if out := must(t, "list"); !strings.Contains(out, "from an agent") {
+		t.Errorf("an agent that reports is not listed: %s", out)
+	}
+}
+
+// Over ssh and in cron there is often no UTF-8 locale, and on macOS /tmp is a link.
+func TestTmuxPlainLocaleAndLinkedSocket(t *testing.T) {
+	tmux := inTmux(t)
+	real := os.Getenv("TMUX_TMPDIR")
+	link := real + "-link"
+	if err := os.Symlink(real, link); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Remove(link) })
+	for _, v := range []string{"LANG", "LC_CTYPE", "LC_ALL"} {
+		t.Setenv(v, "C")
+	}
+	id := strings.TrimSpace(must(t, "new", "grün", "--in", "tmux", "--", "sh", "-c", "echo bereit für dich; cat"))
+	// Inside, tmux names the socket by its real path; the user came by the link.
+	t.Setenv("TMUX", tmux("display-message", "-p", "#{socket_path}")+",1,0")
+	t.Setenv("TMUX_TMPDIR", link)
+	if out := must(t, "list"); strings.Count(out, id) != 1 || !strings.HasSuffix(id, ".grün") {
+		t.Errorf("list of %s: %s", id, out)
+	}
+	waitUntil(t, "umlauts on the screen", func() bool { return strings.Contains(must(t, "peek", "grün"), "bereit für dich") })
+}
+
+// Two agents side by side in one window can be told apart, and stay so.
+func TestTmuxAgentsInOneWindow(t *testing.T) {
+	tmux := inTmux(t)
+	tmux("new-session", "-d", "-s", "0", "cat")
+	tmux("rename-window", "-t", "0:", "shop")
+	tmux("split-window", "-t", "0:", "cat")
+	panes := strings.Split(tmux("list-panes", "-a", "-F", "#{socket_path} #{pane_id}"), "\n")
+	for i, p := range panes {
+		f := strings.Fields(p)
+		t.Setenv("TMUX", f[0]+",1,0")
+		t.Setenv("TMUX_PANE", f[1])
+		ask(t, event("UserPromptSubmit", string(rune('a'+i)), ""))
+	}
+	t.Setenv("TMUX", "")
+	t.Setenv("TMUX_PANE", "")
+	if out := must(t, "list"); !strings.Contains(out, ".shop ") || !strings.Contains(out, ".shop-2 ") {
+		t.Fatalf("list: %s", out)
+	}
+	must(t, "team", "create", "pair", "shop-2")
+	must(t, "tell", "shop-2", "only for the second")
+	tmux("rename-window", "-t", "0:", "store")
+	if out := must(t, "team", "list"); !strings.Contains(out, "store-2") || strings.Contains(out, "store,") {
+		t.Errorf("team after a rename: %s", out)
+	}
+	if _, err := run(t, "", "new", "store", "--in", "tmux", "--", "cat"); err == nil {
+		t.Error("the name of a pane was given away")
+	}
+	if _, err := exec.LookPath("screen"); err == nil {
+		if out, err := run(t, "", "new", "store", "--in", "screen", "--", "sleep", "5"); err == nil {
+			t.Errorf("screen and tmux with one name: %s", out)
+		}
+	}
+}

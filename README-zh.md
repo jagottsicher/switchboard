@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 32d6c3a6227106c01fc9db2f7e595c2d0c3cc514. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -109,15 +109,15 @@ switchboard 可以与 GNU screen 和 tmux 配合使用，也可以混用：两�
 
 screen 的会话与 tmux 的窗格地位相同：
 
-- **列出的内容。** 所有 screen 会话，以及运行着智能体的 tmux 窗格。其他窗格中的 shell 和编辑器不会列出。窗格通过智能体的 hooks 或其屏幕内容识别，即使智能体是你自己启动的也一样。
-- **名称。** 窗格使用你给窗口起的名称，否则使用其目录名。重命名窗口即可重命名智能体；与 screen 一样，团队会随之更新。
-- **Attach。** `enter` 显示该窗格，`Ctrl-b d` 返回。其他正在查看同一 tmux 会话的人会保留各自的窗口及其大小。如果总览本身就运行在该 tmux 中，则会切换到该窗格，用 `Ctrl-b L` 返回。
+- **列出的内容。** 所有 screen 会话，以及运行着智能体的 tmux 窗格。其他窗格中的 shell 和编辑器不会列出。窗格通过智能体的 hooks 或其屏幕内容识别，即使智能体是你自己启动的也一样。智能体结束后，窗格会以 `exited` 状态留在列表中，直到关闭。
+- **名称。** 窗格使用你给窗口起的名称，否则使用其目录名。重命名窗口即可重命名智能体；与 screen 一样，团队会随之更新。同一窗口中有多个智能体时，第二个名为 `NAME-2`。
+- **Attach。** `enter` 显示该窗格，`Ctrl-b d` 返回。其他人查看同一 tmux 会话的另一个窗口时不受影响；在同一个窗口中，所有人共享窗口大小和活动窗格。如果总览本身就运行在该 tmux 中，则会切换到该窗格，用 `Ctrl-b L` 返回。
 - **输入。** 窗格处于复制模式时文字会丢失，`synchronize-panes` 开启时文字会到达窗口的每个窗格，因此 switchboard 在这些情况下拒绝输入。
-- **新会话** 在 screen 中启动；没有安装 screen 时在 tmux 中启动。在 `[start]` 下设置 `multiplexer = "tmux"` 可优先使用 tmux，或用 `switchboard new --in tmux` 仅使用一次。
+- **新会话** 在 screen 中启动；没有安装 screen，或 screen 像 macOS 自带的那样过旧时，在 tmux 中启动。在 `[start]` 下设置 `multiplexer = "tmux"` 可优先使用 tmux，或用 `switchboard new --in tmux` 仅使用一次。
 
 新的智能体用哪一个由你决定。使用 screen 时，每个会话都是独立的进程，一个崩溃不会牵连其他；tmux 把所有会话放在一个服务器中，更为普及，并能并排显示多个窗格。
 
-tmux 尚不支持：重启后恢复会话、与访客共享以及 `M` 键。如果你使用非默认的 tmux 服务器（`tmux -L`），会通过 hooks 找到其中的智能体。如果你在 0.23.0 之前的版本执行过 `switchboard mcp install`，请再执行一次；它现在还会传递 `TMUX` 和 `TMUX_PANE`。
+需要 tmux 3.0 或更新版本。tmux 尚不支持：重启后恢复会话、与访客共享以及 `M` 键。如果你使用非默认的 tmux 服务器（`tmux -L`），会通过 hooks 找到其中的智能体。如果你在 0.23.0 之前的版本执行过 `switchboard mcp install`，请再执行一次；它现在还会传递 `TMUX` 和 `TMUX_PANE`。
 
 ### 提示
 

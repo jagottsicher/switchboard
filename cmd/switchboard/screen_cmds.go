@@ -30,8 +30,8 @@ func newListCmd() *cobra.Command {
 	var hostNames []string
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List screen sessions with the status of their agents",
-		Long: "Lists the screen sessions of this machine with the status of their agents. With\n" +
+		Short: "List the sessions with the status of their agents",
+		Long: "Lists the sessions of this machine with the status of their agents. With\n" +
 			"--on, it lists the sessions of configured hosts instead; with --all, those of this\n" +
 			"machine and all configured hosts. Sessions of other hosts are shown as HOST:SESSION.",
 		Args: cobra.NoArgs,

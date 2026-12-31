@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 32d6c3a6227106c01fc9db2f7e595c2d0c3cc514. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -186,27 +186,31 @@ Eine Session von screen und eine Pane von tmux nehmen denselben Platz ein:
 
 - **Was aufgelistet wird.** Alle screen-Sessions und die tmux-Panes, in denen ein Agent läuft.
   Shells und Editoren in anderen Panes bleiben draußen. Erkannt wird eine Pane an den Hooks ihres
-  Agenten oder an ihrem Bildschirm, auch wenn du den Agenten selbst gestartet hast.
+  Agenten oder an ihrem Bildschirm, auch wenn du den Agenten selbst gestartet hast. Endet der Agent,
+  bleibt die Pane als `exited` in der Liste, bis sie geschlossen wird.
 - **Namen.** Eine Pane heißt wie ihr Fenster, wenn du es benannt hast, sonst wie ihr Verzeichnis.
-  Benenne das Fenster um, um den Agenten umzubenennen; Teams ziehen mit, wie bei screen.
-- **Anhängen.** `enter` zeigt die Pane, und `Ctrl-b d` bringt dich zurück. Andere, die dieselbe
-  tmux-Session ansehen, behalten ihr Fenster und dessen Größe. Läuft die Übersicht selbst in diesem
-  tmux, wechselt sie zur Pane, und `Ctrl-b L` führt zurück.
+  Benenne das Fenster um, um den Agenten umzubenennen; Teams ziehen mit, wie bei screen. Von
+  mehreren Agenten in einem Fenster heißt der zweite `NAME-2`.
+- **Anhängen.** `enter` zeigt die Pane, und `Ctrl-b d` bringt dich zurück. Andere, die ein anderes
+  Fenster derselben tmux-Session ansehen, behalten es samt Größe; im selben Fenster teilen sich alle
+  Größe und aktive Pane. Läuft die Übersicht selbst in diesem tmux, wechselt sie zur Pane, und
+  `Ctrl-b L` führt zurück.
 - **Tippen.** switchboard weigert sich, in eine Pane im Kopiermodus zu tippen, wo der Text verloren
   ginge, und solange `synchronize-panes` eingeschaltet ist, wo er jede Pane des Fensters erreichen
   würde.
-- **Neue Sessions** starten in screen, oder in tmux, wo screen nicht installiert ist. Mit
-  `multiplexer = "tmux"` unter `[start]` bevorzugst du tmux, mit `switchboard new --in tmux` nur
-  einmal.
+- **Neue Sessions** starten in screen, oder in tmux, wo screen nicht installiert oder so alt ist wie
+  das von macOS mitgelieferte. Mit `multiplexer = "tmux"` unter `[start]` bevorzugst du tmux, mit
+  `switchboard new --in tmux` nur einmal.
 
 Was du für neue Agenten nimmst, bleibt dir überlassen. Bei screen ist jede Session ein eigener
 Prozess; stürzt eine ab, reißt sie keine andere mit. tmux hält alle in einem Server, ist
 verbreiteter und zeigt mehrere Panes nebeneinander.
 
-Für tmux noch nicht verfügbar: das Wiederherstellen nach einem Neustart, Freigaben für Gäste und die
-Taste `M`. Benutzt du einen anderen tmux-Server als den üblichen (`tmux -L`), werden seine Agenten
-über ihre Hooks gefunden. Wer `switchboard mcp install` vor Version 0.23.0 ausgeführt hat,
-wiederholt es einmal; es gibt jetzt auch `TMUX` und `TMUX_PANE` weiter.
+Nötig ist tmux 3.0 oder neuer. Für tmux noch nicht verfügbar: das Wiederherstellen nach einem
+Neustart, Freigaben für Gäste und die Taste `M`. Benutzt du einen anderen tmux-Server als den
+üblichen (`tmux -L`), werden seine Agenten über ihre Hooks gefunden. Wer `switchboard mcp install`
+vor Version 0.23.0 ausgeführt hat, wiederholt es einmal; es gibt jetzt auch `TMUX` und `TMUX_PANE`
+weiter.
 
 ### Tipps
 

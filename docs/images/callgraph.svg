@@ -3580,7 +3580,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/mux.Own -->
 <g id="node273" class="node">
 <title>github.com/jagottsicher/switchboard/internal/mux.Own</title>
-<g id="a_node273"><a xlink:title="github.com/jagottsicher/switchboard/internal/mux.Own | defined in mux.go:170">
+<g id="a_node273"><a xlink:title="github.com/jagottsicher/switchboard/internal/mux.Own | defined in mux.go:192">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M3205,-60C3205,-60 3175,-60 3175,-60 3169,-60 3163,-54 3163,-48 3163,-48 3163,-36 3163,-36 3163,-30 3169,-24 3175,-24 3175,-24 3205,-24 3205,-24 3211,-24 3217,-30 3217,-36 3217,-36 3217,-48 3217,-48 3217,-54 3211,-60 3205,-60"/>
 <text text-anchor="middle" x="3190" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">Own</text>
 </a>
@@ -4907,7 +4907,7 @@
 <!-- (*github.com/jagottsicher/switchboard/internal/talk.Store).RemindOnce -->
 <g id="node296" class="node">
 <title>(*github.com/jagottsicher/switchboard/internal/talk.Store).RemindOnce</title>
-<g id="a_node296"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).RemindOnce | defined in wake.go:171">
+<g id="a_node296"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).RemindOnce | defined in wake.go:174">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M15893.738,-60C15893.738,-60 15770.262,-60 15770.262,-60 15764.262,-60 15758.262,-54 15758.262,-48 15758.262,-48 15758.262,-36 15758.262,-36 15758.262,-30 15764.262,-24 15770.262,-24 15770.262,-24 15893.738,-24 15893.738,-24 15899.738,-24 15905.738,-30 15905.738,-36 15905.738,-36 15905.738,-48 15905.738,-48 15905.738,-54 15899.738,-60 15893.738,-60"/>
 <text text-anchor="middle" x="15832" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">(*Store).RemindOnce</text>
 </a>
@@ -4925,7 +4925,7 @@
 <!-- (*github.com/jagottsicher/switchboard/internal/talk.Store).Wait -->
 <g id="node300" class="node">
 <title>(*github.com/jagottsicher/switchboard/internal/talk.Store).Wait</title>
-<g id="a_node300"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).Wait | defined in wake.go:32">
+<g id="a_node300"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).Wait | defined in wake.go:34">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M15721.0809,-60C15721.0809,-60 15644.9191,-60 15644.9191,-60 15638.9191,-60 15632.9191,-54 15632.9191,-48 15632.9191,-48 15632.9191,-36 15632.9191,-36 15632.9191,-30 15638.9191,-24 15644.9191,-24 15644.9191,-24 15721.0809,-24 15721.0809,-24 15727.0809,-24 15733.0809,-30 15733.0809,-36 15733.0809,-36 15733.0809,-48 15733.0809,-48 15733.0809,-54 15727.0809,-60 15721.0809,-60"/>
 <text text-anchor="middle" x="15683" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">(*Store).Wait</text>
 </a>
@@ -4943,7 +4943,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/talk.RemindJSON -->
 <g id="node313" class="node">
 <title>github.com/jagottsicher/switchboard/internal/talk.RemindJSON</title>
-<g id="a_node313"><a xlink:title="github.com/jagottsicher/switchboard/internal/talk.RemindJSON | defined in wake.go:183">
+<g id="a_node313"><a xlink:title="github.com/jagottsicher/switchboard/internal/talk.RemindJSON | defined in wake.go:186">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M16020.7731,-60C16020.7731,-60 15943.2269,-60 15943.2269,-60 15937.2269,-60 15931.2269,-54 15931.2269,-48 15931.2269,-48 15931.2269,-36 15931.2269,-36 15931.2269,-30 15937.2269,-24 15943.2269,-24 15943.2269,-24 16020.7731,-24 16020.7731,-24 16026.7731,-24 16032.7731,-30 16032.7731,-36 16032.7731,-36 16032.7731,-48 16032.7731,-48 16032.7731,-54 16026.7731,-60 16020.7731,-60"/>
 <text text-anchor="middle" x="15982" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">RemindJSON</text>
 </a>
@@ -5260,7 +5260,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/screen.List -->
 <g id="node279" class="node">
 <title>github.com/jagottsicher/switchboard/internal/screen.List</title>
-<g id="a_node279"><a xlink:title="github.com/jagottsicher/switchboard/internal/screen.List | defined in screen.go:100">
+<g id="a_node279"><a xlink:title="github.com/jagottsicher/switchboard/internal/screen.List | defined in screen.go:119">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M13547,-292.4C13547,-292.4 13517,-292.4 13517,-292.4 13511,-292.4 13505,-286.4 13505,-280.4 13505,-280.4 13505,-268.4 13505,-268.4 13505,-262.4 13511,-256.4 13517,-256.4 13517,-256.4 13547,-256.4 13547,-256.4 13553,-256.4 13559,-262.4 13559,-268.4 13559,-268.4 13559,-280.4 13559,-280.4 13559,-286.4 13553,-292.4 13547,-292.4"/>
 <text text-anchor="middle" x="13532" y="-270.2" font-family="Verdana" font-size="14.00" fill="#000000">List</text>
 </a>

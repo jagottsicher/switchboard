@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 32d6c3a6227106c01fc9db2f7e595c2d0c3cc514. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -182,27 +182,30 @@ Una sesión de screen y un panel de tmux ocupan el mismo lugar:
 
 - **Qué se lista.** Todas las sesiones de screen y los paneles de tmux en los que se ejecuta un
   agente. Los shells y editores de otros paneles quedan fuera. Un panel se reconoce por los hooks de
-  su agente o por su pantalla, también si iniciaste el agente tú mismo.
+  su agente o por su pantalla, también si iniciaste el agente tú mismo. Cuando el agente termina, el
+  panel sigue en la lista como `exited` hasta que se cierra.
 - **Nombres.** Un panel lleva el nombre que diste a su ventana o, si no, el de su directorio. Cambia
-  el nombre de la ventana para renombrar al agente; los equipos lo siguen, como con screen.
-- **Conectarse.** `enter` muestra el panel y `Ctrl-b d` te devuelve. Quienes miran la misma sesión
-  de tmux conservan su ventana y su tamaño. Si la vista general se ejecuta en ese mismo tmux, cambia
-  al panel, y `Ctrl-b L` vuelve.
+  el nombre de la ventana para renombrar al agente; los equipos lo siguen, como con screen. De
+  varios agentes en una ventana, el segundo se llama `NAME-2`.
+- **Conectarse.** `enter` muestra el panel y `Ctrl-b d` te devuelve. Quienes miran otra ventana de
+  la misma sesión de tmux la conservan con su tamaño; en la misma ventana, todos comparten el tamaño
+  y el panel activo. Si la vista general se ejecuta en ese mismo tmux, cambia al panel, y `Ctrl-b L`
+  vuelve.
 - **Escribir.** switchboard se niega a escribir en un panel en modo copia, donde el texto se
   perdería, y mientras `synchronize-panes` esté activo, donde llegaría a todos los paneles de la
   ventana.
-- **Las sesiones nuevas** se inician en screen, o en tmux donde screen no está instalado. Pon
-  `multiplexer = "tmux"` en `[start]` para preferir tmux, o usa `switchboard new --in tmux` una sola
-  vez.
+- **Las sesiones nuevas** se inician en screen, o en tmux donde screen no está instalado o es tan
+  antiguo como el que trae macOS. Pon `multiplexer = "tmux"` en `[start]` para preferir tmux, o usa
+  `switchboard new --in tmux` una sola vez.
 
 Cuál usar para los agentes nuevos depende de ti. Con screen, cada sesión es un proceso propio, así
 que si una falla no arrastra a las demás; tmux las mantiene todas en un servidor, está más extendido
 y muestra varios paneles uno junto a otro.
 
-Aún no disponible para tmux: restaurar sesiones tras un reinicio, compartir con invitados y la tecla
-`M`. Si usas otro servidor de tmux que no sea el predeterminado (`tmux -L`), sus agentes se
-encuentran mediante sus hooks. Si ejecutaste `switchboard mcp install` antes de la versión 0.23.0,
-repítelo una vez; ahora también pasa `TMUX` y `TMUX_PANE`.
+Se necesita tmux 3.0 o posterior. Aún no disponible para tmux: restaurar sesiones tras un reinicio,
+compartir con invitados y la tecla `M`. Si usas otro servidor de tmux que no sea el predeterminado
+(`tmux -L`), sus agentes se encuentran mediante sus hooks. Si ejecutaste `switchboard mcp install`
+antes de la versión 0.23.0, repítelo una vez; ahora también pasa `TMUX` y `TMUX_PANE`.
 
 ### Consejos
 
