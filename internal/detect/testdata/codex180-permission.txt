@@ -1,0 +1,26 @@
+
+• I’ll run the requested command with escalated permissions so the approval prompt appears.
+
+    ▸ Running touch /tmp/switchboard-demo
+
+
+
+
+
+
+
+
+  Would you like to run the following command?
+
+  Environment: local
+
+  Reason: May I create the requested marker file at /tmp/switchboard-demo?
+
+  $ touch /tmp/switchboard-demo
+
+
+› 1. Yes, proceed (y)
+  2. Yes, and don't ask again for commands that start with `touch /tmp/switchboard-demo` (p)
+  3. No, and tell Codex what to do differently (esc)
+
+  Press enter to confirm or esc to cancel

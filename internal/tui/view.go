@@ -155,14 +155,26 @@ func (m Model) sessionWidth() int {
 	return w
 }
 
-// screenWidth is the width of the SCREEN column, which also names tmux where a session runs in it.
+// maxPlace is the widest the SCREEN column gets for the places of tmux panes; the title of the session
+// view has them in full.
+const maxPlace = 26
+
+// screenWidth is the width of the SCREEN column, which also names the place in tmux where an agent
+// runs. In a narrow window it only names tmux.
 func (m Model) screenWidth() int {
+	w := colScreen
 	for _, s := range m.visible {
-		if s.Backend != "" {
-			return colScreen + len(s.Backend) + 1
-		}
+		w = max(w, min(ansi.StringWidth(m.place(s)), maxPlace))
 	}
-	return colScreen
+	return w
+}
+
+// place is what the SCREEN column says about s.
+func (m Model) place(s sessions.Info) string {
+	if s.Backend != "" && m.width < 110 {
+		s.Where = ""
+	}
+	return s.Place()
 }
 
 func (m Model) sessionLabel(s sessions.Info) string {
@@ -277,7 +289,7 @@ func (m Model) row(s sessions.Info, selected bool, laneCell string, sw, gw, info
 		scr = "multi"
 	}
 	if s.Backend != "" {
-		scr = s.Backend + " " + scr
+		scr = m.place(s)
 	}
 	gitCol := ""
 	if gw > 0 {
@@ -378,7 +390,7 @@ func (m Model) peekView(rows int) string {
 		title += styleDim.Render(m.displayKey(s) + " · messages (m: screen) ")
 	} else if ok {
 		if s.Backend != "" {
-			title += styleDim.Render(m.displayKey(s) + " · " + s.Backend + " ")
+			title += styleDim.Render(m.displayKey(s) + " · " + strings.TrimSpace(s.Backend+" "+s.Where) + " ")
 		} else {
 			title += styleDim.Render(fmt.Sprintf("%s · window %d ", m.displayKey(s), s.Window()))
 		}
@@ -609,7 +621,7 @@ func (m Model) footer() string {
 		keys = append(keys, [2]string{"n/N", "new"})
 	}
 	keys = append(keys, [2]string{"/", "filter"}, [2]string{"a", "agents"})
-	if access >= guests.Send {
+	if access >= guests.Send && s.Backend == "" {
 		keys = append(keys, [2]string{"M", "mouse"})
 	}
 	if ok && m.guest == nil && len(m.teamsOf(s)) > 0 {
@@ -635,7 +647,7 @@ func (m Model) footer() string {
 	help := strings.Join(parts, "  ")
 	switch {
 	case access < guests.Attach:
-	case s.Backend == tmux.Backend && s.Host == "" && os.Getenv("TMUX") != "":
+	case s.Backend == tmux.Backend && s.Host == "" && m.guest == nil && os.Getenv("TMUX") != "":
 		// tmux switches to the pane instead of attaching to it from inside itself.
 		help += styleDim.Render("  (back: tmux shows the key)")
 	case s.Backend == tmux.Backend:

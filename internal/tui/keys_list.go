@@ -94,7 +94,7 @@ func (m *Model) applyView() {
 }
 
 func searchText(s sessions.Info) string {
-	t := s.Key() + " " + string(s.Status) + " " + s.Message
+	t := s.Key() + " " + string(s.Status) + " " + s.Backend + " " + s.Where + " " + s.Message
 	if s.Agent != nil {
 		t += " " + s.Agent.Cwd
 	}

@@ -412,3 +412,26 @@ func TestRemovedGuestWithoutOverviewIsDisconnected(t *testing.T) {
 		return strings.Contains(f.log(t), "revoked anna you are no longer a guest here")
 	})
 }
+
+type brokenWriter struct{}
+
+func (brokenWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
+
+// What the overview writes is read on after the guest's connection broke off.
+func TestForwardReadsOnWithoutAGuest(t *testing.T) {
+	r, w := io.Pipe()
+	go forward(brokenWriter{}, r)
+	written := make(chan struct{})
+	go func() {
+		for range 3 {
+			w.Write([]byte("output"))
+		}
+		close(written)
+	}()
+	select {
+	case <-written:
+	case <-time.After(5 * time.Second):
+		t.Fatal("writing blocks")
+	}
+	w.Close()
+}

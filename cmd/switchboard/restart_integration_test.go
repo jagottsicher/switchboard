@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const fakeConversation = "11111111-2222-4333-8444-555555555555"
@@ -23,11 +24,21 @@ func restartable(t *testing.T) (sb func(args ...string) (string, error), agent s
 	}
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "bin")
-	for name, pkg := range map[string]string{"switchboard": ".", "claude": "./testdata/fakeagent"} {
-		if out, err := exec.Command("go", "build", "-o", filepath.Join(bin, name), pkg).CombinedOutput(); err != nil {
-			t.Fatalf("building %s: %v %s", name, err, out)
-		}
+	if built := os.Getenv("SB_TEST_BIN"); built != "" { // on a machine without Go
+		bin = built
+	} else {
+		buildInto(t, bin)
 	}
+
+	t.Cleanup(func() {
+		// Agents that were told to end still report it, into directories that are removed next.
+		for range 30 {
+			if out, _ := exec.Command("pgrep", "-f", bin).Output(); len(out) == 0 {
+				return
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+	})
 	t.Setenv("SHELL", "/bin/sh")
 	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(dir, "agent"))
 	logFile := filepath.Join(dir, "log")
@@ -41,6 +52,16 @@ func restartable(t *testing.T) (sb func(args ...string) (string, error), agent s
 		return strings.Split(strings.TrimSpace(string(data)), "\n")
 	}
 	return sb, filepath.Join(bin, "claude"), log
+}
+
+// buildInto builds switchboard and the fake agent into the directory bin.
+func buildInto(t *testing.T, bin string) {
+	t.Helper()
+	for name, pkg := range map[string]string{"switchboard": ".", "claude": "./testdata/fakeagent"} {
+		if out, err := exec.Command("go", "build", "-o", filepath.Join(bin, name), pkg).CombinedOutput(); err != nil {
+			t.Fatalf("building %s: %v %s", name, err, out)
+		}
+	}
 }
 
 func TestRestartInTmux(t *testing.T) {

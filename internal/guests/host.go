@@ -13,9 +13,11 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Errors of a guest's requests.
@@ -42,7 +44,8 @@ type Host struct {
 	Term string
 
 	mu        sync.Mutex
-	listed    []sessions.Info // shared sessions, as last listed
+	backends  map[string]string // what each session ever listed runs in, see Access
+	listed    []sessions.Info   // shared sessions, as last listed
 	listedAt  time.Time
 	attachID  string // the session the guest is attached to, if any
 	attachPID int    // the screen -x of that attach, once started
@@ -96,7 +99,23 @@ func (h *Host) Access(id string) Access {
 	if err != nil {
 		return None
 	}
-	return f.Access(h.guest, id)
+	look := func() (backend string, known, listed bool) {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		backend, known = h.backends[id]
+		return backend, known, h.backends != nil
+	}
+	backend, known, listed := look()
+	if !known && !listed {
+		_, _ = h.List()
+		backend, known, _ = look()
+	}
+	if !known {
+		// It may have ended, and only its chat is left. A share for screen alone says nothing about
+		// what ran in tmux, so without knowing, both must be shared.
+		return min(f.Access(h.guest, id, ""), f.Access(h.guest, id, tmux.Backend))
+	}
+	return f.Access(h.guest, id, backend)
 }
 
 // listTTL is how long the list of shared sessions is used to check requests before it is read
@@ -114,13 +133,16 @@ func (h *Host) List() (sessions.Listing, error) {
 	if err != nil {
 		return sessions.Listing{}, err
 	}
+	h.mu.Lock()
+	if h.backends == nil {
+		h.backends = map[string]string{}
+	}
+	for _, s := range list.Sessions {
+		h.backends[s.ID] = s.Backend
+	}
+	h.mu.Unlock()
 	var shared []sessions.Info
 	for _, s := range list.Sessions {
-		if s.Backend != "" {
-			// Shares were made for screen sessions: a pattern must not cover panes of tmux just
-			// because switchboard learned to list them.
-			continue
-		}
 		if h.Access(s.ID) >= View {
 			// Guests see the branch and the counts, not which files changed or where the
 			// repository lives.
@@ -129,6 +151,7 @@ func (h *Host) List() (sessions.Listing, error) {
 				s.Git = &g
 			}
 			s.Reach = nil // about messages between agents
+			s.Where = ""  // names the owner's tmux session
 			// "Woken by ..." names another session, which may not be shared with this guest
 			// at all; whether it is or not, a guest does not need to know who runs it.
 			if strings.HasPrefix(s.Message, sessions.WokenByPrefix) {
@@ -320,7 +343,7 @@ func (h *Host) History(id string) ([]state.Event, error) {
 // usually takes about 100 ms; when somebody is attached, the guest waits this long for nothing.
 const previewWait = 400 * time.Millisecond
 
-// AttachCmd returns screen -x for the session on the guest's terminal, in a process group of its
+// AttachCmd returns screen -x, or for an agent in tmux a view of its pane alone (see tmux.View), on the guest's terminal, in a process group of its
 // own. The terminal is deliberately not its controlling terminal: on macOS and the BSDs, the
 // end of a session leader takes its controlling terminal away from every process, and the
 // guest's overview must go on using it after the detach. Resized tells screen about a new window
@@ -328,19 +351,32 @@ const previewWait = 400 * time.Millisecond
 // attached, which is what a plain screen -x does. When attaching is not allowed, the command
 // fails to start with the reason.
 func (h *Host) AttachCmd(id string) *exec.Cmd {
-	if _, err := h.session(id, Attach); err != nil {
+	s, err := h.session(id, Attach)
+	if err != nil {
 		return &exec.Cmd{Path: "screen", Err: err}
 	}
 	if h.TTY == nil {
 		return &exec.Cmd{Path: "screen", Err: errors.New("attaching needs a terminal")}
 	}
 	args := screen.AttachArgs(id)
+	if s.Backend != "" {
+		if args, err = mux.ViewArgs(id); err != nil {
+			return &exec.Cmd{Path: s.Backend, Err: err}
+		}
+		self, err := Executable()
+		if err != nil {
+			return &exec.Cmd{Path: s.Backend, Err: err}
+		}
+		args = append([]string{self}, args...)
+	}
 	path, err := exec.LookPath(args[0])
 	if err != nil {
 		return &exec.Cmd{Path: args[0], Err: screen.ErrNotInstalled}
 	}
-	// A preview being read is not somebody else.
-	screen.WaitDetached(id, previewWait)
+	if s.Backend == "" {
+		// A preview being read is not somebody else.
+		screen.WaitDetached(id, previewWait)
+	}
 	cmd := exec.Command(path, args[1:]...)
 	cmd.Env = attachEnv(h.Term)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = h.TTY, h.TTY, h.TTY
@@ -367,7 +403,7 @@ func (h *Host) Started(p *os.Process) {
 func attachEnv(term string) []string {
 	var env []string
 	for _, e := range screen.AttachEnv() {
-		if len(e) >= 5 && e[:5] == "TERM=" {
+		if strings.HasPrefix(e, "TERM=") || strings.HasPrefix(e, "TMUX=") || strings.HasPrefix(e, "TMUX_PANE=") {
 			continue
 		}
 		env = append(env, e)
@@ -390,6 +426,9 @@ func (h *Host) Detached(id string) {
 		h.record(EventDetach, SessionName(id), "")
 	}
 }
+
+// Executable is this program, which also shows an agent in tmux to a guest. Swappable for tests.
+var Executable = os.Executable
 
 // Enforce applies changes of guests.toml to a connected guest. It ends a running attach whose
 // share no longer allows attaching, and returns an error when the guest must be disconnected.

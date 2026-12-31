@@ -57,11 +57,18 @@ func codex(lines []string) (Result, bool) {
 		}
 		return Result{}, false
 	}
+	// Since version 0.180, a line with hints stands below the footer, and rules around the input.
+	foot := len(tail) - 1
 	if !codexFooter.MatchString(last) {
-		return Result{}, false
+		if foot--; !strings.HasPrefix(last, "  ") || !codexFooter.MatchString(tail[foot]) {
+			return Result{}, false
+		}
 	}
 	// A draft may take several lines; those after the first are indented.
-	for i := len(tail) - 2; i >= 0 && i >= len(tail)-8; i-- {
+	for i := foot - 1; i >= 0 && i >= foot-8; i-- {
+		if isRule(tail[i]) {
+			continue
+		}
 		m := codexInput.FindStringSubmatch(tail[i])
 		if m == nil {
 			if !strings.HasPrefix(tail[i], "  ") {
@@ -69,7 +76,11 @@ func codex(lines []string) (Result, bool) {
 			}
 			continue
 		}
-		if slices.ContainsFunc(tail[max(i-4, 0):i], codexBusy.MatchString) {
+		above := tail[:i]
+		if i > 0 && isRule(tail[i-1]) {
+			above = tail[:i-1]
+		}
+		if slices.ContainsFunc(above[max(len(above)-4, 0):], codexBusy.MatchString) {
 			return Result{Agent: codexName, Status: state.StatusWorking}, true
 		}
 		draft := strings.TrimSpace(m[1])
@@ -79,6 +90,13 @@ func codex(lines []string) (Result, bool) {
 		return Result{Agent: codexName, Status: state.StatusIdle, Draft: draft}, true
 	}
 	return Result{}, false
+}
+
+// isRule reports whether l is a horizontal line. A hardcopy of screen 4.09 has one other character in
+// its place, over the whole width.
+func isRule(l string) bool {
+	r := []rune(strings.TrimSpace(l))
+	return len(r) >= 20 && !strings.HasPrefix(l, " ") && strings.Count(string(r), string(r[0])) == len(r)
 }
 
 // codexDialog reads the question and the choices of a dialog. The command that Codex asks for

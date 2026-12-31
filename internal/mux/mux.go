@@ -5,6 +5,7 @@ package mux
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"strconv"
@@ -53,8 +54,11 @@ func List() ([]screen.Session, error) {
 	for _, s := range list {
 		screens.Store(s.ID, true)
 	}
-	panes, err := tmux.List()
-	return append(list, panes...), err
+	found, err := tmux.List()
+	for _, p := range found {
+		panes.Store(strconv.Itoa(p.PID), true)
+	}
+	return append(list, found...), err
 }
 
 // Discover finds the agents that run in tmux and have not reported themselves, by their screens.
@@ -63,12 +67,27 @@ func Discover() {
 	tmux.Discover(func(lines []string) bool { _, ok := detect.Detect(lines); return ok })
 }
 
-// pane returns the pane of tmux that session id is, if it is one.
-func pane(id string) (tmux.Pane, bool) {
+// panes holds the PIDs of the panes that tmux listed in this process: one that is gone must not be
+// taken for a session of screen.
+var panes sync.Map
+
+// pane returns the pane of tmux that session id is, or nil if it is one of screen.
+func pane(id string) (*tmux.Pane, error) {
 	if _, ok := screens.Load(id); ok {
-		return tmux.Pane{}, false
+		return nil, nil
 	}
-	return tmux.Find(id)
+	p, ok, err := tmux.Find(id)
+	if ok {
+		return &p, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	pid, _, _ := strings.Cut(id, ".")
+	if _, ok := panes.Load(pid); ok {
+		return nil, fmt.Errorf("the tmux pane of %s has closed", id)
+	}
+	return nil, nil
 }
 
 // Find lists the sessions and resolves query.
@@ -87,7 +106,9 @@ func Find(query string) (screen.Session, error) {
 // Visible reads the visible lines of a session. For a pane of tmux, window means nothing here and
 // in all other calls.
 func Visible(id string, window int) ([]string, error) {
-	if p, ok := pane(id); ok {
+	if p, err := pane(id); err != nil {
+		return nil, err
+	} else if p != nil {
 		return p.Visible()
 	}
 	return screen.Visible(id, window)
@@ -95,7 +116,9 @@ func Visible(id string, window int) ([]string, error) {
 
 // Hardcopy is Visible with the scrollback.
 func Hardcopy(id string, window int) ([]string, error) {
-	if p, ok := pane(id); ok {
+	if p, err := pane(id); err != nil {
+		return nil, err
+	} else if p != nil {
 		return p.Hardcopy()
 	}
 	return screen.Hardcopy(id, window)
@@ -103,7 +126,9 @@ func Hardcopy(id string, window int) ([]string, error) {
 
 // Snapshot is Visible with the colors.
 func Snapshot(id string, window int) ([]string, error) {
-	if p, ok := pane(id); ok {
+	if p, err := pane(id); err != nil {
+		return nil, err
+	} else if p != nil {
 		return p.Snapshot()
 	}
 	return screen.Snapshot(id, window)
@@ -111,12 +136,14 @@ func Snapshot(id string, window int) ([]string, error) {
 
 // Stuff types text into a session and presses Enter if enter is set, see screen.Stuff.
 func Stuff(id string, window int, text string, enter bool) error {
-	if _, ok := pane(id); ok {
+	if p, err := pane(id); err != nil {
+		return fmt.Errorf("nothing was typed: %w", err)
+	} else if p != nil {
 		defer screen.LockSend(id)()
 		// Looked up again: the pane may have changed while another sender typed.
-		p, ok := pane(id)
+		p, ok, err := tmux.Find(id)
 		if !ok {
-			return errors.New("the pane has closed; nothing was typed")
+			return errors.Join(errors.New("the pane has closed; nothing was typed"), err)
 		}
 		return p.Type(text, enter, screen.EnterPause)
 	}
@@ -125,16 +152,19 @@ func Stuff(id string, window int, text string, enter bool) error {
 
 // Free returns why nothing can be typed into a session now, or nil.
 func Free(id string) error {
-	if p, ok := pane(id); ok {
-		return p.Free()
+	p, err := pane(id)
+	if p == nil {
+		return err
 	}
-	return nil
+	return p.Free()
 }
 
 // ToggleMouse switches the mouse tracking of a session, see screen.ToggleMouse. tmux passes mouse
 // reports on whole, and has its own switch for them.
 func ToggleMouse(id string, window int) (bool, error) {
-	if _, ok := pane(id); ok {
+	if p, err := pane(id); err != nil {
+		return false, err
+	} else if p != nil {
 		return false, errors.New("in tmux, use its option mouse instead (set -g mouse on or off)")
 	}
 	return screen.ToggleMouse(id, window)
@@ -142,15 +172,19 @@ func ToggleMouse(id string, window int) (bool, error) {
 
 // Resize gives the window of a screen session a size. Panes of tmux get theirs when they start.
 func Resize(id string, window, cols, rows int) error {
-	if _, ok := pane(id); ok {
-		return nil
+	if p, err := pane(id); p != nil || err != nil {
+		return err
 	}
 	return screen.Resize(id, window, cols, rows)
 }
 
 // AttachCmd returns the command that attaches the terminal of the caller to a session.
 func AttachCmd(id string) *exec.Cmd {
-	if p, ok := pane(id); ok {
+	p, err := pane(id)
+	if err != nil {
+		return &exec.Cmd{Path: "tmux", Err: err}
+	}
+	if p != nil {
 		args := p.AttachArgs()
 		cmd := exec.Command(args[0], args[1:]...)
 		cmd.Env = without(os.Environ(), "STY") // the agent's own business is none of the client's
@@ -176,8 +210,8 @@ func without(env []string, name string) []string {
 	return out
 }
 
-// New starts command in a new detached session, in tmux if inTmux is set.
-func New(inTmux bool, name, dir string, command []string, cols, rows int) (screen.Session, error) {
+// New starts command in a new detached session, in tmux at the place at if inTmux is set.
+func New(inTmux bool, name string, at tmux.Place, dir string, command []string, cols, rows int) (screen.Session, error) {
 	// screen.New looks among its own.
 	others, _ := tmux.List()
 	if inTmux {
@@ -191,18 +225,29 @@ func New(inTmux bool, name, dir string, command []string, cols, rows int) (scree
 		}
 	}
 	if inTmux {
-		return tmux.New(name, dir, command, cols, rows)
+		return tmux.New(name, at, dir, command, cols, rows)
 	}
 	return screen.New(name, dir, command)
 }
 
-// UseTmux decides where a new session starts: setting is "screen", "tmux" or "" for screen where a
-// usable one is installed and tmux elsewhere. The screen that macOS brings along is from 2006.
+// UseTmux decides where a new session starts: setting is "screen", "tmux" or "" for the one this
+// process runs in itself, and outside of both for screen where a usable one is installed and tmux
+// elsewhere. The screen that macOS brings along is from 2006.
 func UseTmux(setting string) bool {
 	if setting != "" {
 		return setting == tmux.Backend
 	}
-	return tmux.Installed() && !screen.Usable()
+	return tmux.Installed() && (inTmux(os.Getenv) || !screen.Usable())
+}
+
+// inTmux reports whether the environment is that of a process in tmux, and not in a screen in it.
+func inTmux(getenv func(string) string) bool {
+	socket, _, _ := strings.Cut(getenv("TMUX"), ",")
+	if socket == "" {
+		return false
+	}
+	sty := getenv("STY")
+	return sty == "" || closer(sty, socket, getenv("TMUX_PANE")) == tmux.Backend
 }
 
 // Own returns the ID of the session a process with the given environment runs in, or "". Of the
@@ -231,6 +276,15 @@ func own(getenv func(string) string, claim bool) string {
 	if sty == "" {
 		return tmux.Own(socket, id, claim)
 	}
+	if closer(sty, socket, id) == tmux.Backend {
+		return tmux.Own(socket, id, claim)
+	}
+	return sty
+}
+
+// closer returns which of the two this process runs in directly, "tmux" for the pane id of the server
+// at socket or "" for the screen session sty, when one of them runs in the other.
+func closer(sty, socket, id string) string {
 	panePID := tmux.PID(socket, id)
 	screenPID, _, _ := strings.Cut(sty, ".")
 	pid := os.Getppid()
@@ -240,13 +294,13 @@ func own(getenv func(string) string, claim bool) string {
 		}
 		switch strconv.Itoa(pid) {
 		case screenPID:
-			return sty
+			return ""
 		case panePID:
-			return tmux.Own(socket, id, claim)
+			return tmux.Backend
 		}
 		pid = parent(pid)
 	}
-	return sty
+	return ""
 }
 
 // parent returns the parent of process pid, or 0. Swappable for tests.
@@ -262,4 +316,24 @@ var parent = func(pid int) int {
 	out, _ := cmd.Output()
 	n, _ := strconv.Atoi(strings.TrimSpace(string(out)))
 	return n
+}
+
+// ViewArgs returns the arguments with which switchboard shows the pane id to a guest, see tmux.View.
+func ViewArgs(id string) ([]string, error) {
+	p, err := pane(id)
+	if err != nil {
+		return nil, err
+	}
+	if p == nil {
+		return nil, fmt.Errorf("%s does not run in tmux", id)
+	}
+	return p.ViewArgs(), nil
+}
+
+// BackendOf returns what the session id runs in: "tmux", or "" for screen and for one that is gone.
+func BackendOf(id string) string {
+	if p, _ := pane(id); p != nil {
+		return tmux.Backend
+	}
+	return ""
 }

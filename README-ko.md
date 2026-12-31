@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 72045a2ac0ec0b4657360cd073f26938f72c464e. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -161,7 +161,7 @@ screen 세션과 tmux pane은 같은 역할을 합니다.
 - **이름.** pane의 이름은 창에 붙인 이름이고, 없으면 디렉터리 이름입니다. 창 이름을 바꾸면 에이전트 이름이 바뀌고, screen처럼 팀도 따라갑니다. 한 창에
   에이전트가 여럿이면 두 번째는 `NAME-2`라는 이름을 갖습니다.
 - **연결.** `enter`는 pane을 보여 주고 `Ctrl-b d`로 돌아옵니다. 같은 tmux 세션의 다른 창을 보는 사람에게는 영향이 없으며, 같은 창에서는 크기와 활성
-  pane을 모두가 공유합니다. 개요 자체가 그 tmux에서 실행 중이면 해당 pane으로 전환하며, `Ctrl-b L`로 돌아갑니다.
+  pane을 모두가 공유합니다. 개요 자체가 그 tmux에서 실행 중이면 해당 pane으로 전환하며, 돌아가는 키는 tmux가 표시합니다.
 - **입력.** 복사 모드의 pane에서는 글이 사라지고, `synchronize-panes`가 켜져 있으면 창의 모든 pane에 전달되므로, switchboard는 이런 경우
   입력을 거부합니다.
 - **새 세션**은 screen에서 시작하고, screen이 없거나 macOS에 포함된 것처럼 오래된 곳에서는 tmux에서 시작합니다. tmux를 우선하려면 `[start]`
@@ -170,9 +170,16 @@ screen 세션과 tmux pane은 같은 역할을 합니다.
 새 에이전트에 무엇을 쓸지는 여러분의 선택입니다. screen에서는 세션마다 별도의 프로세스라서 하나가 죽어도 다른 세션에 영향을 주지 않습니다. tmux는 모두를 한 서버에
 두며, 더 널리 쓰이고 여러 pane을 나란히 보여 줍니다.
 
-tmux 3.0 이상이 필요합니다. tmux에서 아직 지원하지 않는 것: 재시작 후 세션 복원, 게스트와의 공유, `M` 키. 기본이 아닌 tmux 서버(`tmux -L`)를 쓰면
-그 에이전트는 훅을 통해 찾습니다. 0.23.0 이전 버전에서 `switchboard mcp install`을 실행했다면 한 번 더 실행하세요. 이제 `TMUX`와
-`TMUX_PANE`도 전달합니다.
+tmux 3.2 이상을 권장합니다. 3.0도 동작하지만 모두의 화면이 가장 작은 터미널의 크기가 됩니다. 목록에는
+`tmux work:2.1`처럼 에이전트가 tmux의 어디에 있는지 표시되며, pane을 옮겨도 따라갑니다. 이름과 팀은 그대로
+유지됩니다. tmux 서버가 혼자 또는 컴퓨터와 함께 종료되면 그 에이전트들을 screen 세션처럼 각자의 이전 tmux
+세션에 [복원](#재시작-후-복원)할 수 있습니다. tmux의 에이전트에 연결한 게스트는 그 pane만 볼 수 있고 다른 창은 볼
+수 없습니다. 0.25.0 이전 버전에서 만든 공유는 다시 공유할 때까지 screen에만 적용됩니다. 마우스는 tmux의 자체
+설정 `set -g mouse on` 또는 `off`로 다루므로 `M` 키는 screen 전용입니다. tmux 안에서 시작한 switchboard는 새
+에이전트도 tmux에서 시작합니다.
+
+기본이 아닌 tmux 서버(`tmux -L`)를 쓰면 그 에이전트는 훅을 통해 찾습니다. 0.23.0 이전 버전에서
+`switchboard mcp install`을 실행했다면 한 번 더 실행하세요. 이제 `TMUX`와 `TMUX_PANE`도 전달합니다.
 
 ### 팁
 
@@ -1347,7 +1354,7 @@ Anna에게 알려 주어 비교하게 하세요.
 |---|---|
 | `view` | 개요 화면에서 세션과 그 화면, 이력을 봅니다 |
 | `send` | 추가로 텍스트를 보내고 대화 상자에 응답합니다 |
-| `attach` | 추가로 `screen -x`로 attach하고 `Ctrl-a d`로 detach합니다 |
+| `attach` | 추가로 연결하고 `Ctrl-a d`로, tmux에서는 `Ctrl-b d`로 분리합니다 |
 
 게스트의 개요 화면은 공유가 허용하는 키만 제공하며, 서버가 모든 요청을 다시 확인하므로 게스트가 다른 방법으로 더
 많은 일을 할 수는 없습니다. 게스트는 이 머신의 세션만 볼 수 있으며, 여러분의 다른 호스트 세션은 볼 수 없고,

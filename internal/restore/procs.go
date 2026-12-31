@@ -147,7 +147,7 @@ func entryFor(i sessions.Info, procs []proc, scan bool) Entry {
 	if !scan {
 		return e
 	}
-	wins := children(procs, screenPID(i.ID))
+	wins := windows(procs, i.ID, i.Backend != "")
 	e.Windows = len(wins)
 	if len(wins) == 0 {
 		return e
@@ -169,6 +169,10 @@ func entryFor(i sessions.Info, procs []proc, scan bool) Entry {
 		e.Unquoted = !exact
 		e.PID = c.PID
 		e.Dir = cwd(c.PID)
+		if i.IsAgent() {
+			e.AgentSession = conversationOf(procs, c)
+			e.Path = Getenv(environ(c.PID), "PATH")
+		}
 	}
 	if e.Dir == "" {
 		e.Dir = cwd(main.PID)

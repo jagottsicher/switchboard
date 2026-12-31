@@ -672,7 +672,7 @@ func TestScreenshots(t *testing.T) {
 		path := filepath.Join(dir, "guests.toml")
 		if err := guests.Save(path, &guests.File{
 			Guests: []guests.Guest{{Name: "anna", Keys: []string{strings.TrimSpace(string(ssh.MarshalAuthorizedKey(key)))}}},
-			Shares: []guests.Share{{Session: "payments-api", Guest: "anna", Allow: "send"}},
+			Shares: []guests.Share{{Session: "payments-api", Guest: "anna", Allow: "send", Tmux: true}},
 		}); err != nil {
 			t.Fatal(err)
 		}

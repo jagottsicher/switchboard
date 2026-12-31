@@ -77,7 +77,7 @@ func Inspect(id string, inTmux bool, window int) (Running, error) {
 		words := strings.Fields(agent.Args)
 		r.Program = program(words[agentIndex(words)])
 		r.Env = environ(c.PID)
-		if n, err := strconv.Atoi(getenv(environ(agent.PID), "WINDOW")); err == nil && !inTmux {
+		if n, err := strconv.Atoi(Getenv(environ(agent.PID), "WINDOW")); err == nil && !inTmux {
 			r.Window = n
 		}
 		r.Conversation = conversation(procs, agent, r.Program)
@@ -239,7 +239,8 @@ func environ(pid int) []string {
 	return strings.FieldsFunc(string(data), func(r rune) bool { return r == 0 })
 }
 
-func getenv(env []string, name string) string {
+// Getenv returns the value of name in env, or "".
+func Getenv(env []string, name string) string {
 	for _, e := range env {
 		if v, ok := strings.CutPrefix(e, name+"="); ok {
 			return v
@@ -287,7 +288,7 @@ func conversation(procs []proc, agent proc, name string) string {
 
 // claudeDir returns the directory in which the Claude Code agent keeps its files, or "".
 func claudeDir(agent proc) string {
-	if dir := getenv(environ(agent.PID), "CLAUDE_CONFIG_DIR"); dir != "" {
+	if dir := Getenv(environ(agent.PID), "CLAUDE_CONFIG_DIR"); dir != "" {
 		return dir
 	}
 	home, err := os.UserHomeDir()
@@ -295,6 +296,25 @@ func claudeDir(agent proc) string {
 		return ""
 	}
 	return filepath.Join(home, ".claude")
+}
+
+// conversationOf returns the conversation of the agent that p is or runs, or "". The hooks tell it as
+// well, but not every agent has them; without it, agents in one directory would all continue the
+// latest conversation there.
+func conversationOf(procs []proc, p proc) string {
+	agent, ok := agentBelow(procs, p)
+	if !ok {
+		return ""
+	}
+	words := strings.Fields(agent.Args)
+	name := program(words[agentIndex(words)])
+	id := conversation(procs, agent, name)
+	if name == "claude" && id != "" {
+		if id, _ = continued(claudeDir(agent), id); unused(agent, id) {
+			return ""
+		}
+	}
+	return id
 }
 
 // continued follows a conversation that the user sent to the background, where it goes on under an
@@ -312,6 +332,51 @@ func continued(dir, id string) (now, job string) {
 		}
 	}
 	return id, ""
+}
+
+// latest returns the conversation in which e goes on: the one it was seen in, or the one that this
+// became in the background.
+func latest(e Entry) string {
+	f, ok := splitWords(e.Command)
+	i := -1
+	if ok {
+		i = agentIndex(f)
+	}
+	if i < 0 {
+		return e.AgentSession
+	}
+	id := e.AgentSession
+	if id == "" {
+		// Nothing newer is known than the conversation it was started in. The latest one of its
+		// directory may be that of another agent.
+		id = named(f[i:])
+	}
+	if id == "" || program(f[i]) != "claude" {
+		return id
+	}
+	dir := os.Getenv("CLAUDE_CONFIG_DIR")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return id
+		}
+		dir = filepath.Join(home, ".claude")
+	}
+	id, _ = continued(dir, id)
+	return id
+}
+
+// named returns the conversation that the command line f of an agent resumes by its ID, or "".
+func named(f []string) string {
+	for k, w := range f {
+		if v, ok := strings.CutPrefix(w, "--resume="); ok && isUUID(v) {
+			return v
+		}
+		if k > 0 && isUUID(w) && (f[k-1] == "--resume" || f[k-1] == "-r" || (f[k-1] == "resume" && k == 2)) {
+			return w
+		}
+	}
+	return ""
 }
 
 // continuedIn returns the conversation in which id goes on, or "" if it does not, or if something
@@ -470,7 +535,7 @@ func (r Relaunch) Program(env []string) (string, error) {
 		}
 		return "", fmt.Errorf("%s is gone", name)
 	}
-	for _, dir := range filepath.SplitList(getenv(env, "PATH")) {
+	for _, dir := range filepath.SplitList(Getenv(env, "PATH")) {
 		if path := filepath.Join(dir, name); filepath.IsAbs(dir) && executable(path) {
 			return path, nil
 		}

@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -43,12 +44,21 @@ type Entry struct {
 	// Agent marks a session that runs an agent; AgentSession is the agent's own session ID.
 	Agent        bool   `json:"agent,omitempty"`
 	AgentSession string `json:"agent_session,omitempty"`
+	// Path is the $PATH of the agent, with which its program was found.
+	Path string `json:"path,omitempty"`
 	// Windows is the number of windows of the session. Only the main window is restored.
 	Windows int `json:"windows,omitempty"`
 	// PID is the process of Command, where the processes could be read.
 	PID int `json:"pid,omitempty"`
 	// Seen is when the session was last seen running.
 	Seen time.Time `json:"seen"`
+	// Tmux tells that it ran in a pane of tmux, in the session named Group of the server at Socket,
+	// which Server identifies. Ended tells that the user ended the agent.
+	Tmux   bool   `json:"tmux,omitempty"`
+	Group  string `json:"group,omitempty"`
+	Socket string `json:"socket,omitempty"`
+	Server string `json:"server,omitempty"`
+	Ended  bool   `json:"ended,omitempty"`
 }
 
 // file is the content of the restore file.
@@ -72,12 +82,34 @@ var (
 // directory that changed.
 var rescan = time.Minute
 
+// rescanNew is rescan while the conversation of an agent is not known.
+var rescanNew = 10 * time.Second
+
+// endGrace is how long after the end of an agent its tmux server must still run for that end to count
+// as one of the agent alone.
+const endGrace = 10 * time.Second
+
+// endedByUser are the messages of the hooks for an end that the user asked for.
+var endedByUser = []string{"Session ended: prompt_input_exit", "Session ended: logout"}
+
 // path returns the restore file of this machine in dir. It carries the name of the machine, so
 // that machines that share their home directory keep their own.
-func path(dir string) string { return filepath.Join(dir, "restore-"+fileHost()+".json") }
+func path(dir string, k kind) string {
+	return filepath.Join(dir, "restore-"+string(k)+fileHost()+".json")
+}
+
+// kind tells the two files of a machine apart: one for the sessions of screen, which end when the
+// machine restarts, and one for the agents in tmux, which also end with their server. Versions
+// before 0.25.0 know only the first and start all in it with screen.
+type kind string
+
+const (
+	inScreen kind = ""
+	inTmux   kind = "tmux-"
+)
 
 // Path returns the restore file of this machine in the state directory dir.
-func Path(dir string) string { return path(dir) }
+func Path(dir string) string { return path(dir, inScreen) }
 
 func fileHost() string {
 	h := strings.Map(func(r rune) rune {
@@ -95,9 +127,11 @@ func fileHost() string {
 // Dirs returns the working directory of each live session by its screen ID, as last observed.
 func Dirs(dir string) map[string]string {
 	out := map[string]string{}
-	for _, e := range read(dir).Live {
-		if e.Dir != "" {
-			out[e.ID] = e.Dir
+	for _, k := range []kind{inScreen, inTmux} {
+		for _, e := range read(dir, k).Live {
+			if e.Dir != "" {
+				out[e.ID] = e.Dir
+			}
 		}
 	}
 	return out
@@ -105,9 +139,9 @@ func Dirs(dir string) map[string]string {
 
 // read returns the content of the restore file without taking its lock, for a decision that
 // update makes again under the lock.
-func read(dir string) file {
+func read(dir string, k kind) file {
 	var f file
-	if data, err := os.ReadFile(path(dir)); err == nil {
+	if data, err := os.ReadFile(path(dir, k)); err == nil {
 		_ = json.Unmarshal(data, &f)
 	}
 	return f
@@ -116,14 +150,14 @@ func read(dir string) file {
 // update reads the file in dir under its lock, lets fn change it, and writes it back if it
 // changed. Before fn, it applies a restart of the machine: when the boot differs from the one
 // the live sessions belong to, they become pending.
-func update(dir string, fn func(f *file)) (file, error) {
-	unlock, err := state.LockFile(strings.TrimSuffix(path(dir), ".json") + ".lock")
+func update(dir string, k kind, fn func(f *file)) (file, error) {
+	unlock, err := state.LockFile(strings.TrimSuffix(path(dir, k), ".json") + ".lock")
 	if err != nil {
 		return file{}, err
 	}
 	defer unlock()
 	var f file
-	data, err := os.ReadFile(path(dir))
+	data, err := os.ReadFile(path(dir, k))
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 	case err != nil:
@@ -133,7 +167,9 @@ func update(dir string, fn func(f *file)) (file, error) {
 		_ = json.Unmarshal(data, &f)
 	}
 	before, _ := json.Marshal(f)
-	if boot := currentBoot(); boot != "" && boot != f.Boot {
+	if k == inTmux {
+		afterServer(&f)
+	} else if boot := currentBoot(); boot != "" && boot != f.Boot {
 		if f.Boot != "" {
 			f.Pending = merge(f.Pending, f.Live)
 		}
@@ -151,7 +187,36 @@ func update(dir string, fn func(f *file)) (file, error) {
 	if err != nil {
 		return f, err
 	}
-	return f, state.WriteAtomic(path(dir), append(out, '\n'))
+	return f, state.WriteAtomic(path(dir, k), append(out, '\n'))
+}
+
+// serverStart identifies a running tmux server. Swappable for tests.
+var serverStart = func(pid int) string {
+	if start := state.ProcessStart(pid); start != "" {
+		return strconv.Itoa(pid) + "/" + start
+	}
+	return ""
+}
+
+// afterServer makes the live agents pending whose tmux server is gone, whether the machine
+// restarted or only the server ended. That an agent is missing from a listing says nothing: its
+// pane may have been closed on purpose, or tmux may not have answered. Nor does one count that ended
+// by itself: with the last one, tmux ends as well.
+func afterServer(f *file) {
+	runs := map[string]bool{}
+	f.Live = slices.DeleteFunc(f.Live, func(e Entry) bool {
+		ok, known := runs[e.Server]
+		if !known {
+			pid, _, _ := strings.Cut(e.Server, "/")
+			n, _ := strconv.Atoi(pid)
+			ok = n > 0 && serverStart(n) == e.Server
+			runs[e.Server] = ok
+		}
+		if !ok && !e.Ended {
+			f.Pending = merge(f.Pending, []Entry{e})
+		}
+		return !ok
+	})
 }
 
 // merge adds the entries of newer to older; an entry of newer replaces one of the same name.
@@ -181,17 +246,33 @@ func dropRunning(f *file, running []screen.Session) {
 // otherwise at most every minute; in between, it only takes over what the agents reported. The
 // processes are read before the file is locked, so that the hooks of agents, which update the
 // file too, never wait for ps or lsof.
-func Observe(dir string, infos []sessions.Info) error {
+func Observe(dir string, infos []sessions.Info) error { return observe(dir, inScreen, infos) }
+
+// ObserveTmux is Observe for the agents in tmux. The listing must be complete.
+func ObserveTmux(dir string, infos []sessions.Info) error { return observe(dir, inTmux, infos) }
+
+func observe(dir string, k kind, infos []sessions.Info) error {
+	if len(infos) == 0 && k == inTmux {
+		if _, err := os.Stat(path(dir, k)); err != nil {
+			return nil // tmux is not used
+		}
+	}
 	running := make([]screen.Session, 0, len(infos))
 	for _, i := range infos {
 		running = append(running, i.Session)
 	}
-	last := read(dir)
+	last := read(dir, k)
 	known := map[string]bool{}
 	for _, e := range last.Live {
 		known[e.ID] = true
 	}
 	scan := now().Sub(last.Scanned) >= rescan
+	for _, e := range last.Live {
+		// An agent without hooks has a conversation only once something was said in it.
+		if e.Agent && !e.Ended && e.AgentSession == "" && now().Sub(last.Scanned) >= rescanNew {
+			scan = true
+		}
+	}
 	for _, i := range infos {
 		if !known[i.ID] && i.State != screen.StateDead {
 			scan = true
@@ -211,7 +292,7 @@ func Observe(dir string, infos []sessions.Info) error {
 			}
 		}
 	}
-	_, err := update(dir, func(f *file) {
+	_, err := update(dir, k, func(f *file) {
 		dropRunning(f, running)
 		old := map[string]Entry{}
 		for _, e := range f.Live {
@@ -231,7 +312,17 @@ func Observe(dir string, infos []sessions.Info) error {
 					e = entryFor(i, nil, false)
 				}
 			}
+			if k == inTmux {
+				e.Tmux, e.Group, e.Socket, e.Server = true, i.Group, i.Socket, serverStart(i.Server)
+				e.Ended = old[i.ID].Ended // the reason may be gone from the record by now
+			}
+			if o := old[i.ID]; e.AgentSession == "" && o.PID == e.PID {
+				e.AgentSession = o.AgentSession // seen before, and the same agent still runs
+			}
 			withAgent(&e, i)
+			if rec := i.Agent; k == inTmux && rec != nil && rec.Status == state.StatusExited && now().Sub(rec.StatusSince) > endGrace {
+				e.Ended = true // and its server still runs
+			}
 			e.ID, e.Name = i.ID, i.Name
 			if _, scanned := fresh[i.ID]; scanned || e.Seen.IsZero() {
 				e.Seen = now()
@@ -251,6 +342,12 @@ func withAgent(e *Entry, i sessions.Info) {
 	// were set up, is known by its program.
 	rec := i.Agent
 	exited := i.Status == state.StatusExited || (rec != nil && rec.Status == state.StatusExited)
+	if e.Tmux {
+		// An agent also reports its end when its server or the machine shuts down.
+		if e.Ended = exited && (e.Ended || rec != nil && slices.Contains(endedByUser, rec.Message)); exited && !e.Ended {
+			return
+		}
+	}
 	e.Agent = (i.IsAgent() && !exited) || startsAgent(e.Command)
 	if rec == nil || !rec.Agent || exited {
 		return
@@ -272,23 +369,24 @@ func withAgent(e *Entry, i sessions.Info) {
 // the agent's session ID and directory stay current while no overview runs. It never adds a
 // session; the next listing does that.
 func Touch(dir, session string, rec state.Record) error {
-	if _, err := os.Stat(path(dir)); err != nil {
-		return nil
-	}
-	// Hooks fire on every tool call, and nearly always nothing changes. Only a change takes the
-	// lock and works out the boot, which runs ps where there is no /proc. What is read here
-	// without the lock is checked again under it.
-	if !touchChanges(read(dir), session, rec) {
-		return nil
-	}
-	_, err := update(dir, func(f *file) {
-		for k := range f.Live {
-			if f.Live[k].ID == session {
-				withAgent(&f.Live[k], sessions.Info{Agent: &rec, Status: rec.Status})
-			}
+	var errs []error
+	for _, k := range []kind{inScreen, inTmux} {
+		// Hooks fire on every tool call, and nearly always nothing changes. Only a change takes the
+		// lock and works out the boot, which runs ps where there is no /proc. What is read here
+		// without the lock is checked again under it.
+		if !touchChanges(read(dir, k), session, rec) {
+			continue
 		}
-	})
-	return err
+		_, err := update(dir, k, func(f *file) {
+			for n := range f.Live {
+				if f.Live[n].ID == session {
+					withAgent(&f.Live[n], sessions.Info{Agent: &rec, Status: rec.Status})
+				}
+			}
+		})
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
 }
 
 // touchChanges reports whether Touch would change a live entry of f.
@@ -309,34 +407,53 @@ func touchChanges(f file, session string, rec state.Record) bool {
 // Pending returns the sessions that ran before the machine restarted and have not come back,
 // given the sessions that run now.
 func Pending(dir string, running []screen.Session) ([]Entry, error) {
-	f, err := update(dir, func(f *file) { dropRunning(f, running) })
-	return f.Pending, err
+	var out []Entry
+	var errs []error
+	for _, k := range []kind{inScreen, inTmux} {
+		if _, err := os.Stat(path(dir, k)); err != nil && k == inTmux {
+			continue
+		}
+		f, err := update(dir, k, func(f *file) { dropRunning(f, running) })
+		out = append(out, f.Pending...)
+		errs = append(errs, err)
+	}
+	return out, errors.Join(errs...)
 }
 
 // Waiting returns what Pending does, but only reads the file: it neither waits for its lock nor
 // records a restart of the machine that nobody has noticed yet.
 func Waiting(dir string, running []screen.Session) []Entry {
-	f := read(dir)
+	f := read(dir, inScreen)
 	if boot := currentBoot(); boot != "" && boot != f.Boot && f.Boot != "" {
 		f.Pending, f.Live = merge(f.Pending, f.Live), nil
 	}
 	dropRunning(&f, running)
-	return f.Pending
+	t := read(dir, inTmux)
+	afterServer(&t)
+	dropRunning(&t, running)
+	return append(f.Pending, t.Pending...)
 }
 
 // Forget removes the pending entries named by keys, each the name or the old ID of a session, or
 // all if keys is empty.
 func Forget(dir string, keys []string) error {
-	_, err := update(dir, func(f *file) {
-		f.Pending = slices.DeleteFunc(f.Pending, func(e Entry) bool {
-			return len(keys) == 0 || slices.Contains(keys, e.Name) || slices.Contains(keys, e.ID)
+	var errs []error
+	for _, k := range []kind{inScreen, inTmux} {
+		if _, err := os.Stat(path(dir, k)); err != nil && k == inTmux {
+			continue
+		}
+		_, err := update(dir, k, func(f *file) {
+			f.Pending = slices.DeleteFunc(f.Pending, func(e Entry) bool {
+				return len(keys) == 0 || slices.Contains(keys, e.Name) || slices.Contains(keys, e.ID)
+			})
 		})
-	})
-	return err
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
 }
 
 // RunLock takes the lock that one restore holds from reading the pending sessions until it has
 // forgotten those it started, so that two restores never start the same session twice.
 func RunLock(dir string) (func(), error) {
-	return state.LockFile(strings.TrimSuffix(path(dir), ".json") + ".run.lock")
+	return state.LockFile(strings.TrimSuffix(path(dir, inScreen), ".json") + ".run.lock")
 }

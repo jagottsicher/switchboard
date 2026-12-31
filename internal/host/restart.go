@@ -156,7 +156,7 @@ func (l Local) plan(s sessions.Info) step {
 		if run.Unused {
 			r.Command = restore.LineWithoutConversation(r.Command, id)
 		}
-		if r.Args, err = agentRun(r.Command); err != nil {
+		if r.Args, err = agentRun(r.Command, restore.Getenv(run.Env, "PATH")); err != nil {
 			return never("%v", err)
 		}
 		st.Command = restore.ShownLine(r.Command)
