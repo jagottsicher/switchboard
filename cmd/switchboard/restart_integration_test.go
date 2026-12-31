@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const fakeConversation = "11111111-2222-4333-8444-555555555555"
@@ -29,6 +30,15 @@ func restartable(t *testing.T) (sb func(args ...string) (string, error), agent s
 		buildInto(t, bin)
 	}
 
+	t.Cleanup(func() {
+		// Agents that were told to end still report it, into directories that are removed next.
+		for range 30 {
+			if out, _ := exec.Command("pgrep", "-f", bin).Output(); len(out) == 0 {
+				return
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+	})
 	t.Setenv("SHELL", "/bin/sh")
 	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(dir, "agent"))
 	logFile := filepath.Join(dir, "log")
