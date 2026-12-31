@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/charmbracelet/bubbles/cursor"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
@@ -17,10 +18,22 @@ import (
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
+// noTicks lets the timers of the overview never fire for the rest of the test.
+func noTicks(t *testing.T) {
+	t.Helper()
+	orig := tick
+	t.Cleanup(func() { tick = orig })
+	tick = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
+}
+
 // drain runs cmd and feeds the chat messages it produces back into m, as the program would.
-// Commands that take longer than a moment, such as ticks, are left out.
+// Timers are left out: the ticks of the overview by noTicks, and a cursor that would blink. All
+// other commands are waited for, however slow the machine is.
 func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 	t.Helper()
+	noTicks(t)
+	m.input.Cursor.SetMode(cursor.CursorStatic)
+	m.chat.input.Cursor.SetMode(cursor.CursorStatic)
 	queue := []tea.Cmd{cmd}
 	for len(queue) > 0 {
 		c := queue[0]
@@ -33,8 +46,8 @@ func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 		var msg tea.Msg
 		select {
 		case msg = <-done:
-		case <-time.After(300 * time.Millisecond):
-			continue
+		case <-time.After(30 * time.Second):
+			t.Fatal("a command did not end")
 		}
 		switch msg := msg.(type) {
 		case tea.BatchMsg:
@@ -52,6 +65,7 @@ func drain(t *testing.T, m Model, cmd tea.Cmd) Model {
 // its own, and that store. The guest anna exists.
 func chatModel(t *testing.T, width int) (Model, *chat.Store) {
 	t.Helper()
+	noTicks(t)
 	setup(t)
 	orig, origViewers, origAudit, origDir := chatGuestNames, chatViewers, chatAudit, chatWorkDir
 	chatGuestNames = func() []string { return []string{"anna"} }
@@ -334,6 +348,7 @@ func TestChatCountsRoomsOfNewSessions(t *testing.T) {
 // A guest chats in the rooms of shared sessions and with the owner, and loses a room as soon as
 // its share is taken back.
 func TestGuestChat(t *testing.T) {
+	noTicks(t)
 	m, _, path := guestModelWithFile(t)
 	store, _ := chat.Open(t.TempDir())
 	m.SetChat(store, "anna", chat.RoleGuest, "jens")

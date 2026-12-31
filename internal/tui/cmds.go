@@ -15,7 +15,7 @@ import (
 )
 
 func tickCmd() tea.Cmd {
-	return tea.Tick(refreshInterval, func(time.Time) tea.Msg { return tickMsg{} })
+	return tick(refreshInterval, func(time.Time) tea.Msg { return tickMsg{} })
 }
 
 // peekCmd reads what the lower part of the overview shows for s: its screen, or its history.
