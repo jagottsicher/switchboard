@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1191,9 +1191,10 @@ Sitzungsliste der Übersicht:
 Ein Team behält seine Farbe, auch wenn du es umbenennst oder wenn andere Teams dazukommen oder
 wegfallen. Die Farben stehen in `~/.config/switchboard/team-colors.toml`; dort kannst du andere wählen.
 
-Es gibt 16 Farben: `yellow`, `blue`, `green`, `pink`, `cyan`, `ochre`, `white`, `violet`, `emerald`,
-`magenta`, `rose`, `mint`, `peach`, `gray`, `steel`, `brick`. Neue Teams
-bekommen zuerst die ersten sieben, die sich auch bei einer Rot-Grün-Schwäche gut unterscheiden lassen.
+Es gibt 16 Farben, dieselben auf dunklen und hellen Terminals: `indigo`, `rust`, `emerald`, `pink`,
+`violet`, `graphite`, `blue`, `green`, `ruby`, `petrol`, `olive`, `magenta`, `brick`, `slate`,
+`purple`, `mauve`. Weißer Text ist auf allen gut lesbar. Neue Teams bekommen zuerst die ersten
+sechs, die sich am besten unterscheiden lassen, auch bei einer Rot-Grün-Schwäche.
 
 Sessions, die ein Team teilen, bleiben zusammen, als Ausnahme von der sonst üblichen Reihenfolge
 nach Rang und dann Alter: Der Block übernimmt die Position seines bestplatzierten Mitglieds, so

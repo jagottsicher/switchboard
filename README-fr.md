@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cd1254b4a195b7a885620b6818c72430969201e6. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 17338b51f8f2f11ab48954cef11accf5d6982c59. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-2db94d.svg)](https://www.gnu.org/licenses/agpl-3.0) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1202,9 +1202,11 @@ Une équipe garde sa couleur, même quand vous la renommez ou que d'autres équi
 disparaissent. Les couleurs sont conservées dans `~/.config/switchboard/team-colors.toml`, où vous
 pouvez en choisir d'autres.
 
-Il y a 16 couleurs : `yellow`, `blue`, `green`, `pink`, `cyan`, `ochre`, `white`, `violet`, `emerald`,
-`magenta`, `rose`, `mint`, `peach`, `gray`, `steel`, `brick`. Les nouvelles
-équipes reçoivent d'abord les sept premières, faciles à distinguer même avec un daltonisme rouge-vert.
+Il y a 16 couleurs, les mêmes sur les terminaux sombres et clairs : `indigo`, `rust`, `emerald`,
+`pink`, `violet`, `graphite`, `blue`, `green`, `ruby`, `petrol`, `olive`, `magenta`, `brick`,
+`slate`, `purple`, `mauve`. Le texte blanc est bien lisible sur toutes. Les nouvelles équipes
+reçoivent d'abord les six premières, les plus faciles à distinguer, même avec un daltonisme
+rouge-vert.
 
 Les sessions qui partagent une équipe restent groupées, comme exception à l'ordre habituel de
 rang puis d'ancienneté : le bloc prend la position de son membre le mieux classé, de sorte qu'une

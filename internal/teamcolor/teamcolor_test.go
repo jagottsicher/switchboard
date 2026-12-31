@@ -2,6 +2,7 @@ package teamcolor
 
 import (
 	"math"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"testing"
@@ -19,8 +20,19 @@ func TestColorsStableAndDistinct(t *testing.T) {
 		t.Error("distinct teams got the same color")
 	}
 
-	// Adding a team must not change the colors already handed out.
-	t2 := &talk.Teams{Teams: []talk.Team{{Name: "shop"}, {Name: "ops"}, {Name: "watchers"}, {Name: "release"}}}
+	// Adding a team must not change the colors already handed out, which are kept in a file.
+	path := filepath.Join(t.TempDir(), "teams.toml")
+	for i := range t1.Teams {
+		t1.Teams[i].Allow = "see"
+	}
+	if err := talk.SaveTeams(path, t1); err != nil {
+		t.Fatal(err)
+	}
+	t2, err := talk.LoadTeams(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t2.Teams = append(t2.Teams, talk.Team{Name: "release"}, talk.Team{Name: "another"})
 	colors2 := Colors(t2)
 	for _, name := range []string{"shop", "ops", "watchers"} {
 		if colors2[name] != colors[name] {
@@ -99,37 +111,62 @@ func distance(t *testing.T, a, b string, vision matrix) float64 {
 	return math.Hypot(math.Hypot(x[0]-y[0], x[1]-y[1]), x[2]-y[2])
 }
 
+// contrast is the WCAG contrast of two colors, from 1 to 21.
+func contrast(t *testing.T, a, b string) float64 {
+	t.Helper()
+	luminance := func(hex string) (y float64) {
+		n, err := strconv.ParseUint(hex[1:], 16, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, w := range []float64{0.2126, 0.7152, 0.0722} {
+			c := float64(n>>(16-8*i)&0xff) / 255
+			if c <= 0.04045 {
+				c /= 12.92
+			} else {
+				c = math.Pow((c+0.055)/1.055, 2.4)
+			}
+			y += w * c
+		}
+		return y
+	}
+	x, y := luminance(a), luminance(b)
+	return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+}
+
 func TestPaletteIsDistinct(t *testing.T) {
 	if len(palette) != 16 || len(palette) != len(talk.ColorNames) {
 		t.Fatalf("%d colors with %d names", len(palette), len(talk.ColorNames))
 	}
 	for name, vision := range visions {
-		// The violet and the indigo that were once mixed up were 0.05 apart, and 0.01 with
-		// protanopia or deuteranopia.
-		first, all := 0.20, 0.099
+		first, all := 0.15, 0.08
 		if name != "normal" {
-			first, all = 0.11, 0.04
+			first, all = 0.08, 0.03
 		}
 		for i, a := range palette {
 			for _, b := range palette[:i] {
 				want := all
-				if i < 7 {
+				if i < 6 {
 					want = first
 				}
-				for _, pair := range [][2]string{{a.Light, b.Light}, {a.Dark, b.Dark}} {
-					if d := distance(t, pair[0], pair[1], vision); d < want {
-						t.Errorf("%s: %s and %s are only %.3f apart, want %.3f", name, pair[0], pair[1], d, want)
-					}
+				if d := distance(t, string(a), string(b), vision); d < want {
+					t.Errorf("%s: %s and %s are only %.3f apart, want %.3f", name, a, b, d, want)
 				}
 			}
 		}
 	}
 	for _, c := range palette {
-		for _, hex := range []string{c.Light, c.Dark} {
-			for _, alert := range []string{"#FF8700", "#FF0000", "#CD0000"} {
-				if d := distance(t, hex, alert, visions["normal"]); d < 0.099 {
-					t.Errorf("%s is only %.3f from the alert color %s", hex, d, alert)
-				}
+		if x := contrast(t, string(c), string(text)); x < 4.5 {
+			t.Errorf("text on %s has a contrast of %.2f", c, x)
+		}
+		for _, terminal := range []string{"#1E1E1E", "#FFFFFF"} {
+			if x := contrast(t, string(c), terminal); x < 1.98 {
+				t.Errorf("%s has a contrast of %.2f to a terminal in %s", c, x, terminal)
+			}
+		}
+		for _, alert := range []string{"#FF8700", "#FF0000", "#CD0000"} {
+			if d := distance(t, string(c), alert, visions["normal"]); d < 0.099 {
+				t.Errorf("%s is only %.3f from the alert color %s", c, d, alert)
 			}
 		}
 	}
@@ -142,7 +179,7 @@ func TestFirstColorsAreGivenFirst(t *testing.T) {
 		used := map[string]bool{}
 		for _, c := range (&talk.Teams{Teams: teams}).Colors() {
 			used[c] = true
-			if n := slices.Index(talk.ColorNames, c); len(teams) <= 7 && n >= 7 {
+			if n := slices.Index(talk.ColorNames, c); len(teams) <= 6 && n >= 6 {
 				t.Errorf("%d teams, and one is %s", len(teams), c)
 			}
 		}
