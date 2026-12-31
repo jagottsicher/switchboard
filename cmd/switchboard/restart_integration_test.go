@@ -3,6 +3,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -112,6 +113,35 @@ func TestRestartInScreen(t *testing.T) {
 	t.Setenv("STY", strings.Fields(strings.SplitN(mustOut(sb("list")), "\n", 3)[1])[0])
 	if out, _ := sb("restart", "--all", "--dry-run"); !strings.Contains(out, "switchboard itself runs in it") {
 		t.Errorf("its own session: %s", out)
+	}
+}
+
+// An agent whose conversation was sent to the background comes back in that one, not in the older
+// one of its terminal, and not at all while the background still works on it.
+func TestRestartAfterBackground(t *testing.T) {
+	tmux := inTmux(t)
+	sb, agent, log := restartable(t)
+	work := t.TempDir()
+	tmux("new-session", "-d", "-s", "0", "-n", "api", "-c", work, "-x", "100", "-y", "30", "/bin/sh")
+	tmux("send-keys", "-t", "0:", agent, "Enter")
+	waitUntil(t, "the agent runs", func() bool {
+		out, _ := sb("list")
+		return len(log()) == 1 && log()[0] != "" && strings.Contains(out, ".api")
+	})
+	const later = "99999999-2222-4333-8444-555555555555"
+	dir := os.Getenv("CLAUDE_CONFIG_DIR")
+	os.WriteFile(filepath.Join(dir, "projects", "x", fakeConversation+".jsonl"),
+		[]byte(`{"type":"continued-in","continuedInSessionId":"`+later+`"}`+"\n"), 0o600)
+	os.WriteFile(filepath.Join(dir, "projects", "x", later+".jsonl"), nil, 0o600)
+	job := filepath.Join(dir, "sessions", "1.json")
+	os.WriteFile(job, fmt.Appendf(nil, `{"pid":%d,"sessionId":%q,"kind":"bg"}`, os.Getpid(), later), 0o600)
+	if out, _ := sb("restart", "api", "--yes", "--force"); !strings.Contains(out, "claude stop 99999999") || len(log()) != 1 {
+		t.Fatalf("while the background works: %s", out)
+	}
+	os.Remove(job)
+	out, err := sb("restart", "api", "--yes")
+	if l := log(); err != nil || !strings.Contains(out, "api restarted\n") || len(l) != 2 || !strings.Contains(l[1], "--resume "+later) {
+		t.Errorf("restart: %v %s\nstarted as %q", err, out, l)
 	}
 }
 

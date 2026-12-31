@@ -990,6 +990,10 @@ called from, one whose conversation it does not know, or one that runs without a
 session would close. On macOS and the BSDs, this works only for agents that switchboard started: the
 system does not tell how the others were started.
 
+If you sent the conversation of Claude Code to the background, the agent in the session still has the
+older state of it. It is left alone while the background job runs, also with `--force`; end the job
+with the `claude stop` command shown, and the restart continues the newer conversation.
+
 ## Notifications
 
 switchboard can alert you when an agent starts to wait for you, or when it has finished its turn.

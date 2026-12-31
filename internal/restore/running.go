@@ -1,6 +1,7 @@
 package restore
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -40,6 +42,9 @@ type Running struct {
 	// Unused tells that nothing was said in the conversation yet. Claude Code keeps none then, so
 	// there is none to continue.
 	Unused bool
+	// Moved is the background job of Claude Code in which the conversation goes on, if one does.
+	// The agent in the terminal still has the conversation as it was before.
+	Moved string
 	// Background names what the agent runs in the background and would lose.
 	Background string
 }
@@ -76,6 +81,9 @@ func Inspect(id string, inTmux bool, window int) (Running, error) {
 			r.Window = n
 		}
 		r.Conversation = conversation(procs, agent, r.Program)
+		if r.Program == "claude" && r.Conversation != "" {
+			r.Conversation, r.Moved = continued(claudeDir(agent), r.Conversation)
+		}
 		r.Unused = r.Program == "claude" && r.Conversation != "" && unused(agent, r.Conversation)
 		r.Background = background(procs, agent)
 		found = append(found, r)
@@ -287,6 +295,75 @@ func claudeDir(agent proc) string {
 		return ""
 	}
 	return filepath.Join(home, ".claude")
+}
+
+// continued follows a conversation that the user sent to the background, where it goes on under an
+// ID of its own. It returns the ID under which it goes on, and the job that is still at it, if any.
+func continued(dir, id string) (now, job string) {
+	for range 20 { // each time it was sent to the background
+		next := continuedIn(dir, id)
+		if next == "" {
+			break
+		}
+		id = next
+		if runsInBackground(dir, id) {
+			job, _, _ = strings.Cut(id, "-")
+			return id, job
+		}
+	}
+	return id, ""
+}
+
+// continuedIn returns the conversation in which id goes on, or "" if it does not, or if something
+// was said in id itself afterwards.
+func continuedIn(dir, id string) string {
+	found, _ := filepath.Glob(filepath.Join(dir, "projects", "*", id+".jsonl"))
+	if len(found) != 1 {
+		return ""
+	}
+	data, err := readFile(found[0])
+	if err != nil {
+		return ""
+	}
+	i := bytes.LastIndex(data, []byte(`{"type":"continued-in",`))
+	if i < 0 || (i > 0 && data[i-1] != '\n') {
+		return ""
+	}
+	line, rest, _ := bytes.Cut(data[i:], []byte("\n"))
+	var c struct {
+		In string `json:"continuedInSessionId"`
+	}
+	if json.Unmarshal(line, &c) != nil || !isUUID(c.In) || c.In == id {
+		return ""
+	}
+	for l := range bytes.Lines(rest) {
+		var entry struct {
+			Type string `json:"type"`
+			Meta bool   `json:"isMeta"`
+		}
+		if json.Unmarshal(l, &entry) == nil && entry.Type == "user" && !entry.Meta {
+			return ""
+		}
+	}
+	return c.In
+}
+
+// runsInBackground reports whether a background job of Claude Code is in conversation id.
+func runsInBackground(dir, id string) bool {
+	files, _ := filepath.Glob(filepath.Join(dir, "sessions", "*.json"))
+	for _, f := range files {
+		var s struct {
+			PID       int    `json:"pid"`
+			SessionID string `json:"sessionId"`
+			Kind      string `json:"kind"`
+		}
+		data, err := readFile(f)
+		if err == nil && json.Unmarshal(data, &s) == nil && s.SessionID == id && s.Kind == "bg" && s.PID > 0 &&
+			!errors.Is(syscall.Kill(s.PID, 0), syscall.ESRCH) {
+			return true
+		}
+	}
+	return false
 }
 
 // unused reports whether agent certainly has no transcript of the conversation id.

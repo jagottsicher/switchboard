@@ -126,6 +126,11 @@ func (l Local) plan(s sessions.Info) step {
 	if !run.InShell && !run.Asks {
 		return never("it was started without a shell, so the session would close with it")
 	}
+	if run.Moved != "" {
+		// Not even with force: the agent would come back with the conversation as it was before.
+		return never("its conversation goes on in the background; end that with claude stop %s, then restart it "+
+			"to continue here", run.Moved)
+	}
 	id := run.Conversation
 	if id == "" && s.Agent != nil {
 		id = s.Agent.AgentSession
