@@ -524,7 +524,10 @@ func (m Model) footer() string {
 	case modeStart:
 		prefix := "New agent"
 		if m.start.shell {
-			prefix = "New screen"
+			prefix = "New shell"
+		}
+		if p := m.startPlace(); p != "" {
+			prefix += " (" + p + ")"
 		}
 		if m.start.host != "" {
 			prefix += " on " + m.hostLabel(m.start.host)
@@ -541,9 +544,14 @@ func (m Model) footer() string {
 			m.input.Width = max(min(ansi.StringWidth(value), m.width-ansi.StringWidth(prefix)-1), 1)
 			return fit(prefix+m.input.View()+styleDim.Render(" "+strings.Join(names, "  ")), m.width)
 		}
-		hint := styleDim.Render("  tab complete · enter start · esc cancel")
-		m.input.Width = max(m.width-ansi.StringWidth(prefix)-ansi.StringWidth(hint)-1, 1)
-		return fit(prefix+m.input.View()+hint, m.width)
+		hint := "tab complete · enter next · esc cancel"
+		if m.start.shell {
+			hint = "tab complete · enter start · esc cancel"
+		}
+		if p := m.start.options[m.start.host].Places; len(p) > 1 {
+			hint = "ctrl+t screen/tmux · " + hint
+		}
+		return m.startInput(prefix, hint)
 	case modeStartCommand:
 		// "Command 2/3 resume proxied ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · ctrl+p proxy · esc back"
 		profiles := m.profiles()
@@ -553,9 +561,16 @@ func (m Model) footer() string {
 		}
 		prefix := "Command"
 		if len(profiles) > 1 {
-			prefix += fmt.Sprintf(" %d/%d %s ↑↓", m.start.profile+1, len(profiles), label)
+			prefix += fmt.Sprintf(" %d/%d", m.start.profile+1, len(profiles))
+			if label != m.input.Value() { // it is in the line already
+				prefix += " " + label
+			}
+			prefix += " ↑↓"
 		}
 		prefix += ": "
+		if p := m.startPlace(); p != "" {
+			prefix = "(" + p + ") " + prefix
+		}
 		hint := "enter start · ctrl+p proxy · esc back"
 		if m.width < 110 {
 			// Leave the room to the command.

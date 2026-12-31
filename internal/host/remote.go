@@ -551,6 +551,28 @@ func (r *Remote) StartShell(dir string, size Size) (screen.Session, error) {
 	return *resp.Session, nil
 }
 
+func (r *Remote) StartOptions() (StartOptions, error) {
+	resp, err := r.call(request{Op: opStartOptions})
+	if err != nil {
+		return StartOptions{}, err
+	}
+	if resp.StartOptions == nil {
+		return StartOptions{}, fmt.Errorf("%s: no options in response", r.name)
+	}
+	return *resp.StartOptions, nil
+}
+
+func (r *Remote) StartIn(in, dir, command string, shell bool, size Size) (screen.Session, error) {
+	resp, err := r.call(request{Op: opStartIn, In: in, Dir: dir, Command: command, Shell: shell, Size: sizeRef(size)})
+	if err != nil {
+		return screen.Session{}, err
+	}
+	if resp.Session == nil {
+		return screen.Session{}, fmt.Errorf("%s: no session in response", r.name)
+	}
+	return *resp.Session, nil
+}
+
 // sizeRef returns size for a request, or nil for the zero Size.
 func sizeRef(size Size) *Size {
 	if size == (Size{}) {

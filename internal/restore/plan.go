@@ -61,7 +61,7 @@ func Select(pending []Entry, keys []string, out *[]Result) []Entry {
 
 // PlanFor returns how e is started again. An agent resumes its conversation: Claude Code with
 // --resume and its session ID, or --continue without one, and so do Qwen Code and GitHub Copilot
-// CLI; Codex with `codex resume`. Other agents
+// CLI; Codex with `codex resume`, and Gemini CLI and opencode with the ID they reported. Other agents
 // get their command as it was. Anything else gets a shell, in which its command runs again.
 func PlanFor(e Entry) Plan {
 	if e.Agent && e.Command != "" {
@@ -98,28 +98,41 @@ func ResumeArgs(f []string, id string) ([]string, bool) {
 	switch program(f[p]) {
 	case "claude", "qwen":
 		args = dropPrompt(drop(args, map[string]bool{"-r": true, "--resume": true, "--session-id": true},
-			map[string]bool{"-c": true, "--continue": true, "--fork-session": true}))
+			map[string]bool{"-c": true, "--continue": true, "--fork-session": true}), nil)
 		if id != "" {
 			args = append(args, "--resume", id)
 		} else {
 			args = append(args, "--continue")
 		}
 	case "copilot":
-		args = dropPrompt(drop(args, map[string]bool{"--resume": true}, map[string]bool{"--continue": true}))
+		args = dropPrompt(drop(args, map[string]bool{"--resume": true}, map[string]bool{"--continue": true}), nil)
 		if id != "" {
 			args = append(args, "--resume="+id)
 		} else {
 			args = append(args, "--continue")
 		}
+	case "gemini", "opencode":
+		option := map[string]string{"gemini": "--resume", "opencode": "--session"}[program(f[p])]
+		if id == "" {
+			return f, false // without an ID they may fail when there is no conversation yet
+		}
+		args = append(dropPrompt(drop(args, map[string]bool{"-r": true, "-s": option == "--session", option: true},
+			map[string]bool{"--continue": true, "-c": option == "--session"}), nil), option, id)
+	case "aider":
+		if !slices.Contains(args, "--restore-chat-history") {
+			args = append(slices.Clone(args), "--restore-chat-history")
+		}
 	case "codex":
-		if len(args) > 0 && args[0] == "resume" {
-			// The conversation it resumed is the one argument that is a session ID.
-			args = slices.DeleteFunc(slices.Clone(args[1:]), isUUID)
+		// Options may stand before the subcommand. The conversation it resumed or forked goes with the
+		// prompt below.
+		if k := subcommand(args); k >= 0 && (args[k] == "resume" || args[k] == "fork") {
+			args = slices.Delete(slices.Clone(args), k, k+1)
 		}
 		// -C names the directory, so that Codex does not ask whether to resume in the one
 		// it was started in.
 		args = append(dropPrompt(drop(args, map[string]bool{"-C": true, "--cd": true},
-			map[string]bool{"--last": true})), "-C", ".")
+			// Resuming must not make another worktree.
+			map[string]bool{"--last": true, "--worktree": true}), codexFlagsAlone), "-C", ".")
 		if id != "" {
 			args = append([]string{"resume", id}, args...)
 		} else {
@@ -180,9 +193,36 @@ var flagsAlone = map[string]bool{"--dangerously-skip-permissions": true, "--allo
 	"--dangerously-bypass-approvals-and-sandbox": true, "--yolo": true, "--full-auto": true, "--oss": true,
 	"--search": true, "--no-alt-screen": true}
 
+// codexFlagsAlone are those of Codex, some of which take a value for another agent.
+var codexFlagsAlone = map[string]bool{"--no-daemon": true, "--approve-for-me": true, "--strict-config": true,
+	"--dangerously-bypass-hook-trust": true, "--worktree": true, "--last": true, "--all": true,
+	"--include-non-interactive": true}
+
+// subcommand returns the index of the first of the args of Codex that is neither an option nor the value of one,
+// or -1.
+func subcommand(args []string) int {
+	for k, a := range args {
+		if a == "--" {
+			break
+		}
+		if !isOption(a) && (k == 0 || !takesValue(args[k-1], codexFlagsAlone)) {
+			return k
+		}
+	}
+	return -1
+}
+
+// takesValue reports whether the word after a is its value. alone are options that take none, besides
+// flagsAlone.
+func takesValue(a string, alone map[string]bool) bool {
+	return isOption(a) && !strings.Contains(a, "=") && !flagsAlone[a] && !alone[a]
+}
+
+func isOption(a string) bool { return len(a) > 1 && a[0] == '-' }
+
 // dropPrompt removes the arguments that are not options and do not follow an option as its value:
 // the prompt an agent was started with. Everything after "--" is a prompt.
-func dropPrompt(args []string) []string {
+func dropPrompt(args []string, alone map[string]bool) []string {
 	var out []string
 	for k, a := range args {
 		if a == "--" {
@@ -192,7 +232,7 @@ func dropPrompt(args []string) []string {
 		if k > 0 {
 			prev = args[k-1]
 		}
-		if !strings.HasPrefix(a, "-") && (!strings.HasPrefix(prev, "-") || strings.Contains(prev, "=") || flagsAlone[prev]) {
+		if !isOption(a) && !takesValue(prev, alone) {
 			continue
 		}
 		out = append(out, a)
@@ -289,7 +329,13 @@ func agentIndex(f []string) int {
 }
 
 // startsAgent reports whether a command line starts an agent.
-func startsAgent(command string) bool { return agentIndex(strings.Fields(command)) >= 0 }
+func startsAgent(command string) bool {
+	f, ok := splitWords(command)
+	if !ok {
+		f = strings.Fields(command)
+	}
+	return agentIndex(f) >= 0
+}
 
 // drop removes the options in withValue together with a value that follows them, and the
 // options in alone. "--opt=value" counts as the option.

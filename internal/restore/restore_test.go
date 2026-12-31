@@ -144,7 +144,7 @@ func TestCommandLineFromProc(t *testing.T) {
 	if got, exact := commandLine(proc{PID: 1, Args: "grep a b file"}); got != "grep a b file" || exact {
 		t.Errorf("commandLine() from ps = %s, %v", got, exact)
 	}
-	if got := Join([]string{"env", "A=b c", "claude"}); got != "env 'A=b c' claude" {
+	if got := Join([]string{"env", "A=b c", "claude"}); got != "env A='b c' claude" {
 		t.Errorf("Join() = %s", got)
 	}
 }

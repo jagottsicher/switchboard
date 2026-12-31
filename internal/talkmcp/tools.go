@@ -68,7 +68,8 @@ func (t *Tools) identity() error {
 	if t.Self == "" {
 		return mcp.Errorf("switchboard mcp does not know your terminal session: it runs outside GNU screen and " +
 			"tmux, or your agent does not pass on the variables that name the session. The user can fix the latter " +
-			"with: switchboard mcp install, and a restart of the agent")
+			"with: switchboard mcp install, and a restart of the agent. Codex has to run with --no-daemon, because " +
+			"otherwise its sessions share one background server that cannot tell them apart")
 	}
 	return nil
 }

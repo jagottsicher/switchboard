@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -476,7 +476,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `c` | 선택한 세션의 채팅을 열어 글을 씁니다. 화면 옆에, 좁은 터미널에서는 화면 대신 표시됩니다([채팅](#채팅) 참고) |
 | `C` | 한 사람과의 일대일 채팅을 엽니다. `tab`으로 상대를 고릅니다 |
 | `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면, 일부러 이동해 선택한 세션의 호스트에서 시작됩니다. 그렇게 선택한 세션이 없으면 로컬에서 시작됩니다(예: 재시작 직후 복원된 원격 세션만 목록에 있을 때). `tab`은 디렉터리를 자동 완성합니다 |
-| `N` | 에이전트 없이 로그인 셸로 새 screen 세션을 `n`과 같은 방식으로 시작합니다 |
+| `N` | 에이전트 없이 로그인 셸로 새 세션을 `n`과 같은 방식으로 시작합니다 |
 | `R` | 호스트가 재시작되기 전에 실행되던 세션을 `y`로 확인한 뒤 다시 시작합니다. `f`는 대신 그 세션들을 잊습니다([재시작 후 복원](#재시작-후-복원) 참고) |
 | `x` | 확인을 거쳐 선택한 에이전트를 같은 세션에서 다시 시작하고 같은 대화를 이어 갑니다. `y` 대신 `a`를 누르면 호스트의 모든 대기 중 에이전트를 다시 시작합니다 |
 | `I` | 다른 호스트 팀의 초대를 읽고 답합니다. 답을 기다리는 초대가 있을 때만 표시됩니다 |
@@ -552,7 +552,7 @@ switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원�
 봅니다. 새 세션은 디렉터리와 그 안에서 실행되는 것을 따라 이름이 붙습니다. 에이전트는 명령의 프로그램 이름,
 셸은 `sh`입니다. `~/src/billing.api`에서 `n`은 `billing-api-claude`를, `N`은 `billing-api-sh`를 시작합니다.
 이미 사용 중인 이름에는 `billing-api-claude-2`처럼 번호가 붙습니다. 에이전트 세션은 해당 호스트의 로그인 셸을
-통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽으므로, `nvm`으로 설치한 많은 도구처럼 디렉터리가 `~/.bashrc`에서만 추가되는 명령은 찾지 못합니다. 에이전트가 예를 들어 `/exit`로 종료되어도 세션은 함께 끝나지 않고 `Close this session? [y/N]`라고 묻습니다. `y`는 세션을 닫고, 그 밖의 입력은 `Enter`나 `Ctrl-C`를 포함해 같은 디렉터리의 로그인 셸로 세션을 열어 두며, 에이전트는 `exited`로 표시됩니다. 명령이 실패했다면 세션은 먼저 종료 상태를 보여 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. `switchboard new`와 `restore`도 같은 방식으로 세션을 시작합니다. 새 창은 screen이 detach 상태의 세션에 주는
+통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽습니다. 그래서 switchboard는 자신의 `PATH`나 `npm`, `nvm` 같은 설치 도구가 프로그램을 두는 곳에서 에이전트를 찾으면 그 디렉터리를 추가합니다. 에이전트가 예를 들어 `/exit`로 종료되어도 세션은 함께 끝나지 않고 `Close this session? [y/N]`라고 묻습니다. `y`는 세션을 닫고, 그 밖의 입력은 `Enter`나 `Ctrl-C`를 포함해 같은 디렉터리의 로그인 셸로 세션을 열어 두며, 에이전트는 `exited`로 표시됩니다. 명령이 실패했다면 세션은 먼저 종료 상태를 보여 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. `switchboard new`와 `restore`도 같은 방식으로 세션을 시작합니다. 새 창은 screen이 detach 상태의 세션에 주는
 80×24 대신 개요 화면이 실행 중인 터미널의 크기를 받으므로, 개요 화면에 전체가 표시되고 attach하면 터미널을 가득
 채웁니다. `switchboard new`도 터미널에서 실행되면 같은 방식으로 동작합니다. 새 세션은 나타나자마자 선택됩니다. "agents only"(`a`)나 필터 때문에 가려질 경우, 개요는 이를 끄고 그 사실을
 알려 줍니다.
@@ -565,9 +565,9 @@ switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원�
 
 ```toml
 [start]
-command = "claude --resume"   # offered alone, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude and claude --resume
 
-[[start.profile]]             # with profiles, these are offered instead, in this order
+[[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
 command = "claude"
 
@@ -580,6 +580,12 @@ proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
+
+그다음에는 해당 호스트에 설치된 다른 에이전트가 새로 시작하거나 (opencode를 제외하고) 이전 대화로 시작하는 형태로 이어집니다: Codex, Gemini CLI, Qwen Code,
+GitHub Copilot CLI, opencode, aider. 직접 지정한 명령 중 같은 에이전트를 시작하는 것이 없으면 그 뒤에 표시됩니다. `ctrl+t`는 `n`과 `N`에서
+screen과 tmux 중 하나를 고르며, 줄에는 세션이 실행될 위치가 표시됩니다. Codex는 `--no-daemon`과 함께 제안됩니다. 0.157 버전부터는 그러지 않으면
+세션들이 백그라운드 서버 하나를 공유하고, 이 서버는 자신을 시작한 세션의 환경을 유지하기 때문입니다. 이 서버의 훅이 보고하는 내용은 어느 세션의 것인지
+알 수 없으므로 switchboard는 이를 무시하고 화면을 따릅니다. `--no-daemon`을 쓰면 그 세션에서는 `codex agents`와 원격 제어를 쓸 수 없습니다.
 
 **프록시를 거치는 에이전트(proxied).** 이런 에이전트는 `ANTHROPIC_BASE_URL`이 설정된 Claude Code로, 요청을 다른
 주소로 보냅니다. 보통은 컨텍스트를 줄이는 headroom 프록시입니다. `proxied = true`인 모든 프로필은 하나의 주소를 함께 사용합니다.
@@ -770,7 +776,7 @@ Codex는 새로 추가되거나 바뀐 훅을 신뢰하기 전까지 아무 말 
 훅을 바꾼 경우(예: switchboard를 업데이트한 뒤)에도 다시 그렇게 해야 합니다. Codex는 훅을 `$SHELL -lc`로 실행하므로, 로그인 프로필은 아무것도 출력하지
 않아야 하며 빨리 시작되어야 합니다. aider에는 훅이 없고 입력을 기다릴 때 실행하는 명령만 있으므로, switchboard는 aider가 유휴 상태라는 것만 알 수 있습니다.
 aider가 작업 중이거나 확인을 요청하는 것은 보지 못합니다. Codex는 사용량 한도도 보고합니다 ([사용량 한도](#사용량-한도) 참고). 화면에서 상태를 감지하고 레이블로
-대화 상자에 응답하는 기능은 Claude Code와 Codex에서 동작합니다. 다른 에이전트에서는 attach하거나 `type`을 사용하세요. Codex는 0.155 버전을 실제로
+대화 상자에 응답하는 기능은 Claude Code와 Codex에서 동작합니다. 다른 에이전트에서는 attach하거나 `type`을 사용하세요. Codex는 0.180 버전을 실제로
 실행한 상태에서 시험했습니다. Gemini CLI, Qwen Code, GitHub Copilot CLI, aider와의 연동은 각 도구의 문서를 따랐으며, 아직 각각을 실제로
 실행한 상태에서 시험해 보지는 않았습니다.
 

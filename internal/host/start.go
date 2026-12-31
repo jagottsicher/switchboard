@@ -134,20 +134,29 @@ func cut(s string, n int) string {
 	return strings.TrimRight(s, "-")
 }
 
-// commandKind returns the name of the program that command starts, for the name of its session:
+// CommandKind returns the name of the program that command starts, for the name of its session:
 // "claude --resume" gives "claude", "/opt/bin/aider" gives "aider". Leading variable
 // assignments and env or exec are skipped.
-func commandKind(command string) string {
-	for _, f := range strings.Fields(command) {
-		if f == "env" || f == "exec" || strings.Contains(f, "=") {
-			continue
-		}
+func CommandKind(command string) string {
+	if f := programWord(command); f != "" {
 		if k := cut(cleanName(filepath.Base(f)), maxKind); k != "" {
 			return k
 		}
-		break
 	}
 	return "agent"
+}
+
+// beforeProgram matches what may stand in front of the program in a command line: env, exec and
+// variables, whose values may be quoted.
+var beforeProgram = regexp.MustCompile(`^(?:\s+|env\s+|exec\s+|[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"[^"]*"|[^\s'"\\]|\\.)*(?:\s+|$))*`)
+
+// programWord returns the word of a command line that names the program, or "".
+func programWord(command string) string {
+	f := strings.Fields(command[len(beforeProgram.FindString(command)):])
+	if len(f) == 0 {
+		return ""
+	}
+	return f[0]
 }
 
 // sessionName names a session after the last element of dir and what runs in it, kind:
@@ -178,6 +187,9 @@ func sessionName(dir, kind string) string {
 func AskOnExit(run []string, shell string) []string {
 	script := `"$@"` + "\n" +
 		`st=$?` + "\n" +
+		// An agent that a signal ended may leave the terminal as it was: keys unprocessed, so that Enter
+		// answers nothing below, the cursor in the middle of its last picture, mouse and paste reports on.
+		`if [ "$st" -gt 128 ]; then stty sane 2>/dev/null; printf '\033[?1000l\033[?1002l\033[?1003l\033[?1006l\033[?1004l\033[?2004l\033[?25h\033[0m\033[J\n'; fi` + "\n" +
 		`if [ "$st" -ne 0 ]; then printf '\n[switchboard] The command exited with status %s.\n' "$st"; fi` + "\n"
 	if exe, err := executable(); err == nil {
 		if b := filepath.Base(exe); b == "switchboard" || b == "swb" {
@@ -221,7 +233,7 @@ func startAgentNamed(base string, at place, dir, command, path string, size Size
 	if err != nil {
 		return screen.Session{}, err
 	}
-	s, dir, err := startSession(dir, base, at, commandKind(command), size, func(shell string) []string {
+	s, dir, err := startSession(dir, base, at, CommandKind(command), size, func(shell string) []string {
 		return AskOnExit(run, shell)
 	})
 	if err != nil {
@@ -241,6 +253,10 @@ func startAgentNamed(base string, at place, dir, command, path string, size Size
 func agentRun(command, path string) ([]string, error) {
 	shell := UserShell()
 	proxy, line := ProxiedURL(command)
+	if dirs := extraPath(line); path == "" && len(dirs) > 0 {
+		// Last, so that the login shell decides which one it is if it knows the program itself.
+		line = `env PATH="$PATH":` + restore.Join([]string{strings.Join(dirs, ":")}) + " " + strings.TrimPrefix(line, "env ")
+	}
 	if path != "" {
 		line = "env " + restore.Join([]string{"PATH=" + path}) + " " + strings.TrimPrefix(line, "env ")
 	}
@@ -268,8 +284,10 @@ func startShellNamed(base string, at place, dir string, size Size) (screen.Sessi
 	return s, err
 }
 
-// place is where a session that is started again by its old name ran: in screen, or in tmux.
+// place is where a session that is started again by its old name ran, in screen or in tmux, or where
+// the caller wants a new one.
 type place struct {
+	in        string // InScreen or InTmux for a new session; empty leaves it to the configuration
 	tmux      bool
 	tmuxPlace tmux.Place
 }
@@ -321,7 +339,14 @@ func startSession(dir, base string, at place, kind string, size Size, args func(
 	}
 	inTmux := at.tmux
 	if base == "" {
-		inTmux = startInTmux()
+		switch at.in {
+		case InScreen:
+			inTmux = false
+		case InTmux:
+			inTmux = true
+		default:
+			inTmux = startInTmux()
+		}
 	}
 	list, err := listSessions()
 	if err != nil && !errors.Is(err, mux.ErrIncomplete) {

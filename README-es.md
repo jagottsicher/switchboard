@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 9ca4beb6eae9c4ca167ae8327e0f5d5d7615bed3. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 0c22a73ec93bbce13a8e10ace6dd15a476edeebb. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -539,7 +539,7 @@ dos segundos.
 | `c` | Abrir el chat de la sesión seleccionada y escribir en él, junto a la pantalla o, en una terminal estrecha, en su lugar (consulta [Chat](#chat)) |
 | `C` | Abrir un chat directo con una persona; `tab` elige la persona |
 | `n` | Iniciar un agente nuevo: escribe su directorio, luego elige o edita su comando, y se inicia en el host de una sesión a la que se movió a propósito, o localmente si no se movió a ninguna (por ejemplo justo después de un reinicio, cuando la lista solo tiene sesiones remotas restauradas); `tab` completa el directorio |
-| `N` | Iniciar una nueva sesión de screen con una shell de inicio de sesión y sin agente, igual que `n` |
+| `N` | Iniciar una nueva sesión con una shell de inicio de sesión y sin agente, igual que `n` |
 | `R` | Volver a iniciar las sesiones que se ejecutaban antes de que un host se reiniciara, tras confirmar con `y`; `f` las olvida en su lugar (consulta [Restauración tras un reinicio](#restauración-tras-un-reinicio)) |
 | `x` | Reiniciar el agente elegido en su sesión y en la misma conversación, tras preguntar; `a` en lugar de `y` toma todos los agentes inactivos del host |
 | `I` | Leer y responder las invitaciones a equipos de otros hosts; aparece mientras haya una pendiente |
@@ -629,8 +629,8 @@ En `~/src/billing.api`, `n` inicia `billing-api-claude` y `N` inicia `billing-ap
 ya está ocupado recibe un número, como en `billing-api-claude-2`. Una sesión de agente ejecuta el
 comando a través de la shell de inicio de sesión de su host. Ese no es del todo el `PATH` de una
 terminal interactiva: una shell de inicio de sesión lee `/etc/profile` y `~/.profile` (o
-`~/.bash_profile`), no `~/.bashrc`, así que no se encuentra un comando cuyo directorio solo se añade
-allí, como ocurre con muchas herramientas instaladas con `nvm`. Cuando el agente termina, por ejemplo con
+`~/.bash_profile`), no `~/.bashrc`, así que switchboard añade el directorio del agente cuando lo
+encuentra en su propio `PATH` o donde instaladores como `npm` y `nvm` ponen los programas. Cuando el agente termina, por ejemplo con
 `/exit`, la sesión no termina con él: pregunta `Close this session? [y/N]`. `y` la cierra;
 cualquier otra respuesta, también `Enter` o `Ctrl-C`, la mantiene abierta con una shell de inicio
 de sesión en el mismo directorio, y el agente aparece como `exited`. Si el comando falló, la sesión
@@ -653,9 +653,9 @@ entorno:
 
 ```toml
 [start]
-command = "claude --resume"   # offered alone, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude and claude --resume
 
-[[start.profile]]             # with profiles, these are offered instead, in this order
+[[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
 command = "claude"
 
@@ -668,6 +668,15 @@ proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
+
+Después vienen los demás agentes instalados en ese host, cada uno para empezar de nuevo o, salvo opencode, con una
+conversación anterior: Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, opencode y aider. Aparecen
+tras tus propios comandos, salvo que uno de ellos inicie el mismo agente. `ctrl+t` elige entre screen
+y tmux, con `n` y con `N`; la línea muestra dónde se ejecutará la sesión. Codex se ofrece con
+`--no-daemon`: desde la versión 0.157, sus sesiones comparten si no un servidor en segundo plano, que
+conserva el entorno de la sesión que lo inició. switchboard ignora lo que informan los hooks de ese
+servidor, porque puede pertenecer a cualquiera de sus sesiones, y se guía por la pantalla. Con
+`--no-daemon`, la sesión no tiene `codex agents` ni control remoto.
 
 **Agentes a través de un proxy (proxied).** Un agente así es Claude Code con `ANTHROPIC_BASE_URL`
 definido, de modo que envía sus peticiones a otra dirección: normalmente el proxy headroom, que
@@ -881,7 +890,7 @@ aider no tiene hooks, solo un comando que ejecuta cuando espera una entrada, as�
 solo se entera de que está inactivo; no ve a aider trabajando ni pidiendo confirmación. Codex
 también informa de sus límites de uso (consulta [Límites de uso](#límites-de-uso)). La detección del
 estado por pantalla y la respuesta a diálogos por etiqueta funcionan con Claude Code y Codex; para
-los demás agentes, conéctate o usa `type`. Codex se ha probado en ejecución con la versión 0.155. La
+los demás agentes, conéctate o usa `type`. Codex se ha probado en ejecución con la versión 0.180. La
 integración con Gemini CLI, Qwen Code, GitHub Copilot CLI y aider sigue su documentación y todavía
 no se ha probado con cada uno de ellos en ejecución.
 

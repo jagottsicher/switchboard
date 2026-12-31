@@ -514,7 +514,7 @@ screen. The overview refreshes every two seconds.
 | `c` | Open the chat of the selected session and write in it, beside its screen or, on a narrow terminal, in its place (see [Chat](#chat)) |
 | `C` | Open the chat with one person directly; `tab` picks the person |
 | `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of a session moved to on purpose, or locally when none was (for instance right after a restart, with only restored remote sessions in the list); `tab` completes the directory |
-| `N` | Start a new screen session with a login shell and no agent, the same way as `n` |
+| `N` | Start a new session with a login shell and no agent, the same way as `n` |
 | `R` | Start the sessions again that ran before a host restarted, after confirming with `y`; `f` forgets them instead (see [Restoring after a restart](#restoring-after-a-restart)) |
 | `x` | Restart the selected agent in its session, in the same conversation, after asking; `a` instead of `y` takes every idle agent of the host |
 | `I` | Read and answer the invitations to teams of other hosts; shown while one waits |
@@ -599,9 +599,10 @@ the directory and what runs in it: the program of the command for an agent, `sh`
 In `~/src/billing.api`, `n` starts `billing-api-claude` and `N` starts `billing-api-sh`; a name
 that is taken gets a number, as in `billing-api-claude-2`. An agent session runs the command
 through the login shell of its host. That is not quite the `PATH` of an interactive terminal: a
-login shell reads `/etc/profile` and `~/.profile` (or `~/.bash_profile`), not `~/.bashrc`, so a
-command whose directory is only added there, as many tools installed through `nvm` are, is not
-found. When the agent ends, for example with `/exit`, the session does not end with it: it asks
+login shell reads `/etc/profile` and `~/.profile` (or `~/.bash_profile`), not `~/.bashrc`, so
+switchboard adds the directory of the agent when it finds it in its own `PATH` or where installers
+such as `npm` and `nvm` put programs. When the agent ends, for example with `/exit`, the session does
+not end with it: it asks
 `Close this session? [y/N]`. `y` closes it; anything else, also `Enter` or `Ctrl-C`, keeps
 it open with a login shell in the same directory, and the agent is listed as `exited`. If the
 command failed, the session shows its exit status first, so the problem can be seen and fixed
@@ -623,9 +624,9 @@ own:
 
 ```toml
 [start]
-command = "claude --resume"   # offered alone, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude and claude --resume
 
-[[start.profile]]             # with profiles, these are offered instead, in this order
+[[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
 command = "claude"
 
@@ -638,6 +639,15 @@ proxied = true                # sets ANTHROPIC_BASE_URL to the proxy, see below
 command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
+
+The other agents installed on that host follow in the list, each to start anew or, except for
+opencode, with an earlier conversation: Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, opencode and aider. They are offered
+after your own commands, unless one of those starts the same agent. `ctrl+t` chooses between screen
+and tmux, for `n` and `N`; the line shows where the session will run. Codex is offered with
+`--no-daemon`: since version 0.157, its sessions otherwise share one background server, which keeps
+the environment of the session that started it. switchboard ignores what the hooks of that server
+report, because it may belong to any of its sessions, and goes by the screen instead. With
+`--no-daemon`, the session has no `codex agents` and no remote control.
 
 **Proxied agents.** A proxied agent is Claude Code with `ANTHROPIC_BASE_URL` set, so that it sends its
 requests to another address: usually the headroom proxy, which trims the context. All profiles with `proxied = true` share
@@ -847,7 +857,7 @@ print anything and should start quickly. aider has no hooks, only a command it r
 for input, so switchboard only learns that it is idle; it does not see aider working or asking for
 confirmation. Codex reports its usage limits as well (see [Usage limits](#usage-limits)). Status
 detection on the screen and answering dialogs by label work with Claude Code and Codex; for the
-other agents, attach or use `type`. Codex was tried live with version 0.155. The integration with
+other agents, attach or use `type`. Codex was tried live with version 0.180. The integration with
 Gemini CLI, Qwen Code, GitHub Copilot CLI and aider follows their documentation and has not yet been
 tried with each of them running.
 

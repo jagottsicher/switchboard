@@ -205,7 +205,10 @@ func command(procs []proc, w proc) (proc, bool) {
 
 // agentPrograms are the agents switchboard knows by the name of their program.
 var agentPrograms = map[string]bool{"claude": true, "codex": true, "gemini": true, "aider": true,
-	"qwen": true, "copilot": true}
+	"qwen": true, "copilot": true, "opencode": true}
+
+// Knows reports whether switchboard knows program as an agent.
+func Knows(program string) bool { return agentPrograms[program] }
 
 // foreground returns the child of shell that runs in the foreground, or the zero proc.
 func foreground(procs []proc, shell int) proc {
@@ -232,9 +235,21 @@ func commandLine(p proc) (line string, exact bool) {
 func Join(args []string) string {
 	out := make([]string, len(args))
 	for k, a := range args {
+		if name, value, ok := strings.Cut(a, "="); ok && k > 0 && assignment(a) {
+			// NAME='a b' and not 'NAME=a b', which nothing would take for a variable any more.
+			out[k] = name + "=" + quoteValue(value)
+			continue
+		}
 		out[k] = quote(a)
 	}
 	return strings.Join(out, " ")
+}
+
+func quoteValue(s string) string {
+	if s == "" {
+		return ""
+	}
+	return quote(s)
 }
 
 // quote quotes s for a POSIX shell if it holds anything but plain characters.

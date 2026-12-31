@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -270,6 +271,9 @@ func own(getenv func(string) string, claim bool) string {
 	}
 	sty, id := get("STY"), get("TMUX_PANE")
 	socket, _, _ := strings.Cut(get("TMUX"), ",")
+	if (sty != "" || (socket != "" && id != "")) && InSharedServer() {
+		return ""
+	}
 	if socket == "" || id == "" {
 		return sty
 	}
@@ -280,6 +284,51 @@ func own(getenv func(string) string, claim bool) string {
 		return tmux.Own(socket, id, claim)
 	}
 	return sty
+}
+
+// InSharedServer reports whether this process was started by the background server of Codex, whose
+// environment does not tell the session, see detect.SharedServer.
+func InSharedServer() bool { return slices.ContainsFunc(ancestors(), detect.SharedServer) }
+
+// ancestors returns the command lines of the processes this one descends from. Swappable for tests.
+var ancestors = func() []string {
+	var out []string
+	pid := os.Getppid()
+	if _, err := os.Stat("/proc/self/cmdline"); err == nil {
+		for range 64 {
+			data, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/cmdline")
+			if pid <= 1 || err != nil {
+				break
+			}
+			out = append(out, strings.ReplaceAll(strings.TrimRight(string(data), "\x00"), "\x00", " "))
+			pid = parent(pid)
+		}
+		return out
+	}
+	cmd := exec.Command("ps", "-axo", "pid=,ppid=,args=")
+	cmd.WaitDelay = time.Second
+	data, _ := cmd.Output()
+	type proc struct {
+		parent int
+		args   string
+	}
+	procs := map[int]proc{}
+	for _, l := range strings.Split(string(data), "\n") {
+		if f := strings.Fields(l); len(f) > 2 {
+			n, _ := strconv.Atoi(f[0])
+			p, _ := strconv.Atoi(f[1])
+			procs[n] = proc{p, strings.Join(f[2:], " ")}
+		}
+	}
+	for range 64 {
+		p, ok := procs[pid]
+		if pid <= 1 || !ok {
+			break
+		}
+		out = append(out, p.args)
+		pid = p.parent
+	}
+	return out
 }
 
 // closer returns which of the two this process runs in directly, "tmux" for the pane id of the server

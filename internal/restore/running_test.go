@@ -18,7 +18,7 @@ func TestResumeThroughOtherPrograms(t *testing.T) {
 		"claude --dangerously-skip-permissions 'first task'":      "claude --dangerously-skip-permissions --resume ID",
 		"claude --resume old --fork-session":                      "claude --resume ID",
 		"node server.js claude":                                   "node server.js claude",
-		"aider":                                                   "aider",
+		"aider":                                                   "aider --restore-chat-history",
 	} {
 		if got := Resume(in, "ID"); got != want {
 			t.Errorf("Resume(%q) = %q, want %q", in, got, want)
