@@ -145,11 +145,12 @@ func Within(pid, above int) bool {
 	return false
 }
 
-// BelowAgent reports whether process pid was started by an agent, directly or not.
+// BelowAgent reports whether process pid was started by an agent, directly or not. If that cannot
+// be found out, it says yes.
 func BelowAgent(pid int) bool {
 	procs, err := listProcs()
 	if err != nil {
-		return false
+		return true
 	}
 	byPID := map[int]proc{}
 	for _, p := range procs {

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1307,11 +1307,11 @@ passieren darf, gehört in die Berechtigungen des Agenten. Halte den Text kurz; 
 zu 7.000 Zeichen pro Team an, weil Agenten längere Texte aus Hooks abschneiden.
 
 Sie liegen in `~/.config/switchboard/teams/TEAM.md` und erreichen nur die Sessions dieses Rechners;
-für Mitglieder auf anderen Hosts legst du das Team und seine Anweisungen auch dort an. Ausprobiert
-wurde das mit Claude Code und mit Codex beim Start einer Session. Gemini CLI und Qwen Code werden
-gemäß ihrer Dokumentation unterstützt. GitHub Copilot CLI übernimmt sie nur beim Start einer Session
-und braucht nach dem Update von einer Version ohne Team-Anweisungen noch einmal `switchboard hooks
-install --agent copilot`.
+für Mitglieder auf anderen Hosts legst du das Team und seine Anweisungen auch dort an, außer du hast
+sie eingeladen. Ausprobiert wurde das mit Claude Code und mit Codex beim Start einer Session. Gemini
+CLI und Qwen Code werden gemäß ihrer Dokumentation unterstützt. GitHub Copilot CLI übernimmt sie nur
+beim Start einer Session und braucht nach dem Update von einer Version ohne Team-Anweisungen noch
+einmal `switchboard hooks install --agent copilot`.
 
 ### Was die Agenten tun können
 

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -798,7 +798,7 @@ switchboard team instructions clear shop
 
 指令是上下文，而不是锁：智能体会像对待你的提示那样遵循它们。绝不能发生的事情应通过智能体的权限来限制。请保持文字简短；由于智能体会截断来自 hooks 的过长文字，switchboard 每个团队最多接受 7,000 个字符。
 
-指令保存在 `~/.config/switchboard/teams/TEAM.md` 中，只会送达本机的会话；对于其他主机上的成员，请在那里也创建团队及其指令。该功能已在 Claude Code 上试用，在 Codex 上则试用了会话启动时的情形。Gemini CLI 和 Qwen Code 是依据其文档支持的。GitHub Copilot CLI 只在会话启动时接收指令，并且从没有团队指令的版本更新之后，需要再执行一次 `switchboard hooks install --agent copilot`。
+指令保存在 `~/.config/switchboard/teams/TEAM.md` 中，只会送达本机的会话；对于其他主机上的成员，除非是你邀请的，请在那里也创建团队及其指令。该功能已在 Claude Code 上试用，在 Codex 上则试用了会话启动时的情形。Gemini CLI 和 Qwen Code 是依据其文档支持的。GitHub Copilot CLI 只在会话启动时接收指令，并且从没有团队指令的版本更新之后，需要再执行一次 `switchboard hooks install --agent copilot`。
 
 ### 智能体能做什么
 

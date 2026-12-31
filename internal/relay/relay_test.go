@@ -58,11 +58,11 @@ func (m *machine) TalkDeliver(o talk.Outgoing) (msg talk.Message, err error) {
 }
 func (m *machine) TalkDirectory(d talk.Directory) error { return m.store.SetDirectory(d) }
 
-func (m *machine) TalkInvitations(relay string, set []talk.Invitation) (out []talk.Decision, err error) {
+func (m *machine) TalkInvitations(set talk.InvitationSet) (out []talk.Decision, err error) {
 	if m.inviteErr != nil {
 		return nil, m.inviteErr
 	}
-	m.at(func() { out, _, err = talk.SyncInvitations(relay, set, m.allows) })
+	m.at(func() { out, _, err = talk.SyncInvitations(set, m.allows) })
 	return out, err
 }
 

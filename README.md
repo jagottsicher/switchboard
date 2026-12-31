@@ -1228,11 +1228,11 @@ happen belongs in the permissions of the agent. Keep the text short; switchboard
 7,000 characters per team, because agents cut off longer texts from hooks.
 
 They are kept in `~/.config/switchboard/teams/TEAM.md` and reach the sessions of this machine only;
-for members on other hosts, create the team and its instructions there as well. This was tried with
-Claude Code, and with Codex at the start of a session. Gemini CLI and Qwen Code are supported
-according to their documentation. GitHub Copilot CLI only takes them when a session starts, and
-needs `switchboard hooks install --agent copilot` once more after an update from a version without
-team instructions.
+for members on other hosts, create the team and its instructions there as well, unless you invited
+them. This was tried with Claude Code, and with Codex at the start of a session. Gemini CLI and Qwen
+Code are supported according to their documentation. GitHub Copilot CLI only takes them when a
+session starts, and needs `switchboard hooks install --agent copilot` once more after an update from
+a version without team instructions.
 
 ### What the agents can do
 

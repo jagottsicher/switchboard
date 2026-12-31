@@ -2,6 +2,7 @@ package relay
 
 import (
 	"errors"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -25,6 +26,10 @@ func invited(t *testing.T, allow string) *world {
 		t.Fatal(err)
 	}
 	return w
+}
+
+func from(relay string, set ...talk.Invitation) talk.InvitationSet {
+	return talk.InvitationSet{Relay: relay, Key: "a secret of the relay " + relay, Invitations: set}
 }
 
 func check(t *testing.T, err error) {
@@ -242,14 +247,14 @@ func TestInvitationsToOldHosts(t *testing.T) {
 func TestTwoRelaysKeepTheirInvitations(t *testing.T) {
 	w := invited(t, "talk")
 	w.cycle(t)
-	if _, err := w.boxb.TalkInvitations("office", []talk.Invitation{{ID: "o1", Team: "shop", Session: "web", Terms: talk.Terms{Allow: "see"}}}); err != nil {
+	if _, err := w.boxb.TalkInvitations(from("office", talk.Invitation{ID: "o1", Team: "shop", Session: "web", Terms: talk.Terms{Allow: "see"}})); err != nil {
 		t.Fatal(err)
 	}
 	w.cycle(t)
 	if l := received(t, w.boxb); len(l) != 2 {
 		t.Errorf("boxb has %+v", l)
 	}
-	if _, err := w.boxb.TalkInvitations("office", nil); err != nil {
+	if _, err := w.boxb.TalkInvitations(from("office")); err != nil {
 		t.Fatal(err)
 	}
 	if l := received(t, w.boxb); len(l) != 1 || l[0].Host != "laptop" {
@@ -262,28 +267,33 @@ func TestHostileInvitations(t *testing.T) {
 	w := invited(t, "talk")
 	w.boxb.allows = func(name string) bool { return name == "web" }
 	terms := talk.Terms{Allow: "see"}
-	got, err := w.boxb.TalkInvitations("evil", []talk.Invitation{
+	got, err := w.boxb.TalkInvitations(from("evil", []talk.Invitation{
 		{ID: "1", Team: "shop", Session: "web", Terms: talk.Terms{Allow: "everything"}},
 		{ID: "2", Team: "sh\x1b[2Jop", Session: "web", Terms: terms},
 		{ID: "../../x", Team: "shop", Session: "web", Terms: terms},
 		{ID: "4", Team: "shop", Session: "web", Terms: talk.Terms{Allow: "see", Briefing: "a\x1b[2Jb"}},
 		{ID: "5", Team: "shop", Session: "secret", Terms: terms},
 		{ID: "6", Team: "shop", Session: "a/b", Terms: terms},
-	})
+		{ID: "7", Team: "shop", Session: "web\x1b[2J", Terms: terms},
+		{ID: "8", Team: "shop", Session: "web", Terms: talk.Terms{Allow: "see", Briefing: "fine\U000E0041\U000E0042"}},
+		{ID: "9", Team: "shop", Session: "web", Terms: talk.Terms{Allow: "see", Briefing: "fine\u202Eenif"}},
+	}...))
 	check(t, err)
 	for _, d := range got {
 		if d.State != talk.InviteRefused {
 			t.Errorf("taken: %+v", d)
 		}
 	}
-	if len(got) != 6 || len(received(t, w.boxb)) != 0 {
+	if len(got) != 9 || len(received(t, w.boxb)) != 0 {
 		t.Errorf("answers %+v", got)
 	}
-	if _, err := w.boxb.TalkInvitations("evil", make([]talk.Invitation, 1000)); err == nil {
+	if _, err := w.boxb.TalkInvitations(from("evil", make([]talk.Invitation, 1000)...)); err == nil {
 		t.Error("any number of invitations is taken")
 	}
-	if _, err := w.boxb.TalkInvitations("ev:il", nil); err == nil {
-		t.Error("any name is taken")
+	for _, name := range []string{"ev:il", "", "ev\x1b[2Jil"} {
+		if _, err := w.boxb.TalkInvitations(from(name)); err == nil {
+			t.Errorf("the name %q is taken", name)
+		}
 	}
 }
 
@@ -296,5 +306,101 @@ func TestInviteRefusals(t *testing.T) {
 	}
 	if _, err := talk.Invite("nope", "boxb:other"); err == nil {
 		t.Error("invited into a team that does not exist")
+	}
+}
+
+// Whoever takes the name of a relay must not change its invitations.
+func TestAnotherRelayWithTheSameName(t *testing.T) {
+	w := invited(t, "talk")
+	w.cycle(t)
+	decide(t, w.boxb, talk.InviteAccepted)
+	w.cycle(t)
+	if _, err := w.boxb.TalkInvitations(from("laptop")); !errors.Is(err, talk.ErrRefused) {
+		t.Errorf("another laptop: %v", err)
+	}
+	if l := received(t, w.boxb); len(l) != 1 || l[0].State != talk.InviteAccepted {
+		t.Errorf("boxb has %+v", l)
+	}
+}
+
+// A text nobody could accept, for instance written into the file by hand, ends no membership.
+func TestBadInstructionsKeepTheMember(t *testing.T) {
+	w := invited(t, "talk")
+	w.cycle(t)
+	decide(t, w.boxb, talk.InviteAccepted)
+	w.cycle(t)
+	path, err := talk.InstructionsPath("shop")
+	check(t, err)
+	for _, text := range []string{strings.Repeat("long ", 3000), "hidden \U000E0041", "bell \a"} {
+		check(t, os.WriteFile(path, []byte(text), 0o600))
+		w.cycle(t)
+		w.cycle(t)
+		if a := access(w); a != "talk/talk" || !strings.Contains(told(t, w.boxb, "s"), "> Be brief.") {
+			t.Errorf("after %.10q: access %s", text, a)
+		}
+	}
+	// An emoji is no reason to refuse.
+	brief(t, "Good luck \u2764\uFE0F")
+	w.cycle(t)
+	if r := received(t, w.boxb)[0]; !r.Open() || r.Offer.Terms.Briefing != "Good luck \u2764" {
+		t.Errorf("boxb got %+v", r)
+	}
+}
+
+func TestShellKeepsToTheTerms(t *testing.T) {
+	w := invited(t, "talk")
+	w.cycle(t)
+	// The user agrees while the team may only see, and the team may talk later.
+	check(t, talk.EditTeams(func(tt *talk.Teams) error { tt.Find("shop").Allow = "see"; return nil }))
+	w.cycle(t)
+	decide(t, w.boxb, talk.InviteAccepted)
+	w.cycle(t)
+	check(t, talk.EditTeams(func(tt *talk.Teams) error { tt.Find("shop").Allow = "talk"; return nil }))
+	send := func() Stats {
+		if _, err := w.laptop.store.Send(&talk.Teams{}, "", "boxb:web", "from a shell", talk.SendOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		return w.cycle(t)
+	}
+	w.cycle(t)
+	if st := send(); st.Delivered != 0 || st.Bounced != 1 {
+		t.Errorf("only see was agreed to: %+v", st)
+	}
+	decide(t, w.boxb, talk.InviteAccepted)
+	w.cycle(t)
+	if st := send(); st.Delivered != 1 {
+		t.Errorf("after agreeing to talk: %+v", st)
+	}
+}
+
+func TestRenamesKeepTheTerms(t *testing.T) {
+	w := invited(t, "see")
+	w.cycle(t)
+	decide(t, w.boxb, talk.InviteAccepted)
+	w.cycle(t)
+	check(t, talk.EditTeams(func(tt *talk.Teams) error { tt.Find("shop").Allow = "talk"; return nil }))
+	_, err := talk.RenameTeam("shop", "store")
+	check(t, err)
+	w.cycle(t)
+	if a := access(w); a != "see/see" {
+		t.Errorf("after renaming the team: %s", a)
+	}
+	// A rename that fails leaves the invitations of both teams alone.
+	check(t, talk.CreateTeam(talk.Team{Name: "other", Members: []string{"api"}, Allow: "see"}))
+	if _, err := talk.RenameTeam("other", "store"); err == nil {
+		t.Error("renamed to a name that is taken")
+	}
+	if l, _ := talk.Invitations("store"); len(l) != 1 || l[0].State != talk.InviteAccepted {
+		t.Errorf("invitations: %+v", l)
+	}
+	// The host answers with another name for the session.
+	inv, _ := talk.Invitations("store")
+	for _, name := range []string{"we\x1b[2Jb", "a:b", "*"} {
+		check(t, talk.ApplyDecisions("boxb", []talk.Decision{{ID: inv[0].ID, State: talk.InviteAccepted, Session: name, Agreed: &talk.Terms{Allow: "see"}}}))
+	}
+	check(t, talk.ApplyDecisions("boxb", []talk.Decision{{ID: inv[0].ID, State: talk.InviteAccepted, Session: "page", Agreed: &talk.Terms{Allow: "see"}}}))
+	teams, _ := talk.CurrentTeams()
+	if m := teams.Find("store").Members; !slices.Equal(m, []string{"api", "boxb:page"}) || teams.Access("1.api", "boxb:7.page") != talk.See {
+		t.Errorf("members %q", m)
 	}
 }

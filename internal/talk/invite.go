@@ -1,6 +1,7 @@
 package talk
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -12,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/jagottsicher/switchboard/internal/conffile"
@@ -28,6 +30,43 @@ import (
 // With every round, the relay sends each host the full set of its invitations and gets the
 // decisions back. What is missing in the set was withdrawn. So a lost answer or a restart in
 // between does no harm.
+
+// printable reports whether s can be shown as it is: names from another host end up in lists and
+// in what agents are told.
+func printable(s string) bool {
+	return s != "" && len(s) <= 200 && utf8.ValidString(s) && !strings.ContainsFunc(s, func(r rune) bool {
+		return !unicode.IsPrint(r) || invisible(r)
+	})
+}
+
+// invisible reports whether r is a character that does not show, or changes the order of others.
+// An agent reads what its user cannot see.
+func invisible(r rune) bool {
+	return unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Co, r) || unicode.Is(unicode.Variation_Selector, r) ||
+		r == 0x034f || r == 0x115f || r == 0x1160 || r == 0x3164 || r == 0xffa0 || r == 0x2800
+}
+
+// plainText returns the briefing as it is sent and accepted: without the invisible characters that
+// only shape emoji and letters, and refused with any other.
+func plainText(text string) (string, error) {
+	text, err := cleanInstructions(text)
+	if err != nil {
+		return "", err
+	}
+	text = strings.Map(func(r rune) rune {
+		switch r {
+		case 0xfe0e, 0xfe0f, 0x200c, 0x200d, 0xfeff, 0x00ad:
+			return -1
+		}
+		return r
+	}, text)
+	for _, r := range text {
+		if invisible(r) {
+			return "", fmt.Errorf("the instructions contain the invisible character U+%04X", r)
+		}
+	}
+	return strings.TrimSpace(text), nil
+}
 
 // Terms are what an invited user agrees to.
 type Terms struct {
@@ -140,7 +179,41 @@ func editInvites[T any](name string, fn func(list []T) ([]T, error)) error {
 	})
 }
 
+// InvitationSet is what the relay sends to a host: all its invitations for it.
+type InvitationSet struct {
+	// Relay is the name of the relay's machine, and Key a random secret that it keeps, so that no
+	// other relay can take its name and change its invitations.
+	Relay       string       `json:"relay"`
+	Key         string       `json:"key"`
+	Invitations []Invitation `json:"invitations,omitempty"`
+}
+
 // ---- The inviting side: the machine of the relay ----
+
+// relayKey returns the secret by which other hosts recognize the relay of this machine.
+func relayKey() (string, error) {
+	path, err := invitePath("relay-id")
+	if err != nil {
+		return "", err
+	}
+	key := ""
+	err = conffile.Edit(path, func() error {
+		data, err := os.ReadFile(path)
+		if key = strings.TrimSpace(string(data)); err == nil && key != "" {
+			return nil
+		}
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		b := make([]byte, 24)
+		if _, err := rand.Read(b); err != nil {
+			return err
+		}
+		key = hex.EncodeToString(b)
+		return writeFile(path, []byte(key+"\n"))
+	})
+	return key, err
+}
 
 const invitedFile = "invited.json"
 
@@ -176,7 +249,7 @@ func Invite(team, addr string) (Invited, error) {
 	if host == "" {
 		return Invited{}, errors.New("name the agent as HOST:SESSION; sessions of this machine are added with switchboard team add")
 	}
-	if name == "" || strings.ContainsAny(name, "*?[]\\") || ValidMember(host+":"+name) != nil {
+	if !printable(name) || strings.ContainsAny(name, "*?[]\\") || ValidMember(host+":"+name) != nil {
 		return Invited{}, fmt.Errorf("%q: an invitation is for one session, named without a pattern", addr)
 	}
 	t, err := CurrentTeams()
@@ -220,12 +293,15 @@ func Uninvite(team string, members ...string) (n int, err error) {
 	return n, err
 }
 
-// moveInvited lets the invitations follow a renamed team.
-func moveInvited(old, name string) error {
+// copyInvited makes the invitations to the team old count for the team name as well. While a team
+// is renamed, its invited members must not be without theirs under either name.
+func copyInvited(old, name string) error {
 	return editInvites(invitedFile, func(list []Invited) ([]Invited, error) {
-		for i := range list {
-			if list[i].Team == old {
-				list[i].Team = name
+		list = slices.DeleteFunc(list, func(i Invited) bool { return i.Team == name })
+		for _, i := range slices.Clone(list) {
+			if i.Team == old {
+				i.Team = name
+				list = append(list, i)
 			}
 		}
 		return list, nil
@@ -240,16 +316,24 @@ func Invitations(team string) ([]Invited, error) {
 
 // InvitationsFor returns the full set of invitations for host. Those that expired, and those whose
 // team or membership ended here, are dropped first.
-func InvitationsFor(host string) ([]Invitation, error) {
+func InvitationsFor(host string) (InvitationSet, error) {
 	t, err := CurrentTeams()
 	if err != nil {
-		return nil, err
+		return InvitationSet{}, err
+	}
+	key, err := relayKey()
+	if err != nil {
+		return InvitationSet{}, err
 	}
 	var out []Invitation
 	err = editInvites(invitedFile, func(list []Invited) ([]Invited, error) {
 		var kept []Invited
 		for _, i := range list {
 			team := t.Find(i.Team)
+			if team == nil && slices.ContainsFunc(list, func(o Invited) bool { return o.ID == i.ID && o.Team != i.Team }) {
+				kept = append(kept, i) // the team is being renamed, see copyInvited
+				continue
+			}
 			member := team != nil && slices.Contains(team.Members, i.Member())
 			since := i.Changed
 			switch {
@@ -264,8 +348,11 @@ func InvitationsFor(host string) ([]Invitation, error) {
 				}
 			default:
 				briefing, err := LoadInstructions(i.Team)
+				if err == nil {
+					briefing, err = plainText(briefing)
+				}
 				if err != nil {
-					return nil, err
+					return nil, fmt.Errorf("team %s: %w", i.Team, err)
 				}
 				out = append(out, Invitation{ID: i.ID, Team: i.Team, Session: i.Session, Sent: i.Sent,
 					Members: slices.Clone(team.Members),
@@ -275,7 +362,7 @@ func InvitationsFor(host string) ([]Invitation, error) {
 		}
 		return kept, nil
 	})
-	return out, err
+	return InvitationSet{Key: key, Invitations: out}, err
 }
 
 // ApplyDecisions takes over what host decided. A session becomes a member of the team when its user
@@ -291,7 +378,7 @@ func ApplyDecisions(host string, decisions []Decision) error {
 			continue
 		}
 		old, inv := list[k], list[k]
-		if n := d.Session; n != "" && !strings.ContainsAny(n, "*?[]\\") && ValidMember(host+":"+n) == nil {
+		if n := d.Session; printable(n) && !strings.ContainsAny(n, "*?[]\\:") && ValidMember(host+":"+n) == nil {
 			inv.Session = n
 		}
 		if d.State != inv.State {
@@ -319,38 +406,36 @@ func ApplyDecisions(host string, decisions []Decision) error {
 		}
 		save := func() error {
 			return editInvites(invitedFile, func(list []Invited) ([]Invited, error) {
-				if k := slices.IndexFunc(list, func(i Invited) bool { return i.ID == inv.ID }); k >= 0 {
-					list[k] = inv
+				for k := range list {
+					if list[k].ID == inv.ID {
+						team := list[k].Team // two while the team is being renamed
+						list[k] = inv
+						list[k].Team = team
+					}
 				}
 				return list, nil
 			})
 		}
-		// The limits of the terms are in place before the membership is, and as long as it is.
-		if inv.State == InviteAccepted {
-			if err := save(); err != nil {
-				return err
-			}
-		}
-		if old.State == InviteAccepted || inv.State == InviteAccepted {
-			err := EditTeams(func(t *Teams) error {
-				team := t.Find(inv.Team)
-				if team == nil {
-					return nil
-				}
-				if inv.State != InviteAccepted || old.Member() != inv.Member() {
-					team.Remove(old.Member())
-				}
-				if inv.State == InviteAccepted {
-					team.Add(inv.Member())
+		// A member without its invitation counts as added by the user here, with all rights of the
+		// team. So the old membership goes first, and the new one comes last.
+		edit := func(fn func(team *Team)) error {
+			return EditTeams(func(t *Teams) error {
+				if team := t.Find(inv.Team); team != nil {
+					fn(team)
 				}
 				return nil
 			})
-			if err != nil {
+		}
+		if old.State == InviteAccepted && (inv.State != InviteAccepted || old.Member() != inv.Member()) {
+			if err := edit(func(team *Team) { team.Remove(old.Member()) }); err != nil {
 				return err
 			}
 		}
-		if inv.State != InviteAccepted {
-			if err := save(); err != nil {
+		if err := save(); err != nil {
+			return err
+		}
+		if inv.State == InviteAccepted && (old.State != InviteAccepted || old.Member() != inv.Member()) {
+			if err := edit(func(team *Team) { team.Add(inv.Member()) }); err != nil {
 				return err
 			}
 		}
@@ -427,14 +512,36 @@ func (t *Teams) InvitedBy(from, to string) []string {
 	return all
 }
 
+// ShellMay reports whether a shell, which is a member of no team, may write to the session to. A
+// session that is only in teams because its user accepted an invitation gets only what they agreed
+// to; ids are those invitations.
+func (t *Teams) ShellMay(to string) (may bool, ids []string) {
+	invited := false
+	for _, team := range t.Teams {
+		access, _, by := t.granted(team, to)
+		if access == None {
+			continue
+		}
+		if len(by) == 0 {
+			return true, nil
+		}
+		invited = true
+		if access >= Talk {
+			ids = append(ids, by...)
+		}
+	}
+	return !invited || len(ids) > 0, ids
+}
+
 // ---- The invited side ----
 
 const invitationsFile = "invitations.json"
 
 // Received is an invitation this machine got.
 type Received struct {
-	// Host is the name the relay gives its own machine.
+	// Host is the name the relay gives its own machine, Key the hash of its secret.
 	Host  string     `json:"host"`
+	Key   string     `json:"key"`
 	Offer Invitation `json:"offer"`
 	State string     `json:"state"`
 	// Session is the name of the session here; it follows a rename.
@@ -470,22 +577,22 @@ func (i Invitation) valid() error {
 	if !validID(i.ID) || len(i.ID) > 100 {
 		return errors.New("invalid ID")
 	}
-	if len(i.Session) > 200 || strings.Contains(i.Session, ":") || conffile.ValidPattern(i.Session) != nil {
+	if !printable(i.Session) || strings.Contains(i.Session, ":") || conffile.ValidPattern(i.Session) != nil {
 		return errors.New("invalid session name")
 	}
 	if _, err := ParseAccess(i.Terms.Allow); err != nil {
 		return err
 	}
-	if text, err := cleanInstructions(i.Terms.Briefing); err != nil {
+	if text, err := plainText(i.Terms.Briefing); err != nil {
 		return err
 	} else if text != i.Terms.Briefing {
-		return errors.New("the instructions have spaces or line breaks around them")
+		return errors.New("the instructions are not plain text")
 	}
 	if len(i.Members) > 200 {
 		return errors.New("too many members")
 	}
 	for _, m := range i.Members {
-		if len(m) > 300 || !utf8.ValidString(m) {
+		if len(m) > 300 || !printable(m) {
 			return errors.New("invalid member")
 		}
 	}
@@ -495,27 +602,41 @@ func (i Invitation) valid() error {
 // SyncInvitations takes the full set of invitations of the relay on host and returns what the user
 // decided. allows reports whether the relay may reach a session, nil means any. fresh are the
 // invitations the user has not seen yet.
-func SyncInvitations(host string, set []Invitation, allows func(name string) bool) (out []Decision, fresh []Received, err error) {
-	if host == "" || len(host) > 100 || strings.ContainsAny(host, ": \t\n/") {
+func SyncInvitations(from InvitationSet, allows func(name string) bool) (out []Decision, fresh []Received, err error) {
+	host, set := from.Relay, from.Invitations
+	if !printable(host) || len(host) > 100 || strings.ContainsAny(host, ": /") || len(from.Key) < 16 || len(from.Key) > 200 {
 		return nil, nil, fmt.Errorf("%w: invalid name of the relay", ErrRefused)
 	}
+	sum := sha256.Sum256([]byte(from.Key))
+	key := hex.EncodeToString(sum[:])
 	if len(set) > maxInvitations {
 		return nil, nil, fmt.Errorf("%w: at most %d invitations", ErrRefused, maxInvitations)
 	}
 	err = editInvites(invitationsFile, func(list []Received) ([]Received, error) {
 		out, fresh = nil, nil
+		if slices.ContainsFunc(list, func(r Received) bool { return r.Host == host && r.Key != key }) {
+			return nil, fmt.Errorf("%w: another relay with the name %s has invitations here", ErrRefused, host)
+		}
 		// Those of other relays are none of its business.
 		kept := slices.DeleteFunc(slices.Clone(list), func(r Received) bool { return r.Host == host })
 		for _, i := range set {
-			if err := i.valid(); err != nil || (allows != nil && !allows(i.Session)) {
-				out = append(out, Decision{ID: i.ID, State: InviteRefused})
-				continue
-			}
-			r := Received{Host: host, State: InviteOpen, Session: i.Session, Since: now()}
+			r := Received{Host: host, Key: key, State: InviteOpen, Session: i.Session, Since: now()}
 			k := slices.IndexFunc(list, func(o Received) bool { return o.Host == host && o.Offer.ID == i.ID })
 			known := k >= 0
 			if known {
 				r = list[k]
+			}
+			if slices.ContainsFunc(kept, func(o Received) bool { return o.Host == host && o.Offer.ID == i.ID }) {
+				continue
+			}
+			err := i.valid()
+			switch {
+			case allows != nil && !allows(r.Session), err != nil && !known:
+				out = append(out, Decision{ID: i.ID, State: InviteRefused})
+				continue
+			case err != nil:
+				// What was agreed to does not end because of a text nobody can accept.
+				i = r.Offer
 			}
 			wasOpen := known && r.Open() && r.Offer.Terms.Hash() == i.Terms.Hash()
 			r.Offer = i
@@ -532,6 +653,20 @@ func SyncInvitations(host string, set []Invitation, allows func(name string) boo
 		return kept, nil
 	})
 	return out, fresh, err
+}
+
+// alertEvery is how often one relay may alert the user about its invitations.
+const alertEvery = time.Hour
+
+// AlertInvited reports whether the user is to be told about an invitation of host now. The other
+// side could send new ones all the time.
+func (s *Store) AlertInvited(host string) bool {
+	sum := sha256.Sum256([]byte(host))
+	path := filepath.Join(s.dir, "invited-"+hex.EncodeToString(sum[:8]))
+	if info, err := os.Stat(path); err == nil && now().Sub(info.ModTime()) < alertEvery {
+		return false
+	}
+	return writeFile(path, nil) == nil
 }
 
 // ErrTermsChanged says that an invitation is no longer the one the user read.

@@ -10,13 +10,13 @@ import (
 )
 
 func offer1(briefing string) []talk.Invitation {
-	return []talk.Invitation{{ID: "i1", Team: "shop", Session: "api", Members: []string{"web\x1b[2J"},
+	return []talk.Invitation{{ID: "i1", Team: "shop", Session: "api", Members: []string{"web"},
 		Terms: talk.Terms{Allow: "talk", Wake: true, Briefing: briefing}}}
 }
 
 func sync(t *testing.T, briefing string) talk.Decision {
 	t.Helper()
-	d, _, err := talk.SyncInvitations("bob", offer1(briefing), nil)
+	d, _, err := talk.SyncInvitations(talk.InvitationSet{Relay: "bob", Key: "a secret of the relay", Invitations: offer1(briefing)}, nil)
 	if err != nil || len(d) != 1 {
 		t.Fatalf("%+v, %v", d, err)
 	}
@@ -36,7 +36,7 @@ func TestReviewInvitations(t *testing.T) {
 
 	out, err := run(t, "\n", "team", "review")
 	if err != nil || !strings.Contains(out, `invited to the team "shop" on the host "bob"`) || !strings.Contains(out, "There are none yet") ||
-		!strings.Contains(out, "uses your quota") || strings.Contains(out, "\x1b") || sync(t, "").State != talk.InviteOpen {
+		!strings.Contains(out, "uses your quota") || sync(t, "").State != talk.InviteOpen {
 		t.Errorf("deciding later: %v %s", err, out)
 	}
 	if _, err := run(t, "accept\n", "team", "review"); err != nil || sync(t, "").State != talk.InviteAccepted {

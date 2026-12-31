@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1116,7 +1116,7 @@ switchboard team instructions clear shop
 지침은 컨텍스트일 뿐 잠금장치가 아닙니다. 에이전트는 사용자의 프롬프트처럼 지침을 따릅니다. 절대로 일어나서는 안 되는 일은 에이전트의 권한 설정에서 막으세요. 텍스트는 짧게
 유지하세요. 에이전트가 훅에서 온 긴 텍스트를 잘라내기 때문에 switchboard는 팀당 최대 7,000자까지 받습니다.
 
-지침은 `~/.config/switchboard/teams/TEAM.md`에 저장되며 이 머신의 세션에만 전달됩니다. 다른 호스트의 구성원을 위해서는 그곳에도 팀과 지침을
+지침은 `~/.config/switchboard/teams/TEAM.md`에 저장되며 이 머신의 세션에만 전달됩니다. 초대한 경우를 제외하고, 다른 호스트의 구성원을 위해서는 그곳에도 팀과 지침을
 만드세요. Claude Code에서, 그리고 Codex에서는 세션 시작 시점에 대해 시험했습니다. Gemini CLI와 Qwen Code는 각 문서에 따라 지원합니다. GitHub
 Copilot CLI는 세션이 시작될 때만 지침을 받아들이며, 팀 지침이 없던 버전에서 업데이트한 뒤에는 `switchboard hooks install --agent
 copilot`을 한 번 더 실행해야 합니다.

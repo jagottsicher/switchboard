@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1286,11 +1286,11 @@ hasta 7000 caracteres por equipo, porque los agentes recortan los textos más la
 hooks.
 
 Se guardan en `~/.config/switchboard/teams/TEAM.md` y llegan solo a las sesiones de esta máquina;
-para los miembros en otros hosts, crea allí también el equipo y sus instrucciones. Esto se probó con
-Claude Code, y con Codex al inicio de una sesión. Gemini CLI y Qwen Code son compatibles según su
-documentación. GitHub Copilot CLI solo las toma al iniciar una sesión, y necesita ejecutar otra vez
-`switchboard hooks install --agent copilot` tras actualizar desde una versión sin instrucciones de
-equipo.
+para los miembros en otros hosts, crea allí también el equipo y sus instrucciones, salvo que los
+hayas invitado. Esto se probó con Claude Code, y con Codex al inicio de una sesión. Gemini CLI y
+Qwen Code son compatibles según su documentación. GitHub Copilot CLI solo las toma al iniciar una
+sesión, y necesita ejecutar otra vez `switchboard hooks install --agent copilot` tras actualizar
+desde una versión sin instrucciones de equipo.
 
 ### Qué pueden hacer los agentes
 

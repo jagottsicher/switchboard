@@ -104,12 +104,10 @@ type request struct {
 	// Force restarts an agent although something speaks against it, see Restart.Forcible.
 	Force bool `json:"force,omitempty"`
 	// For the relay of messages between hosts.
-	IDs       []string        `json:"ids,omitempty"`
-	Outgoing  *talk.Outgoing  `json:"outgoing,omitempty"`
-	Directory *talk.Directory `json:"directory,omitempty"`
-	// Relay is the name of the relay's machine and Invitations all its invitations for this host.
-	Relay       string            `json:"relay,omitempty"`
-	Invitations []talk.Invitation `json:"invitations,omitempty"`
+	IDs         []string            `json:"ids,omitempty"`
+	Outgoing    *talk.Outgoing      `json:"outgoing,omitempty"`
+	Directory   *talk.Directory     `json:"directory,omitempty"`
+	Invitations *talk.InvitationSet `json:"invitations,omitempty"`
 	// After and MaxBytes ask talk_outbox for one page, see talk.Store.OutboxPage. Servers before
 	// they were added ignore them and return the whole outbox.
 	After    string `json:"after,omitempty"`
@@ -350,9 +348,16 @@ var tellInvited = func(r talk.Received) {
 }
 
 func syncInvitations(req request, allows func(name string) bool) ([]talk.Decision, error) {
-	decisions, fresh, err := talk.SyncInvitations(req.Relay, req.Invitations, allows)
-	for _, r := range fresh {
-		tellInvited(r)
+	if req.Invitations == nil {
+		return nil, errors.New("no invitations")
+	}
+	decisions, fresh, err := talk.SyncInvitations(*req.Invitations, allows)
+	if len(fresh) > 0 {
+		if stateStore, err := state.Open(""); err == nil {
+			if store, err := talk.Open(stateStore.Dir()); err == nil && store.AlertInvited(req.Invitations.Relay) {
+				tellInvited(fresh[0])
+			}
+		}
 	}
 	return decisions, err
 }

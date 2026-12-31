@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 13e01c7ca5b81c4f715b3f16d46a1a3c200eed95. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob d3bace307823000351942ccdc28926d7af72e928. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -752,7 +752,7 @@ switchboard team instructions clear shop
 
 指示はコンテキストであり、ロックではありません。エージェントは、あなたのプロンプトと同じように指示に従います。決して起きてはならないことは、エージェントの権限設定で防いでください。テキストは短く保ってください。エージェントはフックからの長いテキストを切り詰めるため、switchboard が受け付けるのはチームごとに 7,000 文字までです。
 
-指示は `~/.config/switchboard/teams/TEAM.md` に保存され、このマシンのセッションにだけ届きます。他のホストにいるメンバーには、そのホストでもチームと指示を作成してください。動作は Claude Code と、セッション開始時の Codex で確認しています。Gemini CLI と Qwen Code には、それぞれのドキュメントに基づいて対応しています。GitHub Copilot CLI はセッション開始時にのみ指示を取り込みます。また、チームへの指示がない版から更新した後は、`switchboard hooks install --agent copilot` をもう一度実行する必要があります。
+指示は `~/.config/switchboard/teams/TEAM.md` に保存され、このマシンのセッションにだけ届きます。他のホストにいるメンバーには、招待した場合を除き、そのホストでもチームと指示を作成してください。動作は Claude Code と、セッション開始時の Codex で確認しています。Gemini CLI と Qwen Code には、それぞれのドキュメントに基づいて対応しています。GitHub Copilot CLI はセッション開始時にのみ指示を取り込みます。また、チームへの指示がない版から更新した後は、`switchboard hooks install --agent copilot` をもう一度実行する必要があります。
 
 ### エージェントにできること
 
