@@ -462,13 +462,15 @@ func (p Pane) Type(text string, enter bool, pause func()) error {
 // server, it switches the client there. Elsewhere it attaches to a session of its own in the same
 // group: attached to $2 itself, it would switch everybody else who looks at it to the window, and
 // shrink the windows they look at to the size of this terminal. That session goes when the client
-// does.
+// does: the option is for a lost connection. It names its session, because the client may be gone
+// again by then, and tmux would set it for the session of somebody else.
 const attachScript = `if [ -n "$TMUX" ] && [ "${TMUX%%,*}" -ef "$1" ]; then exec tmux -S "$1" switch-client -t "$4"; fi
 unset TMUX TMUX_PANE
 v=` + viewPrefix + `$$
 tmux -S "$1" new-session -d -t "$2" -s "$v" || exit
 tmux -S "$1" select-window -t "$v:$3" && tmux -S "$1" select-pane -t "$4"
-tmux -S "$1" attach-session -t "$v" \; set-option destroy-unattached on || { e=$?; tmux -S "$1" kill-session -t "$v" 2>/dev/null; exit $e; }`
+tmux -S "$1" attach-session -t "$v" \; set-option -t "$v" destroy-unattached on
+e=$?; tmux -S "$1" kill-session -t "=$v" 2>/dev/null; exit $e`
 
 // AttachArgs returns the command that attaches the terminal it runs on to the pane.
 func (p Pane) AttachArgs() []string {

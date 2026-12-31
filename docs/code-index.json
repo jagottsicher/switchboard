@@ -1233,8 +1233,8 @@
     },
     {
       "path": "internal/tmux/tmux.go",
-      "size": 17348,
-      "sha256": "07a37c306ef07f7d9a346ad483521905d20690e0a2952efe5cfac185e53d9484"
+      "size": 17513,
+      "sha256": "7ced446c59524a87a3ec5159ba92450a9457908ccd23bf0601092f842dd5d29f"
     },
     {
       "path": "internal/tmux/tmux_test.go",
@@ -20871,7 +20871,7 @@
       "file": "internal/tmux/tmux.go",
       "name": "attachScript",
       "kind": "const",
-      "line": 466
+      "line": 467
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
@@ -20879,14 +20879,14 @@
       "name": "AttachArgs",
       "kind": "method",
       "receiver": "Pane",
-      "line": 474
+      "line": 476
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
       "file": "internal/tmux/tmux.go",
       "name": "New",
       "kind": "function",
-      "line": 479
+      "line": 481
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tmux",
@@ -25549,5 +25549,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "ed2b4239f0d6cea2d3ebc6b8e413230e6178e8e84c37284ec196e794a7164e95"
+  "merkle_root": "c5870843ee07b66c513ab9f39cec532ecff99dca4db85921e750e97f4e304aca"
 }
