@@ -22,14 +22,17 @@ const maxChunk = 512
 // submit. Variable so that tests can change it.
 var enterDelay = 200 * time.Millisecond
 
+// EnterPause waits as long as there has to be between a text and Enter.
+func EnterPause() { sleep(enterDelay) }
+
 // sleep is swappable so that unit tests do not wait.
 var sleep = time.Sleep
 
-// lockSend takes the lock that lets one sender at a time type into session id, across all
+// LockSend takes the lock that lets one sender at a time type into session id, across all
 // processes of the user: the overview, the command line, the guest server and answers. Without it,
 // two texts sent at once arrive as one line, followed by an empty Enter. If the lock cannot be
 // taken, the text is sent anyway, as before there was a lock.
-func lockSend(id string) func() {
+func LockSend(id string) func() {
 	dir, err := state.DefaultDir()
 	if err != nil {
 		return func() {}
@@ -47,9 +50,9 @@ func lockSend(id string) func() {
 
 // Stuff types text into window window of session id. With enter, a carriage return (\r) follows
 // after a short pause. Long text is sent in several parts. One sender at a time types into a
-// session, see lockSend.
+// session, see LockSend.
 func Stuff(id string, window int, text string, enter bool) error {
-	defer lockSend(id)()
+	defer LockSend(id)()
 	win := strconv.Itoa(window)
 	// screen accepts stuff for a window that does not exist and drops the text without an error,
 	// so the window is checked first. Only that answer stops the text; a screen that cannot

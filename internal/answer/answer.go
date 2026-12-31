@@ -20,14 +20,14 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/detect"
-	"github.com/jagottsicher/switchboard/internal/screen"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Swappable for tests.
 var (
-	readScreen = screen.Visible
-	stuff      = screen.Stuff
+	readScreen = mux.Visible
+	stuff      = mux.Stuff
 )
 
 // maxChoice is the highest choice that can be picked with a single digit.

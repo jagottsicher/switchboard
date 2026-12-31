@@ -22,7 +22,7 @@ func newTellCmd() *cobra.Command {
 			"if its team allows it. SESSION may be HOST:SESSION for an agent on another host.\n\n" +
 			"With --team, every running member of the team gets the message, except the sender. TEXT\n" +
 			"is a single argument then, so quote it. The team must allow its members to talk.\n\n" +
-			"Run inside a screen session, the message comes from that session, which must share a\n" +
+			"Run inside a session, the message comes from that session, which must share a\n" +
 			"team with the receiver; outside of one, it comes from \"a shell outside any agent\n" +
 			"session\" and may go to any session. If only some members of a team can be reached, the\n" +
 			"exit status is 4.",

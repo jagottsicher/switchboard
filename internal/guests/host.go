@@ -116,6 +116,11 @@ func (h *Host) List() (sessions.Listing, error) {
 	}
 	var shared []sessions.Info
 	for _, s := range list.Sessions {
+		if s.Backend != "" {
+			// Shares were made for screen sessions: a pattern must not cover panes of tmux just
+			// because switchboard learned to list them.
+			continue
+		}
 		if h.Access(s.ID) >= View {
 			// Guests see the branch and the counts, not which files changed or where the
 			// repository lives.

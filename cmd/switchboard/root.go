@@ -71,8 +71,8 @@ var byMachine = map[string]string{machineCommand: "true"}
 func newRootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:   rootName(os.Args),
-		Short: "Control room for coding agents running in GNU screen sessions",
-		Long: "switchboard shows the status of agents in local and remote screen sessions,\n" +
+		Short: "Control room for coding agents running in GNU screen and tmux",
+		Long: "switchboard shows the status of agents in local and remote sessions of screen and tmux,\n" +
 			"sends them input and attaches with screen -x when needed.\n\n" +
 			"Without a command, it starts the interactive overview.\n" +
 			"swb is the short name: link or copy the binary as swb to use it.",

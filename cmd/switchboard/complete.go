@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/pflag"
 
 	"github.com/jagottsicher/switchboard/internal/completion"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/safetext"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -320,7 +321,7 @@ func afterDash() bool {
 // ownSession is the screen session this process runs in, or "", by its last known name: a session
 // that was renamed keeps the old one in $STY.
 func ownSession() string {
-	sty := os.Getenv("STY")
+	sty := mux.Own(os.Getenv)
 	if dir, err := state.DefaultDir(); err == nil && sty != "" {
 		return state.CurrentSession(dir, sty)
 	}

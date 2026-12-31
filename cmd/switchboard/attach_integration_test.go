@@ -26,6 +26,8 @@ func TestAttachMarksUsedBeforeItReplacesItself(t *testing.T) {
 	}
 	os.Chmod(screens, 0o700)
 	t.Setenv("SCREENDIR", screens)
+	t.Setenv("TMUX_TMPDIR", screens)
+	t.Setenv("TMUX", "")
 	t.Setenv("STY", "")
 	t.Cleanup(func() {
 		exec.Command("screen", "-S", "attachtest", "-X", "quit").Run()

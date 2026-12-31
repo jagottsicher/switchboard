@@ -11,7 +11,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/jagottsicher/switchboard/internal/config"
 	"github.com/jagottsicher/switchboard/internal/hook"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -20,13 +22,26 @@ import (
 // Swappable for tests.
 var (
 	newSession   = screen.New
-	listSessions = screen.List
-	resizeWindow = screen.Resize
+	listSessions = mux.List
+	resizeWindow = mux.Resize
+	startInTmux  = tmuxWanted
 )
 
 // DefaultStartCommand is what the overview starts in a new session unless the configuration says
 // otherwise.
 const DefaultStartCommand = "claude"
+
+// tmuxWanted reports whether new sessions of this machine start in tmux, see config.Start.
+func tmuxWanted() bool {
+	cfg, err := config.Load()
+	if err != nil {
+		return mux.UseTmux("")
+	}
+	return mux.UseTmux(cfg.Start.Multiplexer)
+}
+
+// StartsInTmux reports whether new sessions of this machine start in tmux.
+func StartsInTmux() bool { return startInTmux() }
 
 // MarkAgent marks a new session as an agent in the state store, so that it is listed as one
 // before it reports anything, and keeps the command it was started with, so that it can be
@@ -173,7 +188,7 @@ func AskOnExit(run []string, shell string) []string {
 	// read after a trap instead of ending it.
 	script += `keep() { trap - INT; exec ` + restore.Join([]string{shell}) + ` -l; }` + "\n" +
 		`trap 'echo; keep' INT` + "\n" +
-		`printf '\n[switchboard] Close this screen session? [y/N] '` + "\n" +
+		`printf '\n[switchboard] Close this session? [y/N] '` + "\n" +
 		`answer=` + "\n" +
 		`read -r answer` + "\n" +
 		`case "$answer" in [yY]*) exit 0 ;; esac` + "\n" +
@@ -257,6 +272,8 @@ func startSession(dir, base, kind string, size Size, args func(shell string) []s
 	if !info.IsDir() {
 		return screen.Session{}, "", fmt.Errorf("%s is not a directory", dir)
 	}
+	// What restore starts again, by its old name, ran in screen.
+	inTmux := base == "" && startInTmux()
 	list, err := listSessions()
 	if err != nil {
 		return screen.Session{}, "", err
@@ -278,7 +295,11 @@ func startSession(dir, base, kind string, size Size, args func(shell string) []s
 		for i := 2; taken[name]; i++ {
 			name = fmt.Sprintf("%s-%d", base, i)
 		}
-		s, err = newSession(name, dir, args(UserShell()))
+		if inTmux {
+			s, err = mux.New(true, name, dir, args(UserShell()), size.Cols, size.Rows)
+		} else {
+			s, err = newSession(name, dir, args(UserShell()))
+		}
 		// Another start took the name since the list was read: take the next one.
 		var takenErr *screen.NameTakenError
 		if !errors.As(err, &takenErr) {

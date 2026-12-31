@@ -17,6 +17,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/jagottsicher/switchboard/internal/hook"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
 )
@@ -27,7 +28,7 @@ func newHookCmd() *cobra.Command {
 		Annotations: byMachine,
 		Short:       "Handle an agent hook event (called by the agent, reads JSON on stdin)",
 		Long: "Handles one agent hook event. The agent calls this command; it reads the event as\n" +
-			"JSON on stdin and stores it for the screen session in $STY. It prints nothing but the\n" +
+			"JSON on stdin and stores it for the session it runs in. It prints nothing but the\n" +
 			"name of the session, its teams and their instructions, as JSON for the agent (see\n" +
 			"switchboard team instructions --help), and always exits with status 0. Problems are logged to hook.log in the state directory.",
 		DisableFlagParsing: true,
@@ -134,7 +135,7 @@ func newStatusLineCmd() *cobra.Command {
 		Annotations: byMachine,
 		Short:       "Record the agent's usage limits (called by the agent as its status line command)",
 		Long: "Runs as the agent's status line command. It reads the status line input as JSON on\n" +
-			"stdin and stores the usage limits of the account for the screen session in $STY.\n" +
+			"stdin and stores the usage limits of the account for the session it runs in.\n" +
 			"With --then, it runs COMMAND with the same input and prints its output; otherwise it\n" +
 			"prints nothing, as the overview shows the limits. hooks install sets this up and keeps\n" +
 			"an existing status line command as COMMAND.",
@@ -154,9 +155,9 @@ func newNotifyCmd() *cobra.Command {
 	var limitFlags []string
 	cmd := &cobra.Command{
 		Use:   "notify [--status STATUS] [--limit WINDOW=PERCENT[@RESET]]... [TEXT...]",
-		Short: "Report a message and status for the current screen session",
-		Long: "Stores a message, and optionally a status, for the screen session the command runs\n" +
-			"in ($STY and $WINDOW). Agents and scripts without hook support can use it to report\n" +
+		Short: "Report a message and status for the current session",
+		Long: "Stores a message, and optionally a status, for the session the command runs\n" +
+			"in, of screen or tmux. Agents and scripts without hook support can use it to report\n" +
 			"progress. STATUS is one of working, waiting, idle, exited, unknown.\n\n" +
 			"--limit reports the use of a usage-limit window of the agent's account, such as\n" +
 			"5h=42 or 7d=83.5@1764500000 (reset as Unix time or RFC 3339). With --account, all\n" +
@@ -181,13 +182,13 @@ func newNotifyCmd() *cobra.Command {
 				return errors.New("nothing to report: give a text, --status or --limit")
 			}
 			if session == "" {
-				session = os.Getenv("STY")
+				session = mux.Claim(os.Getenv)
 				if window == "" {
 					window = os.Getenv("WINDOW")
 				}
 			}
 			if session == "" {
-				return errors.New("not running inside screen ($STY is not set); use --session")
+				return errors.New("not running inside screen or tmux; use --session")
 			}
 			store, err := state.Open("")
 			if err != nil {
@@ -208,7 +209,7 @@ func newNotifyCmd() *cobra.Command {
 	cmd.Flags().StringVar(&statusFlag, "status", "", "new status of the agent")
 	cmd.Flags().StringArrayVar(&limitFlags, "limit", nil, "use of a usage-limit window, WINDOW=PERCENT[@RESET] (repeatable)")
 	cmd.Flags().StringVar(&account, "account", "", "account the limits belong to; sessions of one account share them")
-	cmd.Flags().StringVar(&session, "session", "", "screen session ID (default: $STY)")
+	cmd.Flags().StringVar(&session, "session", "", "session ID (default: the session it runs in)")
 	cmd.Flags().StringVar(&window, "window", "", "screen window (default: $WINDOW)")
 	return cmd
 }

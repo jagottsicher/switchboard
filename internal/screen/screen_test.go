@@ -149,7 +149,7 @@ func TestResolve(t *testing.T) {
 		{"300.beta", "300.beta", ""},
 		{"200", "200.beta", ""}, // The PID takes precedence over a name made of digits.
 		{"beta", "", "ambiguous"},
-		{"gamma", "", "no screen session"},
+		{"gamma", "", "no session"},
 	}
 	for _, tt := range tests {
 		got, err := Resolve(sessions, tt.query)

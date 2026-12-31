@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -38,6 +39,8 @@ type Session struct {
 	State State  `json:"state"`
 	// Multi is set when the session runs in multiuser mode.
 	Multi bool `json:"multi,omitempty"`
+	// Backend names what the session runs in, if it is not screen, such as "tmux".
+	Backend string `json:"backend,omitempty"`
 }
 
 // ErrNotInstalled reports that the screen binary was not found.
@@ -47,6 +50,24 @@ var ErrNotInstalled = errors.New("screen is not installed or not in PATH")
 // thing at a time, and one that is stuck makes every client that talks to it wait forever, also
 // `screen -ls`, which asks every session. Variable so that tests can shorten it.
 var screenTimeout = 10 * time.Second
+
+var versionNumber = regexp.MustCompile(`(\d+)\.(\d+)`)
+
+// Usable reports whether a screen is installed that is new enough: version 4.1 brought the queries
+// that switchboard needs.
+func Usable() bool {
+	out, _, err := execScreen("", "-v") // exits with an error status in some versions
+	if errors.Is(err, ErrNotInstalled) {
+		return false
+	}
+	m := versionNumber.FindSubmatch(out)
+	if m == nil {
+		return true
+	}
+	major, _ := strconv.Atoi(string(m[1]))
+	minor, _ := strconv.Atoi(string(m[2]))
+	return major > 4 || (major == 4 && minor >= 1)
+}
 
 // ErrNoAnswer reports that screen did not finish within screenTimeout.
 var ErrNoAnswer = errors.New("screen did not answer; a screen session may be stuck")
@@ -244,7 +265,7 @@ func Resolve(sessions []Session, query string) (Session, error) {
 	case 1:
 		return matches[0], nil
 	case 0:
-		return Session{}, fmt.Errorf("no screen session %q found", query)
+		return Session{}, fmt.Errorf("no session %q found", query)
 	default:
 		ids := make([]string, len(matches))
 		for i, s := range matches {

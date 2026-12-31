@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // Settings of the waiter. Variables so that tests can change them.
@@ -94,7 +96,8 @@ func (s *Store) sessionAlive(session string) bool {
 			return true
 		}
 	}
-	return false
+	// A server of tmux that does not answer for a moment has not ended its sessions.
+	return state.SessionRuns(session)
 }
 
 // wakeWanted reports whether an unread message of session comes from a sender whose team wakes

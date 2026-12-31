@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/jagottsicher/switchboard/internal/hook"
+	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
 )
@@ -290,7 +291,7 @@ func instructionsHook(data []byte, copilot bool, out io.Writer) {
 			state.LogError("", fmt.Sprintf("hook instructions panic: %v", v))
 		}
 	}()
-	sty := os.Getenv("STY")
+	sty := mux.Own(os.Getenv)
 	var p hook.Payload
 	if sty == "" || json.Unmarshal(data, &p) != nil || p.AgentID != "" {
 		// A subagent works for an agent that knows the instructions.

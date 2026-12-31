@@ -406,7 +406,7 @@ func (s *Store) DeliverInstructions(teams *Teams, session, sty, agentSession str
 func identityText(session, sty string, memberOf []string, known delivery) string {
 	name := conffile.SessionName(session)
 	text := fmt.Sprintf("switchboard, which connects the agents of the user's teams, reports: you work in "+
-		"the screen session %q (ID %s), which ", name, session)
+		"the terminal session %q (ID %s), which ", name, session)
 	switch len(memberOf) {
 	case 0:
 		text += "is in no team at the moment."

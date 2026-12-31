@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob d99983d4bd930dd98c422e1085b1a23bdafb39c8. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 6a626cb609df604e25549efe531310474658d31f. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,7 +11,7 @@
 
 ## *Here we go!*
 
-GNU screen 세션에서 실행되는 코딩 에이전트를 위한 관제실입니다.
+GNU screen과 tmux에서 실행되는 코딩 에이전트를 위한 관제실입니다.
 
 여러 코딩 에이전트를 각각 별도의 `screen` 세션에서 실행하고 있다면, 어떤 에이전트가 아직 작업 중인지
 아니면 입력을 기다리고 있는지 알아보기 위해 한 세션에서 detach한 뒤 다음 세션에 attach하는 일을 반복해야
@@ -21,7 +21,7 @@ attach하지 않고도 각 화면에 무엇이 표시되어 있는지 보여 줍
 
 ![곡선형 배전반 책상이 있는 역사적인 발전소 제어실](docs/images/bergadder-power-plant-344231_1920.jpg)
 
-switchboard는 GNU screen 위에서 동작합니다. 자체 터미널 멀티플렉서가 아니며, 데몬도 필요 없고, 이미 사용
+switchboard는 GNU screen과 tmux 위에서 동작합니다. 자체 터미널 멀티플렉서가 아니며, 데몬도 필요 없고, 이미 사용
 중인 screen 세션과 그대로 함께 동작합니다. 원한다면 다른 사람을 들일 수도 있습니다. 게스트는 switchboard에
 내장된 작은 SSH 서버를 통해 여러분이 공유한 세션에 접속합니다.
 
@@ -149,30 +149,30 @@ switchboard는 한 가지 작업 방식을 전제로 하며, 이 방식을 따�
    응답하고, 짧은 답장을 보냅니다. 에이전트와 길게 대화하려면 `enter`로 attach하고, `Ctrl-a d`로 detach해
    개요 화면으로 돌아옵니다.
 
-### 왜 tmux가 아니라 screen인가
+### screen과 tmux
 
-switchboard는 의도적으로 GNU screen만 지원합니다.
+switchboard는 GNU screen과 tmux 모두에서 동작하며 둘을 섞을 수 있습니다. 양쪽의 에이전트가 한 목록에 나타나고, 같은 팀에 속하고, 서로 메시지를 보내고
+깨울 수 있습니다. 설정은 필요 없으며 설치된 것을 사용합니다.
 
-- **세션마다 프로세스 하나.** screen 세션은 각각 독립된 서버입니다. 하나가 멈추거나, 충돌하거나, 강제 종료되어도
-  다른 세션은 영향을 받지 않습니다. tmux는 한 사용자의 모든 세션을 하나의 서버 프로세스에 둡니다. 그 프로세스가
-  사라지면 모든 에이전트도 함께 사라집니다. 종종 지켜보는 사람 없이 몇 시간씩 실행되는 에이전트에게, 모든
-  에이전트를 담은 하나의 프로세스는 모두에게 공통된 단일 장애 지점입니다.
-- **기본적으로 아무것도 공유하지 않습니다.** 각 screen 세션은 자체 환경, 옵션, 복사 버퍼를 가집니다. tmux에서는
-  전역 환경, 전역 옵션, 붙여넣기 버퍼가 서버에 속하며 모든 세션에 영향을 줍니다. 에이전트 간의 switchboard
-  자체 공유 기능은 명시적이고, 제한되며, 기록됩니다.
-- **어디서나 사용할 수 있습니다.** screen은 오래되었거나 최소 구성인 서버를 포함해 사실상 모든 Unix 시스템에
-  기본 설치되어 있거나 패키지 하나만 설치하면 됩니다. switchboard 패키지가 screen도 함께 설치합니다.
-- **switchboard에 필요한 모든 것을 클라이언트나 설정 없이 제공합니다.** `screen -ls`는 목록을 보여 주고,
-  `screen -X hardcopy`는 읽고, `screen -X stuff`는 입력하고, `screen -x`는 공유합니다. 직접 시작한 세션을
-  포함해 어떤 세션에서든 가능합니다.
-- **폭넓음보다 정확함.** 대화 상자에 안전하게 응답하려면 멀티플렉서가 무엇을 전달하는지 정확히 알아야 합니다.
-  screen 4.09와 5의 모든 특이점은 파악되어 있고, 테스트되었으며, 처리되고 있습니다. 두 번째 멀티플렉서를
-  지원하면 이런 접점이 모두 두 배가 되며, 여기서 실수하면 에이전트에게 잘못된 선택이 전달됩니다.
+screen 세션과 tmux pane은 같은 역할을 합니다.
 
-tmux에는 더 풍부한 `capture-pane`이나 스크립팅 같은 강점이 있습니다.
-[위키](https://github.com/jagottsicher/switchboard/wiki/Why-screen-and-not-tmux)에서 그것이 이 결정을
-바꾸지 않는 이유를 설명합니다. 여러분의 터미널에는 원하는 것을 무엇이든 사용하세요. switchboard는 에이전트가
-screen 세션 안에 있기만 하면 됩니다.
+- **목록에 나오는 것.** 모든 screen 세션과 에이전트가 실행 중인 tmux pane입니다. 다른 pane의 셸과 편집기는 나오지 않습니다. pane은 에이전트의 훅이나
+  화면으로 알아보며, 에이전트를 직접 시작한 경우에도 마찬가지입니다. 에이전트가 끝난 pane은 닫힐 때까지 `exited`로 목록에 남습니다.
+- **이름.** pane의 이름은 창에 붙인 이름이고, 없으면 디렉터리 이름입니다. 창 이름을 바꾸면 에이전트 이름이 바뀌고, screen처럼 팀도 따라갑니다. 한 창에
+  에이전트가 여럿이면 두 번째는 `NAME-2`라는 이름을 갖습니다.
+- **연결.** `enter`는 pane을 보여 주고 `Ctrl-b d`로 돌아옵니다. 같은 tmux 세션의 다른 창을 보는 사람에게는 영향이 없으며, 같은 창에서는 크기와 활성
+  pane을 모두가 공유합니다. 개요 자체가 그 tmux에서 실행 중이면 해당 pane으로 전환하며, `Ctrl-b L`로 돌아갑니다.
+- **입력.** 복사 모드의 pane에서는 글이 사라지고, `synchronize-panes`가 켜져 있으면 창의 모든 pane에 전달되므로, switchboard는 이런 경우
+  입력을 거부합니다.
+- **새 세션**은 screen에서 시작하고, screen이 없거나 macOS에 포함된 것처럼 오래된 곳에서는 tmux에서 시작합니다. tmux를 우선하려면 `[start]`
+  아래에 `multiplexer = "tmux"`를 설정하고, 한 번만 쓰려면 `switchboard new --in tmux`를 사용하세요.
+
+새 에이전트에 무엇을 쓸지는 여러분의 선택입니다. screen에서는 세션마다 별도의 프로세스라서 하나가 죽어도 다른 세션에 영향을 주지 않습니다. tmux는 모두를 한 서버에
+두며, 더 널리 쓰이고 여러 pane을 나란히 보여 줍니다.
+
+tmux 3.0 이상이 필요합니다. tmux에서 아직 지원하지 않는 것: 재시작 후 세션 복원, 게스트와의 공유, `M` 키. 기본이 아닌 tmux 서버(`tmux -L`)를 쓰면
+그 에이전트는 훅을 통해 찾습니다. 0.23.0 이전 버전에서 `switchboard mcp install`을 실행했다면 한 번 더 실행하세요. 이제 `TMUX`와
+`TMUX_PANE`도 전달합니다.
 
 ### 팁
 
@@ -201,13 +201,13 @@ screen 세션 안에 있기만 하면 됩니다.
 - **herdr는 자체 터미널 멀티플렉서**로, 에이전트를 중심으로 새로 만들어졌습니다. 에이전트는 herdr의 pane,
   탭, 워크스페이스에서 실행되고, detach해도 백그라운드 서버가 에이전트를 계속 실행하며, 여러 에이전트를 나란히
   실시간으로 볼 수 있습니다.
-- **switchboard는 GNU screen 위의 관제실입니다.** 에이전트는 직접 시작한 것을 포함한 일반 screen 세션에서
+- **switchboard는 GNU screen과 tmux 위의 관제실입니다.** 에이전트는 직접 시작한 것을 포함한 일반 screen 세션에서
   실행되며, 데몬을 실행하지 않는 switchboard가 없어도 계속 실행됩니다. 한 번에 화면 하나를 보고, 실제 작업은
   `screen -x`로 attach해서 합니다.
 
 | | herdr (터미널 앱) | switchboard |
 |---|---|---|
-| 에이전트 실행 위치 | herdr 자체 서버의 pane | GNU screen 세션, 기존 세션 포함 |
+| 에이전트 실행 위치 | herdr 자체 서버의 pane | GNU screen 세션과 tmux pane, 기존 것 포함 |
 | 도구가 종료되었을 때 | herdr 서버가 에이전트를 유지합니다. 서버를 완전히 재시작하면 레이아웃은 돌아오지만 프로세스는 돌아오지 않습니다 | screen이 에이전트를 유지합니다. switchboard에는 잃을 서버가 없습니다 |
 | 여러 에이전트를 동시에 | 타일 형태의 pane, 나란히 실시간 표시 | 상태가 담긴 목록과 선택한 에이전트의 실시간 화면 |
 | 상태 | 에이전트 프로세스와 화면 하단을 20개가 넘는 에이전트용 감지 규칙으로 판단합니다. 일부 에이전트는 상태를 직접 보고합니다 | Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI의 훅, aider의 알림 명령, 그 밖의 모든 것은 `switchboard notify`. Claude Code는 대체 수단으로 화면을 읽습니다 |
@@ -216,7 +216,7 @@ screen 세션 안에 있기만 하면 됩니다.
 | 에이전트 간 협업 | 에이전트가 pane을 열고, 다른 pane을 읽고, 입력하고, 서로 기다리는 소켓 API. 문서에는 에이전트 간 접근 제어에 대한 설명이 없습니다 | MCP 도구를 통한 메시지와 파일. 팀이 누가 누구를 보고 누구와 대화할 수 있는지 정하며, 유휴 에이전트를 깨우고, 한도, 일시 중지, 로그가 있으며 호스트 간에도 동작합니다. 에이전트가 서로의 터미널에 입력하는 일은 없습니다 |
 | 다른 사람 | 여러 클라이언트가 한 서버에 attach할 수 있습니다. 게스트 접근은 설명되어 있지 않습니다 | switchboard 자체 SSH 서버를 통한 [게스트](#게스트). 세션마다 view, send, attach 권한과 감사 로그 |
 | 알림 | herdr 안에서, 터미널에서, 또는 시스템 알림으로, 소리와 함께 | 터미널 벨, 데스크톱, ntfy 푸시, 또는 임의의 명령 |
-| 플랫폼 | Linux, macOS, Windows | Linux, macOS, BSD 계열 등 GNU screen이 실행되는 모든 곳 |
+| 플랫폼 | Linux, macOS, Windows | Linux, macOS, BSD 계열 등 GNU screen이나 tmux가 실행되는 모든 곳 |
 | 라이선스 | Apache-2.0 | Apache-2.0 |
 
 에이전트를 중심으로 만들어진 새로운 터미널 작업 공간에서 pane을 나란히 놓고 많은 에이전트를 감지하고 싶다면
@@ -232,7 +232,7 @@ herdr는 별도의 네이티브 앱과 모바일 앱도 제공합니다. 그 이
 ## 요구 사항
 
 - Linux 또는 다른 Unix 계열 시스템
-- GNU screen(4.09와 5.0에서 테스트됨). 패키지가 의존성으로 함께 설치합니다
+- GNU screen(4.09와 5.0에서 테스트됨) 또는 tmux(3.7에서 테스트됨). 둘 중 하나면 충분합니다
 - 소스에서 빌드하려면 Go 1.26 이상
 - 다른 호스트를 사용하려면: 비밀번호 입력 없는 ssh 접속. 예를 들어 ssh 에이전트에 키를 등록해 둡니다
 
@@ -298,7 +298,7 @@ macOS와 Linux에서는 Homebrew가 tap에서 설치합니다.
 brew install jagottsicher/switchboard/switchboard
 ```
 
-패키지는 GNU screen을 의존성으로 설치하고, `switchboard`를 `/usr/bin`(Homebrew는 자체 `bin`)에 넣으며,
+apt와 dnf 패키지는 screen도 tmux도 없으면 GNU screen을 함께 설치합니다. 패키지는 `switchboard`를 `/usr/bin`(Homebrew는 자체 `bin`)에 넣으며,
 짧은 이름 `swb`를 추가합니다. 업데이트는 평소처럼 `apt upgrade`, `dnf upgrade`, `zypper update`, `brew upgrade`로 합니다.
 `.deb`와 `.rpm` 파일은 모든 릴리스에도 첨부되어 있습니다.
 
@@ -543,7 +543,7 @@ switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원�
 봅니다. 새 세션은 디렉터리와 그 안에서 실행되는 것을 따라 이름이 붙습니다. 에이전트는 명령의 프로그램 이름,
 셸은 `sh`입니다. `~/src/billing.api`에서 `n`은 `billing-api-claude`를, `N`은 `billing-api-sh`를 시작합니다.
 이미 사용 중인 이름에는 `billing-api-claude-2`처럼 번호가 붙습니다. 에이전트 세션은 해당 호스트의 로그인 셸을
-통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽으므로, `nvm`으로 설치한 많은 도구처럼 디렉터리가 `~/.bashrc`에서만 추가되는 명령은 찾지 못합니다. 에이전트가 예를 들어 `/exit`로 종료되어도 세션은 함께 끝나지 않고 `Close this screen session? [y/N]`라고 묻습니다. `y`는 세션을 닫고, 그 밖의 입력은 `Enter`나 `Ctrl-C`를 포함해 같은 디렉터리의 로그인 셸로 세션을 열어 두며, 에이전트는 `exited`로 표시됩니다. 명령이 실패했다면 세션은 먼저 종료 상태를 보여 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. `switchboard new`와 `restore`도 같은 방식으로 세션을 시작합니다. 새 창은 screen이 detach 상태의 세션에 주는
+통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽으므로, `nvm`으로 설치한 많은 도구처럼 디렉터리가 `~/.bashrc`에서만 추가되는 명령은 찾지 못합니다. 에이전트가 예를 들어 `/exit`로 종료되어도 세션은 함께 끝나지 않고 `Close this session? [y/N]`라고 묻습니다. `y`는 세션을 닫고, 그 밖의 입력은 `Enter`나 `Ctrl-C`를 포함해 같은 디렉터리의 로그인 셸로 세션을 열어 두며, 에이전트는 `exited`로 표시됩니다. 명령이 실패했다면 세션은 먼저 종료 상태를 보여 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. `switchboard new`와 `restore`도 같은 방식으로 세션을 시작합니다. 새 창은 screen이 detach 상태의 세션에 주는
 80×24 대신 개요 화면이 실행 중인 터미널의 크기를 받으므로, 개요 화면에 전체가 표시되고 attach하면 터미널을 가득
 채웁니다. `switchboard new`도 터미널에서 실행되면 같은 방식으로 동작합니다. 새 세션은 나타나자마자 선택됩니다. "agents only"(`a`)나 필터 때문에 가려질 경우, 개요는 이를 끄고 그 사실을
 알려 줍니다.
