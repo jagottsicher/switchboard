@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ad1d62b270bfbc6fa9bfa6e829a8e15210157a78. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,15 +11,71 @@
 
 ## *Here we go!*
 
-一个控制室，掌管你所有机器上 tmux 和 GNU screen 中的编程智能体。
+![一位身穿制服的女性在布满线缆的电话交换台前从容微笑，1967 年](docs/images/operators/offutt-1967.jpg)
 
-如果你同时运行多个编程智能体，每个都在自己的 tmux 窗格或 screen 会话中，通常就得在它们之间来回切换，只为弄清某个智能体是还在工作，还是在等待你的输入。switchboard 则给你一个总览。它列出你的智能体及其状态，无需 attach 就能显示它们屏幕上的内容。它可以向它们输入文字、回答它们的对话框，并在你需要完整交互时一键 attach。
+**所有人都在呼叫。你应付得来。**
 
-它把通常分散的东西汇集在一起：tmux 和 screen 中的智能体、Claude Code 和 Codex、你的笔记本和服务器。它们都在同一个列表中，可以同属一个团队，互相发消息、互相唤醒。你的智能体留在原处；什么都不必搬进新的终端。
+tmux 里的 Claude Code，screen 里的 Codex，地下室服务器上的 Gemini CLI。switchboard 把你所有的编程智能体接到同一个交换台上，告诉你谁需要你，并让它们彼此接通。
 
-![一间历史悠久的发电厂控制室，配有弧形的配电控制台](docs/images/bergadder-power-plant-344231_1920.jpg)
+电话接线员从不在一部部电话之间奔跑。她能同时看到所有线路，知道哪一条在响，并把对的人接到一起。这份工作回来了，只是这一次，打来电话的是编程智能体。
 
-switchboard 构建在 tmux 和 GNU screen 之上。它本身不是终端复用器，不需要守护进程，并且可以直接使用你已有的会话。如果你愿意，它还能让其他人进来：访客通过 switchboard 自带的一个小型 SSH 服务器访问你与他们共享的会话。
+![彩色线缆自动插入交换台](docs/images/cords.svg)
+
+为此什么都不用搬。无论在笔记本还是服务器上，你的智能体都留在原来的 tmux 窗格、screen 会话和 [herdr-core](#herdr-core) 终端里。没有守护进程，也不需要账号；即使 switchboard 没有运行，智能体也会继续运行。
+
+## 交换台前的一天
+
+<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="一排戴着耳机的接线员并肩工作，面带微笑">
+
+### 09:12：从你去倒咖啡起，就有一个在等
+
+五个智能体正忙着。第六个在十九分钟前请求许可，之后就一直很有礼貌地等在一个你没有打开的窗口里。
+
+在交换台上，它排在最上面。按下对应的数字，用 `y` 确认，然后继续做你手头的事。如果你真的去喝咖啡了，[手机会响](#通知)。
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="旧金山华人电话局的接线员坐在交换台前，1918 年">
+
+### 11:40：Claude 不知道，Codex 知道。
+
+它们来自不同的公司，运行在不同的终端里，也许还在不同的机器上。把它们放进[同一个团队](#相互对话的智能体)，它们就会互相写消息、传文件，并在答案到来时唤醒对方。
+
+规则由你定：谁能看到谁，谁能和谁说话。有日志，有限额，也可以暂停。
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="士兵们笑着靠在柜台边，接线员正为他们接通电话，约 1950 年">
+
+### 14:05：Anna 想看看，但不动手。
+
+你的同事比你更熟悉那段代码。[把那一个会话共享给她](#访客)，而且只共享那一个。她只需要 ssh，也不会得到你机器上的 shell。
+
+`view`、`send` 或 `attach`：针对每个人、每个会话，都由你选择。她做的一切都会被记录，收回权限立即生效。
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="三位接线员紧挨着坐在一台小交换台前，线缆彼此交错，1950 年">
+
+### 16:48：两个智能体，一个文件，没人发现。
+
+它们各自在自己的克隆里工作，都很顺利，却都刚刚改了 `checkout.ts`。通常你要到明天合并时才会发现。
+
+switchboard 会比较这些克隆，跨机器也可以，并在问题还小的时候就把两边都标成红色。
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="蒙特利尔电话局里长长的几排接线员，约 1898 年">
+
+### 03:17：停电了
+
+早上你按下 `R`。每个智能体都回到原来的位置、原来的名字，以及[它当时所在的对话](#重启后恢复)。Claude Code 和 Codex 如此，你手动启动的智能体也一样。
+
+<br clear="right">
+
+*上文的会话和时间是虚构的，按键和命令是真实的。[照片](docs/images/operators/README.md)属于公有领域，拍的是真正在工作的接线员。*
+
+## 实际的样子
 
 ![switchboard 概览：会话及其智能体的状态，以及所选会话的彩色屏幕](docs/images/overview.svg)
 
@@ -39,6 +95,8 @@ switchboard 构建在 tmux 和 GNU screen 之上。它本身不是终端复用�
 
 ## 目录
 
+- [交换台前的一天](#交换台前的一天)
+- [实际的样子](#实际的样子)
 - [你能做什么](#你能做什么)
 - [使用 tmux 和 screen](#使用-tmux-和-screen)
 - [switchboard 与 herdr](#switchboard-与-herdr)
@@ -169,12 +227,12 @@ switchboard 也支持 [herdr-core](https://github.com/herdrdev/herdr-core)，即
 [herdr](https://herdr.dev) 是另一个用于在终端中运行大量编程智能体的开源工具。两者都能让你一眼看出哪个智能体在工作、哪个已完成、哪个在等你，也都能通过 ssh 访问其他机器。它们建立在不同的基础之上：
 
 - **herdr 本身就是一个终端复用器**，围绕智能体重新构建。智能体运行在它的 pane、tab 和 workspace 中，一个后台服务器在你 detach 时让它们继续运行，你还可以把多个智能体实时并排查看。
-- **switchboard 是构建在 tmux 和 GNU screen 之上的控制室。** 智能体运行在普通的窗格和会话中，包括你手动启动的，即使没有 switchboard 也会继续运行，因为 switchboard 不运行任何守护进程。你一次查看一个屏幕，真正干活时attach。
+- **switchboard 是构建在你已有工具之上的控制室：** tmux、GNU screen 和 [herdr-core](#herdr-core)。 智能体运行在普通的窗格和会话中，包括你手动启动的，即使没有 switchboard 也会继续运行，因为 switchboard 不运行任何守护进程。你一次查看一个屏幕，真正干活时attach。
 
 | | herdr（终端应用） | switchboard |
 |---|---|---|
-| 智能体运行在 | herdr 自有服务器的 pane 中 | 你的 tmux 窗格和 GNU screen 会话中，包括已有的，混在一个列表里 |
-| 工具不在时 | herdr 服务器保留它们；服务器完全重启后，布局会恢复，进程不会 | tmux 或 screen 保留它们；switchboard 没有可丢失的服务器 |
+| 智能体运行在 | herdr 自有服务器的 pane 中 | 你的 tmux 窗格、GNU screen 会话和 herdr-core 终端中，包括已有的，混在一个列表里 |
+| 工具不在时 | herdr 服务器保留它们；服务器完全重启后，布局会恢复，进程不会 | tmux、screen 或 herdr-core 保留它们；switchboard 没有可丢失的服务器 |
 | 同时运行多个智能体 | 平铺的 pane，实时并排显示 | 带状态的列表，外加所选智能体的实时屏幕 |
 | 状态 | 根据智能体的进程和其屏幕底部，借助针对 20 多种智能体的检测规则；部分智能体会自行报告状态 | Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 的 hooks，aider 的通知命令，其他一切则用 `switchboard notify`；对 Claude Code 和 Codex 还可读取屏幕作为后备 |
 | 对话框 | 在 pane 中输入，或通过 socket API 发送按键 | 从屏幕读取，并按选项标签作答，可在总览或命令行中进行，并与对话框所显示的内容进行核对 |
@@ -190,6 +248,19 @@ switchboard 也支持 [herdr-core](https://github.com/herdrdev/herdr-core)，即
 [wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr) 中有详细说明。
 
 关于 herdr 的事实取自 2026 年 12 月 herdr.dev 上的文档（版本 0.9.5），描述的是它的终端应用；herdr 另外还提供原生应用和移动应用。这些信息此后可能已有变化；欢迎通过 issue 提出更正。
+
+### switchboard 带来了什么
+
+这些工具各有胜过 switchboard 的地方：herdr 和各厂商的桌面应用可以并排显示窗口，能在 Windows 上运行，还有手机应用。switchboard 负责的是它们之间的部分：
+
+- **所有地方都在一个列表里。** 你所有机器上的 tmux、GNU screen 和 herdr-core。
+- **跨厂商的消息。** Claude Code 自己就能联系到它的其他会话。switchboard 还把它与 Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 连接起来，并提供文件传递、收件箱和日志。
+- **智能体之间的规则。** 由团队决定谁能看到谁、谁能和谁说话。
+- **其他人只能进入指定的会话。** [访客](#访客)可以查看、输入或 attach，仅此而已。
+- **按标签回答对话框**，并且会先确认打开的仍是同一个对话框。
+- **合并之前就发出警告**，当不同克隆里的智能体修改了同一个文件时。
+
+在 herdr-core 内部，每个智能体都能用 herdr-core 自己的命令使用所有终端。switchboard 的团队不会改变这一点。
 
 ## 系统要求
 
@@ -1141,7 +1212,22 @@ Merkle 根、各 Go 包及其导入，以及声明的函数、方法、类型、
 
 ## 路线图
 
-[跨主机对话](#不同主机上的智能体)的智能体已经完成。欢迎通过 issue 提出关于下一步的想法。
+![一间陈旧的绿色控制室变成现代控制室，屏幕上满是智能体](docs/images/then-and-now.webp)
+
+房间还是那个房间，只是来电者换了新的。*从前：一座发电厂，由 Pixabay 上的 bergadder 拍摄。现在：渲染图，并非软件截图。*
+
+并不是每个人都生活在终端里，也不应该非得如此。我们希望，只会用桌面应用的同事也能和你 tmux 里的智能体在同一个团队里。
+
+**现在已接通：** Linux、macOS 和各 BSD 上的 tmux、GNU screen 和 herdr-core，一台机器或[多台](#多台主机)都可以。
+
+**我们前进的方向：**
+
+- **桌面应用里的会话。** Claude Desktop 和 Codex 应用运行智能体时不需要终端。我们希望它们带着状态出现在同一个列表里，并加入同样的团队：这样，桌面应用里的 Claude 就能去问 tmux 里的 Codex。当然，那里没有可以 attach 的终端。
+- **不依赖 WSL 的 Windows。** herdr-core 可以在那里原生运行，这大概是最短的路。
+
+**仍待弄清：** 这些应用允许外部看到多少，以及能否从外部回答它们的对话框。
+
+以上都没有日期。如果你需要其中某一项，或者别的什么，[请告诉我们](https://github.com/jagottsicher/switchboard/issues)：先后顺序由此决定。
 
 ## 安全
 

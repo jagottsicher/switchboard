@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ad1d62b270bfbc6fa9bfa6e829a8e15210157a78. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,15 +11,71 @@
 
 ## *Here we go!*
 
-すべてのマシンの tmux と GNU screen で動くコーディングエージェントのための、ひとつのコントロールルーム。
+![ケーブルでいっぱいの電話交換台の前で、制服姿の女性が落ち着いてほほ笑んでいる、1967 年](docs/images/operators/offutt-1967.jpg)
 
-複数のコーディングエージェントを、それぞれ専用の tmux ペインや screen セッションで動かしていると、エージェントがまだ作業中なのか入力を待っているのかを知るためだけに、1 つずつ切り替えて回ることになりがちです。switchboard は代わりに 1 つのオーバービューを提供します。エージェントをステータス付きで一覧表示し、アタッチせずに画面の内容を見せます。エージェントへ入力を送り、ダイアログに答え、完全な操作が必要なときはキー 1 つでアタッチします。
+**みんなが一斉に呼んでいる。でも、大丈夫。**
 
-ふだんは離れているものをひとつにまとめます。tmux と screen のエージェント、Claude Code と Codex、ノート PC とサーバーです。すべてが 1 つの一覧に並び、同じチームに入ることができ、互いにメッセージを送り、互いを起こします。エージェントは今いる場所にとどまり、新しいターミナルへ移す必要はありません。
+tmux の Claude Code。screen の Codex。地下室のサーバーの Gemini CLI。switchboard は、すべてのコーディングエージェントを 1 つの交換台に集め、誰があなたを必要としているかを示し、エージェント同士をつなぎます。
 
-![湾曲した配電盤のデスクが並ぶ、歴史ある発電所のコントロールルーム](docs/images/bergadder-power-plant-344231_1920.jpg)
+電話交換手は、電話から電話へ走り回ったりはしませんでした。すべての回線を一度に見渡し、どれが鳴っているかを知り、つなぐべき人同士をつなぎました。その仕事が帰ってきました。今度の呼び手は、コーディングエージェントです。
 
-switchboard は tmux と GNU screen の上に構築されています。独自のターミナルマルチプレクサーではなく、デーモンも不要で、すでにあるセッションをそのまま使えます。必要であれば他の人を招き入れることもできます。ゲストは、switchboard 独自の小さな SSH サーバーを通じて、あなたが共有したセッションにアクセスします。
+![色とりどりのケーブルがひとりでに交換台へ差し込まれる](docs/images/cords.svg)
+
+そのために何かを移す必要はありません。ノートパソコンでもサーバーでも、エージェントは今いる tmux のペイン、screen セッション、[herdr-core](#herdr-core) のターミナルにそのまま残ります。デーモンもアカウントも不要で、switchboard が動いていなくてもエージェントは動き続けます。
+
+## 交換台の一日
+
+<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="ヘッドセットを着けた交換手たちが並んで、笑顔で働いている">
+
+### 09:12: コーヒーを取りに行ってから、ずっと待っている 1 体がいる
+
+5 体のエージェントは作業中です。6 体目は 19 分前に許可を求め、それからずっと、開いていないウィンドウの中でとても礼儀正しく待っています。
+
+交換台では一番上に表示されます。番号を押し、`y` で確認して、やっていたことに戻れます。本当にコーヒーを飲みに出ているときは、[スマートフォンが鳴ります](#通知)。
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="サンフランシスコの中国人電話交換局の交換手たち、1918 年">
+
+### 11:40: Claude は知らない。Codex は知っている。
+
+作った会社も、動いているターミナルも、もしかするとマシンも違います。[同じチームに](#互いに会話するエージェント)入れれば、互いにメッセージを書き、ファイルを送り、答えが届くと相手を起こします。
+
+ルールを決めるのはあなたです。誰が誰を見てよいか、誰が誰と話してよいか。ログがあり、上限があり、一時停止もできます。
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="交換手が電話をつなぐ間、カウンターに寄りかかって笑う兵士たち、1950 年ごろ">
+
+### 14:05: Anna は見たいだけ。触りはしない。
+
+そのコードは、同僚のほうがあなたより詳しい。[そのセッションだけを共有しましょう](#ゲスト)。必要なのは ssh だけで、あなたのマシンのシェルは渡りません。
+
+`view`、`send`、`attach`。人ごと、セッションごとにあなたが選びます。操作はすべて記録され、共有を取り消せばすぐに反映されます。
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="小さな交換台の前に寄り添って座る 3 人の交換手、ケーブルが交差している、1950 年">
+
+### 16:48: エージェント 2 体。ファイル 1 つ。誰も気づいていない。
+
+それぞれが自分のクローンで順調に作業し、どちらもたった今 `checkout.ts` を変更しました。普段なら、気づくのは明日のマージのときです。
+
+switchboard はマシンをまたいでクローンを比べ、まだ小さな問題のうちに両方を赤で示します。
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="モントリオール電話交換局にずらりと並ぶ交換手たち、1898 年ごろ">
+
+### 03:17: 停電
+
+朝、`R` を押します。どのエージェントも元の場所に、元の名前で、[そのときの会話](#再起動後の復元)に戻ります。Claude Code と Codex はもちろん、手動で起動していたエージェントも同じです。
+
+<br clear="right">
+
+*上のセッションと時刻は架空のものですが、キーとコマンドは本物です。[写真](docs/images/operators/README.md)はパブリックドメインで、実際に働く交換手たちを写しています。*
+
+## 実際の画面
 
 ![switchboard の概要画面: エージェントのステータス付きのセッション一覧と、選択したセッションのカラー画面](docs/images/overview.svg)
 
@@ -39,6 +95,8 @@ switchboard は tmux と GNU screen の上に構築されています。独自�
 
 ## 目次
 
+- [交換台の一日](#交換台の一日)
+- [実際の画面](#実際の画面)
 - [できること](#できること)
 - [tmux と screen で作業する](#tmux-と-screen-で作業する)
 - [switchboard と herdr](#switchboard-と-herdr)
@@ -166,12 +224,12 @@ switchboard は、Herdr アプリの土台となるランタイム [herdr-core](
 [herdr](https://herdr.dev) は、ターミナルで多数のコーディングエージェントを動かすための、もうひとつのオープンソースツールです。どちらも、どのエージェントが作業中で、どれが完了し、どれがあなたを待っているかをひと目で示し、どちらも ssh で他のマシンにアクセスできます。ただし、土台が異なります。
 
 - **herdr は独自のターミナルマルチプレクサーで**、エージェントを中心に作り直されています。エージェントは herdr のペイン、タブ、ワークスペースで動き、デタッチしてもバックグラウンドのサーバーがそれらを動かし続け、複数のエージェントを並べてライブで見られます。
-- **switchboard は tmux と GNU screen の上に載ったコントロールルームです。** エージェントは手動で起動したものも含め通常のペインやセッションで動き、デーモンを持たない switchboard がなくても動き続けます。一度に見る画面は 1 つで、本格的な作業には アタッチします。
+- **switchboard は、すでにあるものの上に載ったコントロールルームです。** tmux、GNU screen、そして [herdr-core](#herdr-core)。 エージェントは手動で起動したものも含め通常のペインやセッションで動き、デーモンを持たない switchboard がなくても動き続けます。一度に見る画面は 1 つで、本格的な作業には アタッチします。
 
 | | herdr(ターミナルアプリ) | switchboard |
 |---|---|---|
-| エージェントが動く場所 | herdr 独自のサーバーのペイン | tmux のペインと GNU screen セッション(既存のものも可)を 1 つの一覧に混在 |
-| ツールが落ちたとき | herdr サーバーがエージェントを保持する。サーバーを完全に再起動するとレイアウトは戻るが、プロセスは戻らない | tmux または screen がエージェントを保持する。switchboard には失われるサーバーがない |
+| エージェントが動く場所 | herdr 独自のサーバーのペイン | tmux のペイン、GNU screen セッション、herdr-core のターミナル(既存のものも可)を 1 つの一覧に混在 |
+| ツールが落ちたとき | herdr サーバーがエージェントを保持する。サーバーを完全に再起動するとレイアウトは戻るが、プロセスは戻らない | tmux、screen または herdr-core がエージェントを保持する。switchboard には失われるサーバーがない |
 | 複数のエージェントを同時に | タイル状のペインを並べてライブ表示 | ステータス付きのリストと、選択したエージェントのライブ画面 |
 | ステータス | エージェントのプロセスと画面下部を、20 以上のエージェント向けの検出ルールで判定。一部のエージェントは自ら状態を報告する | Claude Code、Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI のフック、aider の通知コマンド、それ以外は `switchboard notify`。Claude Code と Codex では画面の読み取りをフォールバックとして使用 |
 | ダイアログ | ペインに入力するか、ソケット API 経由でキーを送る | 画面から読み取り、選択肢のラベルで回答する。オーバービューからでもコマンドラインからでも可能で、ダイアログの表示内容と照合して確認する |
@@ -185,6 +243,19 @@ switchboard は、Herdr アプリの土台となるランタイム [herdr-core](
 エージェントを中心に作られた新しいターミナルワークスペースで、ペインを並べ、多数のエージェントを検出したいなら herdr が向いています。herdr が面倒を見るのは自身のペインのエージェントで、ドキュメントによれば tmux セッションの中は見ません。エージェントが手元のマシンやサーバーの tmux や screen で動いていて、今後もそうあるべきで、アタッチせずにダイアログに答えたい、権限を絞って他の人を招き入れたい、あるいは自分で決めたルールの下でエージェントを協調させたいなら、switchboard が向いています。詳細は [wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr) にあります。
 
 herdr に関する記述は、2026 年 12 月時点の herdr.dev のドキュメント(バージョン 0.9.5)に基づいており、そのターミナルアプリについてのものです。herdr には別途ネイティブアプリとモバイルアプリもあります。内容はその後変わっている可能性があります。訂正は issue で歓迎します。
+
+### switchboard が加えるもの
+
+これらのツールには、それぞれ switchboard より優れた点があります。herdr と各社のデスクトップアプリは、ウィンドウを並べて表示でき、Windows で動き、スマートフォン用のアプリもあります。switchboard が受け持つのは、その間にあるものです。
+
+- **すべての場所を 1 つの一覧に。** すべてのマシンの tmux、GNU screen、herdr-core。
+- **会社の垣根を越えるメッセージ。** Claude Code は、自分のほかのセッションには自力で連絡できます。switchboard はさらに Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI とつなぎ、ファイル、受信箱、ログを備えています。
+- **エージェント間のルール。** 誰が誰を見て、誰と話すかをチームが決めます。
+- **ほかの人には、決めたセッションだけ。** [ゲスト](#ゲスト)にできるのは、見る、入力する、アタッチすることだけです。
+- **ラベルで答えるダイアログ。** 同じダイアログがまだ開いていることを確かめてから答えます。
+- **マージ前の警告。** 別々のクローンのエージェントが同じファイルを変更すると知らせます。
+
+herdr-core の中では、どのエージェントも herdr-core 自身のコマンドですべてのターミナルを使えます。switchboard のチームを設定しても、これは変わりません。
 
 ## 動作要件
 
@@ -1080,7 +1151,22 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## ロードマップ
 
-[ホストをまたいで会話する](#異なるホスト上のエージェント)エージェントは実装済みです。次に何を実装するかについてのアイデアは、issue で歓迎します。
+![古い緑色の制御室が、エージェントの画面が並ぶ現代的な制御室へと変わる](docs/images/then-and-now.webp)
+
+部屋は同じ。新しいのは呼び手だけ。*以前: Pixabay の bergadder が撮影した発電所。現在: スクリーンショットではなくレンダリング画像。*
+
+誰もがターミナルで暮らしているわけではなく、そうである必要もありません。デスクトップアプリしか知らない同僚も、tmux にいるあなたのエージェントと同じチームに入れるようにしたいと考えています。
+
+**今つながっているもの:** Linux、macOS、BSD 系の tmux、GNU screen、herdr-core。1 台のマシンでも、[複数](#複数のホスト)でも使えます。
+
+**目指しているところ:**
+
+- **デスクトップアプリのセッション。** Claude Desktop と Codex アプリは、ターミナルなしでエージェントを動かします。これらもステータス付きで同じ一覧に並べ、同じチームに入れるようにしたいと考えています。そうなれば、デスクトップアプリの Claude が tmux の Codex に尋ねられます。もちろん、アタッチするターミナルはありません。
+- **WSL なしの Windows。** herdr-core は Windows でネイティブに動くので、おそらくこれが一番の近道です。
+
+**まだ分からないこと:** アプリが外部にどこまで見せるのか、アプリのダイアログに外から答えられるのか。
+
+いずれも時期は決まっていません。この中に必要なものがあれば、あるいは別のものが必要なら、[教えてください](https://github.com/jagottsicher/switchboard/issues)。それが順番を決めます。
 
 ## セキュリティ
 

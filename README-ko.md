@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ad1d62b270bfbc6fa9bfa6e829a8e15210157a78. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,16 +11,75 @@
 
 ## *Here we go!*
 
-모든 머신의 tmux와 GNU screen에서 실행되는 코딩 에이전트를 위한 하나의 관제실.
+![제복을 입은 여성이 케이블로 가득한 전화 교환대 앞에서 차분히 미소 짓고 있다, 1967년](docs/images/operators/offutt-1967.jpg)
 
-여러 코딩 에이전트를 각각 별도의 tmux pane이나 screen 세션에서 실행하면, 에이전트가 아직 작업 중인지 입력을 기다리는지 알아보려고 하나씩 옮겨 다녀야 하는 것이 보통입니다. switchboard는 그 대신 하나의 개요 화면을 제공합니다. 에이전트를 상태와 함께 나열하고, attach하지 않고도 화면에 무엇이 있는지 보여 줍니다. 에이전트에 입력을 보내고, 대화 상자에 응답하며, 완전한 상호작용이 필요할 때는 키 하나로 attach합니다.
+**모두가 전화를 걸어옵니다. 그래도 문제없습니다.**
 
-보통 따로 떨어져 있는 것을 한데 모읍니다. tmux와 screen의 에이전트, Claude Code와 Codex, 노트북과 서버가 그렇습니다. 모두 한 목록에 있고, 한 팀에 속할 수 있으며, 서로에게 메시지를 쓰고 서로를 깨웁니다. 에이전트는 있던 자리에 그대로 있으며, 새 터미널로 옮길 필요가 없습니다.
+tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. switchboard는 모든 코딩 에이전트를 하나의 교환대에 모아
+누가 여러분을 필요로 하는지 보여 주고, 에이전트들을 서로 연결합니다.
 
-![곡선형 배전반 책상이 있는 역사적인 발전소 제어실](docs/images/bergadder-power-plant-344231_1920.jpg)
+전화 교환원은 이 전화에서 저 전화로 뛰어다니지 않았습니다. 모든 회선을 한눈에 보고, 어느 것이 울리는지 알고, 알맞은
+사람끼리 연결했습니다. 그 일이 돌아왔습니다. 이번에 전화를 거는 쪽은 코딩 에이전트입니다.
 
-switchboard는 tmux와 GNU screen 위에서 동작합니다. 자체 터미널 멀티플렉서가 아니며, 데몬도 필요 없고, 이미 사용 중인 세션과 그대로 함께 동작합니다. 원한다면 다른 사람을 들일 수도 있습니다. 게스트는 switchboard에
-내장된 작은 SSH 서버를 통해 여러분이 공유한 세션에 접속합니다.
+![색색의 케이블이 저절로 교환대에 꽂힌다](docs/images/cords.svg)
+
+그러기 위해 옮겨야 할 것은 없습니다. 에이전트는 노트북에서든 서버에서든 지금 있는 tmux pane, screen 세션,
+[herdr-core](#herdr-core) 터미널에 그대로 있습니다. 데몬도 계정도 없으며, switchboard가 실행되지 않아도 에이전트는 계속
+실행됩니다.
+
+## 교환대에서의 하루
+
+<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="헤드셋을 쓴 교환원들이 나란히 앉아 웃으며 일하고 있다">
+
+### 09:12: 커피를 가지러 간 뒤로 하나가 기다리고 있습니다
+
+에이전트 다섯은 바쁩니다. 여섯 번째는 19분 전에 허락을 구하고는, 여러분이 열어 두지 않은 창에서 아주 공손하게 기다리고 있습니다.
+
+교환대에서는 맨 위에 보입니다. 해당 숫자를 누르고 `y`로 확인한 뒤 하던 일을 계속하세요. 정말로 커피를 마시러 나갔다면 [휴대전화가 울립니다](#알림).
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="샌프란시스코 중국인 전화 교환국의 교환원들, 1918년">
+
+### 11:40: Claude는 모릅니다. Codex는 압니다.
+
+만든 회사도, 실행되는 터미널도, 어쩌면 머신도 다릅니다. [한 팀에](#서로-대화하는-에이전트) 넣으면 서로 메시지를 쓰고, 파일을 보내고, 답이 오면 서로를 깨웁니다.
+
+규칙은 여러분이 정합니다. 누가 누구를 볼 수 있는지, 누가 누구와 대화할 수 있는지. 로그가 있고, 한도가 있고, 일시 중지도 있습니다.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="교환원들이 전화를 연결하는 동안 군인들이 웃으며 카운터에 기대어 있다, 1950년경">
+
+### 14:05: Anna는 보고 싶어 합니다. 만지지는 않고요.
+
+동료가 그 코드를 여러분보다 더 잘 압니다. [그 세션 하나를 공유하세요](#게스트). 딱 그것만요. ssh만 있으면 되고, 여러분의 머신에서 셸을 얻지는 않습니다.
+
+`view`, `send`, `attach`: 사람마다, 세션마다 여러분이 고릅니다. 하는 일은 모두 기록되고, 공유를 거두면 즉시 적용됩니다.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="작은 교환대 앞에 바짝 붙어 앉은 세 교환원, 케이블이 서로 엇갈린다, 1950년">
+
+### 16:48: 에이전트 둘. 파일 하나. 아무도 몰랐습니다.
+
+각자 자기 클론에서 잘 일하고 있는데, 둘 다 방금 `checkout.ts`를 바꿨습니다. 보통은 내일 병합할 때에야 알게 됩니다.
+
+switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 때 둘 다 빨간색으로 표시합니다.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="몬트리올 전화 교환국에 길게 늘어앉은 교환원들, 1898년경">
+
+### 03:17: 정전
+
+아침에 `R`을 누릅니다. 에이전트마다 원래 자리, 원래 이름, [나누던 대화](#재시작-후-복원)로 돌아옵니다. Claude Code와 Codex는 물론이고, 직접 시작해 둔 에이전트도 마찬가지입니다.
+
+<br clear="right">
+
+*위의 세션과 시각은 지어낸 것이지만, 키와 명령은 실제입니다. [사진](docs/images/operators/README.md)은 퍼블릭 도메인이며 실제로 일하는 교환원들을 담고 있습니다.*
+
+## 실제 모습
 
 ![switchboard 개요 화면: 에이전트 상태가 표시된 세션 목록과 선택한 세션의 컬러 화면](docs/images/overview.svg)
 
@@ -49,6 +108,8 @@ switchboard는 tmux와 GNU screen 위에서 동작합니다. 자체 터미널 �
 
 ## 목차
 
+- [교환대에서의 하루](#교환대에서의-하루)
+- [실제 모습](#실제-모습)
 - [할 수 있는 일](#할-수-있는-일)
 - [tmux와 screen으로 작업하기](#tmux와-screen으로-작업하기)
 - [switchboard와 herdr](#switchboard와-herdr)
@@ -206,14 +267,14 @@ switchboard는 Herdr 앱의 바탕이 되는 런타임인 [herdr-core](https://g
 - **herdr는 자체 터미널 멀티플렉서**로, 에이전트를 중심으로 새로 만들어졌습니다. 에이전트는 herdr의 pane,
   탭, 워크스페이스에서 실행되고, detach해도 백그라운드 서버가 에이전트를 계속 실행하며, 여러 에이전트를 나란히
   실시간으로 볼 수 있습니다.
-- **switchboard는 tmux와 GNU screen 위의 관제실입니다.** 에이전트는 직접 시작한 것을 포함한 일반 pane과 세션에서
+- **switchboard는 이미 가진 것 위의 관제실입니다:** tmux, GNU screen, [herdr-core](#herdr-core). 에이전트는 직접 시작한 것을 포함한 일반 pane과 세션에서
   실행되며, 데몬을 실행하지 않는 switchboard가 없어도 계속 실행됩니다. 한 번에 화면 하나를 보고, 실제 작업은
   attach해서 합니다.
 
 | | herdr (터미널 앱) | switchboard |
 |---|---|---|
-| 에이전트 실행 위치 | herdr 자체 서버의 pane | tmux pane과 GNU screen 세션, 기존 것 포함, 한 목록에 섞어서 |
-| 도구가 종료되었을 때 | herdr 서버가 에이전트를 유지합니다. 서버를 완전히 재시작하면 레이아웃은 돌아오지만 프로세스는 돌아오지 않습니다 | tmux나 screen이 에이전트를 유지합니다. switchboard에는 잃을 서버가 없습니다 |
+| 에이전트 실행 위치 | herdr 자체 서버의 pane | tmux pane, GNU screen 세션, herdr-core 터미널, 기존 것 포함, 한 목록에 섞어서 |
+| 도구가 종료되었을 때 | herdr 서버가 에이전트를 유지합니다. 서버를 완전히 재시작하면 레이아웃은 돌아오지만 프로세스는 돌아오지 않습니다 | tmux, screen 또는 herdr-core가 에이전트를 유지합니다. switchboard에는 잃을 서버가 없습니다 |
 | 여러 에이전트를 동시에 | 타일 형태의 pane, 나란히 실시간 표시 | 상태가 담긴 목록과 선택한 에이전트의 실시간 화면 |
 | 상태 | 에이전트 프로세스와 화면 하단을 20개가 넘는 에이전트용 감지 규칙으로 판단합니다. 일부 에이전트는 상태를 직접 보고합니다 | Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI의 훅, aider의 알림 명령, 그 밖의 모든 것은 `switchboard notify`. Claude Code와 Codex는 대체 수단으로 화면을 읽습니다 |
 | 대화 상자 | pane에 입력하거나 소켓 API로 키를 보냅니다 | 화면에서 읽어 선택지의 레이블로 응답합니다. 개요 화면이나 명령줄에서 가능하며, 대화 상자가 보여 준 내용과 대조해 확인합니다 |
@@ -233,6 +294,22 @@ attach하지 않고 대화 상자에 응답하거나, 제한된 권한으로 다
 herdr에 관한 사실은 2026년 12월 herdr.dev의 문서(버전 0.9.5)에서 가져온 것이며 터미널 앱에 대한 설명입니다.
 herdr는 별도의 네이티브 앱과 모바일 앱도 제공합니다. 그 이후 내용이 바뀌었을 수 있으며, 정정 사항은 이슈로
 알려 주시면 환영합니다.
+
+### switchboard가 더해 주는 것
+
+이 도구들은 저마다 switchboard보다 나은 점이 있습니다. herdr와 각 회사의 데스크톱 앱은 창을 나란히 보여 주고, Windows에서
+실행되며, 휴대전화 앱도 있습니다. switchboard는 그 사이에 있는 것을 맡습니다.
+
+- **모든 장소를 한 목록에.** 모든 머신의 tmux, GNU screen, herdr-core.
+- **회사를 넘나드는 메시지.** Claude Code는 자신의 다른 세션에는 스스로 연락할 수 있습니다. switchboard는 여기에 Codex,
+  Gemini CLI, Qwen Code, GitHub Copilot CLI까지 연결하며, 파일, 받은 편지함, 로그를 제공합니다.
+- **에이전트 사이의 규칙.** 누가 누구를 보고 누구와 대화하는지 팀이 정합니다.
+- **다른 사람에게는 정해진 세션만.** [게스트](#게스트)는 보거나, 입력하거나, attach할 뿐 그 이상은 할 수 없습니다.
+- **레이블로 응답하는 대화 상자.** 같은 대화 상자가 아직 열려 있는지 확인한 뒤에 응답합니다.
+- **병합 전의 경고.** 서로 다른 클론의 에이전트가 같은 파일을 바꾸면 알려 줍니다.
+
+herdr-core 안에서는 모든 에이전트가 herdr-core 자체의 명령으로 모든 터미널을 사용할 수 있습니다. switchboard의 팀으로도 이는
+바뀌지 않습니다.
 
 ## 요구 사항
 
@@ -1598,8 +1675,27 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## 로드맵
 
-[호스트 간에 대화하는](#서로-다른-호스트의-에이전트) 에이전트는 완성되었습니다. 다음에 무엇이 오면 좋을지에 대한
-아이디어는 이슈로 환영합니다.
+![낡은 녹색 제어실이 에이전트로 가득한 화면이 있는 현대적인 제어실로 바뀐다](docs/images/then-and-now.webp)
+
+방은 그대로입니다. 전화를 거는 이들만 새로워졌습니다. *이전: Pixabay의 bergadder가 촬영한 발전소. 지금: 스크린샷이 아닌 렌더링 이미지.*
+
+모두가 터미널에서 지내는 것은 아니며, 그래야 할 이유도 없습니다. 데스크톱 앱만 아는 동료도 tmux에 있는 여러분의 에이전트와
+같은 팀에 있을 수 있기를 바랍니다.
+
+**지금 연결된 것:** Linux, macOS, BSD 계열의 tmux, GNU screen, herdr-core. 머신 한 대에서도,
+[여러 대](#여러-호스트)에서도 됩니다.
+
+**나아가는 방향:**
+
+- **데스크톱 앱의 세션.** Claude Desktop과 Codex 앱은 터미널 없이 에이전트를 실행합니다. 이들도 상태와 함께 같은 목록에
+  나타나고 같은 팀에 들어오게 하려 합니다. 그러면 데스크톱 앱의 Claude가 tmux의 Codex에게 물어볼 수 있습니다. 물론
+  attach할 터미널은 없습니다.
+- **WSL 없는 Windows.** herdr-core가 그곳에서 네이티브로 실행되므로 아마 가장 짧은 길일 것입니다.
+
+**아직 알아봐야 할 것:** 앱이 외부에 얼마나 보여 주는지, 그리고 앱의 대화 상자에 밖에서 응답할 수 있는지.
+
+어느 것에도 날짜는 없습니다. 이 가운데 필요한 것이 있거나 다른 것이 필요하다면 [알려 주세요](https://github.com/jagottsicher/switchboard/issues). 순서는 그것으로
+정해집니다.
 
 ## 보안
 

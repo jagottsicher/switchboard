@@ -10,23 +10,75 @@
 
 ## *Here we go!*
 
-One control room for your coding agents in tmux and GNU screen, on all your machines.
+![A woman in uniform smiles calmly at a telephone switchboard full of cords, 1967](docs/images/operators/offutt-1967.jpg)
 
-If you run several coding agents, each in its own tmux pane or screen session, you usually have to
-switch from one to the next just to find out whether an agent is still working or waiting for your
-input. switchboard gives you one overview instead. It lists your agents with their status and shows
-what is on their screens without attaching. It types input into them, answers their dialogs, and
-attaches with one key when you need full interaction.
+**Everybody's calling. You've got this.**
 
-It brings together what is usually apart: agents in tmux and in screen, Claude Code and Codex, your
-laptop and your servers. They stand in one list, can be in one team, and write to and wake each
-other. Your agents stay where they are; nothing has to move into a new terminal.
+Claude Code in tmux. Codex in screen. Gemini CLI on the server in the basement. switchboard puts all
+your coding agents on one board, shows you who needs you, and puts them through to each other.
 
-![A historic power plant control room with curved switchboard desks](docs/images/bergadder-power-plant-344231_1920.jpg)
+A switchboard operator never ran from phone to phone. She saw every line at once, knew which one was
+ringing, and connected the right people. That job is back. This time, the callers are coding agents.
 
-switchboard builds on tmux and GNU screen. It is not a terminal multiplexer of its own, it does not
-need a daemon, and it works with the sessions you already have. If you want to, it also lets other
-people in: guests reach the sessions you share with them through a small SSH server of its own.
+![Colored cords plug themselves into a switchboard](docs/images/cords.svg)
+
+Nothing has to move for that. Your agents stay in the tmux panes, screen sessions and
+[herdr-core](#herdr-core) terminals they are in, on your laptop and on your servers. There is no daemon
+and no account, and the agents run on when switchboard does not.
+
+## A day at the switchboard
+
+<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="A row of operators with headsets work side by side, smiling">
+
+### 09:12: One of them has been waiting since you got coffee
+
+Five agents are busy. The sixth asked for permission nineteen minutes ago and has been sitting there ever since, very politely, in a window you don't have open.
+
+On the board it is right at the top. Press its digit, confirm with `y`, and go on with what you were doing. And when you really are out for coffee, [your phone buzzes](#notifications).
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="Operators of the Chinese Telephone Exchange in San Francisco at their boards, 1918">
+
+### 11:40: Claude doesn't know. Codex does.
+
+They come from different companies and run in different terminals, maybe on different machines. Put them [in a team](#agents-that-talk-to-each-other), and they write to each other, send files along, and wake each other when the answer is there.
+
+You set the rules: who may see whom, and who may talk to whom. There is a log, there are limits, and there is a pause.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="Laughing soldiers lean on a counter while operators place their call, around 1950">
+
+### 14:05: Anna wants to look. Not touch.
+
+Your colleague knows that code better than you do. [Share the one session](#guests) with her, and only that one. She needs nothing but ssh, and gets no shell on your machine.
+
+`view`, `send` or `attach`: you choose, for each person and each session. Everything she does is logged, and taking it back works at once.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="Three operators sit close together at a small switchboard, their cords crossing, 1950">
+
+### 16:48: Two agents. One file. Nobody noticed.
+
+Each works in its own clone, each is doing fine, and both have just changed `checkout.ts`. Normally you would find out tomorrow, in the merge.
+
+switchboard compares the clones, also across machines, and marks both in red while it is still a small problem.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="The long rows of operators in the Montreal telephone exchange, around 1898">
+
+### 03:17: The power goes out
+
+In the morning you press `R`. Each agent is back in its old place, under its old name, [in the conversation it was in](#restoring-after-a-restart). That goes for Claude Code and Codex, and also for agents you had started by hand.
+
+<br clear="right">
+
+*The sessions and times above are made up; the keys and commands are real. The [photographs](docs/images/operators/README.md) are in the public domain and show real operators at work.*
+
+## What it looks like
 
 ![The switchboard overview: sessions with the status of their agents, and the colored screen of the selected one](docs/images/overview.svg)
 
@@ -59,6 +111,8 @@ Nothing in the chat is ever typed into a session or read by an agent. See [Chat]
 
 ## Contents
 
+- [A day at the switchboard](#a-day-at-the-switchboard)
+- [What it looks like](#what-it-looks-like)
 - [What you can do](#what-you-can-do)
 - [Working with tmux and screen](#working-with-tmux-and-screen)
 - [switchboard and herdr](#switchboard-and-herdr)
@@ -271,14 +325,14 @@ both reach other machines over ssh. They stand on different foundations:
 - **herdr is a terminal multiplexer of its own**, rebuilt around agents. The agents run in its
   panes, tabs and workspaces, a background server keeps them running when you detach, and you see
   several agents live side by side.
-- **switchboard is a control room on top of tmux and GNU screen.** The agents run in ordinary panes
+- **switchboard is a control room on top of what you have:** tmux, GNU screen and [herdr-core](#herdr-core). The agents run in ordinary panes
   and sessions, including the ones you started by hand, and keep running without switchboard, which
   runs no daemon. You look at one screen at a time and attach for real work.
 
 | | herdr (terminal app) | switchboard |
 |---|---|---|
-| Agents run in | panes of herdr's own server | your tmux panes and GNU screen sessions, also existing ones, mixed in one list |
-| When the tool is gone | the herdr server keeps them; after a full restart of the server, the layout comes back, the processes do not | tmux or screen keeps them; switchboard has no server to lose |
+| Agents run in | panes of herdr's own server | your tmux panes, GNU screen sessions and herdr-core terminals, also existing ones, mixed in one list |
+| When the tool is gone | the herdr server keeps them; after a full restart of the server, the layout comes back, the processes do not | tmux, screen or herdr-core keeps them; switchboard has no server to lose |
 | Several agents at once | tiled panes, live side by side | a list with status, and the live screen of the selected agent |
 | Status | the agent's process and the bottom of its screen, by detection rules for more than 20 agents; some agents report their state themselves | hooks of Claude Code, Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI, the notification command of aider, and `switchboard notify` for anything else; reading the screen as a fallback for Claude Code and Codex |
 | Dialogs | type into the pane, or send keys through the socket API | read from the screen and answered by the label of a choice, from the overview or the command line, checked against what the dialog showed |
@@ -300,6 +354,23 @@ has the details.
 The facts about herdr are taken from its documentation at herdr.dev in December 2026 (version
 0.9.5) and describe its terminal app; herdr also offers a separate native and mobile app. They
 may have changed since; corrections are welcome as issues.
+
+### What switchboard adds
+
+Each of these tools does something better than switchboard: herdr and the desktop apps of the vendors have
+windows side by side, run on Windows and come with apps for the phone. switchboard is there for what lies
+between them:
+
+- **All places in one list.** tmux, GNU screen and herdr-core, on all your machines.
+- **Messages between vendors.** Claude Code can reach its own other sessions by itself. switchboard also
+  connects it with Codex, Gemini CLI, Qwen Code and GitHub Copilot CLI, with files, an inbox and a log.
+- **Rules between agents.** Teams decide who sees whom and who talks to whom.
+- **Other people, one session at a time.** [Guests](#guests) watch, type or attach, and nothing more.
+- **Dialogs answered by label**, after checking that the same dialog is still open.
+- **A warning before the merge**, when agents in different clones change the same file.
+
+Inside herdr-core, every agent can use all terminals with the command of herdr-core itself. Teams of
+switchboard do not change that.
 
 ## Requirements
 
@@ -1799,8 +1870,27 @@ same workflow fails when the committed index is out of date.
 
 ## Roadmap
 
-Agents that [talk across hosts](#agents-on-different-hosts) are done. Ideas for what comes next
-are welcome as issues.
+![An old green control room turns into a modern one with screens full of agents](docs/images/then-and-now.webp)
+
+The room is the same. Only the callers are new. *Then: a power plant, photographed by bergadder on Pixabay. Now: a rendering, not a screenshot.*
+
+Not everybody lives in a terminal, and nobody should have to. We want the colleague who only knows the
+desktop app on the same team as your agents in tmux.
+
+**Connected today:** tmux, GNU screen and herdr-core, on Linux, macOS and the BSDs, on one machine or
+[several](#several-hosts).
+
+**Where we are heading:**
+
+- **Sessions of the desktop apps.** Claude Desktop and the Codex app run agents without a terminal. They
+  are to appear in the same list, with their status, and to join the same teams: then a Claude in the
+  desktop app can ask a Codex in tmux. There would be no terminal to attach to, of course.
+- **Windows without WSL.** herdr-core runs there natively, and is probably the shortest way.
+
+**Still open:** how much the apps let others see, and whether their dialogs can be answered from outside.
+
+None of this has a date. If you need one of these, or something else, [say
+so](https://github.com/jagottsicher/switchboard/issues): that is what decides the order.
 
 ## Security
 
