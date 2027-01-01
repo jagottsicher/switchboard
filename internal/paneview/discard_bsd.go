@@ -1,6 +1,6 @@
 //go:build darwin || freebsd || netbsd || openbsd || dragonfly
 
-package tmux
+package paneview
 
 import "golang.org/x/sys/unix"
 

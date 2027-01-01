@@ -661,3 +661,6 @@ func (s *Screen) Lines() []string {
 	}
 	return out
 }
+
+// Cursor returns where the cursor stands, counted from 0.
+func (s *Screen) Cursor() (x, y int) { return min(s.x, s.cols-1), s.y }

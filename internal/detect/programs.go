@@ -40,3 +40,7 @@ func Nested(above []string) bool {
 	}
 	return false
 }
+
+// Apps are the names under which the agents of Programs report their status by themselves, as the
+// Program Status Protocol has it.
+var Apps = map[string]bool{"claude-code": true, "codex": true, "qwen-code": true, "copilot": true, "opencode": true}

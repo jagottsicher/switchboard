@@ -28,14 +28,14 @@ var differs = map[string]string{
 var anyOrder = map[string]bool{"list": true, "list after a rename": true, "restorable": true, "restore": true,
 	"restored as": true, "list after the restore": true}
 
-// TestScreenAndTmuxAreEqual takes the same steps with agents in screen and in tmux.
+// TestScreenAndTmuxAreEqual takes the same steps with agents in screen, in tmux and in herdr-core.
 func TestScreenAndTmuxAreEqual(t *testing.T) {
 	if _, err := exec.LookPath("screen"); err != nil {
 		t.Skip("screen is not installed")
 	}
 	results := map[string]map[string]string{}
 	var order []string
-	for _, in := range []string{"screen", "tmux"} {
+	for _, in := range []string{"screen", "tmux", "herdr-core"} {
 		t.Run(in, func(t *testing.T) {
 			got := map[string]string{}
 			results[in] = got
@@ -44,6 +44,15 @@ func TestScreenAndTmuxAreEqual(t *testing.T) {
 				order = names
 			}
 		})
+	}
+	if inHerdr := results["herdr-core"]; len(inHerdr) > 0 { // it is not installed everywhere
+		for _, step := range order {
+			// herdr-core does not tell whether somebody is attached.
+			a, b := strings.ReplaceAll(results["tmux"][step], " detached", ""), inHerdr[step]
+			if a != b && step != "place" {
+				t.Errorf("%s differs\ntmux:       %s\nherdr-core: %s", step, a, b)
+			}
+		}
 	}
 	for _, step := range order {
 		a, b := results["screen"][step], results["tmux"][step]
@@ -63,6 +72,10 @@ func TestScreenAndTmuxAreEqual(t *testing.T) {
 // each step, without what must differ, such as PIDs and times.
 func steps(t *testing.T, in string, result func(step, result string)) (names []string) {
 	tmux := inTmux(t)
+	var hc func(args ...string) string
+	if in == "herdr-core" {
+		hc = inHerdr(t)
+	}
 	sb, agent, log := restartable(t)
 	t.Setenv("FAKE_HOOKS", filepath.Join(filepath.Dir(agent), "switchboard"))
 	t.Setenv("FAKE_MODE", "auto")
@@ -75,7 +88,7 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 		names = append(names, name)
 		clean := pids.ReplaceAllString(strings.ReplaceAll(strings.ReplaceAll(out, work, "WORK"), filepath.Dir(agent), "BIN"), "PID.")
 		clean = regexp.MustCompile(`\d+-[0-9a-f]{6}\b`).ReplaceAllString(clean, "MESSAGE")
-		clean = regexp.MustCompile(`tmux [\w-]+:\d+\.\d+ `).ReplaceAllString(clean, "")
+		clean = regexp.MustCompile(`tmux [\w-]+:\d+\.\d+ |herdr-core t\w+ `).ReplaceAllString(clean, "")
 		clean = regexp.MustCompile(`\b\d+s\b|\d\d:\d\d:\d\d`).ReplaceAllString(clean, "TIME")
 		clean = ends.ReplaceAllString(spaces.ReplaceAllString(clean, " "), "")
 		if anyOrder[name] { // sorted without the PIDs, which differ from run to run
@@ -92,6 +105,10 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 	quit := func(n string) {
 		if in == "tmux" {
 			tmux("kill-session", "-t", "="+n)
+			return
+		}
+		if in == "herdr-core" {
+			hc("kill", n)
 			return
 		}
 		sbQuit(n)
@@ -154,6 +171,8 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 
 	if in == "tmux" {
 		tmux("rename-window", "-t", "api:", "gateway")
+	} else if in == "herdr-core" {
+		hc("label", "api", "switchboard.name=gateway")
 	} else if out, err := exec.Command("screen", "-S", "api", "-X", "sessionname", "gateway").CombinedOutput(); err != nil {
 		t.Fatalf("%v %s", err, out)
 	}
@@ -170,6 +189,8 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 	waitUntil(t, "the end of the program", func() bool { out, _ := sb("list"); return !strings.Contains(out, ".echo ") })
 	if in == "tmux" {
 		tmux("kill-server")
+	} else if in == "herdr-core" {
+		hc("server", "stop")
 	} else {
 		out, _ := exec.Command("screen", "-ls").Output()
 		// Only the IDs at the start of the lines: the list also holds times, and 00:15 is no process but,

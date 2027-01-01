@@ -13,12 +13,14 @@ import (
 
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/gitinfo"
+	"github.com/jagottsicher/switchboard/internal/herdr"
 	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Local is this machine.
@@ -84,16 +86,18 @@ var (
 	// Replaced in tests.
 	observeSessions = restore.Observe
 	observeTmux     = restore.ObserveTmux
+	observeHerdr    = restore.ObserveHerdr
 )
 
 // observe records infos for restore, in the background if background is set.
 func observe(dir string, infos []sessions.Info, incomplete, background bool) {
 	record := func(infos []sessions.Info) {
-		inTmux := func(s sessions.Info) bool { return s.Backend != "" }
-		err := observeSessions(dir, slices.DeleteFunc(slices.Clone(infos), inTmux))
+		in := func(backend string) []sessions.Info {
+			return slices.DeleteFunc(slices.Clone(infos), func(s sessions.Info) bool { return s.Backend != backend })
+		}
+		err := observeSessions(dir, in(""))
 		if !incomplete { // or a tmux that hangs would look like agents that were closed
-			err = errors.Join(err, observeTmux(dir, slices.DeleteFunc(slices.Clone(infos),
-				func(s sessions.Info) bool { return !inTmux(s) })))
+			err = errors.Join(err, observeTmux(dir, in(tmux.Backend)), observeHerdr(dir, in(herdr.Backend)))
 		}
 		if err != nil {
 			state.LogError(dir, "restore: "+err.Error())

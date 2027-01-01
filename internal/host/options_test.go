@@ -156,8 +156,8 @@ func TestAgentRunFindsTheProgram(t *testing.T) {
 }
 
 func TestStartIn(t *testing.T) {
-	oNew, oList, oTmux := newSession, listSessions, startInTmux
-	t.Cleanup(func() { newSession, listSessions, startInTmux = oNew, oList, oTmux })
+	oNew, oList, oTmux := newSession, listSessions, startPlace
+	t.Cleanup(func() { newSession, listSessions, startPlace = oNew, oList, oTmux })
 	listSessions = func() ([]screen.Session, error) { return nil, nil }
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	dir := filepath.Join(t.TempDir(), "api")
@@ -166,7 +166,7 @@ func TestStartIn(t *testing.T) {
 		t.Error("an unknown place is accepted")
 	}
 	// The configuration says tmux, the caller screen.
-	startInTmux = func() bool { return true }
+	startPlace = func() string { return InTmux }
 	var names []string
 	newSession = func(name, dir string, _ []string) (screen.Session, error) {
 		names = append(names, name)

@@ -121,9 +121,17 @@ func restoreOne(e restore.Entry, size Size) restore.Result {
 	}
 	r.Warning = strings.Join(warnings, "; ")
 	base := restoreName(e.Name)
-	at := place{tmux: e.Tmux, tmuxPlace: tmux.Place{Socket: e.Socket, Group: e.Group}}
+	if e.Keep {
+		if ok, id, err := continueIn(e, p); ok {
+			if r.Session = id; err != nil {
+				r.Error = err.Error()
+			}
+			return r
+		}
+	}
+	at := place{in: e.In(), at: tmux.Place{Socket: e.Socket, Group: e.Group}}
 	if e.Socket != "" && !isDir(filepath.Dir(e.Socket)) {
-		at.tmuxPlace.Socket = "" // it was in a directory that is gone
+		at.at.Socket = "" // it was in a directory that is gone
 	}
 	var s screen.Session
 	var err error
@@ -142,6 +150,22 @@ func restoreOne(e restore.Entry, size Size) restore.Result {
 	}
 	r.Session = s.ID
 	return r
+}
+
+// continueIn types the command of p into the terminal of herdr-core that e ran in, if that is there
+// again with an empty shell. It reports whether it is: herdr-core brings back the terminals the user
+// wanted to keep, but not every agent in them.
+func continueIn(e restore.Entry, p restore.Plan) (ok bool, id string, err error) {
+	list, err := listSessions()
+	if err != nil {
+		return false, "", nil
+	}
+	s, ok := e.Back(list)
+	if !ok || p.Command == "" {
+		return false, "", nil
+	}
+	waitForPrompt(s.ID)
+	return true, s.ID, stuffText(s.ID, 0, p.Command, !e.Unquoted)
 }
 
 func isDir(path string) bool {

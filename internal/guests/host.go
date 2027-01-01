@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/answer"
+	"github.com/jagottsicher/switchboard/internal/herdr"
 	"github.com/jagottsicher/switchboard/internal/host"
 	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/screen"
@@ -112,8 +113,12 @@ func (h *Host) Access(id string) Access {
 	}
 	if !known {
 		// It may have ended, and only its chat is left. A share for screen alone says nothing about
-		// what ran in tmux, so without knowing, both must be shared.
-		return min(f.Access(h.guest, id, ""), f.Access(h.guest, id, tmux.Backend))
+		// what ran elsewhere, so without knowing, all must be shared.
+		least := min(f.Access(h.guest, id, ""), f.Access(h.guest, id, tmux.Backend))
+		if herdr.Installed() {
+			least = min(least, f.Access(h.guest, id, herdr.Backend))
+		}
+		return least
 	}
 	return f.Access(h.guest, id, backend)
 }
@@ -343,7 +348,7 @@ func (h *Host) History(id string) ([]state.Event, error) {
 // usually takes about 100 ms; when somebody is attached, the guest waits this long for nothing.
 const previewWait = 400 * time.Millisecond
 
-// AttachCmd returns screen -x, or for an agent in tmux a view of its pane alone (see tmux.View), on the guest's terminal, in a process group of its
+// AttachCmd returns screen -x, or for an agent in tmux or herdr-core a view of its pane alone (see package paneview), on the guest's terminal, in a process group of its
 // own. The terminal is deliberately not its controlling terminal: on macOS and the BSDs, the
 // end of a session leader takes its controlling terminal away from every process, and the
 // guest's overview must go on using it after the detach. Resized tells screen about a new window

@@ -22,9 +22,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jagottsicher/switchboard/internal/herdr"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Entry is what is known about one session: enough to start it again.
@@ -59,6 +61,10 @@ type Entry struct {
 	Socket string `json:"socket,omitempty"`
 	Server string `json:"server,omitempty"`
 	Ended  bool   `json:"ended,omitempty"`
+	// Terminal is the address of the terminal of herdr-core the session ran in, and Keep whether
+	// herdr-core opens it again by itself.
+	Terminal string `json:"terminal,omitempty"`
+	Keep     bool   `json:"keep,omitempty"`
 }
 
 // file is the content of the restore file.
@@ -106,7 +112,11 @@ type kind string
 const (
 	inScreen kind = ""
 	inTmux   kind = "tmux-"
+	inHerdr  kind = "herdr-core-"
 )
+
+// kinds are all kinds. Those after the first end with a server of their own and not only with the machine.
+var kinds = []kind{inScreen, inTmux, inHerdr}
 
 // Path returns the restore file of this machine in the state directory dir.
 func Path(dir string) string { return path(dir, inScreen) }
@@ -127,7 +137,7 @@ func fileHost() string {
 // Dirs returns the working directory of each live session by its screen ID, as last observed.
 func Dirs(dir string) map[string]string {
 	out := map[string]string{}
-	for _, k := range []kind{inScreen, inTmux} {
+	for _, k := range kinds {
 		for _, e := range read(dir, k).Live {
 			if e.Dir != "" {
 				out[e.ID] = e.Dir
@@ -167,7 +177,7 @@ func update(dir string, k kind, fn func(f *file)) (file, error) {
 		_ = json.Unmarshal(data, &f)
 	}
 	before, _ := json.Marshal(f)
-	if k == inTmux {
+	if k != inScreen {
 		afterServer(&f)
 	} else if boot := currentBoot(); boot != "" && boot != f.Boot {
 		if f.Boot != "" {
@@ -235,10 +245,34 @@ func dropRunning(f *file, running []screen.Session) {
 		if strings.Contains(e.Name, ".") {
 			return false
 		}
+		if s, ok := e.Back(running); ok && len(Agents([]sessions.Info{{Session: s}})) == 0 {
+			return false // herdr-core brought back the terminal, but not the agent
+		}
 		return slices.ContainsFunc(running, func(s screen.Session) bool {
 			return s.Name == e.Name && s.State != screen.StateDead
 		})
 	})
+}
+
+// In returns what the session ran in, as the value of screen.Session.Backend, or "screen".
+func (e Entry) In() string {
+	switch {
+	case e.Tmux:
+		return tmux.Backend
+	case e.Terminal != "":
+		return herdr.Backend
+	}
+	return "screen"
+}
+
+// Back returns the terminal of herdr-core that e ran in, if it is among running with another program.
+func (e Entry) Back(running []screen.Session) (screen.Session, bool) {
+	for _, s := range running {
+		if e.Terminal != "" && s.Backend == herdr.Backend && s.Where == e.Terminal && s.Socket == e.Socket && s.ID != e.ID {
+			return s, true
+		}
+	}
+	return screen.Session{}, false
 }
 
 // Observe records the sessions in infos, the result of a successful listing of this machine, as
@@ -251,10 +285,13 @@ func Observe(dir string, infos []sessions.Info) error { return observe(dir, inSc
 // ObserveTmux is Observe for the agents in tmux. The listing must be complete.
 func ObserveTmux(dir string, infos []sessions.Info) error { return observe(dir, inTmux, infos) }
 
+// ObserveHerdr is ObserveTmux for herdr-core.
+func ObserveHerdr(dir string, infos []sessions.Info) error { return observe(dir, inHerdr, infos) }
+
 func observe(dir string, k kind, infos []sessions.Info) error {
-	if len(infos) == 0 && k == inTmux {
+	if len(infos) == 0 && k != inScreen {
 		if _, err := os.Stat(path(dir, k)); err != nil {
-			return nil // tmux is not used
+			return nil // it is not used
 		}
 	}
 	running := make([]screen.Session, 0, len(infos))
@@ -312,15 +349,18 @@ func observe(dir string, k kind, infos []sessions.Info) error {
 					e = entryFor(i, nil, false)
 				}
 			}
-			if k == inTmux {
-				e.Tmux, e.Group, e.Socket, e.Server = true, i.Group, i.Socket, serverStart(i.Server)
+			if k != inScreen {
+				e.Tmux, e.Group, e.Socket, e.Server = k == inTmux, i.Group, i.Socket, serverStart(i.Server)
+				if k == inHerdr {
+					e.Terminal, e.Keep = i.Where, i.Keep
+				}
 				e.Ended = old[i.ID].Ended // the reason may be gone from the record by now
 			}
 			if o := old[i.ID]; e.AgentSession == "" && o.PID == e.PID {
 				e.AgentSession = o.AgentSession // seen before, and the same agent still runs
 			}
 			withAgent(&e, i)
-			if rec := i.Agent; k == inTmux && rec != nil && rec.Status == state.StatusExited && now().Sub(rec.StatusSince) > endGrace {
+			if rec := i.Agent; k != inScreen && rec != nil && rec.Status == state.StatusExited && now().Sub(rec.StatusSince) > endGrace {
 				e.Ended = true // and its server still runs
 			}
 			e.ID, e.Name = i.ID, i.Name
@@ -342,7 +382,7 @@ func withAgent(e *Entry, i sessions.Info) {
 	// were set up, is known by its program.
 	rec := i.Agent
 	exited := i.Status == state.StatusExited || (rec != nil && rec.Status == state.StatusExited)
-	if e.Tmux {
+	if e.Tmux || e.Terminal != "" {
 		// An agent also reports its end when its server or the machine shuts down.
 		if e.Ended = exited && (e.Ended || rec != nil && slices.Contains(endedByUser, rec.Message)); exited && !e.Ended {
 			return
@@ -370,7 +410,7 @@ func withAgent(e *Entry, i sessions.Info) {
 // session; the next listing does that.
 func Touch(dir, session string, rec state.Record) error {
 	var errs []error
-	for _, k := range []kind{inScreen, inTmux} {
+	for _, k := range kinds {
 		// Hooks fire on every tool call, and nearly always nothing changes. Only a change takes the
 		// lock and works out the boot, which runs ps where there is no /proc. What is read here
 		// without the lock is checked again under it.
@@ -409,8 +449,8 @@ func touchChanges(f file, session string, rec state.Record) bool {
 func Pending(dir string, running []screen.Session) ([]Entry, error) {
 	var out []Entry
 	var errs []error
-	for _, k := range []kind{inScreen, inTmux} {
-		if _, err := os.Stat(path(dir, k)); err != nil && k == inTmux {
+	for _, k := range kinds {
+		if _, err := os.Stat(path(dir, k)); err != nil && k != inScreen {
 			continue
 		}
 		f, err := update(dir, k, func(f *file) { dropRunning(f, running) })
@@ -428,18 +468,22 @@ func Waiting(dir string, running []screen.Session) []Entry {
 		f.Pending, f.Live = merge(f.Pending, f.Live), nil
 	}
 	dropRunning(&f, running)
-	t := read(dir, inTmux)
-	afterServer(&t)
-	dropRunning(&t, running)
-	return append(f.Pending, t.Pending...)
+	out := f.Pending
+	for _, k := range kinds[1:] {
+		t := read(dir, k)
+		afterServer(&t)
+		dropRunning(&t, running)
+		out = append(out, t.Pending...)
+	}
+	return out
 }
 
 // Forget removes the pending entries named by keys, each the name or the old ID of a session, or
 // all if keys is empty.
 func Forget(dir string, keys []string) error {
 	var errs []error
-	for _, k := range []kind{inScreen, inTmux} {
-		if _, err := os.Stat(path(dir, k)); err != nil && k == inTmux {
+	for _, k := range kinds {
+		if _, err := os.Stat(path(dir, k)); err != nil && k != inScreen {
 			continue
 		}
 		_, err := update(dir, k, func(f *file) {

@@ -1,4 +1,4 @@
-package tmux
+package paneview
 
 import "golang.org/x/sys/unix"
 

@@ -12,6 +12,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/alert"
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/herdr"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -104,6 +105,8 @@ type request struct {
 	Shell bool   `json:"shell,omitempty"`
 	// Tmux tells that the client knows panes of tmux among the sessions of a list.
 	Tmux bool `json:"tmux,omitempty"`
+	// Herdr tells the same of the terminals of herdr-core.
+	Herdr bool `json:"herdr,omitempty"`
 	// Size is the size for a new session. Servers before it was added ignore it.
 	Size *Size `json:"size,omitempty"`
 	// Names are the sessions to restore or forget.
@@ -240,10 +243,10 @@ func handle(h Host, req request) response {
 		var list sessions.Listing
 		list, err = h.List()
 		resp.Infos = list.Sessions
-		if !req.Tmux {
-			// An older client would attach to them with screen.
-			resp.Infos = slices.DeleteFunc(resp.Infos, func(s sessions.Info) bool { return s.Backend != "" })
-		}
+		// An older client would attach to them with screen, or take all others for tmux.
+		resp.Infos = slices.DeleteFunc(resp.Infos, func(s sessions.Info) bool {
+			return s.Backend == herdr.Backend && !req.Herdr || s.Backend != "" && !req.Tmux
+		})
 		if list.Warn != nil {
 			resp.Warn = list.Warn.Error()
 		}
