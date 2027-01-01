@@ -455,7 +455,7 @@ func newTalkLogCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVarP(&n, "lines", "n", 50, "number of entries")
-	cmd.Flags().StringVar(&session, "session", "", "only what this session sent or received (screen ID)")
+	cmd.Flags().StringVar(&session, "session", "", "only what this session sent or received (its ID)")
 	return cmd
 }
 

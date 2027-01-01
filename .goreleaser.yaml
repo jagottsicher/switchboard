@@ -120,7 +120,7 @@ nfpms:
     maintainer: jagottsicher <jagottsicher@gmx.net>
     homepage: https://github.com/jagottsicher/switchboard
     description: >-
-      Control room for coding agents running in GNU screen and tmux: see their status, look at
+      Control room for coding agents running in tmux and GNU screen: see their status, look at
       their screens, send input, answer their dialogs and attach when needed.
     license: Apache-2.0
     formats:
@@ -249,7 +249,7 @@ brews:
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     directory: Formula
     homepage: https://github.com/jagottsicher/switchboard
-    description: Control room for coding agents running in GNU screen and tmux
+    description: Control room for coding agents running in tmux and GNU screen
     license: Apache-2.0
     dependencies:
       - name: screen
@@ -299,7 +299,7 @@ release:
   header: |
     ## switchboard {{ .Tag }}
 
-    A control room for coding agents running in GNU screen and tmux: see their status, look at
+    A control room for coding agents running in tmux and GNU screen: see their status, look at
     their screens without attaching, send input, answer their dialogs and attach with
     `screen -x` when needed.
 
