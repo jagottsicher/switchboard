@@ -55,7 +55,7 @@ func (l Local) List() (sessions.Listing, error) {
 		return sessions.Listing{}, err
 	}
 	listed := time.Now()
-	list, err := sessions.Collect(store, sessions.Options{Prune: true, Detect: true, Self: l.Self})
+	list, err := sessions.Collect(store, sessions.Options{Prune: true, Detect: true, Self: l.Self, Running: restore.Agents})
 	if err == nil {
 		// The mailboxes of ended sessions go with their records.
 		if ts, terr := talk.Open(store.Dir()); terr == nil {
