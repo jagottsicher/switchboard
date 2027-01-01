@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cd14b2b7c4d2118875c25d2a805836ec099b36e1. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ae9fb7bd438785142c76b46a18dab05795f277e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -15,6 +15,8 @@
 
 **Todos llaman a la vez. Lo tienes controlado.**
 
+**Ve a todos tus agentes de programación en una sola lista, responde al que espera sin abrir su ventana y deja que agentes de distintos fabricantes trabajen en equipo.**
+
 Claude Code en tmux. Codex en screen. Gemini CLI en el servidor del sótano. Switchboard reúne todos tus
 agentes de programación en un mismo cuadro, te muestra quién te necesita y los comunica entre sí.
 
@@ -28,61 +30,90 @@ Para eso no hay que mudar nada. Tus agentes se quedan en los paneles de tmux, la
 terminales de [herdr-core](#herdr-core) donde ya están, en tu portátil y en tus servidores. No hay daemon ni
 cuenta, y los agentes siguen en marcha aunque Switchboard no lo esté.
 
+**Pruébalo:**
+
+```sh
+brew install jagottsicher/switchboard/switchboard   # on macOS or Linux
+switchboard hooks install                           # the agents report their status
+switchboard                                         # open the overview
+```
+
+En Debian, Ubuntu, Fedora u openSUSE, [usa los paquetes firmados](#instalación). Las sesiones de Claude Code y
+Codex que ya están en marcha aparecen enseguida.
+
+Doce agentes en tres máquinas: `tab` salta al siguiente que espera, un número le responde y `m` muestra lo que
+los agentes se escriben entre sí.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="La vista general en movimiento: una desarrolladora con doce agentes en tres máquinas responde a sus diálogos, les da nuevas tareas, lee los mensajes que se envían entre ellos e inicia un agente nuevo">
+</picture>
+
+¿Te gusta? [Una estrella](https://github.com/jagottsicher/switchboard) ayuda a que otros lo encuentren.
+
 ## Un día en la centralita
 
-<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="Una fila de telefonistas con auriculares trabaja codo con codo, sonriendo">
-
 ### 09:12: Uno espera desde que fuiste a por café
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/potsdam-1945.jpg">
+  <img src="docs/images/operators/potsdam-1945-wide.jpg" alt="Una fila de telefonistas con auriculares trabaja codo con codo, sonriendo">
+</picture>
 
 Cinco agentes están ocupados. El sexto pidió permiso hace diecinueve minutos y ahí sigue, muy educado, en una ventana que no tienes abierta.
 
 En el cuadro aparece arriba del todo. Pulsas su número, confirmas con `y` y sigues con lo tuyo. Y si de verdad estás tomando café, [te vibra el móvil](#notificaciones).
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="Telefonistas de la central china de San Francisco ante sus cuadros, 1918">
-
 ### 11:40: Claude no lo sabe. Codex sí.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/san-francisco-1918.jpg">
+  <img src="docs/images/operators/san-francisco-1918-wide.jpg" alt="Telefonistas de la central china de San Francisco ante sus cuadros, 1918">
+</picture>
 
 Vienen de empresas distintas y trabajan en terminales distintas, quizá en máquinas distintas. Ponlos [en un equipo](#agentes-que-hablan-entre-sí) y se escriben, se mandan archivos y se despiertan cuando llega la respuesta.
 
 Las reglas las pones tú: quién ve a quién y quién puede hablar con quién. Hay un registro, hay límites y hay una pausa.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="Soldados risueños apoyados en un mostrador mientras dos telefonistas tramitan su llamada, hacia 1950">
-
 ### 14:05: Anna quiere mirar. No tocar.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-dix-1950.jpg">
+  <img src="docs/images/operators/fort-dix-1950-wide.jpg" alt="Soldados risueños apoyados en un mostrador mientras dos telefonistas tramitan su llamada, hacia 1950">
+</picture>
 
 Tu compañera conoce ese código mejor que tú. [Comparte con ella esa sesión](#invitados), y solo esa. No necesita más que ssh y no recibe ninguna shell en tu máquina.
 
 `view`, `send` o `attach`: tú decides, para cada persona y cada sesión. Todo lo que hace queda registrado, y retirar el acceso surte efecto al instante.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="Tres telefonistas muy juntas ante una centralita pequeña, con los cables cruzados, 1950">
-
 ### 16:48: Dos agentes. Un archivo. Nadie se ha dado cuenta.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-richardson-1950.jpg">
+  <img src="docs/images/operators/fort-richardson-1950-wide.jpg" alt="Tres telefonistas muy juntas ante una centralita pequeña, con los cables cruzados, 1950">
+</picture>
 
 Cada uno trabaja en su propio clon, a los dos les va bien, y ambos acaban de cambiar `checkout.ts`. Normalmente te enterarías mañana, en el merge.
 
 Switchboard compara los clones, también entre máquinas, y marca ambos en rojo mientras el problema todavía es pequeño.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="Las largas filas de telefonistas de la central de Montreal, hacia 1898">
-
 ### 03:17: Se va la luz
 
-Por la mañana pulsas `R`. Cada agente vuelve a su sitio de siempre, con su nombre de siempre, [en la conversación en la que estaba](#restauración-tras-un-reinicio). Vale para Claude Code y Codex, y también para los agentes que habías iniciado a mano.
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/montreal-1898.jpg">
+  <img src="docs/images/operators/montreal-1898-wide.jpg" alt="Las largas filas de telefonistas de la central de Montreal, hacia 1898">
+</picture>
 
-<br clear="right">
+Por la mañana pulsas `R`. Cada agente vuelve a su sitio de siempre, con su nombre de siempre, [en la conversación en la que estaba](#restauración-tras-un-reinicio). Vale para Claude Code y Codex, y también para los agentes que habías iniciado a mano.
 
 *Las sesiones y las horas son inventadas; las teclas y los comandos son reales. Las [fotografías](docs/images/operators/README.md) son de dominio público y muestran a telefonistas de verdad en su trabajo.*
 
 ## Así se ve
 
-![La vista general de Switchboard: sesiones con el estado de sus agentes y la pantalla en color de la seleccionada](docs/images/overview.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/overview-phone.svg">
+  <img src="docs/images/overview.svg" alt="La vista general de Switchboard: sesiones con el estado de sus agentes y la pantalla en color de la seleccionada">
+</picture>
 
 La lista muestra tus agentes, se ejecuten en tmux o en screen: primero los que te esperan, después
 los que están trabajando o inactivos y, al final, las sesiones de screen normales. Las sesiones con
@@ -93,16 +124,6 @@ límites de uso de la cuenta del agente como barras (`5h ████▏ 84%`: c
 naranja a partir del 80 % y rojo a partir del 90 %) y, cuando la pantalla contiene más de lo que
 cabe, la indicación de que `pgup` desplaza hacia atrás.
 
-### En movimiento
-
-Una desarrolladora con doce agentes en tres máquinas. `tab` salta a un agente que
-espera y un dígito responde a su diálogo, con `t` para decir qué hacer en su lugar. `s` da su
-siguiente tarea a un agente que ha terminado, `m` muestra los mensajes que los agentes se envían
-entre sí, `h` el historial de un agente, `/` filtra, `M` desactiva el ratón de una sesión y `n`
-inicia un agente nuevo a través de un proxy.
-
-![La vista general en movimiento: una desarrolladora con doce agentes en tres máquinas responde a sus diálogos, les da nuevas tareas, lee los mensajes que se envían entre ellos e inicia un agente nuevo](docs/images/demo.svg)
-
 ### Chat entre usuarios
 
 Tú y tus invitados habláis justo al lado de la pantalla de una sesión, sin salir de la vista
@@ -112,6 +133,10 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
 [Chat](#chat).
 
 ![El propietario y dos invitados chatean junto a la pantalla de un agente que trabaja en una rama de funcionalidad](docs/images/chat-demo.svg)
+
+¿Buscas un lugar donde ejecutar agentes, con una aplicación para el escritorio y el móvil? Eso lo hace bien
+[herdr](#switchboard-y-herdr). Switchboard conecta a los agentes allí donde ya se ejecutan, en tmux, GNU screen
+y herdr-core, y sus equipos deciden quién puede hablar con quién.
 
 ## Contenido
 

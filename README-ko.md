@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cd14b2b7c4d2118875c25d2a805836ec099b36e1. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ae9fb7bd438785142c76b46a18dab05795f277e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -15,6 +15,8 @@
 
 **모두가 전화를 걸어옵니다. 그래도 문제없습니다.**
 
+**모든 코딩 에이전트를 한 목록에서 보고, 기다리는 에이전트에게 창을 열지 않고 답하고, 서로 다른 회사의 에이전트가 한 팀으로 일하게 하세요.**
+
 tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. Switchboard는 모든 코딩 에이전트를 하나의 교환대에 모아
 누가 여러분을 필요로 하는지 보여 주고, 에이전트들을 서로 연결합니다.
 
@@ -27,61 +29,90 @@ tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. Switchboar
 [herdr-core](#herdr-core) 터미널에 그대로 있습니다. 데몬도 계정도 없으며, Switchboard가 실행되지 않아도 에이전트는 계속
 실행됩니다.
 
+**사용해 보기:**
+
+```sh
+brew install jagottsicher/switchboard/switchboard   # on macOS or Linux
+switchboard hooks install                           # the agents report their status
+switchboard                                         # open the overview
+```
+
+Debian, Ubuntu, Fedora, openSUSE에서는 [서명된 패키지를 사용하세요](#설치). 이미 실행 중인 Claude Code와 Codex
+세션은 바로 나타납니다.
+
+머신 세 대의 에이전트 열둘. `tab`은 기다리는 다음 에이전트로 이동하고, 숫자 키는 그 에이전트에게 답하며, `m`은
+에이전트끼리 주고받은 메시지를 보여 줍니다.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="움직이는 개요 화면: 세 대의 머신에서 열두 개의 에이전트를 운영하는 개발자가 대화 상자에 응답하고, 새 작업을 맡기고, 에이전트끼리 주고받은 메시지를 읽고, 새 에이전트를 시작합니다">
+</picture>
+
+마음에 드시나요? [별 하나](https://github.com/jagottsicher/switchboard)가 다른 사람들이 찾는 데 도움이 됩니다.
+
 ## 교환대에서의 하루
 
-<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="헤드셋을 쓴 교환원들이 나란히 앉아 웃으며 일하고 있다">
-
 ### 09:12: 커피를 가지러 간 뒤로 하나가 기다리고 있습니다
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/potsdam-1945.jpg">
+  <img src="docs/images/operators/potsdam-1945-wide.jpg" alt="헤드셋을 쓴 교환원들이 나란히 앉아 웃으며 일하고 있다">
+</picture>
 
 에이전트 다섯은 바쁩니다. 여섯 번째는 19분 전에 허락을 구하고는, 여러분이 열어 두지 않은 창에서 아주 공손하게 기다리고 있습니다.
 
 교환대에서는 맨 위에 보입니다. 해당 숫자를 누르고 `y`로 확인한 뒤 하던 일을 계속하세요. 정말로 커피를 마시러 나갔다면 [휴대전화가 울립니다](#알림).
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="샌프란시스코 중국인 전화 교환국의 교환원들, 1918년">
-
 ### 11:40: Claude는 모릅니다. Codex는 압니다.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/san-francisco-1918.jpg">
+  <img src="docs/images/operators/san-francisco-1918-wide.jpg" alt="샌프란시스코 중국인 전화 교환국의 교환원들, 1918년">
+</picture>
 
 만든 회사도, 실행되는 터미널도, 어쩌면 머신도 다릅니다. [한 팀에](#서로-대화하는-에이전트) 넣으면 서로 메시지를 쓰고, 파일을 보내고, 답이 오면 서로를 깨웁니다.
 
 규칙은 여러분이 정합니다. 누가 누구를 볼 수 있는지, 누가 누구와 대화할 수 있는지. 로그가 있고, 한도가 있고, 일시 중지도 있습니다.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="교환원들이 전화를 연결하는 동안 군인들이 웃으며 카운터에 기대어 있다, 1950년경">
-
 ### 14:05: Anna는 보고 싶어 합니다. 만지지는 않고요.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-dix-1950.jpg">
+  <img src="docs/images/operators/fort-dix-1950-wide.jpg" alt="교환원들이 전화를 연결하는 동안 군인들이 웃으며 카운터에 기대어 있다, 1950년경">
+</picture>
 
 동료가 그 코드를 여러분보다 더 잘 압니다. [그 세션 하나를 공유하세요](#게스트). 딱 그것만요. ssh만 있으면 되고, 여러분의 머신에서 셸을 얻지는 않습니다.
 
 `view`, `send`, `attach`: 사람마다, 세션마다 여러분이 고릅니다. 하는 일은 모두 기록되고, 공유를 거두면 즉시 적용됩니다.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="작은 교환대 앞에 바짝 붙어 앉은 세 교환원, 케이블이 서로 엇갈린다, 1950년">
-
 ### 16:48: 에이전트 둘. 파일 하나. 아무도 몰랐습니다.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-richardson-1950.jpg">
+  <img src="docs/images/operators/fort-richardson-1950-wide.jpg" alt="작은 교환대 앞에 바짝 붙어 앉은 세 교환원, 케이블이 서로 엇갈린다, 1950년">
+</picture>
 
 각자 자기 클론에서 잘 일하고 있는데, 둘 다 방금 `checkout.ts`를 바꿨습니다. 보통은 내일 병합할 때에야 알게 됩니다.
 
 Switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 때 둘 다 빨간색으로 표시합니다.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="몬트리올 전화 교환국에 길게 늘어앉은 교환원들, 1898년경">
-
 ### 03:17: 정전
 
-아침에 `R`을 누릅니다. 에이전트마다 원래 자리, 원래 이름, [나누던 대화](#재시작-후-복원)로 돌아옵니다. Claude Code와 Codex는 물론이고, 직접 시작해 둔 에이전트도 마찬가지입니다.
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/montreal-1898.jpg">
+  <img src="docs/images/operators/montreal-1898-wide.jpg" alt="몬트리올 전화 교환국에 길게 늘어앉은 교환원들, 1898년경">
+</picture>
 
-<br clear="right">
+아침에 `R`을 누릅니다. 에이전트마다 원래 자리, 원래 이름, [나누던 대화](#재시작-후-복원)로 돌아옵니다. Claude Code와 Codex는 물론이고, 직접 시작해 둔 에이전트도 마찬가지입니다.
 
 *위의 세션과 시각은 지어낸 것이지만, 키와 명령은 실제입니다. [사진](docs/images/operators/README.md)은 퍼블릭 도메인이며 실제로 일하는 교환원들을 담고 있습니다.*
 
 ## 실제 모습
 
-![Switchboard 개요 화면: 에이전트 상태가 표시된 세션 목록과 선택한 세션의 컬러 화면](docs/images/overview.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/overview-phone.svg">
+  <img src="docs/images/overview.svg" alt="Switchboard 개요 화면: 에이전트 상태가 표시된 세션 목록과 선택한 세션의 컬러 화면">
+</picture>
 
 목록에는 tmux에서 실행되든 screen에서 실행되든 여러분의 에이전트가 표시되며, 여러분을 기다리는 에이전트가 맨 위에, 그다음 작업 중이거나 유휴 상태인
 에이전트가, 마지막으로 일반 screen 세션이 나옵니다. `agents:` 접두사가 붙은 세션은 다른 머신에서 실행되며,
@@ -90,14 +121,6 @@ Switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 
 사용량 한도가 막대로 표시되고(`5h ████▏ 84%`: 블록 하나가 20 %를 나타내며, 80 %부터 주황색, 90 %부터
 빨간색), 화면 내용이 표시 영역보다 많으면 `pgup`으로 위로 스크롤할 수 있다는 안내가 표시됩니다.
 
-### 움직이는 모습
-
-한 개발자가 세 대의 머신에서 열두 개의 에이전트를 운영합니다. `tab`은 기다리는 에이전트로 이동하고 숫자 키는 그 대화 상자에 응답하며, `t`로 대신 할
-일을 덧붙입니다. `s`는 작업을 마친 에이전트에게 다음 작업을 주고, `m`은 에이전트끼리 주고받은 메시지를, `h`는 에이전트의 이력을 보여 줍니다. `/`는 필터링하고,
-`M`은 세션의 마우스를 끄며, `n`은 프록시를 거치는 새 에이전트를 시작합니다.
-
-![움직이는 개요 화면: 세 대의 머신에서 열두 개의 에이전트를 운영하는 개발자가 대화 상자에 응답하고, 새 작업을 맡기고, 에이전트끼리 주고받은 메시지를 읽고, 새 에이전트를 시작합니다](docs/images/demo.svg)
-
 ### 사용자 채팅
 
 여러분과 게스트는 개요 화면을 떠나지 않고 세션 화면 바로 옆에서 대화합니다. `c`는 선택한 세션의 대화방을, `C`는 두 사람만의
@@ -105,6 +128,10 @@ Switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 
 세션에 입력되지 않으며 에이전트가 읽지도 않습니다. [채팅](#채팅)을 참고하세요.
 
 ![소유자와 두 게스트가 기능 브랜치에서 작업 중인 에이전트의 화면 옆에서 채팅합니다](docs/images/chat-demo.svg)
+
+데스크톱과 휴대전화 앱을 갖춘, 에이전트를 실행할 공간을 찾으시나요? 그 일은 [herdr](#switchboard와-herdr)가 잘합니다.
+Switchboard는 tmux, GNU screen, herdr-core 등 에이전트가 이미 실행되는 곳에서 그들을 연결하며, 누가 누구와 대화할 수
+있는지는 팀이 정합니다.
 
 ## 목차
 

@@ -39,7 +39,7 @@ func withAgent(t *testing.T) (sb func(args ...string) (string, error), agent str
 
 	t.Cleanup(func() {
 		// Agents that were told to end still report it, into directories that are removed next.
-		for range 30 {
+		for range 150 {
 			if out, _ := exec.Command("pgrep", "-f", bin).Output(); len(out) == 0 {
 				return
 			}

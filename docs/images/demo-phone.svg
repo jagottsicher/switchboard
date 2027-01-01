@@ -1,0 +1,778 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="486" height="758" viewBox="0 0 486 758">
+<title>The Switchboard overview in a narrow terminal</title>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre;fill:#d4d4d4}
+.b{font-weight:bold}.f{fill-opacity:.55}
+.fr{opacity:0;animation-duration:18.6s;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}
+#f0{animation-name:k0}@keyframes k0{0%{opacity:1}16.173%{opacity:0}100%{opacity:0}}
+#f1{animation-name:k1}@keyframes k1{0%{opacity:0}16.173%{opacity:1}29.650%{opacity:0}100%{opacity:0}}
+#f2{animation-name:k2}@keyframes k2{0%{opacity:0}29.650%{opacity:1}39.353%{opacity:0}100%{opacity:0}}
+#f3{animation-name:k3}@keyframes k3{0%{opacity:0}39.353%{opacity:1}52.830%{opacity:0}100%{opacity:0}}
+#f4{animation-name:k4}@keyframes k4{0%{opacity:0}52.830%{opacity:1}54.178%{opacity:0}100%{opacity:0}}
+#f5{animation-name:k5}@keyframes k5{0%{opacity:0}54.178%{opacity:1}55.526%{opacity:0}100%{opacity:0}}
+#f6{animation-name:k6}@keyframes k6{0%{opacity:0}55.526%{opacity:1}56.873%{opacity:0}100%{opacity:0}}
+#f7{animation-name:k7}@keyframes k7{0%{opacity:0}56.873%{opacity:1}58.221%{opacity:0}100%{opacity:0}}
+#f8{animation-name:k8}@keyframes k8{0%{opacity:0}58.221%{opacity:1}59.569%{opacity:0}100%{opacity:0}}
+#f9{animation-name:k9}@keyframes k9{0%{opacity:0}59.569%{opacity:1}60.916%{opacity:0}100%{opacity:0}}
+#f10{animation-name:k10}@keyframes k10{0%{opacity:0}60.916%{opacity:1}62.264%{opacity:0}100%{opacity:0}}
+#f11{animation-name:k11}@keyframes k11{0%{opacity:0}62.264%{opacity:1}73.046%{opacity:0}100%{opacity:0}}
+#f12{animation-name:k12}@keyframes k12{0%{opacity:0}73.046%{opacity:1}100.000%{opacity:0}100%{opacity:0}}
+</style>
+<defs>
+<text id="r0"><tspan x="16.0" textLength="92.4" lengthAdjust="spacingAndGlyphs" class="b">switchboard</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">12</tspan><tspan x="158.8" textLength="67.2" lengthAdjust="spacingAndGlyphs">sessions</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="251.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">3</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="335.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">(tab)</tspan><tspan x="385.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="402.4" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#00afff">guests:…</tspan></text>
+<g id="r1"><rect x="100.0" y="-13" width="84.0" height="17" fill="#5f00ff"/><rect x="192.4" y="-13" width="84.0" height="17" fill="#00875f"/><text><tspan x="16.0" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">teams</tspan><tspan x="66.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">(t)</tspan><tspan x="108.4" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#ffffff" class="b">payments</tspan><tspan x="200.8" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#ffffff" class="b">platform</tspan></text></g>
+<text id="r2"><tspan x="58.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">SESSION</tspan><tspan x="242.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">STATUS</tspan><tspan x="318.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">AGE</tspan><tspan x="368.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">SCREEN</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">…</tspan></text>
+<text id="r3"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">╭</tspan><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="142.8" lengthAdjust="spacingAndGlyphs" class="b">41207.billing-api</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">4s</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r4"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">├</tspan><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">52310.payment-gatew…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">12s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r5"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">╰</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs">53311.web-frontend</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">6s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r6"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">agents:8812.invento…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">52s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r7"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">gpu:3342.eval-harne…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">1m</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r8"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#00875f">╭</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs">52977.k8s-operator</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">31s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r9"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#00875f">╰</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs">53001.grpc-gateway</tspan><tspan x="226.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#00af00">idle</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">50m</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r10"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">agents:9120.legacy-…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">8s</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r11"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">gpu:3301.ranker-tra…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">2s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r12"><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs">49876.spring-batch</tspan><tspan x="226.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#00af00">idle</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">17m</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">attached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r13"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">agents:9177.db-migr…</tspan><tspan x="226.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#00af00">idle</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">9m</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r14"><tspan x="41.2" textLength="92.4" lengthAdjust="spacingAndGlyphs">40011.notes</tspan><tspan x="226.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">-</tspan><tspan x="301.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">-</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r15"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="142.8" lengthAdjust="spacingAndGlyphs" class="f">41207.billing-api</tspan><tspan x="192.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">window</tspan><tspan x="268.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">0</tspan><tspan x="284.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700">5h</tspan><tspan x="326.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#ff8700">████▏</tspan><tspan x="377.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#ff8700">84%</tspan><tspan x="410.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="427.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">7d</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">██</tspan></text>
+<text id="r16"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">(./mvnw</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">-q</tspan><tspan x="158.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</tspan><tspan x="200.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">-pl</tspan><tspan x="234.4" textLength="109.2" lengthAdjust="spacingAndGlyphs">billing-core)</tspan></text>
+<text id="r17"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">Tests</tspan><tspan x="108.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">run:</tspan><tspan x="150.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">215,</tspan><tspan x="192.4" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">Failures:</tspan><tspan x="276.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">0,</tspan><tspan x="301.6" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">Errors:</tspan><tspan x="368.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">0,</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">Skipped:</tspan></text>
+<text id="r18"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">2</tspan></text>
+<text id="r19"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">Line</tspan><tspan x="74.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">items</tspan><tspan x="125.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">are</tspan><tspan x="158.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">rounded</tspan><tspan x="226.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">before</tspan><tspan x="284.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">they</tspan><tspan x="326.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">are</tspan><tspan x="360.4" textLength="50.4" lengthAdjust="spacingAndGlyphs">summed</tspan><tspan x="419.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">now,</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan></text>
+<text id="r20"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">nd</tspan><tspan x="41.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="74.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">new</tspan><tspan x="108.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</tspan><tspan x="150.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">passes.</tspan><tspan x="217.6" textLength="58.8" lengthAdjust="spacingAndGlyphs">Before,</tspan><tspan x="284.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">three</tspan><tspan x="335.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">items</tspan></text>
+<text id="r21"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">of</tspan><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">0.005</tspan><tspan x="108.4" textLength="50.4" lengthAdjust="spacingAndGlyphs">summed</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</tspan><tspan x="192.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">0.02;</tspan><tspan x="242.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">now</tspan><tspan x="276.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">each</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">is</tspan><tspan x="343.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.01</tspan><tspan x="385.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="419.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</tspan></text>
+<text id="r22"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">tal</tspan><tspan x="49.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">is</tspan><tspan x="74.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">0.03,</tspan><tspan x="125.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">as</tspan><tspan x="150.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">on</tspan><tspan x="175.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="209.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">printed</tspan><tspan x="276.4" textLength="67.2" lengthAdjust="spacingAndGlyphs">invoice.</tspan></text>
+<text id="r23"><tspan x="16.0" textLength="453.6" lengthAdjust="spacingAndGlyphs" fill="#585858">──────────────────────────────────────────────────────</tspan></text>
+<text id="r24"><tspan x="24.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d78787" class="b">Bash</tspan><tspan x="66.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d78787" class="b">command</tspan></text>
+<text id="r25"><tspan x="41.2" textLength="50.4" lengthAdjust="spacingAndGlyphs">./mvnw</tspan><tspan x="100.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">-q</tspan><tspan x="125.2" textLength="50.4" lengthAdjust="spacingAndGlyphs">verify</tspan><tspan x="184.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">-pl</tspan><tspan x="217.6" textLength="100.8" lengthAdjust="spacingAndGlyphs">billing-core</tspan></text>
+<text id="r26"><tspan x="41.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">Build</tspan><tspan x="91.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">and</tspan><tspan x="125.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">test</tspan><tspan x="167.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">the</tspan><tspan x="200.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">billing</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">module,</tspan><tspan x="335.2" textLength="75.6" lengthAdjust="spacingAndGlyphs" class="f">including</tspan><tspan x="419.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">the</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">in</tspan></text>
+<text id="r27"><tspan x="16.0" textLength="75.6" lengthAdjust="spacingAndGlyphs" class="f">tegration</tspan><tspan x="100.0" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">tests</tspan></text>
+<text id="r28"><tspan x="24.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="b">Do</tspan><tspan x="49.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">you</tspan><tspan x="83.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">want</tspan><tspan x="125.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="b">to</tspan><tspan x="150.4" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="b">proceed?</tspan></text>
+<text id="r29"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87afff">❯</tspan><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87afff">1.</tspan><tspan x="66.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87afff">Yes</tspan></text>
+<text id="r30"><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">2.</tspan><tspan x="66.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">Yes,</tspan><tspan x="108.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="142.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">don't</tspan><tspan x="192.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">ask</tspan><tspan x="226.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">again</tspan><tspan x="276.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">for</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">./mvnw</tspan><tspan x="368.8" textLength="67.2" lengthAdjust="spacingAndGlyphs">commands</tspan><tspan x="444.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</tspan></text>
+<text id="r31"><tspan x="16.0" textLength="142.8" lengthAdjust="spacingAndGlyphs">~/src/billing-api</tspan></text>
+<text id="r32"><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">3.</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">No</tspan></text>
+<text id="r33"><tspan x="24.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">Esc</tspan><tspan x="58.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="83.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cancel</tspan></text>
+<text id="r34"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">1-3</tspan><tspan x="74.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">answer</tspan><tspan x="142.0" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="b">enter</tspan><tspan x="192.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">attach</tspan><tspan x="259.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">s</tspan><tspan x="276.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">send</tspan><tspan x="326.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">n/N</tspan><tspan x="360.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">new</tspan><tspan x="402.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">/</tspan><tspan x="419.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">filt…</tspan></text>
+<text id="r35"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">╭</tspan><tspan x="41.2" textLength="142.8" lengthAdjust="spacingAndGlyphs">41207.billing-api</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">4s</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r36"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs" class="b">agents:8812.invento…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">52s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r37"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="210.0" lengthAdjust="spacingAndGlyphs" class="f">agents:8812.inventory-svc</tspan><tspan x="259.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="276.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="318.4" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">main:0.0</tspan><tspan x="394.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="410.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">5h</tspan><tspan x="436.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">█▊</tspan></text>
+<text id="r38"><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">2</tspan></text>
+<text id="r39"><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">3</tspan><tspan x="66.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#5fafff">import</tspan><tspan x="125.2" textLength="151.2" lengthAdjust="spacingAndGlyphs">java.util.Objects;</tspan></text>
+<text id="r40"><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">4</tspan></text>
+<text id="r41"><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">5</tspan><tspan x="66.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">/**</tspan><tspan x="100.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">When</tspan><tspan x="142.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</tspan><tspan x="167.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">reorder</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan><tspan x="251.2" textLength="67.2" lengthAdjust="spacingAndGlyphs">product,</tspan><tspan x="326.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="360.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">how</tspan><tspan x="394.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">many</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">unit</tspan></text>
+<text id="r42"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">at</tspan><tspan x="58.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan><tspan x="74.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">time.</tspan><tspan x="125.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">*/</tspan></text>
+<text id="r43"><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">6</tspan><tspan x="66.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#5fafff">public</tspan><tspan x="125.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#5fafff">record</tspan><tspan x="184.0" textLength="168.0" lengthAdjust="spacingAndGlyphs">ReorderPolicy(String</tspan><tspan x="360.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">sku,</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#5fafff">int</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">mini</tspan></text>
+<text id="r44"><tspan x="16.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">mum,</tspan><tspan x="58.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#5fafff">int</tspan><tspan x="91.6" textLength="50.4" lengthAdjust="spacingAndGlyphs">batch)</tspan><tspan x="150.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">{</tspan></text>
+<text id="r45"><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">7</tspan></text>
+<text id="r46"><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">8</tspan><tspan x="100.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#5fafff">public</tspan><tspan x="158.8" textLength="109.2" lengthAdjust="spacingAndGlyphs">ReorderPolicy</tspan><tspan x="276.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">{</tspan></text>
+<text id="r47"><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">9</tspan><tspan x="133.6" textLength="235.2" lengthAdjust="spacingAndGlyphs">Objects.requireNonNull(sku);</tspan></text>
+<text id="r48"><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">10</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">if</tspan><tspan x="158.8" textLength="67.2" lengthAdjust="spacingAndGlyphs">(minimum</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">&lt;</tspan><tspan x="251.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">0</tspan><tspan x="268.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">||</tspan><tspan x="293.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">batch</tspan><tspan x="343.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">&lt;=</tspan><tspan x="368.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">0)</tspan><tspan x="394.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">throw</tspan><tspan x="444.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#5fafff">new</tspan></text>
+<text id="r49"><tspan x="24.4" textLength="210.0" lengthAdjust="spacingAndGlyphs">IllegalArgumentException(</tspan><tspan x="234.4" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d7af87">"minimum</tspan><tspan x="310.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d7af87">&gt;=</tspan><tspan x="335.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d7af87">0,</tspan><tspan x="360.4" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d7af87">batch</tspan><tspan x="410.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#d7af87">&gt;</tspan><tspan x="427.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d7af87">0"</tspan><tspan x="444.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">);</tspan></text>
+<text id="r50"><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">11</tspan><tspan x="100.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">}</tspan></text>
+<text id="r51"><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">12</tspan></text>
+<text id="r52"><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">13</tspan><tspan x="100.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#5fafff">public</tspan><tspan x="158.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">boolean</tspan><tspan x="226.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">due(</tspan><tspan x="259.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#5fafff">int</tspan><tspan x="293.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">onHand)</tspan><tspan x="360.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">{</tspan><tspan x="377.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#5fafff">return</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">onHa</tspan></text>
+<text id="r53"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">nd</tspan><tspan x="41.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">&lt;</tspan><tspan x="58.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">minimum;</tspan><tspan x="133.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">}</tspan></text>
+<text id="r54"><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">14</tspan><tspan x="66.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">}</tspan></text>
+<text id="r55"><tspan x="24.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="b">Do</tspan><tspan x="49.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">you</tspan><tspan x="83.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">want</tspan><tspan x="125.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="b">to</tspan><tspan x="150.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="b">create</tspan><tspan x="209.2" textLength="159.6" lengthAdjust="spacingAndGlyphs" class="b">ReorderPolicy.java?</tspan></text>
+<text id="r56"><tspan x="41.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">2.</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">No</tspan></text>
+<text id="r57"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">1-2</tspan><tspan x="74.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">answer</tspan><tspan x="142.0" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="b">enter</tspan><tspan x="192.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">attach</tspan><tspan x="259.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">s</tspan><tspan x="276.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">send</tspan><tspan x="326.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">n/N</tspan><tspan x="360.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">new</tspan><tspan x="402.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="b">/</tspan><tspan x="419.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">filt…</tspan></text>
+<text id="r58"><tspan x="16.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">Answer</tspan><tspan x="74.8" textLength="210.0" lengthAdjust="spacingAndGlyphs">agents:8812.inventory-svc</tspan><tspan x="293.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">with</tspan><tspan x="335.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">y,</tspan><tspan x="360.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">t</tspan><tspan x="377.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">adds</tspan><tspan x="419.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">text</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">…</tspan></text>
+<text id="r59"><tspan x="16.0" textLength="92.4" lengthAdjust="spacingAndGlyphs" class="b">switchboard</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">12</tspan><tspan x="158.8" textLength="67.2" lengthAdjust="spacingAndGlyphs">sessions</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="251.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">2</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="335.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" class="f">(tab)</tspan><tspan x="385.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="402.4" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#00afff">guests:…</tspan></text>
+<text id="r60"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs" class="b">agents:8812.invento…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">0s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r61"><tspan x="16.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">rPolicy.java</tspan></text>
+<text id="r62"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="b">Update</tspan><tspan x="83.2" textLength="369.6" lengthAdjust="spacingAndGlyphs">(src/main/java/shop/stock/StockService.java)</tspan></text>
+<text id="r63"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">Updated</tspan><tspan x="125.2" textLength="344.4" lengthAdjust="spacingAndGlyphs">src/main/java/shop/stock/StockService.jav</tspan></text>
+<text id="r64"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">with</tspan><tspan x="74.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">3</tspan><tspan x="91.6" textLength="75.6" lengthAdjust="spacingAndGlyphs">additions</tspan></text>
+<text id="r65"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">77</tspan><tspan x="158.8" textLength="151.2" lengthAdjust="spacingAndGlyphs">stock.reserve(sku,</tspan><tspan x="318.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">quantity);</tspan></text>
+<text id="r66"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">78</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="158.8" textLength="151.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">policies.find(sku)</tspan></text>
+<text id="r67"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">79</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="226.0" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">.filter(p</tspan><tspan x="310.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">-&gt;</tspan><tspan x="335.2" textLength="134.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">p.due(stock.onHa</tspan></text>
+<text id="r68"><tspan x="16.0" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">nd(sku)))</tspan></text>
+<text id="r69"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">80</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="226.0" textLength="100.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">.ifPresent(p</tspan><tspan x="335.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">-&gt;</tspan><tspan x="360.4" textLength="109.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">supplier.orde</tspan></text>
+<text id="r70"><tspan x="16.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">r(sku,</tspan><tspan x="74.8" textLength="100.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">p.batch()));</tspan></text>
+<text id="r71"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">(./gradlew</tspan><tspan x="158.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</tspan><tspan x="200.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">--tests</tspan><tspan x="268.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">'*Reorder*')</tspan></text>
+<text id="r72"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">Running…</tspan></text>
+<text id="r73"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#ff875f">✻</tspan><tspan x="32.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff875f">Running</tspan><tspan x="100.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#ff875f">the</tspan><tspan x="133.6" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff875f">reorder</tspan><tspan x="200.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#ff875f">tests…</tspan><tspan x="259.6" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">(12s</tspan><tspan x="301.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="318.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">↓</tspan><tspan x="335.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">2.2k</tspan><tspan x="377.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">tokens</tspan><tspan x="436.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">es</tspan></text>
+<text id="r74"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">c</tspan><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="58.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">interrupt)</tspan></text>
+<text id="r75"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">❯</tspan></text>
+<text id="r76"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="385.6" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">~/src/inve</tspan></text>
+<text id="r77"><tspan x="16.0" textLength="75.6" lengthAdjust="spacingAndGlyphs" class="f">ntory-svc</tspan><tspan x="100.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="116.8" textLength="126.0" lengthAdjust="spacingAndGlyphs" fill="#af87d7">feature/reorder</tspan></text>
+<text id="r78"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">ent…</tspan><tspan x="91.6" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">answered</tspan><tspan x="167.2" textLength="218.4" lengthAdjust="spacingAndGlyphs" class="f">agents:8812.inventory-svc:</tspan><tspan x="394.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">1.</tspan><tspan x="419.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">Yes</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan></text>
+<text id="r79"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">agents:8812.invento…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">0s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r80"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs" class="b">agents:9120.legacy-…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">8s</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r81"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="184.8" lengthAdjust="spacingAndGlyphs" class="f">agents:9120.legacy-erp</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="251.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">window</tspan><tspan x="310.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">0</tspan><tspan x="326.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="343.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">5h</tspan><tspan x="368.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">█▊</tspan><tspan x="419.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">37%</tspan><tspan x="452.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan></text>
+<text id="r82"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">(./mvnw</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">-q</tspan><tspan x="158.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</tspan><tspan x="200.8" textLength="210.0" lengthAdjust="spacingAndGlyphs">-Dtest=InvoiceLayoutTest)</tspan></text>
+<text id="r83"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">Tests</tspan><tspan x="108.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">run:</tspan><tspan x="150.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">12,</tspan><tspan x="184.0" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">Failures:</tspan><tspan x="268.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">0,</tspan><tspan x="293.2" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">Errors:</tspan><tspan x="360.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">0,</tspan><tspan x="385.6" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">Skipped:</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">0</tspan></text>
+<text id="r84"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">⏺</tspan><tspan x="32.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">All</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">12</tspan><tspan x="91.6" textLength="50.4" lengthAdjust="spacingAndGlyphs">fields</tspan><tspan x="150.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">map</tspan><tspan x="184.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">one</tspan><tspan x="217.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</tspan><tspan x="242.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">one,</tspan><tspan x="284.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="318.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</tspan><tspan x="394.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">reads</tspan><tspan x="444.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">r</tspan></text>
+<text id="r85"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">eal</tspan><tspan x="49.6" textLength="50.4" lengthAdjust="spacingAndGlyphs">record</tspan><tspan x="108.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">from</tspan><tspan x="150.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="184.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</tspan><tspan x="226.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">data.</tspan><tspan x="276.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">INV-AMOUNT</tspan></text>
+<text id="r86"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">is</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">packed</tspan><tspan x="116.8" textLength="67.2" lengthAdjust="spacingAndGlyphs">decimal;</tspan><tspan x="192.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">INVPOST</tspan><tspan x="259.6" textLength="50.4" lengthAdjust="spacingAndGlyphs">rounds</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan><tspan x="343.6" textLength="50.4" lengthAdjust="spacingAndGlyphs">before</tspan><tspan x="402.4" textLength="67.2" lengthAdjust="spacingAndGlyphs">posting,</tspan></text>
+<text id="r87"><tspan x="24.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">so</tspan><tspan x="49.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">I'm</tspan><tspan x="83.2" textLength="67.2" lengthAdjust="spacingAndGlyphs">checking</tspan><tspan x="158.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">how</tspan><tspan x="192.4" textLength="50.4" lengthAdjust="spacingAndGlyphs">before</tspan><tspan x="251.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">porting</tspan><tspan x="318.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">it.</tspan></text>
+<text id="r88"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Read</tspan><tspan x="66.4" textLength="193.2" lengthAdjust="spacingAndGlyphs">(cobol/src/INVPOST.cbl)</tspan></text>
+<text id="r89"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">Read</tspan><tspan x="100.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">1204</tspan><tspan x="142.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">lines</tspan></text>
+<text id="r90"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Grep</tspan><tspan x="66.4" textLength="75.6" lengthAdjust="spacingAndGlyphs">(pattern:</tspan><tspan x="150.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">"ROUNDED",</tspan><tspan x="242.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">path:</tspan><tspan x="293.2" textLength="100.8" lengthAdjust="spacingAndGlyphs">"cobol/src")</tspan></text>
+<text id="r91"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">Found</tspan><tspan x="108.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">9</tspan><tspan x="125.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">lines</tspan><tspan x="175.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</tspan><tspan x="200.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">3</tspan><tspan x="217.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">files</tspan></text>
+<text id="r92"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#ff875f">✻</tspan><tspan x="32.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff875f">Reading</tspan><tspan x="100.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#ff875f">the</tspan><tspan x="133.6" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff875f">posting</tspan><tspan x="200.8" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#ff875f">program…</tspan><tspan x="276.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">(3m</tspan><tspan x="310.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">40s</tspan><tspan x="343.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="360.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">↓</tspan><tspan x="377.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">6.1k</tspan><tspan x="419.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">tokens</tspan></text>
+<text id="r93"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="41.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">esc</tspan><tspan x="74.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="100.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">interrupt)</tspan></text>
+<text id="r94"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="385.6" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">~/work/leg</tspan></text>
+<text id="r95"><tspan x="16.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">acy-erp</tspan><tspan x="83.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="100.0" textLength="134.4" lengthAdjust="spacingAndGlyphs" fill="#af87d7">migrate/invoices</tspan></text>
+<text id="r96"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs" class="b">gpu:3301.ranker-tra…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">2s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r97"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="176.4" lengthAdjust="spacingAndGlyphs" class="f">gpu:3301.ranker-train</tspan><tspan x="226.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="242.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="284.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">ml:3.0</tspan><tspan x="343.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="360.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">h</tspan><tspan x="377.2" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">history</tspan><tspan x="444.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">───</tspan></text>
+<text id="r98"><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">epoch</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">3</tspan><tspan x="125.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">20</tspan><tspan x="167.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">loss</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.5244</tspan><tspan x="276.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">ndcg@</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">10</tspan><tspan x="343.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.571</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">mrr</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.48</tspan></text>
+<text id="r99"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">2</tspan><tspan x="41.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">4</tspan><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">m</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">03</tspan><tspan x="83.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r100"><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">epoch</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">4</tspan><tspan x="125.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">20</tspan><tspan x="167.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">loss</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.4902</tspan><tspan x="276.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">ndcg@</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">10</tspan><tspan x="343.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.584</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">mrr</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.49</tspan></text>
+<text id="r101"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0</tspan><tspan x="41.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">4</tspan><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">m</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">06</tspan><tspan x="83.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r102"><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">epoch</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">5</tspan><tspan x="125.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">20</tspan><tspan x="167.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">loss</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.4655</tspan><tspan x="276.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">ndcg@</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">10</tspan><tspan x="343.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.593</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">mrr</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.49</tspan></text>
+<text id="r103"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">7</tspan><tspan x="41.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">4</tspan><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">m</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">04</tspan><tspan x="83.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r104"><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">epoch</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">6</tspan><tspan x="125.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">20</tspan><tspan x="167.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">loss</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.4471</tspan><tspan x="276.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">ndcg@</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">10</tspan><tspan x="343.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.599</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">mrr</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.50</tspan></text>
+<text id="r105"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">1</tspan><tspan x="41.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">4</tspan><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">m</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">05</tspan><tspan x="83.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r106"><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">epoch</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">7</tspan><tspan x="125.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">20</tspan><tspan x="167.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">loss</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.4330</tspan><tspan x="276.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">ndcg@</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">10</tspan><tspan x="343.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.604</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">mrr</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.50</tspan></text>
+<text id="r107"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">3</tspan><tspan x="41.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">4</tspan><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">m</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">03</tspan><tspan x="83.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r108"><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">epoch</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">8</tspan><tspan x="125.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">20</tspan><tspan x="167.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">loss</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.4214</tspan><tspan x="276.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">ndcg@</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">10</tspan><tspan x="343.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.608</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">mrr</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.50</tspan></text>
+<text id="r109"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">6</tspan><tspan x="41.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">4</tspan><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">m</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">04</tspan><tspan x="83.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r110"><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">epoch</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">9</tspan><tspan x="125.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</tspan><tspan x="133.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">20</tspan><tspan x="167.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">loss</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.4121</tspan><tspan x="276.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">ndcg@</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">10</tspan><tspan x="343.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.611</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">mrr</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#afd7af">0.50</tspan></text>
+<text id="r111"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">7</tspan><tspan x="41.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#afd7af">4</tspan><tspan x="49.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">m</tspan><tspan x="66.4" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#afd7af">05</tspan><tspan x="83.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r112"><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">saved</tspan><tspan x="108.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">checkpoint</tspan><tspan x="200.8" textLength="210.0" lengthAdjust="spacingAndGlyphs">runs/listwise/epoch-09.pt</tspan></text>
+<text id="r113"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#ff875f">✻</tspan><tspan x="32.8" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#ff875f">Training…</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#ff875f">epoch</tspan><tspan x="167.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#ff875f">10/20</tspan><tspan x="217.6" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">(41m</tspan><tspan x="259.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">18s</tspan><tspan x="293.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="310.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">esc</tspan><tspan x="343.6" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="368.8" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">interrupt)</tspan></text>
+<text id="r114"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="385.6" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">~/ml/ranke</tspan></text>
+<text id="r115"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">r</tspan><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="49.6" textLength="100.8" lengthAdjust="spacingAndGlyphs" fill="#af87d7">exp/listwise</tspan></text>
+<text id="r116"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs" class="b">49876.spring-batch</tspan><tspan x="226.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#00af00">idle</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">17m</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">attached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r117"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs" class="f">49876.spring-batch</tspan><tspan x="200.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="217.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">window</tspan><tspan x="276.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">0</tspan><tspan x="293.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="310.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">pgup</tspan><tspan x="352.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">scroll</tspan><tspan x="410.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">───────</tspan></text>
+<text id="r118"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">(./gradlew</tspan><tspan x="158.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">test)</tspan></text>
+<text id="r119"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">BUILD</tspan><tspan x="108.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">SUCCESSFUL</tspan><tspan x="200.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">in</tspan><tspan x="226.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">1m</tspan><tspan x="251.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">12s</tspan></text>
+<text id="r120"><tspan x="58.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">38</tspan><tspan x="83.2" textLength="84.0" lengthAdjust="spacingAndGlyphs">actionable</tspan><tspan x="175.6" textLength="50.4" lengthAdjust="spacingAndGlyphs">tasks:</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">6</tspan><tspan x="251.2" textLength="75.6" lengthAdjust="spacingAndGlyphs">executed,</tspan><tspan x="335.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">32</tspan><tspan x="360.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">up-to-date</tspan></text>
+<text id="r121"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">(./gradlew</tspan><tspan x="158.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">bootRun</tspan><tspan x="226.0" textLength="201.6" lengthAdjust="spacingAndGlyphs">--args='--job=settlement</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">--dr</tspan></text>
+<text id="r122"><tspan x="16.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">y-run'</tspan><tspan x="74.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="91.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">tail</tspan><tspan x="133.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">-3)</tspan></text>
+<text id="r123"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">Step</tspan><tspan x="100.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">settle:</tspan><tspan x="167.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">read</tspan><tspan x="209.2" textLength="75.6" lengthAdjust="spacingAndGlyphs">1,204,331</tspan><tspan x="293.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">items</tspan><tspan x="343.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</tspan><tspan x="368.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">401</tspan><tspan x="402.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r124"><tspan x="58.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">Step</tspan><tspan x="100.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">settle:</tspan><tspan x="167.2" textLength="50.4" lengthAdjust="spacingAndGlyphs">commit</tspan><tspan x="226.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">interval</tspan><tspan x="301.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">1000,</tspan><tspan x="352.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">1,205</tspan><tspan x="402.4" textLength="67.2" lengthAdjust="spacingAndGlyphs">transact</tspan></text>
+<text id="r125"><tspan x="16.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">ions</tspan></text>
+<text id="r126"><tspan x="58.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">Job</tspan><tspan x="91.6" textLength="92.4" lengthAdjust="spacingAndGlyphs">settlement:</tspan><tspan x="192.4" textLength="75.6" lengthAdjust="spacingAndGlyphs">COMPLETED</tspan><tspan x="276.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">6m</tspan><tspan x="326.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">58s</tspan></text>
+<text id="r127"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">⏺</tspan><tspan x="32.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">The</tspan><tspan x="66.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">job</tspan><tspan x="100.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">takes</tspan><tspan x="150.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">7</tspan><tspan x="167.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">minutes</tspan><tspan x="234.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">instead</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">of</tspan><tspan x="326.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">47</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">now.</tspan><tspan x="394.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">Most</tspan><tspan x="436.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">of</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">t</tspan></text>
+<text id="r128"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">he</tspan><tspan x="41.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">gain</tspan><tspan x="83.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">comes</tspan><tspan x="133.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">from</tspan><tspan x="175.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="209.2" textLength="50.4" lengthAdjust="spacingAndGlyphs">larger</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">chunks;</tspan><tspan x="335.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan></text>
+<text id="r129"><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">join</tspan><tspan x="74.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">removes</tspan><tspan x="142.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">1.2</tspan><tspan x="175.6" textLength="58.8" lengthAdjust="spacingAndGlyphs">million</tspan><tspan x="242.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">queries</tspan><tspan x="310.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">for</tspan><tspan x="343.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="377.2" textLength="84.0" lengthAdjust="spacingAndGlyphs">merchants.</tspan></text>
+<text id="r130"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">The</tspan><tspan x="49.6" textLength="58.8" lengthAdjust="spacingAndGlyphs">results</tspan><tspan x="116.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">are</tspan><tspan x="150.4" textLength="84.0" lengthAdjust="spacingAndGlyphs">identical:</tspan><tspan x="242.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">I</tspan><tspan x="259.6" textLength="67.2" lengthAdjust="spacingAndGlyphs">compared</tspan><tspan x="335.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan></text>
+<text id="r131"><tspan x="32.8" textLength="84.0" lengthAdjust="spacingAndGlyphs">settlement</tspan><tspan x="125.2" textLength="50.4" lengthAdjust="spacingAndGlyphs">totals</tspan><tspan x="184.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">of</tspan><tspan x="209.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">both</tspan><tspan x="251.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">runs</tspan><tspan x="293.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">per</tspan><tspan x="326.8" textLength="75.6" lengthAdjust="spacingAndGlyphs">merchant,</tspan><tspan x="410.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="444.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">all</tspan></text>
+<text id="r132"><tspan x="24.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">8,312</tspan><tspan x="74.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">match.</tspan></text>
+<text id="r133"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="385.6" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">~/src/spri</tspan></text>
+<text id="r134"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">ng-batch</tspan><tspan x="91.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="108.4" textLength="126.0" lengthAdjust="spacingAndGlyphs" fill="#af87d7">perf/chunk-size</tspan></text>
+<text id="r135"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs" class="b">agents:9177.db-migr…</tspan><tspan x="226.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#00af00">idle</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">9m</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r136"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="210.0" lengthAdjust="spacingAndGlyphs" class="f">agents:9177.db-migrations</tspan><tspan x="259.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="276.4" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">window</tspan><tspan x="335.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">0</tspan><tspan x="352.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="368.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">5h</tspan><tspan x="394.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">█▊</tspan><tspan x="444.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">37%</tspan></text>
+<text id="r137"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">(flyway</tspan><tspan x="133.6" textLength="134.4" lengthAdjust="spacingAndGlyphs">-environment=dev</tspan><tspan x="276.4" textLength="75.6" lengthAdjust="spacingAndGlyphs">validate)</tspan></text>
+<text id="r138"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="100.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">Successfully</tspan><tspan x="167.2" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">validated</tspan><tspan x="251.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">42</tspan><tspan x="276.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">migrations</tspan><tspan x="368.8" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">(execution</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">t</tspan></text>
+<text id="r139"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">ime</tspan><tspan x="49.6" textLength="92.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">00:00.031s)</tspan></text>
+<text id="r140"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">(flyway</tspan><tspan x="133.6" textLength="134.4" lengthAdjust="spacingAndGlyphs">-environment=dev</tspan><tspan x="276.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">info</tspan><tspan x="318.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="335.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">tail</tspan><tspan x="377.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">-4)</tspan></text>
+<text id="r141"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="74.8" textLength="75.6" lengthAdjust="spacingAndGlyphs">Versioned</tspan><tspan x="158.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="175.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">40</tspan><tspan x="242.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="259.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">order</tspan><tspan x="310.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">archive</tspan><tspan x="452.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan></text>
+<text id="r142"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">SQL</tspan><tspan x="58.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="74.8" textLength="84.0" lengthAdjust="spacingAndGlyphs">2026-11-27</tspan><tspan x="167.2" textLength="67.2" lengthAdjust="spacingAndGlyphs">09:12:44</tspan><tspan x="242.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="259.6" textLength="58.8" lengthAdjust="spacingAndGlyphs">Success</tspan><tspan x="326.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan></text>
+<text id="r143"><tspan x="58.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="74.8" textLength="75.6" lengthAdjust="spacingAndGlyphs">Versioned</tspan><tspan x="158.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="175.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">41</tspan><tspan x="242.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="259.6" textLength="67.2" lengthAdjust="spacingAndGlyphs">supplier</tspan><tspan x="335.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">lead</tspan><tspan x="377.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">time</tspan><tspan x="452.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan></text>
+<text id="r144"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">SQL</tspan><tspan x="58.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="74.8" textLength="84.0" lengthAdjust="spacingAndGlyphs">2026-12-01</tspan><tspan x="167.2" textLength="67.2" lengthAdjust="spacingAndGlyphs">16:40:02</tspan><tspan x="242.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="259.6" textLength="58.8" lengthAdjust="spacingAndGlyphs">Success</tspan><tspan x="326.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan></text>
+<text id="r145"><tspan x="58.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="74.8" textLength="75.6" lengthAdjust="spacingAndGlyphs">Versioned</tspan><tspan x="158.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="175.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">42</tspan><tspan x="242.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="259.6" textLength="58.8" lengthAdjust="spacingAndGlyphs">reorder</tspan><tspan x="326.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">policy</tspan><tspan x="452.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan></text>
+<text id="r146"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">SQL</tspan><tspan x="58.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="74.8" textLength="84.0" lengthAdjust="spacingAndGlyphs">2026-12-04</tspan><tspan x="167.2" textLength="67.2" lengthAdjust="spacingAndGlyphs">13:51:19</tspan><tspan x="242.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="259.6" textLength="58.8" lengthAdjust="spacingAndGlyphs">Success</tspan><tspan x="326.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan></text>
+<text id="r147"><tspan x="58.0" textLength="411.6" lengthAdjust="spacingAndGlyphs">+-----------+---------+------------------------+-</tspan></text>
+<text id="r148"><tspan x="16.0" textLength="319.2" lengthAdjust="spacingAndGlyphs">-----+---------------------+---------+</tspan></text>
+<text id="r149"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">⏺</tspan><tspan x="32.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">V42</tspan><tspan x="66.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">creates</tspan><tspan x="133.6" textLength="168.0" lengthAdjust="spacingAndGlyphs">stock.reorder_policy</tspan><tspan x="310.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">with</tspan><tspan x="352.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">sku</tspan><tspan x="385.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">as</tspan><tspan x="410.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">primary</tspan></text>
+<text id="r150"><tspan x="24.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">key</tspan><tspan x="58.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="91.6" textLength="50.4" lengthAdjust="spacingAndGlyphs">checks</tspan><tspan x="150.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">for</tspan><tspan x="184.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">minimum</tspan><tspan x="251.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="284.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">batch.</tspan></text>
+<text id="r151"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">It</tspan><tspan x="58.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">is</tspan><tspan x="83.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">applied</tspan><tspan x="150.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</tspan><tspan x="175.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">dev;</tspan><tspan x="217.6" textLength="109.2" lengthAdjust="spacingAndGlyphs">inventory-svc</tspan><tspan x="335.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">can</tspan><tspan x="368.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">use</tspan><tspan x="402.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan><tspan x="427.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">now.</tspan></text>
+<text id="r152"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="385.6" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">~/work/db-</tspan></text>
+<text id="r153"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">migrations</tspan><tspan x="108.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="125.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#af87d7">main</tspan></text>
+<text id="r154"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">╭</tspan><tspan x="41.2" textLength="142.8" lengthAdjust="spacingAndGlyphs">41207.billing-api</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">5s</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r155"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">├</tspan><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">52310.payment-gatew…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">13s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r156"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">╰</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs">53311.web-frontend</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">7s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r157"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#00875f">╭</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs">52977.k8s-operator</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">32s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r158"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">agents:9120.legacy-…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">9s</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r159"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">gpu:3301.ranker-tra…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">3s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r160"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="92.4" lengthAdjust="spacingAndGlyphs" class="b">40011.notes</tspan><tspan x="226.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">-</tspan><tspan x="301.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">-</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r161"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="92.4" lengthAdjust="spacingAndGlyphs" class="f">40011.notes</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="158.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">window</tspan><tspan x="217.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">0</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="251.2" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">pgup</tspan><tspan x="293.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">scroll</tspan><tspan x="352.0" textLength="117.6" lengthAdjust="spacingAndGlyphs" class="f">──────────────</tspan></text>
+<text id="r162"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">dev@laptop</tspan><tspan x="108.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">~/notes</tspan><tspan x="175.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">$</tspan><tspan x="192.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">swb</tspan><tspan x="226.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">list</tspan><tspan x="268.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">--all</tspan><tspan x="318.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="335.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">grep</tspan><tspan x="377.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">-c</tspan><tspan x="402.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">waiting</tspan></text>
+<text id="r163"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">3</tspan></text>
+<text id="r164"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">dev@laptop</tspan><tspan x="108.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">~/notes</tspan><tspan x="175.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">$</tspan><tspan x="192.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">kubectl</tspan><tspan x="259.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">get</tspan><tspan x="293.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">pods</tspan><tspan x="335.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">-n</tspan><tspan x="360.4" textLength="109.2" lengthAdjust="spacingAndGlyphs">backup-system</tspan></text>
+<text id="r165"><tspan x="16.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">NAME</tspan><tspan x="335.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">READY</tspan><tspan x="402.4" textLength="50.4" lengthAdjust="spacingAndGlyphs">STATUS</tspan></text>
+<text id="r166"><tspan x="32.8" textLength="67.2" lengthAdjust="spacingAndGlyphs">RESTARTS</tspan><tspan x="125.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">AGE</tspan></text>
+<text id="r167"><tspan x="16.0" textLength="260.4" lengthAdjust="spacingAndGlyphs">backup-operator-6f9c7d5b8-xk2lp</tspan><tspan x="335.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">1/1</tspan><tspan x="402.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">Running</tspan></text>
+<text id="r168"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">0</tspan><tspan x="125.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">41m</tspan></text>
+<text id="r169"><tspan x="16.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">minio-0</tspan><tspan x="335.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">1/1</tspan><tspan x="402.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">Running</tspan></text>
+<text id="r170"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">0</tspan><tspan x="125.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">3d</tspan></text>
+<text id="r171"><tspan x="16.0" textLength="142.8" lengthAdjust="spacingAndGlyphs">postgres-orders-0</tspan><tspan x="335.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">1/1</tspan><tspan x="402.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">Running</tspan></text>
+<text id="r172"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">dev@laptop</tspan><tspan x="108.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">~/notes</tspan><tspan x="175.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">$</tspan><tspan x="192.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">git</tspan><tspan x="226.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">status</tspan><tspan x="284.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">--short</tspan></text>
+<text id="r173"><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#d78787">M</tspan><tspan x="41.2" textLength="67.2" lengthAdjust="spacingAndGlyphs">today.md</tspan></text>
+<text id="r174"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">dev@laptop</tspan><tspan x="108.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">~/notes</tspan><tspan x="175.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">$</tspan><tspan x="192.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">git</tspan><tspan x="226.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">commit</tspan><tspan x="284.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">-qam</tspan><tspan x="326.8" textLength="67.2" lengthAdjust="spacingAndGlyphs">"standup</tspan><tspan x="402.4" textLength="50.4" lengthAdjust="spacingAndGlyphs">notes"</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">&amp;</tspan></text>
+<text id="r175"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">&amp;</tspan><tspan x="32.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">git</tspan><tspan x="66.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">push</tspan><tspan x="108.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">-q</tspan></text>
+<text id="r176"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">dev@laptop</tspan><tspan x="108.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">~/notes</tspan><tspan x="175.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">$</tspan><tspan x="192.4" textLength="50.4" lengthAdjust="spacingAndGlyphs">docker</tspan><tspan x="251.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">ps</tspan><tspan x="276.4" textLength="67.2" lengthAdjust="spacingAndGlyphs">--format</tspan><tspan x="352.0" textLength="117.6" lengthAdjust="spacingAndGlyphs">'{{.Names}}\t{</tspan></text>
+<text id="r177"><tspan x="16.0" textLength="92.4" lengthAdjust="spacingAndGlyphs">{.Status}}'</tspan></text>
+<text id="r178"><tspan x="16.0" textLength="117.6" lengthAdjust="spacingAndGlyphs">redis-payments</tspan><tspan x="175.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">Up</tspan><tspan x="200.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">3</tspan><tspan x="217.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">hours</tspan></text>
+<text id="r179"><tspan x="16.0" textLength="134.4" lengthAdjust="spacingAndGlyphs">postgres-billing</tspan><tspan x="175.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">Up</tspan><tspan x="200.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">3</tspan><tspan x="217.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">hours</tspan></text>
+<text id="r180"><tspan x="16.0" textLength="151.2" lengthAdjust="spacingAndGlyphs">kind-control-plane</tspan><tspan x="175.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">Up</tspan><tspan x="200.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">2</tspan><tspan x="217.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">days</tspan></text>
+<text id="r181"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">dev@laptop</tspan><tspan x="108.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">~/notes</tspan><tspan x="175.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">$</tspan><tspan x="192.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">df</tspan><tspan x="217.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">-h</tspan><tspan x="242.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">~</tspan><tspan x="259.6" textLength="8.4" lengthAdjust="spacingAndGlyphs">|</tspan><tspan x="276.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">tail</tspan><tspan x="318.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">-1</tspan></text>
+<text id="r182"><tspan x="16.0" textLength="117.6" lengthAdjust="spacingAndGlyphs">/dev/nvme0n1p2</tspan><tspan x="150.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">915G</tspan><tspan x="200.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">402G</tspan><tspan x="251.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">467G</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">47%</tspan><tspan x="335.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">/home</tspan></text>
+<text id="r183"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">dev@laptop</tspan><tspan x="108.4" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">~/notes</tspan><tspan x="175.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#949494">$</tspan></text>
+<text id="r184"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">╭</tspan><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="142.8" lengthAdjust="spacingAndGlyphs" class="b">41207.billing-api</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700" class="b">waiting</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">5s</tspan><tspan x="352.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r185"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="b">1-3</tspan><tspan x="66.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan><tspan x="91.6" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">answered</tspan><tspan x="167.2" textLength="218.4" lengthAdjust="spacingAndGlyphs" class="f">agents:8812.inventory-svc:</tspan><tspan x="394.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">1.</tspan><tspan x="419.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">Yes</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan></text>
+<text id="r186"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">├</tspan><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs" class="b">52310.payment-gatew…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">13s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r187"><tspan x="41.2" textLength="168.0" lengthAdjust="spacingAndGlyphs">agents:8812.invento…</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">1s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r188"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="176.4" lengthAdjust="spacingAndGlyphs" class="f">52310.payment-gateway</tspan><tspan x="226.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="242.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="284.8" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">work:1.0</tspan><tspan x="360.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="377.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700">5h</tspan><tspan x="402.4" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#ff8700">████▏</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700">84</tspan></text>
+<text id="r189"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="b">Update</tspan><tspan x="83.2" textLength="285.6" lengthAdjust="spacingAndGlyphs">(internal/payments/idempotency.go)</tspan></text>
+<text id="r190"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">Updated</tspan><tspan x="125.2" textLength="268.8" lengthAdjust="spacingAndGlyphs">internal/payments/idempotency.go</tspan><tspan x="402.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">with</tspan><tspan x="444.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">2</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan></text>
+<text id="r191"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">dditions</tspan><tspan x="91.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="125.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</tspan><tspan x="142.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">removal</tspan></text>
+<text id="r192"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">61</tspan><tspan x="158.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#5fafff">if</tspan><tspan x="184.0" textLength="92.4" lengthAdjust="spacingAndGlyphs">stored.Hash</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">!=</tspan><tspan x="310.0" textLength="84.0" lengthAdjust="spacingAndGlyphs">hash(body)</tspan><tspan x="402.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">{</tspan></text>
+<text id="r193"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">62</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#d78787">-</tspan><tspan x="167.2" textLength="109.2" lengthAdjust="spacingAndGlyphs" fill="#d78787">http.Error(w,</tspan><tspan x="284.8" textLength="92.4" lengthAdjust="spacingAndGlyphs" fill="#d78787">"conflict",</tspan><tspan x="385.6" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d78787">http.Statu</tspan></text>
+<text id="r194"><tspan x="16.0" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d78787">sConflict)</tspan></text>
+<text id="r195"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">62</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="167.2" textLength="126.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">writeProblem(w,</tspan><tspan x="301.6" textLength="168.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">http.StatusUnprocess</tspan></text>
+<text id="r196"><tspan x="16.0" textLength="92.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">ableEntity,</tspan><tspan x="116.8" textLength="193.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">"idempotency_mismatch")</tspan></text>
+<text id="r197"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">63</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="167.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">return</tspan></text>
+<text id="r198"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">64</tspan><tspan x="158.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">}</tspan></text>
+<text id="r199"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">(go</tspan><tspan x="100.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</tspan><tspan x="142.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">-race</tspan><tspan x="192.4" textLength="201.6" lengthAdjust="spacingAndGlyphs">./internal/payments/...)</tspan></text>
+<text id="r200"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#ff875f">✻</tspan><tspan x="32.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#ff875f">Running</tspan><tspan x="100.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#ff875f">the</tspan><tspan x="133.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#ff875f">tests…</tspan><tspan x="192.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">(41s</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="251.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">↓</tspan><tspan x="268.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">3.2k</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">tokens</tspan><tspan x="368.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="385.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">esc</tspan><tspan x="419.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="444.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">int</tspan></text>
+<text id="r201"><tspan x="16.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">errupt)</tspan></text>
+<text id="r202"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="385.6" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">~/src/paym</tspan></text>
+<text id="r203"><tspan x="16.0" textLength="92.4" lengthAdjust="spacingAndGlyphs" class="f">ent-gateway</tspan><tspan x="116.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="133.6" textLength="159.6" lengthAdjust="spacingAndGlyphs" fill="#af87d7">feature/idempotency</tspan></text>
+<text id="r204"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5f00ff">╰</tspan><tspan x="24.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs" class="b">53311.web-frontend</tspan><tspan x="226.0" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#00afff">working</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">7s</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="394.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">detached</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</tspan></text>
+<text id="r205"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs" class="f">53311.web-frontend</tspan><tspan x="200.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="217.6" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">tmux</tspan><tspan x="259.6" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">work:2.1</tspan><tspan x="335.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="352.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#ff8700">5h</tspan><tspan x="377.2" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#ff8700">████▏</tspan><tspan x="427.6" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#ff8700">84%</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan></text>
+<text id="r206"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">Updated</tspan><tspan x="125.2" textLength="201.6" lengthAdjust="spacingAndGlyphs">src/api/payments.test.ts</tspan><tspan x="335.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">with</tspan><tspan x="377.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">21</tspan><tspan x="402.4" textLength="67.2" lengthAdjust="spacingAndGlyphs">addition</tspan></text>
+<text id="r207"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">s</tspan></text>
+<text id="r208"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">40</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="158.8" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">it("sends</tspan><tspan x="242.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">the</tspan><tspan x="276.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">same</tspan><tspan x="318.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">key</tspan><tspan x="352.0" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">when</tspan><tspan x="394.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">it</tspan><tspan x="419.2" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">retrie</tspan></text>
+<text id="r209"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">s",</tspan><tspan x="49.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">async</tspan><tspan x="100.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">()</tspan><tspan x="125.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#87d787">=&gt;</tspan><tspan x="150.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">{</tspan></text>
+<text id="r210"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">41</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="175.6" textLength="243.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">server.failOnce("/payments");</tspan></text>
+<text id="r211"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">42</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="175.6" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">await</tspan><tspan x="226.0" textLength="176.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">createPayment(order);</tspan></text>
+<text id="r212"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">43</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="175.6" textLength="294.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">expect(server.keys("/payments")).to</tspan></text>
+<text id="r213"><tspan x="16.0" textLength="92.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">Equal([key,</tspan><tspan x="116.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">key]);</tspan></text>
+<text id="r214"><tspan x="116.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">44</tspan><tspan x="142.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">+</tspan><tspan x="158.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">});</tspan></text>
+<text id="r215"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#5fd787">⏺</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="b">Bash</tspan><tspan x="66.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">(npm</tspan><tspan x="108.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</tspan><tspan x="150.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</tspan><tspan x="175.6" textLength="75.6" lengthAdjust="spacingAndGlyphs">payments)</tspan></text>
+<text id="r216"><tspan x="32.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">⎿</tspan><tspan x="58.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</tspan><tspan x="74.8" textLength="201.6" lengthAdjust="spacingAndGlyphs">src/api/payments.test.ts</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">(6</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">tests)</tspan><tspan x="368.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">41ms</tspan></text>
+<text id="r217"><tspan x="66.4" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#87d787">Test</tspan><tspan x="108.4" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">Files</tspan><tspan x="167.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">1</tspan><tspan x="184.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">passed</tspan><tspan x="242.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">(1)</tspan></text>
+<text id="r218"><tspan x="108.4" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#87d787">Tests</tspan><tspan x="167.2" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">6</tspan><tspan x="184.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#87d787">passed</tspan><tspan x="242.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#87d787">(6)</tspan></text>
+<text id="r219"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#ff875f">✻</tspan><tspan x="32.8" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#ff875f">Checking</tspan><tspan x="108.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#ff875f">the</tspan><tspan x="142.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#ff875f">types…</tspan><tspan x="200.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">(1m</tspan><tspan x="234.4" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">03s</tspan><tspan x="268.0" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="284.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">↓</tspan><tspan x="301.6" textLength="33.6" lengthAdjust="spacingAndGlyphs" class="f">2.7k</tspan><tspan x="343.6" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">tokens</tspan><tspan x="402.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="419.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">esc</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan></text>
+<text id="r220"><tspan x="24.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">interrupt)</tspan></text>
+<text id="r221"><tspan x="32.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">⏵⏵</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d787ff">accept</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d787ff">edits</tspan><tspan x="167.2" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d787ff">on</tspan><tspan x="192.4" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">(shift+tab</tspan><tspan x="284.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">to</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs" class="f">cycle)</tspan><tspan x="385.6" textLength="84.0" lengthAdjust="spacingAndGlyphs" class="f">~/src/web-</tspan></text>
+<text id="r222"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">frontend</tspan><tspan x="91.6" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="108.4" textLength="184.8" lengthAdjust="spacingAndGlyphs" fill="#af87d7">feature/checkout-retry</tspan></text>
+<text id="r223"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs" class="f">──</tspan><tspan x="41.2" textLength="151.2" lengthAdjust="spacingAndGlyphs" class="f">53311.web-frontend</tspan><tspan x="200.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" class="f">·</tspan><tspan x="217.6" textLength="67.2" lengthAdjust="spacingAndGlyphs" class="f">messages</tspan><tspan x="293.2" textLength="25.2" lengthAdjust="spacingAndGlyphs" class="f">(m:</tspan><tspan x="326.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" class="f">screen)</tspan><tspan x="394.0" textLength="75.6" lengthAdjust="spacingAndGlyphs" class="f">─────────</tspan></text>
+<text id="r224"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">09:44:15</tspan><tspan x="100.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">web-frontend</tspan><tspan x="209.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">→</tspan><tspan x="226.0" textLength="109.2" lengthAdjust="spacingAndGlyphs">grpc-gateway:</tspan><tspan x="343.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">Yes,</tspan><tspan x="385.6" textLength="50.4" lengthAdjust="spacingAndGlyphs">please</tspan><tspan x="444.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">kee</tspan></text>
+<text id="r225"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">p</tspan><tspan x="32.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="66.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">field</tspan><tspan x="116.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">names</tspan><tspan x="167.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">backend</tspan><tspan x="234.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">status;</tspan><tspan x="335.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="368.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">status</tspan><tspan x="427.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">page</tspan></text>
+<text id="r226"><tspan x="16.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">shows</tspan><tspan x="66.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">them</tspan><tspan x="108.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">as</tspan><tspan x="133.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">they</tspan><tspan x="175.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">are.</tspan></text>
+<text id="r227"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">09:44:16</tspan><tspan x="100.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">grpc-gateway</tspan><tspan x="209.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">was</tspan><tspan x="242.8" textLength="42.0" lengthAdjust="spacingAndGlyphs">woken</tspan><tspan x="293.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">(it</tspan><tspan x="326.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">was</tspan><tspan x="360.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">idle)</tspan></text>
+<text id="r228"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">11:12:40</tspan><tspan x="100.0" textLength="92.4" lengthAdjust="spacingAndGlyphs">billing-api</tspan><tspan x="200.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">→</tspan><tspan x="217.6" textLength="109.2" lengthAdjust="spacingAndGlyphs">web-frontend:</tspan><tspan x="335.2" textLength="67.2" lengthAdjust="spacingAndGlyphs">Invoices</tspan><tspan x="410.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">have</tspan><tspan x="452.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan></text>
+<text id="r229"><tspan x="16.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">pdf_url</tspan><tspan x="83.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">now;</tspan><tspan x="125.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan><tspan x="150.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">expires</tspan><tspan x="217.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">after</tspan><tspan x="268.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">15</tspan><tspan x="293.2" textLength="67.2" lengthAdjust="spacingAndGlyphs">minutes,</tspan><tspan x="368.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">so</tspan><tspan x="394.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">fetch</tspan><tspan x="444.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan></text>
+<text id="r230"><tspan x="16.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">right</tspan><tspan x="66.4" textLength="50.4" lengthAdjust="spacingAndGlyphs">before</tspan><tspan x="125.2" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="158.8" textLength="75.6" lengthAdjust="spacingAndGlyphs">download.</tspan></text>
+<text id="r231"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">11:13:05</tspan><tspan x="100.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">web-frontend</tspan><tspan x="209.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">read</tspan><tspan x="251.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">message</tspan></text>
+<text id="r232"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">11:20:51</tspan><tspan x="100.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">web-frontend</tspan><tspan x="209.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">→</tspan><tspan x="226.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">billing-api:</tspan><tspan x="335.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">Thanks,</tspan><tspan x="402.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="436.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">down</tspan></text>
+<text id="r233"><tspan x="16.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">load</tspan><tspan x="58.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">button</tspan><tspan x="116.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">asks</tspan><tspan x="158.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">for</tspan><tspan x="192.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan><tspan x="209.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">fresh</tspan><tspan x="259.6" textLength="58.8" lengthAdjust="spacingAndGlyphs">pdf_url</tspan><tspan x="326.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">on</tspan><tspan x="352.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">every</tspan><tspan x="402.4" textLength="42.0" lengthAdjust="spacingAndGlyphs">click</tspan><tspan x="452.8" textLength="16.8" lengthAdjust="spacingAndGlyphs">no</tspan></text>
+<text id="r234"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">w.</tspan></text>
+<text id="r235"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:03:12</tspan><tspan x="100.0" textLength="126.0" lengthAdjust="spacingAndGlyphs">payment-gateway</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">→</tspan><tspan x="251.2" textLength="109.2" lengthAdjust="spacingAndGlyphs">web-frontend:</tspan><tspan x="368.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">POST</tspan><tspan x="410.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">/paymen</tspan></text>
+<text id="r236"><tspan x="16.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">ts</tspan><tspan x="41.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">takes</tspan><tspan x="91.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">an</tspan><tspan x="116.8" textLength="126.0" lengthAdjust="spacingAndGlyphs">Idempotency-Key</tspan><tspan x="251.2" textLength="50.4" lengthAdjust="spacingAndGlyphs">header</tspan><tspan x="310.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">now;</tspan><tspan x="352.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan><tspan x="368.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">repeat</tspan><tspan x="427.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">with</tspan></text>
+<text id="r237"><tspan x="16.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="49.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">same</tspan><tspan x="91.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">key</tspan><tspan x="125.2" textLength="58.8" lengthAdjust="spacingAndGlyphs">returns</tspan><tspan x="192.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="226.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">first</tspan><tspan x="276.4" textLength="75.6" lengthAdjust="spacingAndGlyphs">response.</tspan></text>
+<text id="r238"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:03:40</tspan><tspan x="100.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">web-frontend</tspan><tspan x="209.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">read</tspan><tspan x="251.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">message</tspan></text>
+<text id="r239"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:04:05</tspan><tspan x="100.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">web-frontend</tspan><tspan x="209.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">→</tspan><tspan x="226.0" textLength="134.4" lengthAdjust="spacingAndGlyphs">payment-gateway:</tspan><tspan x="368.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">Does</tspan><tspan x="410.8" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan><tspan x="427.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">retry</tspan></text>
+<text id="r240"><tspan x="24.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">with</tspan><tspan x="66.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="100.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">same</tspan><tspan x="142.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">key</tspan><tspan x="175.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">and</tspan><tspan x="209.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</tspan><tspan x="226.0" textLength="75.6" lengthAdjust="spacingAndGlyphs">different</tspan><tspan x="310.0" textLength="50.4" lengthAdjust="spacingAndGlyphs">amount</tspan><tspan x="368.8" textLength="50.4" lengthAdjust="spacingAndGlyphs">return</tspan><tspan x="427.6" textLength="25.2" lengthAdjust="spacingAndGlyphs">409</tspan><tspan x="461.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">o</tspan></text>
+<text id="r241"><tspan x="16.0" textLength="8.4" lengthAdjust="spacingAndGlyphs">r</tspan><tspan x="32.8" textLength="33.6" lengthAdjust="spacingAndGlyphs">422?</tspan></text>
+<text id="r242"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:04:06</tspan><tspan x="100.0" textLength="126.0" lengthAdjust="spacingAndGlyphs">payment-gateway</tspan><tspan x="234.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">was</tspan><tspan x="268.0" textLength="42.0" lengthAdjust="spacingAndGlyphs">woken</tspan><tspan x="318.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">(it</tspan><tspan x="352.0" textLength="25.2" lengthAdjust="spacingAndGlyphs">was</tspan><tspan x="385.6" textLength="42.0" lengthAdjust="spacingAndGlyphs">idle)</tspan></text>
+<text id="r243"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:04:51</tspan><tspan x="100.0" textLength="126.0" lengthAdjust="spacingAndGlyphs">payment-gateway</tspan><tspan x="234.4" textLength="8.4" lengthAdjust="spacingAndGlyphs">→</tspan><tspan x="251.2" textLength="109.2" lengthAdjust="spacingAndGlyphs">web-frontend:</tspan><tspan x="368.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">422</tspan><tspan x="402.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">with</tspan><tspan x="444.4" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan></text>
+<text id="r244"><tspan x="24.4" textLength="33.6" lengthAdjust="spacingAndGlyphs">code</tspan><tspan x="66.4" textLength="176.4" lengthAdjust="spacingAndGlyphs">idempotency_mismatch;</tspan><tspan x="251.2" textLength="16.8" lengthAdjust="spacingAndGlyphs">it</tspan><tspan x="276.4" textLength="16.8" lengthAdjust="spacingAndGlyphs">is</tspan><tspan x="301.6" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</tspan><tspan x="326.8" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</tspan><tspan x="360.4" textLength="58.8" lengthAdjust="spacingAndGlyphs">OpenAPI</tspan><tspan x="427.6" textLength="33.6" lengthAdjust="spacingAndGlyphs">spec</tspan></text>
+<text id="r245"><tspan x="16.0" textLength="33.6" lengthAdjust="spacingAndGlyphs">now.</tspan><tspan x="58.0" textLength="16.8" lengthAdjust="spacingAndGlyphs">(1</tspan><tspan x="83.2" textLength="42.0" lengthAdjust="spacingAndGlyphs">file)</tspan></text>
+<text id="r246"><tspan x="16.0" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:05:02</tspan><tspan x="100.0" textLength="100.8" lengthAdjust="spacingAndGlyphs">web-frontend</tspan><tspan x="209.2" textLength="33.6" lengthAdjust="spacingAndGlyphs">read</tspan><tspan x="251.2" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</tspan><tspan x="268.0" textLength="58.8" lengthAdjust="spacingAndGlyphs">message</tspan></text>
+</defs>
+<rect width="486" height="758" rx="8" fill="#1e1e1e"/>
+<g class="fr" id="f0">
+<use href="#r0" xlink:href="#r0" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r3" xlink:href="#r3" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r6" xlink:href="#r6" y="139"/>
+<use href="#r7" xlink:href="#r7" y="157"/>
+<use href="#r8" xlink:href="#r8" y="175"/>
+<use href="#r9" xlink:href="#r9" y="193"/>
+<use href="#r10" xlink:href="#r10" y="211"/>
+<use href="#r11" xlink:href="#r11" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r15" xlink:href="#r15" y="301"/>
+<use href="#r16" xlink:href="#r16" y="319"/>
+<use href="#r17" xlink:href="#r17" y="337"/>
+<use href="#r18" xlink:href="#r18" y="355"/>
+<use href="#r19" xlink:href="#r19" y="391"/>
+<use href="#r20" xlink:href="#r20" y="409"/>
+<use href="#r21" xlink:href="#r21" y="427"/>
+<use href="#r22" xlink:href="#r22" y="445"/>
+<use href="#r23" xlink:href="#r23" y="481"/>
+<use href="#r24" xlink:href="#r24" y="499"/>
+<use href="#r25" xlink:href="#r25" y="535"/>
+<use href="#r26" xlink:href="#r26" y="553"/>
+<use href="#r27" xlink:href="#r27" y="571"/>
+<use href="#r28" xlink:href="#r28" y="607"/>
+<use href="#r29" xlink:href="#r29" y="625"/>
+<use href="#r30" xlink:href="#r30" y="643"/>
+<use href="#r31" xlink:href="#r31" y="661"/>
+<use href="#r32" xlink:href="#r32" y="679"/>
+<use href="#r33" xlink:href="#r33" y="715"/>
+<use href="#r34" xlink:href="#r34" y="733"/>
+</g>
+<g class="fr" id="f1">
+<use href="#r0" xlink:href="#r0" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r35" xlink:href="#r35" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r36" xlink:href="#r36" y="139"/>
+<use href="#r7" xlink:href="#r7" y="157"/>
+<use href="#r8" xlink:href="#r8" y="175"/>
+<use href="#r9" xlink:href="#r9" y="193"/>
+<use href="#r10" xlink:href="#r10" y="211"/>
+<use href="#r11" xlink:href="#r11" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r37" xlink:href="#r37" y="301"/>
+<use href="#r38" xlink:href="#r38" y="319"/>
+<use href="#r39" xlink:href="#r39" y="337"/>
+<use href="#r40" xlink:href="#r40" y="355"/>
+<use href="#r41" xlink:href="#r41" y="373"/>
+<use href="#r42" xlink:href="#r42" y="391"/>
+<use href="#r43" xlink:href="#r43" y="409"/>
+<use href="#r44" xlink:href="#r44" y="427"/>
+<use href="#r45" xlink:href="#r45" y="445"/>
+<use href="#r46" xlink:href="#r46" y="463"/>
+<use href="#r47" xlink:href="#r47" y="481"/>
+<use href="#r48" xlink:href="#r48" y="499"/>
+<use href="#r49" xlink:href="#r49" y="517"/>
+<use href="#r50" xlink:href="#r50" y="535"/>
+<use href="#r51" xlink:href="#r51" y="553"/>
+<use href="#r52" xlink:href="#r52" y="571"/>
+<use href="#r53" xlink:href="#r53" y="589"/>
+<use href="#r54" xlink:href="#r54" y="607"/>
+<use href="#r55" xlink:href="#r55" y="643"/>
+<use href="#r29" xlink:href="#r29" y="661"/>
+<use href="#r56" xlink:href="#r56" y="679"/>
+<use href="#r33" xlink:href="#r33" y="715"/>
+<use href="#r57" xlink:href="#r57" y="733"/>
+</g>
+<g class="fr" id="f2">
+<use href="#r0" xlink:href="#r0" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r35" xlink:href="#r35" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r36" xlink:href="#r36" y="139"/>
+<use href="#r7" xlink:href="#r7" y="157"/>
+<use href="#r8" xlink:href="#r8" y="175"/>
+<use href="#r9" xlink:href="#r9" y="193"/>
+<use href="#r10" xlink:href="#r10" y="211"/>
+<use href="#r11" xlink:href="#r11" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r37" xlink:href="#r37" y="301"/>
+<use href="#r38" xlink:href="#r38" y="319"/>
+<use href="#r39" xlink:href="#r39" y="337"/>
+<use href="#r40" xlink:href="#r40" y="355"/>
+<use href="#r41" xlink:href="#r41" y="373"/>
+<use href="#r42" xlink:href="#r42" y="391"/>
+<use href="#r43" xlink:href="#r43" y="409"/>
+<use href="#r44" xlink:href="#r44" y="427"/>
+<use href="#r45" xlink:href="#r45" y="445"/>
+<use href="#r46" xlink:href="#r46" y="463"/>
+<use href="#r47" xlink:href="#r47" y="481"/>
+<use href="#r48" xlink:href="#r48" y="499"/>
+<use href="#r49" xlink:href="#r49" y="517"/>
+<use href="#r50" xlink:href="#r50" y="535"/>
+<use href="#r51" xlink:href="#r51" y="553"/>
+<use href="#r52" xlink:href="#r52" y="571"/>
+<use href="#r53" xlink:href="#r53" y="589"/>
+<use href="#r54" xlink:href="#r54" y="607"/>
+<use href="#r55" xlink:href="#r55" y="643"/>
+<use href="#r29" xlink:href="#r29" y="661"/>
+<use href="#r56" xlink:href="#r56" y="679"/>
+<use href="#r33" xlink:href="#r33" y="715"/>
+<use href="#r58" xlink:href="#r58" y="733"/>
+</g>
+<g class="fr" id="f3">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r35" xlink:href="#r35" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r8" xlink:href="#r8" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r60" xlink:href="#r60" y="193"/>
+<use href="#r10" xlink:href="#r10" y="211"/>
+<use href="#r11" xlink:href="#r11" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r37" xlink:href="#r37" y="301"/>
+<use href="#r61" xlink:href="#r61" y="319"/>
+<use href="#r62" xlink:href="#r62" y="355"/>
+<use href="#r63" xlink:href="#r63" y="373"/>
+<use href="#r64" xlink:href="#r64" y="391"/>
+<use href="#r65" xlink:href="#r65" y="409"/>
+<use href="#r66" xlink:href="#r66" y="427"/>
+<use href="#r67" xlink:href="#r67" y="445"/>
+<use href="#r68" xlink:href="#r68" y="463"/>
+<use href="#r69" xlink:href="#r69" y="481"/>
+<use href="#r70" xlink:href="#r70" y="499"/>
+<use href="#r71" xlink:href="#r71" y="535"/>
+<use href="#r72" xlink:href="#r72" y="553"/>
+<use href="#r73" xlink:href="#r73" y="589"/>
+<use href="#r74" xlink:href="#r74" y="607"/>
+<use href="#r23" xlink:href="#r23" y="643"/>
+<use href="#r75" xlink:href="#r75" y="661"/>
+<use href="#r23" xlink:href="#r23" y="679"/>
+<use href="#r76" xlink:href="#r76" y="697"/>
+<use href="#r77" xlink:href="#r77" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+<g class="fr" id="f4">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r35" xlink:href="#r35" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r8" xlink:href="#r8" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r79" xlink:href="#r79" y="193"/>
+<use href="#r80" xlink:href="#r80" y="211"/>
+<use href="#r11" xlink:href="#r11" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r81" xlink:href="#r81" y="301"/>
+<use href="#r82" xlink:href="#r82" y="337"/>
+<use href="#r83" xlink:href="#r83" y="355"/>
+<use href="#r84" xlink:href="#r84" y="391"/>
+<use href="#r85" xlink:href="#r85" y="409"/>
+<use href="#r86" xlink:href="#r86" y="427"/>
+<use href="#r87" xlink:href="#r87" y="445"/>
+<use href="#r88" xlink:href="#r88" y="481"/>
+<use href="#r89" xlink:href="#r89" y="499"/>
+<use href="#r90" xlink:href="#r90" y="535"/>
+<use href="#r91" xlink:href="#r91" y="553"/>
+<use href="#r92" xlink:href="#r92" y="589"/>
+<use href="#r93" xlink:href="#r93" y="607"/>
+<use href="#r23" xlink:href="#r23" y="643"/>
+<use href="#r75" xlink:href="#r75" y="661"/>
+<use href="#r23" xlink:href="#r23" y="679"/>
+<use href="#r94" xlink:href="#r94" y="697"/>
+<use href="#r95" xlink:href="#r95" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+<g class="fr" id="f5">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r35" xlink:href="#r35" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r8" xlink:href="#r8" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r79" xlink:href="#r79" y="193"/>
+<use href="#r10" xlink:href="#r10" y="211"/>
+<use href="#r96" xlink:href="#r96" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r97" xlink:href="#r97" y="301"/>
+<use href="#r98" xlink:href="#r98" y="319"/>
+<use href="#r99" xlink:href="#r99" y="337"/>
+<use href="#r100" xlink:href="#r100" y="355"/>
+<use href="#r101" xlink:href="#r101" y="373"/>
+<use href="#r102" xlink:href="#r102" y="391"/>
+<use href="#r103" xlink:href="#r103" y="409"/>
+<use href="#r104" xlink:href="#r104" y="427"/>
+<use href="#r105" xlink:href="#r105" y="445"/>
+<use href="#r106" xlink:href="#r106" y="463"/>
+<use href="#r107" xlink:href="#r107" y="481"/>
+<use href="#r108" xlink:href="#r108" y="499"/>
+<use href="#r109" xlink:href="#r109" y="517"/>
+<use href="#r110" xlink:href="#r110" y="535"/>
+<use href="#r111" xlink:href="#r111" y="553"/>
+<use href="#r112" xlink:href="#r112" y="571"/>
+<use href="#r113" xlink:href="#r113" y="607"/>
+<use href="#r23" xlink:href="#r23" y="643"/>
+<use href="#r75" xlink:href="#r75" y="661"/>
+<use href="#r23" xlink:href="#r23" y="679"/>
+<use href="#r114" xlink:href="#r114" y="697"/>
+<use href="#r115" xlink:href="#r115" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+<g class="fr" id="f6">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r35" xlink:href="#r35" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r8" xlink:href="#r8" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r79" xlink:href="#r79" y="193"/>
+<use href="#r10" xlink:href="#r10" y="211"/>
+<use href="#r11" xlink:href="#r11" y="229"/>
+<use href="#r116" xlink:href="#r116" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r117" xlink:href="#r117" y="301"/>
+<use href="#r118" xlink:href="#r118" y="319"/>
+<use href="#r119" xlink:href="#r119" y="337"/>
+<use href="#r120" xlink:href="#r120" y="355"/>
+<use href="#r121" xlink:href="#r121" y="391"/>
+<use href="#r122" xlink:href="#r122" y="409"/>
+<use href="#r123" xlink:href="#r123" y="427"/>
+<use href="#r124" xlink:href="#r124" y="445"/>
+<use href="#r125" xlink:href="#r125" y="463"/>
+<use href="#r126" xlink:href="#r126" y="481"/>
+<use href="#r127" xlink:href="#r127" y="517"/>
+<use href="#r128" xlink:href="#r128" y="535"/>
+<use href="#r129" xlink:href="#r129" y="553"/>
+<use href="#r130" xlink:href="#r130" y="571"/>
+<use href="#r131" xlink:href="#r131" y="589"/>
+<use href="#r132" xlink:href="#r132" y="607"/>
+<use href="#r23" xlink:href="#r23" y="643"/>
+<use href="#r75" xlink:href="#r75" y="661"/>
+<use href="#r23" xlink:href="#r23" y="679"/>
+<use href="#r133" xlink:href="#r133" y="697"/>
+<use href="#r134" xlink:href="#r134" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+<g class="fr" id="f7">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r35" xlink:href="#r35" y="85"/>
+<use href="#r4" xlink:href="#r4" y="103"/>
+<use href="#r5" xlink:href="#r5" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r8" xlink:href="#r8" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r79" xlink:href="#r79" y="193"/>
+<use href="#r10" xlink:href="#r10" y="211"/>
+<use href="#r11" xlink:href="#r11" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r135" xlink:href="#r135" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r136" xlink:href="#r136" y="301"/>
+<use href="#r137" xlink:href="#r137" y="319"/>
+<use href="#r138" xlink:href="#r138" y="337"/>
+<use href="#r139" xlink:href="#r139" y="355"/>
+<use href="#r140" xlink:href="#r140" y="391"/>
+<use href="#r141" xlink:href="#r141" y="409"/>
+<use href="#r142" xlink:href="#r142" y="427"/>
+<use href="#r143" xlink:href="#r143" y="445"/>
+<use href="#r144" xlink:href="#r144" y="463"/>
+<use href="#r145" xlink:href="#r145" y="481"/>
+<use href="#r146" xlink:href="#r146" y="499"/>
+<use href="#r147" xlink:href="#r147" y="517"/>
+<use href="#r148" xlink:href="#r148" y="535"/>
+<use href="#r149" xlink:href="#r149" y="571"/>
+<use href="#r150" xlink:href="#r150" y="589"/>
+<use href="#r151" xlink:href="#r151" y="607"/>
+<use href="#r23" xlink:href="#r23" y="643"/>
+<use href="#r75" xlink:href="#r75" y="661"/>
+<use href="#r23" xlink:href="#r23" y="679"/>
+<use href="#r152" xlink:href="#r152" y="697"/>
+<use href="#r153" xlink:href="#r153" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+<g class="fr" id="f8">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r154" xlink:href="#r154" y="85"/>
+<use href="#r155" xlink:href="#r155" y="103"/>
+<use href="#r156" xlink:href="#r156" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r157" xlink:href="#r157" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r79" xlink:href="#r79" y="193"/>
+<use href="#r158" xlink:href="#r158" y="211"/>
+<use href="#r159" xlink:href="#r159" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r160" xlink:href="#r160" y="283"/>
+<use href="#r161" xlink:href="#r161" y="301"/>
+<use href="#r162" xlink:href="#r162" y="319"/>
+<use href="#r163" xlink:href="#r163" y="337"/>
+<use href="#r164" xlink:href="#r164" y="355"/>
+<use href="#r165" xlink:href="#r165" y="373"/>
+<use href="#r166" xlink:href="#r166" y="391"/>
+<use href="#r167" xlink:href="#r167" y="409"/>
+<use href="#r168" xlink:href="#r168" y="427"/>
+<use href="#r169" xlink:href="#r169" y="445"/>
+<use href="#r170" xlink:href="#r170" y="463"/>
+<use href="#r171" xlink:href="#r171" y="481"/>
+<use href="#r170" xlink:href="#r170" y="499"/>
+<use href="#r172" xlink:href="#r172" y="517"/>
+<use href="#r173" xlink:href="#r173" y="535"/>
+<use href="#r174" xlink:href="#r174" y="553"/>
+<use href="#r175" xlink:href="#r175" y="571"/>
+<use href="#r176" xlink:href="#r176" y="589"/>
+<use href="#r177" xlink:href="#r177" y="607"/>
+<use href="#r178" xlink:href="#r178" y="625"/>
+<use href="#r179" xlink:href="#r179" y="643"/>
+<use href="#r180" xlink:href="#r180" y="661"/>
+<use href="#r181" xlink:href="#r181" y="679"/>
+<use href="#r182" xlink:href="#r182" y="697"/>
+<use href="#r183" xlink:href="#r183" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+<g class="fr" id="f9">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r184" xlink:href="#r184" y="85"/>
+<use href="#r155" xlink:href="#r155" y="103"/>
+<use href="#r156" xlink:href="#r156" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r157" xlink:href="#r157" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r79" xlink:href="#r79" y="193"/>
+<use href="#r158" xlink:href="#r158" y="211"/>
+<use href="#r159" xlink:href="#r159" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r15" xlink:href="#r15" y="301"/>
+<use href="#r16" xlink:href="#r16" y="319"/>
+<use href="#r17" xlink:href="#r17" y="337"/>
+<use href="#r18" xlink:href="#r18" y="355"/>
+<use href="#r19" xlink:href="#r19" y="391"/>
+<use href="#r20" xlink:href="#r20" y="409"/>
+<use href="#r21" xlink:href="#r21" y="427"/>
+<use href="#r22" xlink:href="#r22" y="445"/>
+<use href="#r23" xlink:href="#r23" y="481"/>
+<use href="#r24" xlink:href="#r24" y="499"/>
+<use href="#r25" xlink:href="#r25" y="535"/>
+<use href="#r26" xlink:href="#r26" y="553"/>
+<use href="#r27" xlink:href="#r27" y="571"/>
+<use href="#r28" xlink:href="#r28" y="607"/>
+<use href="#r29" xlink:href="#r29" y="625"/>
+<use href="#r30" xlink:href="#r30" y="643"/>
+<use href="#r31" xlink:href="#r31" y="661"/>
+<use href="#r32" xlink:href="#r32" y="679"/>
+<use href="#r33" xlink:href="#r33" y="715"/>
+<use href="#r185" xlink:href="#r185" y="733"/>
+</g>
+<g class="fr" id="f10">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r154" xlink:href="#r154" y="85"/>
+<use href="#r186" xlink:href="#r186" y="103"/>
+<use href="#r156" xlink:href="#r156" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r157" xlink:href="#r157" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r187" xlink:href="#r187" y="193"/>
+<use href="#r158" xlink:href="#r158" y="211"/>
+<use href="#r159" xlink:href="#r159" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r188" xlink:href="#r188" y="301"/>
+<use href="#r189" xlink:href="#r189" y="337"/>
+<use href="#r190" xlink:href="#r190" y="355"/>
+<use href="#r191" xlink:href="#r191" y="373"/>
+<use href="#r192" xlink:href="#r192" y="391"/>
+<use href="#r193" xlink:href="#r193" y="409"/>
+<use href="#r194" xlink:href="#r194" y="427"/>
+<use href="#r195" xlink:href="#r195" y="445"/>
+<use href="#r196" xlink:href="#r196" y="463"/>
+<use href="#r197" xlink:href="#r197" y="481"/>
+<use href="#r198" xlink:href="#r198" y="499"/>
+<use href="#r199" xlink:href="#r199" y="535"/>
+<use href="#r72" xlink:href="#r72" y="553"/>
+<use href="#r200" xlink:href="#r200" y="589"/>
+<use href="#r201" xlink:href="#r201" y="607"/>
+<use href="#r23" xlink:href="#r23" y="643"/>
+<use href="#r75" xlink:href="#r75" y="661"/>
+<use href="#r23" xlink:href="#r23" y="679"/>
+<use href="#r202" xlink:href="#r202" y="697"/>
+<use href="#r203" xlink:href="#r203" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+<g class="fr" id="f11">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r154" xlink:href="#r154" y="85"/>
+<use href="#r155" xlink:href="#r155" y="103"/>
+<use href="#r204" xlink:href="#r204" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r157" xlink:href="#r157" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r187" xlink:href="#r187" y="193"/>
+<use href="#r158" xlink:href="#r158" y="211"/>
+<use href="#r159" xlink:href="#r159" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r205" xlink:href="#r205" y="301"/>
+<use href="#r206" xlink:href="#r206" y="319"/>
+<use href="#r207" xlink:href="#r207" y="337"/>
+<use href="#r208" xlink:href="#r208" y="355"/>
+<use href="#r209" xlink:href="#r209" y="373"/>
+<use href="#r210" xlink:href="#r210" y="391"/>
+<use href="#r211" xlink:href="#r211" y="409"/>
+<use href="#r212" xlink:href="#r212" y="427"/>
+<use href="#r213" xlink:href="#r213" y="445"/>
+<use href="#r214" xlink:href="#r214" y="463"/>
+<use href="#r215" xlink:href="#r215" y="499"/>
+<use href="#r216" xlink:href="#r216" y="517"/>
+<use href="#r217" xlink:href="#r217" y="535"/>
+<use href="#r218" xlink:href="#r218" y="553"/>
+<use href="#r219" xlink:href="#r219" y="589"/>
+<use href="#r220" xlink:href="#r220" y="607"/>
+<use href="#r23" xlink:href="#r23" y="643"/>
+<use href="#r75" xlink:href="#r75" y="661"/>
+<use href="#r23" xlink:href="#r23" y="679"/>
+<use href="#r221" xlink:href="#r221" y="697"/>
+<use href="#r222" xlink:href="#r222" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+<g class="fr" id="f12">
+<use href="#r59" xlink:href="#r59" y="31"/>
+<use href="#r1" xlink:href="#r1" y="49"/>
+<use href="#r2" xlink:href="#r2" y="67"/>
+<use href="#r154" xlink:href="#r154" y="85"/>
+<use href="#r155" xlink:href="#r155" y="103"/>
+<use href="#r204" xlink:href="#r204" y="121"/>
+<use href="#r7" xlink:href="#r7" y="139"/>
+<use href="#r157" xlink:href="#r157" y="157"/>
+<use href="#r9" xlink:href="#r9" y="175"/>
+<use href="#r187" xlink:href="#r187" y="193"/>
+<use href="#r158" xlink:href="#r158" y="211"/>
+<use href="#r159" xlink:href="#r159" y="229"/>
+<use href="#r12" xlink:href="#r12" y="247"/>
+<use href="#r13" xlink:href="#r13" y="265"/>
+<use href="#r14" xlink:href="#r14" y="283"/>
+<use href="#r223" xlink:href="#r223" y="301"/>
+<use href="#r224" xlink:href="#r224" y="319"/>
+<use href="#r225" xlink:href="#r225" y="337"/>
+<use href="#r226" xlink:href="#r226" y="355"/>
+<use href="#r227" xlink:href="#r227" y="373"/>
+<use href="#r228" xlink:href="#r228" y="391"/>
+<use href="#r229" xlink:href="#r229" y="409"/>
+<use href="#r230" xlink:href="#r230" y="427"/>
+<use href="#r231" xlink:href="#r231" y="445"/>
+<use href="#r232" xlink:href="#r232" y="463"/>
+<use href="#r233" xlink:href="#r233" y="481"/>
+<use href="#r234" xlink:href="#r234" y="499"/>
+<use href="#r235" xlink:href="#r235" y="517"/>
+<use href="#r236" xlink:href="#r236" y="535"/>
+<use href="#r237" xlink:href="#r237" y="553"/>
+<use href="#r238" xlink:href="#r238" y="571"/>
+<use href="#r239" xlink:href="#r239" y="589"/>
+<use href="#r240" xlink:href="#r240" y="607"/>
+<use href="#r241" xlink:href="#r241" y="625"/>
+<use href="#r242" xlink:href="#r242" y="643"/>
+<use href="#r243" xlink:href="#r243" y="661"/>
+<use href="#r244" xlink:href="#r244" y="679"/>
+<use href="#r245" xlink:href="#r245" y="697"/>
+<use href="#r246" xlink:href="#r246" y="715"/>
+<use href="#r78" xlink:href="#r78" y="733"/>
+</g>
+</svg>
