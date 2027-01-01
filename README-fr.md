@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ad1d62b270bfbc6fa9bfa6e829a8e15210157a78. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,27 +11,76 @@
 
 ## *Here we go!*
 
-Une salle de contrôle pour vos agents de programmation dans tmux et GNU screen, sur toutes vos
-machines.
+![Une femme en uniforme sourit tranquillement devant un standard téléphonique plein de câbles, 1967](docs/images/operators/offutt-1967.jpg)
 
-Si vous faites tourner plusieurs agents de programmation, chacun dans son propre panneau tmux ou sa
-propre session screen, vous devez d'ordinaire passer de l'un à l'autre rien que pour savoir si un
-agent travaille encore ou attend votre saisie. switchboard vous donne à la place une seule vue
-d'ensemble. Il liste vos agents avec leur statut et montre ce qui est à leur écran sans s'attacher.
-Il y saisit du texte, répond à leurs dialogues et s'attache d'une seule touche quand vous avez
-besoin d'une interaction complète.
+**Tout le monde appelle. Vous maîtrisez.**
 
-Il réunit ce qui est d'ordinaire séparé : les agents dans tmux et dans screen, Claude Code et Codex,
-votre portable et vos serveurs. Ils figurent dans une seule liste, peuvent être dans une même
-équipe, s'écrivent et se réveillent les uns les autres. Vos agents restent où ils sont ; rien ne
-doit déménager dans un nouveau terminal.
+Claude Code dans tmux. Codex dans screen. Gemini CLI sur le serveur à la cave. switchboard réunit tous vos
+agents de codage sur un même tableau, vous montre qui a besoin de vous et les met en relation entre eux.
 
-![Une salle de contrôle historique de centrale électrique avec des pupitres de commande incurvés](docs/images/bergadder-power-plant-344231_1920.jpg)
+Une standardiste ne courait jamais d'un téléphone à l'autre. Elle voyait toutes les lignes à la fois, savait
+laquelle sonnait et reliait les bonnes personnes. Ce métier est de retour. Cette fois, ce sont des agents de
+codage qui appellent.
 
-switchboard s'appuie sur tmux et GNU screen. Ce n'est pas un multiplexeur de terminal à part
-entière, il n'a pas besoin de démon et il fonctionne avec les sessions que vous avez déjà. Si vous
-le souhaitez, il permet aussi à d'autres personnes d'entrer : des invités accèdent aux sessions que
-vous partagez avec eux via un petit serveur SSH qui lui est propre.
+![Des câbles de couleur se branchent tout seuls sur un standard](docs/images/cords.svg)
+
+Rien n'a besoin de déménager pour cela. Vos agents restent dans les panneaux tmux, les sessions screen et les
+terminaux [herdr-core](#herdr-core) où ils sont, sur votre portable et sur vos serveurs. Il n'y a ni démon ni
+compte, et les agents continuent de tourner quand switchboard ne tourne pas.
+
+## Une journée au standard
+
+<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="Une rangée de standardistes avec des casques travaillent côte à côte en souriant">
+
+### 09:12 : L’un d’eux attend depuis votre pause café
+
+Cinq agents sont occupés. Le sixième a demandé une permission il y a dix-neuf minutes et patiente depuis, très poliment, dans une fenêtre que vous n'avez pas ouverte.
+
+Sur le tableau, il est tout en haut. Vous appuyez sur son chiffre, confirmez avec `y` et reprenez ce que vous faisiez. Et si vous êtes vraiment à la machine à café, [votre téléphone vibre](#notifications).
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="Des standardistes du central téléphonique chinois de San Francisco devant leurs tableaux, 1918">
+
+### 11:40 : Claude ne sait pas. Codex, si.
+
+Ils viennent d'entreprises différentes et tournent dans des terminaux différents, peut-être sur des machines différentes. Mettez-les [dans une équipe](#agents-qui-se-parlent) : ils s'écrivent, s'envoient des fichiers et se réveillent quand la réponse est là.
+
+C'est vous qui fixez les règles : qui voit qui, et qui peut parler à qui. Il y a un journal, il y a des limites, et il y a une pause.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="Des soldats rieurs accoudés à un comptoir pendant que deux standardistes passent leur appel, vers 1950">
+
+### 14:05 : Anna veut regarder. Pas toucher.
+
+Votre collègue connaît ce code mieux que vous. [Partagez avec elle cette session](#invités), et seulement celle-là. Il ne lui faut que ssh, et elle n'obtient aucun shell sur votre machine.
+
+`view`, `send` ou `attach` : vous choisissez, pour chaque personne et chaque session. Tout ce qu'elle fait est consigné, et retirer l'accès prend effet aussitôt.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="Trois standardistes serrées devant un petit standard, leurs câbles croisés, 1950">
+
+### 16:48 : Deux agents. Un fichier. Personne n’a rien vu.
+
+Chacun travaille dans son propre clone, chacun avance bien, et tous deux viennent de modifier `checkout.ts`. Normalement, vous l'apprendriez demain, au moment du merge.
+
+switchboard compare les clones, même d'une machine à l'autre, et les marque en rouge tant que le problème est encore petit.
+
+<br clear="right">
+
+<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="Les longues rangées de standardistes du central de Montréal, vers 1898">
+
+### 03:17 : Panne de courant
+
+Le matin, vous appuyez sur `R`. Chaque agent retrouve sa place, son nom et [la conversation où il en était](#restauration-après-un-redémarrage). Cela vaut pour Claude Code et Codex, et aussi pour les agents que vous aviez lancés à la main.
+
+<br clear="right">
+
+*Les sessions et les heures sont inventées ; les touches et les commandes sont réelles. Les [photographies](docs/images/operators/README.md) sont dans le domaine public et montrent de vraies standardistes au travail.*
+
+## À quoi cela ressemble
 
 ![La vue d'ensemble de switchboard : les sessions avec le statut de leurs agents et l'écran en couleur de celle qui est sélectionnée](docs/images/overview.svg)
 
@@ -66,6 +115,8 @@ par un agent. Voir [Chat](#chat).
 
 ## Sommaire
 
+- [Une journée au standard](#une-journée-au-standard)
+- [À quoi cela ressemble](#à-quoi-cela-ressemble)
 - [Ce que vous pouvez faire](#ce-que-vous-pouvez-faire)
 - [Travailler avec tmux et screen](#travailler-avec-tmux-et-screen)
 - [switchboard et herdr](#switchboard-et-herdr)
@@ -296,15 +347,15 @@ fondations différentes :
   agents tournent dans ses panneaux, onglets et espaces de travail, un serveur en arrière-plan les
   maintient en marche lorsque vous vous détachez, et vous voyez plusieurs agents en direct côte à
   côte.
-- **switchboard est une salle de contrôle au-dessus de tmux et GNU screen.** Les agents tournent
+- **switchboard est une salle de contrôle au-dessus de ce que vous avez :** tmux, GNU screen et [herdr-core](#herdr-core). Les agents tournent
   dans des panneaux et sessions ordinaires, y compris ceux que vous avez lancés à la main, et
   continuent de tourner sans switchboard, qui ne fait tourner aucun démon. Vous regardez un écran à
   la fois et vous vous attachez pour le vrai travail.
 
 | | herdr (application terminal) | switchboard |
 |---|---|---|
-| Les agents tournent dans | des panneaux du serveur propre à herdr | vos panneaux tmux et sessions GNU screen, y compris existants, mêlés dans une seule liste |
-| Quand l'outil n'est plus là | le serveur herdr les garde ; après un redémarrage complet du serveur, la disposition revient, les processus non | tmux ou screen les garde ; switchboard n'a pas de serveur à perdre |
+| Les agents tournent dans | des panneaux du serveur propre à herdr | vos panneaux tmux, sessions GNU screen et terminaux herdr-core, y compris existants, mêlés dans une seule liste |
+| Quand l'outil n'est plus là | le serveur herdr les garde ; après un redémarrage complet du serveur, la disposition revient, les processus non | tmux, screen ou herdr-core les garde ; switchboard n'a pas de serveur à perdre |
 | Plusieurs agents à la fois | panneaux en mosaïque, en direct côte à côte | une liste avec statut, et l'écran en direct de l'agent sélectionné |
 | Statut | le processus de l'agent et le bas de son écran, par des règles de détection pour plus de 20 agents ; certains agents signalent eux-mêmes leur état | hooks de Claude Code, Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI, la commande de notification d'aider, et `switchboard notify` pour tout le reste ; lecture de l'écran en solution de repli pour Claude Code et Codex |
 | Dialogues | saisir dans le panneau, ou envoyer des touches via l'API socket | lus à l'écran et répondus par le libellé d'un choix, depuis la vue d'ensemble ou la ligne de commande, vérifiés par rapport à ce que le dialogue affichait |
@@ -327,6 +378,25 @@ détails.
 Les informations sur herdr proviennent de sa documentation sur herdr.dev en décembre 2026 (version
 0.9.5) et décrivent son application terminal ; herdr propose aussi une application native et mobile
 distincte. Elles ont pu changer depuis ; les corrections sont bienvenues sous forme d'issues.
+
+### Ce que switchboard apporte
+
+Chacun de ces outils fait quelque chose mieux que switchboard : herdr et les applications de bureau des
+éditeurs ont des fenêtres côte à côte, tournent sous Windows et proposent des applications mobiles. switchboard
+s'occupe de ce qui se trouve entre eux :
+
+- **Tous les lieux dans une liste.** tmux, GNU screen et herdr-core, sur toutes vos machines.
+- **Des messages entre éditeurs.** Claude Code joint lui-même ses autres sessions. switchboard le relie aussi à
+  Codex, Gemini CLI, Qwen Code et GitHub Copilot CLI, avec des fichiers, une boîte de réception et un journal.
+- **Des règles entre agents.** Les équipes décident qui voit qui et qui parle à qui.
+- **D'autres personnes, dans certaines sessions seulement.** Les [invités](#invités) regardent, saisissent ou
+  s'attachent, et rien de plus.
+- **Des dialogues auxquels on répond par le libellé**, après avoir vérifié que le même dialogue est encore
+  ouvert.
+- **Un avertissement avant le merge**, quand des agents dans des clones différents modifient le même fichier.
+
+À l'intérieur de herdr-core, chaque agent peut utiliser tous les terminaux avec la commande de herdr-core
+lui-même. Les équipes de switchboard n'y changent rien.
 
 ## Prérequis
 
@@ -1940,8 +2010,29 @@ git, et le même workflow échoue lorsque l'index committé n'est pas à jour.
 
 ## Feuille de route
 
-Les agents qui [se parlent entre hôtes](#agents-sur-différents-hôtes) sont réalisés. Les idées pour
-la suite sont bienvenues sous forme d'issues.
+![Une ancienne salle de commande verte devient une salle moderne aux écrans peuplés d'agents](docs/images/then-and-now.webp)
+
+La salle est la même. Seuls les appelants sont nouveaux. *Avant : une centrale électrique, photographiée par bergadder sur Pixabay. Maintenant : une image de synthèse, pas une capture d'écran.*
+
+Tout le monde ne vit pas dans un terminal, et personne ne devrait y être obligé. Nous voulons que la collègue
+qui ne connaît que l'application de bureau soit dans la même équipe que vos agents dans tmux.
+
+**Relié aujourd'hui :** tmux, GNU screen et herdr-core, sous Linux, macOS et les BSD, sur une machine ou sur
+[plusieurs](#plusieurs-hôtes).
+
+**Là où nous allons :**
+
+- **Les sessions des applications de bureau.** Claude Desktop et l'application Codex font tourner des agents
+  sans terminal. Ils doivent figurer dans la même liste, avec leur statut, et rejoindre les mêmes équipes : un
+  Claude dans l'application de bureau pourra alors interroger un Codex dans tmux. Il n'y aurait évidemment pas
+  de terminal auquel s'attacher.
+- **Windows sans WSL.** herdr-core y tourne nativement, et c'est sans doute le chemin le plus court.
+
+**Encore ouvert :** ce que les applications laissent voir, et si l'on peut répondre à leurs dialogues de
+l'extérieur.
+
+Rien de tout cela n'a de date. Si vous en avez besoin, ou d'autre chose, [dites-le](https://github.com/jagottsicher/switchboard/issues) : c'est ce qui
+décide de l'ordre.
 
 ## Sécurité
 

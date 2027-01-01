@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 220" role="img" aria-label="Cords connect the jacks of a switchboard"><rect width="1600" height="220" rx="10" fill="#0b0f14"/>
+<style>.c{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:1;animation:d 9s ease-in-out infinite}@keyframes d{0%{stroke-dashoffset:1}18%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}@media(prefers-reduced-motion:reduce){.c{animation:none}}</style>
+<path class="c" pathLength="1" stroke="#5fe085" style="animation-delay:0.0s" d="M60 36C490 66 1020 110 1540 110"/>
+<path class="c" pathLength="1" stroke="#b79bff" style="animation-delay:0.5s" d="M60 73C490 128 1020 11 1540 36"/>
+<path class="c" pathLength="1" stroke="#6cb8ff" style="animation-delay:1.0s" d="M60 110C490 190 1020 134 1540 184"/>
+<path class="c" pathLength="1" stroke="#ffb454" style="animation-delay:1.5s" d="M60 147C490 252 1020 -2 1540 73"/>
+<path class="c" pathLength="1" stroke="#ff7d6b" style="animation-delay:2.0s" d="M60 184C490 314 1020 47 1540 147"/>
+<circle cx="60" cy="36" r="11" fill="#0b0f14" stroke="#5fe085" stroke-width="6"/>
+<circle cx="60" cy="73" r="11" fill="#0b0f14" stroke="#b79bff" stroke-width="6"/>
+<circle cx="60" cy="110" r="11" fill="#0b0f14" stroke="#6cb8ff" stroke-width="6"/>
+<circle cx="60" cy="147" r="11" fill="#0b0f14" stroke="#ffb454" stroke-width="6"/>
+<circle cx="60" cy="184" r="11" fill="#0b0f14" stroke="#ff7d6b" stroke-width="6"/>
+<circle cx="1540" cy="110" r="11" fill="#0b0f14" stroke="#5fe085" stroke-width="6"/>
+<circle cx="1540" cy="36" r="11" fill="#0b0f14" stroke="#b79bff" stroke-width="6"/>
+<circle cx="1540" cy="184" r="11" fill="#0b0f14" stroke="#6cb8ff" stroke-width="6"/>
+<circle cx="1540" cy="73" r="11" fill="#0b0f14" stroke="#ffb454" stroke-width="6"/>
+<circle cx="1540" cy="147" r="11" fill="#0b0f14" stroke="#ff7d6b" stroke-width="6"/></svg>

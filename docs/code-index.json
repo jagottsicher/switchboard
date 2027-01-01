@@ -43,8 +43,8 @@
     },
     {
       "path": ".goreleaser.yaml",
-      "size": 13605,
-      "sha256": "0361bdc539dbfedee59f3f70423698460e85a72140a291a43217f38f53c738b7"
+      "size": 13641,
+      "sha256": "8c12396c1fde55d3b7349559afa10fdba6ed00c9ec8e2a039697a8e5ff2c6eb1"
     },
     {
       "path": "LICENSE",
@@ -58,38 +58,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 126808,
-      "sha256": "63ebda3bd0caff8e5f0180ca7a9495945d88c90c7648f1d2ae0ca58e5a048942"
+      "size": 132051,
+      "sha256": "acabb54b9d2f1a9287abf534328b58b61241cc236fbfba0a43bf0182ddc9944b"
     },
     {
       "path": "README-es.md",
-      "size": 124123,
-      "sha256": "dc4b21ffb6434f0245b34a5a2beba1ae156a749f345914fb763c5dc83de36536"
+      "size": 129285,
+      "sha256": "5c9d157e74e965f57e5652383f68d1dc5dfe2631c929956f84141170df8093cc"
     },
     {
       "path": "README-fr.md",
-      "size": 130875,
-      "sha256": "77340151530227cbb5d1689a09d3656fb32596fae7a708f51a14a74328f62d85"
+      "size": 136370,
+      "sha256": "c82d019fca6af280437e7b1191ea8dd556557721fef156630764439dda2ca150"
     },
     {
       "path": "README-ja.md",
-      "size": 157712,
-      "sha256": "f4f9e32fdd56c2242ae61e6e9e4c5ddc194a3465e6122ef65fdae9516075606c"
+      "size": 164036,
+      "sha256": "261eaa0d489b4ea88f9cbb0e133c57652b8d6619b69b4544e08b4e0e673702aa"
     },
     {
       "path": "README-ko.md",
-      "size": 139163,
-      "sha256": "ec5ddc31f02c31058ef40d790e26bb6467976a3acb3b1e9e1cff618b5b56d10d"
+      "size": 144929,
+      "sha256": "de64a95cbdb1564fb87591a7aae187dd20ffe88e4b0085649a941d92f297749a"
     },
     {
       "path": "README-zh.md",
-      "size": 114582,
-      "sha256": "bfd777ab715596906f1a41924bc274364d55a500d607d0bca05da2bcbe54ad52"
+      "size": 119499,
+      "sha256": "5f3054e5ac5d8d6802d87f544d9d434e3d2f46980c2d86ba56e0542e75489dce"
     },
     {
       "path": "README.md",
-      "size": 112918,
-      "sha256": "b423470d0dc4e816626fc8a7bd563a94b236ea2b85cfd8e663ed639786cae775"
+      "size": 117822,
+      "sha256": "04b2e673312de3445d845c490aa3948036c6939c3d0315a2685cd5312ebaad42"
     },
     {
       "path": "SECURITY.md",
@@ -273,8 +273,8 @@
     },
     {
       "path": "cmd/switchboard/root.go",
-      "size": 4191,
-      "sha256": "7bc3be09ded04933c81c719a36da6ceff728ddc886eddae0ba615b940d666078"
+      "size": 4215,
+      "sha256": "5653e00b5187878a250890ed9699f8545a7e9e7bdc880da55224cbd5e4209b53"
     },
     {
       "path": "cmd/switchboard/root_test.go",
@@ -29711,5 +29711,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "5b55d98a75805401f95ac6cd2950fd967dec0ec2f99a7a6119fa18af75899369"
+  "merkle_root": "b3ff879752782939e13526f8c1a5dab7f6a4730eafbdd4482dce1d091a957cb2"
 }
