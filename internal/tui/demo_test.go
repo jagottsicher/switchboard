@@ -49,6 +49,10 @@ const (
 	demoRows = 34
 	animCols = 236
 	animRows = 57
+	// On a phone the text of those would be too small to read. There the README shows the overview as it
+	// is in a narrow terminal.
+	phoneCols = 54
+	phoneRows = 40
 )
 
 // demoNow is the time of day the overview of the demo shows in the history and the messages,
@@ -712,4 +716,50 @@ func TestScreenshots(t *testing.T) {
 		settleDemo(t, &m, m.startPeek())
 		write("guest.svg", "The overview of a guest", m)
 	})
+}
+
+// TestPhoneDemo renders the overview and the start of the animation for phones.
+func TestPhoneDemo(t *testing.T) {
+	demoSetup(t, phoneCols, phoneRows)
+	m := demoModel(t, phoneCols, phoneRows)
+	for _, cmd := range []tea.Cmd{m.refreshAll(), m.onlineCmd(), m.chatLoad(false), m.startPeek()} {
+		settleDemo(t, &m, cmd)
+	}
+	settleDemo(t, &m, m.startPeek())
+	frames := []frame{{m.View(), 3 * time.Second}}
+	press := func(msg tea.KeyMsg, d time.Duration) {
+		var cmd tea.Cmd
+		m, cmd = update(t, m, msg)
+		settleDemo(t, &m, cmd)
+		frames = append(frames, frame{m.View(), d})
+	}
+	key := func(k string) tea.KeyMsg { return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)} }
+	still := frames[0]
+	press(tea.KeyMsg{Type: tea.KeyTab}, 2500*time.Millisecond)
+	press(key("1"), 1800*time.Millisecond)
+	press(key("y"), 2500*time.Millisecond)
+	for range len(m.visible) {
+		if s, _ := m.current(); s.Key() == "53311.web-frontend" {
+			break
+		}
+		press(tea.KeyMsg{Type: tea.KeyDown}, 250*time.Millisecond)
+	}
+	frames[len(frames)-1].dur = 2 * time.Second
+	press(key("m"), 5*time.Second)
+	for i, f := range frames {
+		if v := ansi.Strip(f.view); strings.Contains(v, " failed: ") || strings.Contains(v, "Reading the screen") || strings.Contains(v, "Reading the messages") {
+			t.Fatalf("frame %d:\n%s", i, v)
+		}
+	}
+	for name, fs := range map[string][]frame{"overview-phone.svg": {still}, "demo-phone.svg": frames} {
+		svg := renderSVG(fs, "The Switchboard overview in a narrow terminal", phoneCols, phoneRows)
+		if err := os.WriteFile(filepath.Join("..", "..", "docs", "images", name), []byte(svg), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if os.Getenv("DEMO_DEBUG") != "" {
+		for _, i := range []int{0, 1, 2, len(frames) - 1} {
+			t.Logf("frame %d\n%s", i, ansi.Strip(frames[i].view))
+		}
+	}
 }

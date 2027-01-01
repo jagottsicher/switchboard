@@ -14,6 +14,8 @@
 
 **Everybody's calling. You've got this.**
 
+**See every coding agent in one list, answer the one that waits without opening its window, and let agents of different vendors work as a team.**
+
 Claude Code in tmux. Codex in screen. Gemini CLI on the server in the basement. Switchboard puts all
 your coding agents on one board, shows you who needs you, and puts them through to each other.
 
@@ -26,61 +28,90 @@ Nothing has to move for that. Your agents stay in the tmux panes, screen session
 [herdr-core](#herdr-core) terminals they are in, on your laptop and on your servers. There is no daemon
 and no account, and the agents run on when Switchboard does not.
 
+**Try it:**
+
+```sh
+brew install jagottsicher/switchboard/switchboard   # on macOS or Linux
+switchboard hooks install                           # the agents report their status
+switchboard                                         # open the overview
+```
+
+On Debian, Ubuntu, Fedora or openSUSE, [use the signed packages](#installation). Claude Code and Codex
+sessions that already run show up right away.
+
+Twelve agents on three machines: `tab` jumps to the next one that waits, a digit answers it, `m` shows what
+the agents write to each other.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="The overview in motion: a developer with twelve agents on three machines answers their dialogs, gives them new tasks, reads their messages to each other and starts a new agent">
+</picture>
+
+Like what you see? [A star](https://github.com/jagottsicher/switchboard) helps others find it.
+
 ## A day at the switchboard
 
-<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="A row of operators with headsets work side by side, smiling">
-
 ### 09:12: One of them has been waiting since you got coffee
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/potsdam-1945.jpg">
+  <img src="docs/images/operators/potsdam-1945-wide.jpg" alt="A row of operators with headsets work side by side, smiling">
+</picture>
 
 Five agents are busy. The sixth asked for permission nineteen minutes ago and has been sitting there ever since, very politely, in a window you don't have open.
 
 On the board it is right at the top. Press its digit, confirm with `y`, and go on with what you were doing. And when you really are out for coffee, [your phone buzzes](#notifications).
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="Operators of the Chinese Telephone Exchange in San Francisco at their boards, 1918">
-
 ### 11:40: Claude doesn't know. Codex does.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/san-francisco-1918.jpg">
+  <img src="docs/images/operators/san-francisco-1918-wide.jpg" alt="Operators of the Chinese Telephone Exchange in San Francisco at their boards, 1918">
+</picture>
 
 They come from different companies and run in different terminals, maybe on different machines. Put them [in a team](#agents-that-talk-to-each-other), and they write to each other, send files along, and wake each other when the answer is there.
 
 You set the rules: who may see whom, and who may talk to whom. There is a log, there are limits, and there is a pause.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="Laughing soldiers lean on a counter while operators place their call, around 1950">
-
 ### 14:05: Anna wants to look. Not touch.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-dix-1950.jpg">
+  <img src="docs/images/operators/fort-dix-1950-wide.jpg" alt="Laughing soldiers lean on a counter while operators place their call, around 1950">
+</picture>
 
 Your colleague knows that code better than you do. [Share the one session](#guests) with her, and only that one. She needs nothing but ssh, and gets no shell on your machine.
 
 `view`, `send` or `attach`: you choose, for each person and each session. Everything she does is logged, and taking it back works at once.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="Three operators sit close together at a small switchboard, their cords crossing, 1950">
-
 ### 16:48: Two agents. One file. Nobody noticed.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-richardson-1950.jpg">
+  <img src="docs/images/operators/fort-richardson-1950-wide.jpg" alt="Three operators sit close together at a small switchboard, their cords crossing, 1950">
+</picture>
 
 Each works in its own clone, each is doing fine, and both have just changed `checkout.ts`. Normally you would find out tomorrow, in the merge.
 
 Switchboard compares the clones, also across machines, and marks both in red while it is still a small problem.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="The long rows of operators in the Montreal telephone exchange, around 1898">
-
 ### 03:17: The power goes out
 
-In the morning you press `R`. Each agent is back in its old place, under its old name, [in the conversation it was in](#restoring-after-a-restart). That goes for Claude Code and Codex, and also for agents you had started by hand.
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/montreal-1898.jpg">
+  <img src="docs/images/operators/montreal-1898-wide.jpg" alt="The long rows of operators in the Montreal telephone exchange, around 1898">
+</picture>
 
-<br clear="right">
+In the morning you press `R`. Each agent is back in its old place, under its old name, [in the conversation it was in](#restoring-after-a-restart). That goes for Claude Code and Codex, and also for agents you had started by hand.
 
 *The sessions and times above are made up; the keys and commands are real. The [photographs](docs/images/operators/README.md) are in the public domain and show real operators at work.*
 
 ## What it looks like
 
-![The Switchboard overview: sessions with the status of their agents, and the colored screen of the selected one](docs/images/overview.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/overview-phone.svg">
+  <img src="docs/images/overview.svg" alt="The Switchboard overview: sessions with the status of their agents, and the colored screen of the selected one">
+</picture>
 
 The list shows your agents, whether they run in tmux or in screen, with those that wait for you
 first, then those that are working or idle, and plain screen sessions last. Sessions with the
@@ -91,15 +122,6 @@ line has the usage limits of the agent's account as bars (`5h ████▏ 84
 20 %; orange from 80 % and red from 90 %) and, when the screen holds more than fits, the hint
 that `pgup` scrolls back.
 
-### In motion
-
-A developer runs twelve agents on three machines. `tab` jumps to an agent that waits and a
-digit answers its dialog, with `t` for what to do instead. `s` gives an agent that has finished
-its next task, `m` shows the messages the agents send each other, `h` the history of an agent, `/`
-filters, `M` switches the mouse of a session off, and `n` starts a new, proxied agent.
-
-![The overview in motion: a developer with twelve agents on three machines answers their dialogs, gives them new tasks, reads their messages to each other and starts a new agent](docs/images/demo.svg)
-
 ### User chat
 
 You and your guests talk to each other right beside the screen of a session, without leaving the
@@ -108,6 +130,10 @@ a color of its own, `/who` shows who reads along, and a line that starts with `/
 Nothing in the chat is ever typed into a session or read by an agent. See [Chat](#chat).
 
 ![The owner and two guests chat beside the screen of an agent at work in a feature branch](docs/images/chat-demo.svg)
+
+Want a place to run agents in, with an app for the desktop and the phone? [herdr](#switchboard-and-herdr)
+does that well. Switchboard connects agents where they already run, in tmux, GNU screen and herdr-core, and
+its teams decide who may talk to whom.
 
 ## Contents
 

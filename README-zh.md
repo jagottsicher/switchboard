@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cd14b2b7c4d2118875c25d2a805836ec099b36e1. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ae9fb7bd438785142c76b46a18dab05795f277e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -15,6 +15,8 @@
 
 **所有人都在呼叫。你应付得来。**
 
+**在一个列表里看到所有编程智能体，不打开窗口就能回答正在等待的那个，并让不同厂商的智能体组队工作。**
+
 tmux 里的 Claude Code，screen 里的 Codex，地下室服务器上的 Gemini CLI。Switchboard 把你所有的编程智能体接到同一个交换台上，告诉你谁需要你，并让它们彼此接通。
 
 电话接线员从不在一部部电话之间奔跑。她能同时看到所有线路，知道哪一条在响，并把对的人接到一起。这份工作回来了，只是这一次，打来电话的是编程智能体。
@@ -23,75 +25,98 @@ tmux 里的 Claude Code，screen 里的 Codex，地下室服务器上的 Gemini 
 
 为此什么都不用搬。无论在笔记本还是服务器上，你的智能体都留在原来的 tmux 窗格、screen 会话和 [herdr-core](#herdr-core) 终端里。没有守护进程，也不需要账号；即使 Switchboard 没有运行，智能体也会继续运行。
 
+**试试看：**
+
+```sh
+brew install jagottsicher/switchboard/switchboard   # on macOS or Linux
+switchboard hooks install                           # the agents report their status
+switchboard                                         # open the overview
+```
+
+在 Debian、Ubuntu、Fedora 或 openSUSE 上，请[使用已签名的软件包](#安装)。已经在运行的 Claude Code 和 Codex 会话会立即出现。
+
+三台机器上的十二个智能体：`tab` 跳到下一个正在等待的，数字键回答它，`m` 显示智能体之间的消息。
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="动态总览：一位开发者在三台机器上运行十二个智能体，回答它们的对话框，给它们分配新任务，查看它们之间的消息，并启动一个新智能体">
+</picture>
+
+喜欢吗？[点一颗星](https://github.com/jagottsicher/switchboard)，帮助更多人找到它。
+
 ## 交换台前的一天
 
-<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="一排戴着耳机的接线员并肩工作，面带微笑">
-
 ### 09:12：从你去倒咖啡起，就有一个在等
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/potsdam-1945.jpg">
+  <img src="docs/images/operators/potsdam-1945-wide.jpg" alt="一排戴着耳机的接线员并肩工作，面带微笑">
+</picture>
 
 五个智能体正忙着。第六个在十九分钟前请求许可，之后就一直很有礼貌地等在一个你没有打开的窗口里。
 
 在交换台上，它排在最上面。按下对应的数字，用 `y` 确认，然后继续做你手头的事。如果你真的去喝咖啡了，[手机会响](#通知)。
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="旧金山华人电话局的接线员坐在交换台前，1918 年">
-
 ### 11:40：Claude 不知道，Codex 知道。
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/san-francisco-1918.jpg">
+  <img src="docs/images/operators/san-francisco-1918-wide.jpg" alt="旧金山华人电话局的接线员坐在交换台前，1918 年">
+</picture>
 
 它们来自不同的公司，运行在不同的终端里，也许还在不同的机器上。把它们放进[同一个团队](#相互对话的智能体)，它们就会互相写消息、传文件，并在答案到来时唤醒对方。
 
 规则由你定：谁能看到谁，谁能和谁说话。有日志，有限额，也可以暂停。
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="士兵们笑着靠在柜台边，接线员正为他们接通电话，约 1950 年">
-
 ### 14:05：Anna 想看看，但不动手。
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-dix-1950.jpg">
+  <img src="docs/images/operators/fort-dix-1950-wide.jpg" alt="士兵们笑着靠在柜台边，接线员正为他们接通电话，约 1950 年">
+</picture>
 
 你的同事比你更熟悉那段代码。[把那一个会话共享给她](#访客)，而且只共享那一个。她只需要 ssh，也不会得到你机器上的 shell。
 
 `view`、`send` 或 `attach`：针对每个人、每个会话，都由你选择。她做的一切都会被记录，收回权限立即生效。
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="三位接线员紧挨着坐在一台小交换台前，线缆彼此交错，1950 年">
-
 ### 16:48：两个智能体，一个文件，没人发现。
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-richardson-1950.jpg">
+  <img src="docs/images/operators/fort-richardson-1950-wide.jpg" alt="三位接线员紧挨着坐在一台小交换台前，线缆彼此交错，1950 年">
+</picture>
 
 它们各自在自己的克隆里工作，都很顺利，却都刚刚改了 `checkout.ts`。通常你要到明天合并时才会发现。
 
 Switchboard 会比较这些克隆，跨机器也可以，并在问题还小的时候就把两边都标成红色。
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="蒙特利尔电话局里长长的几排接线员，约 1898 年">
-
 ### 03:17：停电了
 
-早上你按下 `R`。每个智能体都回到原来的位置、原来的名字，以及[它当时所在的对话](#重启后恢复)。Claude Code 和 Codex 如此，你手动启动的智能体也一样。
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/montreal-1898.jpg">
+  <img src="docs/images/operators/montreal-1898-wide.jpg" alt="蒙特利尔电话局里长长的几排接线员，约 1898 年">
+</picture>
 
-<br clear="right">
+早上你按下 `R`。每个智能体都回到原来的位置、原来的名字，以及[它当时所在的对话](#重启后恢复)。Claude Code 和 Codex 如此，你手动启动的智能体也一样。
 
 *上文的会话和时间是虚构的，按键和命令是真实的。[照片](docs/images/operators/README.md)属于公有领域，拍的是真正在工作的接线员。*
 
 ## 实际的样子
 
-![Switchboard 概览：会话及其智能体的状态，以及所选会话的彩色屏幕](docs/images/overview.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/overview-phone.svg">
+  <img src="docs/images/overview.svg" alt="Switchboard 概览：会话及其智能体的状态，以及所选会话的彩色屏幕">
+</picture>
 
 列表显示你的智能体，无论它们运行在 tmux 还是 screen 中：等待你的智能体排在最前，其次是正在工作或空闲的智能体，普通的 screen 会话排在最后。带有 `agents:` 前缀的会话运行在另一台机器上，标题中的 `guests: anna (payment-gateway)` 表示有一位访客已连接，正在查看该会话。列表下方，Switchboard 会带颜色地显示所选会话的屏幕。它的标题行以条形图显示该智能体账户的用量限额（`5h ████▏ 84%`：每个方块代表 20 %；从 80 % 起为橙色，从 90 % 起为红色），并且当屏幕内容超出可显示范围时，提示可以用 `pgup` 向回滚动。
-
-### 动态演示
-
-一位开发者在三台机器上运行十二个智能体。`tab` 跳到一个等待中的智能体，数字键回答它的对话框，`t` 可附上应该改做什么。`s` 给已完成的智能体分配下一个任务，`m` 显示智能体之间互发的消息，`h` 显示智能体的历史，`/` 用于筛选，`M` 关闭会话的鼠标，`n` 启动一个经由代理的新智能体。
-
-![动态总览：一位开发者在三台机器上运行十二个智能体，回答它们的对话框，给它们分配新任务，查看它们之间的消息，并启动一个新智能体](docs/images/demo.svg)
 
 ### 用户聊天
 
 你和你的访客可以就在会话屏幕旁边交谈，无需离开概览：`c` 打开所选会话的房间，`C` 打开两人之间的私聊房间。每个名字都有自己的颜色，`/who` 显示谁在一起阅读，以 `/` 开头的行是命令。聊天中的内容永远不会输入到会话中，也不会被智能体读取。参见[聊天](#聊天)。
 
 ![所有者和两位访客在一个正在功能分支中工作的代理的屏幕旁边聊天](docs/images/chat-demo.svg)
+
+想找一个运行智能体的地方，还带桌面和手机应用？[herdr](#switchboard-与-herdr) 在这方面做得很好。Switchboard 则在智能体已经运行的地方（tmux、GNU screen 和 herdr-core）把它们连接起来，并由团队决定谁可以和谁说话。
 
 ## 目录
 

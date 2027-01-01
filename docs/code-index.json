@@ -58,38 +58,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 132051,
-      "sha256": "0f87ad2d40789b503f8fd4ec3634e8de9ab34c7565bb8e5fc49f1b54ee637251"
+      "size": 133305,
+      "sha256": "e50bacdbe44a2cbe249f68cb872f2d2a0bd2c51541c43d3cf7a55e9f352983da"
     },
     {
       "path": "README-es.md",
-      "size": 129285,
-      "sha256": "64b232ed05ba05dae3ddd89b21176f6416c177f58816c4878f1eea342c3c2245"
+      "size": 130563,
+      "sha256": "e8274bedb0d70a0868e606515c27425cb1f6757383ba108a93d273e4eb7e6f15"
     },
     {
       "path": "README-fr.md",
-      "size": 136370,
-      "sha256": "f00ddc067f383037f35278fdcb580f9ec99baf54ba7680cf3ed6ee10c9bbb876"
+      "size": 137672,
+      "sha256": "53f40f95fa5a8ab4655e7f966399a79f8a1cd269d0d1f0775f2278439113f083"
     },
     {
       "path": "README-ja.md",
-      "size": 164036,
-      "sha256": "a65183e3ce11f870225ab49f0eb0222e6cbb44a6339f9d2d2259190b445d164b"
+      "size": 165504,
+      "sha256": "0ac8b234ef36f9cc12e91b770d0d2ca64809f74bebfd6b6deab32cdf34b815da"
     },
     {
       "path": "README-ko.md",
-      "size": 144929,
-      "sha256": "e5bbb1364c4f623212391f581debc9e0fd5627967b82fb544f0c1929b35608d8"
+      "size": 146281,
+      "sha256": "cc6dc02b3b619fe19f15ee532b5d90575aab0aabcaf51f441fc3e72631da97ff"
     },
     {
       "path": "README-zh.md",
-      "size": 119499,
-      "sha256": "7b290cf63e41f9421924b8be7e4f579ec93003bdf138f0a4a9cc44f43ab9440d"
+      "size": 120763,
+      "sha256": "5a810215c9cb1018d64ec37835961a1b9b5f32fc90d6ae24329d52253ba06293"
     },
     {
       "path": "README.md",
-      "size": 117822,
-      "sha256": "b9b0a579eaa94b83b623a15e5bdb1c624671a42373a5d6ab93b31455ce208cb2"
+      "size": 119056,
+      "sha256": "66fd850730978ac9429ad1cafb0189072d788f35205f9dbd1fd0970ce6be3c7a"
     },
     {
       "path": "SECURITY.md",
@@ -258,8 +258,8 @@
     },
     {
       "path": "cmd/switchboard/restart_integration_test.go",
-      "size": 10280,
-      "sha256": "ee74a6e14b29865b61e9f73e77d16c98bf7f5c6e8d355d0c3b35c735f47a6db6"
+      "size": 10281,
+      "sha256": "86afdbc85bce70334fcbe01ab7f55dd0018db1b11a9bf6bb4c6db75df15434dd"
     },
     {
       "path": "cmd/switchboard/restore_cmd.go",
@@ -1568,8 +1568,8 @@
     },
     {
       "path": "internal/tui/demo_test.go",
-      "size": 31016,
-      "sha256": "d785bbff5b02dee19c7a887d8fb453cfc8f63fe35650e66f52d4ca5225df876f"
+      "size": 32960,
+      "sha256": "02426139555d17ce609288d6447ecb8ab3a6faff576411640344dae1f7e36a94"
     },
     {
       "path": "internal/tui/exec.go",
@@ -26124,30 +26124,44 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
+      "name": "phoneCols",
+      "kind": "const",
+      "line": 54
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "phoneRows",
+      "kind": "const",
+      "line": 55
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
       "name": "demoNow",
       "kind": "var",
-      "line": 56
+      "line": 60
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "hms",
       "kind": "function",
-      "line": 59
+      "line": 63
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "demoWorld",
       "kind": "type",
-      "line": 62
+      "line": 66
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "demoKey",
       "kind": "function",
-      "line": 71
+      "line": 75
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -26155,7 +26169,7 @@
       "name": "set",
       "kind": "method",
       "receiver": "*demoWorld",
-      "line": 79
+      "line": 83
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -26163,49 +26177,56 @@
       "name": "get",
       "kind": "method",
       "receiver": "*demoWorld",
-      "line": 89
+      "line": 93
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "demoSetup",
       "kind": "function",
-      "line": 101
+      "line": 105
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "demoModel",
       "kind": "function",
-      "line": 363
+      "line": 367
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "demoChat",
       "kind": "function",
-      "line": 390
+      "line": 394
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "TestDemo",
       "kind": "function",
-      "line": 408
+      "line": 412
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "settleDemo",
       "kind": "function",
-      "line": 587
+      "line": 591
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
       "file": "internal/tui/demo_test.go",
       "name": "TestScreenshots",
       "kind": "function",
-      "line": 606
+      "line": 610
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/tui",
+      "file": "internal/tui/demo_test.go",
+      "name": "TestPhoneDemo",
+      "kind": "function",
+      "line": 722
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/tui",
@@ -29711,5 +29732,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "263e49e029712cd9d4e21967748f10881f5361f7da2936f27671fc151826af0b"
+  "merkle_root": "1183f706f8eda6ed7821137c0289382bae4c5442c0880fcf0d724afc8a4c1bd3"
 }
