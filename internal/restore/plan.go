@@ -3,6 +3,8 @@ package restore
 import (
 	"slices"
 	"strings"
+
+	"github.com/jagottsicher/switchboard/internal/detect"
 )
 
 // How a session is started again.
@@ -314,9 +316,9 @@ func agentIndex(f []string) int {
 		return -1
 	}
 	switch name := program(f[p]); {
-	case agentPrograms[name]:
+	case detect.Programs[name]:
 		return p
-	case (name == "node" || name == "bun") && p+1 < len(f) && agentPrograms[program(f[p+1])]:
+	case (name == "node" || name == "bun") && p+1 < len(f) && detect.Programs[program(f[p+1])]:
 		return p + 1
 	case (name == "switchboard" || name == "swb") && p+1 < len(f) && f[p+1] == "proxied":
 		if k := slices.Index(f, "--"); k > p {

@@ -259,6 +259,16 @@ func Own(getenv func(string) string) string { return own(getenv, false) }
 // session from then on.
 func Claim(getenv func(string) string) string { return own(getenv, true) }
 
+// ClaimForHook is Claim for a hook. One of an agent that another agent started, for example with codex
+// exec, says nothing about the session: that is the one of the outer agent, whose status and
+// conversation it would replace.
+func ClaimForHook(getenv func(string) string) string {
+	if sty := Claim(getenv); sty != "" && !detect.Nested(ancestors()) {
+		return sty
+	}
+	return ""
+}
+
 // A server
 // of tmux that was started inside screen hands $STY on to its panes, and a screen session started
 // inside tmux gets $TMUX. With both set, the one closer among the parents of this process counts.

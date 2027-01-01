@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1fc88b7a3b9481e650f92d5f1172d98c5549d160. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -564,7 +564,7 @@ switchboard hooks install
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | 单独的一个文件 `~/.copilot/hooks/switchboard.json`（或位于 `$COPILOT_HOME` 下） | 工作中、等待批准、一轮结束后空闲、已退出、错误 |
 | aider | `switchboard hooks print --agent aider` | 用于 `~/.aider.conf.yml` 的两行配置，需要你自己添加 | 等待你输入时为空闲 |
 
-Codex 会在你信任新的或已更改的 hooks 之前一声不响地跳过它们：安装后在 Codex 中打开 `/hooks` 并信任它们；每当 `hooks install` 更改了它们（例如在更新 switchboard 之后），都要再做一次。Codex 通过 `$SHELL -lc` 运行它的 hooks，因此你的登录配置文件不能输出任何内容，并且应当启动得很快。
+Codex 只有在你信任新的或已更改的 hooks 之后才会运行它们：它会在下次启动时询问，你也可以在 Codex 中打开 `/hooks`。每当 `hooks install` 更改了它们（例如在更新 switchboard 之后），都要再做一次。只有以 `--no-daemon` 运行的会话才会上报，`n` 就是这样启动它们的。若手动启动 Codex 时也要如此，请退出它的所有会话，然后运行 `codex features disable daemon_auto_start && codex app-server daemon stop`。由另一个智能体启动的智能体（例如通过 `codex exec`）不会替后者的会话上报。在经由代理的会话中给予的信任只对此类会话有效；在其他会话中给予的信任对所有会话有效。Codex 通过 `$SHELL -lc` 运行它的 hooks，因此你的登录配置文件不能输出任何内容，并且应当启动得很快。
 aider 没有 hooks，只有一个在等待输入时运行的命令，因此 switchboard 只能得知它处于空闲；它看不到 aider 正在工作或请求确认。
 Codex 也会报告它的用量限额（参见[用量限额](#用量限额)）。屏幕状态检测和按标签回答对话框支持 Claude Code 和 Codex；对于其他智能体，请 attach 或使用 `type`。Codex 已在 0.180 版本实际运行的情况下试验过。与 Gemini CLI、Qwen Code、GitHub Copilot CLI 和 aider 的集成遵循它们的文档，尚未在它们各自实际运行的情况下逐一试验过。
 

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jagottsicher/switchboard/internal/detect"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 )
 
@@ -203,12 +204,8 @@ func command(procs []proc, w proc) (proc, bool) {
 	return w, false
 }
 
-// agentPrograms are the agents switchboard knows by the name of their program.
-var agentPrograms = map[string]bool{"claude": true, "codex": true, "gemini": true, "aider": true,
-	"qwen": true, "copilot": true, "opencode": true}
-
 // Knows reports whether switchboard knows program as an agent.
-func Knows(program string) bool { return agentPrograms[program] }
+func Knows(program string) bool { return detect.Programs[program] }
 
 // foreground returns the child of shell that runs in the foreground, or the zero proc.
 func foreground(procs []proc, shell int) proc {
