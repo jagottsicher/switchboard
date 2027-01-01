@@ -119,4 +119,12 @@ func TestHookSetsTheAccountFromTheTranscript(t *testing.T) {
 	if rec, _, _ := store.Get("1.a"); rec.Account != "claude:/home/u/.claude" {
 		t.Errorf("account = %q", rec.Account)
 	}
+	// Codex ran in this session before.
+	store.Update("1.b", func(rec *state.Record) { rec.Account = "codex:/home/u/.codex" })
+	if err := Handle(store, strings.NewReader(payload), env(map[string]string{"STY": "1.b"})); err != nil {
+		t.Fatal(err)
+	}
+	if rec, _, _ := store.Get("1.b"); rec.Account != "claude:/home/u/.claude" {
+		t.Errorf("account after Codex = %q", rec.Account)
+	}
 }

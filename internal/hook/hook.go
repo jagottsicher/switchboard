@@ -19,6 +19,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/mux"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/talk"
 )
 
 // scheduleAlert starts the alert for a status change that alerts. It reads the configuration
@@ -201,9 +202,9 @@ func Handle(store *state.Store, r io.Reader, getenv func(string) string) error {
 		}
 		if isCodexLog(p.TranscriptPath) {
 			rec.Account = CodexAccount(getenv)
-		} else if account := transcriptAccount(p.TranscriptPath); account != "" && rec.Account == "" {
+		} else if account := transcriptAccount(p.TranscriptPath); account != "" && (rec.Account == "" || talk.RunsCodex(*rec)) {
 			// So that the session shows the limits of its account before its own status
-			// line reports any.
+			// line reports any. After Codex in the same session, the account is another one.
 			rec.Account = account
 		}
 		Apply(rec, p)

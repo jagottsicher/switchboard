@@ -1776,7 +1776,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/sessions.Age -->
 <g id="node297" class="node">
 <title>github.com/jagottsicher/switchboard/internal/sessions.Age</title>
-<g id="a_node297"><a xlink:title="github.com/jagottsicher/switchboard/internal/sessions.Age | defined in sessions.go:482">
+<g id="a_node297"><a xlink:title="github.com/jagottsicher/switchboard/internal/sessions.Age | defined in sessions.go:522">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M11062,-176.2C11062,-176.2 11032,-176.2 11032,-176.2 11026,-176.2 11020,-170.2 11020,-164.2 11020,-164.2 11020,-152.2 11020,-152.2 11020,-146.2 11026,-140.2 11032,-140.2 11032,-140.2 11062,-140.2 11062,-140.2 11068,-140.2 11074,-146.2 11074,-152.2 11074,-152.2 11074,-164.2 11074,-164.2 11074,-170.2 11068,-176.2 11062,-176.2"/>
 <text text-anchor="middle" x="11047" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Age</text>
 </a>
@@ -4633,7 +4633,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/sessions.Shorten -->
 <g id="node298" class="node">
 <title>github.com/jagottsicher/switchboard/internal/sessions.Shorten</title>
-<g id="a_node298"><a xlink:title="github.com/jagottsicher/switchboard/internal/sessions.Shorten | defined in sessions.go:502">
+<g id="a_node298"><a xlink:title="github.com/jagottsicher/switchboard/internal/sessions.Shorten | defined in sessions.go:542">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M10982.5499,-176.2C10982.5499,-176.2 10939.4501,-176.2 10939.4501,-176.2 10933.4501,-176.2 10927.4501,-170.2 10927.4501,-164.2 10927.4501,-164.2 10927.4501,-152.2 10927.4501,-152.2 10927.4501,-146.2 10933.4501,-140.2 10939.4501,-140.2 10939.4501,-140.2 10982.5499,-140.2 10982.5499,-140.2 10988.5499,-140.2 10994.5499,-146.2 10994.5499,-152.2 10994.5499,-152.2 10994.5499,-164.2 10994.5499,-164.2 10994.5499,-170.2 10988.5499,-176.2 10982.5499,-176.2"/>
 <text text-anchor="middle" x="10961" y="-154" font-family="Verdana" font-size="14.00" fill="#000000">Shorten</text>
 </a>

@@ -1,12 +1,14 @@
 package restore
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
 )
@@ -87,5 +89,35 @@ func TestRelaunch(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "tool"), nil, 0o755)
 	if p, err := r.Program([]string{"PATH=" + dir}); err != nil || p != filepath.Join(dir, "tool") {
 		t.Errorf("%q, %v", p, err)
+	}
+}
+
+func TestAgents(t *testing.T) {
+	orig := runPS
+	t.Cleanup(func() { runPS = orig })
+	runPS = func() ([]byte, error) {
+		return []byte(`  10 1 Ss -bash
+  11 10 S+ node /usr/lib/node_modules/.bin/codex resume
+  20 1 Ss -bash
+  21 20 T codex
+  30 1 Ss SCREEN -S api
+  31 30 Ss+ /bin/bash
+  40 1 Ss SCREEN -S web
+  41 40 Ss /bin/bash
+  42 41 S+ claude --resume x
+  50 1 Ss -bash
+  51 50 S+ vim codex
+`), nil
+	}
+	info := func(id, backend string) sessions.Info {
+		return sessions.Info{Session: screen.Session{ID: id, Backend: backend}}
+	}
+	got := Agents([]sessions.Info{info("10.a", "tmux"), info("20.stopped", "tmux"), info("30.api", ""), info("40.web", ""), info("50.vim", "tmux"), info("60.gone", "tmux")})
+	if len(got) != 2 || got["10.a"] != "codex" || got["40.web"] != "claude" {
+		t.Errorf("Agents() = %v", got)
+	}
+	runPS = func() ([]byte, error) { return nil, errors.New("no ps") }
+	if got := Agents([]sessions.Info{info("10.a", "tmux")}); len(got) != 0 {
+		t.Errorf("without ps: %v", got)
 	}
 }

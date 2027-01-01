@@ -187,3 +187,54 @@ func TestRestartWithoutConversation(t *testing.T) {
 func mustOut(out string, _ error) string { return out }
 
 func sbQuit(name string) { exec.Command("screen", "-S", name, "-X", "quit").Run() }
+
+// Somebody ends an agent and starts one again in the shell that is left. Codex reports its start only
+// with the first prompt, and an agent without hooks never, so what runs decides, not the last report.
+func TestStartedAgainByHand(t *testing.T) {
+	for _, in := range []string{"screen", "tmux"} {
+		t.Run(in, func(t *testing.T) {
+			if _, err := exec.LookPath(in); err != nil {
+				t.Skip(in + " is not installed")
+			}
+			tmux := inTmux(t)
+			sb, agent, log := restartable(t)
+			t.Setenv("FAKE_MODE", "auto")
+			t.Cleanup(func() { sbQuit("api") })
+			if out, err := sb("new", "api", "--in", in, "-C", t.TempDir(), "--", "/bin/sh"); err != nil {
+				t.Fatalf("new: %v %s", err, out)
+			}
+			send := func(text string) {
+				t.Helper()
+				if out, err := sb("type", "api", "--", text); err != nil {
+					t.Fatalf("type %q: %v %s", text, err, out)
+				}
+			}
+			status := func(want string) func() bool {
+				return func() bool { out, _ := sb("list"); return strings.Contains(out, want) }
+			}
+			send("FAKE_HOOKS=" + filepath.Join(filepath.Dir(agent), "switchboard") + " " + agent)
+			waitUntil(t, "the agent", func() bool { return len(log()) == 1 && status("idle")() })
+			send("/exit")
+			waitUntil(t, "its end", status("exited"))
+
+			send(agent)
+			waitUntil(t, "the second agent", func() bool { return len(log()) == 2 && status("idle")() })
+			if out, err := sb("restart", "--all", "-n"); err != nil || !strings.Contains(out, "api") {
+				t.Errorf("restart leaves it out: %v %s", err, out)
+			}
+			send("/exit")
+			waitUntil(t, "the end that nobody reported", status("exited"))
+			if in == "screen" {
+				return // the restart of a machine is played in TestScreenAndTmuxAreEqual
+			}
+
+			send(agent)
+			waitUntil(t, "the third agent", func() bool { return len(log()) == 3 && status("idle")() })
+			tmux("kill-server")
+			waitUntil(t, "the end of the server", func() bool { out, _ := sb("list"); return !strings.Contains(out, "api") })
+			if out, err := sb("restore", "-n"); err != nil || !strings.Contains(out, "api") || !strings.Contains(out, "claude") {
+				t.Errorf("restore leaves it out: %v %s", err, out)
+			}
+		})
+	}
+}
