@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f53d0769b6f0da4a4954040b3f41c06686d14c44. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -170,6 +170,21 @@ multiplexer = "tmux"
 
 어느 쪽을 쓸지는 여러분의 선택입니다. tmux는 더 널리 쓰이고 여러 pane을 나란히 보여 줍니다. screen에서는 세션마다 별도의 프로세스이므로 하나가 죽어도 다른 세션에 영향을 주지 않습니다. tmux는 모든 세션을 서버 하나에 둡니다.
 
+### herdr-core
+
+switchboard는 Herdr 앱의 바탕이 되는 런타임인 [herdr-core](https://github.com/herdrdev/herdr-core)와도 함께 작동합니다. 그 안의 에이전트도 같은 목록에 표시되고 같은 팀에 들어갈 수 있습니다. tmux에 대한 설명이 그대로 적용되며, 다음만 다릅니다.
+
+- **에이전트 찾기.** herdr-core에 상태를 알리는 에이전트는 저절로 나타나고, switchboard가 훅이나 화면을 아는 에이전트도 마찬가지입니다. 목록을 본다고 herdr-core가 시작되지는 않습니다.
+- **에이전트 시작.** `--in herdr-core`, 개요의 `up`과 `down`, 또는 `multiplexer = "herdr-core"`를 사용합니다. 실행 중이 아니면 herdr-core를 시작합니다.
+- **개요로 돌아가기**는 `Ctrl-\`입니다. 게스트는 `Ctrl-b d`로 나갑니다.
+- **이름 바꾸기.** herdr-core는 터미널 이름을 바꿀 수 없으므로 이름을 레이블에 저장합니다: `herdr-core label t7 switchboard.name=gateway`.
+- **연결 여부.** herdr-core가 알려 주지 않으므로 목록에도 표시되지 않습니다.
+- **복원.** switchboard가 에이전트를 다시 시작하며, herdr-core가 터미널을 보존했다면(`--keep`) 같은 터미널에서 시작합니다.
+- **공유.** switchboard가 herdr-core를 지원하기 전에 만든 공유는 다시 부여할 때까지 herdr-core에 적용되지 않습니다.
+- **내부에는 벽이 없습니다.** herdr-core의 모든 에이전트는 herdr-core 명령으로 그 안의 모든 터미널을 읽고 사용할 수 있습니다. 팀 설정으로도 이는 바뀌지 않습니다.
+
+이전 터미널 앱인 herdr 0.9에는 자체 터미널이 있으며, switchboard는 이를 표시하지 않습니다.
+
 ### 팁
 
 - **별도의 tmux 서버.** 기본 서버가 아닌 서버(`tmux -L` 또는 별도의 `TMUX_TMPDIR`)의 에이전트는 훅을 통해 찾습니다.
@@ -223,6 +238,7 @@ herdr는 별도의 네이티브 앱과 모바일 앱도 제공합니다. 그 이
 
 - Linux 또는 다른 Unix 계열 시스템
 - tmux(3.2 이상) 또는 GNU screen(4.09와 5.0에서 테스트됨). 둘 중 하나면 충분합니다
+- 선택 사항: [herdr-core](https://github.com/herdrdev/herdr-core), 0.1.23에서 확인함
 - 소스에서 빌드하려면 Go 1.26 이상
 - 다른 호스트를 사용하려면: 비밀번호 입력 없는 ssh 접속. 예를 들어 ssh 에이전트에 키를 등록해 둡니다
 

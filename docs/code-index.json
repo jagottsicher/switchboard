@@ -18,23 +18,23 @@
     },
     {
       "path": ".github/workflows/release.yml",
-      "size": 11676,
-      "sha256": "35bbe3c89f8eeee14acac387ce2cf504f89b12276920819741d333049ec47e31"
+      "size": 12014,
+      "sha256": "f1f5b63383864ecde7755b47043ba0fd4eb5551e1c8e965c6ee32ce3126dfb73"
     },
     {
       "path": ".github/workflows/test-linux-arm.yml",
-      "size": 997,
-      "sha256": "7797bed14103fc7ca204796b111dd1255d90e5ed79009a1baa5e5123bf5740d8"
+      "size": 1166,
+      "sha256": "16570bdb6f15327c355032c2a9a85616e399cce4832228cf46419c77e4a519e1"
     },
     {
       "path": ".github/workflows/test-linux.yml",
-      "size": 1709,
-      "sha256": "59adf42a29e8338a74343cd2968bf531f7714f95628ccd75eea8802d78679b78"
+      "size": 1878,
+      "sha256": "4d8f13e15048533c8d2d3dce4951b78b5433eb6b2ec8719b28f8759c29db68ce"
     },
     {
       "path": ".github/workflows/test-macos.yml",
-      "size": 996,
-      "sha256": "7c130b687cdef8828071573479ef9f3cb3e662d9550297a4580c8e2ac8ec86bb"
+      "size": 1165,
+      "sha256": "59083f66fe04ebf625737e2b8e8d2dffc62634a635f42d3e37b5694ca54e6832"
     },
     {
       "path": ".gitignore",
@@ -58,38 +58,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 125279,
-      "sha256": "f1584adde43f84e704bbb854c8302299b4cdafda286bebc1aec2925697430921"
+      "size": 126808,
+      "sha256": "63ebda3bd0caff8e5f0180ca7a9495945d88c90c7648f1d2ae0ca58e5a048942"
     },
     {
       "path": "README-es.md",
-      "size": 122537,
-      "sha256": "cb1ff8e9cc43c05d493688edd0cd5ea7732779975d3daf3dd7244af8f13643d1"
+      "size": 124123,
+      "sha256": "dc4b21ffb6434f0245b34a5a2beba1ae156a749f345914fb763c5dc83de36536"
     },
     {
       "path": "README-fr.md",
-      "size": 129263,
-      "sha256": "f39e4e882ba1fbf8596d0c9c3e92dfbf8b846aefe9bb46ded2b951bbd9c02ff7"
+      "size": 130875,
+      "sha256": "77340151530227cbb5d1689a09d3656fb32596fae7a708f51a14a74328f62d85"
     },
     {
       "path": "README-ja.md",
-      "size": 155615,
-      "sha256": "cdfdde9e59f330583938767aafda37d2482c13c530db7e933bfe11b7eac5d070"
+      "size": 157712,
+      "sha256": "f4f9e32fdd56c2242ae61e6e9e4c5ddc194a3465e6122ef65fdae9516075606c"
     },
     {
       "path": "README-ko.md",
-      "size": 137299,
-      "sha256": "89b91f3adfd54be700942599680f4db9e86c5f9e37bf0026745f4ed4cf4bda78"
+      "size": 139163,
+      "sha256": "ec5ddc31f02c31058ef40d790e26bb6467976a3acb3b1e9e1cff618b5b56d10d"
     },
     {
       "path": "README-zh.md",
-      "size": 113059,
-      "sha256": "0219403a6909f367d98535b937c0eb3b71cd907ba99e44a49de87a0406ecc5a0"
+      "size": 114582,
+      "sha256": "bfd777ab715596906f1a41924bc274364d55a500d607d0bca05da2bcbe54ad52"
     },
     {
       "path": "README.md",
-      "size": 111506,
-      "sha256": "cfcead6604ce3f715f47f1cc16c459a9ae3d40ca682e11aa301f30a2a33ff2a0"
+      "size": 112918,
+      "sha256": "b423470d0dc4e816626fc8a7bd563a94b236ea2b85cfd8e663ed639786cae775"
     },
     {
       "path": "SECURITY.md",
@@ -133,8 +133,8 @@
     },
     {
       "path": "cmd/switchboard/complete_table.go",
-      "size": 7590,
-      "sha256": "20c6163968b05901f825bac68452ab42e983b35e8663f9d60313912f17fae442"
+      "size": 7616,
+      "sha256": "1f37aeca4f293eb4a5bc43f2be031aeffab47d80d42a08dd52b774e7737a6194"
     },
     {
       "path": "cmd/switchboard/complete_test.go",
@@ -778,8 +778,8 @@
     },
     {
       "path": "internal/guestserver/integration_test.go",
-      "size": 14103,
-      "sha256": "76e3b9dd8146f1a53518f076a249c265bae992e5fe3daf88f6fa365c5548919f"
+      "size": 14236,
+      "sha256": "4ce2111e5e3f3503d3647f32e25915cea31ea4d369af4133d0a8ea88d314b861"
     },
     {
       "path": "internal/guestserver/server.go",
@@ -1775,6 +1775,11 @@
       "path": "scripts/chat-demo-gif.sh",
       "size": 937,
       "sha256": "21eeb8a8d33ce632ead75985d2644e3141defdb3587ea52cadff4031873bf476"
+    },
+    {
+      "path": "scripts/herdr-core.sh",
+      "size": 1153,
+      "sha256": "d3972475283ec0734c4eaa28864fea34d9c200fcb5a8454713e00f5558db164b"
     },
     {
       "path": "tools/demogif/go.mod",
@@ -10213,35 +10218,35 @@
       "name": "events",
       "kind": "method",
       "receiver": "*world",
-      "line": 218
+      "line": 223
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
       "file": "internal/guestserver/integration_test.go",
       "name": "TestGuestThroughOpenSSH",
       "kind": "function",
-      "line": 232
+      "line": 237
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
       "file": "internal/guestserver/integration_test.go",
       "name": "TestGuestConnectionBreaksWhileAttached",
       "kind": "function",
-      "line": 293
+      "line": 298
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
       "file": "internal/guestserver/integration_test.go",
       "name": "TestGuestChatThroughOpenSSH",
       "kind": "function",
-      "line": 323
+      "line": 328
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
       "file": "internal/guestserver/integration_test.go",
       "name": "TestGuestInTmuxThroughOpenSSH",
       "kind": "function",
-      "line": 364
+      "line": 369
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/guestserver",
@@ -29649,5 +29654,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "0a4645a6e843466a0632972bc46290fba72dd73b85eac2a343666d7348acc3df"
+  "merkle_root": "915bd60c5f765cf2ddeb47de59a5fa6be4b5b18c3b0772335194a4b6786a0a64"
 }

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f53d0769b6f0da4a4954040b3f41c06686d14c44. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -230,6 +230,30 @@ multiplexer = "tmux"
 Avec screen, chaque session est un processus à part, donc une session qui plante n'en entraîne
 aucune autre ; tmux les garde toutes dans un seul serveur.
 
+### herdr-core
+
+switchboard fonctionne aussi avec [herdr-core](https://github.com/herdrdev/herdr-core), le moteur
+sur lequel repose l'application Herdr. Ses agents figurent dans la même liste et peuvent faire
+partie des mêmes équipes. Ce qui vaut pour tmux vaut aussi ici, à ceci près :
+
+- **Trouver les agents.** Un agent qui communique son état à herdr-core apparaît de lui-même, comme
+  celui dont switchboard connaît les hooks ou l'écran. Regarder ne démarre jamais herdr-core.
+- **Démarrer des agents.** `--in herdr-core`, `up` et `down` dans la vue d'ensemble, ou `multiplexer
+  = "herdr-core"`. Cela démarre herdr-core s'il ne tourne pas.
+- **Revenir à la vue d'ensemble** avec `Ctrl-\`. Les invités sortent avec `Ctrl-b d`.
+- **Renommer.** herdr-core ne sait pas renommer un terminal, le nom se trouve donc dans une
+  étiquette : `herdr-core label t7 switchboard.name=gateway`.
+- **Attaché ou non.** herdr-core ne le dit pas, la liste ne l'indique donc pas.
+- **Restaurer.** switchboard relance les agents, dans le même terminal si herdr-core l'a conservé
+  (`--keep`).
+- **Partager.** Les partages antérieurs à la prise en charge de herdr-core ne le couvrent pas tant
+  que vous ne les accordez pas de nouveau.
+- **Pas de cloisons à l'intérieur.** Chaque agent dans herdr-core peut lire et utiliser tous ses
+  terminaux avec la commande de herdr-core. Les équipes n'y changent rien.
+
+L'ancienne application de terminal, herdr 0.9, a ses propres terminaux. switchboard ne les affiche
+pas.
+
 ### Conseils
 
 - **Un serveur tmux à vous.** Les agents d'un autre serveur que celui par défaut (`tmux -L`, ou un
@@ -308,6 +332,7 @@ distincte. Elles ont pu changer depuis ; les corrections sont bienvenues sous fo
 
 - Linux ou un autre système de type Unix
 - tmux (3.2 ou plus récent) ou GNU screen (testé avec 4.09 et 5.0) ; l'un des deux suffit
+- Facultatif : [herdr-core](https://github.com/herdrdev/herdr-core), essayé avec 0.1.23
 - Go 1.26 ou plus récent pour compiler depuis les sources
 - Pour les autres hôtes : un accès ssh sans demande de mot de passe, par exemple avec une clé dans
   votre agent ssh

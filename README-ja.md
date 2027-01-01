@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f53d0769b6f0da4a4954040b3f41c06686d14c44. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -134,6 +134,21 @@ multiplexer = "tmux"
 
 どちらを使うかはあなた次第です。tmux はより広く使われていて、複数のペインを並べて表示できます。screen ではセッションごとに独立したプロセスなので、1 つがクラッシュしても他を巻き込みません。tmux はすべてを 1 つのサーバーで保持します。
 
+### herdr-core
+
+switchboard は、Herdr アプリの土台となるランタイム [herdr-core](https://github.com/herdrdev/herdr-core) とも連携します。その中のエージェントも同じ一覧に表示され、同じチームに入れます。tmux についての説明がそのまま当てはまりますが、次の点が異なります。
+
+- **エージェントの検出。** herdr-core に状態を報告するエージェントは自動的に表示されます。switchboard がフックや画面から認識できるエージェントも同様です。一覧を見ただけで herdr-core が起動することはありません。
+- **エージェントの起動。** `--in herdr-core`、オーバービューの `up` と `down`、または `multiplexer = "herdr-core"` を使います。herdr-core が動いていなければ起動します。
+- **オーバービューに戻る**には `Ctrl-\` を押します。ゲストは `Ctrl-b d` で抜けます。
+- **名前の変更。** herdr-core はターミナルの名前を変更できないため、名前はラベルに保存します：`herdr-core label t7 switchboard.name=gateway`。
+- **アタッチの有無。** herdr-core からは分からないため、一覧には表示されません。
+- **復元。** switchboard がエージェントを再び起動します。herdr-core がターミナルを残していれば（`--keep`）、同じターミナルで起動します。
+- **共有。** switchboard が herdr-core に対応する前に作成した共有は、もう一度付与するまで herdr-core には適用されません。
+- **内部に壁はありません。** herdr-core 内のどのエージェントも、herdr-core のコマンドで、その中のすべてのターミナルを読み取り、操作できます。チームを設定してもこれは変わりません。
+
+以前のターミナルアプリ herdr 0.9 は独自のターミナルを持っており、switchboard には表示されません。
+
 ### ヒント
 
 - **専用の tmux サーバー。** デフォルト以外のサーバー(`tmux -L`、または独自の `TMUX_TMPDIR`)にいるエージェントは、フックを通じて見つかります。
@@ -175,6 +190,7 @@ herdr に関する記述は、2026 年 12 月時点の herdr.dev のドキュメ
 
 - Linux またはその他の Unix 系システム
 - tmux(3.2 以降)または GNU screen(4.09 と 5.0 でテスト済み)。どちらか一方で十分です
+- 任意：[herdr-core](https://github.com/herdrdev/herdr-core)（0.1.23 で確認）
 - ソースからビルドする場合は Go 1.26 以降
 - 他のホストを使う場合: パスワード入力なしの ssh アクセス(例: ssh エージェントに登録した鍵)
 

@@ -95,7 +95,7 @@ var flagFinders = map[string]finder{
 
 	"answer --text": say("the text that goes with the choice"),
 	"new --env":     environment,
-	"new --in":      fixed("screen\tGNU screen", "tmux\ttmux"),
+	"new --in":      fixed("screen\tGNU screen", "tmux\ttmux", "herdr-core\therdr-core"),
 
 	"notify --status": fixed("working\tthe agent is busy", "waiting\tit needs input or a decision",
 		"idle\tit finished its turn", "exited\tit has ended", "unknown\tnothing is known"),

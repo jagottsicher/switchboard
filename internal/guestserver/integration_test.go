@@ -210,6 +210,11 @@ func newWorldIn(t *testing.T, allow string, inTmux bool) *world {
 		}
 	}()
 	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait(); ptmx.Close() })
+	t.Cleanup(func() {
+		if out := w.term.text(); t.Failed() {
+			t.Logf("the guest saw last: %q", out[max(len(out)-1500, 0):])
+		}
+	})
 	w.term.waitFor("guest anna on itest")
 	return w
 }
