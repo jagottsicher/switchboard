@@ -1218,13 +1218,13 @@
     },
     {
       "path": "internal/screen/screen.go",
-      "size": 11332,
-      "sha256": "4a5524593cc74f2cc4f27331bfa21601be405817cf506096c4fdfaca5e58e881"
+      "size": 12148,
+      "sha256": "dd458a7feff1bc617b7461ac6353df203b5882f139bc711443b0bd185fd8cec4"
     },
     {
       "path": "internal/screen/screen_test.go",
-      "size": 8316,
-      "sha256": "73c6a2f3cc5f84c139c1f6c8ff3653539ae066274a0dc3ea870424b04203e7a2"
+      "size": 9424,
+      "sha256": "78a0e1dbddd91c6d2f50c37b267cb444dadeae1b1d7e63349d0333afcd6a3a2c"
     },
     {
       "path": "internal/screen/session.go",
@@ -19350,49 +19350,49 @@
       "file": "internal/screen/screen.go",
       "name": "State",
       "kind": "type",
-      "line": 25
+      "line": 26
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "StateAttached",
       "kind": "const",
-      "line": 29
+      "line": 30
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "StateDetached",
       "kind": "const",
-      "line": 30
+      "line": 31
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "StateDead",
       "kind": "const",
-      "line": 31
+      "line": 32
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "StateUnknown",
       "kind": "const",
-      "line": 32
+      "line": 33
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "Session",
       "kind": "type",
-      "line": 36
+      "line": 37
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "Reported",
       "kind": "type",
-      "line": 64
+      "line": 65
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -19400,119 +19400,126 @@
       "name": "Place",
       "kind": "method",
       "receiver": "Session",
-      "line": 73
+      "line": 74
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "ErrNotInstalled",
       "kind": "var",
-      "line": 85
+      "line": 86
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "screenTimeout",
       "kind": "var",
-      "line": 90
+      "line": 91
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "versionNumber",
       "kind": "var",
-      "line": 92
+      "line": 93
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "Usable",
       "kind": "function",
-      "line": 96
+      "line": 97
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "ErrNoAnswer",
       "kind": "var",
-      "line": 111
+      "line": 112
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "execScreen",
       "kind": "var",
-      "line": 115
+      "line": 120
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/screen.go",
+      "name": "execOnce",
+      "kind": "function",
+      "line": 134
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "run",
       "kind": "function",
-      "line": 140
+      "line": 159
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "List",
       "kind": "function",
-      "line": 161
+      "line": 180
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "parseList",
       "kind": "function",
-      "line": 185
+      "line": 204
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "ParseList",
       "kind": "function",
-      "line": 204
+      "line": 223
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "isForeignEntry",
       "kind": "function",
-      "line": 209
+      "line": 228
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "withoutQuerySockets",
       "kind": "function",
-      "line": 222
+      "line": 241
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "isQuerySocket",
       "kind": "function",
-      "line": 238
+      "line": 257
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "parseLine",
       "kind": "function",
-      "line": 251
+      "line": 270
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "Resolve",
       "kind": "function",
-      "line": 287
+      "line": 306
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen.go",
       "name": "Find",
       "kind": "function",
-      "line": 322
+      "line": 341
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -19587,16 +19594,23 @@
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen_test.go",
+      "name": "TestLostQueryIsAskedAgain",
+      "kind": "function",
+      "line": 183
+    },
+    {
+      "package": "github.com/jagottsicher/switchboard/internal/screen",
+      "file": "internal/screen/screen_test.go",
       "name": "TestScreenThatDoesNotAnswer",
       "kind": "function",
-      "line": 182
+      "line": 208
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
       "file": "internal/screen/screen_test.go",
       "name": "TestWaitForFileWaitsForTheWholeHardcopy",
       "kind": "function",
-      "line": 212
+      "line": 238
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/screen",
@@ -29732,5 +29746,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "1183f706f8eda6ed7821137c0289382bae4c5442c0880fcf0d724afc8a4c1bd3"
+  "merkle_root": "4424919ed52585466b3f4da8547730b7f4ee6d09f7a78d8102bff95ed03fac53"
 }
