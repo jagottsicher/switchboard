@@ -22,6 +22,9 @@ func inHerdr(t *testing.T) func(args ...string) string {
 	t.Helper()
 	path := os.Getenv("SB_TEST_HERDR_CORE")
 	if path == "" {
+		if os.Getenv("CI") != "" {
+			t.Fatal("$SB_TEST_HERDR_CORE is not set")
+		}
 		var err error
 		if path, err = exec.LookPath("herdr-core"); err != nil {
 			t.Skip("herdr-core is not installed")
@@ -109,12 +112,25 @@ func TestHerdrAgentByHand(t *testing.T) {
 	}
 	tmux("kill-server")
 
+	// A foreign $STY must not take what an agent here reports while the core does not answer.
+	socket := filepath.Join(os.Getenv("XDG_RUNTIME_DIR"), "herdr-core", "default.sock")
+	hook := func() {
+		cmd := exec.Command(filepath.Join(filepath.Dir(agent), "switchboard"), "hook")
+		cmd.Env = append(os.Environ(), "STY=99999.foreign", "HC_TERMINAL_ID=t1", "HC_TERMINAL_SOCKET="+socket)
+		cmd.Stdin = strings.NewReader(`{"hook_event_name":"SessionStart","session_id":"x"}`)
+		cmd.Run()
+	}
+
 	// A core that crashed is back after some seconds. Until then, its agents have not ended.
 	var status struct {
 		PID int `json:"pid"`
 	}
 	json.Unmarshal([]byte(hc("server", "status")), &status)
 	syscall.Kill(status.PID, syscall.SIGKILL)
+	hook()
+	if f, _ := filepath.Glob(filepath.Join(os.Getenv("XDG_STATE_HOME"), "switchboard", "sessions", "*foreign*")); len(f) != 0 {
+		t.Errorf("reported for another session: %v", f)
+	}
 	if out, _ := sb("list"); !strings.Contains(out, "missing from the list") {
 		t.Errorf("while the core is gone:\n%s", out)
 	}
@@ -206,5 +222,32 @@ func TestHerdrGuestView(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		b, _ := os.ReadFile(log)
 		t.Errorf("the view outlives the agent: %s\n%q", hc("get", "bot"), b[max(len(b)-400, 0):])
+	}
+}
+
+// What switchboard starts first also starts herdr-core. Other terminals must not get the environment of
+// that moment.
+func TestHerdrCoreGetsACleanEnvironment(t *testing.T) {
+	inTmux(t)
+	hc := inHerdr(t)
+	sb, _, _ := restartable(t)
+	t.Setenv("STY", "99999.foreign")
+	t.Setenv("FAKE_MARK", "a secret")
+	got := filepath.Join(t.TempDir(), "env")
+	if out, err := sb("new", "api", "--in", "herdr-core", "--", "sh", "-c", "env > "+got+".own; cat"); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	hc("run", "--", "sh", "-c", "env > "+got)
+	var own []byte
+	waitUntil(t, "the environment", func() bool { own, _ = os.ReadFile(got + ".own"); return strings.HasSuffix(string(own), "\n") })
+	other, err := os.ReadFile(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(own), "FAKE_MARK=a secret") || strings.Contains(string(own), "STY=") || !strings.Contains(string(own), "HC_TERMINAL_ID=t1") {
+		t.Errorf("the session itself: %s", own)
+	}
+	if strings.Contains(string(other), "FAKE_MARK") || strings.Contains(string(other), "STY=") {
+		t.Errorf("another terminal: %s", other)
 	}
 }

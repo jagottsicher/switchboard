@@ -115,7 +115,7 @@ func (h *Host) Access(id string) Access {
 		// It may have ended, and only its chat is left. A share for screen alone says nothing about
 		// what ran elsewhere, so without knowing, all must be shared.
 		least := min(f.Access(h.guest, id, ""), f.Access(h.guest, id, tmux.Backend))
-		if herdr.Installed() {
+		if herdr.InUse() {
 			least = min(least, f.Access(h.guest, id, herdr.Backend))
 		}
 		return least

@@ -34,7 +34,9 @@ jobs:
       - name: install screen and the shells whose completion is tested
         run: sudo apt-get update && sudo apt-get install -y screen tmux zsh fish && screen -v && tmux -V
       - name: download herdr-core for the integration tests
-        run: echo "SB_TEST_HERDR_CORE=$(./scripts/herdr-core.sh "$RUNNER_TEMP/herdr-core")" >> "$GITHUB_ENV"
+        run: |
+          path=$(./scripts/herdr-core.sh "$RUNNER_TEMP/herdr-core")
+          echo "SB_TEST_HERDR_CORE=$path" >> "$GITHUB_ENV"
       - name: integration tests
         run: go test -race -tags integration -count=1 -timeout 20m ./...
 

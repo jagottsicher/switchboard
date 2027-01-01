@@ -70,7 +70,7 @@ func TestMCPInstallCodexKeepsTheRestOfTheFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(config)
-	for _, want := range []string{"# my settings", "[mcp_servers.other]", "[mcp_servers.switchboard]", `command = "/opt/tools/switchboard"`, `env_vars = ["STY", "WINDOW", "TMUX", "TMUX_PANE"]`} {
+	for _, want := range []string{"# my settings", "[mcp_servers.other]", "[mcp_servers.switchboard]", `command = "/opt/tools/switchboard"`, `env_vars = ["STY", "WINDOW", "TMUX", "TMUX_PANE", "HC_TERMINAL_ID", "HC_TERMINAL_SOCKET"]`} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("config lacks %q:\n%s", want, data)
 		}

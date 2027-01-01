@@ -73,7 +73,7 @@ func (l Local) List() (sessions.Listing, error) {
 			}
 		}
 		// Remember what runs, to start it again after a restart.
-		observe(store.Dir(), list.Sessions, list.Incomplete, l.ObserveInBackground)
+		observe(store.Dir(), list.Sessions, list.Missing, l.ObserveInBackground)
 		addGit(store.Dir(), list.Sessions)
 	}
 	return list, err
@@ -90,14 +90,18 @@ var (
 )
 
 // observe records infos for restore, in the background if background is set.
-func observe(dir string, infos []sessions.Info, incomplete, background bool) {
+func observe(dir string, infos []sessions.Info, missing []string, background bool) {
 	record := func(infos []sessions.Info) {
 		in := func(backend string) []sessions.Info {
 			return slices.DeleteFunc(slices.Clone(infos), func(s sessions.Info) bool { return s.Backend != backend })
 		}
 		err := observeSessions(dir, in(""))
-		if !incomplete { // or a tmux that hangs would look like agents that were closed
-			err = errors.Join(err, observeTmux(dir, in(tmux.Backend)), observeHerdr(dir, in(herdr.Backend)))
+		// What does not answer would look like agents that were closed.
+		if !slices.Contains(missing, tmux.Backend) {
+			err = errors.Join(err, observeTmux(dir, in(tmux.Backend)))
+		}
+		if !slices.Contains(missing, herdr.Backend) {
+			err = errors.Join(err, observeHerdr(dir, in(herdr.Backend)))
 		}
 		if err != nil {
 			state.LogError(dir, "restore: "+err.Error())

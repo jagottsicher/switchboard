@@ -298,7 +298,9 @@ func handle(h Host, req request) response {
 		}
 		if req.Op == opStartOptions {
 			var o StartOptions
-			o, err = st.StartOptions()
+			if o, err = st.StartOptions(); !req.Herdr {
+				o = o.withoutHerdr() // an older client would not list what it starts there
+			}
 			resp.StartOptions = &o
 			break
 		}

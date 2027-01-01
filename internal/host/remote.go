@@ -552,7 +552,7 @@ func (r *Remote) StartShell(dir string, size Size) (screen.Session, error) {
 }
 
 func (r *Remote) StartOptions() (StartOptions, error) {
-	resp, err := r.call(request{Op: opStartOptions})
+	resp, err := r.call(request{Op: opStartOptions, Herdr: true})
 	if err != nil {
 		return StartOptions{}, err
 	}

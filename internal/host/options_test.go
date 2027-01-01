@@ -283,3 +283,15 @@ func TestPlaceConfigured(t *testing.T) {
 		}
 	}
 }
+
+// An older client would not list a session in herdr-core, so it is not offered one.
+func TestOptionsWithoutHerdr(t *testing.T) {
+	o := StartOptions{In: InHerdr, Fixed: true, Places: []string{InScreen, InTmux, InHerdr}}
+	if got := o.withoutHerdr(); got.In != InScreen || got.Fixed || len(got.Places) != 2 || len(o.Places) != 3 {
+		t.Errorf("%+v of %+v", got, o)
+	}
+	o.In = InTmux
+	if got := o.withoutHerdr(); got.In != InTmux || !got.Fixed {
+		t.Errorf("%+v", got)
+	}
+}

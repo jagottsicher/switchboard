@@ -125,8 +125,10 @@ type Listing struct {
 	Sessions []Info
 	// Warn is a problem that leaves Sessions valid, such as failing to clean up old state.
 	Warn error
-	// Incomplete tells that sessions may be missing because a tmux server hangs.
+	// Incomplete tells that sessions may be missing because a tmux server hangs or herdr-core does not
+	// answer, and Missing which of them it is.
 	Incomplete bool
+	Missing    []string
 }
 
 // Collect lists the screen sessions together with their stored state, sorted so that sessions
@@ -138,7 +140,7 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		discover()
 	}
 	list, err := listScreens()
-	incomplete := errors.Is(err, mux.ErrIncomplete)
+	incomplete, missing := errors.Is(err, mux.ErrIncomplete), mux.Missing(err)
 	if err != nil && !incomplete {
 		return Listing{}, err
 	}
@@ -191,7 +193,7 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		}
 	}
 	Sort(infos, false)
-	return Listing{Sessions: infos, Warn: warn, Incomplete: incomplete}, nil
+	return Listing{Sessions: infos, Warn: warn, Incomplete: incomplete, Missing: missing}, nil
 }
 
 // startedAgain takes back the end that an agent reported if one runs in its session now. Hooks alone

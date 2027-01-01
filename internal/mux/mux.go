@@ -49,16 +49,34 @@ func names(list []screen.Session, _ error) (names []string) {
 var ErrIncomplete = errors.New("something that runs agents did not answer")
 
 // incomplete is the reason for an ErrIncomplete.
-type incomplete struct{ error }
+type incomplete struct {
+	error
+	backends []string
+}
 
 func (incomplete) Is(target error) bool { return target == ErrIncomplete }
 func (i incomplete) Unwrap() error      { return i.error }
 
-func asIncomplete(errs ...error) error {
-	if err := errors.Join(errs...); err != nil {
-		return incomplete{err}
+// asIncomplete returns an ErrIncomplete if asking tmux or herdr-core failed, and otherwise nil.
+func asIncomplete(inTmux, inHerdr error) error {
+	var missing []string
+	if inTmux != nil {
+		missing = append(missing, tmux.Backend)
 	}
-	return nil
+	if inHerdr != nil {
+		missing = append(missing, herdr.Backend)
+	}
+	if missing == nil {
+		return nil
+	}
+	return incomplete{errors.Join(inTmux, inHerdr), missing}
+}
+
+// Missing returns the backends of which an ErrIncomplete lacks agents.
+func Missing(err error) []string {
+	var i incomplete
+	errors.As(err, &i)
+	return i.backends
 }
 
 // List lists the screen sessions, and the tmux panes and terminals of herdr-core that run agents. That
@@ -113,22 +131,22 @@ func find(id string) (pane, error) {
 	}
 	pid, _, _ := strings.Cut(id, ".")
 	backend, known := panes.Load(pid)
-	var errs []error
+	var terr, herr error
 	if !known || backend == tmux.Backend {
 		p, ok, err := tmux.Find(id)
 		if ok {
 			return p, nil
 		}
-		errs = append(errs, err)
+		terr = err
 	}
 	if !known || backend == herdr.Backend {
 		t, ok, err := herdr.Find(id)
 		if ok {
 			return t, nil
 		}
-		errs = append(errs, err)
+		herr = err
 	}
-	if err := asIncomplete(errs...); err != nil {
+	if err := asIncomplete(terr, herr); err != nil {
 		return nil, err
 	}
 	if known {
@@ -346,10 +364,11 @@ func innermost(getenv func(string) string) (around, bool) {
 		return append(all, around{})[0], len(all) == 1
 	}
 	byPID := map[string]around{}
+	unknown := false
 	for _, a := range all {
-		if pid := a.pid(); pid != "" {
-			byPID[pid] = a
-		}
+		pid := a.pid()
+		unknown = unknown || pid == ""
+		byPID[pid] = a
 	}
 	pid := os.Getppid()
 	for range 64 {
@@ -361,7 +380,8 @@ func innermost(getenv func(string) string) (around, bool) {
 		}
 		pid = parent(pid)
 	}
-	return all[0], true
+	// If one did not answer, it may be that one. What an agent reports must not count for another session.
+	return all[0], !unknown
 }
 
 func own(getenv func(string) string, claim bool) string {

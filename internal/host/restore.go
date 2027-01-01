@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -54,11 +55,18 @@ func (Local) Restorable() ([]restore.Entry, error) {
 	if err != nil {
 		return nil, err
 	}
-	running, err := listSessions()
-	if err != nil {
-		return nil, err
+	running, incomplete := listSessions()
+	missing := mux.Missing(incomplete)
+	if incomplete != nil && len(missing) == 0 {
+		return nil, incomplete
 	}
-	return restore.Pending(dir, running)
+	pending, err := restore.Pending(dir, running)
+	// Where nothing is known about what runs, nothing is started again.
+	pending = slices.DeleteFunc(pending, func(e restore.Entry) bool { return slices.Contains(missing, e.In()) })
+	if len(pending) == 0 && err == nil {
+		err = incomplete
+	}
+	return pending, err
 }
 
 func (Local) Forget(names []string) error {
@@ -161,11 +169,38 @@ func continueIn(e restore.Entry, p restore.Plan) (ok bool, id string, err error)
 		return false, "", nil
 	}
 	s, ok := e.Back(list)
-	if !ok || p.Command == "" {
+	if !ok || p.How != restore.StartAgent {
 		return false, "", nil
 	}
+	if waits, err := shellIdle(s.ID, true, 0); err != nil || !waits {
+		return false, "", nil
+	}
+	// As at a restart: typed out, the command would lose its proxy, and show its variables.
+	r := restore.Relaunch{Session: s.ID, Dir: e.Dir, Command: AgentCommand(p.Command)}
+	if r.Args, err = agentRun(r.Command, e.Path); err != nil {
+		return true, s.ID, err
+	}
+	if err := proxyReady(r.Args); err != nil {
+		return true, s.ID, err
+	}
+	exe, err := executable()
+	if err != nil {
+		return true, s.ID, err
+	}
+	dir, err := storeDir()
+	if err != nil {
+		return true, s.ID, err
+	}
+	path, err := r.Write(dir)
+	if err != nil {
+		return true, s.ID, err
+	}
 	waitForPrompt(s.ID)
-	return true, s.ID, stuffText(s.ID, 0, p.Command, !e.Unquoted)
+	if err := stuffText(s.ID, 0, " "+restore.Join([]string{exe, "relaunch", path}), true); err != nil {
+		os.Remove(path)
+		return true, s.ID, err
+	}
+	return true, s.ID, nil
 }
 
 func isDir(path string) bool {

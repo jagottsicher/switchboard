@@ -126,6 +126,9 @@ func terminals() (out []Terminal, err error) {
 			// Those of other machines have a slash: switchboard asks these machines itself.
 			if t.State == "live" && t.PID > 0 && !strings.Contains(t.Address, "/") {
 				t.Socket = socket
+				if name := t.Labels[label]; name != "" {
+					t.Labels[label] = clean(name) // people set it by hand
+				}
 				out = append(out, t)
 			}
 		}
@@ -524,6 +527,9 @@ func Installed() bool {
 	return err == nil
 }
 
+// InUse reports whether agents may run in herdr-core here.
+func InUse() bool { return Installed() || len(Sockets()) > 0 }
+
 // AttachCmd returns the command that attaches the terminal it runs on to t.
 func (t Terminal) AttachCmd() *exec.Cmd {
 	path, err := program()
@@ -595,7 +601,9 @@ func start() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	cmd := exec.Command(path, "server", "start")
+	// Any other command than "server start" gives the core the environment of a login, and not that of this
+	// process, which every terminal in it would get from then on.
+	cmd := exec.Command(path, "server", "status")
 	cmd.Env = state.ServerEnv()
 	cmd.Dir = "/"
 	cmd.WaitDelay = time.Second

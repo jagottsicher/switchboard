@@ -235,6 +235,18 @@ func extraPath(command string) []string {
 	return out
 }
 
+// withoutHerdr returns o without herdr-core.
+func (o StartOptions) withoutHerdr() StartOptions {
+	o.Places = slices.DeleteFunc(slices.Clone(o.Places), func(p string) bool { return p == InHerdr })
+	if o.In == InHerdr {
+		o.In, o.Fixed = InScreen, false
+		if len(o.Places) > 0 {
+			o.In = o.Places[0]
+		}
+	}
+	return o
+}
+
 // startOptions looks for what this machine can start.
 func startOptions() StartOptions {
 	o := StartOptions{In: startPlace(), Fixed: placeConfigured(), ProxiesCodex: true}
