@@ -1363,8 +1363,8 @@
     },
     {
       "path": "internal/talk/reach.go",
-      "size": 4072,
-      "sha256": "c76803c7f687e7c69eb726dc810d34a5ae55dfa573e66ba3e6ca1224ed1d91dc"
+      "size": 4145,
+      "sha256": "aa7c62a9c73ba560b0e1477f4c7f5a29298e4999fa3e942c231d716d514c1613"
     },
     {
       "path": "internal/talk/reach_test.go",
@@ -1408,8 +1408,8 @@
     },
     {
       "path": "internal/talk/wake.go",
-      "size": 5751,
-      "sha256": "04b38c961355267b067072c4b4c374d5404f63d87b126cc0b299bbf6afddf25b"
+      "size": 5888,
+      "sha256": "b3ac177ec3ef326d1fb4d55bd5627f302ff8bed9e8d5b47dede2474c79848bf1"
     },
     {
       "path": "internal/talkmcp/tools.go",
@@ -21093,7 +21093,7 @@
       "name": "noWaiter",
       "kind": "method",
       "receiver": "*Store",
-      "line": 105
+      "line": 108
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -21101,7 +21101,7 @@
       "name": "LogWaiterEnd",
       "kind": "method",
       "receiver": "*Store",
-      "line": 124
+      "line": 127
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22348,14 +22348,14 @@
       "file": "internal/talk/wake.go",
       "name": "AliveCheck",
       "kind": "var",
-      "line": 83
+      "line": 85
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/wake.go",
       "name": "IdlePoll",
       "kind": "var",
-      "line": 84
+      "line": 86
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22363,7 +22363,7 @@
       "name": "sessionAlive",
       "kind": "method",
       "receiver": "*Store",
-      "line": 88
+      "line": 90
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22371,7 +22371,7 @@
       "name": "wakeWanted",
       "kind": "method",
       "receiver": "*Store",
-      "line": 105
+      "line": 107
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22379,7 +22379,7 @@
       "name": "wakesRemote",
       "kind": "method",
       "receiver": "*Store",
-      "line": 120
+      "line": 122
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22387,7 +22387,7 @@
       "name": "peekNew",
       "kind": "method",
       "receiver": "*Store",
-      "line": 133
+      "line": 135
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22395,7 +22395,7 @@
       "name": "waiterPath",
       "kind": "method",
       "receiver": "*Store",
-      "line": 153
+      "line": 155
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22403,7 +22403,7 @@
       "name": "claimWaiter",
       "kind": "method",
       "receiver": "*Store",
-      "line": 158
+      "line": 160
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22411,7 +22411,7 @@
       "name": "waiter",
       "kind": "method",
       "receiver": "*Store",
-      "line": 167
+      "line": 169
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
@@ -22419,14 +22419,14 @@
       "name": "RemindOnce",
       "kind": "method",
       "receiver": "*Store",
-      "line": 174
+      "line": 176
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talk",
       "file": "internal/talk/wake.go",
       "name": "RemindJSON",
       "kind": "function",
-      "line": 186
+      "line": 188
     },
     {
       "package": "github.com/jagottsicher/switchboard/internal/talkmcp",
@@ -28528,5 +28528,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "b00fe22b7986d6ad9462662f954e2a18d81a865f3731310e69163244fab42c52"
+  "merkle_root": "ca2a7a0a02ffdb72362bac97c06ba2239cb7ad24c6b441464a63bb8ea5902e5b"
 }
