@@ -99,7 +99,11 @@ func TestIntegrationNewRejectsDuplicate(t *testing.T) {
 }
 
 func TestIntegrationNewUsesDirectory(t *testing.T) {
-	dir := t.TempDir()
+	// Through a link, as the user named it: not where that leads.
+	dir := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(t.TempDir(), dir); err != nil {
+		t.Fatal(err)
+	}
 	marker := filepath.Join(dir, "pwd")
 	sessionCounter++
 	s, err := New(fmt.Sprintf("it%d", sessionCounter), dir, []string{"sh", "-c", "pwd > pwd; sleep 60"})

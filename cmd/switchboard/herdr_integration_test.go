@@ -69,7 +69,7 @@ func terminalOf(t *testing.T, hc func(args ...string) string, name string) (out 
 func TestHerdrAgentByHand(t *testing.T) {
 	tmux := inTmux(t)
 	hc := inHerdr(t)
-	sb, agent, log := restartable(t)
+	sb, agent, log := withAgent(t)
 	work := t.TempDir()
 
 	// Looking does not start a core.
@@ -181,7 +181,7 @@ func TestHerdrGuestView(t *testing.T) {
 	if exec.Command("script", "-qec", "true", "/dev/null").Run() != nil {
 		t.Skip("no script command of util-linux")
 	}
-	_, agent, _ := restartable(t)
+	_, agent, _ := withAgent(t)
 	dir := t.TempDir()
 	id := strings.TrimSpace(must(t, "new", "bot", "--in", "herdr-core", "-C", dir, "--", "sh", "-c", "stty -isig; echo hello guest; cat -v > got"))
 	hc("run", "--bg", "--name", "private", "--", "sh", "-c", "echo TOPSECRET; cat")
@@ -230,7 +230,7 @@ func TestHerdrGuestView(t *testing.T) {
 func TestHerdrCoreGetsACleanEnvironment(t *testing.T) {
 	inTmux(t)
 	hc := inHerdr(t)
-	sb, _, _ := restartable(t)
+	sb, _, _ := withAgent(t)
 	t.Setenv("STY", "99999.foreign")
 	t.Setenv("FAKE_MARK", "a secret")
 	got := filepath.Join(t.TempDir(), "env")
