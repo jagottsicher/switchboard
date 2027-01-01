@@ -22,6 +22,13 @@ func restartable(t *testing.T) (sb func(args ...string) (string, error), agent s
 	if _, err := os.Stat("/proc/self/environ"); err != nil {
 		t.Skip("without /proc, only agents started by switchboard can be restarted")
 	}
+	return withAgent(t)
+}
+
+// withAgent builds switchboard and an agent for a test. It returns a function that runs switchboard, the
+// path of the agent, and the log of its starts.
+func withAgent(t *testing.T) (sb func(args ...string) (string, error), agent string, log func() []string) {
+	t.Helper()
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "bin")
 	if built := os.Getenv("SB_TEST_BIN"); built != "" { // on a machine without Go

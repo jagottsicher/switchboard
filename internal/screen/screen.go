@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -119,8 +120,11 @@ var execScreen = func(dir string, args ...string) (stdout, stderr []byte, err er
 	ctx, cancel := context.WithTimeout(context.Background(), screenTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, args...)
-	cmd.Env = state.ServerEnv() // a session outlives the terminal it is started in
 	cmd.Dir = dir
+	cmd.Env = state.ServerEnv() // a session outlives the terminal it is started in
+	if abs, err := filepath.Abs(dir); dir != "" && err == nil {
+		cmd.Env = append(cmd.Env, "PWD="+abs) // exec sets it only for an environment it is not given
+	}
 	cmd.WaitDelay = time.Second
 	var out, errOut bytes.Buffer
 	cmd.Stdout = &out
