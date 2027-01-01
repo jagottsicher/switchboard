@@ -16,7 +16,9 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/detect"
+	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Starting an agent again in its own session: Inspect finds out what runs there and how it was
@@ -98,6 +100,30 @@ func Inspect(id string, inTmux bool, window int) (Running, error) {
 		}
 	}
 	return found[0], nil
+}
+
+// Agents returns the names of the agents that run in the foreground of sessions, by the ID of the
+// session. Sessions without one are left out, and all of them if the processes cannot be read.
+func Agents(infos []sessions.Info) map[string]string {
+	procs, err := listProcs()
+	if err != nil {
+		return nil
+	}
+	out := map[string]string{}
+	for _, i := range infos {
+		for _, w := range windows(procs, i.ID, i.Backend == tmux.Backend) {
+			c, _ := command(procs, w)
+			if c.PID == 0 {
+				continue
+			}
+			if agent, ok := agentBelow(procs, c); ok {
+				words := strings.Fields(agent.Args)
+				out[i.ID] = program(words[agentIndex(words)])
+				break
+			}
+		}
+	}
+	return out
 }
 
 // asksOnExit reports whether w is the shell script that switchboard starts a session with. ps

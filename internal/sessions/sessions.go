@@ -113,6 +113,9 @@ type Options struct {
 	// Self is the session switchboard runs in ($STY), if any. Its screen is not read: it may
 	// show another agent's screen.
 	Self string
+	// Running returns the name of the agent that runs in each of the given sessions now, by ID, and
+	// leaves out those without one. It is asked only for sessions whose agent reported its end.
+	Running func([]Info) map[string]string
 }
 
 // Listing is the result of listing the sessions of a host.
@@ -157,6 +160,9 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		}
 		infos = append(infos, info)
 	}
+	if opts.Running != nil {
+		startedAgain(infos, opts.Running)
+	}
 	var reads []screenRead
 	if opts.Detect {
 		reads = detectAll(infos, opts.Self)
@@ -181,6 +187,39 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 	}
 	Sort(infos, false)
 	return Listing{Sessions: infos, Warn: warn, Incomplete: incomplete}, nil
+}
+
+// startedAgain takes back the end that an agent reported if one runs in its session now. Hooks alone
+// do not tell: Codex reports its start only with the first prompt, and an agent without hooks never.
+// This changes infos only, not the stored records, so that the end counts again once the new agent is
+// gone, which may go unreported as well.
+func startedAgain(infos []Info, running func([]Info) map[string]string) {
+	var ended []Info
+	for _, i := range infos {
+		// An agent reports its end shortly before it is gone.
+		if i.State != screen.StateDead && i.Agent != nil && i.Agent.Status == state.StatusExited && now().Sub(i.Agent.UpdatedAt) > hookGrace {
+			ended = append(ended, i)
+		}
+	}
+	if len(ended) == 0 {
+		return
+	}
+	programs := running(ended)
+	for i := range infos {
+		program, ok := programs[infos[i].ID]
+		if !ok {
+			continue
+		}
+		rec := *infos[i].Agent
+		// The screen tells the status. What the last agent said about itself no longer holds, above all
+		// its conversation: messages for it would reach nobody.
+		rec.Agent, rec.Status, rec.StatusSince = true, state.StatusUnknown, time.Time{}
+		rec.Event, rec.Message, rec.MessageAt, rec.AgentSession = "", "", time.Time{}, ""
+		if !strings.HasPrefix(rec.Account, program+":") {
+			rec.Account, rec.Limits, rec.LimitsAt = "", nil, time.Time{}
+		}
+		infos[i].Agent = &rec
+	}
 }
 
 // screenRead is what reading one session's screen found: the agent detection, if any, and the
@@ -286,7 +325,8 @@ func recordUsed(store *state.Store, infos []Info, self string, listed time.Time)
 }
 
 // resolve sets Status, Message and Detected of info from the stored record and what the screen
-// shows. A dead session is exited, and so is an agent that reported its end. A recent hook
+// shows. A dead session is exited, and so is an agent that reported its end, unless one was
+// started again since (see startedAgain). A recent hook
 // event wins, because the screen lags behind it. Otherwise a recognized screen wins, which
 // covers changes that send no hook event, such as an interrupt with Esc or a denied permission.
 // Without either, the record decides.
