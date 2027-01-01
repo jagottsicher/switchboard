@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob af481556206d31cdf9b51af52b6573146571e143. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ad1d62b270bfbc6fa9bfa6e829a8e15210157a78. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -1989,6 +1989,10 @@ Variablen mit ihren Zeilen. `go run ./cmd/gen-context-index` erzeugt ihn neu; er
 Dateien, die git kennt, und derselbe Workflow schlägt fehl, wenn der committete Index veraltet ist.
 
 ## Roadmap
+
+![Eine alte grüne Leitwarte verwandelt sich in eine moderne mit Bildschirmen voller Agenten](docs/images/then-and-now.webp)
+
+Der Raum ist derselbe. Nur die Anrufer sind neu. *Damals: ein Kraftwerk, fotografiert von bergadder auf Pixabay. Heute: ein gerendertes Bild, kein Screenshot.*
 
 Nicht alle leben im Terminal, und niemand sollte es müssen. Wir wollen, dass die Kollegin, die nur die
 Desktop-App kennt, im selben Team ist wie deine Agenten in tmux.

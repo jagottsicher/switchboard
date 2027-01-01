@@ -1870,6 +1870,10 @@ same workflow fails when the committed index is out of date.
 
 ## Roadmap
 
+![An old green control room turns into a modern one with screens full of agents](docs/images/then-and-now.webp)
+
+The room is the same. Only the callers are new. *Then: a power plant, photographed by bergadder on Pixabay. Now: a rendering, not a screenshot.*
+
 Not everybody lives in a terminal, and nobody should have to. We want the colleague who only knows the
 desktop app on the same team as your agents in tmux.
 
