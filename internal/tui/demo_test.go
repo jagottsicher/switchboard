@@ -39,6 +39,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
 	"github.com/jagottsicher/switchboard/internal/talk"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // The still pictures in the README are this many characters wide and high; the animation is
@@ -192,6 +193,16 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 			"ranker", "exp/listwise", 12, 0, 0, 1, 0, "train.py"),
 	}
 
+	// Some of the agents run in tmux.
+	for _, list := range w.infos {
+		for i := range list {
+			if at, ok := map[string]string{"52310.payment-gateway": "work:1.0", "52977.k8s-operator": "work:2.0", "53311.web-frontend": "work:2.1",
+				"8812.inventory-svc": "main:0.0", "3301.ranker-train": "ml:3.0"}[list[i].ID]; ok {
+				list[i].Backend, list[i].Where = tmux.Backend, at
+			}
+		}
+	}
+
 	turn := func(start time.Time, steps ...any) []state.Event {
 		evs := []state.Event{{Time: start, Event: "UserPromptSubmit", Status: "working"}}
 		at := start
@@ -340,6 +351,7 @@ func demoSetup(t *testing.T, cols, rows int) *demoWorld {
 	}
 	f.start = func(h, dir, command string, _ host.Size) (screen.Session, error) {
 		s := mk("", "53120.invoice-service-agent", state.StatusIdle, "/src/invoice-service", 0)
+		s.Backend, s.Where = tmux.Backend, "invoice-service-agent:0.0"
 		w.set(s)
 		w.screens["53120.invoice-service-agent"] = newAgent(cols, rows, "")
 		return s.Session, nil
@@ -359,14 +371,14 @@ func demoModel(t *testing.T, cols, rows int) Model {
 		{Name: "resume", Command: "agent --resume"},
 		{Name: "new proxied", Command: "agent", Env: map[string]string{"AGENT_BASE_URL": "http://127.0.0.1:8787"}},
 	}
-	// Both are installed everywhere; the sessions of the demo run in screen. Nothing is remembered.
+	// Both are installed everywhere. Nothing is remembered.
 	origPlaces, origSave := startPlaces, saveStartPlace
 	t.Cleanup(func() { startPlaces, saveStartPlace = origPlaces, origSave })
 	startPlaces = func() map[string]string { return nil }
 	saveStartPlace = func(string, string) {}
 	m.start.options = map[string]host.StartOptions{}
 	for _, h := range []string{"", "agents", "gpu"} {
-		m.start.options[h] = host.StartOptions{In: host.InScreen, Fixed: true, Places: []string{host.InTmux, host.InScreen}}
+		m.start.options[h] = host.StartOptions{In: host.InScreen, Places: []string{host.InTmux, host.InScreen}}
 	}
 	demoChat(t, &m)
 	settleDemo(t, &m, m.onlineCmd()) // the teams, which the list is sorted by

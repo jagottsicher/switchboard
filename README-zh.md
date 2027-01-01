@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob fb22766598eaeb1dead9270e64579e5104555268. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob f53d0769b6f0da4a4954040b3f41c06686d14c44. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,18 +11,19 @@
 
 ## *Here we go!*
 
-一个为运行在 GNU screen 和 tmux 中的编程智能体打造的控制室。
+一个控制室，掌管你所有机器上 tmux 和 GNU screen 中的编程智能体。
 
-如果你同时运行多个编程智能体，每个都在自己的 `screen` 会话里，那么为了弄清某个智能体是还在工作还是在等你输入，通常不得不从一个会话 detach，再 attach 到下一个。switchboard 则给你一个统一的总览。它列出你的会话及其中智能体的状态，无需 attach 就能显示它们屏幕上的内容。它可以向会话中输入文字、回答它们的对话框，并在你需要完整交互时用
-`screen -x` attach 上去。
+如果你同时运行多个编程智能体，每个都在自己的 tmux 窗格或 screen 会话中，通常就得在它们之间来回切换，只为弄清某个智能体是还在工作，还是在等待你的输入。switchboard 则给你一个总览。它列出你的智能体及其状态，无需 attach 就能显示它们屏幕上的内容。它可以向它们输入文字、回答它们的对话框，并在你需要完整交互时一键 attach。
+
+它把通常分散的东西汇集在一起：tmux 和 screen 中的智能体、Claude Code 和 Codex、你的笔记本和服务器。它们都在同一个列表中，可以同属一个团队，互相发消息、互相唤醒。你的智能体留在原处；什么都不必搬进新的终端。
 
 ![一间历史悠久的发电厂控制室，配有弧形的配电控制台](docs/images/bergadder-power-plant-344231_1920.jpg)
 
-switchboard 构建在 GNU screen 和 tmux 之上。它本身不是终端复用器，不需要守护进程，并且可以直接使用你已有的 screen 会话。如果你愿意，它还能让其他人进来：访客通过 switchboard 自带的一个小型 SSH 服务器访问你与他们共享的会话。
+switchboard 构建在 tmux 和 GNU screen 之上。它本身不是终端复用器，不需要守护进程，并且可以直接使用你已有的会话。如果你愿意，它还能让其他人进来：访客通过 switchboard 自带的一个小型 SSH 服务器访问你与他们共享的会话。
 
 ![switchboard 概览：会话及其智能体的状态，以及所选会话的彩色屏幕](docs/images/overview.svg)
 
-列表显示所有会话：等待你的智能体排在最前，其次是正在工作或空闲的智能体，普通的 screen 会话排在最后。带有 `agents:` 前缀的会话运行在另一台机器上，标题中的 `guests: anna (payment-gateway)` 表示有一位访客已连接，正在查看该会话。列表下方，switchboard 会带颜色地显示所选会话的屏幕。它的标题行以条形图显示该智能体账户的用量限额（`5h ████▏ 84%`：每个方块代表 20 %；从 80 % 起为橙色，从 90 % 起为红色），并且当屏幕内容超出可显示范围时，提示可以用 `pgup` 向回滚动。
+列表显示你的智能体，无论它们运行在 tmux 还是 screen 中：等待你的智能体排在最前，其次是正在工作或空闲的智能体，普通的 screen 会话排在最后。带有 `agents:` 前缀的会话运行在另一台机器上，标题中的 `guests: anna (payment-gateway)` 表示有一位访客已连接，正在查看该会话。列表下方，switchboard 会带颜色地显示所选会话的屏幕。它的标题行以条形图显示该智能体账户的用量限额（`5h ████▏ 84%`：每个方块代表 20 %；从 80 % 起为橙色，从 90 % 起为红色），并且当屏幕内容超出可显示范围时，提示可以用 `pgup` 向回滚动。
 
 ### 动态演示
 
@@ -39,7 +40,7 @@ switchboard 构建在 GNU screen 和 tmux 之上。它本身不是终端复用�
 ## 目录
 
 - [你能做什么](#你能做什么)
-- [使用 screen 工作](#使用-screen-工作)
+- [使用 tmux 和 screen](#使用-tmux-和-screen)
 - [switchboard 与 herdr](#switchboard-与-herdr)
 - [系统要求](#系统要求)
 - [安装](#安装)
@@ -61,7 +62,7 @@ switchboard 构建在 GNU screen 和 tmux 之上。它本身不是终端复用�
 
 ## 你能做什么
 
-- **一眼看清所有会话。** 总览列出所有 screen 会话，并把运行着智能体的会话标记为 `waiting`、`working` 或 `idle`。等待你的智能体排在最前，`tab` 可以在它们之间逐个跳转。
+- **一眼看清所有智能体。** 总览列出你 tmux 窗格中的智能体和所有 screen 会话，并把智能体标记为 `waiting`、`working` 或 `idle`。等待你的排在最前，`tab` 可以在它们之间逐个跳转。
 - **不 attach 也能查看。** 所选会话的屏幕会实时显示在列表下方。`peek` 在命令行上做同样的事。
 - **了解你离开期间发生了什么。** `h` 显示智能体的历史：它何时在工作、何时在等待、何时空闲，各持续了多久，用了哪些工具，以及问了什么。
 - **向会话中输入。** 无需 attach，即可发送一行文字，或者只发送 Enter。把本地文件拖放或粘贴到远程会话上，或者在发送的那一行里写出它的路径，switchboard 会先把它上传过去。
@@ -69,11 +70,11 @@ switchboard 构建在 GNU screen 和 tmux 之上。它本身不是终端复用�
 - **留意 git。** 一列显示每个会话所在目录的分支、它领先或落后上游多少，以及有哪些改动。当两个智能体在同一仓库的不同克隆中（无论在本机还是其他主机上）修改了同一个文件时，两者都会被标红，提醒你在它们的工作于合并中相遇之前处理。
 - **接收提醒。** 当智能体开始等待你或结束了它的一轮工作时，switchboard 可以通过 ntfy 发送推送消息、显示桌面通知、运行你自己的命令，或在总览中响铃。
 - **回答对话框。** 当智能体请求权限或给出选项时，直接在总览中选择一个。switchboard 会让你确认选项的标签，如果对话框在此期间发生了变化，则什么也不发送。你还可以附加一段文字，告诉智能体应该改做什么，或者用自己的话回答问题。
-- **需要时再 attach。** `enter` 用 `screen -x` attach；`Ctrl-a d` 带你回到总览。
+- **需要时再 attach。** `enter` attach 到窗格或会话；tmux 中的 `Ctrl-b d` 和 screen 中的 `Ctrl-a d` 带你回到总览。
 - **启动智能体。** 在总览中按 `n`，会在你输入的目录中、在任意主机上的一个新的 detached 会话里启动智能体；
   `N` 则在那里启动一个普通 shell；`tab` 可补全目录；随后从配置档中选择智能体的命令（含参数和环境变量），或直接编辑。新会话以目录和其中运行的程序命名，并采用你终端的尺寸。
   `switchboard new` 在命令行上启动智能体。
-- **重启后接着干。** screen 会话无法在机器重启后存活。switchboard 会记住其中运行过什么，并用一个按键重新启动它们：每个会话都在原来的目录中、以原来的名称启动，智能体恢复它们的对话，其他命令则被输入到一个新的 shell 中。这同样适用于不是用 switchboard 启动的会话以及其他主机上的会话。
+- **重启后接着干。** 会话无法在机器重启后存活。switchboard 会记住你的 screen 会话中运行过什么、tmux 中运行过哪些智能体，并用一个按键重新启动它们：每个会话都在原来的目录中、以原来的名称启动，智能体恢复它们的对话，其他命令则被输入到一个新的 shell 中。这同样适用于不是用 switchboard 启动的会话以及其他主机上的会话。
 - **监控多台机器。** 你通过 ssh 可达的其他主机上的会话会出现在同一个总览中，用法完全一样。
   `switchboard host install` 一步即可完成一台主机的设置。
 - **让智能体协同工作。** 同一团队中的智能体能看到彼此、交换消息和文件，并相互等待；当有发给空闲智能体的消息到达时，它会被唤醒，跨机器也是如此，此时一把只为中继服务的密钥就足够了。限额、日志和暂停功能让这一切处于可控之中。每个团队都有自己的颜色，在会话列表中显示为成员旁边的一条轨迹，在 `switchboard team` 中显示为名字后面的背景色；同一团队的成员在列表中会排在一起。[团队的长期指令](#团队指令)会在每个新建或恢复的会话中送达每位成员。
@@ -82,85 +83,103 @@ switchboard 构建在 GNU screen 和 tmux 之上。它本身不是终端复用�
 - **用 Tab 补全。** 命令、会话、团队、访客、主机，甚至已打开对话框的选项，都可以在 bash、zsh 和 fish 中补全，参见 [Tab 补全](#tab-补全)。
 - **支持多种智能体。** Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 通过 hooks 报告状态，aider 通过其通知命令报告，任何脚本或其他智能体则可使用 `switchboard notify`。
 
-## 使用 screen 工作
+## 使用 tmux 和 screen
 
-switchboard 假定了一种工作方式，遵循它时效果最好：
+switchboard 既支持 tmux，也支持 GNU screen，并且可以混用。无需任何设置：装了什么就用什么，二者有其一即可。它假定一种工作方式，遵循这种方式时最为合适：
 
-1. **每个 screen 会话一个智能体。** 每个智能体运行在自己的会话中，通常每个项目或 Git 克隆一个。以项目名命名会话，因为你是通过名称来指定会话的：
-
-   ```sh
-   cd ~/src/api
-   screen -S api            # start the session, then start the agent in it
-   ```
-
-   或者一步完成，并让该会话从一开始就被标记为智能体：
+1. **每个窗格或会话一个智能体。** 给每个智能体单独的 tmux 窗口或 screen 会话，通常每个项目或 Git 克隆一个。用项目名来命名，因为你是按名称来指定智能体的：
 
    ```sh
-   switchboard new api -C ~/src/api -- your-agent --resume
+   tmux new -s api -n api -c ~/src/api      # tmux: the name of the window counts
+   screen -S api                            # screen: the name of the session counts
    ```
 
-2. **只 detach，不退出。** 用 `Ctrl-a d` 离开会话。智能体会继续运行，即使你的 ssh 连接断开也一样，你可以随时回来。
-3. **在运行智能体的机器上工作。** 用 `ssh -t host` 登录，然后在那里启动 `switchboard`（或 `swb`）。如果想让总览本身在断线后继续运行，就把它放在一个单独的 screen 会话里启动。
-4. **只有真正需要干活时才 attach。** 用总览查看谁需要你、回答简单的对话框、发送简短的回复。想和某个智能体深入交流时用 `enter` attach，再用 `Ctrl-a d` detach 回到总览。
+   然后在其中启动智能体。也可以一步完成，会话从一开始就被标记为智能体：
 
-### screen 与 tmux
+   ```sh
+   switchboard new api --in tmux -C ~/src/api -- your-agent --resume
+   switchboard new api --in screen -C ~/src/api -- your-agent --resume
+   ```
 
-switchboard 可以与 GNU screen 和 tmux 配合使用，也可以混用：两者中的智能体出现在同一个列表里，可以加入同一个团队，互相发消息并唤醒对方。无需任何设置，安装了什么就用什么。
+2. **detach，绝不退出。** 在 tmux 中用 `Ctrl-b d`，在 screen 中用 `Ctrl-a d` 离开。即使 ssh 连接断开，智能体也会继续运行，你可以随时回来。
+3. **在运行智能体的机器上工作。** 用 `ssh -t host` 登录，在那里启动 `switchboard`（或 `swb`）。要让总览本身在断线后继续运行，就在单独的 tmux 窗口或 screen 会话中启动它。
+4. **只在真正干活时才 attach。** 用总览查看谁需要你，回答简单的对话框，发送简短的回复。想和智能体长谈时用 `enter` attach，detach 后回到总览。
 
-screen 的会话与 tmux 的窗格地位相同：
+### 有何不同
 
-- **列出的内容。** 所有 screen 会话，以及运行着智能体的 tmux 窗格。其他窗格中的 shell 和编辑器不会列出。窗格通过智能体的 hooks 或其屏幕内容识别，即使智能体是你自己启动的也一样。智能体结束后，窗格会以 `exited` 状态留在列表中，直到关闭。
-- **名称。** 窗格使用你给窗口起的名称，否则使用其目录名。重命名窗口即可重命名智能体；与 screen 一样，团队会随之更新。同一窗口中有多个智能体时，第二个名为 `NAME-2`。
-- **Attach。** `enter` 显示该窗格，`Ctrl-b d` 返回。其他人查看同一 tmux 会话的另一个窗口时不受影响；在同一个窗口中，所有人共享窗口大小和活动窗格。如果总览本身就运行在该 tmux 中，则会切换到该窗格，tmux 会显示返回所用的按键。
-- **输入。** 窗格处于复制模式时文字会丢失，`synchronize-panes` 开启时文字会到达窗口的每个窗格，因此 switchboard 在这些情况下拒绝输入。
-- **新会话** 由 `n` 和 `N` 启动时默认在 tmux 中，之后则沿用该主机上次所用的那个，也可以用 `up` 和 `down` 选择另一个。`switchboard new` 使用它自身所在的那个，否则使用 screen；没有安装 screen，或 screen 像 macOS 自带的那样过旧时，使用 tmux。把 `[start]` 下的 `multiplexer` 设为 `"tmux"` 或 `"screen"` 可始终以它为默认，或用 `switchboard new --in tmux` 仅使用一次。
+| | tmux | GNU screen |
+|---|---|---|
+| 列出的内容 | 每个运行着智能体的窗格；其他窗格中的 shell 和编辑器不列出 | 每个会话，包括普通 shell |
+| 名称 | 如果你给窗口起了名，就用窗口名，否则用其目录名；同一窗口中的第二个智能体叫 `NAME-2`；移到其他窗格旁边的窗格保留其名称 | 会话的名称 |
+| 重命名（团队会跟随） | `tmux rename-window -t api gateway` | `screen -S api -X sessionname gateway` |
+| `enter` | 在单独的视图中显示该窗格 | `screen -x` |
+| 回到总览 | `Ctrl-b d`；如果总览运行在同一个 tmux 中，则按 attach 时 tmux 显示的键 | `Ctrl-a d`；如果总览运行在 screen 中，则按 `Ctrl-a a d` |
+| 同时 attach 的其他人 | 保留自己的窗口及其大小，除非他们看的是同一个窗口 | 变为你的终端大小 |
+| 可回滚的行数 | 2000，或由 `history-limit` 决定 | 由 switchboard 启动时为 1000，否则为 100，或由 `defscrollback` 决定 |
+| 鼠标 | tmux 有自己的开关：`set -g mouse on` 或 `off` | 总览中的 `M` |
+| 智能体结束后 | 你手动启动的窗格会以 `exited` 保留在列表中，直到它关闭 | 会话保留到其 shell 结束 |
+| [重启后恢复](#重启后恢复) | 智能体，各自回到原来的 tmux 会话 | 每个会话，包括普通 shell |
+| [与访客共享](#访客) | 仅智能体所在的窗格；0.25.0 之前的共享只涵盖 screen，直到你重新共享 | 整个会话 |
+| 所需版本 | 3.2 或更新；3.0 也可用，但所有人都会得到最小终端的大小 | 4.09 或更新 |
 
-新的智能体用哪一个由你决定。使用 screen 时，每个会话都是独立的进程，一个崩溃不会牵连其他；tmux 把所有会话放在一个服务器中，更为普及，并能并排显示多个窗格。
+除此之外，两者完全相同：状态、实时屏幕、历史、输入、回答对话框、消息、唤醒、团队、用量限额、通知、其他主机，以及就地重启智能体。
 
-建议使用 tmux 3.2 或更新版本；3.0 也能用，但所有人的画面都会变成最小终端的大小。列表会显示智能体在 tmux 中的位置，例如 `tmux work:2.1`，移动窗格后也会随之更新；它的名称和团队保持不变。当 tmux 服务器自行结束或随机器一起关闭时，其中的智能体可以像 screen 会话一样[恢复](#重启后恢复)，各自回到原来的 tmux 会话。attach 到 tmux 中智能体的访客只能看到该窗格，看不到你的其他窗口；0.25.0 之前创建的共享在重新共享之前只适用于 screen。tmux 有自己的鼠标开关 `set -g mouse on` 或 `off`，因此 `M` 键只用于 screen。在 tmux 中启动的 switchboard 也会在 tmux 中启动新的智能体。
+列表会显示智能体在 tmux 中的位置，例如 `tmux work:2.1`，并在你移动其窗格时跟随它。当 tmux 服务器自行结束或随机器一起结束时，其智能体可以恢复，各自回到原来的 tmux 会话。attach 到 tmux 中某个智能体的访客只能看到它的窗格，绝不会看到你的其他窗口。
 
-如果你使用非默认的 tmux 服务器（`tmux -L`），会通过 hooks 找到其中的智能体。如果你在 0.23.0 之前的版本执行过 `switchboard mcp install`，请再执行一次；它现在还会传递 `TMUX` 和 `TMUX_PANE`。
+### 新智能体在哪里启动
+
+总览中的 `n` 和 `N` 最初使用 tmux，之后使用你在该主机上次使用的那个；用 `up` 和 `down` 选择另一个。`switchboard new` 使用它自身所在的那个，否则使用 screen；没有安装 screen，或 screen 像 macOS 自带的那样过旧时，使用 tmux；`--in tmux` 和 `--in screen` 只对一次调用有效。要始终以同一个为默认，请在 `~/.config/switchboard/config.toml` 中设置：
+
+```toml
+[start]
+multiplexer = "tmux"
+```
+
+用哪一个由你决定。tmux 更常见，并能并排显示多个窗格。使用 screen 时，每个会话都是独立的进程，因此一个崩溃不会连累其他会话；tmux 则把所有会话放在一个服务器中。
 
 ### 提示
 
-- **窗口。** 一个会话可以有多个窗口。通过 hooks 报告的智能体也会报告自己所在的窗口，switchboard 会读取并向该窗口输入。没有 hooks 时它使用窗口 0，因此请在第一个窗口中启动智能体，或者在 `peek`、`type` 和 `answer` 中使用 `-w`。
-- **嵌套 screen。** 如果 switchboard 运行在 screen 内部，它自己的会话会被标记为 `(here)`，且不能被 attach。从它里面 attach 出去的会话中，要用 `Ctrl-a a d` 返回，因为第一个 `Ctrl-a` 会被外层 screen 接收。
-- **回滚缓冲区。** 总览中的 `PgUp` 和 `peek -n 0` 会显示会话的回滚内容。screen 默认只保留 100 行；
-  `switchboard new` 会为它启动的会话把这个值提高到 1000。对于以其他方式启动的会话，或需要超过 1000 行时，请在 `~/.screenrc` 中设置 `defscrollback`，例如 `defscrollback 10000`；它对修改之后打开的窗口生效。
-- **多个查看者。** 你可以同时从多个终端 attach 到同一个会话，无论是通过 switchboard 还是直接用 `screen -x`。所有人都在向同一个智能体输入。
-- **终端的宽度。** 通过 switchboard attach 时，窗口会调整为你的终端尺寸，即使别处还有更宽或更窄的终端处于 attach 状态；而直接用 `screen -x` 在这种情况下会保留原来的尺寸。另一个终端会保持 attach 并显示新的尺寸；在那里按 `Ctrl-a F` 可以让窗口重新适应它。
+- **单独的 tmux 服务器。** 不在默认服务器上的智能体（`tmux -L`，或单独的 `TMUX_TMPDIR`）通过其 hooks 被找到。
+- **重新拉起的智能体。** 对 switchboard 来说，`tmux respawn-pane` 会开始一个新会话：旧会话中未读的消息会丢失。`switchboard restart` 则会保留它们。
+- **复制模式与同步窗格。** 在复制模式下的 tmux 窗格中文字会丢失，而 `synchronize-panes` 开启时文字会到达窗口的每个窗格，因此 switchboard 在这些情况下拒绝输入。
+- **screen 的窗口。** 一个 screen 会话可以有多个窗口。通过 hooks 报告的智能体也会报告自己的窗口，switchboard 就读取该窗口并向其输入。没有 hooks 时它使用窗口 0，因此请在第一个窗口中启动智能体，或在 `peek`、`type` 和 `answer` 中使用 `-w`。在 tmux 中，每个智能体都有自己的条目，无需选择。
+- **在 tmux 或 screen 中运行总览。** 在 screen 中，它自己的会话标有 `(here)`，无法 attach。在 tmux 中，`enter` 会切换到该窗格，而不是把一个 tmux 嵌套在另一个里。
+- **回滚。** 总览中的 `PgUp` 和 `peek -n 0` 可以显示回滚内容。要保留更多行，在 `~/.tmux.conf` 中设置 `set -g history-limit 10000`，或在 `~/.screenrc` 中设置 `defscrollback 10000`；两者都对更改之后打开的窗口生效。
+- **多人查看。** 你可以从多个终端同时 attach 到同一个智能体。所有人都向同一个智能体输入。
+- **终端的宽度。** 在 tmux 中，查看同一窗口的人共享其大小。在 screen 中，通过 switchboard attach 会让窗口适应你的终端，即使别处还 attach 着更宽或更窄的终端也是如此；直接使用 `screen -x` 则会保留旧的大小。另一个终端保持 attach 并显示新的大小；在那里按 `Ctrl-a F` 可让窗口重新适应它。
+- **从 0.23.0 之前的版本更新后**，请再运行一次 `switchboard mcp install`：它现在还会传递 `TMUX` 和 `TMUX_PANE`，让 tmux 中的智能体也能使用这些工具。
 
 ## switchboard 与 herdr
 
 [herdr](https://herdr.dev) 是另一个用于在终端中运行大量编程智能体的开源工具。两者都能让你一眼看出哪个智能体在工作、哪个已完成、哪个在等你，也都能通过 ssh 访问其他机器。它们建立在不同的基础之上：
 
 - **herdr 本身就是一个终端复用器**，围绕智能体重新构建。智能体运行在它的 pane、tab 和 workspace 中，一个后台服务器在你 detach 时让它们继续运行，你还可以把多个智能体实时并排查看。
-- **switchboard 是构建在 GNU screen 和 tmux 之上的控制室。** 智能体运行在普通的 screen 会话中，包括你手动启动的会话，即使没有 switchboard 也会继续运行，因为 switchboard 不运行任何守护进程。你一次查看一个屏幕，真正干活时用 `screen -x` attach。
+- **switchboard 是构建在 tmux 和 GNU screen 之上的控制室。** 智能体运行在普通的窗格和会话中，包括你手动启动的，即使没有 switchboard 也会继续运行，因为 switchboard 不运行任何守护进程。你一次查看一个屏幕，真正干活时attach。
 
 | | herdr（终端应用） | switchboard |
 |---|---|---|
-| 智能体运行在 | herdr 自有服务器的 pane 中 | GNU screen 会话和 tmux 窗格中，包括已有的 |
-| 工具不在时 | herdr 服务器保留它们；服务器完全重启后，布局会恢复，进程不会 | screen 保留它们；switchboard 没有可丢失的服务器 |
+| 智能体运行在 | herdr 自有服务器的 pane 中 | 你的 tmux 窗格和 GNU screen 会话中，包括已有的，混在一个列表里 |
+| 工具不在时 | herdr 服务器保留它们；服务器完全重启后，布局会恢复，进程不会 | tmux 或 screen 保留它们；switchboard 没有可丢失的服务器 |
 | 同时运行多个智能体 | 平铺的 pane，实时并排显示 | 带状态的列表，外加所选智能体的实时屏幕 |
-| 状态 | 根据智能体的进程和其屏幕底部，借助针对 20 多种智能体的检测规则；部分智能体会自行报告状态 | Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 的 hooks，aider 的通知命令，其他一切则用 `switchboard notify`；对 Claude Code 还可读取屏幕作为后备 |
+| 状态 | 根据智能体的进程和其屏幕底部，借助针对 20 多种智能体的检测规则；部分智能体会自行报告状态 | Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 的 hooks，aider 的通知命令，其他一切则用 `switchboard notify`；对 Claude Code 和 Codex 还可读取屏幕作为后备 |
 | 对话框 | 在 pane 中输入，或通过 socket API 发送按键 | 从屏幕读取，并按选项标签作答，可在总览或命令行中进行，并与对话框所显示的内容进行核对 |
 | 其他机器 | `herdr machine add`，通过 SSH，每台机器上都运行一个 herdr 服务器 | 在配置中写 `[[host]]`，通过系统 ssh 并使用 `~/.ssh/config`；两次使用之间主机上不运行任何东西 |
 | 智能体协同工作 | 一个 socket API，智能体可以通过它打开 pane、读取其他 pane、向其中输入并相互等待；其文档未描述智能体之间的访问控制 | 通过 MCP 工具传递消息和文件；由团队决定谁可以看到谁、与谁对话，空闲的智能体会被唤醒，并有限额、暂停和日志，也可跨主机；智能体从不向彼此的终端输入 |
 | 其他人 | 多个客户端可以 attach 到同一个服务器；未描述访客访问 | 通过 switchboard 自带的 SSH 服务器提供[访客](#访客)访问，按会话授予 view、send 或 attach 权限，并有审计日志 |
 | 通知 | 在 herdr 内、在终端中或以系统通知形式，带声音 | 终端响铃、桌面通知、ntfy 推送，或任意命令 |
-| 平台 | Linux、macOS、Windows | Linux、macOS 和各 BSD，凡是 GNU screen 或 tmux 能运行的地方 |
+| 平台 | Linux、macOS、Windows | Linux、macOS 和各 BSD，凡是 tmux 或 GNU screen 能运行的地方 |
 | 许可证 | Apache-2.0 | Apache-2.0 |
 
-如果你想要一个围绕智能体构建的全新终端工作区，有并排的 pane 并能检测众多智能体，herdr 适合你。如果你的智能体运行在 screen 会话中，无论在你的机器上还是在服务器上，并且应当留在那里，而你又希望无需 attach
+如果你想要一个围绕智能体构建的全新终端工作区，有并排的 pane 并能检测众多智能体，herdr 适合你。它照看自己窗格中的智能体；根据其文档，它不会查看 tmux 会话内部。如果你的智能体运行在 tmux 或 screen 中，无论在你的机器上还是在服务器上，并且应当留在那里，而你又希望无需 attach
 就能回答它们的对话框、以受限的权限让其他人进来，或让智能体在你制定的规则下协同工作，那么 switchboard 适合你。
 [wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr) 中有详细说明。
 
-关于 herdr 的事实取自 2026 年 11 月 herdr.dev 上的文档（版本 0.9.5），描述的是它的终端应用；herdr 另外还提供原生应用和移动应用。这些信息此后可能已有变化；欢迎通过 issue 提出更正。
+关于 herdr 的事实取自 2026 年 12 月 herdr.dev 上的文档（版本 0.9.5），描述的是它的终端应用；herdr 另外还提供原生应用和移动应用。这些信息此后可能已有变化；欢迎通过 issue 提出更正。
 
 ## 系统要求
 
 - Linux 或其他类 Unix 系统
-- GNU screen（已在 4.09 和 5.0 上测试）或 tmux（已在 3.7 上测试）；二者有其一即可
+- tmux（3.2 或更新）或 GNU screen（已在 4.09 和 5.0 上测试）；二者有其一即可
 - 从源码构建需要 Go 1.26 或更高版本
 - 对于其他主机：无需输入密码的 ssh 访问，例如使用 ssh agent 中的密钥
 
@@ -319,11 +338,11 @@ switchboard new api -C ~/src/api -- your-agent --resume  # or use your existing 
 switchboard                                              # open the overview
 ```
 
-目前为 Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 提供了 hooks；参见[智能体状态](#智能体状态)。即使没有 hooks，switchboard 仍然能从屏幕上识别 Claude Code，其他智能体则可以通过 `switchboard notify` 报告状态。
+目前为 Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 提供了 hooks；参见[智能体状态](#智能体状态)。即使没有 hooks，switchboard 仍然能从屏幕上识别 Claude Code 和 Codex，其他智能体则可以通过 `switchboard notify` 报告状态。
 
 ## 交互式总览
 
-不带命令运行 `switchboard`（或 `swb`）即可打开总览。上半部分列出本机以及[已配置主机](#多台主机)上的所有 screen 会话，不分主机混在一起，等待输入的智能体排在最上面，然后是正在工作和空闲的，没有智能体的 screen 会话排在最后。在这些分组内部，最近变化的排在前面：对智能体来说是状态上次变化的时间，对没有智能体的会话来说是屏幕上次可见变化的时间。`overview.group_by_host`（见[配置文件](#配置文件)）改为按主机排序，就像 0.12.1 之前的 switchboard 那样；`switchboard list` 遵循同一设置。
+不带命令运行 `switchboard`（或 `swb`）即可打开总览。上半部分列出本机以及[已配置主机](#多台主机)上 tmux 中的智能体和所有 screen 会话，不分主机混在一起，等待输入的智能体排在最上面，然后是正在工作和空闲的，没有智能体的 screen 会话排在最后。在这些分组内部，最近变化的排在前面：对智能体来说是状态上次变化的时间，对没有智能体的会话来说是屏幕上次可见变化的时间。`overview.group_by_host`（见[配置文件](#配置文件)）改为按主机排序，就像 0.12.1 之前的 switchboard 那样；`switchboard list` 遵循同一设置。
 
 手动 attach 到一个会话——无论是一个普通 shell，还是一个暂停下来去忙别的事情的智能体——再 detach 出来，会让它回到普通工作中或空闲会话的上方，但永远不会排到此刻正在等你处理的会话之上：它是以这种方式最近使用过的那一个会话。某个会话在更早的时候曾这样用过，但不再是最近的那一个了，就会归入空闲智能体那一类，而不会永远堆在最顶端，也不会和那些从来没人 attach 过的会话一起沉到最底部。在 switchboard 内部这样 attach 总是会立刻被注意到；在 switchboard 之外 attach，比如直接执行一个普通的 `screen -x`，就只有在总览或 `switchboard serve` 恰好在那个时刻轮询该会话时才会被注意到，参见[已知限制](#已知限制)。
 
@@ -333,9 +352,9 @@ switchboard                                              # open the overview
 |---|---|
 | `↑`/`↓`、`k`/`j`、`g`/`G` | 选择会话；`↑`/`↓` 和 `k`/`j` 在列表两端循环 |
 | `tab`/`shift+tab` | 跳到下一个或上一个等待你的智能体，不限主机 |
-| `enter` | 用 `screen -x` attach；用 `Ctrl-a d` detach 后回到总览 |
+| `enter` | attach 到窗格或会话；tmux 中用 `Ctrl-b d`，screen 中用 `Ctrl-a d` 回到总览 |
 | `PgUp`/`PgDn` | 将所选会话的屏幕向回滚动到其回滚缓冲区中，再向前滚动；`esc` 返回实时屏幕 |
-| `s` | 输入一行文字，并连同 Enter 一起发送到所选会话；空行则只发送 Enter。智能体显示 switchboard 能读取的对话框（即 Claude Code 的对话框）时不会发送任何内容，下一次按 `s` 会重新提供这一行（`switchboard type` 同样会拒绝，除非加上 `--force`） |
+| `s` | 输入一行文字，并连同 Enter 一起发送到所选会话；空行则只发送 Enter。智能体显示 switchboard 能读取的对话框（即 Claude Code 和 Codex 的对话框）时不会发送任何内容，下一次按 `s` 会重新提供这一行（`switchboard type` 同样会拒绝，除非加上 `--force`） |
 | `M` | 关闭所选会话的鼠标跟踪，或重新打开（见下文） |
 | `h` | 显示所选智能体的历史以代替其屏幕，再按一次切换回来 |
 | `m` | 显示所选会话发送和接收的消息，再按一次切换回来 |
@@ -473,7 +492,7 @@ switchboard type SESSION "text" [--no-enter] [--no-upload]    # type text and pr
 switchboard tell SESSION "text" [--file F]      # send a message to the inbox of an agent
 switchboard tell --team TEAM "text" [--file F]  # the same to all running members of a team
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
-switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
+switchboard attach SESSION                      # detach again with Ctrl-b d in tmux, Ctrl-a d in screen
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
@@ -539,8 +558,8 @@ switchboard 综合三种来源：智能体在其事件发生时运行的 hooks�
 
 ### Hooks
 
-每个 hook 都会调用 `switchboard hook`，后者为其所在的 screen 会话（由 `$STY` 和 `$WINDOW` 得出）存储该事件。
-hook 只输出[该会话所属团队的指令](#团队指令)，总是以状态 0 退出，也不调用 screen，因此不会阻塞或拖慢智能体。问题会记录到状态目录（`$XDG_STATE_HOME/switchboard`，默认为 `~/.local/state/switchboard`）中的 `hook.log`。
+每个 hook 都会调用 `switchboard hook`，后者为其所在的 tmux 窗格或 screen 会话（由 `$TMUX` 和 `$TMUX_PANE`，或 `$STY` 和 `$WINDOW` 得出）存储该事件。
+hook 只输出[该会话所属团队的指令](#团队指令)，总是以状态 0 退出，也不等待 tmux 或 screen，因此不会阻塞或拖慢智能体。问题会记录到状态目录（`$XDG_STATE_HOME/switchboard`，默认为 `~/.local/state/switchboard`）中的 `hook.log`。
 
 目前为 Claude Code、Codex、Gemini CLI、Qwen Code 和 GitHub Copilot CLI 提供了 hooks，aider 则通过其通知命令报告（参见[其他智能体](#其他智能体)）。对于 Claude Code，请在每台运行智能体的机器上执行：
 
@@ -580,7 +599,7 @@ switchboard new ds -C ~/src/api -e ANTHROPIC_BASE_URL=https://api.deepseek.com/a
 ### 用量限额
 
 `hooks install` 还会把 `switchboard statusline` 设为智能体的状态栏命令。智能体每次重绘状态栏时都会运行它，并把账户用量限额的使用情况传给它：五小时窗口和每周窗口，以百分比表示，并附带各自的重置时间。
-switchboard 为该 screen 会话存储这些数据，总览则在会话视图的标题行中以五格宽的条形图显示，后面跟着百分比，例如
+switchboard 为该会话存储这些数据，总览则在会话视图的标题行中以五格宽的条形图显示，后面跟着百分比，例如
 `· 5h ██▏   42% · 7d ████▏ 83%`。每个完整方块代表 20 %，不完整的方块以八分之一格的精度显示余数并向下取整，因此条形图显示的永远不会多于实际用量。从 80 % 起条形图显示为橙色，从 90 % 起显示为红色。自智能体报告以来已经重置的窗口不会显示。
 
 如果你已经有一个状态栏命令，它会继续运行：switchboard 用相同的输入运行它并把它的输出原样传递，`hooks uninstall`
@@ -602,7 +621,7 @@ switchboard notify --account myagent --limit 5h=42 --limit 7d=83@1764500000
 
 ### notify
 
-其他智能体和脚本在各自的 screen 会话中运行 `switchboard notify` 来报告状态：
+其他智能体和脚本在各自的 窗格或会话中运行 `switchboard notify` 来报告状态：
 
 ```sh
 switchboard notify --status waiting "Need a decision on the schema"
@@ -611,17 +630,17 @@ switchboard notify --status idle "Build finished"
 
 ### 从屏幕识别状态
 
-`list` 和总览还会读取每个会话的可见屏幕，并识别 Claude Code 的各种画面：工作中（底栏提示可用 Esc 中断）、等待中（权限、问题或信任对话框）以及空闲（输入行）。对于等待中的智能体，对话框的问题会成为消息。
+`list` 和总览还会读取每个会话的可见屏幕，并识别 Claude Code 和 Codex 的各种画面：工作中（底栏提示可用 Esc 中断）、等待中（权限、问题或信任对话框）以及空闲（输入行）。对于等待中的智能体，对话框的问题会成为消息。
 
 这弥补了 hooks 无法报告的情况：用 Esc 中断或拒绝权限后，智能体不会再发送任何事件，但屏幕会重新显示输入行。它还能发现那些没有 hooks、也不是用 `switchboard new` 启动的会话中的智能体。当智能体的某个菜单（例如 `/config` 或 `/model`）处于打开状态时，状态为未知，因为这些菜单在智能体工作时也可以打开。
 
-不到五秒的 hook 事件优先于屏幕，因为屏幕会有延迟；超过五秒后，以识别出的屏幕为准。如果屏幕无法识别，则保留来自 hooks 和 `notify` 的状态。识别只使用底部几行中的纯文本，并在 Claude Code 2.1 上测试过；其他版本可能需要调整。
+不到五秒的 hook 事件优先于屏幕，因为屏幕会有延迟；超过五秒后，以识别出的屏幕为准。如果屏幕无法识别，则保留来自 hooks 和 `notify` 的状态。识别只使用底部几行中的纯文本，并在 Claude Code 2.1 和 Codex 0.180 上测试过；其他版本可能需要调整。
 
 ## 重启后恢复
 
-机器重启时，screen 会话会随之结束。switchboard 每次列出某台主机的会话时都会记住它们：无论是在总览中、用 `list`，还是为另一台机器上的总览列出。智能体的 hooks 也会让它的条目保持最新。对于每个会话，switchboard 会保存其名称、目录以及主窗口中运行的内容，这些信息从会话的进程中读取：screen 直接运行的命令，或者窗口中 shell 前台运行的作业。这对 switchboard 启动的会话和手动启动的会话同样有效。
+机器重启时，tmux 和 screen 中的会话会随之结束，tmux 中的会话在其服务器结束时也会结束。switchboard 每次列出某台主机时，都会记住其 tmux 中的智能体和所有 screen 会话：无论是在总览中、用 `list`，还是为另一台机器上的总览列出。智能体的 hooks 也会让它的条目保持最新。对于每个会话，switchboard 会保存其名称、目录以及主窗口中运行的内容，这些信息从会话的进程中读取：直接在那里运行的命令，或者窗口中 shell 前台运行的作业。这对 switchboard 启动的会话和手动启动的会话同样有效。
 
-当 switchboard 发现机器自那以后重启过，缺失的会话就会变为可恢复。机器仍在运行时结束的会话被视为有意结束，会被忘掉；名称再次运行的会话则视为已经回来；screen 默认分配的名称（例如 `pts-0.host`）不算在内，因为该终端上的下一个 screen 会得到同样的名称。随后总览会在按键帮助中提供 `R restore N`；在命令行上，`switchboard restore` 做同样的事：
+当 switchboard 发现机器或 tmux 服务器自那以后重启过，缺失的会话就会变为可恢复。机器仍在运行时结束的会话被视为有意结束，会被忘掉；名称再次运行的会话则视为已经回来；screen 默认分配的名称（例如 `pts-0.host`）不算在内，因为该终端上的下一个 screen 会得到同样的名称。随后总览会在按键帮助中提供 `R restore N`；在命令行上，`switchboard restore` 做同样的事：
 
 ```sh
 switchboard restore -n                 # show what would be started
@@ -631,7 +650,7 @@ switchboard restore --all              # on this machine and all configured host
 switchboard restore --forget           # forget them instead
 ```
 
-每个会话都会得到原来的名称和目录。screen 不接受作为新会话名称的名称（例如 `pts-0.host`），其中的点会被替换：`pts-0-host`。没有智能体的会话先启动，这样智能体所用的代理或服务器会在它们之前运行：
+每个会话都会得到原来的名称和目录，tmux 中的智能体还会回到原来的 tmux 会话。screen 不接受作为新会话名称的名称（例如 `pts-0.host`），其中的点会被替换：`pts-0-host`。没有智能体的会话先启动，这样智能体所用的代理或服务器会在它们之前运行：
 
 - 智能体会恢复它的对话。Claude Code 以 `--resume` 加上其 hooks 报告的会话 ID 启动，如果没有会话 ID，则以 `--continue` 启动。Codex 以 `codex resume` 加上其会话 ID 启动，或者以 `codex resume --last` 启动，并附带 `-C .`，以免它询问目录。Qwen Code 的启动方式与 Claude Code 相同；GitHub Copilot CLI 以 `--resume=` 加上会话 ID 启动，或者以 `--continue` 启动。启动智能体时附带的提示词会被省略，以免它再次收到第一个任务。其他智能体按原来的命令启动。
 - 其他任何会话都会得到一个登录 shell，其中运行过的命令会连同 Enter 一起输入进去，这样它会像以前一样运行，结束后 shell 仍然保留。只运行了 shell 的会话会得到一个 shell。如果原来的目录已不存在，会话会在主目录中启动，命令输入后不按 Enter，留给你先检查。在没有 `/proc` 的系统上（例如 macOS）也是如此：`ps` 显示命令的参数时不带引号，因此这一行可能与实际运行的那一行不同。
@@ -716,7 +735,7 @@ switchboard host install agents
 `list --on NAME` 则只显示一台主机。如果 switchboard 在那里以与你本机不同的用户身份运行，总览会把它的会话显示为
 `user@host:SESSION`，例如 `deploy@ci:4711.api-claude`，以便清楚地看出它们属于谁。这只是显示方式；指定它们时仍像以前一样使用 `ci:4711.api-claude`。
 
-switchboard 只用主机别名调用系统的 `ssh`，因此你的 `~/.ssh/config` 及其中的用户、端口、密钥和跳板机都会生效。总览运行期间，每台主机保持一个 ssh 连接；switchboard 在那里启动 `switchboard serve --stdio` 并通过它交换 JSON。它不监听任何网络端口；只有[访客用的 SSH 服务器](#访客)会监听，前提是你启动了它。attach 到远程会话时会通过 `ssh -t HOST` 在那里运行 `screen -x SESSION`，并复用该连接，ssh 会在最后一次使用后保持它打开十分钟。无法访问的主机会被标记为
+switchboard 只用主机别名调用系统的 `ssh`，因此你的 `~/.ssh/config` 及其中的用户、端口、密钥和跳板机都会生效。总览运行期间，每台主机保持一个 ssh 连接；switchboard 在那里启动 `switchboard serve --stdio` 并通过它交换 JSON。它不监听任何网络端口；只有[访客用的 SSH 服务器](#访客)会监听，前提是你启动了它。attach 到远程会话时会通过 `ssh -t HOST` 在那里运行 `tmux attach` 或 `screen -x`，并复用该连接，ssh 会在最后一次使用后保持它打开十分钟。无法访问的主机会被标记为
 offline，并在 30 秒后重试；其他主机不会因此受到拖累。
 
 ## 相互对话的智能体
@@ -856,12 +875,12 @@ Codex 由发送方通过 `codex queue` 唤醒，这需要 Codex 0.149 或更新�
 | 智能体 | `switchboard mcp install --agent …` | 唤醒 |
 |---|---|---|
 | Claude Code | `claude`（默认）：`claude mcp add --scope user`，并可按需添加一条允许规则 | 空闲时 |
-| Codex | `codex`：在 `~/.codex/config.toml` 中添加一个传递 `STY` 和 `WINDOW` 的 `[mcp_servers.switchboard]` 部分 | 一轮结束时 |
+| Codex | `codex`：在 `~/.codex/config.toml` 中添加一个传递 `STY`、`WINDOW`、`TMUX` 和 `TMUX_PANE` 的 `[mcp_servers.switchboard]` 部分 | 一轮结束时 |
 | Gemini CLI | `gemini`：在 `~/.gemini/settings.json` 的 `mcpServers` 中添加一个条目 | 一轮结束时 |
 | Qwen Code | `qwen`：在 `~/.qwen/settings.json` 的 `mcpServers` 中添加一个条目 | 一轮结束时 |
-| GitHub Copilot CLI | `copilot`：在 `~/.copilot/mcp-config.json` 的 `mcpServers` 中添加一个传递 `STY` 和 `WINDOW` 的条目 | 一轮结束时 |
+| GitHub Copilot CLI | `copilot`：在 `~/.copilot/mcp-config.json` 的 `mcpServers` 中添加一个传递 `STY`、`WINDOW`、`TMUX` 和 `TMUX_PANE` 的条目 | 一轮结束时 |
 
-`switchboard mcp uninstall` 会将其再次移除。智能体必须运行在 screen 会话中，而且正在运行的智能体只有在重启后才会加载新的 MCP 服务器。
+`switchboard mcp uninstall` 会将其再次移除。智能体必须运行在 tmux 或 screen 中，而且正在运行的智能体只有在重启后才会加载新的 MCP 服务器。
 
 ### 不同主机上的智能体
 
@@ -1065,7 +1084,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 ## 已知限制
 
 - `GIT` 列中的领先与落后，是与上游分支最近一次获取时的状态相比；switchboard 从不执行 fetch。其他克隆中修改的文件只有在对应智能体运行期间才会被发现，且每个工作树最多比较 200 个已更改文件。
-- `peek`、从屏幕识别状态以及总览的回滚都依赖 `screen -X hardcopy`。screen 4.09 在 hardcopy 中只保存每个字符的低字节，因此变音字母和其他 Latin-1 字符能正确显示，但框线字符以及 Latin-1 之外的其他符号会显示为乱码。总览中的实时屏幕以另一种方式带颜色读取，能正确显示它们。
+- 对于 screen 中的会话，`peek`、从屏幕识别状态以及总览的回滚都依赖 `screen -X hardcopy`。screen 4.09 在 hardcopy 中只保存每个字符的低字节，因此变音字母和其他 Latin-1 字符能正确显示，但框线字符以及 Latin-1 之外的其他符号会显示为乱码。总览中的实时屏幕以另一种方式带颜色读取，能正确显示它们。
 - `type` 会转义 screen 会解释的字符（`\`、`^`、`$`），并把长文本拆分成多块发送，因为 screen 会静默丢弃长度超过约
   760 字节的 `stuff` 参数。
 - 用量限额来自使用订阅账户的 Claude Code、通过会话日志得到的 Codex，以及任何用 `notify --limit` 报告限额的其他智能体。
@@ -1078,7 +1097,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 状态的持续时间是用显示它的那台机器的时钟计算的，因此主机之间时钟不一致会使远程会话的时间出现偏差。
 - 访客看到的是他们所连接的 SSH 服务器所在机器上的会话；你其他主机上的会话只有在那里也运行服务器时才能共享。
 - "最近使用"显示的是所有者手动 attach 过的内容，而不是访客的。即便访客照样 attach，也同样会改变该会话在 `screen -ls` 中的 attach 状态，这会像其他任何一次 attach 和 detach 一样被注意到，不论是谁引起的。
-- 在 switchboard 之外进行的 attach 和 detach，比如直接执行 `screen -x`，或者通过其他程序进行，只有在总览或 `switchboard serve` 恰好在那个时刻轮询该会话时才会被注意到；switchboard 不会运行一个始终在监视的守护进程。
+- 在 switchboard 之外进行的 attach 和 detach，比如直接执行 `tmux attach` 或 `screen -x`，或者通过其他程序进行，只有在总览或 `switchboard serve` 恰好在那个时刻轮询该会话时才会被注意到；switchboard 不会运行一个始终在监视的守护进程。
 - 远程主机至少需要引入"最近使用"功能的那个 switchboard 版本（0.14.0）；通过更旧的版本 attach 不会在那里被注意到。
 - 当访客通过跳板机或隧道连接时，访客日志显示的是跳板机或隧道的地址，而不是访客本人的地址。
 - 只有 Claude Code 和 Codex 的智能体能在空闲时被唤醒；Gemini CLI、Qwen Code 和 GitHub Copilot CLI 会在下一轮结束时得知有新邮件，而且它们的设置遵循各自的文档，尚未在它们实际运行的情况下试验过。
@@ -1088,10 +1107,10 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 在 screen 4.09 中，无法向 "Type something." 文本框中回答 Latin-1 之外的文字，因为 hardcopy 不会把它显示为已输入的样子；此时 switchboard 会在提交之前停止。
 - 当所有者重命名一个有访客 attach 着的会话时，即使新名称未被共享，该 attach 也会一直持续到访客 detach 为止。共享不会跟随重命名：请共享新名称。
 - 重命名的会话仍留在其所在机器的团队中。如果另一台机器的团队以 HOST:SESSION 的形式指定它，请在那里修改名称；发往旧地址的消息不会送达。
-- 重启后恢复只会重新启动会话的主窗口，即其智能体所在的窗口或第一个窗口，如果原来有更多窗口，会给出提示。只有当 switchboard 在会话启动之后列出过它所在的主机，才会知道这个会话；此后，其智能体的 hooks 会让它保持最新。对于不是由 switchboard 启动的命令，写在命令前面的环境变量会丢失，见[重启后恢复](#重启后恢复)。恢复 Codex、Qwen Code 和 GitHub Copilot CLI 的方式遵循它们的文档，尚未在它们实际运行的情况下试验过。
+- 重启后恢复只会重新启动会话的主窗口，即其智能体所在的窗口或第一个窗口，如果原来有更多窗口，会给出提示。只有当 switchboard 在会话启动之后列出过它所在的主机，才会知道这个会话；此后，其智能体的 hooks 会让它保持最新。对于不是由 switchboard 启动的命令，写在命令前面的环境变量会丢失，见[重启后恢复](#重启后恢复)。恢复 Qwen Code 和 GitHub Copilot CLI 的方式遵循它们的文档，尚未在它们实际运行的情况下试验过。
 - 不同主机上的智能体需要一个为所有主机服务的中继。如果两台机器互相把对方列为主机并且都在中继，则每台机器都会把自己的视图告诉各主机，两台机器的团队都可能对某条消息做出决定；请在除一台之外的所有机器上，在 `[talk]` 中设置 `relay = false`。
 - 如果两个团队的成员相互交错，且谁都不包含谁（比如一个团队占了某组的第 1 和第 3 位，另一个占了第 2 和第 4 位），那么两者就无法在列表中都做到没有间隔：放不进同一行的那个团队，其轨迹仍会标记出正确的行，只是不会彼此相邻。
-- 上传拖放或粘贴的路径只有在通过 switchboard 自身与远程主机建立的连接到达该主机时才有效。如果你改为自己登录到那台主机、在那里启动 switchboard，就不会生效：那个 switchboard 根本无法访问你拖放所在那台机器上的文件。在 attach（`screen -x` 或 `ssh -t host screen -x`）期间也不生效，因为那时 switchboard 把终端完全交给了 screen，永远看不到输入或粘贴的内容。
+- 上传拖放或粘贴的路径只有在通过 switchboard 自身与远程主机建立的连接到达该主机时才有效。如果你改为自己登录到那台主机、在那里启动 switchboard，就不会生效：那个 switchboard 根本无法访问你拖放所在那台机器上的文件。在 attach（无论在本机还是经由 ssh）期间也不生效，因为那时 switchboard 把终端完全交给了 tmux 或 screen，永远看不到输入或粘贴的内容。
 
 ## 代码结构
 

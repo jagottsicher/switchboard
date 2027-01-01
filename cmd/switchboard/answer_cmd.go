@@ -80,7 +80,7 @@ func newAnswerCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().IntVarP(&window, "window", "w", 0, "screen window")
+	cmd.Flags().IntVarP(&window, "window", "w", 0, "window of screen; agents in tmux have one entry each")
 	cmd.Flags().StringVarP(&text, "text", "t", "", "answer text for the choice")
 	return cmd
 }

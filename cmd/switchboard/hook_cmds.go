@@ -214,7 +214,7 @@ func newNotifyCmd() *cobra.Command {
 	cmd.Flags().StringArrayVar(&limitFlags, "limit", nil, "use of a usage-limit window, WINDOW=PERCENT[@RESET] (repeatable)")
 	cmd.Flags().StringVar(&account, "account", "", "account the limits belong to; sessions of one account share them")
 	cmd.Flags().StringVar(&session, "session", "", "session ID (default: the session it runs in)")
-	cmd.Flags().StringVar(&window, "window", "", "screen window (default: $WINDOW)")
+	cmd.Flags().StringVar(&window, "window", "", "window of screen (default: $WINDOW)")
 	return cmd
 }
 
