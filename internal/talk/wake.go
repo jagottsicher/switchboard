@@ -35,10 +35,12 @@ func (s *Store) Wait(session string, teams func() (*Teams, error)) (int, string)
 	own := session // what $STY says, which stays when the session is renamed
 	parent := getppid()
 	token := newID()
+	// The lock comes first: the waiter that is replaced ends as soon as it sees the new token, and
+	// somebody has to hold the lock then.
+	defer s.holdWaiterLock(session)()
 	if err := s.claimWaiter(session, token); err != nil {
 		return WaitEnded, ""
 	}
-	defer s.holdWaiterLock(session)()
 	deadline := now().Add(WaitFor)
 	lastCheck := now()
 	for now().Before(deadline) {

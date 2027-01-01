@@ -5006,7 +5006,7 @@
 <!-- (*github.com/jagottsicher/switchboard/internal/talk.Store).RemindOnce -->
 <g id="node312" class="node">
 <title>(*github.com/jagottsicher/switchboard/internal/talk.Store).RemindOnce</title>
-<g id="a_node312"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).RemindOnce | defined in wake.go:174">
+<g id="a_node312"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).RemindOnce | defined in wake.go:176">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M2279.738,-60C2279.738,-60 2156.262,-60 2156.262,-60 2150.262,-60 2144.262,-54 2144.262,-48 2144.262,-48 2144.262,-36 2144.262,-36 2144.262,-30 2150.262,-24 2156.262,-24 2156.262,-24 2279.738,-24 2279.738,-24 2285.738,-24 2291.738,-30 2291.738,-36 2291.738,-36 2291.738,-48 2291.738,-48 2291.738,-54 2285.738,-60 2279.738,-60"/>
 <text text-anchor="middle" x="2218" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">(*Store).RemindOnce</text>
 </a>
@@ -5042,7 +5042,7 @@
 <!-- github.com/jagottsicher/switchboard/internal/talk.RemindJSON -->
 <g id="node332" class="node">
 <title>github.com/jagottsicher/switchboard/internal/talk.RemindJSON</title>
-<g id="a_node332"><a xlink:title="github.com/jagottsicher/switchboard/internal/talk.RemindJSON | defined in wake.go:186">
+<g id="a_node332"><a xlink:title="github.com/jagottsicher/switchboard/internal/talk.RemindJSON | defined in wake.go:188">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M2531.7731,-60C2531.7731,-60 2454.2269,-60 2454.2269,-60 2448.2269,-60 2442.2269,-54 2442.2269,-48 2442.2269,-48 2442.2269,-36 2442.2269,-36 2442.2269,-30 2448.2269,-24 2454.2269,-24 2454.2269,-24 2531.7731,-24 2531.7731,-24 2537.7731,-24 2543.7731,-30 2543.7731,-36 2543.7731,-36 2543.7731,-48 2543.7731,-48 2543.7731,-54 2537.7731,-60 2531.7731,-60"/>
 <text text-anchor="middle" x="2493" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">RemindJSON</text>
 </a>
@@ -5143,7 +5143,7 @@
 <!-- (*github.com/jagottsicher/switchboard/internal/talk.Store).LogWaiterEnd -->
 <g id="node310" class="node">
 <title>(*github.com/jagottsicher/switchboard/internal/talk.Store).LogWaiterEnd</title>
-<g id="a_node310"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).LogWaiterEnd | defined in reach.go:124">
+<g id="a_node310"><a xlink:title="(*github.com/jagottsicher/switchboard/internal/talk.Store).LogWaiterEnd | defined in reach.go:127">
 <path fill="#ffe4b5" stroke="#000000" stroke-width="1.5" d="M4282.061,-60C4282.061,-60 4149.939,-60 4149.939,-60 4143.939,-60 4137.939,-54 4137.939,-48 4137.939,-48 4137.939,-36 4137.939,-36 4137.939,-30 4143.939,-24 4149.939,-24 4149.939,-24 4282.061,-24 4282.061,-24 4288.061,-24 4294.061,-30 4294.061,-36 4294.061,-36 4294.061,-48 4294.061,-48 4294.061,-54 4288.061,-60 4282.061,-60"/>
 <text text-anchor="middle" x="4216" y="-37.8" font-family="Verdana" font-size="14.00" fill="#000000">(*Store).LogWaiterEnd</text>
 </a>

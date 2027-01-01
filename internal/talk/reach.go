@@ -93,6 +93,9 @@ func (s *Store) waiterLockPath(session string) string {
 // holdWaiterLock takes a shared lock for as long as a waiter runs. The system releases it however
 // the waiter ends, so it tells reliably whether one is there. Without it, waiting works as well.
 func (s *Store) holdWaiterLock(session string) (release func()) {
+	if os.MkdirAll(s.boxDir(session), 0o700) != nil {
+		return func() {}
+	}
 	f, err := os.OpenFile(s.waiterLockPath(session), os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return func() {}
