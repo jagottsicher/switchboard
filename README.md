@@ -28,59 +28,67 @@ and no account, and the agents run on when Switchboard does not.
 
 ## A day at the switchboard
 
-<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="A row of operators with headsets work side by side, smiling">
-
 ### 09:12: One of them has been waiting since you got coffee
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/potsdam-1945.jpg">
+  <img src="docs/images/operators/potsdam-1945-wide.jpg" alt="A row of operators with headsets work side by side, smiling">
+</picture>
 
 Five agents are busy. The sixth asked for permission nineteen minutes ago and has been sitting there ever since, very politely, in a window you don't have open.
 
 On the board it is right at the top. Press its digit, confirm with `y`, and go on with what you were doing. And when you really are out for coffee, [your phone buzzes](#notifications).
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="Operators of the Chinese Telephone Exchange in San Francisco at their boards, 1918">
-
 ### 11:40: Claude doesn't know. Codex does.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/san-francisco-1918.jpg">
+  <img src="docs/images/operators/san-francisco-1918-wide.jpg" alt="Operators of the Chinese Telephone Exchange in San Francisco at their boards, 1918">
+</picture>
 
 They come from different companies and run in different terminals, maybe on different machines. Put them [in a team](#agents-that-talk-to-each-other), and they write to each other, send files along, and wake each other when the answer is there.
 
 You set the rules: who may see whom, and who may talk to whom. There is a log, there are limits, and there is a pause.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="Laughing soldiers lean on a counter while operators place their call, around 1950">
-
 ### 14:05: Anna wants to look. Not touch.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-dix-1950.jpg">
+  <img src="docs/images/operators/fort-dix-1950-wide.jpg" alt="Laughing soldiers lean on a counter while operators place their call, around 1950">
+</picture>
 
 Your colleague knows that code better than you do. [Share the one session](#guests) with her, and only that one. She needs nothing but ssh, and gets no shell on your machine.
 
 `view`, `send` or `attach`: you choose, for each person and each session. Everything she does is logged, and taking it back works at once.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="Three operators sit close together at a small switchboard, their cords crossing, 1950">
-
 ### 16:48: Two agents. One file. Nobody noticed.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-richardson-1950.jpg">
+  <img src="docs/images/operators/fort-richardson-1950-wide.jpg" alt="Three operators sit close together at a small switchboard, their cords crossing, 1950">
+</picture>
 
 Each works in its own clone, each is doing fine, and both have just changed `checkout.ts`. Normally you would find out tomorrow, in the merge.
 
 Switchboard compares the clones, also across machines, and marks both in red while it is still a small problem.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="The long rows of operators in the Montreal telephone exchange, around 1898">
-
 ### 03:17: The power goes out
 
-In the morning you press `R`. Each agent is back in its old place, under its old name, [in the conversation it was in](#restoring-after-a-restart). That goes for Claude Code and Codex, and also for agents you had started by hand.
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/montreal-1898.jpg">
+  <img src="docs/images/operators/montreal-1898-wide.jpg" alt="The long rows of operators in the Montreal telephone exchange, around 1898">
+</picture>
 
-<br clear="right">
+In the morning you press `R`. Each agent is back in its old place, under its old name, [in the conversation it was in](#restoring-after-a-restart). That goes for Claude Code and Codex, and also for agents you had started by hand.
 
 *The sessions and times above are made up; the keys and commands are real. The [photographs](docs/images/operators/README.md) are in the public domain and show real operators at work.*
 
 ## What it looks like
 
-![The Switchboard overview: sessions with the status of their agents, and the colored screen of the selected one](docs/images/overview.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/overview-phone.svg">
+  <img src="docs/images/overview.svg" alt="The Switchboard overview: sessions with the status of their agents, and the colored screen of the selected one">
+</picture>
 
 The list shows your agents, whether they run in tmux or in screen, with those that wait for you
 first, then those that are working or idle, and plain screen sessions last. Sessions with the
@@ -98,7 +106,10 @@ digit answers its dialog, with `t` for what to do instead. `s` gives an agent th
 its next task, `m` shows the messages the agents send each other, `h` the history of an agent, `/`
 filters, `M` switches the mouse of a session off, and `n` starts a new, proxied agent.
 
-![The overview in motion: a developer with twelve agents on three machines answers their dialogs, gives them new tasks, reads their messages to each other and starts a new agent](docs/images/demo.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="The overview in motion: a developer with twelve agents on three machines answers their dialogs, gives them new tasks, reads their messages to each other and starts a new agent">
+</picture>
 
 ### User chat
 

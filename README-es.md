@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob cd14b2b7c4d2118875c25d2a805836ec099b36e1. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob ec4411a1dd817a1a212b3f2087be678d84d8b022. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -30,59 +30,67 @@ cuenta, y los agentes siguen en marcha aunque Switchboard no lo esté.
 
 ## Un día en la centralita
 
-<img align="right" width="340" src="docs/images/operators/potsdam-1945.jpg" alt="Una fila de telefonistas con auriculares trabaja codo con codo, sonriendo">
-
 ### 09:12: Uno espera desde que fuiste a por café
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/potsdam-1945.jpg">
+  <img src="docs/images/operators/potsdam-1945-wide.jpg" alt="Una fila de telefonistas con auriculares trabaja codo con codo, sonriendo">
+</picture>
 
 Cinco agentes están ocupados. El sexto pidió permiso hace diecinueve minutos y ahí sigue, muy educado, en una ventana que no tienes abierta.
 
 En el cuadro aparece arriba del todo. Pulsas su número, confirmas con `y` y sigues con lo tuyo. Y si de verdad estás tomando café, [te vibra el móvil](#notificaciones).
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/san-francisco-1918.jpg" alt="Telefonistas de la central china de San Francisco ante sus cuadros, 1918">
-
 ### 11:40: Claude no lo sabe. Codex sí.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/san-francisco-1918.jpg">
+  <img src="docs/images/operators/san-francisco-1918-wide.jpg" alt="Telefonistas de la central china de San Francisco ante sus cuadros, 1918">
+</picture>
 
 Vienen de empresas distintas y trabajan en terminales distintas, quizá en máquinas distintas. Ponlos [en un equipo](#agentes-que-hablan-entre-sí) y se escriben, se mandan archivos y se despiertan cuando llega la respuesta.
 
 Las reglas las pones tú: quién ve a quién y quién puede hablar con quién. Hay un registro, hay límites y hay una pausa.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-dix-1950.jpg" alt="Soldados risueños apoyados en un mostrador mientras dos telefonistas tramitan su llamada, hacia 1950">
-
 ### 14:05: Anna quiere mirar. No tocar.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-dix-1950.jpg">
+  <img src="docs/images/operators/fort-dix-1950-wide.jpg" alt="Soldados risueños apoyados en un mostrador mientras dos telefonistas tramitan su llamada, hacia 1950">
+</picture>
 
 Tu compañera conoce ese código mejor que tú. [Comparte con ella esa sesión](#invitados), y solo esa. No necesita más que ssh y no recibe ninguna shell en tu máquina.
 
 `view`, `send` o `attach`: tú decides, para cada persona y cada sesión. Todo lo que hace queda registrado, y retirar el acceso surte efecto al instante.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/fort-richardson-1950.jpg" alt="Tres telefonistas muy juntas ante una centralita pequeña, con los cables cruzados, 1950">
-
 ### 16:48: Dos agentes. Un archivo. Nadie se ha dado cuenta.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/fort-richardson-1950.jpg">
+  <img src="docs/images/operators/fort-richardson-1950-wide.jpg" alt="Tres telefonistas muy juntas ante una centralita pequeña, con los cables cruzados, 1950">
+</picture>
 
 Cada uno trabaja en su propio clon, a los dos les va bien, y ambos acaban de cambiar `checkout.ts`. Normalmente te enterarías mañana, en el merge.
 
 Switchboard compara los clones, también entre máquinas, y marca ambos en rojo mientras el problema todavía es pequeño.
 
-<br clear="right">
-
-<img align="right" width="340" src="docs/images/operators/montreal-1898.jpg" alt="Las largas filas de telefonistas de la central de Montreal, hacia 1898">
-
 ### 03:17: Se va la luz
 
-Por la mañana pulsas `R`. Cada agente vuelve a su sitio de siempre, con su nombre de siempre, [en la conversación en la que estaba](#restauración-tras-un-reinicio). Vale para Claude Code y Codex, y también para los agentes que habías iniciado a mano.
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/operators/montreal-1898.jpg">
+  <img src="docs/images/operators/montreal-1898-wide.jpg" alt="Las largas filas de telefonistas de la central de Montreal, hacia 1898">
+</picture>
 
-<br clear="right">
+Por la mañana pulsas `R`. Cada agente vuelve a su sitio de siempre, con su nombre de siempre, [en la conversación en la que estaba](#restauración-tras-un-reinicio). Vale para Claude Code y Codex, y también para los agentes que habías iniciado a mano.
 
 *Las sesiones y las horas son inventadas; las teclas y los comandos son reales. Las [fotografías](docs/images/operators/README.md) son de dominio público y muestran a telefonistas de verdad en su trabajo.*
 
 ## Así se ve
 
-![La vista general de Switchboard: sesiones con el estado de sus agentes y la pantalla en color de la seleccionada](docs/images/overview.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/overview-phone.svg">
+  <img src="docs/images/overview.svg" alt="La vista general de Switchboard: sesiones con el estado de sus agentes y la pantalla en color de la seleccionada">
+</picture>
 
 La lista muestra tus agentes, se ejecuten en tmux o en screen: primero los que te esperan, después
 los que están trabajando o inactivos y, al final, las sesiones de screen normales. Las sesiones con
@@ -101,7 +109,10 @@ siguiente tarea a un agente que ha terminado, `m` muestra los mensajes que los a
 entre sí, `h` el historial de un agente, `/` filtra, `M` desactiva el ratón de una sesión y `n`
 inicia un agente nuevo a través de un proxy.
 
-![La vista general en movimiento: una desarrolladora con doce agentes en tres máquinas responde a sus diálogos, les da nuevas tareas, lee los mensajes que se envían entre ellos e inicia un agente nuevo](docs/images/demo.svg)
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="La vista general en movimiento: una desarrolladora con doce agentes en tres máquinas responde a sus diálogos, les da nuevas tareas, lee los mensajes que se envían entre ellos e inicia un agente nuevo">
+</picture>
 
 ### Chat entre usuarios
 

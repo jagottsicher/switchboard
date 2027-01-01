@@ -13,3 +13,5 @@ with Switchboard.
 | `fort-dix-1950.jpg` | Soldiers placing a call at Fort Dix, around 1950 | [U.S. Army photograph](https://commons.wikimedia.org/wiki/File:Placing_a_telephone_call_at_Fort_Dix_A.jpg) |
 | `fort-richardson-1950.jpg` | Hilda Dahler, Arlys Berggren and Ruthie Duguid at Fort Richardson, 1950 | [U.S. Department of Defense](https://commons.wikimedia.org/wiki/File:JBER_telephone_operators_connect_calls,_people_120124-A-ZY202-001.jpg) |
 | `montreal-1898.jpg` | The Bell Telephone exchange in Montreal, around 1898 | [Cassell & Co.](https://commons.wikimedia.org/wiki/File:Telephone_exchange_Montreal_QE3_33.jpg) |
+
+The files ending in `-wide` show the same photographs for wide screens.
