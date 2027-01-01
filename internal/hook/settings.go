@@ -267,7 +267,7 @@ func BinaryPath() (string, error) {
 	tmp := filepath.Clean(os.TempDir()) + string(filepath.Separator)
 	for _, p := range []string{path, real} {
 		if strings.Contains(p, "go-build") || strings.HasPrefix(p, tmp) {
-			return "", fmt.Errorf("switchboard runs from a temporary build (%s); install it first, "+
+			return "", fmt.Errorf("this is a temporary build of Switchboard (%s); install it first, "+
 				"for example with go install, or pass --command", p)
 		}
 	}

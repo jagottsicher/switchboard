@@ -22,7 +22,7 @@ func newRestoreCmd() *cobra.Command {
 			"Claude Code with --resume and its session ID, Codex with `codex resume`. Any other\n" +
 			"session gets a login shell, into which the command that ran in it is typed again.\n" +
 			"Sessions without an agent come first. Only the main window of a session is restored.\n\n" +
-			"switchboard remembers the sessions whenever it lists them, and agents keep their entry\n" +
+			"Switchboard remembers the sessions whenever it lists them, and agents keep their entry\n" +
 			"current through their hooks. --dry-run shows what would be started; --forget forgets\n" +
 			"the sessions instead. --on and --all work as with list.",
 		RunE: func(cmd *cobra.Command, names []string) error {

@@ -16,13 +16,13 @@ import (
 func newHostCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "host",
-		Short: "Check the configured hosts and install switchboard on them",
+		Short: "Check the configured hosts and install Switchboard on them",
 	}
 	cmd.AddCommand(newHostInstallCmd())
 	cmd.AddCommand(&cobra.Command{
 		Use:   "check",
 		Short: "Connect to every configured host and list its sessions",
-		Long: "Connects to every host in the configuration file through ssh, starts switchboard\n" +
+		Long: "Connects to every host in the configuration file through ssh, starts Switchboard\n" +
 			"there and lists its sessions. It reports for each host whether this works.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -83,8 +83,8 @@ func newHostInstallCmd() *cobra.Command {
 	var noHooks, yes bool
 	cmd := &cobra.Command{
 		Use:   "install HOST [--no-hooks] [--yes]",
-		Short: "Install this switchboard and its agent hooks on another machine",
-		Long: "Installs switchboard on HOST through ssh: this binary if HOST has the same operating\n" +
+		Short: "Install this Switchboard and its agent hooks on another machine",
+		Long: "Installs Switchboard on HOST through ssh: this binary if HOST has the same operating\n" +
 			"system and architecture, or else the release of the same version for its platform,\n" +
 			"checked against the release checksums. HOST is a host from the configuration file or\n" +
 			"any host alias for ssh. The binary goes to the binary path configured for the host if\n" +
@@ -104,7 +104,7 @@ func newHostInstallCmd() *cobra.Command {
 				hc = config.Host{Name: name, SSH: name}
 			}
 			if hc.RelayOnly {
-				return fmt.Errorf("host %q is relay_only: its ssh key may only serve the relay, so switchboard "+
+				return fmt.Errorf("host %q is relay_only: its ssh key may only serve the relay, so Switchboard "+
 					"cannot be installed through it; install it there yourself", name)
 			}
 			if strings.HasPrefix(hc.SSH, "-") || strings.HasPrefix(name, "-") {

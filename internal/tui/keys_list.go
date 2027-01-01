@@ -437,7 +437,7 @@ func (m Model) canAttach(s sessions.Info) error {
 	case s.State == screen.StateDead:
 		return fmt.Errorf("%s %s", s.Key(), s.Wipe())
 	case m.isSelf(s):
-		return errors.New("this is the session switchboard runs in; attaching to it would loop")
+		return errors.New("this is the session Switchboard runs in; attaching to it would loop")
 	}
 	return nil
 }

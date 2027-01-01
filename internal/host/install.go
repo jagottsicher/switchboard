@@ -111,7 +111,7 @@ func ParseUname(out string) (Platform, error) {
 	case "netbsd":
 		p.OS = "netbsd"
 	default:
-		return Platform{}, fmt.Errorf("switchboard is not built for %s", f[0])
+		return Platform{}, fmt.Errorf("there is no Switchboard for %s", f[0])
 	}
 	switch m := strings.ToLower(f[1]); {
 	case m == "x86_64" || m == "amd64":
@@ -123,7 +123,7 @@ func ParseUname(out string) (Platform, error) {
 	case strings.HasPrefix(m, "armv6"):
 		p.Arch, p.Arm = "arm", "6"
 	default:
-		return Platform{}, fmt.Errorf("switchboard is not built for the %s architecture", f[1])
+		return Platform{}, fmt.Errorf("there is no Switchboard for the %s architecture", f[1])
 	}
 	return p, nil
 }
@@ -145,8 +145,8 @@ func archiveName(version string, p Platform) string {
 func releaseBinary(version string, p Platform) ([]byte, error) {
 	m := releaseVersion.FindStringSubmatch(version)
 	if m == nil {
-		return nil, fmt.Errorf("this switchboard (%s) is not a release, so there is no download for %s; "+
-			"install a release here or install switchboard on the host yourself", version, p)
+		return nil, fmt.Errorf("this Switchboard (%s) is not a release, so there is no download for %s; "+
+			"install a release here or install Switchboard on the host yourself", version, p)
 	}
 	num := m[1]
 	base := releaseBase + "/v" + num + "/"
@@ -198,7 +198,7 @@ func binaryFromArchive(data []byte) ([]byte, error) {
 	for {
 		h, err := tr.Next()
 		if err == io.EOF {
-			return nil, errors.New("the archive has no switchboard binary")
+			return nil, errors.New("the archive has no Switchboard binary")
 		}
 		if err != nil {
 			return nil, err
@@ -235,7 +235,7 @@ func (r *Remote) Install(target string, opts InstallOptions) error {
 	}
 	var bin []byte
 	if p == localPlatform {
-		fmt.Fprintf(out, "%s runs %s like this machine; copying this switchboard.\n", r.name, p)
+		fmt.Fprintf(out, "%s runs %s like this machine; copying this Switchboard.\n", r.name, p)
 		exe, err := executable()
 		if err != nil {
 			return err
@@ -244,7 +244,7 @@ func (r *Remote) Install(target string, opts InstallOptions) error {
 			return err
 		}
 	} else {
-		fmt.Fprintf(out, "%s runs %s; downloading switchboard %s for it.\n", r.name, p, opts.Version)
+		fmt.Fprintf(out, "%s runs %s; downloading Switchboard %s for it.\n", r.name, p, opts.Version)
 		if bin, err = releaseBinary(opts.Version, p); err != nil {
 			return err
 		}
@@ -266,7 +266,7 @@ func (r *Remote) Install(target string, opts InstallOptions) error {
 	}
 	if _, err := r.output(remoteBinary(tmp) + " --version"); err != nil {
 		discard()
-		return fmt.Errorf("%s: the new switchboard does not run there (%w); %s was left unchanged", r.name, err, target)
+		return fmt.Errorf("%s: the new Switchboard does not run there (%w); %s was left unchanged", r.name, err, target)
 	}
 	if _, err := r.output(fmt.Sprintf("mv -f %s %s", remoteBinary(tmp), remoteBinary(target))); err != nil {
 		discard()
@@ -274,7 +274,7 @@ func (r *Remote) Install(target string, opts InstallOptions) error {
 	}
 	got, err := r.output(remoteBinary(target) + " --version")
 	if err != nil {
-		return fmt.Errorf("%s: the installed switchboard does not run: %w", r.name, err)
+		return fmt.Errorf("%s: the installed Switchboard does not run: %w", r.name, err)
 	}
 	fmt.Fprintf(out, "Installed %s on %s: %s\n", target, r.name, got)
 	if !opts.Hooks {

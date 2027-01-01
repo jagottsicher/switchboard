@@ -113,7 +113,7 @@ func (r *Relay) syncInvitations(h Host) {
 	switch {
 	case noInvitations(err):
 		if _, known := r.uninvitable[h.Name]; !known && len(set.Invitations) > 0 {
-			r.logf("%s: its switchboard does not know invitations to teams yet; update it there", h.Name)
+			r.logf("%s: its Switchboard does not know invitations to teams yet; update it there", h.Name)
 		}
 		r.uninvitable[h.Name] = r.now()
 	case err != nil:
@@ -145,7 +145,7 @@ func (r *Relay) markOld(h string) {
 		r.old = map[string]time.Time{}
 	}
 	if _, known := r.old[h]; !known {
-		r.logf("%s: its switchboard cannot talk across hosts; update it there", h)
+		r.logf("%s: its Switchboard cannot talk across hosts; update it there", h)
 	}
 	r.old[h] = r.now()
 }
@@ -299,7 +299,7 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 		return bounce(fmt.Sprintf("the relay knows no host %q", m.To.Host))
 	}
 	if r.isOld(to.Name) {
-		return bounce(fmt.Sprintf("host %s runs a switchboard that cannot talk across hosts yet; it has to be updated there", to.Name))
+		return bounce(fmt.Sprintf("host %s runs a Switchboard that cannot talk across hosts yet; it has to be updated there", to.Name))
 	}
 	infos, online := lists[to.Name]
 	if !online {
@@ -361,7 +361,7 @@ func (r *Relay) forward(teams *talk.Teams, lists map[string][]sessions.Info, fro
 	if _, err := to.TalkDeliver(o); err != nil {
 		if tooOld(err) {
 			r.markOld(to.Name)
-			return bounce(fmt.Sprintf("host %s runs a switchboard that cannot talk across hosts yet; it has to be updated there", to.Name))
+			return bounce(fmt.Sprintf("host %s runs a Switchboard that cannot talk across hosts yet; it has to be updated there", to.Name))
 		}
 		if strings.Contains(err.Error(), "has ended") || errors.Is(err, talk.ErrRefused) {
 			return bounce(err.Error())

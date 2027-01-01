@@ -139,7 +139,7 @@ func TestRestartInScreen(t *testing.T) {
 		t.Errorf("with --force: %v %s", err, out)
 	}
 	t.Setenv("STY", strings.Fields(strings.SplitN(mustOut(sb("list")), "\n", 3)[1])[0])
-	if out, _ := sb("restart", "--all", "--dry-run"); !strings.Contains(out, "switchboard itself runs in it") {
+	if out, _ := sb("restart", "--all", "--dry-run"); !strings.Contains(out, "Switchboard itself runs in it") {
 		t.Errorf("its own session: %s", out)
 	}
 }

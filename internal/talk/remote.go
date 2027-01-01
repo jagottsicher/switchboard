@@ -131,7 +131,7 @@ var ErrRelayConflict = errors.New("another relay serves this host too")
 
 // ErrTooOld means that the switchboard on another host does not know an operation yet, because
 // it is older than this one.
-var ErrTooOld = errors.New("the switchboard there is too old for this; update it")
+var ErrTooOld = errors.New("the Switchboard there is too old for this; update it")
 
 // ErrNoRelay means that no relay has told this machine about other hosts lately.
 var ErrNoRelay = errors.New("no relay has told this machine about other hosts lately; messages to other " +

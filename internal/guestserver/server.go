@@ -370,7 +370,7 @@ func (s *Server) handle(ctx context.Context, nc net.Conn) {
 	for nch := range chans {
 		if nch.ChannelType() != "session" {
 			s.refused(c, "channel "+nch.ChannelType())
-			nch.Reject(ssh.Prohibited, "this server only offers the switchboard overview")
+			nch.Reject(ssh.Prohibited, "this server only offers the Switchboard overview")
 			continue
 		}
 		select {

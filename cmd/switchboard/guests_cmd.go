@@ -29,7 +29,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/state"
 )
 
-const guestsLong = `Guests reach the sessions you share with them through the SSH server of switchboard
+const guestsLong = `Guests reach the sessions you share with them through the SSH server of Switchboard
 (switchboard serve --ssh). A guest is known by a public key; the user name and the address
 a guest connects from do not matter, so guests may come directly, through a VPN, a port
 forwarding or a jump host. They get no shell: they see the overview with the shared sessions.

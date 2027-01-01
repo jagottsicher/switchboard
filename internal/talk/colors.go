@@ -27,7 +27,7 @@ var oldColors = map[string]string{"yellow": "olive", "cyan": "petrol", "ochre": 
 var colorsHeader = "# The color of each team in the overview:\n" +
 	"# " + strings.Join(ColorNames[:firstColors], ", ") + ",\n" +
 	"# " + strings.Join(ColorNames[firstColors:], ", ") + ".\n" +
-	"# switchboard keeps this list, so that a team is recognized by its color; you may change it.\n\n"
+	"# Switchboard keeps this list, so that a team is recognized by its color; you may change it.\n\n"
 
 // colorsPath is the file with the colors of the teams in the file teamsPath. They have a file of
 // their own because LoadTeams refuses settings it does not know, also in the older versions of

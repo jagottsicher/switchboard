@@ -118,7 +118,7 @@ func (l Local) plan(s sessions.Info) step {
 		st.window = run.Window
 	}
 	if state.SameSession(s.ID, l.Self) || isAncestor(run.PID) {
-		return never("switchboard itself runs in it; restart this agent from another terminal")
+		return never("Switchboard itself runs in it; restart this agent from another terminal")
 	}
 	if !run.InShell && !run.Asks {
 		return never("it was started without a shell, so the session would close with it")

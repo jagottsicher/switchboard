@@ -175,7 +175,7 @@ func (m Model) nextPlace(back bool) Model {
 	case !ok:
 		m.start.note = "this host does not say yet what it can start"
 		if m.start.host != "" {
-			m.start.note += "; it may need an update of switchboard"
+			m.start.note += "; it may need an update of Switchboard"
 		}
 		return m
 	case len(o.Places) < 2:
@@ -304,7 +304,7 @@ func (m Model) updateStartCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if config.Program(line) == "codex" && config.LineBaseURL(line) != "" && !m.proxiesCodex() {
-			m.setStatus("Nothing started: the switchboard on "+m.hostLabel(m.start.host)+" cannot send Codex through a proxy; update it there.", true)
+			m.setStatus("Nothing started: the Switchboard on "+m.hostLabel(m.start.host)+" cannot send Codex through a proxy; update it there.", true)
 			return m, nil
 		}
 		// The host the agent runs on needs to know that this is the proxy, for its token.

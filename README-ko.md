@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ad1d62b270bfbc6fa9bfa6e829a8e15210157a78. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cd14b2b7c4d2118875c25d2a805836ec099b36e1. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -7,7 +7,7 @@
 
 <img src="docs/images/switchboard-logo.png" alt="switchboard" width="160">
 
-# switchboard
+# Switchboard
 
 ## *Here we go!*
 
@@ -15,7 +15,7 @@
 
 **모두가 전화를 걸어옵니다. 그래도 문제없습니다.**
 
-tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. switchboard는 모든 코딩 에이전트를 하나의 교환대에 모아
+tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. Switchboard는 모든 코딩 에이전트를 하나의 교환대에 모아
 누가 여러분을 필요로 하는지 보여 주고, 에이전트들을 서로 연결합니다.
 
 전화 교환원은 이 전화에서 저 전화로 뛰어다니지 않았습니다. 모든 회선을 한눈에 보고, 어느 것이 울리는지 알고, 알맞은
@@ -24,7 +24,7 @@ tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. switchboar
 ![색색의 케이블이 저절로 교환대에 꽂힌다](docs/images/cords.svg)
 
 그러기 위해 옮겨야 할 것은 없습니다. 에이전트는 노트북에서든 서버에서든 지금 있는 tmux pane, screen 세션,
-[herdr-core](#herdr-core) 터미널에 그대로 있습니다. 데몬도 계정도 없으며, switchboard가 실행되지 않아도 에이전트는 계속
+[herdr-core](#herdr-core) 터미널에 그대로 있습니다. 데몬도 계정도 없으며, Switchboard가 실행되지 않아도 에이전트는 계속
 실행됩니다.
 
 ## 교환대에서의 하루
@@ -65,7 +65,7 @@ tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. switchboar
 
 각자 자기 클론에서 잘 일하고 있는데, 둘 다 방금 `checkout.ts`를 바꿨습니다. 보통은 내일 병합할 때에야 알게 됩니다.
 
-switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 때 둘 다 빨간색으로 표시합니다.
+Switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 때 둘 다 빨간색으로 표시합니다.
 
 <br clear="right">
 
@@ -81,12 +81,12 @@ switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 
 
 ## 실제 모습
 
-![switchboard 개요 화면: 에이전트 상태가 표시된 세션 목록과 선택한 세션의 컬러 화면](docs/images/overview.svg)
+![Switchboard 개요 화면: 에이전트 상태가 표시된 세션 목록과 선택한 세션의 컬러 화면](docs/images/overview.svg)
 
 목록에는 tmux에서 실행되든 screen에서 실행되든 여러분의 에이전트가 표시되며, 여러분을 기다리는 에이전트가 맨 위에, 그다음 작업 중이거나 유휴 상태인
 에이전트가, 마지막으로 일반 screen 세션이 나옵니다. `agents:` 접두사가 붙은 세션은 다른 머신에서 실행되며,
 제목의 `guests: anna (payment-gateway)`는 게스트가 접속해 해당 세션을 보고 있다는 뜻입니다.
-목록 아래에서 switchboard는 선택한 세션의 화면을 색상과 함께 보여 줍니다. 그 제목 줄에는 에이전트 계정의
+목록 아래에서 Switchboard는 선택한 세션의 화면을 색상과 함께 보여 줍니다. 그 제목 줄에는 에이전트 계정의
 사용량 한도가 막대로 표시되고(`5h ████▏ 84%`: 블록 하나가 20 %를 나타내며, 80 %부터 주황색, 90 %부터
 빨간색), 화면 내용이 표시 영역보다 많으면 `pgup`으로 위로 스크롤할 수 있다는 안내가 표시됩니다.
 
@@ -112,7 +112,7 @@ switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 
 - [실제 모습](#실제-모습)
 - [할 수 있는 일](#할-수-있는-일)
 - [tmux와 screen으로 작업하기](#tmux와-screen으로-작업하기)
-- [switchboard와 herdr](#switchboard와-herdr)
+- [Switchboard와 herdr](#switchboard와-herdr)
 - [요구 사항](#요구-사항)
 - [설치](#설치)
 - [빠른 시작](#빠른-시작)
@@ -139,25 +139,25 @@ switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 
 - **자리를 비운 사이에 무슨 일이 있었는지 확인합니다.** `h`는 에이전트의 이력을 보여 줍니다. 언제 작업하고,
   기다리고, 유휴 상태였는지, 얼마나 오래였는지, 어떤 도구를 사용했고 무엇을 물었는지 알 수 있습니다.
 - **세션에 입력합니다.** attach하지 않고 텍스트 한 줄이나 Enter만 보낼 수 있습니다. 원격 세션에 로컬
-  파일을 드롭하거나 붙여넣거나, 보내는 줄에 경로를 적으면 switchboard가 먼저 그 파일을 업로드합니다.
+  파일을 드롭하거나 붙여넣거나, 보내는 줄에 경로를 적으면 Switchboard가 먼저 그 파일을 업로드합니다.
 - **사용량 한도를 확인합니다.** 개요 화면은 선택한 에이전트 계정의 5시간 한도와 주간 한도가 얼마나 사용되었는지
   보여 주며, 80 %부터는 주황색, 90 %부터는 빨간색으로 표시합니다.
 - **git을 지켜봅니다.** 열 하나에 각 세션 디렉터리의 브랜치, 업스트림보다 얼마나 앞서거나 뒤처졌는지, 무엇이
   변경되었는지가 표시됩니다. 같은 저장소의 서로 다른 클론(이 머신이든 다른 머신이든)에서 두 에이전트가 같은
   파일을 변경하면, 작업이 머지에서 만나기 전에 두 세션이 빨간색으로 표시됩니다.
-- **알림을 받습니다.** 에이전트가 여러분을 기다리기 시작하거나 차례를 마치면, switchboard는 ntfy로 푸시
+- **알림을 받습니다.** 에이전트가 여러분을 기다리기 시작하거나 차례를 마치면, Switchboard는 ntfy로 푸시
   메시지를 보내거나, 데스크톱 알림을 띄우거나, 직접 지정한 명령을 실행하거나, 개요 화면에서 벨을 울릴 수
   있습니다.
 - **대화 상자에 응답합니다.** 에이전트가 권한을 요청하거나 선택지를 제시하면 개요 화면에서 하나를 고릅니다.
-  switchboard는 레이블을 확인하도록 요청하며, 그 사이에 대화 상자가 바뀌었다면 아무것도 보내지 않습니다.
+  Switchboard는 레이블을 확인하도록 요청하며, 그 사이에 대화 상자가 바뀌었다면 아무것도 보내지 않습니다.
   텍스트를 덧붙여 에이전트가 대신 무엇을 해야 하는지 알려 주거나, 질문에 직접 쓴 말로 답할 수 있습니다.
 - **필요할 때 attach합니다.** `enter`는 pane이나 세션에 attach하고, tmux에서는 `Ctrl-b d`, screen에서는 `Ctrl-a d`로 개요 화면으로 돌아옵니다.
 - **에이전트를 시작합니다.** 개요 화면에서 `n`을 누르면 입력한 디렉터리에서 새로운 detach 상태의 세션으로
   에이전트를 어느 호스트에서든 시작하고, `N`은 그곳에서 일반 셸을 시작합니다. `tab`은 디렉터리를 자동
   완성합니다. 이어서 플래그와 환경 변수를 포함한 에이전트 명령을 프로필에서 고르거나 편집합니다. 새 세션은 디렉터리와 그 안에서 실행되는 프로그램을 따라 이름이 붙고, 터미널 크기를 그대로
   받습니다. `switchboard new`는 명령줄에서 에이전트를 시작합니다.
-- **재시작 후에도 이어서 작업합니다.** 세션은 머신을 재시작하면 사라집니다. switchboard는 screen 세션에서 무엇이 실행되었는지, tmux에서 어떤 에이전트가 실행되었는지 기억해 두었다가 키 하나로 다시 시작합니다. 각 세션은 예전 디렉터리에서 예전 이름으로
-  시작되며, 에이전트는 대화를 이어 가고, 그 밖의 명령은 새 셸에 입력됩니다. switchboard 없이 시작한 세션과 다른
+- **재시작 후에도 이어서 작업합니다.** 세션은 머신을 재시작하면 사라집니다. Switchboard는 screen 세션에서 무엇이 실행되었는지, tmux에서 어떤 에이전트가 실행되었는지 기억해 두었다가 키 하나로 다시 시작합니다. 각 세션은 예전 디렉터리에서 예전 이름으로
+  시작되며, 에이전트는 대화를 이어 가고, 그 밖의 명령은 새 셸에 입력됩니다. Switchboard 없이 시작한 세션과 다른
   호스트의 세션에서도 동작합니다.
 - **여러 머신을 지켜봅니다.** ssh로 접속할 수 있는 다른 호스트의 세션이 같은 개요 화면에 표시되며 같은 방식으로
   사용할 수 있습니다. `switchboard host install`은 호스트 하나를 한 단계로 설정합니다.
@@ -179,7 +179,7 @@ switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 
 
 ## tmux와 screen으로 작업하기
 
-switchboard는 tmux와 GNU screen에서 모두 동작하며, 둘을 섞어 쓸 수 있습니다. 설정은 필요 없습니다. 설치된 것을 사용하며, 둘 중 하나면 충분합니다. 한 가지 작업 방식을 전제로 하므로, 이를 따를 때 가장 잘 맞습니다.
+Switchboard는 tmux와 GNU screen에서 모두 동작하며, 둘을 섞어 쓸 수 있습니다. 설정은 필요 없습니다. 설치된 것을 사용하며, 둘 중 하나면 충분합니다. 한 가지 작업 방식을 전제로 하므로, 이를 따를 때 가장 잘 맞습니다.
 
 1. **pane 또는 세션 하나에 에이전트 하나.** 에이전트마다 전용 tmux 창이나 screen 세션을 주세요. 보통 프로젝트나 Git 클론마다 하나씩입니다. 에이전트는 이름으로 지정하므로 프로젝트 이름을 붙이세요.
 
@@ -209,7 +209,7 @@ switchboard는 tmux와 GNU screen에서 모두 동작하며, 둘을 섞어 쓸 �
 | `enter` | pane을 별도의 보기로 표시 | `screen -x` |
 | 개요 화면으로 돌아가기 | `Ctrl-b d`. 개요 화면이 같은 tmux에서 실행 중이면 attach할 때 tmux가 보여 주는 키 | `Ctrl-a d`. 개요 화면이 screen에서 실행 중이면 `Ctrl-a a d` |
 | 함께 attach한 다른 사람 | 같은 창을 보는 경우가 아니면 자신의 창과 크기를 유지 | 여러분의 터미널 크기를 받음 |
-| 스크롤백 줄 수 | 2000, 또는 `history-limit` | switchboard가 시작했으면 1000, 아니면 100, 또는 `defscrollback` |
+| 스크롤백 줄 수 | 2000, 또는 `history-limit` | Switchboard가 시작했으면 1000, 아니면 100, 또는 `defscrollback` |
 | 마우스 | tmux 자체 설정 `set -g mouse on` 또는 `off` | 개요 화면의 `M` |
 | 에이전트가 끝난 뒤 | 직접 시작한 pane은 닫힐 때까지 `exited`로 남음 | 셸이 끝날 때까지 세션이 남음 |
 | [재시작 후 복원](#재시작-후-복원) | 에이전트를 각각 예전 tmux 세션에 복원 | 일반 셸을 포함한 모든 세션 |
@@ -233,32 +233,32 @@ multiplexer = "tmux"
 
 ### herdr-core
 
-switchboard는 Herdr 앱의 바탕이 되는 런타임인 [herdr-core](https://github.com/herdrdev/herdr-core)와도 함께 작동합니다. 그 안의 에이전트도 같은 목록에 표시되고 같은 팀에 들어갈 수 있습니다. tmux에 대한 설명이 그대로 적용되며, 다음만 다릅니다.
+Switchboard는 Herdr 앱의 바탕이 되는 런타임인 [herdr-core](https://github.com/herdrdev/herdr-core)와도 함께 작동합니다. 그 안의 에이전트도 같은 목록에 표시되고 같은 팀에 들어갈 수 있습니다. tmux에 대한 설명이 그대로 적용되며, 다음만 다릅니다.
 
-- **에이전트 찾기.** herdr-core에 상태를 알리는 에이전트는 저절로 나타나고, switchboard가 훅이나 화면을 아는 에이전트도 마찬가지입니다. 목록을 본다고 herdr-core가 시작되지는 않습니다.
+- **에이전트 찾기.** herdr-core에 상태를 알리는 에이전트는 저절로 나타나고, Switchboard가 훅이나 화면을 아는 에이전트도 마찬가지입니다. 목록을 본다고 herdr-core가 시작되지는 않습니다.
 - **에이전트 시작.** `--in herdr-core`, 개요의 `up`과 `down`, 또는 `multiplexer = "herdr-core"`를 사용합니다. 실행 중이 아니면 herdr-core를 시작합니다.
 - **개요로 돌아가기**는 `Ctrl-\`입니다. 게스트는 `Ctrl-b d`로 나갑니다.
 - **이름 바꾸기.** herdr-core는 터미널 이름을 바꿀 수 없으므로 이름을 레이블에 저장합니다: `herdr-core label t7 switchboard.name=gateway`.
 - **연결 여부.** herdr-core가 알려 주지 않으므로 목록에도 표시되지 않습니다.
-- **복원.** switchboard가 에이전트를 다시 시작하며, herdr-core가 터미널을 보존했다면(`--keep`) 같은 터미널에서 시작합니다.
-- **공유.** switchboard가 herdr-core를 지원하기 전에 만든 공유는 다시 부여할 때까지 herdr-core에 적용되지 않습니다.
+- **복원.** Switchboard가 에이전트를 다시 시작하며, herdr-core가 터미널을 보존했다면(`--keep`) 같은 터미널에서 시작합니다.
+- **공유.** Switchboard가 herdr-core를 지원하기 전에 만든 공유는 다시 부여할 때까지 herdr-core에 적용되지 않습니다.
 - **내부에는 벽이 없습니다.** herdr-core의 모든 에이전트는 herdr-core 명령으로 그 안의 모든 터미널을 읽고 사용할 수 있습니다. 팀 설정으로도 이는 바뀌지 않습니다.
 
-이전 터미널 앱인 herdr 0.9에는 자체 터미널이 있으며, switchboard는 이를 표시하지 않습니다.
+이전 터미널 앱인 herdr 0.9에는 자체 터미널이 있으며, Switchboard는 이를 표시하지 않습니다.
 
 ### 팁
 
 - **별도의 tmux 서버.** 기본 서버가 아닌 서버(`tmux -L` 또는 별도의 `TMUX_TMPDIR`)의 에이전트는 훅을 통해 찾습니다.
-- **다시 띄우는 에이전트.** `tmux respawn-pane`은 switchboard에게 새 세션이 되므로, 이전 세션의 읽지 않은 메시지는 사라집니다. `switchboard restart`는 메시지를 유지합니다.
-- **복사 모드와 동기화된 pane.** 복사 모드의 tmux pane에서는 글이 사라지고, `synchronize-panes`가 켜져 있으면 창의 모든 pane에 전달되므로, switchboard는 이런 경우 입력을 거부합니다.
-- **screen의 창.** screen 세션에는 창이 여러 개 있을 수 있습니다. 훅으로 보고하는 에이전트는 자신의 창도 보고하며, switchboard는 그 창을 읽고 그 창에 입력합니다. 훅이 없으면 창 0을 사용하므로, 에이전트를 첫 번째 창에서 시작하거나 `peek`, `type`, `answer`에 `-w`를 사용하세요. tmux에서는 에이전트마다 항목이 따로 있어 고를 것이 없습니다.
+- **다시 띄우는 에이전트.** `tmux respawn-pane`은 Switchboard에게 새 세션이 되므로, 이전 세션의 읽지 않은 메시지는 사라집니다. `switchboard restart`는 메시지를 유지합니다.
+- **복사 모드와 동기화된 pane.** 복사 모드의 tmux pane에서는 글이 사라지고, `synchronize-panes`가 켜져 있으면 창의 모든 pane에 전달되므로, Switchboard는 이런 경우 입력을 거부합니다.
+- **screen의 창.** screen 세션에는 창이 여러 개 있을 수 있습니다. 훅으로 보고하는 에이전트는 자신의 창도 보고하며, Switchboard는 그 창을 읽고 그 창에 입력합니다. 훅이 없으면 창 0을 사용하므로, 에이전트를 첫 번째 창에서 시작하거나 `peek`, `type`, `answer`에 `-w`를 사용하세요. tmux에서는 에이전트마다 항목이 따로 있어 고를 것이 없습니다.
 - **tmux나 screen 안의 개요 화면.** screen에서는 자신의 세션이 `(here)`로 표시되며 attach할 수 없습니다. tmux 안에서는 `enter`가 tmux를 중첩하지 않고 해당 pane으로 전환합니다.
 - **스크롤백.** 개요 화면의 `PgUp`과 `peek -n 0`으로 볼 수 있습니다. 줄 수를 늘리려면 `~/.tmux.conf`에 `set -g history-limit 10000`을, 또는 `~/.screenrc`에 `defscrollback 10000`을 설정하세요. 둘 다 변경 이후에 연 창에 적용됩니다.
 - **여러 명이 보기.** 여러 터미널에서 같은 에이전트에 동시에 attach할 수 있습니다. 모두가 같은 에이전트에 입력합니다.
-- **터미널 너비.** tmux에서는 같은 창을 보는 사람들이 그 크기를 공유합니다. screen에서는 switchboard로 attach하면 더 넓거나 좁은 다른 터미널이 아직 attach되어 있어도 창이 여러분의 터미널에 맞춰집니다. 단순한 `screen -x`는 이때 예전 크기를 유지합니다. 다른 터미널은 attach된 채로 새 크기를 보여 주며, 그곳에서 `Ctrl-a F`를 누르면 창이 다시 그 터미널에 맞춰집니다.
+- **터미널 너비.** tmux에서는 같은 창을 보는 사람들이 그 크기를 공유합니다. screen에서는 Switchboard로 attach하면 더 넓거나 좁은 다른 터미널이 아직 attach되어 있어도 창이 여러분의 터미널에 맞춰집니다. 단순한 `screen -x`는 이때 예전 크기를 유지합니다. 다른 터미널은 attach된 채로 새 크기를 보여 주며, 그곳에서 `Ctrl-a F`를 누르면 창이 다시 그 터미널에 맞춰집니다.
 - **0.23.0 이전 버전에서 업데이트한 뒤에는** `switchboard mcp install`을 한 번 더 실행하세요. 이제 `TMUX`와 `TMUX_PANE`도 전달하므로 tmux의 에이전트도 도구를 쓸 수 있습니다.
 
-## switchboard와 herdr
+## Switchboard와 herdr
 
 [herdr](https://herdr.dev)는 터미널에서 여러 코딩 에이전트를 실행하기 위한 또 다른 오픈 소스 도구입니다. 둘 다
 어떤 에이전트가 작업 중이고, 어떤 에이전트가 끝났고, 어떤 에이전트가 여러분을 기다리는지 한눈에 보여 주며,
@@ -267,20 +267,20 @@ switchboard는 Herdr 앱의 바탕이 되는 런타임인 [herdr-core](https://g
 - **herdr는 자체 터미널 멀티플렉서**로, 에이전트를 중심으로 새로 만들어졌습니다. 에이전트는 herdr의 pane,
   탭, 워크스페이스에서 실행되고, detach해도 백그라운드 서버가 에이전트를 계속 실행하며, 여러 에이전트를 나란히
   실시간으로 볼 수 있습니다.
-- **switchboard는 이미 가진 것 위의 관제실입니다:** tmux, GNU screen, [herdr-core](#herdr-core). 에이전트는 직접 시작한 것을 포함한 일반 pane과 세션에서
-  실행되며, 데몬을 실행하지 않는 switchboard가 없어도 계속 실행됩니다. 한 번에 화면 하나를 보고, 실제 작업은
+- **Switchboard는 이미 가진 것 위의 관제실입니다:** tmux, GNU screen, [herdr-core](#herdr-core). 에이전트는 직접 시작한 것을 포함한 일반 pane과 세션에서
+  실행되며, 데몬을 실행하지 않는 Switchboard가 없어도 계속 실행됩니다. 한 번에 화면 하나를 보고, 실제 작업은
   attach해서 합니다.
 
-| | herdr (터미널 앱) | switchboard |
+| | herdr (터미널 앱) | Switchboard |
 |---|---|---|
 | 에이전트 실행 위치 | herdr 자체 서버의 pane | tmux pane, GNU screen 세션, herdr-core 터미널, 기존 것 포함, 한 목록에 섞어서 |
-| 도구가 종료되었을 때 | herdr 서버가 에이전트를 유지합니다. 서버를 완전히 재시작하면 레이아웃은 돌아오지만 프로세스는 돌아오지 않습니다 | tmux, screen 또는 herdr-core가 에이전트를 유지합니다. switchboard에는 잃을 서버가 없습니다 |
+| 도구가 종료되었을 때 | herdr 서버가 에이전트를 유지합니다. 서버를 완전히 재시작하면 레이아웃은 돌아오지만 프로세스는 돌아오지 않습니다 | tmux, screen 또는 herdr-core가 에이전트를 유지합니다. Switchboard에는 잃을 서버가 없습니다 |
 | 여러 에이전트를 동시에 | 타일 형태의 pane, 나란히 실시간 표시 | 상태가 담긴 목록과 선택한 에이전트의 실시간 화면 |
 | 상태 | 에이전트 프로세스와 화면 하단을 20개가 넘는 에이전트용 감지 규칙으로 판단합니다. 일부 에이전트는 상태를 직접 보고합니다 | Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI의 훅, aider의 알림 명령, 그 밖의 모든 것은 `switchboard notify`. Claude Code와 Codex는 대체 수단으로 화면을 읽습니다 |
 | 대화 상자 | pane에 입력하거나 소켓 API로 키를 보냅니다 | 화면에서 읽어 선택지의 레이블로 응답합니다. 개요 화면이나 명령줄에서 가능하며, 대화 상자가 보여 준 내용과 대조해 확인합니다 |
 | 다른 머신 | `herdr machine add`, SSH 경유, 머신마다 herdr 서버 필요 | 설정의 `[[host]]`, `~/.ssh/config`를 사용하는 시스템 ssh 경유. 사용하지 않는 동안 호스트에서 아무것도 실행되지 않습니다 |
 | 에이전트 간 협업 | 에이전트가 pane을 열고, 다른 pane을 읽고, 입력하고, 서로 기다리는 소켓 API. 문서에는 에이전트 간 접근 제어에 대한 설명이 없습니다 | MCP 도구를 통한 메시지와 파일. 팀이 누가 누구를 보고 누구와 대화할 수 있는지 정하며, 유휴 에이전트를 깨우고, 한도, 일시 중지, 로그가 있으며 호스트 간에도 동작합니다. 에이전트가 서로의 터미널에 입력하는 일은 없습니다 |
-| 다른 사람 | 여러 클라이언트가 한 서버에 attach할 수 있습니다. 게스트 접근은 설명되어 있지 않습니다 | switchboard 자체 SSH 서버를 통한 [게스트](#게스트). 세션마다 view, send, attach 권한과 감사 로그 |
+| 다른 사람 | 여러 클라이언트가 한 서버에 attach할 수 있습니다. 게스트 접근은 설명되어 있지 않습니다 | Switchboard 자체 SSH 서버를 통한 [게스트](#게스트). 세션마다 view, send, attach 권한과 감사 로그 |
 | 알림 | herdr 안에서, 터미널에서, 또는 시스템 알림으로, 소리와 함께 | 터미널 벨, 데스크톱, ntfy 푸시, 또는 임의의 명령 |
 | 플랫폼 | Linux, macOS, Windows | Linux, macOS, BSD 계열 등 tmux나 GNU screen이 실행되는 모든 곳 |
 | 라이선스 | Apache-2.0 | Apache-2.0 |
@@ -288,27 +288,27 @@ switchboard는 Herdr 앱의 바탕이 되는 런타임인 [herdr-core](https://g
 에이전트를 중심으로 만들어진 새로운 터미널 작업 공간에서 pane을 나란히 놓고 많은 에이전트를 감지하고 싶다면
 herdr가 맞습니다. herdr는 자체 pane의 에이전트를 돌보며, 문서에 따르면 tmux 세션 안은 들여다보지 않습니다. 에이전트가 여러분의 머신이나 서버의 tmux나 screen에 있고 거기에 계속 머물러야 한다면, 그리고
 attach하지 않고 대화 상자에 응답하거나, 제한된 권한으로 다른 사람을 들이거나, 여러분이 정한 규칙 아래 에이전트끼리
-협업하게 하고 싶다면 switchboard가 맞습니다. 자세한 내용은
+협업하게 하고 싶다면 Switchboard가 맞습니다. 자세한 내용은
 [위키](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr)에 있습니다.
 
 herdr에 관한 사실은 2026년 12월 herdr.dev의 문서(버전 0.9.5)에서 가져온 것이며 터미널 앱에 대한 설명입니다.
 herdr는 별도의 네이티브 앱과 모바일 앱도 제공합니다. 그 이후 내용이 바뀌었을 수 있으며, 정정 사항은 이슈로
 알려 주시면 환영합니다.
 
-### switchboard가 더해 주는 것
+### Switchboard가 더해 주는 것
 
-이 도구들은 저마다 switchboard보다 나은 점이 있습니다. herdr와 각 회사의 데스크톱 앱은 창을 나란히 보여 주고, Windows에서
-실행되며, 휴대전화 앱도 있습니다. switchboard는 그 사이에 있는 것을 맡습니다.
+이 도구들은 저마다 Switchboard보다 나은 점이 있습니다. herdr와 각 회사의 데스크톱 앱은 창을 나란히 보여 주고, Windows에서
+실행되며, 휴대전화 앱도 있습니다. Switchboard는 그 사이에 있는 것을 맡습니다.
 
 - **모든 장소를 한 목록에.** 모든 머신의 tmux, GNU screen, herdr-core.
-- **회사를 넘나드는 메시지.** Claude Code는 자신의 다른 세션에는 스스로 연락할 수 있습니다. switchboard는 여기에 Codex,
+- **회사를 넘나드는 메시지.** Claude Code는 자신의 다른 세션에는 스스로 연락할 수 있습니다. Switchboard는 여기에 Codex,
   Gemini CLI, Qwen Code, GitHub Copilot CLI까지 연결하며, 파일, 받은 편지함, 로그를 제공합니다.
 - **에이전트 사이의 규칙.** 누가 누구를 보고 누구와 대화하는지 팀이 정합니다.
 - **다른 사람에게는 정해진 세션만.** [게스트](#게스트)는 보거나, 입력하거나, attach할 뿐 그 이상은 할 수 없습니다.
 - **레이블로 응답하는 대화 상자.** 같은 대화 상자가 아직 열려 있는지 확인한 뒤에 응답합니다.
 - **병합 전의 경고.** 서로 다른 클론의 에이전트가 같은 파일을 바꾸면 알려 줍니다.
 
-herdr-core 안에서는 모든 에이전트가 herdr-core 자체의 명령으로 모든 터미널을 사용할 수 있습니다. switchboard의 팀으로도 이는
+herdr-core 안에서는 모든 에이전트가 herdr-core 자체의 명령으로 모든 터미널을 사용할 수 있습니다. Switchboard의 팀으로도 이는
 바뀌지 않습니다.
 
 ## 요구 사항
@@ -323,7 +323,7 @@ herdr-core 안에서는 모든 에이전트가 herdr-core 자체의 명령으로
 
 ### 패키지 관리자
 
-Debian, Ubuntu 및 그 파생 배포판(amd64, arm64, armhf)에서는 서명된 apt 저장소에서 switchboard를
+Debian, Ubuntu 및 그 파생 배포판(amd64, arm64, armhf)에서는 서명된 apt 저장소에서 Switchboard를
 설치합니다.
 
 ```sh
@@ -373,7 +373,7 @@ sudo zypper install switchboard-tui
 
 패키지는 여전히 서명 키로 검증됩니다. `pkg_gpgcheck=1`이 하는 일이 바로 그것입니다. 그리고
 `zypper update`는 무관한 패키지로 교체하는 대신 "the following package update will NOT be
-installed: switchboard"라고 알립니다.
+installed: Switchboard"라고 알립니다.
 
 macOS와 Linux에서는 Homebrew가 tap에서 설치합니다.
 
@@ -425,7 +425,7 @@ GOBIN=~/.local/bin go install github.com/jagottsicher/switchboard/cmd/switchboar
 
 ### 에이전트 설정
 
-switchboard 설치가 마지막 단계는 아닙니다. 패키지는 머신 전체에 설치되지만 훅과 상태 줄 명령은 각
+Switchboard 설치가 마지막 단계는 아닙니다. 패키지는 머신 전체에 설치되지만 훅과 상태 줄 명령은 각
 사용자의 설정에 있으므로, 각 사용자는 에이전트가 실행되는 모든 머신에서 한 번씩 이를 설정해야
 합니다:
 
@@ -435,7 +435,7 @@ switchboard hooks install --agent codex    # Codex, if you use it
 ```
 
 이 명령은 무엇을 변경할지 보여 주고, 먼저 확인을 받은 뒤 백업을 작성합니다. 이 설정이 없어도
-switchboard는 세션을 계속 나열하고 화면에서 상태를 읽지만 다음과 같은 제한이 있습니다:
+Switchboard는 세션을 계속 나열하고 화면에서 상태를 읽지만 다음과 같은 제한이 있습니다:
 
 - 사용량 한도는 상태 줄 명령에서 오므로 개요에 표시되지 않습니다.
 - 메시지가 도착해도 에이전트가 깨어나지 않습니다.
@@ -444,18 +444,18 @@ switchboard는 세션을 계속 나열하고 화면에서 상태를 읽지만 �
 
 Claude Code의 경우, 해당 섹션에 변수가 이미 없으면 `~/.claude/settings.json`의 `env` 섹션에
 `CLAUDE_CODE_DISABLE_MOUSE=1`도 설정합니다. 그렇지 않으면 Claude Code가 마우스 추적을 켜고 계속 다시 켜며, screen
-안에서는 마우스를 움직일 때마다 `35;28;55M` 같은 텍스트가 에이전트에 전달됩니다. switchboard가 시작하는 에이전트는
+안에서는 마우스를 움직일 때마다 `35;28;55M` 같은 텍스트가 에이전트에 전달됩니다. Switchboard가 시작하는 에이전트는
 어차피 이 변수를 받으며, 이 설정은 직접 시작하는 에이전트를 위한 것입니다. `hooks uninstall`은 이 변수를 그대로
 둡니다. 이미 실행 중인 에이전트는 다시 시작할 때 이를 적용합니다.
 
-switchboard를 다른 경로로 옮긴 뒤, 그리고 이 기능들이 작동하지 않을 때마다 다시 실행하세요. 훅에는
+Switchboard를 다른 경로로 옮긴 뒤, 그리고 이 기능들이 작동하지 않을 때마다 다시 실행하세요. 훅에는
 바이너리의 절대 경로가 들어 있으며, 설정 파일을 다시 쓰는 도구가 훅을 지울 수 있습니다.
 `switchboard hooks print`는 거기에 들어가야 할 내용을 보여 줍니다. 다른 호스트에서는
 `switchboard host install`이 훅을 대신 설정합니다([여러 호스트](#여러-호스트) 참조).
 
 ### 짧은 이름 `swb`
 
-`swb`는 switchboard의 짧은 이름입니다. 같은 프로그램이며, 모든 명령이 두 이름에서 똑같이 동작하고, 도움말에는
+`swb`는 Switchboard의 짧은 이름입니다. 같은 프로그램이며, 모든 명령이 두 이름에서 똑같이 동작하고, 도움말에는
 사용한 이름이 표시됩니다. apt와 rpm 패키지, Homebrew는 이 이름을 만들어 줍니다. 아카이브와 `go install`은
 만들어 주지 않으므로, 그 경우에는 바이너리 옆에 링크를 만들거나 셸 별칭으로 직접 추가하세요.
 
@@ -464,7 +464,7 @@ ln -s switchboard "$(dirname "$(command -v switchboard)")/swb"  # works in scrip
 alias swb=switchboard                                        # interactive shells only
 ```
 
-링크는 바이너리를 따라가므로, switchboard를 업데이트하면 `swb`도 함께 업데이트됩니다.
+링크는 바이너리를 따라가므로, Switchboard를 업데이트하면 `swb`도 함께 업데이트됩니다.
 
 ### Tab 자동 완성
 
@@ -494,7 +494,7 @@ PowerShell용 스크립트를 출력하며, 이 스크립트는 테스트가 덜
 
 ### 설정 파일
 
-switchboard는 설정 없이도 동작합니다. 설정은 `~/.config/switchboard/config.toml`(또는
+Switchboard는 설정 없이도 동작합니다. 설정은 `~/.config/switchboard/config.toml`(또는
 `$XDG_CONFIG_HOME/switchboard/config.toml`)에 둡니다. 개요 화면은 처음 시작할 때 이 파일과 디렉터리를
 만들며, 모든 설정을 예시로 주석 처리해 두므로 필요한 줄 앞의 `#`만 지우면 됩니다. 이미 있는 파일은 절대
 바꾸지 않습니다. apt와 rpm 패키지는 같은 파일을 `/usr/share/doc/switchboard-tui/config.example.toml`로
@@ -512,7 +512,7 @@ switchboard                                              # open the overview
 ```
 
 훅은 Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI용으로 제공됩니다.
-[에이전트 상태](#에이전트-상태)를 참고하세요. 훅이 없어도 switchboard는 화면을 보고 Claude Code와 Codex를 인식하며, 다른 에이전트는 `switchboard notify`로 보고할 수 있습니다.
+[에이전트 상태](#에이전트-상태)를 참고하세요. 훅이 없어도 Switchboard는 화면을 보고 Claude Code와 Codex를 인식하며, 다른 에이전트는 `switchboard notify`로 보고할 수 있습니다.
 
 ## 대화형 개요 화면
 
@@ -521,15 +521,15 @@ switchboard                                              # open the overview
 에이전트가 맨 위에 오고, 그다음 작업 중인 것과 유휴 상태인 것, 에이전트가 없는 screen 세션이 맨 뒤에 옵니다.
 이들 각 그룹 안에서는 가장 최근에 바뀐 것이 먼저 옵니다: 에이전트는 상태가 마지막으로 바뀐 시점, 에이전트가
 없는 세션은 화면이 마지막으로 눈에 띄게 바뀐 시점 기준입니다. `overview.group_by_host`([설정 파일](#설정-파일)
-참고)를 켜면 0.12.1 이전의 switchboard처럼 호스트 기준으로 정렬합니다. `switchboard list`도 같은 설정을
+참고)를 켜면 0.12.1 이전의 Switchboard처럼 호스트 기준으로 정렬합니다. `switchboard list`도 같은 설정을
 따릅니다.
 
 순수한 shell이든, 다른 일을 하려고 잠시 멈춰 둔 에이전트든, 세션에 손으로 attach했다가 다시 detach하면 그
 세션은 보통의 working이나 idle 세션보다 위로 돌아옵니다. 다만 지금 당신을 기다리고 있는 세션보다 위로는
 가지 않습니다: 이렇게 가장 최근에 사용한 세션은 단 하나뿐입니다. 그렇게 쓰인 적은 있지만 더 이상
 가장 최근 것이 아닌 세션은 맨 위에 계속 쌓이거나 아무도 attach한 적 없는 세션과 함께 맨 아래로 가라앉는
-대신, idle 에이전트들 사이에 자리를 잡습니다. switchboard 안에서 이렇게 attach하면 항상 바로 알아챕니다.
-switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개요 화면이나 `switchboard serve`가
+대신, idle 에이전트들 사이에 자리를 잡습니다. Switchboard 안에서 이렇게 attach하면 항상 바로 알아챕니다.
+Switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개요 화면이나 `switchboard serve`가
 마침 그 순간 그 세션을 폴링하고 있을 때만 알아챌 수 있습니다. [알려진 제한 사항](#알려진-제한-사항) 참고.
 
 아래쪽은 선택한 세션의 화면을 색상과 함께 보여 주며 실시간으로 따라갑니다. `PgUp`으로 위로 스크롤하는 동안에는 갱신을 멈추고 같은 줄을 색상 없이 계속 보여 주다가, 끝까지
@@ -543,7 +543,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `tab`/`shift+tab` | 여러분을 기다리는 다음 또는 이전 에이전트로 이동(호스트 무관) |
 | `enter` | pane이나 세션에 attach. tmux에서는 `Ctrl-b d`, screen에서는 `Ctrl-a d`로 개요 화면으로 돌아옵니다 |
 | `PgUp`/`PgDn` | 선택한 세션의 화면을 스크롤백으로 거슬러 올라가거나 다시 내려갑니다. `esc`는 실시간 화면으로 돌아갑니다 |
-| `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다. 에이전트가 switchboard가 읽을 수 있는 대화 상자(Claude Code와 Codex의 대화 상자)를 표시하는 동안에는 아무것도 보내지 않으며, 다음 `s`가 그 줄을 다시 제시합니다(`switchboard type`도 `--force` 없이는 거부합니다) |
+| `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다. 에이전트가 Switchboard가 읽을 수 있는 대화 상자(Claude Code와 Codex의 대화 상자)를 표시하는 동안에는 아무것도 보내지 않으며, 다음 `s`가 그 줄을 다시 제시합니다(`switchboard type`도 `--force` 없이는 거부합니다) |
 | `M` | 선택한 세션의 마우스 추적을 끄거나 다시 켭니다(아래 참고) |
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
@@ -563,23 +563,23 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `q` | 종료 |
 
 선택한 세션이 선택지를 읽을 수 있는 대화 상자에서 기다리고 있으면 키 도움말에 `1-N answer`가 표시됩니다. 숫자를
-누르면 switchboard는 대화 상자를 다시 읽고, 예를 들어
+누르면 Switchboard는 대화 상자를 다시 읽고, 예를 들어
 `Answer 41207.billing-api with y, t adds text (other key cancels): 3 "No"`처럼 묻습니다. `y`를 눌러야만
 선택지가 전송됩니다. 보내기 직전에 화면을 한 번 더 읽어, 더 이상 같은 대화 상자가 표시되어 있지 않으면 아무것도
 보내지 않습니다.
 
 `t`는 선택지와 함께 보낼 텍스트를 묻습니다.
 
-- 권한 대화 상자에서 "No"를 고른 뒤라면, 텍스트는 에이전트에게 대신 무엇을 할지 알려 줍니다. switchboard는
+- 권한 대화 상자에서 "No"를 고른 뒤라면, 텍스트는 에이전트에게 대신 무엇을 할지 알려 줍니다. Switchboard는
   선택지를 보내고, 에이전트가 빈 입력 줄을 표시할 때까지 기다린 다음, 텍스트를 다음 프롬프트로 입력합니다.
   보내지 않은 텍스트가 입력 줄에 남아 있으면, 둘이 하나의 프롬프트로 전송되지 않도록 텍스트를 입력하지 않으며,
-  switchboard가 그 사실을 알려 줍니다.
-- 질문의 "Type something."은 대화 상자 안에 텍스트 필드를 엽니다. switchboard는 화면에 같은 질문이 표시되고
+  Switchboard가 그 사실을 알려 줍니다.
+- 질문의 "Type something."은 대화 상자 안에 텍스트 필드를 엽니다. Switchboard는 화면에 같은 질문이 표시되고
   그 선택지가 선택되어 있을 때만 텍스트를 입력하며, 필드에 입력한 그대로 텍스트가 표시될 때만 Enter를 누릅니다.
   이 선택지에서는 `y`도 텍스트를 묻습니다.
 
 대화 상자가 텍스트를 선택지로 받아들일 수 있는 동안에는 절대 텍스트를 입력하지 않습니다. 에이전트가 제때 준비되지
-않거나 필드에 다른 내용이 표시되면 switchboard는 중단하고 그 사실을 알려 줍니다. attach해서 확인하세요.
+않거나 필드에 다른 내용이 표시되면 Switchboard는 중단하고 그 사실을 알려 줍니다. attach해서 확인하세요.
 
 **파일 업로드하기.** 터미널에 드롭했거나, 클립보드에서 붙여넣었거나, `s`나 `switchboard type`로 입력하는
 줄 안에 들어 있는, 존재하는 파일의 경로는 전송되기 전에 선택한 세션의 작업 디렉터리로 업로드되고, 텍스트 안의
@@ -588,9 +588,9 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 상관없고, WSL 설치의 Windows 쪽에서 복사한 Windows 경로(클립보드에 보이는 그대로, 인용부호가 있든 없든:
 `"C:\Users\...\x.png"`)에도 적용됩니다. 대상에 이미 있는 파일은 결코 덮어쓰지 않고, 이미 있는 이름에는
 번호가 붙습니다. 이 기능이 적용될 때는 하단에 "drop/paste a path to upload"가 표시됩니다. 업로드는 항상
-switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원격** 세션에만 일어나며, 구성된 호스트를 선택했을
+Switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원격** 세션에만 일어나며, 구성된 호스트를 선택했을
 때의 일반적인 경우입니다. 로컬 세션은 이미 유효한 경로를 가지고 있으므로 그곳에는 아무것도 업로드되지 않고,
-다른 머신에 직접 로그인해서 그곳에서 switchboard를 시작해 도달하는 세션은 자신의 파일만 보이지, 여러분이
+다른 머신에 직접 로그인해서 그곳에서 Switchboard를 시작해 도달하는 세션은 자신의 파일만 보이지, 여러분이
 입력하거나 드롭한 머신의 파일은 보이지 않습니다. 업로드된 파일은 git 작업 디렉터리에 추적되지 않는 파일로
 남으므로, 나중에 그곳에서 `git add -A` 같은 것을 실행하는 에이전트가 의도치 않게 커밋할 수 있습니다.
 원격 호스트에서도 마찬가지로 유효한 경로—예를 들어 두 머신에 같은 위치로 클론된 같은 저장소—에도 이
@@ -617,7 +617,7 @@ switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원�
 터미널에서 다시 켭니다. 프로그램이 이를 끄지 않고 종료되거나 비정상 종료되면, 그 뒤로는 마우스를 움직일 때마다
 `35;28;55M` 같은 텍스트가 나타납니다. `M`은 프로그램에 아무것도 보내지 않고 외부에서 이를 끄며, 한 번 더
 누르면 다시 켭니다. Claude Code는 마우스 추적을 스스로 켜고 실행되는 동안 계속 다시 켜며, screen 4는 그 마우스
-보고를 이런 텍스트로 바꿉니다. 그래서 switchboard가 시작하는 에이전트는 명령이나 `-e`가 변수를 직접 설정하지
+보고를 이런 텍스트로 바꿉니다. 그래서 Switchboard가 시작하는 에이전트는 명령이나 `-e`가 변수를 직접 설정하지
 않는 한 `CLAUDE_CODE_DISABLE_MOUSE=1`을 받습니다. 다른 방법으로 시작한 에이전트에서는 `M`으로 추적을 계속 꺼 둘
 수 없습니다. `switchboard hooks install`이 `~/.claude/settings.json`에 이 변수를 설정하며([에이전트 설정](#에이전트-설정) 참고),
 에이전트는 다시 시작해야 이를 적용합니다. `M`으로 이런 에이전트의 마우스를 끄면 상태 줄에 그 사실이 표시됩니다.
@@ -628,7 +628,7 @@ switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원�
 봅니다. 새 세션은 디렉터리와 그 안에서 실행되는 것을 따라 이름이 붙습니다. 에이전트는 명령의 프로그램 이름,
 셸은 `sh`입니다. `~/src/billing.api`에서 `n`은 `billing-api-claude`를, `N`은 `billing-api-sh`를 시작합니다.
 이미 사용 중인 이름에는 `billing-api-claude-2`처럼 번호가 붙습니다. 에이전트 세션은 해당 호스트의 로그인 셸을
-통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽습니다. 그래서 switchboard는 자신의 `PATH`나 `npm`, `nvm` 같은 설치 도구가 프로그램을 두는 곳에서 에이전트를 찾으면 그 디렉터리를 추가합니다. 에이전트가 예를 들어 `/exit`로 종료되어도 세션은 함께 끝나지 않고 `Close this session? [y/N]`라고 묻습니다. `y`는 세션을 닫고, 그 밖의 입력은 `Enter`나 `Ctrl-C`를 포함해 같은 디렉터리의 로그인 셸로 세션을 열어 두며, 에이전트는 `exited`로 표시됩니다. 명령이 실패했다면 세션은 먼저 종료 상태를 보여 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. `switchboard new`와 `restore`도 같은 방식으로 세션을 시작합니다. 새 창은 screen이 detach 상태의 세션에 주는
+통해 명령을 실행합니다. 이는 대화형 터미널의 `PATH`와 완전히 같지는 않습니다. 로그인 셸은 `~/.bashrc`가 아니라 `/etc/profile`과 `~/.profile`(또는 `~/.bash_profile`)을 읽습니다. 그래서 Switchboard는 자신의 `PATH`나 `npm`, `nvm` 같은 설치 도구가 프로그램을 두는 곳에서 에이전트를 찾으면 그 디렉터리를 추가합니다. 에이전트가 예를 들어 `/exit`로 종료되어도 세션은 함께 끝나지 않고 `Close this session? [y/N]`라고 묻습니다. `y`는 세션을 닫고, 그 밖의 입력은 `Enter`나 `Ctrl-C`를 포함해 같은 디렉터리의 로그인 셸로 세션을 열어 두며, 에이전트는 `exited`로 표시됩니다. 명령이 실패했다면 세션은 먼저 종료 상태를 보여 주므로, 문제를 바로 확인하고 고칠 수 있습니다. 예를 들어 설정에 절대 경로를 지정하거나(아래 참고) `~/.profile`이 `~/.bashrc`를 읽어 들이게 하면 됩니다. `switchboard new`와 `restore`도 같은 방식으로 세션을 시작합니다. 새 창은 screen이 detach 상태의 세션에 주는
 80×24 대신 개요 화면이 실행 중인 터미널의 크기를 받으므로, 개요 화면에 전체가 표시되고 attach하면 터미널을 가득
 채웁니다. `switchboard new`도 터미널에서 실행되면 같은 방식으로 동작합니다. 새 세션은 나타나자마자 선택됩니다. "agents only"(`a`)나 필터 때문에 가려질 경우, 개요는 이를 끄고 그 사실을
 알려 줍니다.
@@ -661,7 +661,7 @@ env = { NAME = "value" }      # any other environment variables
 그다음에는 해당 호스트에 설치된 다른 에이전트가 이어집니다: Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, opencode, aider.
 직접 지정한 명령 중 같은 에이전트를 시작하는 것이 없으면 그 뒤에 표시됩니다. `ctrl+r`은 opencode를 제외한 모두에서 동작합니다. Codex는 `--no-daemon`과 함께 제안됩니다. 0.157 버전부터는 그러지 않으면
 세션들이 백그라운드 서버 하나를 공유하고, 이 서버는 자신을 시작한 세션의 환경을 유지하기 때문입니다. 이 서버의 훅이 보고하는 내용은 어느 세션의 것인지
-알 수 없으므로 switchboard는 이를 무시하고 화면을 따릅니다. `--no-daemon`을 쓰면 그 세션에서는 `codex agents`와 원격 제어를 쓸 수 없습니다.
+알 수 없으므로 Switchboard는 이를 무시하고 화면을 따릅니다. `--no-daemon`을 쓰면 그 세션에서는 `codex agents`와 원격 제어를 쓸 수 없습니다.
 
 **프록시를 거치는 에이전트(proxied).** 이런 에이전트는 `ANTHROPIC_BASE_URL`이 설정된 Claude Code로, 요청을 다른
 주소로 보냅니다. 보통은 컨텍스트를 줄이는 headroom 프록시입니다. `proxied = true`인 모든 프로필은 하나의 주소를 함께 사용합니다.
@@ -687,9 +687,9 @@ mkdir -p ~/.config/headroom
 (umask 077; cat > ~/.config/headroom/proxy-token)   # paste the token, enter, Ctrl-D
 ```
 
-그러면 switchboard는 에이전트마다 루프백 인터페이스에 작은 릴레이를 함께 시작하며, 릴레이는 에이전트가 실행되는
+그러면 Switchboard는 에이전트마다 루프백 인터페이스에 작은 릴레이를 함께 시작하며, 릴레이는 에이전트가 실행되는
 동안에만 동작합니다. 릴레이는 에이전트와 headroom MCP 서버의 요청에 토큰을 추가하므로 토큰은 명령줄, 에이전트의
-환경, switchboard의 파일에 절대 나타나지 않습니다. 토큰 파일이 없으면 에이전트가 시작되지 않으며, headroom처럼
+환경, Switchboard의 파일에 절대 나타나지 않습니다. 토큰 파일이 없으면 에이전트가 시작되지 않으며, headroom처럼
 응답하지 않는 주소에는 토큰을 보내지 않습니다. `http://`를 쓰면 토큰과 에이전트의 로그인 정보가 암호화되지 않은 채
 네트워크를 지나갑니다. 신뢰하는 네트워크에서만 사용하고, 그렇지 않으면 `https://`나 WireGuard 같은 VPN을 사용하세요.
 DeepSeek이나 게이트웨이 같은 다른 서비스에는 `proxied` 대신 프로필의 `env`에 `ANTHROPIC_BASE_URL`을 설정합니다.
@@ -707,15 +707,15 @@ proxy_token_header = "x-litellm-api-key"                 # default: the one of h
 proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
 ```
 
-`proxy_token_header`를 설정하면 switchboard는 그곳에서 headroom이 응답하는지 확인하지 않고 지정한 주소로 토큰을 보내며, 이 머신에서도 그렇습니다. Codex 자체는
-`OPENAI_BASE_URL`을 무시하므로, switchboard가 명령줄에서 이 변수를 읽어 Codex 프로필로 전달하고 세션이 끝나면 그 프로필을 지웁니다(Codex 0.134 이상). 이런 세션에서
+`proxy_token_header`를 설정하면 Switchboard는 그곳에서 headroom이 응답하는지 확인하지 않고 지정한 주소로 토큰을 보내며, 이 머신에서도 그렇습니다. Codex 자체는
+`OPENAI_BASE_URL`을 무시하므로, Switchboard가 명령줄에서 이 변수를 읽어 Codex 프로필로 전달하고 세션이 끝나면 그 프로필을 지웁니다(Codex 0.134 이상). 이런 세션에서
 바꾼 내용(예: 모델)은 시작할 때 쓴 프로필이나 `~/.codex/switchboard.config.toml`에 남습니다. Codex의 로그인 정보가 그 주소로 전송되므로 신뢰하는 프록시만 사용하세요.
 여러 서비스를 지원하는 aider, opencode, GitHub Copilot CLI는 프로필의 `env`에 각자의 변수를 설정합니다. Gemini CLI는 Google 로그인이 아니라 API 키를 쓸 때만 이 주소를 따르며, Qwen Code에서는 `/auth`로 저장한 설정이 변수보다 우선합니다. 토큰 설정은 에이전트가 실행되는
 머신에서 읽으며, 토큰 하나가 두 주소에 모두 쓰입니다. Codex 설정에 공급자로 등록된 게이트웨이는 여기서 설정할 것이
 없습니다. `codex --profile NAME`으로 시작하면 됩니다.
 
-**색상.** screen의 hardcopy에는 텍스트만 담깁니다. 화면을 색상과 함께 보여 주기 위해 switchboard는 잠시
-보이지 않는 디스플레이를 세션에 attach합니다. screen이 그 디스플레이에 창을 그리면 switchboard가 이를 기록하고,
+**색상.** screen의 hardcopy에는 텍스트만 담깁니다. 화면을 색상과 함께 보여 주기 위해 Switchboard는 잠시
+보이지 않는 디스플레이를 세션에 attach합니다. screen이 그 디스플레이에 창을 그리면 Switchboard가 이를 기록하고,
 다시 detach한 뒤 결과를 보여 줍니다. 디스플레이는 창과 정확히 같은 크기를 받으므로 에이전트는 크기 변화를 겪지
 않으며, 세션은 아주 짧은 순간만 attach된 상태로 표시됩니다. 이것이 동작하지 않으면 개요 화면은 텍스트만
 보여 줍니다. 끄려면 다음과 같이 설정합니다.
@@ -741,14 +741,14 @@ ssh에 전달한 명령은 대화형 셸 설정 없이 실행되므로, 별칭�
 | `!1` | 같은 저장소의 다른 클론에 있는 에이전트도 변경한 파일 |
 | `git?` | git이 2초 안에 응답하지 않음 |
 
-디렉터리는 에이전트가 훅으로 보고한 디렉터리이며, 없으면 switchboard가 그 세션에서 마지막으로 본 디렉터리입니다.
+디렉터리는 에이전트가 훅으로 보고한 디렉터리이며, 없으면 Switchboard가 그 세션에서 마지막으로 본 디렉터리입니다.
 선택한 세션의 제목 줄에는 상대 에이전트와 파일이 표시되며(예: `! Money.java also changed in payment-gateway`),
 업스트림이 `origin`의 같은 이름 브랜치가 아닐 때는 업스트림도 표시됩니다. 변경된 파일은 업스트림과 다른
 파일입니다. 커밋하지 않은 파일과 아직 push하지 않은 커밋에 있는 파일이 해당합니다. 클론은 `origin` URL이 같으면
 (ssh용으로 쓰였든 https용으로 쓰였든) 같은 저장소로 간주하며, `origin`이 없으면 같은 머신에 있는 한 저장소의
 워크트리만 해당합니다. 같은 작업 트리에 있는 두 에이전트는 어차피 변경 사항을 공유하므로 비교하지 않습니다.
 
-switchboard는 디렉터리마다 최대 10초에 한 번만 git을 읽고, fetch하지 않으며, 인덱스 잠금도 잡지 않으므로
+Switchboard는 디렉터리마다 최대 10초에 한 번만 git을 읽고, fetch하지 않으며, 인덱스 잠금도 잡지 않으므로
 에이전트의 작업을 방해하지 않습니다. 터미널이 너무 좁으면 이 열은 생략됩니다. `switchboard list`도 같은 상태를
 `GIT` 열에 표시하고, `list --json`에는 전체 내용이 포함됩니다. 게스트에게는 브랜치와 개수는 보이지만, 어떤
 파일이 변경되었는지나 저장소가 어디에 있는지는 보이지 않습니다.
@@ -830,7 +830,7 @@ switchboard completion bash|zsh|fish|powershell  # the script for Tab, unless a 
 
 ## 에이전트 상태
 
-switchboard는 세 가지 출처를 결합합니다. 에이전트가 이벤트마다 실행하는 훅, `switchboard notify`로 보낸 메시지,
+Switchboard는 세 가지 출처를 결합합니다. 에이전트가 이벤트마다 실행하는 훅, `switchboard notify`로 보낸 메시지,
 그리고 각 세션의 보이는 화면입니다.
 
 ### 훅
@@ -848,7 +848,7 @@ switchboard hooks install
 
 이 명령은 무엇을 변경할지 보여 주고, 확인을 요청하고, 백업을 만든 뒤, 훅을 사용자 설정(`~/.claude/settings.json`
 또는 `$CLAUDE_CONFIG_DIR/settings.json`)에 병합합니다. 기존 훅과 설정은 그대로 유지되며, 다시 실행하면 중복을
-추가하는 대신 이전 switchboard 항목을 교체합니다. 확인을 묻는 동안 설정이 바뀌면(예: 에이전트가 설정을 기록한
+추가하는 대신 이전 Switchboard 항목을 교체합니다. 확인을 묻는 동안 설정이 바뀌면(예: 에이전트가 설정을 기록한
 경우) 아무것도 쓰지 않고 다시 실행하라고 안내합니다. `--command`는 다른 훅 명령을 지정합니다. 이후 실행에서
 항목을 인식할 수 있도록, 이 명령은 `switchboard` 또는 `swb`를 인수 `hook`과 함께 실행해야 합니다. 아무것도
 변경하지 않고 설정을 보려면 `switchboard hooks print`를, 제거하려면 `switchboard hooks
@@ -866,11 +866,11 @@ uninstall`을 사용하세요. 실행 중인 에이전트는 보통 변경 사�
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | 별도 파일 `~/.copilot/hooks/switchboard.json`(또는 `$COPILOT_HOME` 아래) | 작업 중, 승인 대기, 차례 종료 후 유휴, 종료, 오류 |
 | aider | `switchboard hooks print --agent aider` | `~/.aider.conf.yml`에 직접 추가하는 두 줄 | 입력을 기다릴 때 유휴 |
 
-Codex는 새로 추가되거나 바뀐 훅을 신뢰한 뒤에만 실행합니다. 다음 시작 때 물어보며, Codex에서 `/hooks`를 열어도 됩니다. `hooks install`이 훅을 바꾼 경우(예: switchboard를
+Codex는 새로 추가되거나 바뀐 훅을 신뢰한 뒤에만 실행합니다. 다음 시작 때 물어보며, Codex에서 `/hooks`를 열어도 됩니다. `hooks install`이 훅을 바꾼 경우(예: Switchboard를
 업데이트한 뒤)에도 다시 필요합니다. 훅은 `n`이 시작하는 것처럼 `--no-daemon`으로 실행되는 세션에서만 보고합니다. 직접 시작할 때도 그렇게 하려면 Codex의 모든 세션을 끝내고
 `codex features disable daemon_auto_start && codex app-server daemon stop`을 실행합니다. 다른 에이전트가 시작한 에이전트(예: `codex exec`)는 그 에이전트의 세션을 대신해 보고하지 않습니다.
 프록시를 거치는 세션에서 준 신뢰는 그런 세션에만 적용되고, 다른 세션에서 준 신뢰는 모든 세션에 적용됩니다. Codex는 훅을 `$SHELL -lc`로 실행하므로, 로그인 프로필은 아무것도 출력하지
-않아야 하며 빨리 시작되어야 합니다. aider에는 훅이 없고 입력을 기다릴 때 실행하는 명령만 있으므로, switchboard는 aider가 유휴 상태라는 것만 알 수 있습니다.
+않아야 하며 빨리 시작되어야 합니다. aider에는 훅이 없고 입력을 기다릴 때 실행하는 명령만 있으므로, Switchboard는 aider가 유휴 상태라는 것만 알 수 있습니다.
 aider가 작업 중이거나 확인을 요청하는 것은 보지 못합니다. Codex는 사용량 한도도 보고합니다 ([사용량 한도](#사용량-한도) 참고). 화면에서 상태를 감지하고 레이블로
 대화 상자에 응답하는 기능은 Claude Code와 Codex에서 동작합니다. 다른 에이전트에서는 attach하거나 `type`을 사용하세요. Codex는 0.180 버전을 실제로
 실행한 상태에서 시험했습니다. Gemini CLI, Qwen Code, GitHub Copilot CLI, aider와의 연동은 각 도구의 문서를 따랐으며, 아직 각각을 실제로
@@ -892,23 +892,23 @@ switchboard new ds -C ~/src/api -e ANTHROPIC_BASE_URL=https://api.deepseek.com/a
 
 `hooks install`은 `switchboard statusline`을 에이전트의 상태 줄 명령으로도 설정합니다. 에이전트는 상태 줄을
 다시 그릴 때마다 이 명령을 실행하고, 계정 사용량 한도의 사용률을 전달합니다. 5시간 창과 주간 창의 사용률(퍼센트)과
-각각이 초기화되는 시각입니다. switchboard는 이를 세션에 대해 저장하고, 개요 화면은 세션 보기의 제목 줄에
+각각이 초기화되는 시각입니다. Switchboard는 이를 세션에 대해 저장하고, 개요 화면은 세션 보기의 제목 줄에
 다섯 칸 너비의 막대와 그 뒤의 퍼센트로 표시합니다. 예:
 `· 5h ██▏   42% · 7d ████▏ 83%`. 꽉 찬 블록 하나는 20 %를 나타내며, 부분 블록은 나머지를 한 칸의 8분의 1 단위로
 내림하여 보여 주므로, 막대가 실제 사용량보다 많이 표시되는 일은 없습니다. 80 %부터 막대는 주황색, 90 %부터는
 빨간색으로 표시됩니다. 에이전트가 보고한 이후 초기화된 창은 표시하지 않습니다.
 
-이미 상태 줄 명령을 사용하고 있다면 그 명령은 계속 실행됩니다. switchboard가 같은 입력으로 그 명령을 실행하고 출력을
+이미 상태 줄 명령을 사용하고 있다면 그 명령은 계속 실행됩니다. Switchboard가 같은 입력으로 그 명령을 실행하고 출력을
 그대로 전달하며, `hooks uninstall`은 원래대로 되돌립니다. 상태 줄 명령이 없었다면 에이전트의 상태 줄은 비어
 있습니다.
 
 에이전트는 API 키가 아닌 구독 계정에 대해서만, 그리고 세션에서 첫 응답을 한 뒤에만 한도를 보고합니다. 프로젝트
 자체 설정에 있는 `statusLine`은 `hooks install`이 변경하는 사용자 설정보다 우선합니다.
 
-한도는 세션이 아니라 계정에 속합니다. switchboard는 각 계정의 최신 보고를 상태 디렉터리의 `accounts/`에 보관하며,
+한도는 세션이 아니라 계정에 속합니다. Switchboard는 각 계정의 최신 보고를 상태 디렉터리의 `accounts/`에 보관하며,
 그 계정의 모든 세션이 이를 표시합니다. 몇 시간째 유휴 상태인 세션도 마찬가지입니다. 계정은 호스트에서 에이전트의
 설정 디렉터리, 즉 `$CLAUDE_CONFIG_DIR` 또는 `~/.claude`를 뜻합니다. 에이전트는 자신의 요청을 통해서만 새 값을
-알게 되므로, switchboard는 값을 따로 요청하지 않으며 토큰도 사용하지 않습니다. 계정의 어떤 세션도 10분 넘게
+알게 되므로, Switchboard는 값을 따로 요청하지 않으며 토큰도 사용하지 않습니다. 계정의 어떤 세션도 10분 넘게
 작업하지 않았다면, 제목 줄에 `· 2h old`처럼 값이 얼마나 오래되었는지 표시됩니다.
 
 Codex에는 상태 줄 명령이 없지만, 응답할 때마다 계정의 한도를 세션 로그에 기록합니다. Codex 훅은 그 로그의 끝을
@@ -948,13 +948,13 @@ unknown입니다. 이런 메뉴는 에이전트가 작업하는 도중에도 열
 
 ## 재시작 후 복원
 
-tmux와 screen의 세션은 머신이 재시작되면 끝나며, tmux의 세션은 그 서버가 끝날 때도 끝납니다. switchboard는 각 호스트의 tmux 에이전트와 모든 screen 세션을 나열할 때마다 기억해 둡니다. 개요
+tmux와 screen의 세션은 머신이 재시작되면 끝나며, tmux의 세션은 그 서버가 끝날 때도 끝납니다. Switchboard는 각 호스트의 tmux 에이전트와 모든 screen 세션을 나열할 때마다 기억해 둡니다. 개요
 화면에서, `list`로, 또는 다른 머신의 개요 화면을 위해 나열할 때입니다. 에이전트의 훅도 그 항목을 최신 상태로
-유지합니다. switchboard는 세션마다 이름, 디렉터리, 그리고 메인 창에서 실행되는 것을 세션의 프로세스에서 읽어
-보관합니다. 그곳에서 직접 실행되는 명령이거나, 창의 셸에서 포그라운드로 실행 중인 작업입니다. switchboard가
+유지합니다. Switchboard는 세션마다 이름, 디렉터리, 그리고 메인 창에서 실행되는 것을 세션의 프로세스에서 읽어
+보관합니다. 그곳에서 직접 실행되는 명령이거나, 창의 셸에서 포그라운드로 실행 중인 작업입니다. Switchboard가
 시작한 세션이든 직접 시작한 세션이든 똑같이 동작합니다.
 
-switchboard가 그 이후 머신이나 tmux 서버가 재시작되었음을 알아차리면, 사라진 세션은 복원할 수 있는 상태가 됩니다. 머신이 계속
+Switchboard가 그 이후 머신이나 tmux 서버가 재시작되었음을 알아차리면, 사라진 세션은 복원할 수 있는 상태가 됩니다. 머신이 계속
 실행되는 동안 끝난 세션은 의도적으로 종료된 것으로 보고 잊으며, 같은 이름이 다시 실행 중인 세션은 돌아온 것으로
 봅니다. `pts-0.host`처럼 screen이 기본으로 붙이는 이름은 세지 않습니다. 그 터미널의 다음 screen이 같은 이름을
 받기 때문입니다. 그러면 개요 화면의 키 도움말에 `R restore N`이 나타나며, 명령줄에서는 `switchboard restore`가
@@ -984,12 +984,12 @@ switchboard restore --forget           # forget them instead
   있습니다.
 
 개요 화면이나 `new`로 시작한 에이전트는 환경 변수를 포함해 시작할 때와 정확히 같은 명령줄로 다시 시작됩니다.
-다른 방식으로 시작한 세션의 경우 switchboard는 프로세스의 명령줄만 볼 수 있으며, 명령 앞에 설정한 변수는 그
+다른 방식으로 시작한 세션의 경우 Switchboard는 프로세스의 명령줄만 볼 수 있으며, 명령 앞에 설정한 변수는 그
 일부가 아닙니다.
 
 ### 에이전트 다시 시작
 
-에이전트나 switchboard를 업데이트해도 실행 중인 에이전트는 이전 버전을 계속 씁니다. 개요의 `x`와 `switchboard restart`는 그 자리에서 다시
+에이전트나 Switchboard를 업데이트해도 실행 중인 에이전트는 이전 버전을 계속 씁니다. 개요의 `x`와 `switchboard restart`는 그 자리에서 다시
 시작합니다:
 
 ```sh
@@ -1003,8 +1003,8 @@ switchboard restart --on agents      # every idle agent of a configured host
 표시된 권한 모드도 유지합니다. 모델이나 Codex의 권한처럼 에이전트 안에서만 설정한 것은 기본값으로 돌아갈 수 있습니다.
 
 작업 중이거나, 답을 기다리거나, 백그라운드에서 무언가를 실행하거나, 입력 줄에 보내지 않은 텍스트가 있는 에이전트는 건드리지 않습니다. `--force`를 쓰면 이들도 다시
-시작합니다. switchboard를 호출한 에이전트, 대화를 알 수 없는 에이전트, 셸 없이 실행되어 세션이 닫힐 에이전트는 다시 시작하지 않습니다. macOS와 BSD에서는
-switchboard가 시작한 에이전트만 가능합니다. 나머지가 어떻게 시작되었는지 시스템이 알려 주지 않기 때문입니다.
+시작합니다. Switchboard를 호출한 에이전트, 대화를 알 수 없는 에이전트, 셸 없이 실행되어 세션이 닫힐 에이전트는 다시 시작하지 않습니다. macOS와 BSD에서는
+Switchboard가 시작한 에이전트만 가능합니다. 나머지가 어떻게 시작되었는지 시스템이 알려 주지 않기 때문입니다.
 
 Claude Code의 대화를 백그라운드로 보냈다면 세션의 에이전트에는 아직 그 대화의 이전 상태가 남아 있습니다.
 백그라운드 작업이 실행되는 동안에는 `--force`를 붙여도 다시 시작하지 않습니다. 표시되는 `claude stop`
@@ -1012,7 +1012,7 @@ Claude Code의 대화를 백그라운드로 보냈다면 세션의 에이전트�
 
 ## 알림
 
-switchboard는 에이전트가 여러분을 기다리기 시작하거나 차례를 마쳤을 때 알려 줄 수 있습니다.
+Switchboard는 에이전트가 여러분을 기다리기 시작하거나 차례를 마쳤을 때 알려 줄 수 있습니다.
 `~/.config/switchboard/config.toml`의 `[notify]` 섹션에서 설정하기 전까지는 아무 알림도
 보내지 않습니다.
 
@@ -1032,7 +1032,7 @@ bell = true                           # the overview rings the terminal bell
   호스트의 에이전트에 대해 울립니다.
 - **지연.** 지연 시간이 지난 뒤에도 에이전트가 여전히 대기 중이거나 완료 상태일 때만 알림을 보냅니다. 바로
   응답한 대화 상자나, 끝나자마자 다음 프롬프트를 입력한 차례에는 알림이 가지 않습니다. 대화 상자에서 Esc를
-  누르면 훅 이벤트가 전송되지 않으므로, switchboard는 보내기 전에 화면도 읽습니다. 벨은 즉시 울립니다.
+  누르면 훅 이벤트가 전송되지 않으므로, Switchboard는 보내기 전에 화면도 읽습니다. 벨은 즉시 울립니다.
 - **에이전트가 완료되었을 때.** "done"은 에이전트가 훅이나 `switchboard notify --status idle`로 차례가
   끝났음을 보고했다는 뜻입니다. `switchboard notify --status waiting`도 알림을 보냅니다.
 - **ntfy**는 어디서든 알림을 받을 수 있는 방법입니다. 아무도 추측할 수 없는 토픽 이름을 정해 ntfy 앱이나 웹
@@ -1044,12 +1044,12 @@ bell = true                           # the overview rings the terminal bell
   실제 알림에서 생긴 문제는 상태 디렉터리의 `hook.log`에 기록됩니다.
 
 WSL에서는 알림 서비스가 없으므로 `desktop`이 동작하지 않습니다. 그곳에서는 ntfy를 사용하세요. 이전 버전의
-switchboard는 알지 못하는 설정이 있는 설정 파일을 거부하므로, 머신의 설정에 `[notify]`를 추가하기 전에 그
-머신의 switchboard를 먼저 업데이트하세요.
+Switchboard는 알지 못하는 설정이 있는 설정 파일을 거부하므로, 머신의 설정에 `[notify]`를 추가하기 전에 그
+머신의 Switchboard를 먼저 업데이트하세요.
 
 ## 여러 호스트
 
-switchboard는 ssh로 접속할 수 있는 다른 머신의 세션도 보여 주고 제어할 수 있습니다. 그런 머신을
+Switchboard는 ssh로 접속할 수 있는 다른 머신의 세션도 보여 주고 제어할 수 있습니다. 그런 머신을
 `~/.config/switchboard/config.toml`(또는 `$XDG_CONFIG_HOME/switchboard/config.toml`)에 나열하세요.
 
 ```toml
@@ -1065,16 +1065,16 @@ binary = "~/.local/bin/switchboard" # switchboard on that machine; defaults to s
 switchboard host install agents
 ```
 
-이 명령은 ssh로 `uname -sm`을 실행해 호스트의 플랫폼을 읽습니다. 여러분의 플랫폼과 같으면 여러분의 switchboard를
+이 명령은 ssh로 `uname -sm`을 실행해 호스트의 플랫폼을 읽습니다. 여러분의 플랫폼과 같으면 여러분의 Switchboard를
 그곳에 복사하고, 다르면 해당 플랫폼용으로 같은 버전의 릴리스를 내려받아 릴리스의 체크섬과 대조해 검증합니다.
 바이너리는 호스트의 `binary` 경로나 `~/.local/bin/switchboard`에 설치됩니다. 그다음 그곳에서
 `switchboard hooks install`을 실행하며, 이 명령은 무엇이든 변경하기 전에 확인을 요청합니다(`--yes`는 질문을
 건너뛰고, `--no-hooks`는 훅 설치를 건너뜁니다). 호스트는 아직 설정에 없는 임의의 ssh 호스트 별칭이어도 됩니다.
-그 경우 switchboard가 추가할 줄을 보여 줍니다. 릴리스가 아닌 빌드는 플랫폼이 같은 호스트에만 복사할 수 있습니다.
+그 경우 Switchboard가 추가할 줄을 보여 줍니다. 릴리스가 아닌 빌드는 플랫폼이 같은 호스트에만 복사할 수 있습니다.
 
 대신 직접 호스트를 설정하려면 다음과 같이 합니다.
 
-1. 여러분의 머신과 같은 버전의 switchboard를 설치합니다. 양쪽 모두 같은 프로토콜을 사용하는지 확인하고, 그렇지
+1. 여러분의 머신과 같은 버전의 Switchboard를 설치합니다. 양쪽 모두 같은 프로토콜을 사용하는지 확인하고, 그렇지
    않으면 알려 줍니다. apt, dnf, Homebrew가 있는 호스트에서는 [패키지](#패키지-관리자)가 가장 쉬운 방법이며,
    패키지 관리자가 최신 상태로 유지해 줍니다.
 2. 그곳의 비대화형 셸 `PATH`에 `switchboard`가 없다면 `binary`를 그 경로로 설정합니다. ssh로 실행한 명령은
@@ -1085,12 +1085,12 @@ switchboard host install agents
 
 그런 다음 `switchboard host check`로 설정을 확인하세요. 개요 화면은 모든 호스트의 세션을 함께 보여 줍니다.
 명령줄에서는 `list --all`이 같은 일을 하고, `list --on NAME`은 호스트 하나만 보여 줍니다.
-그곳에서 switchboard가 여러분의 머신과 다른 사용자로 실행되면, 누구의 세션인지 분명히 알 수 있도록 개요 화면은
+그곳에서 Switchboard가 여러분의 머신과 다른 사용자로 실행되면, 누구의 세션인지 분명히 알 수 있도록 개요 화면은
 그 세션을 `user@host:SESSION` 형식으로, 예를 들어 `deploy@ci:4711.api-claude`처럼 표시합니다. 이는 표시
 방식일 뿐이며, 지정할 때는 전과 같이 `ci:4711.api-claude`를 사용합니다.
 
-switchboard는 호스트 별칭만 넘겨 시스템 `ssh`를 실행하므로, `~/.ssh/config`의 사용자, 포트, 키, 점프 호스트 설정이 그대로 적용됩니다. 개요 화면이
-실행되는 동안 호스트마다 ssh 연결 하나가 열려 있습니다. switchboard는 그곳에서 `switchboard serve --stdio`를 시작하고 그 연결로 JSON을
+Switchboard는 호스트 별칭만 넘겨 시스템 `ssh`를 실행하므로, `~/.ssh/config`의 사용자, 포트, 키, 점프 호스트 설정이 그대로 적용됩니다. 개요 화면이
+실행되는 동안 호스트마다 ssh 연결 하나가 열려 있습니다. Switchboard는 그곳에서 `switchboard serve --stdio`를 시작하고 그 연결로 JSON을
 주고받습니다. 네트워크 포트에서 대기하지 않습니다. 그렇게 하는 것은 [게스트용 SSH 서버](#게스트)뿐이며, 그것도 직접 시작했을 때만입니다. 원격 세션에 attach하면
 `ssh -t HOST`를 통해 그곳에서 `tmux attach`나 `screen -x`를 실행하며 그 연결을 함께 사용합니다. ssh는 마지막 사용 후 10분 동안 연결을 열어 둡니다.
 접속할 수 없는 호스트는 offline으로 표시되고 30초 후 다시 시도하며, 다른 호스트는 그로 인해 지연되지 않습니다.
@@ -1100,7 +1100,7 @@ switchboard는 호스트 별칭만 넘겨 시스템 `ssh`를 실행하므로, `~
 세션의 에이전트들은 각자 따로 일하는 대신 함께 일할 수 있습니다. 백엔드 에이전트는 프론트엔드 에이전트에게 새
 엔드포인트가 준비되었다고 알리며 API 명세를 함께 보냅니다. 조율 역할의 에이전트는 작업을 나눠 주고, 다른
 에이전트들을 기다렸다가 결과를 모읍니다. 질문에 막힌 에이전트는 그 코드를 작성한 에이전트에게 물어봅니다.
-switchboard는 이들을 연결하고, 메시지를 받을 에이전트를 깨우며, 이 모든 것을 여러분의 통제 아래 둡니다.
+Switchboard는 이들을 연결하고, 메시지를 받을 에이전트를 깨우며, 이 모든 것을 여러분의 통제 아래 둡니다.
 
 ```sh
 switchboard team create shop api-gateway web-shop  # these two may see each other and talk
@@ -1109,8 +1109,8 @@ switchboard mcp install                            # agents get the tools to tal
 ```
 
 그런 다음 그중 하나에게 예를 들어 이렇게 말합니다: "주문 엔드포인트가 동작하면 web-shop의 에이전트에게 호출
-방법을 알려 줘." 에이전트는 switchboard의 도구를 사용해 동료를 찾고 메시지를 보냅니다. web-shop의 에이전트는
-유휴 상태이므로 switchboard가 깨웁니다. 그 에이전트는 메시지를 읽고 작업한 뒤 답하고, 이번에는 첫 번째
+방법을 알려 줘." 에이전트는 Switchboard의 도구를 사용해 동료를 찾고 메시지를 보냅니다. web-shop의 에이전트는
+유휴 상태이므로 Switchboard가 깨웁니다. 그 에이전트는 메시지를 읽고 작업한 뒤 답하고, 이번에는 첫 번째
 에이전트가 깨어납니다. 개요 화면에서 `m`을 누르면 선택한 세션의 대화가 표시됩니다.
 
 ```
@@ -1145,10 +1145,10 @@ switchboard team delete store                      # the whole team, with its in
 합니다.
 
 실행 중에 이름을 바꾼 세션(`screen -S api-gateway -X sessionname gateway`)은 팀에 그대로 남습니다.
-switchboard는 이름 앞의 PID로 세션을 알아보고 새 이름을 팀에 기록합니다. 상태, 기록, 메시지도 그대로
+Switchboard는 이름 앞의 PID로 세션을 알아보고 새 이름을 팀에 기록합니다. 상태, 기록, 메시지도 그대로
 유지됩니다.
 
-에이전트도 이를 알고 있습니다. switchboard는 훅을 통해 시작할 때마다 각 구성원에게 자신의 세션 이름과
+에이전트도 이를 알고 있습니다. Switchboard는 훅을 통해 시작할 때마다 각 구성원에게 자신의 세션 이름과
 소속 팀을 알려 주고, 세션이나 팀의 이름을 바꾸거나 구성원을 변경한 뒤에는 다음 프롬프트와 함께 다시
 알려 줍니다. 따라서 환경 변수(`$STY`)에 이전 이름이 남아 있는 에이전트도 그 이름이 더 이상 유효하지
 않다는 것을 압니다. GitHub Copilot CLI는 세션이 시작될 때만 이를 전달받으며, 모든 에이전트는
@@ -1227,7 +1227,7 @@ switchboard team instructions clear shop
 유휴 에이전트를 이 때문에 깨우지는 않습니다.
 
 지침은 컨텍스트일 뿐 잠금장치가 아닙니다. 에이전트는 사용자의 프롬프트처럼 지침을 따릅니다. 절대로 일어나서는 안 되는 일은 에이전트의 권한 설정에서 막으세요. 텍스트는 짧게
-유지하세요. 에이전트가 훅에서 온 긴 텍스트를 잘라내기 때문에 switchboard는 팀당 최대 7,000자까지 받습니다.
+유지하세요. 에이전트가 훅에서 온 긴 텍스트를 잘라내기 때문에 Switchboard는 팀당 최대 7,000자까지 받습니다.
 
 지침은 `~/.config/switchboard/teams/TEAM.md`에 저장되며 이 머신의 세션에만 전달됩니다. 초대한 경우를 제외하고, 다른 호스트의 구성원을 위해서는 그곳에도 팀과 지침을
 만드세요. Claude Code에서, 그리고 Codex에서는 세션 시작 시점에 대해 시험했습니다. Gemini CLI와 Qwen Code는 각 문서에 따라 지원합니다. GitHub
@@ -1254,7 +1254,7 @@ copilot`을 한 번 더 실행해야 합니다.
 
 ### 깨우기
 
-유휴 상태의 에이전트에게 메시지가 도착하면, switchboard는 보낸 쪽을 밝힌 짧은 안내로 그 에이전트를 깨웁니다. 그러면 에이전트가 도구로 메시지를 읽습니다. Claude
+유휴 상태의 에이전트에게 메시지가 도착하면, Switchboard는 보낸 쪽을 밝힌 짧은 안내로 그 에이전트를 깨웁니다. 그러면 에이전트가 도구로 메시지를 읽습니다. Claude
 Code에서는 에이전트가 프롬프트에서 기다리는 동안 이 방식이 동작하며, `hooks install`이 설정하고 매 차례가 끝난 뒤 백그라운드에서 기다리는 훅을 통해 이루어집니다.
 Codex는 보낸 쪽이 `codex queue`로 깨우며, Codex 0.149 이상이 필요합니다. Codex에서는 이 안내가 사용자의 입력으로 표시되므로 보낸 쪽의 이름만
 담습니다. Esc로 Codex를 중단한 뒤, 그리고 시작하거나 재개한 뒤 첫 프롬프트 전에는 사용자가 프롬프트를 보낼 때까지 안내를 받지 않습니다. Gemini CLI, Qwen
@@ -1272,7 +1272,7 @@ Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없으며, 다음 차
 "Woken by web-shop"처럼 표시합니다. 한 팀원이 다른 팀원의 작업을 유발한 것이 저절로 일어난 일처럼
 보이지 않도록 하기 위해서입니다.
 
-깨어난 에이전트가 스스로 읽고 답할 수 있도록, `mcp install`은 switchboard의 도구를 매번 권한 확인 없이 허용하는
+깨어난 에이전트가 스스로 읽고 답할 수 있도록, `mcp install`은 Switchboard의 도구를 매번 권한 확인 없이 허용하는
 설정을 제안합니다. 그렇게 하지 않으면 깨어난 에이전트는 권한 확인에서 멈추며, 다른 대화 상자와 마찬가지로 개요
 화면에서 응답할 수 있습니다.
 
@@ -1303,7 +1303,7 @@ Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없으며, 다음 차
 
 ### 서로 다른 호스트의 에이전트
 
-팀은 switchboard가 아는 [호스트](#여러-호스트)에 걸쳐 구성할 수 있습니다. 다른 호스트의 세션은 설정에 있는
+팀은 Switchboard가 아는 [호스트](#여러-호스트)에 걸쳐 구성할 수 있습니다. 다른 호스트의 세션은 설정에 있는
 호스트 이름을 붙여 `HOST:SESSION`으로 지정합니다.
 
 ```sh
@@ -1341,14 +1341,14 @@ systemctl --user enable --now switchboard-relay
   어떤 세션에든 쓸 수 있습니다.
 - 호스트에 접속할 수 없으면 그 호스트의 메시지는 기다리고, 그 호스트로 가는 메시지는 호스트가 돌아올 때까지
   다시 시도됩니다. 24시간이 지나거나, 받는 세션이 끝났거나 이를 허용하는 팀이 없으면 즉시, 보낸 쪽은
-  switchboard로부터 메시지가 전달되지 않았다는 안내를 받습니다.
+  Switchboard로부터 메시지가 전달되지 않았다는 안내를 받습니다.
 - 전달 후 연결이 끊기면 릴레이가 메시지를 다시 전달할 수 있습니다. 받는 쪽은 이미 가진 것은
   버립니다.
 - 호스트 간 `see`는 에이전트의 상태, 현재 메시지, 디렉터리를 보여 줍니다. 화면과 이력은 그 호스트에
   남습니다.
 - 다른 호스트로 보내는 파일은 메시지당 합계 8 MB까지 가능합니다.
-- 모든 호스트에 같은 버전의 switchboard가 있어야 하며, 그곳에서 `hooks install`과 `mcp install`을 실행해
-  두어야 합니다. switchboard가 너무 오래된 호스트로 보낸 메시지는 안내와 함께 보낸 쪽으로 돌아오며, 릴레이는 그
+- 모든 호스트에 같은 버전의 Switchboard가 있어야 하며, 그곳에서 `hooks install`과 `mcp install`을 실행해
+  두어야 합니다. Switchboard가 너무 오래된 호스트로 보낸 메시지는 안내와 함께 보낸 쪽으로 돌아오며, 릴레이는 그
   호스트에 업데이트가 필요하다고 한 번 알려 줍니다. 릴레이 머신에서 `switchboard talk pause`를 실행하면 호스트
   간 모든 메시지가 멈춥니다.
 
@@ -1431,7 +1431,7 @@ switchboard team leave laptop:shop           # on bob: leave the team, at once
 
 게스트는 여러분이 고른 세션을 보고 사용할 수 있는 다른 사람입니다. 예를 들어 에이전트가 하는 일을 검토하거나,
 여러분이 자리를 비운 동안 에이전트의 질문에 답하거나, 잠시 작업을 넘겨받는 동료입니다. 게스트는 아무 ssh
-클라이언트로 switchboard가 자체 포트에서 실행하는 작은 SSH 서버에 접속하며, 곧바로 개요 화면에 들어갑니다. 이
+클라이언트로 Switchboard가 자체 포트에서 실행하는 작은 SSH 서버에 접속하며, 곧바로 개요 화면에 들어갑니다. 이
 화면에는 여러분이 공유한 세션 외에는 아무것도 표시되지 않습니다. 게스트는 셸을 받지 않으며, 시스템 sshd는
 관여하지 않습니다.
 
@@ -1588,7 +1588,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 
 ## 알려진 제한 사항
 
-- `GIT` 열의 앞섬과 뒤처짐은 마지막으로 fetch한 시점의 업스트림 브랜치와 비교한 값이며, switchboard는 절대
+- `GIT` 열의 앞섬과 뒤처짐은 마지막으로 fetch한 시점의 업스트림 브랜치와 비교한 값이며, Switchboard는 절대
   fetch하지 않습니다. 다른 클론이 변경한 파일은 그 에이전트가 실행 중일 때만 감지되고, 작업 트리마다 변경된
   파일은 최대 200개까지만 비교합니다.
 - screen 세션에서는 `peek`, 화면에서 읽는 상태, 개요 화면의 스크롤백은
@@ -1604,12 +1604,12 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 화면에서 읽는 상태와 대화 상자 응답은 Claude Code와 Codex를 지원합니다. Gemini CLI, Qwen Code, GitHub Copilot CLI는 훅으로,
   aider는 알림 명령으로, 그 밖의 에이전트나 스크립트는 `switchboard notify`로 보고합니다. Codex가 디렉터리를 신뢰해도 되는지 묻는 질문에는 직접 답해야
   합니다.
-- 훅이 없으면 switchboard는 세션의 어느 창에서 에이전트가 실행되는지 모르므로
+- 훅이 없으면 Switchboard는 세션의 어느 창에서 에이전트가 실행되는지 모르므로
   창 0을 읽습니다.
 - 대화 상자의 선택지는 대화 상자마다 다릅니다. "No"는 파일을 만들 때는 3번이지만 셸 명령에서는
   4번입니다. 그래서 `answer`와 개요 화면은 레이블을 기준으로 합니다.
 - 신뢰 대화 상자에는 번호가 없고 "No, exit"가 미리 선택되어 있으므로, Enter만 누르면 에이전트가 종료됩니다.
-  switchboard에서는 응답할 수 없으니 attach해서 응답하세요. 창이 매우 좁아 대화 상자의 선택지가 줄바꿈되어 읽을
+  Switchboard에서는 응답할 수 없으니 attach해서 응답하세요. 창이 매우 좁아 대화 상자의 선택지가 줄바꿈되어 읽을
   수 없는 경우와 9번을 넘는 선택지도 마찬가지입니다.
 - 좁은 창에서, 줄바꿈된 질문의 다음 줄이 파일 이름처럼 대문자로 시작하면 질문은 그 줄부터만 표시됩니다.
   선택지에는 영향이 없습니다.
@@ -1620,10 +1620,10 @@ keep_days = 30     # days a room keeps messages; this is the default
 - "마지막 사용"은 게스트가 아니라 소유자가 손으로 attach한 것을 보여 줍니다. 게스트가 그래도 attach하면
   `screen -ls`에서 세션의 attach 상태는 똑같이 바뀌며, 누가 그렇게 했든 다른 모든 attach와 detach처럼
   똑같이 감지됩니다.
-- switchboard 밖에서 이루어지는 attach와 detach, 예를 들어 단순한 `tmux attach`나 `screen -x`, 다른 프로그램을 통한
+- Switchboard 밖에서 이루어지는 attach와 detach, 예를 들어 단순한 `tmux attach`나 `screen -x`, 다른 프로그램을 통한
   attach는 개요 화면이나 `switchboard serve`가 마침 그 순간 그 세션을 폴링하고 있을 때만 감지됩니다.
-  switchboard는 항상 지켜보는 데몬을 실행하지 않습니다.
-- 원격 호스트는 최소한 "마지막 사용" 기능이 도입된 버전(0.14.0)의 switchboard가 필요합니다. 그보다 오래된
+  Switchboard는 항상 지켜보는 데몬을 실행하지 않습니다.
+- 원격 호스트는 최소한 "마지막 사용" 기능이 도입된 버전(0.14.0)의 Switchboard가 필요합니다. 그보다 오래된
   버전을 통한 attach는 그곳에서 감지되지 않습니다.
 - 게스트가 점프 호스트나 터널을 통해 들어오면, 게스트 로그에는 게스트의 주소가 아니라 점프 호스트나 터널의
   주소가 표시됩니다.
@@ -1633,19 +1633,19 @@ keep_days = 30     # days a room keeps messages; this is the default
   Claude Code가 백그라운드로 옮긴 에이전트는 screen 세션과 분리되어 그곳에서는 연락이 닿지 않습니다.
 - `host install`은 `uname -sm`을 플랫폼에 대응시킵니다. 64비트 ARM의 NetBSD는 `evbarm`을, ARMv7의 FreeBSD는
   `arm`을 보고하므로, 이 경우에는 아키텍처를 모른다고 알려 줍니다.
-  그곳에는 릴리스 아카이브로 switchboard를 설치하세요.
-- hardcopy는 전체가 유효한 UTF-8일 때만 UTF-8로 읽습니다. 화면에 다른 바이트가 하나라도 있으면 switchboard는
+  그곳에는 릴리스 아카이브로 Switchboard를 설치하세요.
+- hardcopy는 전체가 유효한 UTF-8일 때만 UTF-8로 읽습니다. 화면에 다른 바이트가 하나라도 있으면 Switchboard는
   화면 전체를 Latin-1로 읽습니다. 그러면 그 줄이 사라질 때까지 에이전트를 인식하지 못하고 대화 상자에 응답할
   수 없습니다.
 - screen 4.09에서는 Latin-1 밖의 텍스트를 "Type something." 필드에 입력해 응답할 수 없습니다. hardcopy에
-  입력한 그대로 표시되지 않으므로, switchboard는 제출하기 전에 중단합니다.
+  입력한 그대로 표시되지 않으므로, Switchboard는 제출하기 전에 중단합니다.
 - 게스트가 attach해 있는 세션의 이름을 소유자가 바꾸면, 새 이름이 공유되지 않았더라도 게스트가 detach할 때까지
   attach가 유지됩니다. 공유는 이름 변경을 따라가지 않으므로 새 이름을 공유하세요.
 - 이름을 바꾼 세션은 자기 머신의 팀에 그대로 남습니다. 다른 머신의 팀이 HOST:SESSION으로 지정한 경우에는 그곳에서
   이름을 바꾸세요. 이전 주소로 보낸 메시지는 전달되지 않습니다.
 - 재시작 후 복원은 세션의 메인 창, 즉 에이전트가 있는 창이나 첫 번째 창만 다시 시작하며, 창이 더 있었다면
-  그렇다고 알려 줍니다. 세션은 시작된 뒤 switchboard가 그 호스트를 한 번 나열해야 알려지며, 그 이후에는
-  에이전트의 훅이 정보를 최신 상태로 유지합니다. switchboard가 시작하지 않은 명령 앞에 설정한 환경 변수는
+  그렇다고 알려 줍니다. 세션은 시작된 뒤 Switchboard가 그 호스트를 한 번 나열해야 알려지며, 그 이후에는
+  에이전트의 훅이 정보를 최신 상태로 유지합니다. Switchboard가 시작하지 않은 명령 앞에 설정한 환경 변수는
   사라집니다. [재시작 후 복원](#재시작-후-복원)을 참고하세요. Qwen Code, GitHub Copilot CLI의 재개는 문서를 따랐을 뿐 실제로 실행 중인 상태에서 시험해 보지는 않았습니다.
 - 서로 다른 호스트의 에이전트에는 그 모두를 위한 릴레이 하나가 필요합니다. 두 머신이 서로를 호스트로 등록하고
   둘 다 릴레이하면, 각자 자신의 관점을 호스트들에 알리게 되어 어느 쪽 머신의 팀이든 메시지에 대해 결정할 수
@@ -1653,9 +1653,9 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 한 팀이 다른 팀을 포함하지 않으면서 구성원이 서로 엇갈리는 두 팀(한쪽이 그룹의 1번째와 3번째를, 다른
   쪽이 2번째와 4번째를 가진 경우)은 둘 다 틈 없이 나열될 수 없습니다. 한 줄에 들어가지 못한 쪽의 레인은
   그래도 올바른 행을 표시하지만, 서로 붙어 있지는 않습니다.
-- 드롭하거나 붙여넣은 경로를 업로드하는 기능은 원격 호스트가 switchboard 자신의 연결을 통해 도달될 때만
-  작동합니다. 대신 그 호스트에 직접 로그인해서 거기서 switchboard를 시작하면 작동하지 않습니다. 그 경우
-  switchboard는 여러분이 드롭한 머신의 파일에 접근할 수 없기 때문입니다. attach 중(이 머신에서든 ssh로든)에도 작동하지 않는데, switchboard가 그동안 터미널을 완전히 tmux나 screen에 넘겨서
+- 드롭하거나 붙여넣은 경로를 업로드하는 기능은 원격 호스트가 Switchboard 자신의 연결을 통해 도달될 때만
+  작동합니다. 대신 그 호스트에 직접 로그인해서 거기서 Switchboard를 시작하면 작동하지 않습니다. 그 경우
+  Switchboard는 여러분이 드롭한 머신의 파일에 접근할 수 없기 때문입니다. attach 중(이 머신에서든 ssh로든)에도 작동하지 않는데, Switchboard가 그동안 터미널을 완전히 tmux나 screen에 넘겨서
   입력되거나 붙여넣어지는 내용을 전혀 보지 못하기 때문입니다.
 
 ## 코드 구조
@@ -1666,7 +1666,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 `docs/images/callgraph.svg`를 커밋하세요. 커밋된 파일이 최신이 아니면 `Callgraph and code index` 워크플로가
 실패합니다. 확대해 보려면 SVG를 따로 여세요.
 
-![switchboard 호출 그래프](docs/images/callgraph.svg)
+![Switchboard 호출 그래프](docs/images/callgraph.svg)
 
 [docs/code-index.json](docs/code-index.json)은 도구와 에이전트를 위해 생성된 소스 인덱스입니다. 모든 파일과
 그 크기 및 SHA-256, 이들에 대한 Merkle 루트, Go 패키지와 그 import, 그리고 선언된 함수, 메서드, 타입, 상수,

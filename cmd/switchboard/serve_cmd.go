@@ -29,9 +29,9 @@ func newServeCmd() *cobra.Command {
 	var relaySessions []string
 	cmd := &cobra.Command{
 		Use:   "serve --stdio | --ssh [--listen ADDR]",
-		Short: "Answer another switchboard (--stdio) or run the SSH server for guests (--ssh)",
-		Long: "With --stdio, answers requests of a switchboard on another machine over standard\n" +
-			"input and output. The other switchboard starts this through ssh; there is no need to\n" +
+		Short: "Answer another Switchboard (--stdio) or run the SSH server for guests (--ssh)",
+		Long: "With --stdio, answers requests of a Switchboard on another machine over standard\n" +
+			"input and output. The other Switchboard starts this through ssh; there is no need to\n" +
 			"run it by hand.\n\n" +
 			"With --ssh, runs the SSH server through which guests reach the sessions shared with\n" +
 			"them, until it is stopped. It listens on the address of --listen, or of listen in the\n" +

@@ -17,7 +17,7 @@ func newNotificationsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "notifications",
 		Short: "Alerts when an agent waits for you or has finished",
-		Long: "switchboard can alert you when an agent starts to wait for input or finishes its turn:\n" +
+		Long: "Switchboard can alert you when an agent starts to wait for input or finishes its turn:\n" +
 			"with a desktop notification, a push message through ntfy, or a command of your own.\n" +
 			"The [notify] section of the configuration file sets this up on the machine the agent\n" +
 			"runs on; bell = true makes the overview ring the terminal bell as well.",
@@ -42,7 +42,7 @@ func newNotificationsTestCmd() *cobra.Command {
 			}
 			host, _ := os.Hostname()
 			a := alert.Alert{Kind: config.AlertWaiting, Session: "0.switchboard-test", Host: host,
-				Message: "This is a test alert from switchboard."}
+				Message: "This is a test alert from Switchboard."}
 			results := alert.Send(cfg.Notify, a)
 			out := cmd.OutOrStdout()
 			for _, r := range results {

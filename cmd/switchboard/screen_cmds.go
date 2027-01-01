@@ -358,7 +358,7 @@ func newAttachCmd() *cobra.Command {
 			}
 			h.Close()
 			if screen.InsideScreen() && s.Backend == "" {
-				fmt.Fprintln(cmd.ErrOrStderr(), "Note: switchboard itself runs inside screen. "+
+				fmt.Fprintln(cmd.ErrOrStderr(), "Note: Switchboard itself runs inside screen. "+
 					"Ctrl-a goes to the outer screen; reach the inner session with Ctrl-a a.")
 			}
 			attach := h.AttachCmd(s.ID)
@@ -418,7 +418,7 @@ func newNewCmd() *cobra.Command {
 		Short: "Start a command in a new, detached session of screen, tmux or herdr-core",
 		Long: "Start a command in a new, detached session and mark it as an agent. It runs in screen,\n" +
 			"tmux or herdr-core: --in says where, otherwise multiplexer under [start] in the configuration,\n" +
-			"otherwise what switchboard itself runs in, and otherwise screen, or tmux where there is no\n" +
+			"otherwise what Switchboard itself runs in, and otherwise screen, or tmux where there is no\n" +
 			"usable screen.\n" +
 			"Run from a terminal, the new window gets the size of that terminal.",
 		Example: "  switchboard new api -C ~/src/api -- agent --resume\n" +
