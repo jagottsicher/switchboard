@@ -13,15 +13,20 @@ import (
 	"time"
 
 	"github.com/jagottsicher/switchboard/internal/config"
+	"github.com/jagottsicher/switchboard/internal/herdr"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
-// InScreen and InTmux name where a new session runs.
+// InScreen, InTmux and InHerdr name where a new session runs.
 const (
 	InScreen = "screen"
 	InTmux   = tmux.Backend
+	InHerdr  = herdr.Backend
 )
+
+// Places are all places a session can run in.
+var Places = []string{InScreen, InTmux, InHerdr}
 
 // StartOptions is what a host offers for a new session.
 type StartOptions struct {
@@ -230,17 +235,29 @@ func extraPath(command string) []string {
 	return out
 }
 
+// withoutHerdr returns o without herdr-core.
+func (o StartOptions) withoutHerdr() StartOptions {
+	o.Places = slices.DeleteFunc(slices.Clone(o.Places), func(p string) bool { return p == InHerdr })
+	if o.In == InHerdr {
+		o.In, o.Fixed = InScreen, false
+		if len(o.Places) > 0 {
+			o.In = o.Places[0]
+		}
+	}
+	return o
+}
+
 // startOptions looks for what this machine can start.
 func startOptions() StartOptions {
-	o := StartOptions{In: InScreen, Fixed: placeConfigured(), ProxiesCodex: true}
-	if startInTmux() {
-		o.In = InTmux
-	}
+	o := StartOptions{In: startPlace(), Fixed: placeConfigured(), ProxiesCodex: true}
 	if screen.Usable() {
 		o.Places = append(o.Places, InScreen)
 	}
 	if tmux.Installed() {
 		o.Places = append(o.Places, InTmux)
+	}
+	if herdr.Installed() {
+		o.Places = append(o.Places, InHerdr)
 	}
 	dirs := slices.Concat(filepath.SplitList(os.Getenv("PATH")), loginPath(), toolDirs())
 	for _, a := range startCommands {
@@ -259,10 +276,13 @@ func startOptions() StartOptions {
 // StartOptions tells what this machine can start.
 func (Local) StartOptions() (StartOptions, error) { return startOptions(), nil }
 
-// StartIn starts a session in screen or tmux.
+// StartIn starts a session in screen, tmux or herdr-core.
 func (Local) StartIn(in, dir, command string, shell bool, size Size) (screen.Session, error) {
-	if in != InScreen && in != InTmux {
-		return screen.Session{}, fmt.Errorf("a session runs in %s or %s, not in %q", InScreen, InTmux, in)
+	if !slices.Contains(Places, in) {
+		return screen.Session{}, fmt.Errorf("a session runs in %s, not in %q", strings.Join(Places, " or "), in)
+	}
+	if in == InHerdr && !herdr.Installed() {
+		return screen.Session{}, herdr.ErrNotInstalled
 	}
 	if in == InTmux && !tmux.Installed() {
 		return screen.Session{}, tmux.ErrNotInstalled

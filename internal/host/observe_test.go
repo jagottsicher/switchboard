@@ -17,7 +17,7 @@ func TestObserveInBackground(t *testing.T) {
 	t.Cleanup(func() { observeSessions = old })
 
 	observeSessions = func(string, []sessions.Info) error { calls.Add(1); return nil }
-	observe(t.TempDir(), nil, false, false)
+	observe(t.TempDir(), nil, nil, false)
 	if calls.Load() != 1 {
 		t.Fatalf("without ObserveInBackground, observe must record before it returns; calls = %d", calls.Load())
 	}
@@ -25,16 +25,16 @@ func TestObserveInBackground(t *testing.T) {
 	calls.Store(0)
 	observeSessions = func(string, []sessions.Info) error { calls.Add(1); <-release; return nil }
 	dir := t.TempDir()
-	observe(dir, nil, false, true) // returns while the observation hangs
+	observe(dir, nil, nil, true) // returns while the observation hangs
 	waitObserved(t, func() bool { return calls.Load() == 1 })
-	observe(dir, nil, false, true) // skipped: one is still running
-	observe(dir, nil, false, true)
+	observe(dir, nil, nil, true) // skipped: one is still running
+	observe(dir, nil, nil, true)
 	close(release)
 	waitObserved(t, func() bool { return !observeRunning() })
 	if calls.Load() != 1 {
 		t.Fatalf("observations while one runs must be skipped; calls = %d", calls.Load())
 	}
-	observe(dir, nil, false, true)
+	observe(dir, nil, nil, true)
 	waitObserved(t, func() bool { return calls.Load() == 2 && !observeRunning() })
 }
 
@@ -59,7 +59,7 @@ func TestWaitObservations(t *testing.T) {
 	if !WaitObservations(time.Second) {
 		t.Fatal("waiting with nothing running must return at once")
 	}
-	observe(t.TempDir(), nil, false, true)
+	observe(t.TempDir(), nil, nil, true)
 	if WaitObservations(20 * time.Millisecond) {
 		t.Fatal("the recording still runs, yet the wait reports it finished")
 	}

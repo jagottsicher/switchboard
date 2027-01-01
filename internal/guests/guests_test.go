@@ -592,6 +592,19 @@ func TestSharesAndTmux(t *testing.T) {
 	if got := see(h); got != "4.api-x" {
 		t.Errorf("a share for tmux alone shows %q", got)
 	}
+	// The same again for herdr-core, which came later still.
+	innerSessions = append(innerSessions, sessions.Info{Session: screen.Session{ID: "5.api-h", Name: "api-h", Backend: "herdr-core"}})
+	h, _, _, _ = guestHost(t, Share{Session: "api*", Guest: "anna", Allow: "send", Tmux: true})
+	if got := see(h); got != "1.api 4.api-x" || h.Access("5.api-h") != None {
+		t.Errorf("a share from before shows %q", got)
+	}
+	h, _, path, _ = guestHost(t, Share{Session: "api*", Guest: "anna", Allow: "send", Tmux: true, Herdr: true})
+	if got := see(h); got != "1.api 4.api-x 5.api-h" {
+		t.Errorf("a new share shows %q", got)
+	}
+	if f, err := Load(path); err != nil || len(f.Shares) != 1 || !f.Shares[0].Tmux || !f.Shares[0].Herdr {
+		t.Errorf("read again: %+v, %v", f, err)
+	}
 }
 
 // The two entries of a share may have been changed apart from each other, by hand or by an older

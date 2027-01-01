@@ -18,7 +18,6 @@ import (
 	"github.com/jagottsicher/switchboard/internal/detect"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
-	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Starting an agent again in its own session: Inspect finds out what runs there and how it was
@@ -55,15 +54,15 @@ type Running struct {
 // ErrNoAgent says that no agent runs in a session.
 var ErrNoAgent = errors.New("no agent runs in it")
 
-// Inspect returns the agent that runs in session id, a pane of tmux if inTmux is set. window is
+// Inspect returns the agent that runs in session id, not in screen if inPane is set. window is
 // where an agent reported from; it decides if several agents run in one session.
-func Inspect(id string, inTmux bool, window int) (Running, error) {
+func Inspect(id string, inPane bool, window int) (Running, error) {
 	procs, err := listProcs()
 	if err != nil {
 		return Running{}, err
 	}
 	var found []Running
-	for _, w := range windows(procs, id, inTmux) {
+	for _, w := range windows(procs, id, inPane) {
 		c, interactive := command(procs, w)
 		if c.PID == 0 {
 			continue
@@ -80,7 +79,7 @@ func Inspect(id string, inTmux bool, window int) (Running, error) {
 		words := strings.Fields(agent.Args)
 		r.Program = program(words[agentIndex(words)])
 		r.Env = environ(c.PID)
-		if n, err := strconv.Atoi(Getenv(environ(agent.PID), "WINDOW")); err == nil && !inTmux {
+		if n, err := strconv.Atoi(Getenv(environ(agent.PID), "WINDOW")); err == nil && !inPane {
 			r.Window = n
 		}
 		r.Conversation = conversation(procs, agent, r.Program)
@@ -111,7 +110,7 @@ func Agents(infos []sessions.Info) map[string]string {
 	}
 	out := map[string]string{}
 	for _, i := range infos {
-		for _, w := range windows(procs, i.ID, i.Backend == tmux.Backend) {
+		for _, w := range windows(procs, i.ID, i.Backend != "") {
 			c, _ := command(procs, w)
 			if c.PID == 0 {
 				continue
@@ -138,7 +137,7 @@ func asksOnExit(w proc) bool {
 
 // Idle reports whether the shell of a session waits for a command: agent, the process that ran in
 // it, is gone and nothing else runs in the foreground.
-func Idle(id string, inTmux bool, agent int) (bool, error) {
+func Idle(id string, inPane bool, agent int) (bool, error) {
 	procs, err := listProcs()
 	if err != nil {
 		return false, err
@@ -146,7 +145,7 @@ func Idle(id string, inTmux bool, agent int) (bool, error) {
 	if slices.ContainsFunc(procs, func(p proc) bool { return p.PID == agent }) {
 		return false, nil
 	}
-	for _, w := range windows(procs, id, inTmux) {
+	for _, w := range windows(procs, id, inPane) {
 		// The shell itself may run in another one that only started it.
 		for range 5 {
 			c := children(procs, w.PID)
@@ -209,9 +208,9 @@ func BelowAgent(pid int) bool {
 }
 
 // windows returns the processes that run in the windows of a session.
-func windows(procs []proc, id string, inTmux bool) []proc {
+func windows(procs []proc, id string, inPane bool) []proc {
 	pid := screenPID(id)
-	if !inTmux {
+	if !inPane {
 		return children(procs, pid)
 	}
 	for _, p := range procs {
@@ -508,7 +507,8 @@ type Relaunch struct {
 
 // ownEnv are the variables that belong to the shell a command is started in.
 var ownEnv = map[string]bool{"_": true, "SHLVL": true, "PWD": true, "OLDPWD": true, "COLUMNS": true, "LINES": true,
-	"TERM": true, "TERMCAP": true, "STY": true, "WINDOW": true, "TMUX": true, "TMUX_PANE": true}
+	"TERM": true, "TERMCAP": true, "STY": true, "WINDOW": true, "TMUX": true, "TMUX_PANE": true,
+	"HC_TERMINAL_ID": true, "HC_TERMINAL_SOCKET": true, "HC_SCOPE": true, "HC_SOCKET": true, "HC_SESSION": true, "OSC7577_TOKEN": true}
 
 // Environ returns env with the variables of the earlier start.
 func (r Relaunch) Environ(env []string) []string {

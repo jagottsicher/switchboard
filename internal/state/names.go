@@ -265,3 +265,32 @@ func psStart(pid string) string {
 // ProcessStart identifies the start of a running process, also across restarts of the machine, or
 // is "" if there is no such process.
 func ProcessStart(pid int) string { return processStart(strconv.Itoa(pid)) }
+
+// ParentPID returns the parent of process pid, or 0 if there is no such process.
+func ParentPID(pid int) int {
+	if data, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat"); err == nil {
+		if f := strings.Fields(string(data[strings.LastIndexByte(string(data), ')')+1:])); len(f) > 1 {
+			n, _ := strconv.Atoi(f[1])
+			return n
+		}
+	}
+	cmd := exec.Command("ps", "-o", "ppid=", "-p", strconv.Itoa(pid))
+	cmd.WaitDelay = time.Second
+	out, _ := cmd.Output()
+	n, _ := strconv.Atoi(strings.TrimSpace(string(out)))
+	return n
+}
+
+// herdrEnv are the variables that herdr-core sets in its terminals.
+var herdrEnv = []string{"HC_TERMINAL_ID", "HC_TERMINAL_SOCKET", "HC_SCOPE", "HC_SOCKET", "HC_SESSION", "OSC7577_TOKEN"}
+
+// ServerEnv returns the environment of this process for what outlives the terminal it runs in, without
+// the variables of herdr-core. With them, herdr-core would end it together with the terminal when it
+// loses that, the agents in it would take it for their session, and its own command would talk to the
+// wrong core.
+func ServerEnv() []string {
+	return slices.DeleteFunc(os.Environ(), func(e string) bool {
+		name, _, _ := strings.Cut(e, "=")
+		return slices.Contains(herdrEnv, name)
+	})
+}

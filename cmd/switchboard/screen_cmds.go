@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -342,7 +343,7 @@ var execAttach = func(args, env []string) error {
 func newAttachCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "attach SESSION",
-		Short: "Attach to a session (detach again with Ctrl-a d, in tmux with Ctrl-b d)",
+		Short: "Attach to a session (detach again with Ctrl-a d, in tmux with Ctrl-b d, in herdr-core with Ctrl-\\)",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			h, s, _, err := target(cmd, args[0], 0)
@@ -361,6 +362,9 @@ func newAttachCmd() *cobra.Command {
 					"Ctrl-a goes to the outer screen; reach the inner session with Ctrl-a a.")
 			}
 			attach := h.AttachCmd(s.ID)
+			if attach.Err != nil {
+				return attach.Err
+			}
 			return execAttach(attach.Args, attach.Env)
 		},
 	}
@@ -410,11 +414,12 @@ func newNewCmd() *cobra.Command {
 	var dir, in string
 	var env []string
 	cmd := &cobra.Command{
-		Use:   "new NAME [-C DIR] [-e NAME=VALUE]... [--in screen|tmux] -- COMMAND [ARGS...]",
-		Short: "Start a command in a new, detached session of screen or tmux",
+		Use:   "new NAME [-C DIR] [-e NAME=VALUE]... [--in screen|tmux|herdr-core] -- COMMAND [ARGS...]",
+		Short: "Start a command in a new, detached session of screen, tmux or herdr-core",
 		Long: "Start a command in a new, detached session and mark it as an agent. It runs in screen,\n" +
-			"or in tmux with --in tmux, with multiplexer = \"tmux\" under [start] in the configuration, if\n" +
-			"switchboard itself runs in tmux, or where only tmux is installed.\n" +
+			"tmux or herdr-core: --in says where, otherwise multiplexer under [start] in the configuration,\n" +
+			"otherwise what switchboard itself runs in, and otherwise screen, or tmux where there is no\n" +
+			"usable screen.\n" +
 			"Run from a terminal, the new window gets the size of that terminal.",
 		Example: "  switchboard new api -C ~/src/api -- agent --resume\n" +
 			"  switchboard new api -e ANTHROPIC_BASE_URL=http://127.0.0.1:8787 -- agent\n" +
@@ -460,20 +465,14 @@ func newNewCmd() *cobra.Command {
 			}
 			// When the command ends, the session asks whether to close and otherwise keeps a
 			// shell, like a session the overview starts.
-			inTmux := host.StartsInTmux()
-			if in != "" {
-				if in != "screen" && in != "tmux" {
-					return fmt.Errorf("--in %q: want screen or tmux", in)
-				}
-				inTmux = in == "tmux"
+			if in == "" {
+				in = host.StartPlace()
+			} else if !slices.Contains(host.Places, in) {
+				return fmt.Errorf("--in %q: want %s", in, strings.Join(host.Places, " or "))
 			}
 			cols, rows, sized := terminalSize()
 			run = host.AskOnExit(run, host.UserShell())
-			start := func() (screen.Session, error) { return mux.New(false, args[0], tmux.Place{}, dir, run, cols, rows) }
-			if inTmux {
-				start = func() (screen.Session, error) { return host.NewInTmux(args[0], tmux.Place{}, dir, run, cols, rows) }
-			}
-			s, err := start()
+			s, err := host.NewIn(in, args[0], tmux.Place{}, dir, run, cols, rows)
 			if err != nil {
 				return err
 			}
@@ -492,7 +491,7 @@ func newNewCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&in, "in", "", "where the session runs: screen or tmux")
+	cmd.Flags().StringVar(&in, "in", "", "where the session runs: screen, tmux or herdr-core")
 	cmd.Flags().StringVarP(&dir, "directory", "C", "", "working directory of the command")
 	cmd.Flags().StringArrayVarP(&env, "env", "e", nil, "environment variable NAME=VALUE for the command; repeatable")
 	return cmd

@@ -12,7 +12,9 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/jagottsicher/switchboard/internal/herdr"
 	"github.com/jagottsicher/switchboard/internal/host"
+	"github.com/jagottsicher/switchboard/internal/paneview"
 	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
@@ -196,11 +198,11 @@ func newRelaunchCmd() *cobra.Command {
 	}
 }
 
-// newPaneViewCmd is the command that shows an agent in tmux to a guest who attaches.
+// newPaneViewCmd is the command that shows an agent in tmux or herdr-core to a guest who attaches.
 func newPaneViewCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:           "pane-view SOCKET PANE PID NAME",
-		Short:         "Show one pane of tmux and type into it (used for guests)",
+		Short:         "Show one pane of tmux or terminal of herdr-core and type into it (used for guests)",
 		Hidden:        true,
 		SilenceErrors: true,
 		SilenceUsage:  true,
@@ -211,7 +213,11 @@ func newPaneViewCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if err := tmux.View(args[0], args[1], pid, args[3], os.Stdin); err != nil && !errors.Is(err, tmux.ErrDetached) {
+			src := herdr.Viewed(args[0], args[1], pid)
+			if strings.HasPrefix(args[1], "%") {
+				src = tmux.Viewed(args[0], args[1], pid)
+			}
+			if err := paneview.View(src, args[3], os.Stdin); err != nil && !errors.Is(err, paneview.ErrDetached) {
 				fmt.Fprintln(cmd.ErrOrStderr(), "[switchboard]", err)
 				return exitWith(1)
 			}

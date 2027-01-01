@@ -191,12 +191,17 @@ func sbQuit(name string) { exec.Command("screen", "-S", name, "-X", "quit").Run(
 // Somebody ends an agent and starts one again in the shell that is left. Codex reports its start only
 // with the first prompt, and an agent without hooks never, so what runs decides, not the last report.
 func TestStartedAgainByHand(t *testing.T) {
-	for _, in := range []string{"screen", "tmux"} {
+	for _, in := range []string{"screen", "tmux", "herdr-core"} {
 		t.Run(in, func(t *testing.T) {
-			if _, err := exec.LookPath(in); err != nil {
+			if _, err := exec.LookPath(in); err != nil && in != "herdr-core" {
 				t.Skip(in + " is not installed")
 			}
 			tmux := inTmux(t)
+			endAll := func() { tmux("kill-server") }
+			if in == "herdr-core" {
+				hc := inHerdr(t)
+				endAll = func() { hc("server", "stop") }
+			}
 			sb, agent, log := restartable(t)
 			t.Setenv("FAKE_MODE", "auto")
 			t.Cleanup(func() { sbQuit("api") })
@@ -230,7 +235,7 @@ func TestStartedAgainByHand(t *testing.T) {
 
 			send(agent)
 			waitUntil(t, "the third agent", func() bool { return len(log()) == 3 && status("idle")() })
-			tmux("kill-server")
+			endAll()
 			waitUntil(t, "the end of the server", func() bool { out, _ := sb("list"); return !strings.Contains(out, "api") })
 			if out, err := sb("restore", "-n"); err != nil || !strings.Contains(out, "api") || !strings.Contains(out, "claude") {
 				t.Errorf("restore leaves it out: %v %s", err, out)

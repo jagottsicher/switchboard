@@ -18,6 +18,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/guests"
+	"github.com/jagottsicher/switchboard/internal/herdr"
 	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
@@ -672,7 +673,9 @@ func (m Model) footer() string {
 	case s.Backend == tmux.Backend && s.Host == "" && m.guest == nil && os.Getenv("TMUX") != "":
 		// tmux switches to the pane instead of attaching to it from inside itself.
 		help += styleDim.Render("  (back: tmux shows the key)")
-	case s.Backend == tmux.Backend:
+	case s.Backend == herdr.Backend && m.guest == nil:
+		help += styleDim.Render("  (back: Ctrl-\\)")
+	case s.Backend != "":
 		help += styleDim.Render("  (back: Ctrl-b d)")
 	case m.self != "" && os.Getenv("STY") != "":
 		help += styleDim.Render("  (back: Ctrl-a a d)")

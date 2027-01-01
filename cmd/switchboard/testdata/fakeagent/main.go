@@ -51,6 +51,10 @@ func main() {
 			_ = cmd.Run()
 		}
 	}
+	tell := func(state string) { fmt.Printf("\x1b]7501;state=%s:app=claude-code\x1b\\", state) }
+	if s := os.Getenv("FAKE_STATUS"); s != "" {
+		tell(s)
+	}
 	end := make(chan os.Signal, 1)
 	signal.Notify(end, syscall.SIGTERM, syscall.SIGHUP)
 	report("SessionStart", "")
@@ -61,6 +65,10 @@ func main() {
 			if strings.TrimSpace(in.Text()) == "/exit" {
 				reason <- "prompt_input_exit"
 				return
+			}
+			// With $FAKE_STATUS, it tells the terminal its status: the one that is typed.
+			if state, ok := strings.CutPrefix(strings.TrimSpace(in.Text()), "/status "); ok && os.Getenv("FAKE_STATUS") != "" {
+				tell(state)
 			}
 		}
 	}()

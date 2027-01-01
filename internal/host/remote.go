@@ -48,13 +48,13 @@ type Remote struct {
 	alias  string
 	binary string
 
-	mu     sync.Mutex
-	inTmux map[string]bool // the sessions of the last list that are panes of tmux
-	cmd    *exec.Cmd
-	stdin  io.WriteCloser
-	lines  chan []byte
-	stderr *bytes.Buffer
-	nextID int
+	mu        sync.Mutex
+	elsewhere map[string]bool // the sessions of the last list that do not run in screen
+	cmd       *exec.Cmd
+	stdin     io.WriteCloser
+	lines     chan []byte
+	stderr    *bytes.Buffer
+	nextID    int
 	// readErr is the error that ended reading the answers, set before lines is closed.
 	readErr *error
 
@@ -183,10 +183,10 @@ func remoteBinary(b string) string {
 func (r *Remote) AttachCmd(id string) *exec.Cmd {
 	args := r.sshArgs(true)
 	r.mu.Lock()
-	inTmux := r.inTmux[id]
+	elsewhere := r.elsewhere[id]
 	r.mu.Unlock()
-	if inTmux {
-		// Only the host knows the server and the pane.
+	if elsewhere {
+		// Only the host knows the server and the pane or terminal.
 		return exec.Command(sshCommand, append(args, remoteBinary(r.binary), "attach", shellQuote(id))...)
 	}
 	for _, a := range screen.FitAttachArgs(id) {
@@ -399,7 +399,7 @@ func (r *Remote) callFor(req request, timeout time.Duration) (response, error) {
 }
 
 func (r *Remote) List() (sessions.Listing, error) {
-	resp, err := r.call(request{Op: opList, Tmux: true})
+	resp, err := r.call(request{Op: opList, Tmux: true, Herdr: true})
 	if err != nil {
 		return sessions.Listing{}, err
 	}
@@ -414,15 +414,15 @@ func (r *Remote) List() (sessions.Listing, error) {
 		warn = fmt.Errorf("%s only serves the relay of messages between agents; set relay_only = true "+
 			"for it in the configuration", r.name)
 	}
-	inTmux := map[string]bool{}
+	elsewhere := map[string]bool{}
 	for i := range resp.Infos {
 		resp.Infos[i].Host = r.name
 		if resp.Infos[i].Backend != "" {
-			inTmux[resp.Infos[i].ID] = true
+			elsewhere[resp.Infos[i].ID] = true
 		}
 	}
 	r.mu.Lock()
-	r.inTmux = inTmux
+	r.elsewhere = elsewhere
 	r.mu.Unlock()
 	r.remember(resp.Infos)
 	return sessions.Listing{Sessions: resp.Infos, Warn: warn}, nil
@@ -552,7 +552,7 @@ func (r *Remote) StartShell(dir string, size Size) (screen.Session, error) {
 }
 
 func (r *Remote) StartOptions() (StartOptions, error) {
-	resp, err := r.call(request{Op: opStartOptions})
+	resp, err := r.call(request{Op: opStartOptions, Herdr: true})
 	if err != nil {
 		return StartOptions{}, err
 	}

@@ -211,6 +211,29 @@ Which one to use is up to you. tmux is more common, and shows several panes side
 screen, every session is a process of its own, so one that crashes takes no other along; tmux keeps
 all of them in one server.
 
+### herdr-core
+
+switchboard also works with [herdr-core](https://github.com/herdrdev/herdr-core), the runtime below
+the Herdr app. Its agents stand in the same list and can be in the same teams. What holds for tmux
+holds for it as well, except for this:
+
+- **Finding agents.** An agent that reports its status to herdr-core appears by itself, and so does
+  one whose hooks or screen switchboard knows. Looking never starts herdr-core.
+- **Starting agents.** `--in herdr-core`, `up` and `down` in the overview, or `multiplexer =
+  "herdr-core"`. This starts herdr-core if it does not run.
+- **Back to the overview** with `Ctrl-\`. Guests leave with `Ctrl-b d`.
+- **Renaming.** herdr-core cannot rename a terminal, so a label holds the name: `herdr-core label t7
+  switchboard.name=gateway`.
+- **Attached or not.** herdr-core does not tell, so the list does not say it.
+- **Restoring.** switchboard starts the agents again, in the same terminal where herdr-core kept it
+  (`--keep`).
+- **Sharing.** Shares from before switchboard knew herdr-core do not cover it until you give them
+  again.
+- **No walls inside.** Every agent in herdr-core can read and use all its terminals with the command
+  of herdr-core. Teams do not change that.
+
+The older terminal app, herdr 0.9, has terminals of its own. switchboard does not show them.
+
 ### Tips
 
 - **A tmux server of your own.** Agents on another server than the default one (`tmux -L`, or a
@@ -282,6 +305,7 @@ may have changed since; corrections are welcome as issues.
 
 - Linux or another Unix-like system
 - tmux (3.2 or newer) or GNU screen (tested with 4.09 and 5.0); one of the two is enough
+- Optional: [herdr-core](https://github.com/herdrdev/herdr-core), tried with 0.1.23
 - Go 1.26 or newer to build from source
 - For other hosts: ssh access without a password prompt, for example with a key in your ssh agent
 

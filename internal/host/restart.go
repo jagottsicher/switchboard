@@ -17,7 +17,6 @@ import (
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
-	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Restart is how an agent is started again in its own session, or how that went.
@@ -110,7 +109,7 @@ func (l Local) plan(s sessions.Info) step {
 	if s.State == screen.StateDead {
 		return never("the session is dead")
 	}
-	run, err := inspect(s.ID, s.Backend == tmux.Backend, st.window)
+	run, err := inspect(s.ID, s.Backend != "", st.window)
 	if err != nil {
 		return never("%v", err)
 	}
@@ -272,9 +271,9 @@ func asksToClose(lines []string) bool {
 }
 
 func (st *step) carryOut(dir string) error {
-	inTmux := st.info.Backend == tmux.Backend
+	inPane := st.info.Backend != ""
 	idle := func() bool {
-		ok, err := shellIdle(st.Session, inTmux, st.run.PID)
+		ok, err := shellIdle(st.Session, inPane, st.run.PID)
 		return ok && err == nil
 	}
 	path, err := st.relaunch.Write(dir)
@@ -315,7 +314,7 @@ func (st *step) carryOut(dir string) error {
 	// It counts as started again once it is in its conversation.
 	seen, quiet := false, 0
 	ok := poll(startWait, func() bool {
-		run, err := inspect(st.Session, inTmux, st.window)
+		run, err := inspect(st.Session, inPane, st.window)
 		if err != nil {
 			if _, serr := os.Stat(path); serr != nil && idle() {
 				quiet++ // the file was read, and yet the shell waits: the agent ended at once

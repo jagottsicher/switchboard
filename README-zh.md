@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f53d0769b6f0da4a4954040b3f41c06686d14c44. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -137,6 +137,21 @@ multiplexer = "tmux"
 
 用哪一个由你决定。tmux 更常见，并能并排显示多个窗格。使用 screen 时，每个会话都是独立的进程，因此一个崩溃不会连累其他会话；tmux 则把所有会话放在一个服务器中。
 
+### herdr-core
+
+switchboard 也支持 [herdr-core](https://github.com/herdrdev/herdr-core)，即 Herdr 应用底层的运行时。其中的智能体显示在同一个列表里，也可以加入同样的团队。适用于 tmux 的内容同样适用于它，只有以下几点不同：
+
+- **发现智能体。** 向 herdr-core 报告状态的智能体会自动出现，switchboard 能通过钩子或屏幕识别的智能体也是如此。查看列表绝不会启动 herdr-core。
+- **启动智能体。** 使用 `--in herdr-core`、总览中的 `up` 和 `down`，或 `multiplexer = "herdr-core"`。如果 herdr-core 没有运行，会将其启动。
+- **返回总览**用 `Ctrl-\`。访客用 `Ctrl-b d` 离开。
+- **重命名。** herdr-core 无法重命名终端，因此名称保存在标签中：`herdr-core label t7 switchboard.name=gateway`。
+- **是否有人连接。** herdr-core 不提供这一信息，所以列表中不显示。
+- **恢复。** switchboard 会重新启动智能体；如果 herdr-core 保留了终端（`--keep`），就在同一个终端中启动。
+- **共享。** 在 switchboard 支持 herdr-core 之前创建的共享不包含它，需要重新授予。
+- **内部没有隔离。** herdr-core 中的每个智能体都能用 herdr-core 的命令读取和使用其中所有终端。团队设置不会改变这一点。
+
+较早的终端应用 herdr 0.9 有自己的终端，switchboard 不显示它们。
+
 ### 提示
 
 - **单独的 tmux 服务器。** 不在默认服务器上的智能体（`tmux -L`，或单独的 `TMUX_TMPDIR`）通过其 hooks 被找到。
@@ -180,6 +195,7 @@ multiplexer = "tmux"
 
 - Linux 或其他类 Unix 系统
 - tmux（3.2 或更新）或 GNU screen（已在 4.09 和 5.0 上测试）；二者有其一即可
+- 可选：[herdr-core](https://github.com/herdrdev/herdr-core)，已用 0.1.23 试过
 - 从源码构建需要 Go 1.26 或更高版本
 - 对于其他主机：无需输入密码的 ssh 访问，例如使用 ssh agent 中的密钥
 

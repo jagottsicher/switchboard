@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob f53d0769b6f0da4a4954040b3f41c06686d14c44. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 8079008bf6888931a05fa2bd56fab72ad97bfdde. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -227,6 +227,29 @@ Welches du benutzt, ist dir überlassen. tmux ist verbreiteter und zeigt mehrere
 Bei screen ist jede Session ein eigener Prozess, sodass eine, die abstürzt, keine andere mitreißt;
 tmux hält alle in einem Server.
 
+### herdr-core
+
+switchboard arbeitet auch mit [herdr-core](https://github.com/herdrdev/herdr-core), der Laufzeit
+unter der Herdr-App. Die Agenten dort stehen in derselben Liste und können in denselben Teams sein.
+Was für tmux gilt, gilt auch hier, bis auf Folgendes:
+
+- **Agenten finden.** Ein Agent, der herdr-core seinen Status meldet, erscheint von selbst, ebenso
+  einer, dessen Hooks oder Bildschirm switchboard kennt. Nachsehen startet herdr-core nie.
+- **Agenten starten.** `--in herdr-core`, `up` und `down` in der Übersicht oder `multiplexer =
+  "herdr-core"`. Das startet herdr-core, falls es nicht läuft.
+- **Zurück zur Übersicht** mit `Ctrl-\`. Gäste gehen mit `Ctrl-b d`.
+- **Umbenennen.** herdr-core kann ein Terminal nicht umbenennen, deshalb steht der Name in einem
+  Label: `herdr-core label t7 switchboard.name=gateway`.
+- **Angehängt oder nicht.** herdr-core verrät es nicht, also steht es nicht in der Liste.
+- **Wiederherstellen.** switchboard startet die Agenten neu, und zwar im selben Terminal, wenn
+  herdr-core es behalten hat (`--keep`).
+- **Freigeben.** Freigaben aus der Zeit, bevor switchboard herdr-core kannte, gelten dort erst, wenn
+  du sie erneut erteilst.
+- **Keine Wände im Inneren.** Jeder Agent in herdr-core kann mit dessen Befehl alle Terminals dort
+  lesen und benutzen. Teams ändern daran nichts.
+
+Die ältere Terminal-App, herdr 0.9, hat eigene Terminals. switchboard zeigt sie nicht an.
+
 ### Tipps
 
 - **Ein eigener tmux-Server.** Agenten auf einem anderen als dem Standardserver (`tmux -L` oder ein
@@ -303,6 +326,7 @@ an. Sie können sich inzwischen geändert haben; Korrekturen sind als Issues wil
 
 - Linux oder ein anderes unixartiges System
 - tmux (3.2 oder neuer) oder GNU screen (getestet mit 4.09 und 5.0); eines von beiden genügt
+- Optional: [herdr-core](https://github.com/herdrdev/herdr-core), erprobt mit 0.1.23
 - Go 1.26 oder neuer, um aus dem Quellcode zu bauen
 - Für andere Hosts: ssh-Zugang ohne Passwortabfrage, zum Beispiel mit einem Schlüssel in deinem
   ssh-agent

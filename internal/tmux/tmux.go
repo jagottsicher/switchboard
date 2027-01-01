@@ -93,6 +93,8 @@ var run = func(socket, stdin string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, path, append([]string{"-u", "-S", socket}, args...)...)
 	cmd.WaitDelay = time.Second
 	cmd.Stdin = strings.NewReader(stdin)
+	// A server that this call starts outlives the terminal it is called in.
+	cmd.Env = state.ServerEnv()
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	if err := cmd.Run(); err != nil {
@@ -299,7 +301,9 @@ func clean(name string) string {
 var idle = map[string]bool{"sh": true, "bash": true, "zsh": true, "fish": true, "dash": true, "ash": true, "ksh": true,
 	"csh": true, "tcsh": true, "vi": true, "vim": true, "nvim": true, "nano": true, "emacs": true, "less": true,
 	"man": true, "tail": true, "top": true, "htop": true, "btop": true, "watch": true, "ssh": true, "mosh-client": true,
-	"tmux": true, "screen": true, "switchboard": true, "swb": true}
+	"tmux": true, "screen": true, "switchboard": true, "swb": true,
+	// Attached to an agent in herdr-core, which is listed itself.
+	"hc": true, "herdr-core": true}
 
 // Sockets returns the servers to look at: the default one of the user, the one this process runs
 // in, and those whose agents reported themselves.
@@ -782,4 +786,13 @@ func New(name string, at Place, dir string, command []string, cols, rows int) (s
 		}
 	}
 	return screen.Session{}, fmt.Errorf("the tmux session %q ended at once", name)
+}
+
+// AttachCmd is AttachArgs as a command.
+func (p Pane) AttachCmd() *exec.Cmd {
+	args := p.AttachArgs()
+	cmd := exec.Command(args[0], args[1:]...)
+	// The agent's own business is none of the client's.
+	cmd.Env = slices.DeleteFunc(os.Environ(), func(e string) bool { return strings.HasPrefix(e, "STY=") })
+	return cmd
 }

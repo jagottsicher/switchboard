@@ -181,7 +181,7 @@ type Start struct {
 	// ProxyTokenFile holds the token on the machine of the agent; empty means the file of headroom.
 	ProxyTokenHeader string `toml:"proxy_token_header"`
 	ProxyTokenFile   string `toml:"proxy_token_file"`
-	// Multiplexer is where new sessions of this machine run, "screen" or "tmux". Empty means
+	// Multiplexer is where new sessions of this machine run, "screen", "tmux" or "herdr-core". Empty means
 	// for the overview the one used last, at first tmux, and for `switchboard new` the one it runs in
 	// itself, else screen, or tmux where screen is not installed.
 	Multiplexer string `toml:"multiplexer"`
@@ -419,8 +419,8 @@ func load(path string) (Config, error) {
 			return Config{}, fmt.Errorf("%s: start: %w", path, err)
 		}
 	}
-	if m := c.Start.Multiplexer; m != "" && m != "screen" && m != "tmux" {
-		return Config{}, fmt.Errorf("%s: start: multiplexer %q: want screen or tmux", path, m)
+	if m := c.Start.Multiplexer; m != "" && m != "screen" && m != "tmux" && m != "herdr-core" {
+		return Config{}, fmt.Errorf("%s: start: multiplexer %q: want screen, tmux or herdr-core", path, m)
 	}
 	for i, p := range c.Start.Profiles {
 		if err := p.validate(); err != nil {

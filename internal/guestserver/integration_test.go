@@ -125,7 +125,7 @@ func newWorldIn(t *testing.T, allow string, inTmux bool) *world {
 	// A session that echoes what it gets, one line at a time.
 	var err error
 	start := func(name string, command []string) (screen.Session, error) {
-		return mux.New(inTmux, name, tmux.Place{}, dir, command, 80, 24)
+		return mux.New(map[bool]string{true: "tmux"}[inTmux], name, tmux.Place{}, dir, command, 80, 24)
 	}
 	w.session, err = start("itest-api", []string{"sh", "-c", "while read -r line; do echo \"got: $line\"; [ \"$line\" = size ] && stty size; done"})
 	if err != nil {
@@ -210,6 +210,11 @@ func newWorldIn(t *testing.T, allow string, inTmux bool) *world {
 		}
 	}()
 	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait(); ptmx.Close() })
+	t.Cleanup(func() {
+		if out := w.term.text(); t.Failed() {
+			t.Logf("the guest saw last: %q", out[max(len(out)-1500, 0):])
+		}
+	})
 	w.term.waitFor("guest anna on itest")
 	return w
 }
