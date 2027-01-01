@@ -23,6 +23,11 @@ var differs = map[string]string{
 	"place": "a pane has a place among windows, which a session of screen does not have",
 }
 
+// anyOrder are the steps whose lines have no fixed order: what changed last comes first, and two agents
+// that start together become idle in either order.
+var anyOrder = map[string]bool{"list": true, "list after a rename": true, "restorable": true, "restore": true,
+	"restored as": true, "list after the restore": true}
+
 // TestScreenAndTmuxAreEqual takes the same steps with agents in screen and in tmux.
 func TestScreenAndTmuxAreEqual(t *testing.T) {
 	if _, err := exec.LookPath("screen"); err != nil {
@@ -71,7 +76,11 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 		clean = regexp.MustCompile(`\d+-[0-9a-f]{6}\b`).ReplaceAllString(clean, "MESSAGE")
 		clean = regexp.MustCompile(`tmux [\w-]+:\d+\.\d+ `).ReplaceAllString(clean, "")
 		clean = regexp.MustCompile(`\b\d+s\b|\d\d:\d\d:\d\d`).ReplaceAllString(clean, "TIME")
-		result(name, fmt.Sprintf("%s [%v]", spaces.ReplaceAllString(strings.TrimSpace(clean), " "), err))
+		clean = spaces.ReplaceAllString(clean, " ")
+		if anyOrder[name] { // sorted without the PIDs, which differ from run to run
+			clean = sorted(clean)
+		}
+		result(name, fmt.Sprintf("%s [%v]", strings.TrimSpace(clean), err))
 		return out
 	}
 	run := func(name string, args ...string) string {
@@ -86,7 +95,21 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 		}
 		sbQuit(n)
 	}
-	t.Cleanup(func() { sbQuit("api"); sbQuit("web"); sbQuit("echo"); sbQuit("gateway") })
+	// What still runs would write into the directories of the test while they are removed.
+	t.Cleanup(func() {
+		for _, n := range []string{"api", "web", "echo", "gateway"} {
+			sbQuit(n)
+		}
+		if in == "tmux" {
+			tmux("kill-server") // the one of this test: TMUX_TMPDIR is still set
+		}
+		for range 50 {
+			if exec.Command("pgrep", "-f", filepath.Dir(agent)).Run() != nil {
+				return
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+	})
 
 	run("start", "new", "api", "--in", in, "-C", work, "--", agent)
 	// This one is found only through a $PATH that no login shell sets.
@@ -165,14 +188,14 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 	}
 	time.Sleep(500 * time.Millisecond)
 	out, err := sb("restore", "-n")
-	step("restorable", sorted(out), err)
+	step("restorable", out, err)
 	out, err = sb("restore")
-	step("restore", sorted(out), err)
+	step("restore", out, err)
 	waitUntil(t, "the agents after the restore", func() bool { return len(log()) == 5 })
-	step("restored as", sorted(strings.Join(log()[3:], "\n")), nil)
+	step("restored as", strings.Join(log()[3:], "\n"), nil)
 	waitUntil(t, "both idle", func() bool { out, _ := sb("list"); return strings.Count(out, "idle") == 2 })
 	out, err = sb("list")
-	step("list after the restore", sorted(out), err)
+	step("list after the restore", out, err)
 	run("teams after the restore", "team", "list")
 	return names
 }
