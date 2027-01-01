@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -54,11 +55,18 @@ func (Local) Restorable() ([]restore.Entry, error) {
 	if err != nil {
 		return nil, err
 	}
-	running, err := listSessions()
-	if err != nil {
-		return nil, err
+	running, incomplete := listSessions()
+	missing := mux.Missing(incomplete)
+	if incomplete != nil && len(missing) == 0 {
+		return nil, incomplete
 	}
-	return restore.Pending(dir, running)
+	pending, err := restore.Pending(dir, running)
+	// Where nothing is known about what runs, nothing is started again.
+	pending = slices.DeleteFunc(pending, func(e restore.Entry) bool { return slices.Contains(missing, e.In()) })
+	if len(pending) == 0 && err == nil {
+		err = incomplete
+	}
+	return pending, err
 }
 
 func (Local) Forget(names []string) error {
@@ -121,9 +129,17 @@ func restoreOne(e restore.Entry, size Size) restore.Result {
 	}
 	r.Warning = strings.Join(warnings, "; ")
 	base := restoreName(e.Name)
-	at := place{tmux: e.Tmux, tmuxPlace: tmux.Place{Socket: e.Socket, Group: e.Group}}
+	if e.Keep {
+		if ok, id, err := continueIn(e, p); ok {
+			if r.Session = id; err != nil {
+				r.Error = err.Error()
+			}
+			return r
+		}
+	}
+	at := place{in: e.In(), at: tmux.Place{Socket: e.Socket, Group: e.Group}}
 	if e.Socket != "" && !isDir(filepath.Dir(e.Socket)) {
-		at.tmuxPlace.Socket = "" // it was in a directory that is gone
+		at.at.Socket = "" // it was in a directory that is gone
 	}
 	var s screen.Session
 	var err error
@@ -142,6 +158,49 @@ func restoreOne(e restore.Entry, size Size) restore.Result {
 	}
 	r.Session = s.ID
 	return r
+}
+
+// continueIn types the command of p into the terminal of herdr-core that e ran in, if that is there
+// again with an empty shell. It reports whether it is: herdr-core brings back the terminals the user
+// wanted to keep, but not every agent in them.
+func continueIn(e restore.Entry, p restore.Plan) (ok bool, id string, err error) {
+	list, err := listSessions()
+	if err != nil {
+		return false, "", nil
+	}
+	s, ok := e.Back(list)
+	if !ok || p.How != restore.StartAgent {
+		return false, "", nil
+	}
+	if waits, err := shellIdle(s.ID, true, 0); err != nil || !waits {
+		return false, "", nil
+	}
+	// As at a restart: typed out, the command would lose its proxy, and show its variables.
+	r := restore.Relaunch{Session: s.ID, Dir: e.Dir, Command: AgentCommand(p.Command)}
+	if r.Args, err = agentRun(r.Command, e.Path); err != nil {
+		return true, s.ID, err
+	}
+	if err := proxyReady(r.Args); err != nil {
+		return true, s.ID, err
+	}
+	exe, err := executable()
+	if err != nil {
+		return true, s.ID, err
+	}
+	dir, err := storeDir()
+	if err != nil {
+		return true, s.ID, err
+	}
+	path, err := r.Write(dir)
+	if err != nil {
+		return true, s.ID, err
+	}
+	waitForPrompt(s.ID)
+	if err := stuffText(s.ID, 0, " "+restore.Join([]string{exe, "relaunch", path}), true); err != nil {
+		os.Remove(path)
+		return true, s.ID, err
+	}
+	return true, s.ID, nil
 }
 
 func isDir(path string) bool {

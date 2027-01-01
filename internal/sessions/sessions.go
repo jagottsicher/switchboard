@@ -114,7 +114,8 @@ type Options struct {
 	// show another agent's screen.
 	Self string
 	// Running returns the name of the agent that runs in each of the given sessions now, by ID, and
-	// leaves out those without one. It is asked only for sessions whose agent reported its end.
+	// leaves out those without one. It is asked only for sessions whose agent reported its end, or
+	// whose program reports its status to what the session runs in.
 	Running func([]Info) map[string]string
 }
 
@@ -124,8 +125,10 @@ type Listing struct {
 	Sessions []Info
 	// Warn is a problem that leaves Sessions valid, such as failing to clean up old state.
 	Warn error
-	// Incomplete tells that sessions may be missing because a tmux server hangs.
+	// Incomplete tells that sessions may be missing because a tmux server hangs or herdr-core does not
+	// answer, and Missing which of them it is.
 	Incomplete bool
+	Missing    []string
 }
 
 // Collect lists the screen sessions together with their stored state, sorted so that sessions
@@ -137,7 +140,7 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		discover()
 	}
 	list, err := listScreens()
-	incomplete := errors.Is(err, mux.ErrIncomplete)
+	incomplete, missing := errors.Is(err, mux.ErrIncomplete), mux.Missing(err)
 	if err != nil && !incomplete {
 		return Listing{}, err
 	}
@@ -160,8 +163,9 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		}
 		infos = append(infos, info)
 	}
+	var programs map[string]string
 	if opts.Running != nil {
-		startedAgain(infos, opts.Running)
+		programs = startedAgain(infos, opts.Running)
 	}
 	var reads []screenRead
 	if opts.Detect {
@@ -171,6 +175,9 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		var d *detect.Result
 		if reads != nil {
 			d = reads[i].detected
+		}
+		if opts.Detect {
+			d = reported(infos[i], d, programs)
 		}
 		resolve(&infos[i], d)
 	}
@@ -186,28 +193,28 @@ func Collect(store *state.Store, opts Options) (Listing, error) {
 		}
 	}
 	Sort(infos, false)
-	return Listing{Sessions: infos, Warn: warn, Incomplete: incomplete}, nil
+	return Listing{Sessions: infos, Warn: warn, Incomplete: incomplete, Missing: missing}, nil
 }
 
 // startedAgain takes back the end that an agent reported if one runs in its session now. Hooks alone
 // do not tell: Codex reports its start only with the first prompt, and an agent without hooks never.
 // This changes infos only, not the stored records, so that the end counts again once the new agent is
-// gone, which may go unreported as well.
-func startedAgain(infos []Info, running func([]Info) map[string]string) {
-	var ended []Info
+// gone, which may go unreported as well. It returns the agents that running told.
+func startedAgain(infos []Info, running func([]Info) map[string]string) map[string]string {
+	var ask []Info
 	for _, i := range infos {
 		// An agent reports its end shortly before it is gone.
-		if i.State != screen.StateDead && i.Agent != nil && i.Agent.Status == state.StatusExited && now().Sub(i.Agent.UpdatedAt) > hookGrace {
-			ended = append(ended, i)
+		if i.State != screen.StateDead && i.Agent != nil && i.Agent.Status == state.StatusExited && now().Sub(i.Agent.UpdatedAt) > hookGrace || i.Reported != nil {
+			ask = append(ask, i)
 		}
 	}
-	if len(ended) == 0 {
-		return
+	if len(ask) == 0 {
+		return nil
 	}
-	programs := running(ended)
+	programs := running(ask)
 	for i := range infos {
 		program, ok := programs[infos[i].ID]
-		if !ok {
+		if a := infos[i].Agent; !ok || a == nil || a.Status != state.StatusExited || now().Sub(a.UpdatedAt) <= hookGrace {
 			continue
 		}
 		rec := *infos[i].Agent
@@ -220,6 +227,38 @@ func startedAgain(infos []Info, running func([]Info) map[string]string) {
 		}
 		infos[i].Agent = &rec
 	}
+	return programs
+}
+
+// reported returns what the program in the session tells about itself, in the place of d, what its
+// screen shows: the screen can be misread. What is asked in a dialog, only the screen tells. A report
+// that an agent left behind when it ended does not count; programs holds the agents that run.
+func reported(i Info, d *detect.Result, programs map[string]string) *detect.Result {
+	r := i.Reported
+	if r == nil || programs[i.ID] == "" && detect.Apps[r.App] {
+		return d
+	}
+	out := detect.Result{Agent: r.App}
+	if d != nil {
+		out = *d
+	}
+	switch r.State {
+	case "working":
+		out.Status = state.StatusWorking
+	case "blocked":
+		out.Status = state.StatusWaiting
+		if d == nil || d.Status != state.StatusWaiting {
+			out.Question, out.Options = r.Message, nil
+		}
+	case "idle", "done", "error":
+		out.Status = state.StatusIdle
+	default:
+		return d
+	}
+	if out.Status != state.StatusWaiting {
+		out.Question, out.Options, out.Clipped = "", nil, false
+	}
+	return &out
 }
 
 // screenRead is what reading one session's screen found: the agent detection, if any, and the

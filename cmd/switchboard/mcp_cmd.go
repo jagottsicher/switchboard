@@ -123,14 +123,16 @@ func newMCPInstallCmd(remove bool) *cobra.Command {
 					return err
 				}
 				return mcpJSON(out, path, hook.MCPServer{Command: bin, Args: []string{"mcp"},
-					Env: map[string]string{"STY": "$STY", "WINDOW": "$WINDOW", "TMUX": "$TMUX", "TMUX_PANE": "$TMUX_PANE"}}, remove, confirm)
+					Env: map[string]string{"STY": "$STY", "WINDOW": "$WINDOW", "TMUX": "$TMUX", "TMUX_PANE": "$TMUX_PANE",
+						"HC_TERMINAL_ID": "$HC_TERMINAL_ID", "HC_TERMINAL_SOCKET": "$HC_TERMINAL_SOCKET"}}, remove, confirm)
 			case "copilot":
 				d, err := hook.CopilotHome()
 				if err != nil {
 					return err
 				}
 				return mcpJSON(out, filepath.Join(d, "mcp-config.json"), hook.MCPServer{Type: "local", Command: bin,
-					Args: []string{"mcp"}, Env: map[string]string{"STY": "${STY}", "WINDOW": "${WINDOW}", "TMUX": "${TMUX}", "TMUX_PANE": "${TMUX_PANE}"},
+					Args: []string{"mcp"}, Env: map[string]string{"STY": "${STY}", "WINDOW": "${WINDOW}", "TMUX": "${TMUX}", "TMUX_PANE": "${TMUX_PANE}",
+						"HC_TERMINAL_ID": "${HC_TERMINAL_ID}", "HC_TERMINAL_SOCKET": "${HC_TERMINAL_SOCKET}"},
 					Tools: []string{"*"}}, remove, confirm)
 			}
 			return fmt.Errorf("unknown agent %q (known: claude, codex, gemini, qwen, copilot)", agent)
@@ -212,7 +214,7 @@ const codexSection = "[mcp_servers.switchboard]"
 // apart from a few variables, so those that name the session must be passed on by name.
 func codexBlock(bin string) string {
 	quoted, _ := json.Marshal(bin)
-	return codexSection + "\ncommand = " + string(quoted) + "\nargs = [\"mcp\"]\nenv_vars = [\"STY\", \"WINDOW\", \"TMUX\", \"TMUX_PANE\"]\n"
+	return codexSection + "\ncommand = " + string(quoted) + "\nargs = [\"mcp\"]\nenv_vars = [\"STY\", \"WINDOW\", \"TMUX\", \"TMUX_PANE\", \"HC_TERMINAL_ID\", \"HC_TERMINAL_SOCKET\"]\n"
 }
 
 // withoutCodexSection removes the switchboard section from config.toml, up to the next section.

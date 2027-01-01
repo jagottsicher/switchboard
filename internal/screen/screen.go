@@ -12,10 +12,13 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jagottsicher/switchboard/internal/state"
 )
 
 // State is the state of a session as reported by `screen -ls`.
@@ -42,19 +45,36 @@ type Session struct {
 	// Backend names what the session runs in, if it is not screen, such as "tmux".
 	Backend string `json:"backend,omitempty"`
 	// Where is the place of a tmux pane now, as SESSION:WINDOW.PANE. It is only shown: the numbers
-	// change when windows are moved or closed, so it names nothing for good.
+	// change when windows are moved or closed, so it names nothing for good. For a terminal of
+	// herdr-core, it is its address, which stays.
 	Where string `json:"where,omitempty"`
-	// Server is the PID of the tmux server of the pane, Group the name of its tmux session, and
-	// Socket the path at which the server is reached.
+	// Server is the PID of the tmux server of the pane, or of what holds the terminal of herdr-core,
+	// Group the name of its tmux session, and Socket the path at which the server is reached.
 	Server int    `json:"-"`
 	Group  string `json:"-"`
 	Socket string `json:"-"`
+	// Reported is what the program itself tells what the session runs in, if that takes such reports.
+	Reported *Reported `json:"reported,omitempty"`
+	// Keep is set for a terminal of herdr-core that it opens again by itself after its program was lost.
+	Keep bool `json:"-"`
+}
+
+// Reported is the status a program reports about itself, as the Program Status Protocol has it: State
+// is idle, working, done, blocked or error, and Kind what it is blocked by.
+type Reported struct {
+	App     string `json:"app,omitempty"`
+	State   string `json:"state"`
+	Kind    string `json:"kind,omitempty"`
+	Message string `json:"message,omitempty"`
 }
 
 // Place says where the session runs and whether somebody is attached to it, for lists: "detached" for
 // screen, "tmux work:2.1 detached" for a pane.
 func (s Session) Place() string {
 	place := string(s.State)
+	if s.Backend == "herdr-core" && s.State == StateDetached {
+		place = "" // it does not tell whether somebody is attached
+	}
 	if s.Backend != "" {
 		place = strings.Join(strings.Fields(s.Backend+" "+s.Where+" "+place), " ")
 	}
@@ -101,6 +121,10 @@ var execScreen = func(dir string, args ...string) (stdout, stderr []byte, err er
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.Dir = dir
+	cmd.Env = state.ServerEnv() // a session outlives the terminal it is started in
+	if abs, err := filepath.Abs(dir); dir != "" && err == nil {
+		cmd.Env = append(cmd.Env, "PWD="+abs) // exec sets it only for an environment it is not given
+	}
 	cmd.WaitDelay = time.Second
 	var out, errOut bytes.Buffer
 	cmd.Stdout = &out

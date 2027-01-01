@@ -22,6 +22,13 @@ func restartable(t *testing.T) (sb func(args ...string) (string, error), agent s
 	if _, err := os.Stat("/proc/self/environ"); err != nil {
 		t.Skip("without /proc, only agents started by switchboard can be restarted")
 	}
+	return withAgent(t)
+}
+
+// withAgent builds switchboard and an agent for a test. It returns a function that runs switchboard, the
+// path of the agent, and the log of its starts.
+func withAgent(t *testing.T) (sb func(args ...string) (string, error), agent string, log func() []string) {
+	t.Helper()
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "bin")
 	if built := os.Getenv("SB_TEST_BIN"); built != "" { // on a machine without Go
@@ -191,12 +198,17 @@ func sbQuit(name string) { exec.Command("screen", "-S", name, "-X", "quit").Run(
 // Somebody ends an agent and starts one again in the shell that is left. Codex reports its start only
 // with the first prompt, and an agent without hooks never, so what runs decides, not the last report.
 func TestStartedAgainByHand(t *testing.T) {
-	for _, in := range []string{"screen", "tmux"} {
+	for _, in := range []string{"screen", "tmux", "herdr-core"} {
 		t.Run(in, func(t *testing.T) {
-			if _, err := exec.LookPath(in); err != nil {
+			if _, err := exec.LookPath(in); err != nil && in != "herdr-core" {
 				t.Skip(in + " is not installed")
 			}
 			tmux := inTmux(t)
+			endAll := func() { tmux("kill-server") }
+			if in == "herdr-core" {
+				hc := inHerdr(t)
+				endAll = func() { hc("server", "stop") }
+			}
 			sb, agent, log := restartable(t)
 			t.Setenv("FAKE_MODE", "auto")
 			t.Cleanup(func() { sbQuit("api") })
@@ -230,7 +242,7 @@ func TestStartedAgainByHand(t *testing.T) {
 
 			send(agent)
 			waitUntil(t, "the third agent", func() bool { return len(log()) == 3 && status("idle")() })
-			tmux("kill-server")
+			endAll()
 			waitUntil(t, "the end of the server", func() bool { out, _ := sb("list"); return !strings.Contains(out, "api") })
 			if out, err := sb("restore", "-n"); err != nil || !strings.Contains(out, "api") || !strings.Contains(out, "claude") {
 				t.Errorf("restore leaves it out: %v %s", err, out)

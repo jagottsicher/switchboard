@@ -45,6 +45,11 @@ func isolate(t *testing.T) string {
 	t.Setenv("SCREENDIR", filepath.Join(dir, "screens"))
 	t.Setenv("TMUX_TMPDIR", filepath.Join(dir, "screens"))
 	t.Setenv("TMUX", "")
+	// No herdr-core of the user.
+	t.Setenv("XDG_RUNTIME_DIR", filepath.Join(dir, "run"))
+	for _, v := range []string{"HC_TERMINAL_ID", "HC_TERMINAL_SOCKET", "HC_SOCKET", "HC_SESSION"} {
+		t.Setenv(v, "")
+	}
 	return dir
 }
 

@@ -42,6 +42,8 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/jagottsicher/switchboard/internal/conffile"
+	"github.com/jagottsicher/switchboard/internal/herdr"
+	"github.com/jagottsicher/switchboard/internal/tmux"
 )
 
 // Access is what a guest may do with a session. Each level includes the ones before it.
@@ -88,19 +90,40 @@ type Share struct {
 	Allow   string `toml:"allow"`
 	// Tmux tells that the share covers agents in tmux as well, for which the file has a second entry.
 	Tmux bool `toml:"-"`
+	// Herdr tells the same of agents in herdr-core.
+	Herdr bool `toml:"-"`
 }
 
-// tmuxPrefix starts the entries for agents in tmux.
-const tmuxPrefix = "tmux:"
+// tmuxPrefix starts the entries for agents in tmux, and herdrPrefix those for agents in herdr-core.
+// An entry without covers only screen, so that no share grows when switchboard learns of something new.
+const (
+	tmuxPrefix  = "tmux:"
+	herdrPrefix = "herdr-core:"
+)
 
-// fold makes one share of the two entries for screen and tmux, and unfold two entries of one.
+// cutPrefix returns pattern without its prefix, and the backend it stands for.
+func cutPrefix(pattern string) (rest, backend string) {
+	if p, ok := strings.CutPrefix(pattern, tmuxPrefix); ok {
+		return p, tmux.Backend
+	}
+	if p, ok := strings.CutPrefix(pattern, herdrPrefix); ok {
+		return p, herdr.Backend
+	}
+	return pattern, ""
+}
+
+// fold makes one share of the entries for screen, tmux and herdr-core, and unfold these entries of one.
 func fold(entries []Share) (shares []Share) {
 	for _, s := range entries {
-		if p, ok := strings.CutPrefix(s.Session, tmuxPrefix); ok {
+		if p, backend := cutPrefix(s.Session); backend != "" {
 			if i := slices.IndexFunc(shares, func(x Share) bool {
 				return x.Session == p && x.Guest == s.Guest && x.Allow == s.Allow
 			}); i >= 0 {
-				shares[i].Tmux = true
+				if backend == tmux.Backend {
+					shares[i].Tmux = true
+				} else {
+					shares[i].Herdr = true
+				}
 				continue
 			}
 		}
@@ -112,24 +135,31 @@ func fold(entries []Share) (shares []Share) {
 func unfold(shares []Share) (entries []Share) {
 	for _, s := range shares {
 		entries = append(entries, s)
+		pattern := s.Session
 		if s.Tmux {
-			s.Session = tmuxPrefix + s.Session
+			s.Session = tmuxPrefix + pattern
+			entries = append(entries, s)
+		}
+		if s.Herdr {
+			s.Session = herdrPrefix + pattern
 			entries = append(entries, s)
 		}
 	}
 	return entries
 }
 
-// Names reports whether the share is one of what pattern stands for in the commands: both entries,
+// Names reports whether the share is one of what pattern stands for in the commands: all entries,
 // also if they were changed apart from each other.
 func (s Share) Names(pattern string) bool {
-	return strings.TrimPrefix(s.Session, tmuxPrefix) == strings.TrimPrefix(pattern, tmuxPrefix) &&
-		(s.Session == pattern || !strings.HasPrefix(pattern, tmuxPrefix))
+	own, _ := cutPrefix(s.Session)
+	wanted, backend := cutPrefix(pattern)
+	return own == wanted && (s.Session == pattern || backend == "")
 }
 
 // Grant gives guest the access allow to what pattern names, in place of what they had.
 func (f *File) Grant(pattern, guest, allow string) {
-	share := Share{Session: pattern, Guest: guest, Allow: allow, Tmux: !strings.HasPrefix(pattern, tmuxPrefix)}
+	_, backend := cutPrefix(pattern)
+	share := Share{Session: pattern, Guest: guest, Allow: allow, Tmux: backend == "", Herdr: backend == ""}
 	i := slices.IndexFunc(f.Shares, func(s Share) bool { return s.Guest == guest && s.Names(pattern) })
 	if i < 0 {
 		f.Shares = append(f.Shares, share)
@@ -143,11 +173,11 @@ func (f *File) Grant(pattern, guest, allow string) {
 
 // covers reports whether the share names the session id, which runs in backend, "" for screen.
 func (s Share) covers(id, backend string) bool {
-	pattern, tmux := strings.CutPrefix(s.Session, tmuxPrefix)
-	if tmux != (backend != "") && !(s.Tmux && backend != "") {
-		return false
+	pattern, only := cutPrefix(s.Session)
+	if backend == only || s.Tmux && backend == tmux.Backend || s.Herdr && backend == herdr.Backend {
+		return conffile.Matches(pattern, id)
 	}
-	return conffile.Matches(pattern, id)
+	return false
 }
 
 // File is the content of guests.toml.

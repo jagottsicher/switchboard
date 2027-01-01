@@ -25,20 +25,20 @@ var (
 	newSession   = screen.New
 	listSessions = mux.List
 	resizeWindow = mux.Resize
-	startInTmux  = tmuxWanted
+	startPlace   = placeWanted
 )
 
 // DefaultStartCommand is what the overview starts in a new session unless the configuration says
 // otherwise.
 const DefaultStartCommand = "claude"
 
-// tmuxWanted reports whether new sessions of this machine start in tmux, see config.Start.
-func tmuxWanted() bool {
+// placeWanted returns where new sessions of this machine start, see config.Start.
+func placeWanted() string {
 	cfg, err := config.Load()
 	if err != nil {
-		return mux.UseTmux("")
+		return mux.Default("")
 	}
-	return mux.UseTmux(cfg.Start.Multiplexer)
+	return mux.Default(cfg.Start.Multiplexer)
 }
 
 // placeConfigured reports whether the configuration file says where new sessions start. Swappable for
@@ -48,8 +48,8 @@ var placeConfigured = func() bool {
 	return err == nil && cfg.Start.Multiplexer != ""
 }
 
-// StartsInTmux reports whether new sessions of this machine start in tmux.
-func StartsInTmux() bool { return startInTmux() }
+// StartPlace returns where new sessions of this machine start: one of Places.
+func StartPlace() string { return startPlace() }
 
 // MarkAgent marks a new session as an agent in the state store, so that it is listed as one
 // before it reports anything, and keeps the command it was started with, so that it can be
@@ -285,21 +285,24 @@ func startShellNamed(base string, at place, dir string, size Size) (screen.Sessi
 	return s, err
 }
 
-// place is where a session that is started again by its old name ran, in screen or in tmux, or where
-// the caller wants a new one.
+// place is where a session that is started again by its old name ran, or where the caller wants a new
+// one.
 type place struct {
-	in        string // InScreen or InTmux for a new session; empty leaves it to the configuration
-	tmux      bool
-	tmuxPlace tmux.Place
+	in string // one of Places; empty leaves it to the configuration for a new session
+	at tmux.Place
 }
 
-// NewInTmux starts command in a new session of tmux with the environment of this process, as a new
-// session of screen has it. A server of tmux that runs already gives its own to what it starts, so
-// the command gets it through a file: in the arguments, everybody could read its secrets.
-func NewInTmux(name string, at tmux.Place, dir string, command []string, cols, rows int) (screen.Session, error) {
+// NewIn starts command in a new session in one of Places with the environment of this process, as a new
+// session of screen has it. A server of tmux that runs already and herdr-core give their own to what
+// they start, so the command gets it through a file: in the arguments, everybody could read its
+// secrets, and herdr-core would keep them.
+func NewIn(in, name string, at tmux.Place, dir string, command []string, cols, rows int) (screen.Session, error) {
+	if in == InScreen {
+		return mux.New(in, name, at, dir, command, cols, rows)
+	}
 	exe, err := executable()
 	if b := filepath.Base(exe); err != nil || (b != "switchboard" && b != "swb") {
-		return mux.New(true, name, at, dir, command, cols, rows)
+		return mux.New(in, name, at, dir, command, cols, rows)
 	}
 	stateDir, err := storeDir()
 	if err != nil {
@@ -311,7 +314,7 @@ func NewInTmux(name string, at tmux.Place, dir string, command []string, cols, r
 	}
 	// respawn-pane runs the same line again when the file is gone; the command then gets the
 	// environment of the server.
-	s, err := mux.New(true, name, at, dir, append([]string{"/bin/sh", "-c",
+	s, err := mux.New(in, name, at, dir, append([]string{"/bin/sh", "-c",
 		`if [ -f "$1" ]; then exec "$0" relaunch "$1"; fi; shift; exec "$@"`, exe, path}, command...), cols, rows)
 	if err != nil {
 		os.Remove(path)
@@ -338,16 +341,9 @@ func startSession(dir, base string, at place, kind string, size Size, args func(
 	if !info.IsDir() {
 		return screen.Session{}, "", fmt.Errorf("%s is not a directory", dir)
 	}
-	inTmux := at.tmux
-	if base == "" {
-		switch at.in {
-		case InScreen:
-			inTmux = false
-		case InTmux:
-			inTmux = true
-		default:
-			inTmux = startInTmux()
-		}
+	in := at.in
+	if in == "" && base == "" {
+		in = startPlace()
 	}
 	list, err := listSessions()
 	if err != nil && !errors.Is(err, mux.ErrIncomplete) {
@@ -370,8 +366,8 @@ func startSession(dir, base string, at place, kind string, size Size, args func(
 		for i := 2; taken[name]; i++ {
 			name = fmt.Sprintf("%s-%d", base, i)
 		}
-		if inTmux {
-			s, err = NewInTmux(name, at.tmuxPlace, dir, args(UserShell()), size.Cols, size.Rows)
+		if in == InTmux || in == InHerdr {
+			s, err = NewIn(in, name, at.at, dir, args(UserShell()), size.Cols, size.Rows)
 		} else {
 			s, err = newSession(name, dir, args(UserShell()))
 		}
