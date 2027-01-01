@@ -69,6 +69,7 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 	work := t.TempDir()
 	pids := regexp.MustCompile(`\b\d{3,}\.`)
 	spaces := regexp.MustCompile(` +`)
+	ends := regexp.MustCompile(`(?m) +$`) // a line that comes last would have none
 	step := func(name string, out string, err error) string {
 		t.Helper()
 		names = append(names, name)
@@ -76,7 +77,7 @@ func steps(t *testing.T, in string, result func(step, result string)) (names []s
 		clean = regexp.MustCompile(`\d+-[0-9a-f]{6}\b`).ReplaceAllString(clean, "MESSAGE")
 		clean = regexp.MustCompile(`tmux [\w-]+:\d+\.\d+ `).ReplaceAllString(clean, "")
 		clean = regexp.MustCompile(`\b\d+s\b|\d\d:\d\d:\d\d`).ReplaceAllString(clean, "TIME")
-		clean = spaces.ReplaceAllString(clean, " ")
+		clean = ends.ReplaceAllString(spaces.ReplaceAllString(clean, " "), "")
 		if anyOrder[name] { // sorted without the PIDs, which differ from run to run
 			clean = sorted(clean)
 		}

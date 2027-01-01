@@ -228,8 +228,8 @@
     },
     {
       "path": "cmd/switchboard/parity_integration_test.go",
-      "size": 8729,
-      "sha256": "4e2da3664bacc6fae7e7731cd06dce2224d1c80a55c753dd42bf4feab555e4f4"
+      "size": 8837,
+      "sha256": "7380af24fcba1d1840a914e1442395f2170af3b972b20ff23d17e2dd8c5f687e"
     },
     {
       "path": "cmd/switchboard/proxied_cmd.go",
@@ -4829,14 +4829,14 @@
       "file": "cmd/switchboard/parity_integration_test.go",
       "name": "rebooted",
       "kind": "function",
-      "line": 204
+      "line": 205
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
       "file": "cmd/switchboard/parity_integration_test.go",
       "name": "sorted",
       "kind": "function",
-      "line": 220
+      "line": 221
     },
     {
       "package": "github.com/jagottsicher/switchboard/cmd/switchboard",
@@ -28528,5 +28528,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "014100ade992c41199ae27b175ebfcea9bb893ff6848b979aca74fbf52932a0b"
+  "merkle_root": "b00fe22b7986d6ad9462662f954e2a18d81a865f3731310e69163244fab42c52"
 }
