@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1fc88b7a3b9481e650f92d5f1172d98c5549d160. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -908,9 +908,14 @@ reinícialos.
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | un archivo propio, `~/.copilot/hooks/switchboard.json` (o bajo `$COPILOT_HOME`) | trabajando, esperando aprobación, inactivo tras un turno, terminado, errores |
 | aider | `switchboard hooks print --agent aider` | dos líneas para `~/.aider.conf.yml`, que añades tú mismo | inactivo cuando espera tu entrada |
 
-Codex omite sin avisar los hooks nuevos o modificados hasta que confíes en ellos: abre `/hooks` en
-Codex y confía en ellos tras la instalación, y de nuevo cada vez que `hooks install` los haya
-cambiado, por ejemplo tras una actualización de switchboard. Codex ejecuta sus hooks mediante
+Codex ejecuta los hooks nuevos o modificados solo cuando confías en ellos: lo pregunta en su siguiente
+inicio, o abre `/hooks` en Codex. Hace falta de nuevo cada vez que `hooks install` los haya cambiado, por
+ejemplo tras una actualización de switchboard. Solo informan desde sesiones que se ejecutan con
+`--no-daemon`, como las inicia `n`. Para iniciar Codex así también a mano, cierra todas sus sesiones y
+ejecuta `codex features disable daemon_auto_start && codex app-server daemon stop`.
+Un agente que inicia otro agente, por ejemplo con `codex exec`, no informa por la sesión de este. La
+confianza que das en una sesión detrás de un proxy vale solo para esas sesiones; dada en cualquier otra,
+vale para todas. Codex ejecuta sus hooks mediante
 `$SHELL -lc`, así que tu perfil de inicio de sesión no debe imprimir nada y debería arrancar rápido.
 aider no tiene hooks, solo un comando que ejecuta cuando espera una entrada, así que switchboard
 solo se entera de que está inactivo; no ve a aider trabajando ni pidiendo confirmación. Codex

@@ -875,9 +875,13 @@ restart them.
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | a file of its own, `~/.copilot/hooks/switchboard.json` (or under `$COPILOT_HOME`) | working, waiting for approval, idle after a turn, exited, errors |
 | aider | `switchboard hooks print --agent aider` | two lines for `~/.aider.conf.yml`, which you add yourself | idle when it waits for your input |
 
-Codex skips new or changed hooks without a word until you trust them: open `/hooks` in Codex and
-trust them after installing, and again whenever `hooks install` changed them, for example after an
-update of switchboard. Codex runs its hooks through `$SHELL -lc`, so your login profile must not
+Codex runs new or changed hooks only once you trust them: it asks at its next start, or open `/hooks` in
+Codex. That is needed again whenever `hooks install` changed them, for example after an update of
+switchboard. They report only from sessions that run with `--no-daemon`, as `n` starts them. To start
+Codex like that by hand as well, quit all its sessions and run
+`codex features disable daemon_auto_start && codex app-server daemon stop`. An agent that another agent
+starts, for example with `codex exec`, does not report for the session of that one. Trust that you give in
+a session behind a proxy counts for such sessions only; given in any other, it counts for all. Codex runs its hooks through `$SHELL -lc`, so your login profile must not
 print anything and should start quickly. aider has no hooks, only a command it runs when it waits
 for input, so switchboard only learns that it is idle; it does not see aider working or asking for
 confirmation. Codex reports its usage limits as well (see [Usage limits](#usage-limits)). Status

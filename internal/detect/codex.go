@@ -59,6 +59,15 @@ func codex(lines []string) (Result, bool) {
 			return Result{}, false
 		}
 		return Result{Agent: codexName, Status: state.StatusWaiting, Question: question, Options: options}, true
+	case "enter confirm · esc skip":
+		// Whether to trust new hooks. Like the trust in a directory, it is left without choices, so that
+		// it is answered by hand.
+		for _, l := range tail {
+			if strings.TrimSpace(l) == "Hooks need review" {
+				return Result{Agent: codexName, Status: state.StatusWaiting, Question: "Hooks need review"}, true
+			}
+		}
+		return Result{}, false
 	case "Press enter to continue":
 		// Whether to trust the directory, or to update. Other programs ask like this as well.
 		text := strings.Join(tail, "\n")
