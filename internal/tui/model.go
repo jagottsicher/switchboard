@@ -109,6 +109,10 @@ type startState struct {
 	// session runs, or "" for where the host puts it.
 	options map[string]host.StartOptions
 	in      string
+	// last is where the last session of each host was started.
+	last map[string]string
+	// resume is whether the commands offered go on with an earlier conversation.
+	resume bool
 }
 
 // Model is the Bubble Tea model of the overview.

@@ -181,12 +181,13 @@ type Start struct {
 	// ProxyTokenFile holds the token on the machine of the agent; empty means the file of headroom.
 	ProxyTokenHeader string `toml:"proxy_token_header"`
 	ProxyTokenFile   string `toml:"proxy_token_file"`
-	// Multiplexer is where new sessions of this machine run, "screen" or "tmux"; empty means
-	// screen, or tmux where screen is not installed.
+	// Multiplexer is where new sessions of this machine run, "screen" or "tmux". Empty means
+	// for the overview the one used last, at first tmux, and for `switchboard new` the one it runs in
+	// itself, else screen, or tmux where screen is not installed.
 	Multiplexer string `toml:"multiplexer"`
 	// Profiles are the commands to choose from when the overview starts an agent, in the order
 	// they are offered. Without profiles, the overview offers Command, and for the default
-	// command also its --resume variant, and both of them proxied if Proxy is set.
+	// command also that proxied if Proxy is set.
 	Profiles []Profile `toml:"profile"`
 }
 

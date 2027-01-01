@@ -27,6 +27,8 @@ const (
 type StartOptions struct {
 	// In is where new sessions start unless the caller chooses, InScreen or InTmux.
 	In string `json:"in"`
+	// Fixed tells that the configuration file of the host says so, and not what it runs in itself.
+	Fixed bool `json:"fixed,omitempty"`
 	// Places are the ones installed there.
 	Places []string `json:"places,omitempty"`
 	// Agents are the installed agents that switchboard knows how to start.
@@ -34,6 +36,21 @@ type StartOptions struct {
 	// ProxiesCodex tells that the host sends the requests of Codex to the address in OPENAI_BASE_URL,
 	// which Codex itself ignores without a word.
 	ProxiesCodex bool `json:"proxies_codex,omitempty"`
+}
+
+// Place returns where the next session of the overview runs unless the user chooses: where the
+// configuration file of the host says, else where the last one ran, else in tmux, as far as it is
+// installed there. It returns "" for a host that did not tell.
+func (o StartOptions) Place(last string) string {
+	switch {
+	case o.Fixed || len(o.Places) == 0:
+		return o.In
+	case slices.Contains(o.Places, last):
+		return last
+	case slices.Contains(o.Places, InTmux):
+		return InTmux
+	}
+	return o.Places[0]
 }
 
 // AgentStart is an agent that is installed on a host.
@@ -215,7 +232,7 @@ func extraPath(command string) []string {
 
 // startOptions looks for what this machine can start.
 func startOptions() StartOptions {
-	o := StartOptions{In: InScreen, ProxiesCodex: true}
+	o := StartOptions{In: InScreen, Fixed: placeConfigured(), ProxiesCodex: true}
 	if startInTmux() {
 		o.In = InTmux
 	}

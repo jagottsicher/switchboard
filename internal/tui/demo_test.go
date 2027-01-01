@@ -359,6 +359,15 @@ func demoModel(t *testing.T, cols, rows int) Model {
 		{Name: "resume", Command: "agent --resume"},
 		{Name: "new proxied", Command: "agent", Env: map[string]string{"AGENT_BASE_URL": "http://127.0.0.1:8787"}},
 	}
+	// Both are installed everywhere; the sessions of the demo run in screen. Nothing is remembered.
+	origPlaces, origSave := startPlaces, saveStartPlace
+	t.Cleanup(func() { startPlaces, saveStartPlace = origPlaces, origSave })
+	startPlaces = func() map[string]string { return nil }
+	saveStartPlace = func(string, string) {}
+	m.start.options = map[string]host.StartOptions{}
+	for _, h := range []string{"", "agents", "gpu"} {
+		m.start.options[h] = host.StartOptions{In: host.InScreen, Fixed: true, Places: []string{host.InTmux, host.InScreen}}
+	}
 	demoChat(t, &m)
 	settleDemo(t, &m, m.onlineCmd()) // the teams, which the list is sorted by
 	return m

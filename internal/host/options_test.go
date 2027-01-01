@@ -236,3 +236,50 @@ func TestOfferedAgentsAreKnown(t *testing.T) {
 		}
 	}
 }
+
+// TestPlace: where the configuration says, else where the last session ran, else tmux.
+func TestPlace(t *testing.T) {
+	both := []string{InScreen, InTmux}
+	for _, c := range []struct {
+		o    StartOptions
+		last string
+		want string
+	}{
+		{StartOptions{}, "", ""},
+		{StartOptions{}, InScreen, ""},
+		{StartOptions{In: InScreen}, InTmux, InScreen}, // a host that does not say what is installed
+		{StartOptions{In: InScreen, Places: both}, "", InTmux},
+		{StartOptions{In: InTmux, Places: both}, InScreen, InScreen},
+		{StartOptions{In: InScreen, Places: both}, "zellij", InTmux},
+		{StartOptions{In: InScreen, Places: both[:1]}, InTmux, InScreen},
+		{StartOptions{In: InTmux, Places: both[1:]}, InScreen, InTmux},
+		{StartOptions{In: InScreen, Fixed: true, Places: both}, InTmux, InScreen},
+		{StartOptions{In: InTmux, Fixed: true, Places: both}, InScreen, InTmux},
+		// The screen of macOS is too old to be offered, but who sets it gets it.
+		{StartOptions{In: InScreen, Fixed: true, Places: both[1:]}, "", InScreen},
+	} {
+		if got := c.o.Place(c.last); got != c.want {
+			t.Errorf("%+v after %q: %q, want %q", c.o, c.last, got, c.want)
+		}
+	}
+}
+
+// TestPlaceConfigured: only a setting in the configuration file counts as one.
+func TestPlaceConfigured(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	if err := os.Mkdir(filepath.Join(dir, "switchboard"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for content, want := range map[string]bool{
+		"": false, "[start]\nproxy = \"http://127.0.0.1:8787\"\n": false,
+		"[start]\nmultiplexer = \"screen\"\n": true, "[start]\nmultiplexer = \"tmux\"\n": true,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, "switchboard", "config.toml"), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := placeConfigured(); got != want {
+			t.Errorf("%q: %v", content, got)
+		}
+	}
+}

@@ -320,6 +320,8 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		m.start.shell = msg.String() == "N"
 		m.start.host, m.start.in, m.start.note = "", "", ""
+		m.start.resume = false
+		m.start.last = startPlaces()
 		var cwd string
 		// Only a session the user actually moved to lends its host to the new one; one that
 		// merely happens to be at the top of the list (nothing selected yet, or every local

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1fc88b7a3b9481e650f92d5f1172d98c5549d160. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fb22766598eaeb1dead9270e64579e5104555268. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -194,9 +194,11 @@ Una sesión de screen y un panel de tmux ocupan el mismo lugar:
 - **Escribir.** switchboard se niega a escribir en un panel en modo copia, donde el texto se
   perdería, y mientras `synchronize-panes` esté activo, donde llegaría a todos los paneles de la
   ventana.
-- **Las sesiones nuevas** se inician en screen, o en tmux donde screen no está instalado o es tan
-  antiguo como el que trae macOS. Pon `multiplexer = "tmux"` en `[start]` para preferir tmux, o usa
-  `switchboard new --in tmux` una sola vez.
+- **Las sesiones nuevas** de `n` y `N` se inician en tmux y, a partir de ahí, en el último que
+  usaste en ese host, salvo que elijas el otro con `up` y `down`. `switchboard new` usa aquel en el
+  que se ejecuta él mismo; si no, screen, o tmux donde screen no está instalado o es tan antiguo
+  como el que trae macOS. Pon `multiplexer` en `[start]` a `"tmux"` o `"screen"` para empezar
+  siempre con ese, o usa `switchboard new --in tmux` una sola vez.
 
 Cuál usar para los agentes nuevos depende de ti. Con screen, cada sesión es un proceso propio, así
 que si una falla no arrastra a las demás; tmux las mantiene todas en un servidor, está más extendido
@@ -538,7 +540,7 @@ dos segundos.
 | `t` | Mostrar los equipos y cambiarlos: añadir o quitar miembros, crear, renombrar, recolorear o eliminar un equipo (consulta [Equipos en la vista general](#equipos-en-la-vista-general)) |
 | `c` | Abrir el chat de la sesión seleccionada y escribir en él, junto a la pantalla o, en una terminal estrecha, en su lugar (consulta [Chat](#chat)) |
 | `C` | Abrir un chat directo con una persona; `tab` elige la persona |
-| `n` | Iniciar un agente nuevo: escribe su directorio, luego elige o edita su comando, y se inicia en el host de una sesión a la que se movió a propósito, o localmente si no se movió a ninguna (por ejemplo justo después de un reinicio, cuando la lista solo tiene sesiones remotas restauradas); `tab` completa el directorio |
+| `n` | Iniciar un agente nuevo: escribe su directorio, luego elige o edita su comando, y se inicia en el host de una sesión a la que se movió a propósito, o localmente si no se movió a ninguna (por ejemplo justo después de un reinicio, cuando la lista solo tiene sesiones remotas restauradas); `tab` completa el directorio; `up` y `down` eligen tmux o screen, luego el comando, y `ctrl+r` retoma una conversación |
 | `N` | Iniciar una nueva sesión con una shell de inicio de sesión y sin agente, igual que `n` |
 | `R` | Volver a iniciar las sesiones que se ejecutaban antes de que un host se reiniciara, tras confirmar con `y`; `f` las olvida en su lugar (consulta [Restauración tras un reinicio](#restauración-tras-un-reinicio)) |
 | `x` | Reiniciar el agente elegido en su sesión y en la misma conversación, tras preguntar; `a` en lugar de `y` toma todos los agentes inactivos del host |
@@ -644,16 +646,19 @@ terminal. La nueva sesión se selecciona en cuanto aparece; si "agents only" (`a
 ocultarían, la vista general los desactiva y lo indica. `~` representa el directorio personal en
 ese host.
 
-Después del directorio, `n` pregunta por el comando del agente. Ofrece `claude` y
-`claude --resume`; `up` y `down` cambian entre ellos, y puedes editar la línea antes de pulsar
+Mientras `n` o `N` pregunta por el directorio, `up` y `down` eligen entre tmux y screen, si ambos
+están instalados; lo que cambian las flechas aparece en color. Al principio es tmux, después el
+último que usaste en ese host. Después del directorio, `n` pregunta por el comando del agente. Aquí
+`up` y `down` eligen el agente, y `ctrl+r` cambia su comando entre empezar de nuevo y retomar una
+conversación anterior, como `claude` y `claude --resume`. Puedes editar la línea antes de pulsar
 `enter`, para añadir flags o poner variables de entorno delante. `esc` vuelve al directorio. El
-siguiente agente arranca con la última elección que hiciste. Para ofrecer otros comandos, define uno
-en el archivo de configuración, o varios como perfiles, cada uno con sus propios flags y variables de
-entorno:
+siguiente agente arranca con la última elección que hiciste, y `ctrl+r` vuelve a estar desactivado.
+Para ofrecer otros comandos, define uno en el archivo de configuración, o varios como perfiles, cada
+uno con sus propios flags y variables de entorno:
 
 ```toml
 [start]
-command = "claude --resume"   # offered first, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude
 
 [[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
@@ -669,14 +674,13 @@ command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
 
-Después vienen los demás agentes instalados en ese host, cada uno para empezar de nuevo o, salvo opencode, con una
-conversación anterior: Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, opencode y aider. Aparecen
-tras tus propios comandos, salvo que uno de ellos inicie el mismo agente. `ctrl+t` elige entre screen
-y tmux, con `n` y con `N`; la línea muestra dónde se ejecutará la sesión. Codex se ofrece con
-`--no-daemon`: desde la versión 0.157, sus sesiones comparten si no un servidor en segundo plano, que
-conserva el entorno de la sesión que lo inició. switchboard ignora lo que informan los hooks de ese
-servidor, porque puede pertenecer a cualquiera de sus sesiones, y se guía por la pantalla. Con
-`--no-daemon`, la sesión no tiene `codex agents` ni control remoto.
+Después vienen los demás agentes instalados en ese host: Codex, Gemini CLI, Qwen Code, GitHub
+Copilot CLI, opencode y aider. Aparecen tras tus propios comandos, salvo que uno de ellos inicie el
+mismo agente. `ctrl+r` funciona con todos menos opencode. Codex se ofrece con `--no-daemon`: desde
+la versión 0.157, sus sesiones comparten si no un servidor en segundo plano, que conserva el entorno
+de la sesión que lo inició. switchboard ignora lo que informan los hooks de ese servidor, porque
+puede pertenecer a cualquiera de sus sesiones, y se guía por la pantalla. Con `--no-daemon`, la
+sesión no tiene `codex agents` ni control remoto.
 
 **Agentes a través de un proxy (proxied).** Un agente así es Claude Code con `ANTHROPIC_BASE_URL`
 definido, de modo que envía sus peticiones a otra dirección: normalmente el proxy headroom, que
@@ -691,7 +695,7 @@ proxy = "http://127.0.0.1:8787"   # the default
 Cuando cambie el proxy, pulsa `ctrl+p` mientras `n` pregunta por el comando y escribe la nueva URL.
 `enter` la pone en la línea de comandos y la guarda como `proxy` en el archivo de configuración, por
 lo que también vale para los siguientes agentes; así, un comando sin proxy pasa a tener uno. Una vez
-definido `proxy`, `n` ofrece también `claude` y `claude --resume` con el proxy, salvo que hayas
+definido `proxy`, `n` ofrece también `claude` con el proxy, salvo que hayas
 definido un comando o perfiles propios. Un perfil que define `ANTHROPIC_BASE_URL` en su `env` conserva
 su propia dirección, y `ctrl+p` la cambia solo para ese inicio. La dirección se usa en el host en el
 que se ejecuta el agente, así que `127.0.0.1` se refiere a ese host. Los agentes que ya están en

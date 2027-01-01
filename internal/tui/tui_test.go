@@ -3,6 +3,7 @@ package tui
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"slices"
@@ -213,6 +214,11 @@ func setup(t *testing.T) *fakes {
 		}
 		return reg
 	}
+	places := map[string]string{}
+	osp, osv := startPlaces, saveStartPlace
+	t.Cleanup(func() { startPlaces, saveStartPlace = osp, osv })
+	startPlaces = func() map[string]string { return maps.Clone(places) }
+	saveStartPlace = func(hostName, in string) { places[hostName] = in }
 	onlineGuests = func() []guests.Presence { return nil }
 	talkPaused = func() bool { return false }
 	f.snapshot = func(string, string, int) ([]string, error) { return nil, errors.New("no colors in tests") }
@@ -802,7 +808,7 @@ func TestStartAgentFromTheOverview(t *testing.T) {
 	if m.mode != modeStart || m.input.Value() != "/srv/src/" || m.start.host != "box" {
 		t.Fatalf("mode %v, input %q, host %q", m.mode, m.input.Value(), m.start.host)
 	}
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent on box in /srv/src/") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent on box: /srv/src/") {
 		t.Errorf("footer:\n%s", v)
 	}
 	m = typeText(t, m, "api")
@@ -997,7 +1003,7 @@ func TestStartAgentChangesProxy(t *testing.T) {
 	if len(saved) != 1 || saved[0] != "http://127.0.0.1:9000" || !strings.Contains(ansi.Strip(m.View()), "proxy saved") {
 		t.Errorf("saved %v\n%s", saved, ansi.Strip(m.View()))
 	}
-	if n := len(m.profiles()); n != 4 {
+	if n := len(m.profiles()); n != 2 {
 		t.Errorf("%d commands offered after saving a proxy", n)
 	}
 
@@ -1054,7 +1060,7 @@ func TestStartShellWithCompletion(t *testing.T) {
 	if m.mode != modeStart || !m.start.shell || m.input.Value() != "~/dev/" || m.start.host != "" {
 		t.Fatalf("mode %v, shell %v, input %q, host %q", m.mode, m.start.shell, m.input.Value(), m.start.host)
 	}
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "New shell in ~/dev/") || !strings.Contains(v, "tab complete") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New shell: ~/dev/") || !strings.Contains(v, "tab complete") {
 		t.Errorf("footer:\n%s", v)
 	}
 	m = typeText(t, m, "sw")
@@ -1077,7 +1083,7 @@ func TestStartShellWithCompletion(t *testing.T) {
 	if m.input.Value() != "~/dev/switchboard" {
 		t.Fatalf("after the second tab: %q", m.input.Value())
 	}
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "New shell in ~/dev/switchboard  switchboard/  switchboard.wiki/") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New shell: ~/dev/switchboard  switchboard/  switchboard.wiki/") {
 		t.Errorf("footer does not list the matches:\n%s", v)
 	}
 	m = typeText(t, m, "/")
@@ -1105,7 +1111,7 @@ func TestStartShellWithCompletion(t *testing.T) {
 	if m.start.shell || m.input.Value() != "~/dev/" {
 		t.Errorf("n: shell %v, input %q", m.start.shell, m.input.Value())
 	}
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent in ~/dev/") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New agent: ~/dev/") {
 		t.Errorf("footer:\n%s", v)
 	}
 }
@@ -1333,7 +1339,7 @@ func TestRemoteUserShownWhenItDiffers(t *testing.T) {
 	m.selected, m.selectedByUser = "ci:6.api-sh", true
 	m.applyView()
 	m, _ = update(t, m, key("N"))
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "New shell on deploy@ci in ~/") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "New shell on deploy@ci: ~/") {
 		t.Errorf("footer:\n%s", v)
 	}
 }
@@ -1580,11 +1586,10 @@ func TestListWrapsAround(t *testing.T) {
 	}
 }
 
-// TestStartChoosesAgentAndPlace: n offers what the host of the dialog has installed, and ctrl+t
-// chooses between screen and tmux.
+// TestStartChoosesAgentAndPlace: n offers what the host of the dialog has installed, and up and down
+// choose between screen and tmux.
 func TestStartChoosesAgentAndPlace(t *testing.T) {
 	setup(t)
-	ctrlT := tea.KeyMsg{Type: tea.KeyCtrlT}
 	options := host.StartOptions{In: host.InScreen, Places: []string{host.InScreen, host.InTmux}, Agents: []host.AgentStart{
 		{Program: "claude", Commands: []string{"claude", "claude --resume"}},
 		{Program: "codex", Commands: []string{"codex --no-daemon", "codex resume --no-daemon"}},
@@ -1614,19 +1619,19 @@ func TestStartChoosesAgentAndPlace(t *testing.T) {
 	}
 
 	m := fresh()
-	check("before the host answers", m, "claude", "claude --resume")
+	check("before the host answers", m, "claude")
 	m = open(m, options)
-	check("nothing configured", m, "claude", "claude --resume", "codex --no-daemon", "codex resume --no-daemon")
+	check("nothing configured", m, "claude", "codex --no-daemon")
 
 	// Profiles of the user come first, also with an absolute path, and hide what they cover.
 	m = fresh()
 	m.start.profiles = []config.Profile{{Name: "new", Command: "/home/dev/.local/bin/claude"}}
-	check("own profiles", open(m, options), "/home/dev/.local/bin/claude", "codex --no-daemon", "codex resume --no-daemon")
+	check("own profiles", open(m, options), "/home/dev/.local/bin/claude", "codex --no-daemon")
 	m.start.profiles = append(m.start.profiles, config.Profile{Command: "env X=1 codex -m o3"})
 	check("own profiles for both", open(m, options), "/home/dev/.local/bin/claude", "env X=1 codex -m o3")
 	m = fresh()
 	m.start.command = "agent"
-	check("own command", open(m, options), "agent", "claude", "claude --resume", "codex --no-daemon", "codex resume --no-daemon")
+	check("own command", open(m, options), "agent", "claude", "codex --no-daemon")
 
 	// Where only Codex is installed, the line that is open already changes with the answer.
 	only := options
@@ -1653,9 +1658,7 @@ func TestStartChoosesAgentAndPlace(t *testing.T) {
 	// The choice is remembered by what it is, not by its place in the list.
 	m = open(fresh(), options)
 	m, _ = update(t, m, key("enter"))
-	for range 2 {
-		m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyDown})
-	}
+	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyDown})
 	m, _ = update(t, m, key("esc"))
 	m, _ = update(t, m, key("esc"))
 	m = open(m, only)
@@ -1664,90 +1667,228 @@ func TestStartChoosesAgentAndPlace(t *testing.T) {
 		t.Errorf("remembered %q, %d", m.input.Value(), m.start.profile)
 	}
 
-	// The place is shown and changes with ctrl+t, in both steps; the next dialog starts anew.
-	m = open(fresh(), options)
-	m.width = 140
+	// The place is shown in its color and changes with the arrows, where there is a choice.
 	see := func(want string) {
 		t.Helper()
 		if v := ansi.Strip(m.View()); !strings.Contains(v, want) {
 			t.Errorf("no %q in\n%s", want, v)
 		}
 	}
-	see("New agent (screen) in /src/")
-	see("ctrl+t screen/tmux")
-	m, _ = update(t, m, ctrlT)
-	see("New agent (tmux) in /src/")
+	up, down := tea.KeyMsg{Type: tea.KeyUp}, tea.KeyMsg{Type: tea.KeyDown}
+	m = open(fresh(), options)
+	m.width = 140
+	see("New agent in tmux ↑↓: /src/")
+	if strings.Contains(ansi.Strip(m.View()), "ctrl+t") {
+		t.Error("the footer still names ctrl+t")
+	}
+	for _, k := range []tea.KeyMsg{up, down} {
+		m, _ = update(t, m, k)
+		see("New agent in screen ↑↓: /src/")
+		m, _ = update(t, m, k)
+		see("New agent in tmux ↑↓: /src/")
+	}
+	m, _ = update(t, m, tea.KeyMsg{Type: tea.KeyCtrlT})
+	see("New agent in tmux ↑↓: /src/")
+	m, _ = update(t, m, down)
 	m, _ = update(t, m, key("enter"))
-	see("(tmux) Command 1/4")
-	m, _ = update(t, m, ctrlT)
-	see("(screen) Command 1/4")
-	m, _ = update(t, m, ctrlT)
+	see("(screen) Command 1/2 ↑↓: claude")
+	m, _ = update(t, m, down) // the agent now
+	see("(screen) Command 2/2 ↑↓: codex --no-daemon")
 	m, _ = update(t, m, key("esc"))
-	see("New agent (tmux) in /src/")
+	see("New agent in screen ↑↓: /src/")
 	m, _ = update(t, m, key("esc"))
-	m, _ = update(t, m, key("N"))
-	see("New shell (screen) in /src/")
+	m, _ = update(t, m, key("N")) // nothing was started, so nothing is remembered
+	see("New shell in tmux ↑↓: /src/")
 
-	// Without the other one installed, or without an answer, a note says why nothing changes.
+	// Without the other one installed there is no choice, and without an answer nothing to show.
 	one := options
 	one.Places = one.Places[:1]
 	m = open(fresh(), one)
 	m.width = 140
-	m, _ = update(t, m, ctrlT)
-	see("no usable tmux is installed there")
+	see("New agent in screen: /src/")
+	m, _ = update(t, m, down)
+	see("only screen is usable there")
+	see("New agent in screen: /src/")
 	m = fresh()
 	m.width = 140
 	m, _ = update(t, m, key("n"))
-	m, _ = update(t, m, ctrlT)
+	m, _ = update(t, m, down)
 	see("does not say yet")
-	see("New agent in /src/")
+	see("New agent: /src/")
+}
+
+// TestStartResumes: ctrl+r changes the command between starting anew and resuming, for every agent
+// that can, until the dialog closes.
+func TestStartResumes(t *testing.T) {
+	setup(t)
+	options := host.StartOptions{In: host.InScreen, ProxiesCodex: true, Agents: []host.AgentStart{
+		{Program: "claude", Commands: []string{"claude", "claude --resume"}},
+		{Program: "codex", Commands: []string{"codex --no-daemon", "codex resume --no-daemon"}},
+		{Program: "opencode", Commands: []string{"opencode"}},
+	}}
+	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	m.width = 180
+	m.start.dir = "/src"
+	m.start.proxy = "http://127.0.0.1:8787"
+	open := func() {
+		m, _ = update(t, m, key("n"))
+		m, _ = update(t, m, startOptionsMsg{options: options})
+		m, _ = update(t, m, key("enter"))
+	}
+	ctrlR, down := tea.KeyMsg{Type: tea.KeyCtrlR}, key("down")
+	want := func(line string, parts ...string) {
+		t.Helper()
+		if m.input.Value() != line {
+			t.Errorf("line %q, want %q", m.input.Value(), line)
+		}
+		v := ansi.Strip(m.View())
+		for _, p := range parts {
+			if !strings.Contains(v, p) {
+				t.Errorf("no %q in\n%s", p, v)
+			}
+		}
+	}
+	open()
+	want("claude", "Command 1/5 ↑↓: claude", "ctrl+r resume")
+	m, _ = update(t, m, ctrlR)
+	want("claude --resume", "Command 1/5 ↑↓: claude --resume", "ctrl+r new")
+	m, _ = update(t, m, down)
+	want("ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude --resume", "2/5 claude proxied ↑↓")
+	// An answer that comes late leaves it.
+	m, _ = update(t, m, startOptionsMsg{options: options})
+	want("ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude --resume", "2/5 claude proxied ↑↓")
+	m, _ = update(t, m, down)
+	want("codex resume --no-daemon", "3/5 ↑↓")
+	m, _ = update(t, m, down)
+	want("OPENAI_BASE_URL=http://127.0.0.1:8787/v1 codex resume --no-daemon", "4/5 codex proxied ↑↓")
+	m, _ = update(t, m, ctrlR)
+	want("OPENAI_BASE_URL=http://127.0.0.1:8787/v1 codex --no-daemon", "4/5 codex proxied ↑↓")
+	m, _ = update(t, m, ctrlR)
+	m, _ = update(t, m, down) // this one cannot
+	want("opencode", "5/5 ↑↓")
+	if strings.Contains(ansi.Strip(m.View()), "ctrl+r") {
+		t.Errorf("ctrl+r is offered for opencode:\n%s", ansi.Strip(m.View()))
+	}
+	m, _ = update(t, m, ctrlR)
+	want("opencode", "no known way")
+	m, _ = update(t, m, down) // the others still resume
+	want("claude --resume")
+	// What was typed stays.
+	m = typeText(t, m, " --verbose")
+	m, _ = update(t, m, ctrlR)
+	want("claude --verbose", "1/5 edited ↑↓")
+	m, _ = update(t, m, ctrlR)
+	want("claude --verbose --resume")
+	// The directory and back keeps it, the next dialog does not.
+	m, _ = update(t, m, key("esc"))
+	m, _ = update(t, m, key("enter"))
+	want("claude --resume")
+	m, _ = update(t, m, key("esc"))
+	m, _ = update(t, m, key("esc"))
+	open()
+	want("claude")
+
+	// Commands of the user stay in the list as they are, also those that resume.
+	m, _ = update(t, m, key("esc"))
+	m, _ = update(t, m, key("esc"))
+	m.start.profiles = []config.Profile{{Command: "claude"}, {Name: "back", Command: "claude --resume"}, {Name: "one", Command: "claude --resume 12"}}
+	open()
+	m, _ = update(t, m, down)
+	want("claude --resume", "back ↑↓", "ctrl+r new")
+	m, _ = update(t, m, ctrlR)
+	want("claude")
+	m, _ = update(t, m, ctrlR)
+	m, _ = update(t, m, down)
+	want("claude --resume 12", "one ↑↓")
+	m.width = 80
+	if v := m.View(); ansi.StringWidth(strings.Split(v, "\n")[len(strings.Split(v, "\n"))-1]) > 80 {
+		t.Errorf("the footer is too wide:\n%s", ansi.Strip(v))
+	}
 }
 
 // starter is a fakeHost that starts sessions where the caller wants them.
 type starter struct {
 	fakeHost
+	options host.StartOptions
 	started *[]string
+	err     error
 }
 
-func (starter) StartOptions() (host.StartOptions, error) {
-	return host.StartOptions{In: host.InScreen, Places: []string{host.InScreen, host.InTmux}}, nil
-}
+func (s starter) StartOptions() (host.StartOptions, error) { return s.options, nil }
 
 func (s starter) StartIn(in, dir, command string, shell bool, _ host.Size) (screen.Session, error) {
 	*s.started = append(*s.started, fmt.Sprintf("%s|%s|%s|%v", in, dir, command, shell))
-	return screen.Session{ID: "9.x"}, nil
+	return screen.Session{ID: "9.x"}, s.err
 }
 
+// TestStartInTheChosenPlace: sessions start in tmux at first, and then where the last one of the host
+// did, unless its configuration says where.
 func TestStartInTheChosenPlace(t *testing.T) {
 	f := setup(t)
-	var started, plain []string
-	f.start = func(_, dir, command string, _ host.Size) (screen.Session, error) {
-		plain = append(plain, dir)
-		return screen.Session{ID: "9.y"}, nil
+	f.start = func(_, _, _ string, _ host.Size) (screen.Session, error) {
+		t.Error("started without saying where")
+		return screen.Session{}, nil
 	}
-	m := loaded(t, "", agent("1.a", state.StatusIdle, ""))
+	both := []string{host.InScreen, host.InTmux}
+	m, _ := update(t, New("", "box"), tea.WindowSizeMsg{Width: 100, Height: 20})
+	remote := agent("5.web", state.StatusIdle, "")
+	remote.Host = "box"
+	m, _ = update(t, m, sessionsMsg{host: "box", infos: []sessions.Info{remote}})
 	m.start.dir = "/src"
-	m.reg[""] = starter{fakeHost: m.reg[""].(fakeHost), started: &started}
-	msg := m.startOptionsCmd()().(startOptionsMsg)
-	run := func(first string, keys ...tea.KeyMsg) {
-		m, _ = update(t, m, key(first))
-		m, _ = update(t, m, msg)
+	var started []string
+	set := func(name string, o host.StartOptions, err error) {
+		m.reg[name] = starter{fakeHost: fakeHost{name: name, f: f}, options: o, started: &started, err: err}
+	}
+	// run presses the keys and returns where the session started.
+	run := func(answered bool, keys ...string) string {
+		t.Helper()
+		started = nil
 		var cmd tea.Cmd
-		for _, k := range keys {
-			m, cmd = update(t, m, k)
+		for k, s := range keys {
+			m, cmd = update(t, m, key(s))
+			if k == 0 {
+				m.start.options = nil
+				if answered {
+					m, _ = update(t, m, m.startOptionsCmd()())
+				}
+			}
 		}
 		m, _ = update(t, m, cmd())
+		if len(started) != 1 {
+			t.Fatalf("%q started %q", keys, started)
+		}
+		in, _, _ := strings.Cut(started[0], "|")
+		return in
 	}
-	ctrlT, enter := tea.KeyMsg{Type: tea.KeyCtrlT}, key("enter")
-	run("n", ctrlT, enter, enter)
-	run("N", ctrlT, enter)
-	run("n", enter, enter) // the place of the host
-	if want := []string{"tmux|/src/|env " + host.NoMouseEnv + "=1 claude|false", "tmux|/src/||true"}; !slices.Equal(started, want) {
-		t.Errorf("chosen: %q", started)
+	check := func(what, got, want string) {
+		t.Helper()
+		if got != want {
+			t.Errorf("%s: started in %s, want %s", what, got, want)
+		}
 	}
-	if len(plain) != 1 {
-		t.Errorf("without a choice: %q", plain)
-	}
+	set("", host.StartOptions{In: host.InScreen, Places: both}, nil)
+	set("box", host.StartOptions{In: host.InScreen, Places: both}, nil)
+	check("at first", run(true, "n", "enter", "enter"), "tmux")
+	check("before the host answers", run(false, "N", "enter"), "tmux")
+	check("chosen", run(true, "N", "down", "enter"), "screen")
+	check("the one of last time", run(true, "n", "enter", "enter"), "screen")
+	check("of last time, before the host answers", run(false, "n", "enter", "enter"), "screen")
+	// A start that fails is not remembered.
+	set("", host.StartOptions{In: host.InScreen, Places: both}, errors.New("no"))
+	check("failing", run(true, "N", "down", "enter"), "tmux")
+	set("", host.StartOptions{In: host.InScreen, Places: both}, nil)
+	check("after a failed start", run(true, "N", "enter"), "screen")
+	// The configuration wins, and can still be left for one start.
+	set("", host.StartOptions{In: host.InTmux, Fixed: true, Places: both}, nil)
+	check("configured", run(true, "N", "enter"), "tmux")
+	check("configured, other chosen", run(true, "N", "down", "enter"), "screen")
+	check("configured, next", run(true, "N", "enter"), "tmux")
+	// What is not installed any more does not count.
+	set("", host.StartOptions{In: host.InScreen, Places: both[:1]}, nil)
+	check("only screen", run(true, "N", "enter"), "screen")
+	// Each host has its own.
+	m, _ = update(t, m, key("down"))
+	check("another host", run(true, "N", "enter"), "tmux")
 }
 
 // TestStartCodexThroughAProxy: once a proxy is set, Codex is offered through it as well, with the
@@ -1794,7 +1935,7 @@ func TestStartCodexThroughAProxy(t *testing.T) {
 		}
 	}
 	open()
-	if n := len(m.profiles()); n != 4 {
+	if n := len(m.profiles()); n != 3 {
 		t.Errorf("without a proxy: %+v", m.profiles())
 	}
 	m, _ = update(t, m, key("esc"))
@@ -1802,11 +1943,10 @@ func TestStartCodexThroughAProxy(t *testing.T) {
 
 	m.start.proxy = "http://10.0.0.5:8787"
 	open()
-	choose("OPENAI_BASE_URL=http://10.0.0.5:8787/v1 codex resume --no-daemon")
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "codex resume proxied") {
+	choose("OPENAI_BASE_URL=http://10.0.0.5:8787/v1 codex --no-daemon")
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "codex proxied") {
 		t.Errorf("no name for it:\n%s", v)
 	}
-	choose("OPENAI_BASE_URL=http://10.0.0.5:8787/v1 codex --no-daemon")
 	enter()
 	if want := "SWITCHBOARD_PROXIED=1 OPENAI_BASE_URL=http://10.0.0.5:8787/v1 codex --no-daemon"; len(started) != 1 || started[0] != want {
 		t.Errorf("started %q", started)
@@ -1835,7 +1975,7 @@ func TestStartCodexThroughAProxy(t *testing.T) {
 	// A host that would start it without the proxy does not start it.
 	m.start.host = "box"
 	m.start.options["box"] = options
-	if n := len(m.profiles()); n != 4 {
+	if n := len(m.profiles()); n != 3 {
 		t.Errorf("an older host: %+v", m.profiles())
 	}
 	n := len(started)
