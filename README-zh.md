@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1fc88b7a3b9481e650f92d5f1172d98c5549d160. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fb22766598eaeb1dead9270e64579e5104555268. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -113,7 +113,7 @@ screen 的会话与 tmux 的窗格地位相同：
 - **名称。** 窗格使用你给窗口起的名称，否则使用其目录名。重命名窗口即可重命名智能体；与 screen 一样，团队会随之更新。同一窗口中有多个智能体时，第二个名为 `NAME-2`。
 - **Attach。** `enter` 显示该窗格，`Ctrl-b d` 返回。其他人查看同一 tmux 会话的另一个窗口时不受影响；在同一个窗口中，所有人共享窗口大小和活动窗格。如果总览本身就运行在该 tmux 中，则会切换到该窗格，tmux 会显示返回所用的按键。
 - **输入。** 窗格处于复制模式时文字会丢失，`synchronize-panes` 开启时文字会到达窗口的每个窗格，因此 switchboard 在这些情况下拒绝输入。
-- **新会话** 在 screen 中启动；没有安装 screen，或 screen 像 macOS 自带的那样过旧时，在 tmux 中启动。在 `[start]` 下设置 `multiplexer = "tmux"` 可优先使用 tmux，或用 `switchboard new --in tmux` 仅使用一次。
+- **新会话** 由 `n` 和 `N` 启动时默认在 tmux 中，之后则沿用该主机上次所用的那个，也可以用 `up` 和 `down` 选择另一个。`switchboard new` 使用它自身所在的那个，否则使用 screen；没有安装 screen，或 screen 像 macOS 自带的那样过旧时，使用 tmux。把 `[start]` 下的 `multiplexer` 设为 `"tmux"` 或 `"screen"` 可始终以它为默认，或用 `switchboard new --in tmux` 仅使用一次。
 
 新的智能体用哪一个由你决定。使用 screen 时，每个会话都是独立的进程，一个崩溃不会牵连其他；tmux 把所有会话放在一个服务器中，更为普及，并能并排显示多个窗格。
 
@@ -343,7 +343,7 @@ switchboard                                              # open the overview
 | `t` | 显示并更改团队：添加或移除成员、创建、重命名、更换颜色或删除团队（参见[概览中的团队](#概览中的团队)） |
 | `c` | 打开所选会话的聊天并在其中写消息，显示在它的屏幕旁边；终端较窄时则代替屏幕显示（参见[聊天](#聊天)） |
 | `C` | 直接打开与某个人的聊天；`tab` 选择这个人 |
-| `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在特意移动选中的会话所在主机上启动；若未特意选择任何会话（例如重启后列表中只有已恢复的远程会话），则在本地启动；`tab` 可补全目录 |
+| `n` | 启动新智能体：输入其目录，再选择或编辑其命令，它会在特意移动选中的会话所在主机上启动；若未特意选择任何会话（例如重启后列表中只有已恢复的远程会话），则在本地启动；`tab` 可补全目录；`up` 和 `down` 先选择 tmux 或 screen，再选择命令，`ctrl+r` 接着先前的对话 |
 | `N` | 以与 `n` 相同的方式启动一个只有登录 shell、没有智能体的新会话 |
 | `R` | 重新启动主机重启前运行过的会话，需先用 `y` 确认；按 `f` 则改为忘掉它们（见[重启后恢复](#重启后恢复)） |
 | `x` | 确认后在原会话中重启所选智能体，并继续同一对话；按 `a` 而不是 `y` 则重启该主机上所有空闲的智能体 |
@@ -385,11 +385,11 @@ switchboard 会停止并给出提示；请 attach 上去检查。
 `tab` 会像 shell 一样在该主机上补全目录：只提供目录，名称以点开头时才提供隐藏目录，有多个匹配时，第二次按 `tab` 会列出它们。新会话以目录和其中运行的程序命名：对智能体而言是命令的程序名，对 shell 而言是 `sh`。在 `~/src/billing.api` 中，`n` 启动 `billing-api-claude`，`N` 启动 `billing-api-sh`；名称已被占用时会加上编号，例如 `billing-api-claude-2`。智能体会话通过其主机的登录 shell 运行命令。这与交互式终端的 `PATH` 并不完全相同：登录 shell 读取 `/etc/profile` 和 `~/.profile`（或 `~/.bash_profile`），而不读取 `~/.bashrc`，因此当 switchboard 在自己的 `PATH` 中，或在 `npm`、`nvm` 等安装工具存放程序的位置找到智能体时，会把它的目录加进去。智能体结束时（例如通过 `/exit`），会话不会随之结束，而是询问 `Close this session? [y/N]`。`y` 关闭会话；其他任何输入（包括 `Enter` 或 `Ctrl-C`）都会让会话保持打开，并在同一目录中提供一个登录 shell，智能体显示为 `exited`。如果命令失败，会话会先显示退出状态，这样就能当场看到并解决问题，例如在配置中设置绝对路径（见下文），或者让 `~/.profile` 加载 `~/.bashrc`。`switchboard new` 和 `restore` 也以同样方式启动会话。新窗口采用总览所在终端的尺寸，而不是 screen 给 detached 会话的 80×24，这样它能在总览中完整显示，attach 时也能填满终端。
 `switchboard new` 在终端中运行时也会这样做。新会话一出现就会被选中；如果 "agents only"（`a`）或过滤器会把它隐藏，概览会关闭它们并给出提示。`~` 代表该主机上的主目录。
 
-输入目录之后，`n` 会询问智能体的命令。它提供 `claude` 和 `claude --resume`；用 `up` 和 `down` 在两者之间切换，按 `enter` 之前还可以编辑这一行，添加参数，或在前面设置环境变量。`esc` 返回目录。下一个智能体会沿用你上次的选择。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的参数和环境变量：
+在 `n` 或 `N` 询问目录时，如果两者都已安装，用 `up` 和 `down` 在 tmux 和 screen 之间选择；方向键所改变的内容以颜色标出。最初是 tmux，之后是你在该主机上次使用的那个。输入目录之后，`n` 会询问智能体的命令。这时 `up` 和 `down` 选择智能体，`ctrl+r` 让命令在全新启动和接着先前的对话之间切换，例如 `claude` 和 `claude --resume`。按 `enter` 之前可以编辑这一行，添加参数，或在前面设置环境变量。`esc` 返回目录。下一个智能体会沿用你上次的选择，而 `ctrl+r` 会恢复为关闭。要提供其他命令，可以在配置文件中设置一个，或者设置多个配置档（profile），各带自己的参数和环境变量：
 
 ```toml
 [start]
-command = "claude --resume"   # offered first, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude
 
 [[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
@@ -405,7 +405,7 @@ command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
 
-随后是该主机上安装的其他智能体，每个都可以全新启动，除 opencode 外也可以接着先前的对话启动：Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI、opencode 和 aider。它们排在你自己的命令之后，除非其中已有命令启动同一个智能体。`ctrl+t` 在 `n` 和 `N` 中选择 screen 或 tmux；该行会显示会话将在哪里运行。Codex 以 `--no-daemon` 提供：自 0.157 版起，它的会话否则会共用一个后台服务器，而该服务器保留启动它的那个会话的环境。该服务器的 hooks 所报告的内容可能属于它的任何一个会话，因此 switchboard 会忽略它们，改以屏幕为准。使用 `--no-daemon` 时，该会话没有 `codex agents` 和远程控制。
+随后是该主机上安装的其他智能体：Codex、Gemini CLI、Qwen Code、GitHub Copilot CLI、opencode 和 aider。它们排在你自己的命令之后，除非其中已有命令启动同一个智能体。`ctrl+r` 适用于除 opencode 以外的所有智能体。Codex 以 `--no-daemon` 提供：自 0.157 版起，它的会话否则会共用一个后台服务器，而该服务器保留启动它的那个会话的环境。该服务器的 hooks 所报告的内容可能属于它的任何一个会话，因此 switchboard 会忽略它们，改以屏幕为准。使用 `--no-daemon` 时，该会话没有 `codex agents` 和远程控制。
 
 **经由代理的智能体（proxied）。** 这样的智能体就是设置了 `ANTHROPIC_BASE_URL` 的 Claude Code，它会把请求发送到另一个地址：通常是精简上下文的 headroom 代理。所有带有 `proxied = true` 的配置档共用一个地址：
 
@@ -414,7 +414,7 @@ env = { NAME = "value" }      # any other environment variables
 proxy = "http://127.0.0.1:8787"   # the default
 ```
 
-代理发生变化时，在 `n` 询问命令时按 `ctrl+p`，然后输入新的 URL。`enter` 会把它放入命令行，并作为 `proxy` 保存到配置文件中，因此对之后的智能体同样有效；原本不经由代理的命令也会因此改为经由代理。设置了 `proxy` 之后，只要你没有设置自己的命令或配置档，`n` 还会提供经由代理的 `claude` 和 `claude --resume`。在 `env` 中设置了 `ANTHROPIC_BASE_URL` 的配置档保留自己的地址，`ctrl+p` 只为这一次启动更改它。该地址在智能体所在的主机上使用，因此 `127.0.0.1` 指的是那台主机。已在运行的智能体保留启动时的地址。环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
+代理发生变化时，在 `n` 询问命令时按 `ctrl+p`，然后输入新的 URL。`enter` 会把它放入命令行，并作为 `proxy` 保存到配置文件中，因此对之后的智能体同样有效；原本不经由代理的命令也会因此改为经由代理。设置了 `proxy` 之后，只要你没有设置自己的命令或配置档，`n` 还会提供经由代理的 `claude`。在 `env` 中设置了 `ANTHROPIC_BASE_URL` 的配置档保留自己的地址，`ctrl+p` 只为这一次启动更改它。该地址在智能体所在的主机上使用，因此 `127.0.0.1` 指的是那台主机。已在运行的智能体保留启动时的地址。环境变量通过 `env` 传给命令，因此适用于任何登录 shell，在远程主机上也一样。
 
 **另一台机器上的代理。** 如果 `proxy` 不是 `127.0.0.1` 或 `localhost` 这样的回环地址，它就被视为带有令牌的 [headroom](https://github.com/headroomlabs-ai/headroom) 代理（服务器上的 `HEADROOM_PROXY_TOKEN`）。在每台运行智能体的机器上，把同一个令牌放入 `~/.config/headroom/proxy-token`，并且只有你自己可读：
 

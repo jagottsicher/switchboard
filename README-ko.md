@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1fc88b7a3b9481e650f92d5f1172d98c5549d160. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fb22766598eaeb1dead9270e64579e5104555268. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -164,8 +164,9 @@ screen 세션과 tmux pane은 같은 역할을 합니다.
   pane을 모두가 공유합니다. 개요 자체가 그 tmux에서 실행 중이면 해당 pane으로 전환하며, 돌아가는 키는 tmux가 표시합니다.
 - **입력.** 복사 모드의 pane에서는 글이 사라지고, `synchronize-panes`가 켜져 있으면 창의 모든 pane에 전달되므로, switchboard는 이런 경우
   입력을 거부합니다.
-- **새 세션**은 screen에서 시작하고, screen이 없거나 macOS에 포함된 것처럼 오래된 곳에서는 tmux에서 시작합니다. tmux를 우선하려면 `[start]`
-  아래에 `multiplexer = "tmux"`를 설정하고, 한 번만 쓰려면 `switchboard new --in tmux`를 사용하세요.
+- **새 세션**은 `n`과 `N`에서는 tmux에서 시작하고, 그다음부터는 해당 호스트에서 마지막으로 쓴 쪽에서 시작합니다. `up`과 `down`으로 다른 쪽을 고를 수 있습니다.
+  `switchboard new`는 자신이 실행 중인 쪽을 쓰고, 그 밖에는 screen을, screen이 없거나 macOS에 포함된 것처럼 오래된 곳에서는 tmux를 씁니다.
+  항상 한쪽으로 시작하려면 `[start]` 아래의 `multiplexer`를 `"tmux"`나 `"screen"`으로 설정하고, 한 번만 쓰려면 `switchboard new --in tmux`를 사용하세요.
 
 새 에이전트에 무엇을 쓸지는 여러분의 선택입니다. screen에서는 세션마다 별도의 프로세스라서 하나가 죽어도 다른 세션에 영향을 주지 않습니다. tmux는 모두를 한 서버에
 두며, 더 널리 쓰이고 여러 pane을 나란히 보여 줍니다.
@@ -475,7 +476,7 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 | `t` | 팀을 표시하고 변경합니다: 구성원 추가 또는 제거, 팀 생성, 이름 및 색 변경, 삭제([개요의 팀](#개요의-팀) 참고) |
 | `c` | 선택한 세션의 채팅을 열어 글을 씁니다. 화면 옆에, 좁은 터미널에서는 화면 대신 표시됩니다([채팅](#채팅) 참고) |
 | `C` | 한 사람과의 일대일 채팅을 엽니다. `tab`으로 상대를 고릅니다 |
-| `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면, 일부러 이동해 선택한 세션의 호스트에서 시작됩니다. 그렇게 선택한 세션이 없으면 로컬에서 시작됩니다(예: 재시작 직후 복원된 원격 세션만 목록에 있을 때). `tab`은 디렉터리를 자동 완성합니다 |
+| `n` | 새 에이전트 시작: 디렉터리를 입력한 다음 명령을 고르거나 편집하면, 일부러 이동해 선택한 세션의 호스트에서 시작됩니다. 그렇게 선택한 세션이 없으면 로컬에서 시작됩니다(예: 재시작 직후 복원된 원격 세션만 목록에 있을 때). `tab`은 디렉터리를 자동 완성합니다. `up`과 `down`은 tmux나 screen을, 그다음에는 명령을 고르고, `ctrl+r`은 이전 대화를 이어 갑니다 |
 | `N` | 에이전트 없이 로그인 셸로 새 세션을 `n`과 같은 방식으로 시작합니다 |
 | `R` | 호스트가 재시작되기 전에 실행되던 세션을 `y`로 확인한 뒤 다시 시작합니다. `f`는 대신 그 세션들을 잊습니다([재시작 후 복원](#재시작-후-복원) 참고) |
 | `x` | 확인을 거쳐 선택한 에이전트를 같은 세션에서 다시 시작하고 같은 대화를 이어 갑니다. `y` 대신 `a`를 누르면 호스트의 모든 대기 중 에이전트를 다시 시작합니다 |
@@ -558,14 +559,15 @@ switchboard 자신이 그 호스트에 맺은 연결을 통해 도달한 **원�
 알려 줍니다.
 `~`는 해당 호스트의 홈 디렉터리를 뜻합니다.
 
-디렉터리 다음에 `n`은 에이전트의 명령을 묻습니다. `claude`와 `claude --resume`을 제안하며, `up`과
-`down`으로 둘 사이를 오갈 수 있습니다. `enter`를 누르기 전에 줄을 편집해 플래그를 더하거나, 앞에 환경 변수를
-붙일 수 있습니다. `esc`는 디렉터리로 돌아갑니다. 다음 에이전트는 마지막으로 고른 선택으로 시작합니다. 다른
-명령을 제안하려면 설정 파일에 하나를 지정하거나, 각자 고유한 플래그와 환경 변수를 가진 여러 프로필을 지정합니다.
+`n`이나 `N`이 디렉터리를 묻는 동안, 둘 다 설치되어 있으면 `up`과 `down`으로 tmux와 screen 중 하나를 고릅니다. 화살표로 바뀌는 부분은 색으로 표시됩니다.
+처음에는 tmux이고, 이후에는 해당 호스트에서 마지막으로 쓴 쪽입니다. 디렉터리 다음에 `n`은 에이전트의 명령을 묻습니다. 여기서는 `up`과 `down`이 에이전트를 고르고,
+`ctrl+r`은 명령을 새로 시작하기와 이전 대화 이어 가기 사이에서 바꿉니다(예: `claude`와 `claude --resume`). `enter`를 누르기 전에 줄을 편집해 플래그를 더하거나,
+앞에 환경 변수를 붙일 수 있습니다. `esc`는 디렉터리로 돌아갑니다. 다음 에이전트는 마지막으로 고른 선택으로 시작하며, `ctrl+r`은 다시 꺼진 상태입니다.
+다른 명령을 제안하려면 설정 파일에 하나를 지정하거나, 각자 고유한 플래그와 환경 변수를 가진 여러 프로필을 지정합니다.
 
 ```toml
 [start]
-command = "claude --resume"   # offered first, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude
 
 [[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
@@ -581,9 +583,8 @@ command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
 
-그다음에는 해당 호스트에 설치된 다른 에이전트가 새로 시작하거나 (opencode를 제외하고) 이전 대화로 시작하는 형태로 이어집니다: Codex, Gemini CLI, Qwen Code,
-GitHub Copilot CLI, opencode, aider. 직접 지정한 명령 중 같은 에이전트를 시작하는 것이 없으면 그 뒤에 표시됩니다. `ctrl+t`는 `n`과 `N`에서
-screen과 tmux 중 하나를 고르며, 줄에는 세션이 실행될 위치가 표시됩니다. Codex는 `--no-daemon`과 함께 제안됩니다. 0.157 버전부터는 그러지 않으면
+그다음에는 해당 호스트에 설치된 다른 에이전트가 이어집니다: Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, opencode, aider.
+직접 지정한 명령 중 같은 에이전트를 시작하는 것이 없으면 그 뒤에 표시됩니다. `ctrl+r`은 opencode를 제외한 모두에서 동작합니다. Codex는 `--no-daemon`과 함께 제안됩니다. 0.157 버전부터는 그러지 않으면
 세션들이 백그라운드 서버 하나를 공유하고, 이 서버는 자신을 시작한 세션의 환경을 유지하기 때문입니다. 이 서버의 훅이 보고하는 내용은 어느 세션의 것인지
 알 수 없으므로 switchboard는 이를 무시하고 화면을 따릅니다. `--no-daemon`을 쓰면 그 세션에서는 `codex agents`와 원격 제어를 쓸 수 없습니다.
 
@@ -597,8 +598,7 @@ proxy = "http://127.0.0.1:8787"   # the default
 
 프록시가 바뀌면 `n`이 명령을 묻는 동안 `ctrl+p`를 누르고 새 URL을 입력합니다. `enter`를 누르면 URL이 명령줄에
 들어가고 설정 파일에 `proxy`로 저장되어 다음 에이전트에도 적용됩니다. 프록시를 쓰지 않던 명령도 이렇게 하면 프록시를
-거치게 됩니다. `proxy`가 설정되어 있으면, 직접 지정한 명령이나 프로필이 없는 한 `n`은 프록시를 거치는 `claude`와
-`claude --resume`도 제안합니다. `env`에서 `ANTHROPIC_BASE_URL`을 설정한 프로필은 자체 주소를 유지하며, `ctrl+p`는
+거치게 됩니다. `proxy`가 설정되어 있으면, 직접 지정한 명령이나 프로필이 없는 한 `n`은 프록시를 거치는 `claude`도 제안합니다. `env`에서 `ANTHROPIC_BASE_URL`을 설정한 프로필은 자체 주소를 유지하며, `ctrl+p`는
 그 한 번의 시작에만 주소를 바꿉니다. 주소는 에이전트가 실행되는 호스트에서 사용되므로 `127.0.0.1`은 그 호스트를
 뜻합니다. 이미 실행 중인 에이전트는 시작할 때의 주소를 유지합니다. 환경 변수는 `env`를 통해 명령에 전달되므로 모든
 로그인 셸에서, 원격 호스트에서도 동작합니다.

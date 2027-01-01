@@ -18,6 +18,7 @@ import (
 	"github.com/jagottsicher/switchboard/internal/answer"
 	"github.com/jagottsicher/switchboard/internal/chat"
 	"github.com/jagottsicher/switchboard/internal/guests"
+	"github.com/jagottsicher/switchboard/internal/restore"
 	"github.com/jagottsicher/switchboard/internal/screen"
 	"github.com/jagottsicher/switchboard/internal/sessions"
 	"github.com/jagottsicher/switchboard/internal/state"
@@ -31,7 +32,9 @@ var (
 	styleSelected = lipgloss.NewStyle().Bold(true)
 	styleError    = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	styleKey      = lipgloss.NewStyle().Bold(true)
-	styleGuests   = lipgloss.NewStyle().Foreground(lipgloss.Color("39"))
+	// styleChoice marks what up and down change in a dialog.
+	styleChoice = lipgloss.NewStyle().Foreground(lipgloss.Color("39"))
+	styleGuests = lipgloss.NewStyle().Foreground(lipgloss.Color("39"))
 
 	styleLimitWarning  = lipgloss.NewStyle().Foreground(lipgloss.Color("208"))
 	styleLimitCritical = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("1"))
@@ -526,13 +529,16 @@ func (m Model) footer() string {
 		if m.start.shell {
 			prefix = "New shell"
 		}
-		if p := m.startPlace(); p != "" {
-			prefix += " (" + p + ")"
-		}
 		if m.start.host != "" {
 			prefix += " on " + m.hostLabel(m.start.host)
 		}
-		prefix += " in "
+		if p := m.startPlace(); p != "" {
+			if len(m.start.options[m.start.host].Places) > 1 {
+				p = styleChoice.Render(p + " ↑↓")
+			}
+			prefix += " in " + p
+		}
+		prefix += ": "
 		if len(m.start.completions) > 0 {
 			// Like a shell, list the names of the directories that the input could become. The input is
 			// as wide as its text; the cursor takes one more cell.
@@ -548,33 +554,34 @@ func (m Model) footer() string {
 		if m.start.shell {
 			hint = "tab complete · enter start · esc cancel"
 		}
-		if p := m.start.options[m.start.host].Places; len(p) > 1 {
-			hint = "ctrl+t screen/tmux · " + hint
-		}
 		return m.startInput(prefix, hint)
 	case modeStartCommand:
-		// "Command 2/3 resume proxied ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · ctrl+p proxy · esc back"
+		// "(tmux) Command 2/4 claude proxied ↑↓: ANTHROPIC_BASE_URL=… claude   enter start · ctrl+r resume · …"
 		profiles := m.profiles()
 		label := "edited"
-		if p := profiles[m.start.profile]; m.input.Value() == p.Line() {
+		if p := profiles[m.start.profile]; m.input.Value() == m.offered(p) {
 			label = p.Label()
 		}
 		prefix := "Command"
 		if len(profiles) > 1 {
-			prefix += fmt.Sprintf(" %d/%d", m.start.profile+1, len(profiles))
-			if label != m.input.Value() { // it is in the line already
-				prefix += " " + label
+			choice := fmt.Sprintf("%d/%d", m.start.profile+1, len(profiles))
+			if label != profiles[m.start.profile].Line() { // it is in the line already
+				choice += " " + label
 			}
-			prefix += " ↑↓"
+			prefix += " " + styleChoice.Render(choice+" ↑↓")
 		}
 		prefix += ": "
 		if p := m.startPlace(); p != "" {
-			prefix = "(" + p + ") " + prefix
+			prefix = styleDim.Render("("+p+")") + " " + prefix
 		}
-		hint := "enter start · ctrl+p proxy · esc back"
-		if m.width < 110 {
-			// Leave the room to the command.
-			hint = "ctrl+p proxy · esc back"
+		hint := "ctrl+p proxy"
+		if _, on, ok := restore.ToggleResume(m.input.Value()); ok && on {
+			hint = "ctrl+r resume · " + hint
+		} else if ok {
+			hint = "ctrl+r new · " + hint
+		}
+		if m.width >= 110 { // else leave the room to the command
+			hint = "enter start · " + hint + " · esc back"
 		}
 		return m.startInput(prefix, hint)
 	case modeStartProxy:
