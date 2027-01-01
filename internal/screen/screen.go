@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -112,12 +113,30 @@ var ErrNoAnswer = errors.New("screen did not answer; a screen session may be stu
 
 // execScreen runs screen with args in directory dir and stops it after screenTimeout. It is a
 // package variable so that unit tests can run without screen.
+//
+// Once in a while, screen never answers a query (-Q) although the session is well, when a display
+// attaches or detaches at the same moment. Queries change nothing, so they are asked again after a
+// fifth of the time instead of waiting for all of it.
 var execScreen = func(dir string, args ...string) (stdout, stderr []byte, err error) {
+	limits := []time.Duration{screenTimeout}
+	if slices.Contains(args, "-Q") {
+		limits = []time.Duration{screenTimeout / 5, screenTimeout / 5, screenTimeout - 2*(screenTimeout/5)}
+	}
+	for _, limit := range limits {
+		if stdout, stderr, err = execOnce(dir, limit, args); !errors.Is(err, ErrNoAnswer) {
+			return stdout, stderr, err
+		}
+	}
+	return stdout, stderr, fmt.Errorf("%w (screen %s ran longer than %s)", ErrNoAnswer, strings.Join(args, " "), screenTimeout)
+}
+
+// execOnce runs screen once and returns ErrNoAnswer if it took longer than limit.
+func execOnce(dir string, limit time.Duration, args []string) (stdout, stderr []byte, err error) {
 	path, err := exec.LookPath("screen")
 	if err != nil {
 		return nil, nil, ErrNotInstalled
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), screenTimeout)
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.Dir = dir
@@ -131,7 +150,7 @@ var execScreen = func(dir string, args ...string) (stdout, stderr []byte, err er
 	cmd.Stderr = &errOut
 	err = cmd.Run()
 	if ctx.Err() != nil {
-		err = fmt.Errorf("%w (screen %s ran longer than %s)", ErrNoAnswer, strings.Join(args, " "), screenTimeout)
+		err = ErrNoAnswer
 	}
 	return out.Bytes(), errOut.Bytes(), err
 }

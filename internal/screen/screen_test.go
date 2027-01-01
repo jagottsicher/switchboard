@@ -178,6 +178,32 @@ func TestParseListLeavesOutQuerySockets(t *testing.T) {
 	}
 }
 
+// Screen loses a query now and then; the second one gets the answer. A command that changes something
+// is never sent twice.
+func TestLostQueryIsAskedAgain(t *testing.T) {
+	bin := t.TempDir()
+	script := "#!/bin/sh\necho x >>" + bin + "/calls\n[ $(wc -l <" + bin + "/calls) -gt 1 ] || exec sleep 30\necho '(1,1)/(80,24)+1024 +flow UTF-8 0(sh)'\n"
+	if err := os.WriteFile(filepath.Join(bin, "screen"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	old := screenTimeout
+	screenTimeout = 3 * time.Second
+	t.Cleanup(func() { screenTimeout = old })
+
+	if c, r, err := WindowSize("1.a", 0); err != nil || c != 80 || r != 24 {
+		t.Errorf("WindowSize() = %d, %d, %v", c, r, err)
+	}
+	os.Remove(filepath.Join(bin, "calls"))
+	if _, _, err := execScreen("", "-S", "1.a", "-X", "stuff", "x"); !errors.Is(err, ErrNoAnswer) {
+		t.Errorf("a command without an answer: %v", err)
+	}
+	if calls, _ := os.ReadFile(filepath.Join(bin, "calls")); string(calls) != "x\n" {
+		t.Errorf("the command was sent %d times", len(calls)/2)
+	}
+}
+
 // A stuck screen server makes its clients wait forever; switchboard gives up on them.
 func TestScreenThatDoesNotAnswer(t *testing.T) {
 	bin := t.TempDir()
