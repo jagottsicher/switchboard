@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ec4411a1dd817a1a212b3f2087be678d84d8b022. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ae9fb7bd438785142c76b46a18dab05795f277e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -15,6 +15,8 @@
 
 **모두가 전화를 걸어옵니다. 그래도 문제없습니다.**
 
+**모든 코딩 에이전트를 한 목록에서 보고, 기다리는 에이전트에게 창을 열지 않고 답하고, 서로 다른 회사의 에이전트가 한 팀으로 일하게 하세요.**
+
 tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. Switchboard는 모든 코딩 에이전트를 하나의 교환대에 모아
 누가 여러분을 필요로 하는지 보여 주고, 에이전트들을 서로 연결합니다.
 
@@ -26,6 +28,27 @@ tmux의 Claude Code. screen의 Codex. 지하실 서버의 Gemini CLI. Switchboar
 그러기 위해 옮겨야 할 것은 없습니다. 에이전트는 노트북에서든 서버에서든 지금 있는 tmux pane, screen 세션,
 [herdr-core](#herdr-core) 터미널에 그대로 있습니다. 데몬도 계정도 없으며, Switchboard가 실행되지 않아도 에이전트는 계속
 실행됩니다.
+
+**사용해 보기:**
+
+```sh
+brew install jagottsicher/switchboard/switchboard   # on macOS or Linux
+switchboard hooks install                           # the agents report their status
+switchboard                                         # open the overview
+```
+
+Debian, Ubuntu, Fedora, openSUSE에서는 [서명된 패키지를 사용하세요](#설치). 이미 실행 중인 Claude Code와 Codex
+세션은 바로 나타납니다.
+
+머신 세 대의 에이전트 열둘. `tab`은 기다리는 다음 에이전트로 이동하고, 숫자 키는 그 에이전트에게 답하며, `m`은
+에이전트끼리 주고받은 메시지를 보여 줍니다.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="움직이는 개요 화면: 세 대의 머신에서 열두 개의 에이전트를 운영하는 개발자가 대화 상자에 응답하고, 새 작업을 맡기고, 에이전트끼리 주고받은 메시지를 읽고, 새 에이전트를 시작합니다">
+</picture>
+
+마음에 드시나요? [별 하나](https://github.com/jagottsicher/switchboard)가 다른 사람들이 찾는 데 도움이 됩니다.
 
 ## 교환대에서의 하루
 
@@ -98,17 +121,6 @@ Switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 
 사용량 한도가 막대로 표시되고(`5h ████▏ 84%`: 블록 하나가 20 %를 나타내며, 80 %부터 주황색, 90 %부터
 빨간색), 화면 내용이 표시 영역보다 많으면 `pgup`으로 위로 스크롤할 수 있다는 안내가 표시됩니다.
 
-### 움직이는 모습
-
-한 개발자가 세 대의 머신에서 열두 개의 에이전트를 운영합니다. `tab`은 기다리는 에이전트로 이동하고 숫자 키는 그 대화 상자에 응답하며, `t`로 대신 할
-일을 덧붙입니다. `s`는 작업을 마친 에이전트에게 다음 작업을 주고, `m`은 에이전트끼리 주고받은 메시지를, `h`는 에이전트의 이력을 보여 줍니다. `/`는 필터링하고,
-`M`은 세션의 마우스를 끄며, `n`은 프록시를 거치는 새 에이전트를 시작합니다.
-
-<picture>
-  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
-  <img src="docs/images/demo.svg" alt="움직이는 개요 화면: 세 대의 머신에서 열두 개의 에이전트를 운영하는 개발자가 대화 상자에 응답하고, 새 작업을 맡기고, 에이전트끼리 주고받은 메시지를 읽고, 새 에이전트를 시작합니다">
-</picture>
-
 ### 사용자 채팅
 
 여러분과 게스트는 개요 화면을 떠나지 않고 세션 화면 바로 옆에서 대화합니다. `c`는 선택한 세션의 대화방을, `C`는 두 사람만의
@@ -116,6 +128,10 @@ Switchboard는 머신이 달라도 클론을 비교해, 아직 작은 문제일 
 세션에 입력되지 않으며 에이전트가 읽지도 않습니다. [채팅](#채팅)을 참고하세요.
 
 ![소유자와 두 게스트가 기능 브랜치에서 작업 중인 에이전트의 화면 옆에서 채팅합니다](docs/images/chat-demo.svg)
+
+데스크톱과 휴대전화 앱을 갖춘, 에이전트를 실행할 공간을 찾으시나요? 그 일은 [herdr](#switchboard와-herdr)가 잘합니다.
+Switchboard는 tmux, GNU screen, herdr-core 등 에이전트가 이미 실행되는 곳에서 그들을 연결하며, 누가 누구와 대화할 수
+있는지는 팀이 정합니다.
 
 ## 목차
 

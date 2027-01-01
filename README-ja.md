@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ec4411a1dd817a1a212b3f2087be678d84d8b022. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ae9fb7bd438785142c76b46a18dab05795f277e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -15,6 +15,8 @@
 
 **みんなが一斉に呼んでいる。でも、大丈夫。**
 
+**すべてのコーディングエージェントを 1 つの一覧で見て、待っている相手にはウィンドウを開かずに答え、異なる会社のエージェントをチームとして働かせましょう。**
+
 tmux の Claude Code。screen の Codex。地下室のサーバーの Gemini CLI。Switchboard は、すべてのコーディングエージェントを 1 つの交換台に集め、誰があなたを必要としているかを示し、エージェント同士をつなぎます。
 
 電話交換手は、電話から電話へ走り回ったりはしませんでした。すべての回線を一度に見渡し、どれが鳴っているかを知り、つなぐべき人同士をつなぎました。その仕事が帰ってきました。今度の呼び手は、コーディングエージェントです。
@@ -22,6 +24,25 @@ tmux の Claude Code。screen の Codex。地下室のサーバーの Gemini CLI
 ![色とりどりのケーブルがひとりでに交換台へ差し込まれる](docs/images/cords.svg)
 
 そのために何かを移す必要はありません。ノートパソコンでもサーバーでも、エージェントは今いる tmux のペイン、screen セッション、[herdr-core](#herdr-core) のターミナルにそのまま残ります。デーモンもアカウントも不要で、Switchboard が動いていなくてもエージェントは動き続けます。
+
+**試してみる:**
+
+```sh
+brew install jagottsicher/switchboard/switchboard   # on macOS or Linux
+switchboard hooks install                           # the agents report their status
+switchboard                                         # open the overview
+```
+
+Debian、Ubuntu、Fedora、openSUSE では[署名付きパッケージをお使いください](#インストール)。すでに動いている Claude Code と Codex のセッションは、すぐに表示されます。
+
+3 台のマシンで動く 12 体のエージェント。`tab` で待っている次のエージェントへ移り、数字キーで答え、`m` でエージェント同士のやり取りを表示します。
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="動作中のオーバービュー: 3 台のマシンで 12 のエージェントを動かす開発者が、ダイアログに答え、新しいタスクを渡し、エージェント同士のメッセージを読み、新しいエージェントを起動します">
+</picture>
+
+気に入りましたか？[スター](https://github.com/jagottsicher/switchboard)を付けていただくと、ほかの人が見つけやすくなります。
 
 ## 交換台の一日
 
@@ -89,20 +110,13 @@ Switchboard はマシンをまたいでクローンを比べ、まだ小さな�
 
 リストには、tmux で動いていても screen で動いていても、あなたのエージェントが表示されます。あなたを待っているエージェントが先頭に、続いて作業中またはアイドルのエージェント、最後に通常の screen セッションが並びます。`agents:` プレフィックスの付いたセッションは別のマシンで動いています。タイトルの `guests: anna (payment-gateway)` は、ゲストが接続してそのセッションを見ていることを示します。リストの下には、選択したセッションの画面が色付きで表示されます。そのタイトル行には、エージェントのアカウントの使用量上限がバーで表示されます(`5h ████▏ 84%`: ブロック 1 つが 20 % に相当し、80 % からオレンジ、90 % から赤になります)。画面に収まりきらない内容があるときは、`pgup` で遡れることを示すヒントも表示されます。
 
-### 動作の様子
-
-開発者が 3 台のマシンで 12 のエージェントを動かしています。`tab` で待機中のエージェントへ移動し、数字キーでダイアログに答え、`t` で代わりにすべきことを伝えます。`s` は作業を終えたエージェントに次のタスクを渡し、`m` はエージェント同士のメッセージを、`h` はエージェントの履歴を表示します。`/` で絞り込み、`M` でセッションのマウスをオフにし、`n` でプロキシ経由の新しいエージェントを起動します。
-
-<picture>
-  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
-  <img src="docs/images/demo.svg" alt="動作中のオーバービュー: 3 台のマシンで 12 のエージェントを動かす開発者が、ダイアログに答え、新しいタスクを渡し、エージェント同士のメッセージを読み、新しいエージェントを起動します">
-</picture>
-
 ### ユーザー同士のチャット
 
 あなたとゲストは、オーバービューを離れずにセッションの画面のすぐ横で話せます。`c` で選択中のセッションのルームを、`C` で 2 人だけの直接のルームを開きます。名前にはそれぞれ固有の色が付き、`/who` で一緒に読んでいる人がわかり、`/` で始まる行はコマンドになります。チャットの内容がセッションに入力されたり、エージェントに読まれたりすることはありません。[チャット](#チャット)を参照してください。
 
 ![フィーチャーブランチで作業中のエージェントの画面の横で、オーナーと 2 人のゲストがチャットしています](docs/images/chat-demo.svg)
+
+デスクトップとスマートフォンのアプリを備えた、エージェントを動かす場所をお探しですか？それなら [herdr](#switchboard-と-herdr) が得意です。Switchboard は、tmux、GNU screen、herdr-core など、エージェントがすでに動いている場所で互いをつなぎ、誰が誰と話してよいかをチームで決めます。
 
 ## 目次
 

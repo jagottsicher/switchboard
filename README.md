@@ -14,6 +14,8 @@
 
 **Everybody's calling. You've got this.**
 
+**See every coding agent in one list, answer the one that waits without opening its window, and let agents of different vendors work as a team.**
+
 Claude Code in tmux. Codex in screen. Gemini CLI on the server in the basement. Switchboard puts all
 your coding agents on one board, shows you who needs you, and puts them through to each other.
 
@@ -25,6 +27,27 @@ ringing, and connected the right people. That job is back. This time, the caller
 Nothing has to move for that. Your agents stay in the tmux panes, screen sessions and
 [herdr-core](#herdr-core) terminals they are in, on your laptop and on your servers. There is no daemon
 and no account, and the agents run on when Switchboard does not.
+
+**Try it:**
+
+```sh
+brew install jagottsicher/switchboard/switchboard   # on macOS or Linux
+switchboard hooks install                           # the agents report their status
+switchboard                                         # open the overview
+```
+
+On Debian, Ubuntu, Fedora or openSUSE, [use the signed packages](#installation). Claude Code and Codex
+sessions that already run show up right away.
+
+Twelve agents on three machines: `tab` jumps to the next one that waits, a digit answers it, `m` shows what
+the agents write to each other.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="The overview in motion: a developer with twelve agents on three machines answers their dialogs, gives them new tasks, reads their messages to each other and starts a new agent">
+</picture>
+
+Like what you see? [A star](https://github.com/jagottsicher/switchboard) helps others find it.
 
 ## A day at the switchboard
 
@@ -99,18 +122,6 @@ line has the usage limits of the agent's account as bars (`5h ████▏ 84
 20 %; orange from 80 % and red from 90 %) and, when the screen holds more than fits, the hint
 that `pgup` scrolls back.
 
-### In motion
-
-A developer runs twelve agents on three machines. `tab` jumps to an agent that waits and a
-digit answers its dialog, with `t` for what to do instead. `s` gives an agent that has finished
-its next task, `m` shows the messages the agents send each other, `h` the history of an agent, `/`
-filters, `M` switches the mouse of a session off, and `n` starts a new, proxied agent.
-
-<picture>
-  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
-  <img src="docs/images/demo.svg" alt="The overview in motion: a developer with twelve agents on three machines answers their dialogs, gives them new tasks, reads their messages to each other and starts a new agent">
-</picture>
-
 ### User chat
 
 You and your guests talk to each other right beside the screen of a session, without leaving the
@@ -119,6 +130,10 @@ a color of its own, `/who` shows who reads along, and a line that starts with `/
 Nothing in the chat is ever typed into a session or read by an agent. See [Chat](#chat).
 
 ![The owner and two guests chat beside the screen of an agent at work in a feature branch](docs/images/chat-demo.svg)
+
+Want a place to run agents in, with an app for the desktop and the phone? [herdr](#switchboard-and-herdr)
+does that well. Switchboard connects agents where they already run, in tmux, GNU screen and herdr-core, and
+its teams decide who may talk to whom.
 
 ## Contents
 

@@ -58,38 +58,38 @@
     },
     {
       "path": "README-de.md",
-      "size": 132633,
-      "sha256": "7513c9fe13845abdf8fc67cb73c8273d08ed4957eb238a5c3581b3a9cb2a6bab"
+      "size": 133305,
+      "sha256": "e50bacdbe44a2cbe249f68cb872f2d2a0bd2c51541c43d3cf7a55e9f352983da"
     },
     {
       "path": "README-es.md",
-      "size": 129867,
-      "sha256": "db47c8486da07cf54845f5c32d85b8257edaa85e12e2f6bf095fd84e6848c7e2"
+      "size": 130563,
+      "sha256": "e8274bedb0d70a0868e606515c27425cb1f6757383ba108a93d273e4eb7e6f15"
     },
     {
       "path": "README-fr.md",
-      "size": 136952,
-      "sha256": "6c516b13547f2bd848b6c4606381d020bd4f5286e5738d04416f549d54adb2fa"
+      "size": 137672,
+      "sha256": "53f40f95fa5a8ab4655e7f966399a79f8a1cd269d0d1f0775f2278439113f083"
     },
     {
       "path": "README-ja.md",
-      "size": 164618,
-      "sha256": "3cc7310b068b7608b004ac35f42ec41e4f6115bb7affb96df31ad85c43cc862f"
+      "size": 165504,
+      "sha256": "0ac8b234ef36f9cc12e91b770d0d2ca64809f74bebfd6b6deab32cdf34b815da"
     },
     {
       "path": "README-ko.md",
-      "size": 145511,
-      "sha256": "919e8f514a7445c9a20d15061942c99a67aecfe27547473c155c35f8e777828e"
+      "size": 146281,
+      "sha256": "cc6dc02b3b619fe19f15ee532b5d90575aab0aabcaf51f441fc3e72631da97ff"
     },
     {
       "path": "README-zh.md",
-      "size": 120081,
-      "sha256": "e7487a4fab4cbb0335af401ac13084b14d1d7cd5eedba3eb9aad59a7d9154b2a"
+      "size": 120763,
+      "sha256": "5a810215c9cb1018d64ec37835961a1b9b5f32fc90d6ae24329d52253ba06293"
     },
     {
       "path": "README.md",
-      "size": 118404,
-      "sha256": "6b5607d9c1762df673ba3638bf5114951db35a00bd8cb8884f9595ae59738737"
+      "size": 119056,
+      "sha256": "66fd850730978ac9429ad1cafb0189072d788f35205f9dbd1fd0970ce6be3c7a"
     },
     {
       "path": "SECURITY.md",
@@ -29732,5 +29732,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "d59542623f16bc7b1e1baed2afc16a68377ffe2e3ad5e71a88f5302a2aa3f9a0"
+  "merkle_root": "1183f706f8eda6ed7821137c0289382bae4c5442c0880fcf0d724afc8a4c1bd3"
 }

@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ec4411a1dd817a1a212b3f2087be678d84d8b022. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 9ae9fb7bd438785142c76b46a18dab05795f277e. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -15,6 +15,8 @@
 
 **Alle rufen an. Du hast das im Griff.**
 
+**Sieh alle Coding-Agenten in einer Liste, antworte dem, der wartet, ohne sein Fenster zu öffnen, und lass Agenten verschiedener Hersteller im Team arbeiten.**
+
 Claude Code in tmux. Codex in screen. Gemini CLI auf dem Server im Keller. Switchboard holt alle deine
 Coding-Agenten an ein Schaltpult, zeigt dir, wer dich braucht, und stellt sie zueinander durch.
 
@@ -27,6 +29,27 @@ rufen diesmal Coding-Agenten an.
 Umziehen muss dafür nichts. Deine Agenten bleiben in den tmux-Panes, screen-Sessions und
 [herdr-core](#herdr-core)-Terminals, in denen sie sind, auf deinem Laptop und auf deinen Servern. Es
 gibt keinen Daemon und kein Konto, und die Agenten laufen weiter, wenn Switchboard nicht läuft.
+
+**Probier es aus:**
+
+```sh
+brew install jagottsicher/switchboard/switchboard   # on macOS or Linux
+switchboard hooks install                           # the agents report their status
+switchboard                                         # open the overview
+```
+
+Unter Debian, Ubuntu, Fedora oder openSUSE [nimmst du die signierten Pakete](#installation). Sessions von
+Claude Code und Codex, die schon laufen, erscheinen sofort.
+
+Zwölf Agenten auf drei Rechnern: `tab` springt zum nächsten, der wartet, eine Ziffer beantwortet ihn, `m`
+zeigt, was die Agenten einander schreiben.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
+  <img src="docs/images/demo.svg" alt="Die Übersicht in Aktion: Ein Entwickler mit zwölf Agenten auf drei Rechnern beantwortet ihre Dialoge, gibt ihnen neue Aufgaben, liest ihre Nachrichten untereinander und startet einen neuen Agenten">
+</picture>
+
+Gefällt dir das? [Ein Stern](https://github.com/jagottsicher/switchboard) hilft anderen, es zu finden.
 
 ## Ein Tag an der Vermittlung
 
@@ -101,19 +124,6 @@ Nutzungslimits des Agentenkontos als Balken (`5h ████▏ 84%`: jeder Blo
 80 % und rot ab 90 %) und, wenn der Bildschirm mehr enthält, als hineinpasst, den Hinweis, dass
 `pgup` zurückblättert.
 
-### In Aktion
-
-Ein Entwickler betreibt zwölf Agenten auf drei Rechnern. `tab` springt zu einem wartenden
-Agenten, eine Ziffer beantwortet seinen Dialog, mit `t` samt dem, was er stattdessen tun soll. `s`
-gibt einem fertigen Agenten seine nächste Aufgabe, `m` zeigt die Nachrichten der Agenten
-untereinander, `h` den Verlauf eines Agenten, `/` filtert, `M` schaltet die Maus einer Session ab,
-und `n` startet einen neuen Agenten über einen Proxy.
-
-<picture>
-  <source media="(max-width: 767px)" srcset="docs/images/demo-phone.svg">
-  <img src="docs/images/demo.svg" alt="Die Übersicht in Aktion: Ein Entwickler mit zwölf Agenten auf drei Rechnern beantwortet ihre Dialoge, gibt ihnen neue Aufgaben, liest ihre Nachrichten untereinander und startet einen neuen Agenten">
-</picture>
-
 ### Chat zwischen Nutzern
 
 Du und deine Gäste schreibt euch direkt neben dem Bildschirm einer Session, ohne die Übersicht zu
@@ -123,6 +133,10 @@ ein Befehl. Nichts aus dem Chat wird je in eine Session getippt oder von einem A
 Siehe [Chat](#chat).
 
 ![Der Besitzer und zwei Gäste chatten neben dem Bildschirm eines Agenten, der in einem Feature-Branch arbeitet](docs/images/chat-demo.svg)
+
+Du suchst einen Ort, an dem Agenten laufen, mit einer App für Desktop und Handy? Das macht
+[herdr](#switchboard-und-herdr) gut. Switchboard verbindet Agenten dort, wo sie schon laufen, in tmux, GNU
+screen und herdr-core, und seine Teams legen fest, wer mit wem reden darf.
 
 ## Inhalt
 
