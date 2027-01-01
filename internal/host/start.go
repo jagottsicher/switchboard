@@ -41,6 +41,13 @@ func tmuxWanted() bool {
 	return mux.UseTmux(cfg.Start.Multiplexer)
 }
 
+// placeConfigured reports whether the configuration file says where new sessions start. Swappable for
+// tests.
+var placeConfigured = func() bool {
+	cfg, err := config.Load()
+	return err == nil && cfg.Start.Multiplexer != ""
+}
+
 // StartsInTmux reports whether new sessions of this machine start in tmux.
 func StartsInTmux() bool { return startInTmux() }
 

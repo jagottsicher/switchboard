@@ -182,9 +182,11 @@ A session of screen and a pane of tmux take the same place:
   shows the key that leads back.
 - **Typing.** switchboard refuses to type into a pane in copy mode, where the text would be lost,
   and while `synchronize-panes` is on, where it would reach every pane of the window.
-- **New sessions** start in screen, or in tmux where screen is not installed or as old as the one
-  macOS brings along. Set `multiplexer = "tmux"` under `[start]` to prefer tmux, or use `switchboard
-  new --in tmux` once.
+- **New sessions** of `n` and `N` start in tmux, and from then on in the one used last on that host,
+  unless you choose the other with `up` and `down`. `switchboard new` starts them in the one it runs
+  in itself, else in screen, or in tmux where screen is not installed or as old as the one macOS
+  brings along. Set `multiplexer` under `[start]` to `"tmux"` or `"screen"` to always begin with
+  that one, or use `switchboard new --in tmux` once.
 
 Which one to use for new agents is up to you. With screen, every session is a process of its own, so
 one that crashes takes no other along; tmux keeps all of them in one server. tmux is more common,
@@ -513,7 +515,7 @@ screen. The overview refreshes every two seconds.
 | `t` | Show the teams and change them: add or remove members, create, rename, recolor or delete a team (see [Teams in the overview](#teams-in-the-overview)) |
 | `c` | Open the chat of the selected session and write in it, beside its screen or, on a narrow terminal, in its place (see [Chat](#chat)) |
 | `C` | Open the chat with one person directly; `tab` picks the person |
-| `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of a session moved to on purpose, or locally when none was (for instance right after a restart, with only restored remote sessions in the list); `tab` completes the directory |
+| `n` | Start a new agent: type its directory, then pick or edit its command, and it starts on the host of a session moved to on purpose, or locally when none was (for instance right after a restart, with only restored remote sessions in the list); `tab` completes the directory; `up` and `down` choose tmux or screen, then the command, and `ctrl+r` resumes |
 | `N` | Start a new session with a login shell and no agent, the same way as `n` |
 | `R` | Start the sessions again that ran before a host restarted, after confirming with `y`; `f` forgets them instead (see [Restoring after a restart](#restoring-after-a-restart)) |
 | `x` | Restart the selected agent in its session, in the same conversation, after asking; `a` instead of `y` takes every idle agent of the host |
@@ -615,16 +617,19 @@ The new session is selected as soon as it appears; if "agents only" (`a`) or the
 hide it, the overview switches them off and says so. `~` stands for the home directory on that
 host.
 
-After the directory, `n` asks for the command of the agent. It offers `claude` and
-`claude --resume`; `up` and `down` switch between them, and you can edit the line before you press
-`enter`, to add flags or to set environment variables in front. `esc` goes back to the directory.
-The next agent starts with the choice you made last. To offer other commands, set one in the
-configuration file, or set several as profiles, each with flags and environment variables of its
-own:
+While `n` or `N` asks for the directory, `up` and `down` choose between tmux and screen, where both
+are installed; what the arrows change is colored. At first it is tmux, later the one you used last
+on that host. After the directory, `n` asks for the command of the agent. Here `up` and `down`
+choose the agent, and `ctrl+r` changes its command between starting anew and resuming an earlier
+conversation, such as `claude` and `claude --resume`. You can edit the line before you press
+`enter`, to add flags or set environment variables in front. `esc` goes back to the directory. The
+next agent starts with the choice you made last, and `ctrl+r` is off again. To offer other commands,
+set one in the configuration file, or set several profiles, each with flags and environment
+variables of its own:
 
 ```toml
 [start]
-command = "claude --resume"   # offered first, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude
 
 [[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
@@ -640,10 +645,9 @@ command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
 
-The other agents installed on that host follow in the list, each to start anew or, except for
-opencode, with an earlier conversation: Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, opencode and aider. They are offered
-after your own commands, unless one of those starts the same agent. `ctrl+t` chooses between screen
-and tmux, for `n` and `N`; the line shows where the session will run. Codex is offered with
+The other agents installed on that host follow in the list: Codex, Gemini CLI, Qwen Code, GitHub
+Copilot CLI, opencode and aider. They are offered after your own commands, unless one of those
+starts the same agent. `ctrl+r` works for all of them except opencode. Codex is offered with
 `--no-daemon`: since version 0.157, its sessions otherwise share one background server, which keeps
 the environment of the session that started it. switchboard ignores what the hooks of that server
 report, because it may belong to any of its sessions, and goes by the screen instead. With
@@ -661,7 +665,7 @@ proxy = "http://127.0.0.1:8787"   # the default
 When the proxy changes, press `ctrl+p` while `n` asks for the command, and type the new URL. `enter`
 puts it into the command line and saves it as `proxy` in the configuration file, for the next agents
 as well; this also turns a command that is not proxied into a proxied one. Once `proxy` is set, `n`
-offers `claude` and `claude --resume` proxied too, unless you have set a command or profiles of your
+offers `claude` proxied too, unless you have set a command or profiles of your
 own. A profile that sets `ANTHROPIC_BASE_URL` in its `env` keeps its own address, and `ctrl+p` changes
 it for that one start only. The address is used on the host the agent runs on, so `127.0.0.1` means
 that host. Agents that are already running keep the address they were started with. Environment

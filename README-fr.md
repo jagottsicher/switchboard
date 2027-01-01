@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1fc88b7a3b9481e650f92d5f1172d98c5549d160. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fb22766598eaeb1dead9270e64579e5104555268. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -200,9 +200,11 @@ Une session screen et un panneau tmux tiennent la même place :
 - **Saisie.** switchboard refuse de saisir du texte dans un panneau en mode copie, où il serait
   perdu, et tant que `synchronize-panes` est actif, où il atteindrait tous les panneaux de la
   fenêtre.
-- **Les nouvelles sessions** démarrent dans screen, ou dans tmux là où screen n'est pas installé ou
-  est aussi ancien que celui fourni par macOS. Mettez `multiplexer = "tmux"` sous `[start]` pour
-  préférer tmux, ou utilisez `switchboard new --in tmux` une seule fois.
+- **Les nouvelles sessions** de `n` et `N` démarrent dans tmux, puis dans le dernier utilisé sur cet
+  hôte, sauf si vous choisissez l'autre avec `up` et `down`. `switchboard new` prend celui dans
+  lequel il tourne lui-même, sinon screen, ou tmux là où screen n'est pas installé ou est aussi
+  ancien que celui fourni par macOS. Mettez `multiplexer` sous `[start]` à `"tmux"` ou `"screen"`
+  pour toujours commencer par celui-là, ou utilisez `switchboard new --in tmux` une seule fois.
 
 Le choix pour les nouveaux agents vous appartient. Avec screen, chaque session est un processus à
 part ; si l'une plante, elle n'en entraîne aucune autre. tmux les garde toutes dans un seul serveur,
@@ -557,7 +559,7 @@ pour l'écran. La vue d'ensemble se rafraîchit toutes les deux secondes.
 | `t` | Afficher les équipes et les modifier : ajouter ou retirer des membres, créer, renommer, recolorer ou supprimer une équipe (voir [Les équipes dans la vue d'ensemble](#les-équipes-dans-la-vue-densemble)) |
 | `c` | Ouvrir le chat de la session sélectionnée et y écrire, à côté de son écran ou, sur un terminal étroit, à sa place (voir [Chat](#chat)) |
 | `C` | Ouvrir le chat directement avec une personne ; `tab` choisit la personne |
-| `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte d'une session sélectionnée délibérément, ou localement si aucune ne l'a été (par exemple juste après un redémarrage, quand seules des sessions distantes restaurées figurent dans la liste) ; `tab` complète le répertoire |
+| `n` | Démarrer un nouvel agent : saisissez son répertoire, puis choisissez ou modifiez sa commande, et il démarre sur l'hôte d'une session sélectionnée délibérément, ou localement si aucune ne l'a été (par exemple juste après un redémarrage, quand seules des sessions distantes restaurées figurent dans la liste) ; `tab` complète le répertoire ; `up` et `down` choisissent tmux ou screen, puis la commande, et `ctrl+r` reprend une conversation |
 | `N` | Démarrer une nouvelle session avec un shell de connexion et sans agent, de la même manière que `n` |
 | `R` | Redémarrer les sessions qui tournaient avant le redémarrage d'un hôte, après confirmation avec `y` ; `f` les oublie à la place (voir [Restauration après un redémarrage](#restauration-après-un-redémarrage)) |
 | `x` | Redémarrer l'agent choisi dans sa session et dans la même conversation, après confirmation ; `a` au lieu de `y` prend tous les agents inactifs de l'hôte |
@@ -663,16 +665,20 @@ qu'elle s'affiche en entier dans la vue d'ensemble et remplisse le terminal lors
 attachez. `switchboard new` fait de même lorsqu'il tourne dans un terminal. La nouvelle session est sélectionnée dès qu'elle apparaît ; si « agents only » (`a`) ou le filtre
 la masqueraient, la vue d'ensemble les désactive et le signale. `~` désigne le répertoire personnel sur cet hôte.
 
-Après le répertoire, `n` demande la commande de l'agent. Elle propose `claude` et
-`claude --resume` ; `up` et `down` passent de l'une à l'autre, et vous pouvez modifier la ligne avant
-d'appuyer sur `enter`, pour ajouter des options ou placer des variables d'environnement devant.
-`esc` revient au répertoire. L'agent suivant démarre avec votre dernier choix. Pour proposer
-d'autres commandes, définissez-en une dans le fichier de configuration, ou plusieurs sous forme de
-profils, chacun avec ses propres options et variables d'environnement :
+Pendant que `n` ou `N` demande le répertoire, `up` et `down` choisissent entre tmux et screen, si
+les deux sont installés ; ce que les flèches changent est en couleur. Au début c'est tmux, ensuite
+le dernier que vous avez utilisé sur cet hôte. Après le répertoire, `n` demande la commande de
+l'agent. Ici, `up` et `down` choisissent l'agent, et `ctrl+r` fait passer sa commande d'un nouveau
+départ à la reprise d'une conversation antérieure, comme `claude` et `claude --resume`. Vous pouvez
+modifier la ligne avant d'appuyer sur `enter`, pour ajouter des options ou placer des variables
+d'environnement devant. `esc` revient au répertoire. L'agent suivant démarre avec votre dernier
+choix, et `ctrl+r` est de nouveau désactivé. Pour proposer d'autres commandes, définissez-en une
+dans le fichier de configuration, ou plusieurs sous forme de profils, chacun avec ses propres
+options et variables d'environnement :
 
 ```toml
 [start]
-command = "claude --resume"   # offered first, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude
 
 [[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
@@ -688,14 +694,13 @@ command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
 
-Viennent ensuite les autres agents installés sur cet hôte, chacun pour démarrer à neuf ou, sauf opencode, avec une
-conversation antérieure : Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, opencode et aider. Ils
-sont proposés après vos propres commandes, sauf si l'une d'elles démarre le même agent. `ctrl+t`
-choisit entre screen et tmux, pour `n` et `N` ; la ligne indique où la session tournera. Codex est
-proposé avec `--no-daemon` : depuis la version 0.157, ses sessions partagent sinon un serveur en
-arrière-plan, qui garde l'environnement de la session qui l'a démarré. switchboard ignore ce que
-signalent les hooks de ce serveur, car cela peut appartenir à n'importe laquelle de ses sessions, et
-se fie à l'écran. Avec `--no-daemon`, la session n'a ni `codex agents` ni contrôle à distance.
+Viennent ensuite les autres agents installés sur cet hôte : Codex, Gemini CLI, Qwen Code, GitHub
+Copilot CLI, opencode et aider. Ils sont proposés après vos propres commandes, sauf si l'une d'elles
+démarre le même agent. `ctrl+r` fonctionne avec tous sauf opencode. Codex est proposé avec
+`--no-daemon` : depuis la version 0.157, ses sessions partagent sinon un serveur en arrière-plan,
+qui garde l'environnement de la session qui l'a démarré. switchboard ignore ce que signalent les
+hooks de ce serveur, car cela peut appartenir à n'importe laquelle de ses sessions, et se fie à
+l'écran. Avec `--no-daemon`, la session n'a ni `codex agents` ni contrôle à distance.
 
 **Agents passant par un proxy (proxied).** Un tel agent est Claude Code avec `ANTHROPIC_BASE_URL`
 défini : il envoie donc ses requêtes à une autre adresse, en général le proxy headroom, qui réduit le
@@ -709,7 +714,7 @@ proxy = "http://127.0.0.1:8787"   # the default
 Quand le proxy change, appuyez sur `ctrl+p` pendant que `n` demande la commande, puis saisissez la
 nouvelle URL. `enter` la place dans la ligne de commande et l'enregistre comme `proxy` dans le fichier
 de configuration, donc aussi pour les agents suivants ; une commande sans proxy en reçoit ainsi un.
-Une fois `proxy` défini, `n` propose aussi `claude` et `claude --resume` avec le proxy, sauf si vous
+Une fois `proxy` défini, `n` propose aussi `claude` avec le proxy, sauf si vous
 avez défini votre propre commande ou vos propres profils. Un profil qui définit `ANTHROPIC_BASE_URL`
 dans son `env` garde sa propre adresse, et `ctrl+p` ne la change que pour ce démarrage. L'adresse est
 utilisée sur l'hôte où tourne l'agent : `127.0.0.1` désigne donc cet hôte. Les agents déjà en cours

@@ -20,8 +20,8 @@
 #ntfy_token = "tk_..."                 # access token for a protected topic
 #command = "my-alert"                  # any command, run with sh -c
 
-# What n in the overview starts. Without profiles, it offers command, and for the default
-# claude also claude --resume. With proxy set, it offers both of them proxied as well.
+# What n in the overview starts. Without profiles, it offers command, and with proxy set the default
+# claude proxied as well. ctrl+r there resumes an earlier conversation.
 # The other agents installed on the host, such as Codex, follow without being set here.
 #[start]
 #command = "claude"                    # run through the login shell of the host
@@ -30,7 +30,8 @@
 #codex_proxy = "http://127.0.0.1:8787/v1"   # that of Codex; the default is proxy with /v1
 #proxy_token_header = "x-api-key"      # a proxy other than headroom that wants a token in this header
 #proxy_token_file = "~/.config/headroom/proxy-token"   # the file with the token; this is the default
-#multiplexer = "tmux"                  # where new sessions run: screen or tmux; default: where switchboard itself runs, else screen
+#multiplexer = "tmux"                  # where new sessions run: screen or tmux; default: in the overview the one
+#                                      # used last, at first tmux; for switchboard new the one it runs in, else screen
 
 # With profiles, n offers these first, in this order. proxied sends the requests of the agent
 # to the proxy above; env sets other environment variables for the command.

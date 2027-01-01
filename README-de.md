@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 1fc88b7a3b9481e650f92d5f1172d98c5549d160. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob fb22766598eaeb1dead9270e64579e5104555268. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -198,9 +198,11 @@ Eine Session von screen und eine Pane von tmux nehmen denselben Platz ein:
 - **Tippen.** switchboard weigert sich, in eine Pane im Kopiermodus zu tippen, wo der Text verloren
   ginge, und solange `synchronize-panes` eingeschaltet ist, wo er jede Pane des Fensters erreichen
   würde.
-- **Neue Sessions** starten in screen, oder in tmux, wo screen nicht installiert oder so alt ist wie
-  das von macOS mitgelieferte. Mit `multiplexer = "tmux"` unter `[start]` bevorzugst du tmux, mit
-  `switchboard new --in tmux` nur einmal.
+- **Neue Sessions** mit `n` und `N` starten in tmux und danach dort, wo auf diesem Host zuletzt eine
+  gestartet wurde, sofern du nicht mit `up` und `down` das andere wählst. `switchboard new` nimmt
+  das, worin es selbst läuft, sonst screen, oder tmux, wo screen nicht installiert oder so alt ist
+  wie das von macOS mitgelieferte. Mit `multiplexer` unter `[start]` legst du `"tmux"` oder
+  `"screen"` als feste Vorgabe fest, mit `switchboard new --in tmux` nur für einen Aufruf.
 
 Was du für neue Agenten nimmst, bleibt dir überlassen. Bei screen ist jede Session ein eigener
 Prozess; stürzt eine ab, reißt sie keine andere mit. tmux hält alle in einem Server, ist
@@ -545,7 +547,7 @@ gibt; der Rest bleibt für den Bildschirm frei. Die Übersicht aktualisiert sich
 | `t` | Die Teams anzeigen und ändern: Mitglieder hinzufügen oder entfernen, ein Team anlegen, umbenennen, umfärben oder löschen (siehe [Teams in der Übersicht](#teams-in-der-übersicht)) |
 | `c` | Den Chat der ausgewählten Session öffnen und darin schreiben, neben ihrem Bildschirm oder, bei einem schmalen Terminal, an seiner Stelle (siehe [Chat](#chat)) |
 | `C` | Den Chat direkt mit einer Person öffnen; `tab` wählt die Person |
-| `n` | Einen neuen Agenten starten: sein Verzeichnis eingeben, dann seinen Befehl wählen oder bearbeiten, und er startet auf dem Host einer bewusst ausgewählten Session, oder lokal, wenn keine bewusst ausgewählt wurde (etwa direkt nach einem Neustart, wenn nur wiederhergestellte entfernte Sessions in der Liste stehen); `tab` vervollständigt das Verzeichnis |
+| `n` | Einen neuen Agenten starten: sein Verzeichnis eingeben, dann seinen Befehl wählen oder bearbeiten, und er startet auf dem Host einer bewusst ausgewählten Session, oder lokal, wenn keine bewusst ausgewählt wurde (etwa direkt nach einem Neustart, wenn nur wiederhergestellte entfernte Sessions in der Liste stehen); `tab` vervollständigt das Verzeichnis; `up` und `down` wählen tmux oder screen, danach den Befehl, und `ctrl+r` setzt ein Gespräch fort |
 | `N` | Eine neue Session mit einer Login-Shell und ohne Agent starten, genauso wie mit `n` |
 | `R` | Die Sessions wieder starten, die vor dem Neustart eines Hosts liefen, nachdem du mit `y` bestätigt hast; `f` vergisst sie stattdessen (siehe [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart)) |
 | `x` | Den gewählten Agenten nach Rückfrage in seiner Session neu starten, im selben Gespräch; `a` statt `y` nimmt alle untätigen Agenten des Hosts |
@@ -655,16 +657,19 @@ Die neue Session wird ausgewählt, sobald sie erscheint; würden „agents only�
 Filter sie ausblenden, schaltet die Übersicht beides ab und sagt das. `~` steht für das Home-Verzeichnis auf
 diesem Host.
 
-Nach dem Verzeichnis fragt `n` nach dem Befehl des Agenten. Angeboten werden `claude` und
-`claude --resume`; mit `up` und `down` wechselst du zwischen ihnen, und vor `enter` kannst du die
-Zeile bearbeiten, um Flags anzuhängen oder Umgebungsvariablen voranzustellen. `esc` führt zurück
-zum Verzeichnis. Der nächste Agent startet mit deiner letzten Wahl. Für andere Befehle legst du in
-der Konfigurationsdatei einen fest, oder mehrere als Profile, jedes mit eigenen Flags und
-Umgebungsvariablen:
+Während `n` oder `N` nach dem Verzeichnis fragt, wählst du mit `up` und `down` zwischen tmux und
+screen, sofern beide installiert sind; was die Pfeile ändern, ist farbig. Anfangs ist es tmux,
+später das, was du auf diesem Host zuletzt benutzt hast. Nach dem Verzeichnis fragt `n` nach dem
+Befehl des Agenten. Hier wählst du mit `up` und `down` den Agenten, und `ctrl+r` wechselt zwischen
+einem neuen und einem früheren Gespräch, etwa `claude` und `claude --resume`. Vor `enter` kannst du
+die Zeile bearbeiten, um Flags anzuhängen oder Umgebungsvariablen voranzustellen. `esc` führt zurück
+zum Verzeichnis. Der nächste Agent startet mit deiner letzten Wahl, und `ctrl+r` ist dann wieder
+aus. Für andere Befehle legst du in der Konfigurationsdatei einen fest, oder mehrere als Profile,
+jedes mit eigenen Flags und Umgebungsvariablen:
 
 ```toml
 [start]
-command = "claude --resume"   # offered first, instead of claude and claude --resume
+command = "claude --resume"   # offered first, instead of claude
 
 [[start.profile]]             # with profiles, these are offered first, in this order
 name = "new"
@@ -680,14 +685,13 @@ command = "aider --model sonnet"
 env = { NAME = "value" }      # any other environment variables
 ```
 
-Danach folgen die anderen Agenten, die auf diesem Host installiert sind, jeweils neu oder, außer bei opencode, mit einem
-früheren Gespräch: Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, opencode und aider. Sie stehen
-hinter deinen eigenen Befehlen, sofern keiner davon denselben Agenten startet. Mit `ctrl+t` wählst du
-bei `n` und `N` zwischen screen und tmux; die Zeile zeigt, wo die Session laufen wird. Codex wird mit
-`--no-daemon` angeboten: Seit Version 0.157 teilen sich seine Sessions sonst einen Hintergrunddienst,
-der die Umgebung der Session behält, die ihn gestartet hat. Was die Hooks dieses Dienstes melden,
-ignoriert switchboard, weil es zu jeder seiner Sessions gehören kann, und richtet sich nach dem
-Bildschirm. Mit `--no-daemon` fehlen der Session `codex agents` und die Fernsteuerung.
+Danach folgen die anderen Agenten, die auf diesem Host installiert sind: Codex, Gemini CLI, Qwen
+Code, GitHub Copilot CLI, opencode und aider. Sie stehen hinter deinen eigenen Befehlen, sofern
+keiner davon denselben Agenten startet. `ctrl+r` geht bei allen außer opencode. Codex wird mit
+`--no-daemon` angeboten: Seit Version 0.157 teilen sich seine Sessions sonst einen
+Hintergrunddienst, der die Umgebung der Session behält, die ihn gestartet hat. Was die Hooks dieses
+Dienstes melden, ignoriert switchboard, weil es zu jeder seiner Sessions gehören kann, und richtet
+sich nach dem Bildschirm. Mit `--no-daemon` fehlen der Session `codex agents` und die Fernsteuerung.
 
 **Agenten über einen Proxy (proxied).** Ein solcher Agent ist Claude Code mit gesetztem
 `ANTHROPIC_BASE_URL` und schickt seine Anfragen deshalb an eine andere Adresse: meist an den
@@ -701,7 +705,7 @@ proxy = "http://127.0.0.1:8787"   # the default
 Wenn sich der Proxy ändert, drückst du `ctrl+p`, während `n` nach dem Befehl fragt, und gibst die neue
 URL ein. `enter` setzt sie in die Befehlszeile ein und speichert sie als `proxy` in der
 Konfigurationsdatei, also auch für die nächsten Agenten; ein Befehl ohne Proxy bekommt so einen.
-Sobald `proxy` gesetzt ist, bietet `n` `claude` und `claude --resume` auch mit Proxy an, sofern du
+Sobald `proxy` gesetzt ist, bietet `n` `claude` auch mit Proxy an, sofern du
 keinen eigenen Befehl und keine eigenen Profile festgelegt hast. Ein Profil, das `ANTHROPIC_BASE_URL`
 in seinem `env` setzt, behält seine eigene Adresse, und `ctrl+p` ändert sie nur für diesen einen
 Start. Die Adresse gilt auf dem Host, auf dem der Agent läuft; `127.0.0.1` meint also diesen Host.
