@@ -358,7 +358,7 @@ func Load(path string) (*File, error) {
 	return f, nil
 }
 
-const header = "# Guests of the switchboard SSH server and what they may do.\n" +
+const header = "# Guests of the Switchboard SSH server and what they may do.\n" +
 	"# Maintained by `switchboard guest` and `switchboard share`; see `switchboard guest --help`.\n\n"
 
 // Save validates f and writes it to path with mode 0600, replacing the file atomically.

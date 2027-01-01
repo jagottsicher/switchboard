@@ -221,7 +221,7 @@ func newNotifyCmd() *cobra.Command {
 func newHooksCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "hooks",
-		Short: "Show or install the agent hooks that report status to switchboard",
+		Short: "Show or install the agent hooks that report status to Switchboard",
 	}
 	cmd.AddCommand(newHooksPrintCmd(), newHooksInstallCmd(false), newHooksInstallCmd(true))
 	return cmd
@@ -360,7 +360,7 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 					fmt.Fprintf(w, "It also sets %s=1 in the env section, so that %s does not switch on\n", hook.NoMouseEnv, a.Title)
 					fmt.Fprintln(w, "mouse tracking inside screen, where every mouse movement would reach it as text.")
 				}
-				fmt.Fprintln(w, "Existing hooks and other settings stay unchanged; older switchboard entries are replaced.")
+				fmt.Fprintln(w, "Existing hooks and other settings stay unchanged; older Switchboard entries are replaced.")
 			}
 			backup := ""
 			if old != nil {
@@ -388,7 +388,7 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 			case a.Name == hook.Codex.Name && !remove:
 				// Codex trusts the exact definition of each hook, so every change needs this.
 				fmt.Fprintln(w, "Done. Codex runs new or changed hooks only once you trust them: it asks at its next start, or")
-				fmt.Fprintln(w, "open /hooks in Codex. That is needed after every change, also after updating switchboard.")
+				fmt.Fprintln(w, "open /hooks in Codex. That is needed after every change, also after updating Switchboard.")
 				fmt.Fprintln(w)
 				fmt.Fprintln(w, "The hooks report only from sessions of Codex that run with --no-daemon, as the overview starts")
 				fmt.Fprintln(w, "them. To start it like that by hand as well, quit all sessions of Codex and run:")

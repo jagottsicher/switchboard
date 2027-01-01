@@ -34,7 +34,7 @@ func (m Model) startAnswer(n int) (tea.Model, tea.Cmd) {
 		m.setStatus(s.Key()+" "+s.Wipe()+".", true)
 		return m, nil
 	case m.isSelf(s):
-		m.setStatus("This is the session switchboard runs in.", true)
+		m.setStatus("This is the session Switchboard runs in.", true)
 		return m, nil
 	case s.Status != state.StatusWaiting:
 		m.setStatus(s.Key()+" shows no dialog.", true)

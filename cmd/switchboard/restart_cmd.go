@@ -25,14 +25,14 @@ func newRestartCmd() *cobra.Command {
 		Use:   "restart [SESSION...]",
 		Short: "Restart agents in their sessions, each in its conversation",
 		Long: "Ends agents and starts them again in the same session or pane, for example after an\n" +
-			"update of the agent or of switchboard. Each agent gets the arguments, the environment\n" +
+			"update of the agent or of Switchboard. Each agent gets the arguments, the environment\n" +
 			"variables, the proxy and the directory it had, and continues the conversation it is in,\n" +
 			"also if it was started by hand. Teams, messages and the name of the session stay.\n\n" +
 			"Name the sessions as [HOST:]SESSION, or take every agent of this machine with --all, or\n" +
-			"of a configured host with --on. switchboard shows what it will do and asks first.\n\n" +
+			"of a configured host with --on. Switchboard shows what it will do and asks first.\n\n" +
 			"Agents that work, wait for an answer, run something in the background or have unsent\n" +
 			"text in their input line are left alone; --force restarts them too. An agent whose\n" +
-			"conversation could not be continued is always left alone, and so is the one switchboard\n" +
+			"conversation could not be continued is always left alone, and so is the one Switchboard\n" +
 			"is called from. Agents are restarted one after the other; after a failure, the rest is\n" +
 			"left as it is.",
 		RunE: func(cmd *cobra.Command, args []string) error {

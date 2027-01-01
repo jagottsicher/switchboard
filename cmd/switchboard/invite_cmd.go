@@ -27,7 +27,7 @@ func newTeamInviteCmd() *cobra.Command {
 			"instructions change, or the team may do more, the user there is asked again, and what they\n" +
 			"accepted before applies until then.\n\n" +
 			"Invite from the machine of the relay, which decides about teams between hosts. The relay\n" +
-			"carries the invitation: the overview while it is open, or switchboard talk relay. switchboard\n" +
+			"carries the invitation: the overview while it is open, or switchboard talk relay. Switchboard\n" +
 			"team list shows the answer, switchboard team remove withdraws an invitation or ends the\n" +
 			"membership. An unanswered invitation expires after 14 days.",
 		Example: "  switchboard team invite bob:api --to shop",

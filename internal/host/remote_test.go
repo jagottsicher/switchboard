@@ -499,7 +499,7 @@ func TestRemoteWithoutTheOperation(t *testing.T) {
 	r := NewRemote("box", "", self(t))
 	defer r.Close()
 	if _, err := r.Start("~/src/api", "agent", Size{}); err == nil ||
-		err.Error() != "box: the switchboard there is too old for this; update it" {
+		err.Error() != "box: the Switchboard there is too old for this; update it" {
 		t.Errorf("Start() on an old server: %v", err)
 	}
 	if _, err := r.History("42.agent"); err == nil || !strings.Contains(err.Error(), "too old") {

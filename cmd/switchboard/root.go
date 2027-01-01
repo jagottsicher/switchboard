@@ -72,7 +72,7 @@ func newRootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:   rootName(os.Args),
 		Short: "Control room for coding agents running in tmux, GNU screen and herdr-core",
-		Long: "switchboard shows the status of agents in tmux, GNU screen and herdr-core, here and on other\n" +
+		Long: "Switchboard shows the status of agents in tmux, GNU screen and herdr-core, here and on other\n" +
 			"machines, sends them input, answers their dialogs and attaches when needed.\n\n" +
 			"Without a command, it starts the interactive overview.\n" +
 			"swb is the short name: link or copy the binary as swb to use it.",

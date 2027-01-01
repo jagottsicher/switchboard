@@ -119,7 +119,7 @@ func TestInstallDownloadsTheReleaseForAnotherPlatform(t *testing.T) {
 	if err := NewRemote("box", "", "").Install(target, InstallOptions{Version: "0.1.1", Stdout: &out, Stderr: &out}); err != nil {
 		t.Fatalf("Install() = %v\n%s", err, out.String())
 	}
-	if !strings.Contains(out.String(), "downloading switchboard 0.1.1") || !strings.Contains(out.String(), "downloaded --version") ||
+	if !strings.Contains(out.String(), "downloading Switchboard 0.1.1") || !strings.Contains(out.String(), "downloaded --version") ||
 		strings.Contains(out.String(), "hooks") {
 		t.Errorf("output:\n%s", out.String())
 	}

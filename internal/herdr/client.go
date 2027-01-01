@@ -117,7 +117,7 @@ func dial(socket string, framed bool, limit time.Duration) (*conn, error) {
 	}
 	if hello.Generation != generation {
 		nc.Close()
-		return nil, fmt.Errorf("%w in a way this version of switchboard knows: it speaks generation %d of its protocol, not %d",
+		return nil, fmt.Errorf("%w in a way this version of Switchboard knows: it speaks generation %d of its protocol, not %d",
 			ErrNoAnswer, hello.Generation, generation)
 	}
 	c.framed = framed
