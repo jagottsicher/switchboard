@@ -43,7 +43,7 @@ func TestRootWithoutTerminalDoesNotStartTUI(t *testing.T) {
 	runTUI = func() error { started = true; return nil }
 	isTerminal = func(*os.File) bool { return false }
 	cmd := newRootCmd()
-	cmd.SetArgs(nil)
+	cmd.SetArgs([]string{}) // nil would take those of the test program
 	cmd.SetOut(&bytes.Buffer{})
 	cmd.SetErr(&bytes.Buffer{})
 	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "needs a terminal") {
