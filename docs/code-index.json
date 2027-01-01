@@ -278,8 +278,8 @@
     },
     {
       "path": "cmd/switchboard/root_test.go",
-      "size": 3326,
-      "sha256": "53bbdec1a3df489e4526b6e0010f37239fd925bef5a5b05dee292a62b77ce9e6"
+      "size": 3377,
+      "sha256": "ebb3ef32d368934e6c6306fe28bbcb027731a6fc842090bdb0966c3d7999dfbe"
     },
     {
       "path": "cmd/switchboard/screen_cmds.go",
@@ -29746,5 +29746,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "4424919ed52585466b3f4da8547730b7f4ee6d09f7a78d8102bff95ed03fac53"
+  "merkle_root": "29b2fe7959aa8a02847d0989e9103dde38062d413c9f71637f7ce1e671cdac0e"
 }
