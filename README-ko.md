@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob 45f2dbc12d8ed324ca0a161e248f3d03b32fafb2. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob 1fc88b7a3b9481e650f92d5f1172d98c5549d160. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -791,8 +791,10 @@ uninstall`을 사용하세요. 실행 중인 에이전트는 보통 변경 사�
 | GitHub Copilot CLI | `switchboard hooks install --agent copilot` | 별도 파일 `~/.copilot/hooks/switchboard.json`(또는 `$COPILOT_HOME` 아래) | 작업 중, 승인 대기, 차례 종료 후 유휴, 종료, 오류 |
 | aider | `switchboard hooks print --agent aider` | `~/.aider.conf.yml`에 직접 추가하는 두 줄 | 입력을 기다릴 때 유휴 |
 
-Codex는 새로 추가되거나 바뀐 훅을 신뢰하기 전까지 아무 말 없이 건너뜁니다. 설치 후 Codex에서 `/hooks`를 열어 훅을 신뢰해 주세요. `hooks install`이
-훅을 바꾼 경우(예: switchboard를 업데이트한 뒤)에도 다시 그렇게 해야 합니다. Codex는 훅을 `$SHELL -lc`로 실행하므로, 로그인 프로필은 아무것도 출력하지
+Codex는 새로 추가되거나 바뀐 훅을 신뢰한 뒤에만 실행합니다. 다음 시작 때 물어보며, Codex에서 `/hooks`를 열어도 됩니다. `hooks install`이 훅을 바꾼 경우(예: switchboard를
+업데이트한 뒤)에도 다시 필요합니다. 훅은 `n`이 시작하는 것처럼 `--no-daemon`으로 실행되는 세션에서만 보고합니다. 직접 시작할 때도 그렇게 하려면 Codex의 모든 세션을 끝내고
+`codex features disable daemon_auto_start && codex app-server daemon stop`을 실행합니다. 다른 에이전트가 시작한 에이전트(예: `codex exec`)는 그 에이전트의 세션을 대신해 보고하지 않습니다.
+프록시를 거치는 세션에서 준 신뢰는 그런 세션에만 적용되고, 다른 세션에서 준 신뢰는 모든 세션에 적용됩니다. Codex는 훅을 `$SHELL -lc`로 실행하므로, 로그인 프로필은 아무것도 출력하지
 않아야 하며 빨리 시작되어야 합니다. aider에는 훅이 없고 입력을 기다릴 때 실행하는 명령만 있으므로, switchboard는 aider가 유휴 상태라는 것만 알 수 있습니다.
 aider가 작업 중이거나 확인을 요청하는 것은 보지 못합니다. Codex는 사용량 한도도 보고합니다 ([사용량 한도](#사용량-한도) 참고). 화면에서 상태를 감지하고 레이블로
 대화 상자에 응답하는 기능은 Claude Code와 Codex에서 동작합니다. 다른 에이전트에서는 attach하거나 `type`을 사용하세요. Codex는 0.180 버전을 실제로

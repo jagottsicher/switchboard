@@ -334,6 +334,7 @@ func TestCodex180Fixtures(t *testing.T) {
 		"declined":       {Status: state.StatusIdle},
 		"interrupted":    {Status: state.StatusIdle},
 		"narrow":         {Status: state.StatusIdle},
+		"hooks":          {Status: state.StatusWaiting, Question: "Hooks need review"},
 		"offer":          {Status: state.StatusWaiting, Question: "Meet GPT-6 Luna", Options: []string{"Try new model", "Use existing model"}},
 		"permission":     {Status: state.StatusWaiting, Question: question + " touch /tmp/switchboard-demo", Options: permission},
 		"permission-low": {Status: state.StatusWaiting, Question: question, Options: permission},

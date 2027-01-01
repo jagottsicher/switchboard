@@ -64,7 +64,7 @@ func mailHook(mode string, stdin io.Reader, stdout, stderr io.Writer) (code int)
 	}()
 	io.Copy(io.Discard, io.LimitReader(stdin, 1<<20))
 	session := ownSession()
-	if session == "" {
+	if session == "" || mux.ClaimForHook(os.Getenv) == "" {
 		return 0
 	}
 	store, err := talkStore()
@@ -387,8 +387,12 @@ func newHooksInstallCmd(remove bool) *cobra.Command {
 			switch {
 			case a.Name == hook.Codex.Name && !remove:
 				// Codex trusts the exact definition of each hook, so every change needs this.
-				fmt.Fprintln(w, "Done. Codex skips new or changed hooks without a word until you trust them: open /hooks")
-				fmt.Fprintln(w, "in Codex and trust them, after every change, also after updating switchboard.")
+				fmt.Fprintln(w, "Done. Codex runs new or changed hooks only once you trust them: it asks at its next start, or")
+				fmt.Fprintln(w, "open /hooks in Codex. That is needed after every change, also after updating switchboard.")
+				fmt.Fprintln(w)
+				fmt.Fprintln(w, "The hooks report only from sessions of Codex that run with --no-daemon, as the overview starts")
+				fmt.Fprintln(w, "them. To start it like that by hand as well, quit all sessions of Codex and run:")
+				fmt.Fprintln(w, "  codex features disable daemon_auto_start && codex app-server daemon stop")
 			default:
 				fmt.Fprintf(w, "Done. Running agents usually pick up the change by themselves; otherwise restart them.\n")
 			}
