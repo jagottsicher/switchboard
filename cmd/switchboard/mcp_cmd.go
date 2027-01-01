@@ -88,7 +88,7 @@ func newMCPInstallCmd(remove bool) *cobra.Command {
 			"  qwen    with an entry in mcpServers of ~/.qwen/settings.json\n" +
 			"  copilot with an entry in mcpServers of ~/.copilot/mcp-config.json that passes STY and\n" +
 			"          WINDOW, which GitHub Copilot CLI does not pass on by itself\n" +
-			"For claude, it also offers to allow the tools of switchboard without asking each time,\n" +
+			"For claude, it also offers to allow the tools of Switchboard without asking each time,\n" +
 			"so that an agent woken for a message can read and answer it on its own (--no-allow skips\n" +
 			"this). The wake and remind hooks come with switchboard hooks install.",
 		Args: cobra.NoArgs,
@@ -175,7 +175,7 @@ func mcpClaude(out io.Writer, bin string, remove, noAllow bool, confirm func(str
 	if !changed {
 		return nil
 	}
-	question := fmt.Sprintf("Allow the tools of switchboard without asking each time (%q in %s)?", mcpAllowRule, path)
+	question := fmt.Sprintf("Allow the tools of Switchboard without asking each time (%q in %s)?", mcpAllowRule, path)
 	if remove {
 		question = fmt.Sprintf("Remove %q from the allowed tools in %s?", mcpAllowRule, path)
 	} else {
@@ -251,7 +251,7 @@ func mcpCodex(out io.Writer, bin string, remove bool, confirm func(string) bool)
 	var updated string
 	switch {
 	case remove && !found:
-		fmt.Fprintf(out, "%s has no switchboard section.\n", path)
+		fmt.Fprintf(out, "%s has no Switchboard section.\n", path)
 		return nil
 	case remove:
 		updated = rest
@@ -304,9 +304,9 @@ func mcpJSON(out io.Writer, path string, server hook.MCPServer, remove bool, con
 		fmt.Fprintf(out, "%s is already up to date.\n", path)
 		return nil
 	}
-	question := fmt.Sprintf("Add switchboard to mcpServers in %s?", path)
+	question := fmt.Sprintf("Add Switchboard to mcpServers in %s?", path)
 	if remove {
-		question = fmt.Sprintf("Remove switchboard from mcpServers in %s?", path)
+		question = fmt.Sprintf("Remove Switchboard from mcpServers in %s?", path)
 	}
 	if !confirm(question) {
 		fmt.Fprintln(out, "Nothing changed.")

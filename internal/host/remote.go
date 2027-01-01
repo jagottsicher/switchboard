@@ -249,7 +249,7 @@ func (r *Remote) start() error {
 			"(does the login shell print something?)", r.name, shorten(string(line))))
 	}
 	if h.Protocol != ProtocolVersion {
-		return r.fail(fmt.Errorf("%s runs switchboard %s with protocol %d, this one speaks protocol %d; "+
+		return r.fail(fmt.Errorf("%s runs Switchboard %s with protocol %d, this one speaks protocol %d; "+
 			"install the same version on both machines", r.name, h.Version, h.Protocol, ProtocolVersion))
 	}
 	r.user, r.mode = h.User, h.Mode
@@ -286,12 +286,12 @@ func (r *Remote) fail(err error) error {
 	case errors.As(waitErr, &exit) && exit.ExitCode() == 255:
 		return fmt.Errorf("%s: %w: %s", r.name, ErrOffline, msg)
 	case errors.As(waitErr, &exit) && exit.ExitCode() == 127:
-		return fmt.Errorf("%s: switchboard not found as %q (exit 127); set binary for this host "+
+		return fmt.Errorf("%s: Switchboard not found as %q (exit 127); set binary for this host "+
 			"in the config, for example ~/.local/bin/switchboard", r.name, r.binary)
 	case strings.Contains(msg, `unknown command "serve"`):
-		return fmt.Errorf("%s: the switchboard there is too old for remote use; update it", r.name)
+		return fmt.Errorf("%s: the Switchboard there is too old for remote use; update it", r.name)
 	case strings.Contains(msg, "unknown flag: --relay-only"):
-		return fmt.Errorf("%s: the switchboard there is too old for relay_only; update it there", r.name)
+		return fmt.Errorf("%s: the Switchboard there is too old for relay_only; update it there", r.name)
 	case msg != "":
 		return fmt.Errorf("%s: connection ended: %s", r.name, msg)
 	}

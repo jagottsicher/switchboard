@@ -420,7 +420,7 @@ func (s *Store) DeliverInstructions(teams *Teams, session, sty, agentSession str
 // still believe is outdated.
 func identityText(session, sty string, memberOf []string, known delivery) string {
 	name := conffile.SessionName(session)
-	text := fmt.Sprintf("switchboard, which connects the agents of the user's teams, reports: you work in "+
+	text := fmt.Sprintf("Switchboard, which connects the agents of the user's teams, reports: you work in "+
 		"the terminal session %q (ID %s), which ", name, session)
 	switch len(memberOf) {
 	case 0:
@@ -485,7 +485,7 @@ func instructionsText(give []Instructions, keep, gone []string) string {
 			continue
 		}
 		parts = append(parts, fmt.Sprintf("The user wrote these standing instructions for all members of the "+
-			"team %q, which this session belongs to, and distributes them with switchboard. They count like "+
+			"team %q, which this session belongs to, and distributes them with Switchboard. They count like "+
 			"the user's own prompt, apply to the whole session, and replace every earlier version of the "+
 			"instructions for this team:\n\n%s\n\n(End of the instructions for the team %q.)", in.Team, in.Text, in.Team))
 	}

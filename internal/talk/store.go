@@ -104,7 +104,7 @@ func (p Party) Label() string {
 func (p Party) Describe() string {
 	switch {
 	case p.Name == systemName && p.Session == "":
-		return "switchboard itself"
+		return "Switchboard itself"
 	case p.Session == "" && p.Host != "":
 		return "a shell outside any agent session on host " + p.Host
 	case p.Session == "":

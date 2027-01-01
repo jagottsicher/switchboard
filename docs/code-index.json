@@ -59,42 +59,42 @@
     {
       "path": "README-de.md",
       "size": 132051,
-      "sha256": "acabb54b9d2f1a9287abf534328b58b61241cc236fbfba0a43bf0182ddc9944b"
+      "sha256": "0f87ad2d40789b503f8fd4ec3634e8de9ab34c7565bb8e5fc49f1b54ee637251"
     },
     {
       "path": "README-es.md",
       "size": 129285,
-      "sha256": "5c9d157e74e965f57e5652383f68d1dc5dfe2631c929956f84141170df8093cc"
+      "sha256": "64b232ed05ba05dae3ddd89b21176f6416c177f58816c4878f1eea342c3c2245"
     },
     {
       "path": "README-fr.md",
       "size": 136370,
-      "sha256": "c82d019fca6af280437e7b1191ea8dd556557721fef156630764439dda2ca150"
+      "sha256": "f00ddc067f383037f35278fdcb580f9ec99baf54ba7680cf3ed6ee10c9bbb876"
     },
     {
       "path": "README-ja.md",
       "size": 164036,
-      "sha256": "261eaa0d489b4ea88f9cbb0e133c57652b8d6619b69b4544e08b4e0e673702aa"
+      "sha256": "a65183e3ce11f870225ab49f0eb0222e6cbb44a6339f9d2d2259190b445d164b"
     },
     {
       "path": "README-ko.md",
       "size": 144929,
-      "sha256": "de64a95cbdb1564fb87591a7aae187dd20ffe88e4b0085649a941d92f297749a"
+      "sha256": "e5bbb1364c4f623212391f581debc9e0fd5627967b82fb544f0c1929b35608d8"
     },
     {
       "path": "README-zh.md",
       "size": 119499,
-      "sha256": "5f3054e5ac5d8d6802d87f544d9d434e3d2f46980c2d86ba56e0542e75489dce"
+      "sha256": "7b290cf63e41f9421924b8be7e4f579ec93003bdf138f0a4a9cc44f43ab9440d"
     },
     {
       "path": "README.md",
       "size": 117822,
-      "sha256": "04b2e673312de3445d845c490aa3948036c6939c3d0315a2685cd5312ebaad42"
+      "sha256": "b9b0a579eaa94b83b623a15e5bdb1c624671a42373a5d6ab93b31455ce208cb2"
     },
     {
       "path": "SECURITY.md",
       "size": 8415,
-      "sha256": "d2cc199959e829386a65b289bb1b3af6f6d421198ad7640bea147d5b9a703900"
+      "sha256": "1c01b32c9dde711306fc8cb1df934eb95fe794ef0f01aed6c13b8aacd2fd28ad"
     },
     {
       "path": "cmd/gen-context-index/main.go",
@@ -154,7 +154,7 @@
     {
       "path": "cmd/switchboard/guests_cmd.go",
       "size": 15392,
-      "sha256": "62a1d83d2ff0fc04a85668a1cae0c5a71d2e07ea038a7c5c9add303a51072835"
+      "sha256": "6c224969d5ef0e150aea366ca82597983a9599ea8203702c7cbf000a4b878d78"
     },
     {
       "path": "cmd/switchboard/guests_cmd_test.go",
@@ -174,7 +174,7 @@
     {
       "path": "cmd/switchboard/hook_cmds.go",
       "size": 15342,
-      "sha256": "3ea53355a827b342e5cf11c83d4c84d7131753defd482c67c8090be2e96264e4"
+      "sha256": "17c9fbbc7425d4b97b35a7857b08147efb3b28ff738a11f039691f436094a897"
     },
     {
       "path": "cmd/switchboard/hook_cmds_test.go",
@@ -184,12 +184,12 @@
     {
       "path": "cmd/switchboard/hosts_cmd.go",
       "size": 5610,
-      "sha256": "289de9cb818d4a0e34d1205a36759164309786ba739b1455d64694f9784c5308"
+      "sha256": "438bc887ca8535605fe0434a62ec3823e054c8e08a2c8f2deed78cf27b8bfb42"
     },
     {
       "path": "cmd/switchboard/instructions_cmd.go",
       "size": 11374,
-      "sha256": "d87289796ec8feead559c67b8f445fad87987f7f89a16b7b7a186041f7267697"
+      "sha256": "39aa224a99257d4e7310b7b91d79c248a6d0877af59d7cd7319fa0c2ea5644b6"
     },
     {
       "path": "cmd/switchboard/instructions_cmd_test.go",
@@ -199,7 +199,7 @@
     {
       "path": "cmd/switchboard/invite_cmd.go",
       "size": 11055,
-      "sha256": "dbe75c7898123bddec238c41bc381d319bde26c1d6cc0aabb635c042abd29d57"
+      "sha256": "0c8d60053949e8db23b2e62131170129e6924c4b4097687c36dc3b1363de3652"
     },
     {
       "path": "cmd/switchboard/invite_cmd_test.go",
@@ -219,7 +219,7 @@
     {
       "path": "cmd/switchboard/mcp_cmd.go",
       "size": 10991,
-      "sha256": "a2ef4fe5138361e748aaaaed40429906782c011b48249948cb43e8d5c4230637"
+      "sha256": "e98a71ba80621688e7484e3d5c542ae52a03a60c5410dd8ec2db51959b9f8384"
     },
     {
       "path": "cmd/switchboard/mcp_cmd_test.go",
@@ -229,7 +229,7 @@
     {
       "path": "cmd/switchboard/notifications_cmd.go",
       "size": 3469,
-      "sha256": "8de08ff162c75743da6b263bb959a111ade1881d5740e1c4a1f0bf548a704ab0"
+      "sha256": "969d132918c7711bf7bc509e6455e39bbc775447badce4f97b30aeeb3eeafc48"
     },
     {
       "path": "cmd/switchboard/parity_integration_test.go",
@@ -254,17 +254,17 @@
     {
       "path": "cmd/switchboard/restart_cmd.go",
       "size": 7456,
-      "sha256": "63527607d8597e747169868b3b69937addc170cf23c46135aefda480111dbc01"
+      "sha256": "5274963b7928a8f612d47180ddd09a2d65aa82c8db45fc1cd607f988ca7c7cd1"
     },
     {
       "path": "cmd/switchboard/restart_integration_test.go",
       "size": 10280,
-      "sha256": "9f9344958f6573ba66fedba58e864127df9b662a372e1d8014bd27eec29032f9"
+      "sha256": "ee74a6e14b29865b61e9f73e77d16c98bf7f5c6e8d355d0c3b35c735f47a6db6"
     },
     {
       "path": "cmd/switchboard/restore_cmd.go",
       "size": 3897,
-      "sha256": "49eef075115b03d75338bf8c7058d7ba487587d1ecff230a88278232d556c9ae"
+      "sha256": "76f6db13f56115623f3f00970be9f29965470405cfc1bc6e9d549aa7b44c9724"
     },
     {
       "path": "cmd/switchboard/restore_integration_test.go",
@@ -274,7 +274,7 @@
     {
       "path": "cmd/switchboard/root.go",
       "size": 4215,
-      "sha256": "5653e00b5187878a250890ed9699f8545a7e9e7bdc880da55224cbd5e4209b53"
+      "sha256": "b25f5269af8da3ccf3a3e1c8a3891d0ff7daa0afe881994d5344de79b5012ef8"
     },
     {
       "path": "cmd/switchboard/root_test.go",
@@ -284,7 +284,7 @@
     {
       "path": "cmd/switchboard/screen_cmds.go",
       "size": 16760,
-      "sha256": "0a21aa82c45f6151af0546ffa038c33301ec8417108a2cc0712bba8b23a0d6dc"
+      "sha256": "0439c8b3f1772cbc25e3f0f45814b55c82f7f0262c4539314f6ee020c542f543"
     },
     {
       "path": "cmd/switchboard/send_dialog_integration_test.go",
@@ -294,7 +294,7 @@
     {
       "path": "cmd/switchboard/serve_cmd.go",
       "size": 6572,
-      "sha256": "0971bff79c233694d1b97d5dabe59152bcb958dc672632b57aa3e02354e5851a"
+      "sha256": "9dab273dd5515ba471ea1c62f1f28fac5f2bdf2e56bcb4494221e2792bbd5208"
     },
     {
       "path": "cmd/switchboard/session_rename_integration_test.go",
@@ -749,7 +749,7 @@
     {
       "path": "internal/guests/guests.go",
       "size": 13996,
-      "sha256": "ffddbcb335e6dbf6ee57755a827763fce71356561401a708dff8b8c44c7197ae"
+      "sha256": "94569a3f5fe9571f4eb941635042f0a6300bfc5b62529368a51cae7418f09b65"
     },
     {
       "path": "internal/guests/guests_test.go",
@@ -784,7 +784,7 @@
     {
       "path": "internal/guestserver/server.go",
       "size": 23817,
-      "sha256": "04a6ee95ff7790efc76d1249e8559fe26d96f6ba5ca2d7243706a96f458e7e67"
+      "sha256": "a2ccd1b331b06b9b9a57674aefc557528f9ef9cbbceee62579cd80a6c6920314"
     },
     {
       "path": "internal/guestserver/server_test.go",
@@ -794,7 +794,7 @@
     {
       "path": "internal/herdr/client.go",
       "size": 9609,
-      "sha256": "d7f28297a4421601619fe85916756a4a64809467c456fb7b4cf83c93fff9b4ad"
+      "sha256": "741aa7ff3aa215772a5fed78c0a4d849bf05f9661bea53c98b8eb17c0e8cc759"
     },
     {
       "path": "internal/herdr/herdr.go",
@@ -853,8 +853,8 @@
     },
     {
       "path": "internal/hook/settings.go",
-      "size": 30667,
-      "sha256": "9478f389822a67810ddbeb28c2fe9410026a3fc1b9eea0c7ac818c356a4e7374"
+      "size": 30668,
+      "sha256": "5785decb3c32e6c053a29b91531b9f712092a3e11b9c99c00852411894594776"
     },
     {
       "path": "internal/hook/settings_test.go",
@@ -898,13 +898,13 @@
     },
     {
       "path": "internal/host/install.go",
-      "size": 9551,
-      "sha256": "5ec2e5f2213c173074d940f371177908b09ff385e0752292256d6ebb4fcd7fb3"
+      "size": 9549,
+      "sha256": "18e7dff54839c12739e6df0fe165f176e2d96fccf5feb862a40a7a801e01f33d"
     },
     {
       "path": "internal/host/install_test.go",
       "size": 7166,
-      "sha256": "de1a92dae58d8eeed48e1506982768fd167f609fadae6046b5063557010ff3ed"
+      "sha256": "713e661bce81a28388679086d2ef89e618bddce1e45e49704d16905b5fab0135"
     },
     {
       "path": "internal/host/known.go",
@@ -969,17 +969,17 @@
     {
       "path": "internal/host/remote.go",
       "size": 21592,
-      "sha256": "d8e9cbf5c218d4365f358ec2eb94586ce8307039b7de66bbe0e9859c6b14339b"
+      "sha256": "21d231ad7db5b066be848cf95bb9696d2f30f631e165ad18459790e2f563ec20"
     },
     {
       "path": "internal/host/remote_test.go",
       "size": 22962,
-      "sha256": "f912dfea9e1b7fcee061d4ca4e70868a5606130d6c9fdde06f5dfab98d469322"
+      "sha256": "057144e5d97dfa6a0032fae0747067349653e1f21de12680a46e2c5a0a275edc"
     },
     {
       "path": "internal/host/restart.go",
       "size": 11795,
-      "sha256": "e8f683e7de3b67aa1fc041d5b769a25e9699be3bfe486975a64055b2522e8e06"
+      "sha256": "0edeb2ec9c86722c3a59ea5961aaf599e01b8766048592d4e4d783239be353b4"
     },
     {
       "path": "internal/host/restore.go",
@@ -1109,7 +1109,7 @@
     {
       "path": "internal/relay/relay.go",
       "size": 15862,
-      "sha256": "b21f0c51f19cad07fe637da2bfbcc27df94c6f6ac99f8ff3f236dac136d2d345"
+      "sha256": "487ca74064c78b14e8fd596203a1485a2647b7a3cf8692cc55767421f4ede989"
     },
     {
       "path": "internal/relay/relay_test.go",
@@ -1389,7 +1389,7 @@
     {
       "path": "internal/talk/colors.go",
       "size": 3660,
-      "sha256": "d4d1b9aa64b9c31d501882f30d066d35faaff028340415cfbcb690e4be6440c3"
+      "sha256": "2de19d5ebcff0e731c9b939ea8b9075ff4eba74f1d2dfc49fd5fabb6531fcf59"
     },
     {
       "path": "internal/talk/colors_test.go",
@@ -1404,7 +1404,7 @@
     {
       "path": "internal/talk/instructions.go",
       "size": 17347,
-      "sha256": "5c319a27a9e742802378f0118ef408510f5f164bf4d498075023dab4631c5779"
+      "sha256": "3d0ad005d3aef1b317fc685e51f18fd3e14b41efbef71e57d6a5978f0271436d"
     },
     {
       "path": "internal/talk/invite.go",
@@ -1434,12 +1434,12 @@
     {
       "path": "internal/talk/remote.go",
       "size": 17776,
-      "sha256": "c873fe5cd161c7be235a50f79ff007ca02f8ed0e27a3b6c050c56d57a8db4196"
+      "sha256": "f46466f7d5c17cdf17b9ca507ddafc176bf0d312b67baa79a7d10f4ecdc9471b"
     },
     {
       "path": "internal/talk/remote_test.go",
       "size": 12877,
-      "sha256": "16b63975e81a360298a9f4e270519589d539cc9a5f3ca82fa3f34aec5a3acda7"
+      "sha256": "fdcbbea3059f1f35e112e3ec9d365132ac9b85311f42ca3f88965dac4894f8d5"
     },
     {
       "path": "internal/talk/renames.go",
@@ -1454,7 +1454,7 @@
     {
       "path": "internal/talk/store.go",
       "size": 24928,
-      "sha256": "964c7982a311734f24a14bc0aa8b04078fc822c3e51e2f4f7fb4ded7c87b6a38"
+      "sha256": "7bdb8052afaf9b8c3eb1335d0cd800bd7455d64de9db42294b9b3e4450784d0f"
     },
     {
       "path": "internal/talk/talk_test.go",
@@ -1474,7 +1474,7 @@
     {
       "path": "internal/talkmcp/tools.go",
       "size": 22975,
-      "sha256": "3ca16f9b781ec2395d4dea9d86b1b750561227c485587d470ea8b5d8e4d0d4c2"
+      "sha256": "ec56322be1660ee08be687fe021f9d3a8a1f90b61beec8d419a9969c1eefc38b"
     },
     {
       "path": "internal/talkmcp/tools_test.go",
@@ -1514,7 +1514,7 @@
     {
       "path": "internal/tui/answer.go",
       "size": 3503,
-      "sha256": "23fce61ee3f5f97c82c0e23642de7127f59eef77778b5c53b802b9475c98abfd"
+      "sha256": "2a327fbd988e856b82aa25cdce67ed11ed79afbf71fb01667fe588ddef4d6a53"
     },
     {
       "path": "internal/tui/answer_test.go",
@@ -1634,7 +1634,7 @@
     {
       "path": "internal/tui/keys_list.go",
       "size": 12229,
-      "sha256": "4b92618e0742ae3884f102e5e12909b601c1cbd9263579a236f3fbab46607c3c"
+      "sha256": "a63932dc054b63edd8da0445f6bfc5230d1c6ec1feb26aab48ffc597b8643461"
     },
     {
       "path": "internal/tui/model.go",
@@ -1654,7 +1654,7 @@
     {
       "path": "internal/tui/restart_test.go",
       "size": 3019,
-      "sha256": "d6d20c0d01beed75ab8fd5d67e46d79219230a072564315732343752670eee79"
+      "sha256": "e77834d691b85979f23f68c023046e9d8d889091d0a1773f51d6aebf2da3a651"
     },
     {
       "path": "internal/tui/restore.go",
@@ -1674,7 +1674,7 @@
     {
       "path": "internal/tui/start.go",
       "size": 14207,
-      "sha256": "e4073304a423aad73074c157a03b7757b22e202f23d7597926dcee9bad41b420"
+      "sha256": "9017d03614c79585b595e0a2ac77f48ef9adf95230f39bd8d5c2be6375195abf"
     },
     {
       "path": "internal/tui/talk.go",
@@ -29711,5 +29711,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "b3ff879752782939e13526f8c1a5dab7f6a4730eafbdd4482dce1d091a957cb2"
+  "merkle_root": "263e49e029712cd9d4e21967748f10881f5361f7da2936f27671fc151826af0b"
 }

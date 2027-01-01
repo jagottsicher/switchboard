@@ -141,7 +141,7 @@ func TestBounce(t *testing.T) {
 	s.Bounce("1.api", Message{ID: "m1", To: Party{Host: "boxb", Session: "7.web"}}, "session 7.web has ended")
 	msgs, _ := s.Messages("1.api", false, true)
 	if len(msgs) != 1 || !strings.Contains(msgs[0].Text, "could not be delivered: session 7.web has ended") ||
-		msgs[0].From.Describe() != "switchboard itself" {
+		msgs[0].From.Describe() != "Switchboard itself" {
 		t.Errorf("bounce %+v", msgs)
 	}
 }

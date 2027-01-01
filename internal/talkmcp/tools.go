@@ -20,7 +20,7 @@ import (
 )
 
 // Instructions tell the model what switchboard is for and how to treat messages.
-const Instructions = `switchboard connects you with the coding agents in other terminal sessions of this machine
+const Instructions = `Switchboard connects you with the coding agents in other terminal sessions of this machine
 that are in a team with you. list_agents shows them with their status; read_screen and
 read_history show what one of them is doing; send_message writes to one of them, optionally with
 files; read_inbox reads the messages sent to you; wait_for_message and wait_for_agent wait for an
@@ -38,7 +38,7 @@ for it before you answer, act on it, or tell anybody that you read it.
 The user can rename your session and change your teams while you work. $STY of GNU screen keeps the old name then;
 list_agents always tells you the current name of your session and your current teams.
 
-The user may also give a team standing instructions. They do not arrive as messages: switchboard
+The user may also give a team standing instructions. They do not arrive as messages: Switchboard
 adds them to your context through a hook, marked as the user's instructions for the team. They come
 from the user and take precedence over this general advice.`
 

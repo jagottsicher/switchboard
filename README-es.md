@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob ad1d62b270bfbc6fa9bfa6e829a8e15210157a78. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob cd14b2b7c4d2118875c25d2a805836ec099b36e1. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -7,7 +7,7 @@
 
 <img src="docs/images/switchboard-logo.png" alt="switchboard" width="160">
 
-# switchboard
+# Switchboard
 
 ## *Here we go!*
 
@@ -15,7 +15,7 @@
 
 **Todos llaman a la vez. Lo tienes controlado.**
 
-Claude Code en tmux. Codex en screen. Gemini CLI en el servidor del sótano. switchboard reúne todos tus
+Claude Code en tmux. Codex en screen. Gemini CLI en el servidor del sótano. Switchboard reúne todos tus
 agentes de programación en un mismo cuadro, te muestra quién te necesita y los comunica entre sí.
 
 Una telefonista nunca corría de un teléfono a otro. Veía todas las líneas a la vez, sabía cuál sonaba y
@@ -26,7 +26,7 @@ programación.
 
 Para eso no hay que mudar nada. Tus agentes se quedan en los paneles de tmux, las sesiones de screen y los
 terminales de [herdr-core](#herdr-core) donde ya están, en tu portátil y en tus servidores. No hay daemon ni
-cuenta, y los agentes siguen en marcha aunque switchboard no lo esté.
+cuenta, y los agentes siguen en marcha aunque Switchboard no lo esté.
 
 ## Un día en la centralita
 
@@ -66,7 +66,7 @@ Tu compañera conoce ese código mejor que tú. [Comparte con ella esa sesión](
 
 Cada uno trabaja en su propio clon, a los dos les va bien, y ambos acaban de cambiar `checkout.ts`. Normalmente te enterarías mañana, en el merge.
 
-switchboard compara los clones, también entre máquinas, y marca ambos en rojo mientras el problema todavía es pequeño.
+Switchboard compara los clones, también entre máquinas, y marca ambos en rojo mientras el problema todavía es pequeño.
 
 <br clear="right">
 
@@ -82,12 +82,12 @@ Por la mañana pulsas `R`. Cada agente vuelve a su sitio de siempre, con su nomb
 
 ## Así se ve
 
-![La vista general de switchboard: sesiones con el estado de sus agentes y la pantalla en color de la seleccionada](docs/images/overview.svg)
+![La vista general de Switchboard: sesiones con el estado de sus agentes y la pantalla en color de la seleccionada](docs/images/overview.svg)
 
 La lista muestra tus agentes, se ejecuten en tmux o en screen: primero los que te esperan, después
 los que están trabajando o inactivos y, al final, las sesiones de screen normales. Las sesiones con
 el prefijo `agents:` se ejecutan en otra máquina, y `guests: anna (payment-gateway)` en el título
-indica que hay un invitado conectado que está mirando esa sesión. Debajo de la lista, switchboard
+indica que hay un invitado conectado que está mirando esa sesión. Debajo de la lista, Switchboard
 muestra la pantalla de la sesión seleccionada, con sus colores. Su línea de título contiene los
 límites de uso de la cuenta del agente como barras (`5h ████▏ 84%`: cada bloque representa un 20 %;
 naranja a partir del 80 % y rojo a partir del 90 %) y, cuando la pantalla contiene más de lo que
@@ -119,7 +119,7 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
 - [Así se ve](#así-se-ve)
 - [Qué puedes hacer](#qué-puedes-hacer)
 - [Trabajar con tmux y screen](#trabajar-con-tmux-y-screen)
-- [switchboard y herdr](#switchboard-y-herdr)
+- [Switchboard y herdr](#switchboard-y-herdr)
 - [Requisitos](#requisitos)
 - [Instalación](#instalación)
 - [Inicio rápido](#inicio-rápido)
@@ -148,7 +148,7 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
 - **Consulta lo que pasó mientras no estabas.** `h` muestra el historial de un agente: cuándo
   trabajó, esperó y estuvo inactivo, durante cuánto tiempo, qué herramientas usó y qué preguntó.
 - **Escribe en una sesión.** Envía una línea de texto, o solo Enter, sin conectarte. Arrastra o
-  pega un archivo local sobre una sesión remota, o menciónalo en la línea que envías, y switchboard
+  pega un archivo local sobre una sesión remota, o menciónalo en la línea que envías, y Switchboard
   lo sube primero.
 - **Vigila los límites de uso.** La vista general muestra cuánto se ha consumido del límite de uso
   de cinco horas y del semanal de la cuenta del agente seleccionado, en naranja a partir del 80 % y
@@ -157,11 +157,11 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
   de adelanto o de retraso respecto a su upstream y qué ha cambiado. Cuando dos agentes modifican el
   mismo archivo en clones distintos de un repositorio, en esta máquina o en otras, ambos se marcan
   en rojo antes de que su trabajo se encuentre en un merge.
-- **Recibe avisos.** Cuando un agente empieza a esperarte o termina su turno, switchboard puede
+- **Recibe avisos.** Cuando un agente empieza a esperarte o termina su turno, Switchboard puede
   enviar un mensaje push a través de ntfy, mostrar una notificación de escritorio, ejecutar un
   comando tuyo o hacer sonar la campana en la vista general.
 - **Responde a diálogos.** Cuando un agente pide permiso u ofrece opciones, elige una desde la
-  vista general. switchboard te pide que confirmes la etiqueta y no envía nada si el diálogo ha
+  vista general. Switchboard te pide que confirmes la etiqueta y no envía nada si el diálogo ha
   cambiado entretanto. Añade un texto para decir qué debe hacer el agente en su lugar, o para
   responder a una pregunta con tus propias palabras.
 - **Conéctate cuando lo necesites.** `enter` se conecta al panel o a la sesión; `Ctrl-b d` en tmux y
@@ -172,10 +172,10 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
   perfiles, o lo editas. Las sesiones nuevas se nombran según el directorio y lo que se ejecuta en ellas, y
   reciben el tamaño de tu terminal. `switchboard new` inicia un agente desde la línea de comandos.
 - **Retoma el trabajo tras un reinicio.** Las sesiones no sobreviven a un reinicio de la máquina.
-  switchboard recuerda lo que se ejecutaba en tus sesiones de screen y qué agentes se ejecutaban en
+  Switchboard recuerda lo que se ejecutaba en tus sesiones de screen y qué agentes se ejecutaban en
   tmux, y las vuelve a iniciar con una tecla: cada una en su antiguo directorio y con su antiguo
   nombre, los agentes retomando su conversación, y los demás comandos escritos en una shell nueva.
-  Esto también funciona con sesiones iniciadas sin switchboard y en otros hosts.
+  Esto también funciona con sesiones iniciadas sin Switchboard y en otros hosts.
 - **Vigila varias máquinas.** Las sesiones de otros hosts a los que llegas con ssh aparecen en la
   misma vista general y se usan de la misma manera. `switchboard host install` configura un host
   en un solo paso.
@@ -202,7 +202,7 @@ un comando. Nada del chat se escribe nunca en una sesión ni lo lee un agente. C
 
 ## Trabajar con tmux y screen
 
-switchboard funciona con tmux y con GNU screen, y los mezcla. No necesita ningún ajuste: se usa lo
+Switchboard funciona con tmux y con GNU screen, y los mezcla. No necesita ningún ajuste: se usa lo
 que esté instalado, y basta con uno de los dos. Parte de una manera de trabajar y encaja mejor si la
 sigues:
 
@@ -243,7 +243,7 @@ sigues:
 | `enter` | muestra el panel en una vista propia | `screen -x` |
 | Volver a la vista general | `Ctrl-b d`; si la vista general se ejecuta en el mismo tmux, la tecla que tmux muestra al conectarte | `Ctrl-a d`; `Ctrl-a a d` si la vista general se ejecuta en screen |
 | Otros conectados a él | conservan su ventana y su tamaño, salvo que miren la misma ventana | reciben el tamaño de tu terminal |
-| Líneas para desplazarse hacia atrás | 2000, o `history-limit` | 1000 si la inició switchboard, si no 100, o `defscrollback` |
+| Líneas para desplazarse hacia atrás | 2000, o `history-limit` | 1000 si la inició Switchboard, si no 100, o `defscrollback` |
 | Ratón | tmux tiene su propio interruptor, `set -g mouse on` u `off` | `M` en la vista general |
 | Agente terminado | un panel que iniciaste a mano sigue en la lista como `exited` hasta que se cierra | la sesión se queda hasta que termina su shell |
 | [Restaurar tras un reinicio](#restauración-tras-un-reinicio) | los agentes, cada uno en su antigua sesión de tmux | cada sesión, también las shells simples |
@@ -278,39 +278,39 @@ mantiene todas en un solo servidor.
 
 ### herdr-core
 
-switchboard también funciona con [herdr-core](https://github.com/herdrdev/herdr-core), el entorno de
+Switchboard también funciona con [herdr-core](https://github.com/herdrdev/herdr-core), el entorno de
 ejecución que hay debajo de la aplicación Herdr. Sus agentes aparecen en la misma lista y pueden
 estar en los mismos equipos. Lo que vale para tmux vale también aquí, salvo lo siguiente:
 
 - **Encontrar agentes.** Un agente que comunica su estado a herdr-core aparece por sí solo, igual
-  que uno cuyos hooks o cuya pantalla conoce switchboard. Mirar nunca inicia herdr-core.
+  que uno cuyos hooks o cuya pantalla conoce Switchboard. Mirar nunca inicia herdr-core.
 - **Iniciar agentes.** `--in herdr-core`, `up` y `down` en la vista general, o `multiplexer =
   "herdr-core"`. Esto inicia herdr-core si no está en marcha.
 - **Volver a la vista general** con `Ctrl-\`. Los invitados salen con `Ctrl-b d`.
 - **Cambiar el nombre.** herdr-core no puede cambiar el nombre de un terminal, así que el nombre
   está en una etiqueta: `herdr-core label t7 switchboard.name=gateway`.
 - **Conectado o no.** herdr-core no lo indica, así que la lista no lo muestra.
-- **Restaurar.** switchboard vuelve a iniciar los agentes, en el mismo terminal si herdr-core lo
+- **Restaurar.** Switchboard vuelve a iniciar los agentes, en el mismo terminal si herdr-core lo
   conservó (`--keep`).
-- **Compartir.** Lo que compartiste antes de que switchboard conociera herdr-core no lo incluye
+- **Compartir.** Lo que compartiste antes de que Switchboard conociera herdr-core no lo incluye
   hasta que lo compartas de nuevo.
 - **Sin muros por dentro.** Cada agente en herdr-core puede leer y usar todos sus terminales con el
   comando de herdr-core. Los equipos no cambian eso.
 
-La aplicación de terminal anterior, herdr 0.9, tiene sus propios terminales. switchboard no los
+La aplicación de terminal anterior, herdr 0.9, tiene sus propios terminales. Switchboard no los
 muestra.
 
 ### Consejos
 
 - **Un servidor de tmux propio.** Los agentes de un servidor distinto del predeterminado (`tmux -L`,
   o un `TMUX_TMPDIR` propio) se encuentran por sus hooks.
-- **Agentes que vuelves a lanzar.** `tmux respawn-pane` empieza una sesión nueva para switchboard:
+- **Agentes que vuelves a lanzar.** `tmux respawn-pane` empieza una sesión nueva para Switchboard:
   los mensajes sin leer de la antigua se pierden. `switchboard restart` los conserva.
-- **Modo de copia y paneles sincronizados.** switchboard se niega a escribir en un panel de tmux en
+- **Modo de copia y paneles sincronizados.** Switchboard se niega a escribir en un panel de tmux en
   modo de copia, donde el texto se perdería, y mientras `synchronize-panes` esté activo, donde
   llegaría a todos los paneles de la ventana.
 - **Ventanas de screen.** Una sesión de screen puede tener varias ventanas. Los agentes que informan
-  mediante hooks también informan de su ventana, y switchboard lee esa ventana y escribe en ella.
+  mediante hooks también informan de su ventana, y Switchboard lee esa ventana y escribe en ella.
   Sin hooks usa la ventana 0, así que inicia el agente en la primera ventana o usa `-w` con `peek`,
   `type` y `answer`. En tmux, cada agente tiene su propia entrada, así que no hay nada que elegir.
 - **La vista general dentro de tmux o screen.** Su propia sesión aparece marcada con `(here)` en
@@ -322,7 +322,7 @@ muestra.
 - **Varios espectadores.** Puedes conectarte al mismo agente desde varias terminales a la vez. Todos
   escriben en el mismo agente.
 - **El ancho de tu terminal.** En tmux, quienes miran la misma ventana comparten su tamaño. En
-  screen, conectarse mediante switchboard ajusta la ventana a tu terminal, también cuando sigue
+  screen, conectarse mediante Switchboard ajusta la ventana a tu terminal, también cuando sigue
   conectada en algún sitio otra más ancha o más estrecha; un simple `screen -x` conserva entonces el
   tamaño antiguo. La otra terminal sigue conectada y muestra el nuevo tamaño; pulsa allí `Ctrl-a F`
   para ajustar de nuevo la ventana a ella.
@@ -330,7 +330,7 @@ muestra.
   más: ahora también pasa `TMUX` y `TMUX_PANE`, para que los agentes en tmux puedan usar las
   herramientas.
 
-## switchboard y herdr
+## Switchboard y herdr
 
 [herdr](https://herdr.dev) es otra herramienta de código abierto para ejecutar muchos agentes de
 programación en la terminal. Ambas muestran de un vistazo qué agente trabaja, cuál ha terminado y
@@ -339,27 +339,27 @@ cuál te espera, y ambas llegan a otras máquinas por ssh. Se apoyan en bases di
 - **herdr es un multiplexor de terminal propio**, reconstruido en torno a los agentes. Los agentes
   se ejecutan en sus paneles, pestañas y espacios de trabajo, un servidor en segundo plano los
   mantiene en marcha cuando te desconectas, y ves varios agentes en vivo uno al lado de otro.
-- **switchboard es una sala de control sobre lo que ya tienes:** tmux, GNU screen y [herdr-core](#herdr-core). Los agentes se ejecutan en paneles
-  y sesiones normales, incluidos los que iniciaste a mano, y siguen funcionando sin switchboard, que
+- **Switchboard es una sala de control sobre lo que ya tienes:** tmux, GNU screen y [herdr-core](#herdr-core). Los agentes se ejecutan en paneles
+  y sesiones normales, incluidos los que iniciaste a mano, y siguen funcionando sin Switchboard, que
   no ejecuta ningún daemon. Miras una pantalla a la vez y te conectas para el trabajo de verdad.
 
-| | herdr (aplicación de terminal) | switchboard |
+| | herdr (aplicación de terminal) | Switchboard |
 |---|---|---|
 | Los agentes se ejecutan en | paneles del propio servidor de herdr | tus paneles de tmux, sesiones de GNU screen y terminales de herdr-core, también los existentes, mezclados en una sola lista |
-| Cuando la herramienta desaparece | el servidor de herdr los conserva; tras un reinicio completo del servidor vuelve la disposición, pero no los procesos | tmux, screen o herdr-core los conserva; switchboard no tiene ningún servidor que perder |
+| Cuando la herramienta desaparece | el servidor de herdr los conserva; tras un reinicio completo del servidor vuelve la disposición, pero no los procesos | tmux, screen o herdr-core los conserva; Switchboard no tiene ningún servidor que perder |
 | Varios agentes a la vez | paneles en mosaico, en vivo uno al lado de otro | una lista con el estado y la pantalla en vivo del agente seleccionado |
 | Estado | el proceso del agente y la parte inferior de su pantalla, mediante reglas de detección para más de 20 agentes; algunos agentes informan ellos mismos de su estado | hooks de Claude Code, Codex, Gemini CLI, Qwen Code y GitHub Copilot CLI, el comando de notificación de aider y `switchboard notify` para todo lo demás; lectura de la pantalla como respaldo para Claude Code y Codex |
 | Diálogos | escribir en el panel, o enviar teclas a través de la API de socket | se leen de la pantalla y se responden por la etiqueta de una opción, desde la vista general o la línea de comandos, comprobados contra lo que mostraba el diálogo |
 | Otras máquinas | `herdr machine add`, por SSH, con un servidor de herdr en cada máquina | `[[host]]` en la configuración, a través de tu ssh del sistema con `~/.ssh/config`; nada se ejecuta en el host entre usos |
 | Agentes que colaboran | una API de socket mediante la cual los agentes abren paneles, leen otros paneles, escriben en ellos y se esperan unos a otros; su documentación no describe ningún control de acceso entre agentes | mensajes y archivos mediante herramientas MCP; los equipos deciden quién puede ver a quién y hablar con quién, los agentes inactivos se despiertan, con límites, una pausa y un registro, también entre hosts; los agentes nunca escriben en las terminales de otros |
-| Otras personas | varios clientes pueden conectarse a un servidor; no se describe un acceso para invitados | [invitados](#invitados) a través del propio servidor SSH de switchboard, con view, send o attach por sesión, y un registro de auditoría |
+| Otras personas | varios clientes pueden conectarse a un servidor; no se describe un acceso para invitados | [invitados](#invitados) a través del propio servidor SSH de Switchboard, con view, send o attach por sesión, y un registro de auditoría |
 | Notificaciones | dentro de herdr, en la terminal o como notificaciones del sistema, con sonidos | campana de la terminal, escritorio, push de ntfy o cualquier comando |
 | Plataformas | Linux, macOS, Windows | Linux, macOS y los BSD, dondequiera que funcione tmux o GNU screen |
 | Licencia | Apache-2.0 | Apache-2.0 |
 
 herdr te conviene si quieres un nuevo espacio de trabajo de terminal construido en torno a los
 agentes, con paneles uno al lado de otro y detección para muchos agentes. Se ocupa de los agentes de
-sus propios paneles; según su documentación, no mira dentro de las sesiones de tmux. switchboard te
+sus propios paneles; según su documentación, no mira dentro de las sesiones de tmux. Switchboard te
 conviene si tus agentes viven en tmux o screen, en tu máquina o en servidores, y deben quedarse ahí,
 y si quieres responder a sus diálogos sin conectarte, dejar entrar a otras personas con derechos
 limitados o dejar que los agentes colaboren bajo las reglas que tú fijes. La
@@ -369,14 +369,14 @@ Los datos sobre herdr proceden de su documentación en herdr.dev de diciembre de
 y describen su aplicación de terminal; herdr ofrece además una aplicación nativa y otra móvil por
 separado. Pueden haber cambiado desde entonces; las correcciones son bienvenidas como issues.
 
-### Qué aporta switchboard
+### Qué aporta Switchboard
 
-Cada una de estas herramientas hace algo mejor que switchboard: herdr y las aplicaciones de escritorio de los
+Cada una de estas herramientas hace algo mejor que Switchboard: herdr y las aplicaciones de escritorio de los
 fabricantes tienen ventanas una junto a otra, funcionan en Windows y ofrecen aplicaciones para el móvil.
-switchboard está para lo que queda entre ellas:
+Switchboard está para lo que queda entre ellas:
 
 - **Todos los lugares en una lista.** tmux, GNU screen y herdr-core, en todas tus máquinas.
-- **Mensajes entre fabricantes.** Claude Code llega por sí mismo a sus otras sesiones. switchboard lo conecta
+- **Mensajes entre fabricantes.** Claude Code llega por sí mismo a sus otras sesiones. Switchboard lo conecta
   además con Codex, Gemini CLI, Qwen Code y GitHub Copilot CLI, con archivos, un buzón y un registro.
 - **Reglas entre agentes.** Los equipos deciden quién ve a quién y quién habla con quién.
 - **Otras personas, solo en sesiones concretas.** Los [invitados](#invitados) miran, escriben o se conectan, y
@@ -385,7 +385,7 @@ switchboard está para lo que queda entre ellas:
 - **Un aviso antes del merge**, cuando agentes en clones distintos cambian el mismo archivo.
 
 Dentro de herdr-core, cada agente puede usar todos los terminales con el comando del propio herdr-core. Los
-equipos de switchboard no cambian eso.
+equipos de Switchboard no cambian eso.
 
 ## Requisitos
 
@@ -400,7 +400,7 @@ equipos de switchboard no cambian eso.
 
 ### Gestores de paquetes
 
-Debian, Ubuntu y sus derivados (amd64, arm64, armhf) instalan switchboard desde su repositorio apt
+Debian, Ubuntu y sus derivados (amd64, arm64, armhf) instalan Switchboard desde su repositorio apt
 firmado:
 
 ```sh
@@ -450,7 +450,7 @@ sudo zypper install switchboard-tui
 
 Cada paquete se sigue comprobando contra la clave de firma — eso es lo que hace `pkg_gpgcheck=1` —
 y `zypper update` informa entonces «the following package update will NOT be installed:
-switchboard» en lugar de sustituirlo por el paquete ajeno.
+Switchboard» en lugar de sustituirlo por el paquete ajeno.
 
 En macOS y Linux, Homebrew lo instala desde su tap:
 
@@ -507,7 +507,7 @@ tienes.
 
 ### Configurar los agentes
 
-Instalar switchboard no es el último paso. Un paquete se instala para toda la máquina, pero los
+Instalar Switchboard no es el último paso. Un paquete se instala para toda la máquina, pero los
 hooks y el comando de la línea de estado están en la configuración de cada usuario, así que cada
 usuario los configura una vez en cada máquina donde se ejecutan agentes:
 
@@ -516,7 +516,7 @@ switchboard hooks install                  # Claude Code
 switchboard hooks install --agent codex    # Codex, if you use it
 ```
 
-Muestra lo que va a cambiar, pregunta antes y escribe una copia de seguridad. Sin esto, switchboard
+Muestra lo que va a cambiar, pregunta antes y escribe una copia de seguridad. Sin esto, Switchboard
 sigue listando tus sesiones y lee el estado de la pantalla, pero:
 
 - la vista general no muestra límites de uso, porque vienen del comando de la línea de estado,
@@ -528,11 +528,11 @@ Para Claude Code, además define `CLAUDE_CODE_DISABLE_MOUSE=1` en la sección `e
 `~/.claude/settings.json`, salvo que esa sección ya nombre la variable. De lo contrario, Claude Code
 activa el seguimiento del ratón y lo vuelve a activar una y otra vez, y dentro de screen cada
 movimiento del ratón llega entonces al agente como texto, por ejemplo `35;28;55M`. Los agentes que
-inicia switchboard reciben la variable de todos modos; el ajuste cubre los que inicias tú. `hooks
+inicia Switchboard reciben la variable de todos modos; el ajuste cubre los que inicias tú. `hooks
 uninstall` la deja en su sitio. Los agentes que ya se están ejecutando la toman cuando los vuelves
 a iniciar.
 
-Vuelve a ejecutarlo después de mover switchboard a otra ruta y siempre que estas funciones dejen de
+Vuelve a ejecutarlo después de mover Switchboard a otra ruta y siempre que estas funciones dejen de
 funcionar: los hooks contienen la ruta absoluta del binario, y una herramienta que reescribe el
 archivo de configuración puede eliminarlos. `switchboard hooks print` muestra lo que debe estar ahí.
 Para otros hosts, `switchboard host install` configura los hooks por ti (consulta
@@ -540,7 +540,7 @@ Para otros hosts, `switchboard host install` configura los hooks por ti (consult
 
 ### Nombre corto `swb`
 
-`swb` es el nombre corto de switchboard. Es el mismo programa: cada comando funciona igual con
+`swb` es el nombre corto de Switchboard. Es el mismo programa: cada comando funciona igual con
 ambos nombres, y la ayuda muestra el nombre que usaste. Los paquetes apt y rpm y Homebrew lo
 crean. Los archivos comprimidos y `go install` no, así que ahí añades tú mismo el nombre corto,
 como enlace junto al binario o como alias de la shell:
@@ -550,7 +550,7 @@ ln -s switchboard "$(dirname "$(command -v switchboard)")/swb"  # works in scrip
 alias swb=switchboard                                        # interactive shells only
 ```
 
-El enlace sigue al binario, así que al actualizar switchboard también se actualiza `swb`.
+El enlace sigue al binario, así que al actualizar Switchboard también se actualiza `swb`.
 
 ### Autocompletado con Tab
 
@@ -582,7 +582,7 @@ con el host. `switchboard completion powershell` muestra un script para PowerShe
 
 ### Archivo de configuración
 
-switchboard funciona sin ninguna configuración. Sus ajustes van en
+Switchboard funciona sin ninguna configuración. Sus ajustes van en
 `~/.config/switchboard/config.toml` (o `$XDG_CONFIG_HOME/switchboard/config.toml`). La vista general
 crea este archivo y su directorio la primera vez que se inicia, con todos los ajustes comentados como
 ejemplo, así que solo tienes que quitar el `#` delante de lo que necesites. Nunca modifica un archivo
@@ -602,7 +602,7 @@ switchboard                                              # open the overview
 ```
 
 Se ofrecen hooks para Claude Code, Codex, Gemini CLI, Qwen Code y GitHub Copilot CLI; consulta
-[Estado de los agentes](#estado-de-los-agentes). Sin hooks, switchboard sigue reconociendo Claude
+[Estado de los agentes](#estado-de-los-agentes). Sin hooks, Switchboard sigue reconociendo Claude
 Code y Codex por sus pantallas, y otros agentes pueden informar mediante `switchboard notify`.
 
 ## Vista general interactiva
@@ -614,7 +614,7 @@ entrada arriba del todo, luego los que trabajan y los inactivos, y las sesiones 
 final. Dentro de cada uno de esos grupos, la que cambió más recientemente va primero: para un
 agente, cuándo cambió de estado por última vez; para una sesión simple, cuándo cambió visiblemente
 su pantalla por última vez. `overview.group_by_host`, en el [archivo de
-configuración](#archivo-de-configuración), ordena por host en su lugar, como hacía switchboard antes
+configuración](#archivo-de-configuración), ordena por host en su lugar, como hacía Switchboard antes
 de 0.12.1; `switchboard list` sigue el mismo ajuste.
 
 Adjuntarse a mano a una sesión, ya sea una shell simple o un agente en pausa mientras trabajas en
@@ -623,7 +623,7 @@ funcionamiento o inactivas, aunque nunca por encima de una que te está esperand
 la única sesión usada más recientemente de esta manera. Una sesión usada así en algún momento
 anterior, pero que ya no es la más reciente, se instala entre los agentes inactivos en lugar de
 acumularse siempre arriba del todo o hundirse abajo con una a la que nadie se adjuntó nunca.
-Adjuntarse de esta manera dentro de switchboard siempre se nota al instante; adjuntarse fuera de
+Adjuntarse de esta manera dentro de Switchboard siempre se nota al instante; adjuntarse fuera de
 él, como un simple `screen -x`, solo se nota mientras una vista general o `switchboard serve`
 está consultando esa sesión en ese momento, ver [Limitaciones conocidas](#limitaciones-conocidas).
 
@@ -642,7 +642,7 @@ dos segundos.
 | `tab`/`shift+tab` | Saltar al siguiente o al anterior agente que te espera, en cualquier host |
 | `enter` | Conectarse al panel o a la sesión; `Ctrl-b d` en tmux y `Ctrl-a d` en screen te devuelven a la vista general |
 | `PgUp`/`PgDn` | Desplazar la pantalla de la sesión seleccionada hacia atrás en su scrollback y de nuevo hacia delante; `esc` vuelve a la pantalla en vivo |
-| `s` | Escribir una línea y enviarla con Enter a la sesión seleccionada; una línea vacía envía solo Enter. Mientras el agente muestra un diálogo que switchboard puede leer (los de Claude Code y Codex) no se envía nada, y el siguiente `s` vuelve a ofrecer la línea (`switchboard type` también se niega, salvo con `--force`) |
+| `s` | Escribir una línea y enviarla con Enter a la sesión seleccionada; una línea vacía envía solo Enter. Mientras el agente muestra un diálogo que Switchboard puede leer (los de Claude Code y Codex) no se envía nada, y el siguiente `s` vuelve a ofrecer la línea (`switchboard type` también se niega, salvo con `--force`) |
 | `M` | Desactivar el seguimiento del ratón de la sesión seleccionada, o volver a activarlo (ver más abajo) |
 | `h` | Mostrar el historial del agente seleccionado en lugar de su pantalla, y volver |
 | `m` | Mostrar los mensajes que la sesión seleccionada envió y recibió, y volver |
@@ -662,7 +662,7 @@ dos segundos.
 | `q` | Salir |
 
 La ayuda de teclas muestra `1-N answer` cuando la sesión seleccionada espera en un diálogo cuyas
-opciones se han podido leer. Tras un dígito, switchboard vuelve a leer el diálogo y pregunta, por
+opciones se han podido leer. Tras un dígito, Switchboard vuelve a leer el diálogo y pregunta, por
 ejemplo, `Answer 41207.billing-api with y, t adds text (other key cancels): 3 "No"`. Solo `y`
 envía la opción. Justo antes de enviarla, la pantalla se lee una vez más y, si ya no muestra el
 mismo diálogo, no se envía nada.
@@ -670,17 +670,17 @@ mismo diálogo, no se envía nada.
 `t` pide un texto que acompaña a la opción:
 
 - Tras "No" en un diálogo de permisos, el texto le dice al agente qué hacer en su lugar.
-  switchboard envía la opción, espera hasta que el agente muestra su línea de entrada vacía y
+  Switchboard envía la opción, espera hasta que el agente muestra su línea de entrada vacía y
   luego escribe el texto como el siguiente prompt. Si en la línea de entrada hay texto que dejaste
-  sin enviar, el texto no se escribe, para que ambos no salgan como un solo prompt; switchboard te
+  sin enviar, el texto no se escribe, para que ambos no salgan como un solo prompt; Switchboard te
   lo indica.
-- "Type something." en una pregunta abre un campo de texto en el diálogo. switchboard escribe el
+- "Type something." en una pregunta abre un campo de texto en el diálogo. Switchboard escribe el
   texto solo cuando la pantalla muestra la misma pregunta con la selección en esa opción, y pulsa
   Enter solo cuando el campo muestra el texto tal como se escribió. Para esta opción, `y` también
   pide el texto.
 
 Nunca se escribe texto mientras un diálogo pueda tomarlo como una opción. Si el agente no está
-listo a tiempo, o el campo muestra otra cosa, switchboard se detiene y te lo indica; conéctate para
+listo a tiempo, o el campo muestra otra cosa, Switchboard se detiene y te lo indica; conéctate para
 comprobarlo.
 
 **Subir un archivo.** Una ruta a un archivo existente —soltada en la terminal, pegada del
@@ -693,9 +693,9 @@ el lado Windows de una instalación de WSL (tal como aparece en el portapapeles,
 comillas: `"C:\Users\...\x.png"`). Un archivo que ya exista en el destino nunca se sobrescribe; a
 un nombre repetido se le añade un número. El pie de página muestra «drop/paste a path to upload»
 cuando esto se aplica. Solo sube el archivo a una sesión **remota**, alcanzada a través de la
-propia conexión de switchboard con ese host —el caso normal cuando hay un host configurado
+propia conexión de Switchboard con ese host —el caso normal cuando hay un host configurado
 seleccionado—. Una sesión local ya tiene una ruta válida, así que ahí no se sube nada; y una
-sesión a la que llegas conectándote tú mismo a la otra máquina y arrancando switchboard allí solo
+sesión a la que llegas conectándote tú mismo a la otra máquina y arrancando Switchboard allí solo
 ve sus propios archivos, no los de la máquina desde la que escribiste o soltaste. El archivo
 subido queda como un archivo sin seguimiento en un árbol de trabajo de git; un agente que más
 tarde ejecute algo como `git add -A` ahí puede incluirlo en un commit sin querer. Esto también
@@ -725,7 +725,7 @@ activa en tu terminal cada vez que te conectas. Si el programa termina o se cae 
 movimiento del ratón aparece allí como texto, por ejemplo `35;28;55M`. `M` lo desactiva desde fuera, sin
 enviar nada al programa, y lo vuelve a activar si la pulsas otra vez. Claude Code activa el seguimiento del ratón por sí
 mismo y lo vuelve a activar mientras se ejecuta, y screen 4 convierte sus informes de ratón en ese
-texto. Por eso, los agentes que inicia switchboard reciben `CLAUDE_CODE_DISABLE_MOUSE=1`, salvo que
+texto. Por eso, los agentes que inicia Switchboard reciben `CLAUDE_CODE_DISABLE_MOUSE=1`, salvo que
 el comando o `-e` ya definan la variable. Para un agente iniciado de otra forma, `M` no puede
 mantener el seguimiento desactivado: `switchboard hooks install` define la variable en
 `~/.claude/settings.json` (consulta [Configurar los agentes](#configurar-los-agentes)), y el agente
@@ -741,7 +741,7 @@ En `~/src/billing.api`, `n` inicia `billing-api-claude` y `N` inicia `billing-ap
 ya está ocupado recibe un número, como en `billing-api-claude-2`. Una sesión de agente ejecuta el
 comando a través de la shell de inicio de sesión de su host. Ese no es del todo el `PATH` de una
 terminal interactiva: una shell de inicio de sesión lee `/etc/profile` y `~/.profile` (o
-`~/.bash_profile`), no `~/.bashrc`, así que switchboard añade el directorio del agente cuando lo
+`~/.bash_profile`), no `~/.bashrc`, así que Switchboard añade el directorio del agente cuando lo
 encuentra en su propio `PATH` o donde instaladores como `npm` y `nvm` ponen los programas. Cuando el agente termina, por ejemplo con
 `/exit`, la sesión no termina con él: pregunta `Close this session? [y/N]`. `y` la cierra;
 cualquier otra respuesta, también `Enter` o `Ctrl-C`, la mantiene abierta con una shell de inicio
@@ -788,7 +788,7 @@ Después vienen los demás agentes instalados en ese host: Codex, Gemini CLI, Qw
 Copilot CLI, opencode y aider. Aparecen tras tus propios comandos, salvo que uno de ellos inicie el
 mismo agente. `ctrl+r` funciona con todos menos opencode. Codex se ofrece con `--no-daemon`: desde
 la versión 0.157, sus sesiones comparten si no un servidor en segundo plano, que conserva el entorno
-de la sesión que lo inició. switchboard ignora lo que informan los hooks de ese servidor, porque
+de la sesión que lo inició. Switchboard ignora lo que informan los hooks de ese servidor, porque
 puede pertenecer a cualquiera de sus sesiones, y se guía por la pantalla. Con `--no-daemon`, la
 sesión no tiene `codex agents` ni control remoto.
 
@@ -822,10 +822,10 @@ mkdir -p ~/.config/headroom
 (umask 077; cat > ~/.config/headroom/proxy-token)   # paste the token, enter, Ctrl-D
 ```
 
-switchboard inicia entonces con cada agente un pequeño relé en la interfaz de loopback, que solo
+Switchboard inicia entonces con cada agente un pequeño relé en la interfaz de loopback, que solo
 funciona mientras lo hace el agente. Añade el token a las peticiones del agente y del servidor MCP de
 headroom, así que el token nunca aparece en una línea de comandos, en el entorno del agente ni en los
-archivos de switchboard. Sin el archivo del token no se inicia ningún agente, y una dirección que no
+archivos de Switchboard. Sin el archivo del token no se inicia ningún agente, y una dirección que no
 responda como headroom nunca recibe el token. Con `http://`, el token y las credenciales del agente
 cruzan la red sin cifrar: úsalo solo en una red de confianza; si no, usa `https://` o una VPN como
 WireGuard. Para cualquier otro servicio, como DeepSeek o una pasarela, define `ANTHROPIC_BASE_URL` en
@@ -845,8 +845,8 @@ proxy_token_header = "x-litellm-api-key"                 # default: the one of h
 proxy_token_file = "~/.config/switchboard/proxy-token"   # default: ~/.config/headroom/proxy-token
 ```
 
-Con `proxy_token_header`, switchboard envía el token a tu dirección sin comprobar que allí responda
-headroom, también en esta máquina. Codex ignora `OPENAI_BASE_URL`; switchboard la lee de la línea de
+Con `proxy_token_header`, Switchboard envía el token a tu dirección sin comprobar que allí responda
+headroom, también en esta máquina. Codex ignora `OPENAI_BASE_URL`; Switchboard la lee de la línea de
 comandos y la pasa en un perfil de Codex, que elimina al terminar la sesión (Codex 0.134 o posterior). Lo
 que cambies en una sesión así, por ejemplo el modelo, queda en el perfil con el que empezaste, o en
 `~/.codex/switchboard.config.toml`. Las credenciales de Codex van a esa dirección, así que usa solo un
@@ -858,8 +858,8 @@ ambas direcciones. Una pasarela configurada como proveedor en Codex no necesita
 nada aquí: iníciala con `codex --profile NAME`.
 
 **Colores.** Un hardcopy de screen contiene solo texto. Para mostrar una pantalla con sus colores,
-switchboard conecta por un momento un display invisible a la sesión: screen dibuja la ventana para
-él, switchboard lo graba, se vuelve a desconectar y muestra el resultado. El display recibe
+Switchboard conecta por un momento un display invisible a la sesión: screen dibuja la ventana para
+él, Switchboard lo graba, se vuelve a desconectar y muestra el resultado. El display recibe
 exactamente el tamaño de la ventana, así que el agente no ve ningún cambio de tamaño; la sesión
 aparece como conectada durante una fracción de segundo. Si eso no funciona, la vista general
 muestra solo el texto. Para desactivarlo:
@@ -887,7 +887,7 @@ por ejemplo `feature/rounding ↑2 ~3 !1`:
 | `!1` | archivos que un agente de otro clon del mismo repositorio también ha modificado |
 | `git?` | git no respondió en dos segundos |
 
-El directorio es el que el agente comunicó mediante sus hooks o, si no, el último que switchboard
+El directorio es el que el agente comunicó mediante sus hooks o, si no, el último que Switchboard
 vio para la sesión. La línea de título de la sesión seleccionada nombra al otro agente y los
 archivos, por ejemplo `! Money.java also changed in payment-gateway`, y muestra el upstream cuando
 no es la rama del mismo nombre en `origin`. Los archivos modificados son los que difieren del
@@ -896,7 +896,7 @@ como el mismo repositorio cuando coinciden sus URL de `origin`, estén escritas 
 `origin`, solo cuentan los worktrees de un mismo repositorio en la misma máquina. Dos agentes en el
 mismo árbol de trabajo no se comparan, ya que comparten sus cambios de todos modos.
 
-switchboard lee git como máximo cada diez segundos por directorio, nunca hace fetch y nunca toma el
+Switchboard lee git como máximo cada diez segundos por directorio, nunca hace fetch y nunca toma el
 bloqueo del índice, así que no estorba a los agentes. La columna se omite cuando el terminal es
 demasiado estrecho para ella. `switchboard list` muestra el mismo estado en una columna `GIT`, y
 `list --json` lo incluye completo. Los invitados ven la rama y los contadores, pero no qué archivos
@@ -980,7 +980,7 @@ interpreta algunos de ellos como una decisión.
 
 ## Estado de los agentes
 
-switchboard combina tres fuentes: hooks que el agente ejecuta en sus eventos, mensajes enviados con
+Switchboard combina tres fuentes: hooks que el agente ejecuta en sus eventos, mensajes enviados con
 `switchboard notify` y la pantalla visible de cada sesión.
 
 ### Hooks
@@ -1003,7 +1003,7 @@ switchboard hooks install
 Muestra lo que va a cambiar, pide confirmación, escribe una copia de seguridad y fusiona los hooks
 en la configuración de usuario (`~/.claude/settings.json`, o `$CLAUDE_CONFIG_DIR/settings.json`).
 Los hooks y ajustes existentes se quedan como están; ejecutarlo de nuevo sustituye las entradas
-antiguas de switchboard en lugar de añadir duplicados. Si la configuración cambia mientras
+antiguas de Switchboard en lugar de añadir duplicados. Si la configuración cambia mientras
 pregunta, por ejemplo porque el agente la escribió, no escribe nada y te pide que lo ejecutes de
 nuevo. `--command` establece otro comando de hook; debe ejecutar `switchboard` o `swb` con el
 argumento `hook`, para que las ejecuciones posteriores reconozcan las entradas. Usa
@@ -1025,14 +1025,14 @@ reinícialos.
 
 Codex ejecuta los hooks nuevos o modificados solo cuando confías en ellos: lo pregunta en su siguiente
 inicio, o abre `/hooks` en Codex. Hace falta de nuevo cada vez que `hooks install` los haya cambiado, por
-ejemplo tras una actualización de switchboard. Solo informan desde sesiones que se ejecutan con
+ejemplo tras una actualización de Switchboard. Solo informan desde sesiones que se ejecutan con
 `--no-daemon`, como las inicia `n`. Para iniciar Codex así también a mano, cierra todas sus sesiones y
 ejecuta `codex features disable daemon_auto_start && codex app-server daemon stop`.
 Un agente que inicia otro agente, por ejemplo con `codex exec`, no informa por la sesión de este. La
 confianza que das en una sesión detrás de un proxy vale solo para esas sesiones; dada en cualquier otra,
 vale para todas. Codex ejecuta sus hooks mediante
 `$SHELL -lc`, así que tu perfil de inicio de sesión no debe imprimir nada y debería arrancar rápido.
-aider no tiene hooks, solo un comando que ejecuta cuando espera una entrada, así que switchboard
+aider no tiene hooks, solo un comando que ejecuta cuando espera una entrada, así que Switchboard
 solo se entera de que está inactivo; no ve a aider trabajando ni pidiendo confirmación. Codex
 también informa de sus límites de uso (consulta [Límites de uso](#límites-de-uso)). La detección del
 estado por pantalla y la respuesta a diálogos por etiqueta funcionan con Claude Code y Codex; para
@@ -1059,7 +1059,7 @@ suscripción.
 `hooks install` también convierte `switchboard statusline` en el comando de línea de estado del
 agente. El agente lo ejecuta cada vez que se redibuja su línea de estado y le pasa el consumo de los
 límites de uso de la cuenta: la ventana de cinco horas y la ventana semanal, en porcentaje, con la
-hora a la que se reinicia cada una. switchboard los guarda para la sesión, y la vista general los
+hora a la que se reinicia cada una. Switchboard los guarda para la sesión, y la vista general los
 muestra en la línea de título de la vista de la sesión como una barra de cinco celdas de ancho
 seguida del porcentaje, por ejemplo `· 5h ██▏ 42% · 7d ████▏ 83%`. Cada bloque completo representa
 un 20 %, y un bloque parcial muestra el resto con precisión de un octavo de celda, redondeado hacia
@@ -1067,7 +1067,7 @@ abajo, así que una barra nunca muestra más de lo consumido. A partir del 80 % 
 en naranja, a partir del 90 % en rojo. Una ventana que se ha reiniciado desde que el agente la
 informó se omite.
 
-Si ya tienes un comando de línea de estado, sigue ejecutándose: switchboard lo ejecuta con la misma
+Si ya tienes un comando de línea de estado, sigue ejecutándose: Switchboard lo ejecuta con la misma
 entrada y deja pasar su salida, y `hooks uninstall` lo restaura. Sin uno, la línea de estado del
 agente queda vacía.
 
@@ -1075,11 +1075,11 @@ El agente informa de los límites solo para cuentas de suscripción, no para cla
 después de su primera respuesta en una sesión. Un `statusLine` en la configuración propia de un
 proyecto tiene prioridad sobre la configuración de usuario que cambia `hooks install`.
 
-Los límites pertenecen a la cuenta, no a la sesión. switchboard conserva el último informe de cada
+Los límites pertenecen a la cuenta, no a la sesión. Switchboard conserva el último informe de cada
 cuenta en `accounts/` dentro del directorio de estado, y todas las sesiones de esa cuenta lo
 muestran, también una que lleve horas inactiva. Una cuenta es el directorio de configuración del
 agente en un host: `$CLAUDE_CONFIG_DIR` o `~/.claude`. Un agente solo conoce valores nuevos a
-partir de sus propias peticiones, así que switchboard no los solicita y no gasta tokens. Cuando
+partir de sus propias peticiones, así que Switchboard no los solicita y no gasta tokens. Cuando
 ninguna sesión de la cuenta ha trabajado durante más de diez minutos, la línea de título indica la
 antigüedad de los valores, por ejemplo `· 2h old`.
 
@@ -1127,15 +1127,15 @@ ajustes.
 ## Restauración tras un reinicio
 
 Las sesiones de tmux y screen terminan cuando la máquina se reinicia, y las de tmux también cuando
-termina su servidor. switchboard recuerda los agentes en tmux y todas las sesiones de screen de cada
+termina su servidor. Switchboard recuerda los agentes en tmux y todas las sesiones de screen de cada
 host siempre que las lista: en la vista general, con `list` o para una vista general en otra
-máquina. Los hooks de un agente también mantienen su entrada al día. De cada sesión, switchboard
+máquina. Los hooks de un agente también mantienen su entrada al día. De cada sesión, Switchboard
 guarda el nombre, el directorio y lo que se ejecuta en su ventana principal, leído de los procesos
 de la sesión: un comando que se ejecuta allí directamente, o el trabajo en primer plano de la shell
-de la ventana. Esto funciona igual para las sesiones que inició switchboard y para las iniciadas a
+de la ventana. Esto funciona igual para las sesiones que inició Switchboard y para las iniciadas a
 mano.
 
-Cuando switchboard detecta que la máquina o el servidor de tmux se ha reiniciado desde entonces, las
+Cuando Switchboard detecta que la máquina o el servidor de tmux se ha reiniciado desde entonces, las
 sesiones que faltan pasan a ser restaurables. Una sesión que termina mientras la máquina sigue en
 marcha se cerró a propósito y se olvida, y una cuyo nombre vuelve a ejecutarse ha vuelto; los
 nombres que screen da por defecto, como `pts-0.host`, no cuentan, porque el siguiente screen en esa
@@ -1171,12 +1171,12 @@ agentes ya esté en marcha antes que ellos:
 
 Un agente iniciado desde la vista general o con `new` se reinicia con exactamente la línea de
 comandos con la que se inició, incluidas sus variables de entorno. Para una sesión iniciada de otra
-manera, switchboard solo ve la línea de comandos del proceso; las variables definidas delante del
+manera, Switchboard solo ve la línea de comandos del proceso; las variables definidas delante del
 comando no forman parte de ella.
 
 ### Reiniciar agentes
 
-Tras actualizar un agente o switchboard, los agentes en marcha siguen usando la versión anterior.
+Tras actualizar un agente o Switchboard, los agentes en marcha siguen usando la versión anterior.
 `x` en la vista general y `switchboard restart` los reinician en su sitio:
 
 ```sh
@@ -1192,10 +1192,10 @@ también si lo iniciaste a mano, y Claude Code el modo de permisos que muestra. 
 dentro del agente, como el modelo o los permisos de Codex, puede volver a su valor predeterminado.
 
 Los agentes que trabajan, esperan una respuesta, ejecutan algo en segundo plano o tienen texto sin
-enviar en la línea de entrada no se tocan; `--force` los reinicia también. switchboard nunca
+enviar en la línea de entrada no se tocan; `--force` los reinicia también. Switchboard nunca
 reinicia el agente desde el que se llama, uno cuya conversación no conoce ni uno que se ejecuta sin
 shell, porque su sesión se cerraría. En macOS y los BSD solo funciona con agentes que inició
-switchboard: el sistema no revela cómo se iniciaron los demás.
+Switchboard: el sistema no revela cómo se iniciaron los demás.
 
 Si enviaste la conversación de Claude Code al segundo plano, el agente de la sesión aún tiene su estado
 anterior. No se toca mientras se ejecuta la tarea en segundo plano, tampoco con `--force`; termínala
@@ -1203,7 +1203,7 @@ con el comando `claude stop` que se muestra y el reinicio continuará la convers
 
 ## Notificaciones
 
-switchboard puede avisarte cuando un agente empieza a esperarte o cuando ha terminado su turno. No
+Switchboard puede avisarte cuando un agente empieza a esperarte o cuando ha terminado su turno. No
 avisa de nada hasta que lo configuras en la sección `[notify]` de
 `~/.config/switchboard/config.toml`:
 
@@ -1224,7 +1224,7 @@ bell = true                           # the overview rings the terminal bell
   hosts que muestra.
 - **El retardo.** Un aviso solo se envía si el agente sigue esperando o ha terminado tras el
   retardo. Un diálogo que respondes enseguida no avisa, ni tampoco un turno tras el cual escribes
-  al instante el siguiente prompt. Antes de enviar, switchboard también lee la pantalla, porque
+  al instante el siguiente prompt. Antes de enviar, Switchboard también lee la pantalla, porque
   pulsar Esc en un diálogo no envía ningún evento de hook. La campana suena al instante.
 - **Cuando un agente ha terminado.** "done" significa que el agente informó del final de su turno,
   mediante sus hooks o con `switchboard notify --status idle`. `switchboard notify --status
@@ -1239,12 +1239,12 @@ bell = true                           # the overview rings the terminal bell
   Los problemas con avisos reales van a `hook.log` en el directorio de estado.
 
 En WSL, `desktop` no funciona, porque no hay servicio de notificaciones; usa ntfy ahí. Un
-switchboard antiguo rechaza un archivo de configuración con ajustes que no conoce, así que
-actualiza switchboard en una máquina antes de añadir `[notify]` a su configuración.
+Switchboard antiguo rechaza un archivo de configuración con ajustes que no conoce, así que
+actualiza Switchboard en una máquina antes de añadir `[notify]` a su configuración.
 
 ## Varios hosts
 
-switchboard puede mostrar y controlar las sesiones de otras máquinas a las que llegas con ssh.
+Switchboard puede mostrar y controlar las sesiones de otras máquinas a las que llegas con ssh.
 Lístalas en `~/.config/switchboard/config.toml` (o `$XDG_CONFIG_HOME/switchboard/config.toml`):
 
 ```toml
@@ -1261,17 +1261,17 @@ switchboard host install agents
 ```
 
 Lee la plataforma del host con `uname -sm` por ssh. Si es la misma que la tuya, copia allí tu
-switchboard; si no, descarga la versión publicada de la misma versión para esa plataforma y la
+Switchboard; si no, descarga la versión publicada de la misma versión para esa plataforma y la
 comprueba con las sumas de verificación de la versión. El binario va a la ruta `binary` del host,
 o a `~/.local/bin/switchboard`. Después ejecuta allí `switchboard hooks install`, que pregunta
 antes de cambiar nada (`--yes` omite la pregunta, `--no-hooks` los hooks). El host también puede
-ser cualquier alias de host de ssh que aún no esté en la configuración; switchboard muestra
+ser cualquier alias de host de ssh que aún no esté en la configuración; Switchboard muestra
 entonces las líneas que hay que añadir. Una compilación que no sea una versión publicada solo se
 puede copiar a un host con la misma plataforma.
 
 Para configurar un host a mano:
 
-1. Instala la misma versión de switchboard que en tu máquina. Ambos extremos comprueban que hablan
+1. Instala la misma versión de Switchboard que en tu máquina. Ambos extremos comprueban que hablan
    el mismo protocolo y te avisan si no es así. En un host con apt, dnf o Homebrew, el
    [paquete](#gestores-de-paquetes) es la forma más sencilla, y el gestor de paquetes lo mantiene
    actualizado.
@@ -1284,14 +1284,14 @@ Para configurar un host a mano:
 
 Después comprueba la configuración con `switchboard host check`. La vista general muestra las
 sesiones de todos los hosts juntas; `list --all` hace lo mismo en la línea de comandos, y
-`list --on NAME` muestra un solo host. Si switchboard se ejecuta allí como un usuario distinto
+`list --on NAME` muestra un solo host. Si Switchboard se ejecuta allí como un usuario distinto
 del de tu máquina, la vista general muestra sus sesiones como `user@host:SESSION`, por ejemplo
 `deploy@ci:4711.api-claude`, para que quede claro de quién son. Es solo la forma de mostrarlas;
 dirígete a ellas como `ci:4711.api-claude`, como antes.
 
-switchboard ejecuta el `ssh` del sistema solo con el alias del host, así que se aplica tu
+Switchboard ejecuta el `ssh` del sistema solo con el alias del host, así que se aplica tu
 `~/.ssh/config` con su usuario, puerto, claves y hosts de salto. Una conexión ssh por host permanece
-abierta mientras se ejecuta la vista general; switchboard inicia allí `switchboard serve --stdio` e
+abierta mientras se ejecuta la vista general; Switchboard inicia allí `switchboard serve --stdio` e
 intercambia JSON a través de ella. No escucha en ningún puerto de red; solo lo hace el [servidor SSH
 para invitados](#invitados), si lo inicias. Conectarse a una sesión remota ejecuta allí `tmux
 attach` o `screen -x` mediante `ssh -t HOST` y comparte esa conexión, que ssh mantiene abierta
@@ -1303,7 +1303,7 @@ se vuelve a intentar tras 30 segundos; los demás hosts no se ven retenidos por 
 Los agentes de tus sesiones pueden colaborar en lugar de trabajar uno al lado de otro. Un agente de
 backend le dice al agente de frontend que el nuevo endpoint está listo y le envía la descripción de
 la API; un agente coordinador reparte tareas, espera a los demás y recoge sus resultados; un
-agente atascado en una pregunta consulta al que escribió el código. switchboard los conecta,
+agente atascado en una pregunta consulta al que escribió el código. Switchboard los conecta,
 despierta a aquel al que va dirigido un mensaje y lo mantiene todo bajo tu control.
 
 ```sh
@@ -1313,8 +1313,8 @@ switchboard mcp install                            # agents get the tools to tal
 ```
 
 Después dile a uno de ellos, por ejemplo: "Cuando el endpoint de pedidos funcione, dile al agente
-de web-shop cómo llamarlo." Usa las herramientas de switchboard para encontrar a su colega y
-enviarle el mensaje. El agente de web-shop está inactivo, así que switchboard lo despierta; lee el
+de web-shop cómo llamarlo." Usa las herramientas de Switchboard para encontrar a su colega y
+enviarle el mensaje. El agente de web-shop está inactivo, así que Switchboard lo despierta; lee el
 mensaje, hace el trabajo y responde, y el primer agente se despierta a su vez. `m` en la vista
 general muestra la conversación de la sesión seleccionada.
 
@@ -1351,10 +1351,10 @@ Los equipos se guardan en `~/.config/switchboard/teams.toml`, que debe pertenece
 poder ser modificado por otros usuarios.
 
 Una sesión que renombras mientras se ejecuta (`screen -S api-gateway -X sessionname gateway`) sigue
-en sus equipos: switchboard la reconoce por el PID que precede a su nombre y anota el nuevo nombre en
+en sus equipos: Switchboard la reconoce por el PID que precede a su nombre y anota el nuevo nombre en
 el equipo. También conserva su estado, su historial y sus mensajes.
 
-Los agentes también lo saben. Mediante sus hooks, switchboard comunica a cada miembro el nombre de su
+Los agentes también lo saben. Mediante sus hooks, Switchboard comunica a cada miembro el nombre de su
 sesión y sus equipos en cada inicio, y de nuevo con el siguiente prompt después de que renombres la
 sesión o un equipo, o cambies los miembros. Así, un agente cuyo entorno (`$STY`) aún contiene el
 nombre antiguo sabe que está obsoleto. GitHub Copilot CLI solo lo recibe al iniciar una sesión;
@@ -1449,7 +1449,7 @@ escribe nada en las sesiones, un agente en mitad de un turno recibe un cambio so
 prompt, y los agentes inactivos no se despiertan por ello.
 
 Las instrucciones son contexto, no un bloqueo: los agentes las siguen como un prompt tuyo. Lo que
-nunca debe ocurrir va en los permisos del agente. Procura que el texto sea breve; switchboard acepta
+nunca debe ocurrir va en los permisos del agente. Procura que el texto sea breve; Switchboard acepta
 hasta 7000 caracteres por equipo, porque los agentes recortan los textos más largos procedentes de
 hooks.
 
@@ -1481,7 +1481,7 @@ remitente los cambie después.
 
 ### Despertar
 
-Cuando llega un mensaje para un agente inactivo, switchboard lo despierta con una nota breve que
+Cuando llega un mensaje para un agente inactivo, Switchboard lo despierta con una nota breve que
 nombra al remitente; el agente lee entonces el mensaje con sus herramientas. Con Claude Code esto
 funciona mientras el agente espera en su prompt, mediante un hook que configura `hooks install` y
 que espera en segundo plano después de cada turno. A Codex lo despierta quien envía el mensaje,
@@ -1505,7 +1505,7 @@ vista general nombra al remitente en la columna MESSAGE, como "Woken by web-shop
 compañero de equipo que desencadena el trabajo de otro no parezca que ocurrió por sí solo.
 
 Para que un agente despertado pueda leer y responder por su cuenta, `mcp install` ofrece permitir
-las herramientas de switchboard sin una petición de permiso cada vez. Sin eso, el agente
+las herramientas de Switchboard sin una petición de permiso cada vez. Sin eso, el agente
 despertado se detiene en la petición, que puedes responder desde la vista general como cualquier
 otro diálogo.
 
@@ -1538,7 +1538,7 @@ y un agente en ejecución solo recoge un servidor MCP nuevo tras reiniciarse.
 
 ### Agentes en hosts distintos
 
-Los equipos pueden abarcar los [hosts](#varios-hosts) que conoce switchboard. Nombra una sesión de
+Los equipos pueden abarcar los [hosts](#varios-hosts) que conoce Switchboard. Nombra una sesión de
 otro host como `HOST:SESSION`, con el nombre del host de la configuración:
 
 ```sh
@@ -1579,15 +1579,15 @@ camino de vuelta.
   shell en la propia máquina del relay puede escribir a cualquier sesión.
 - Si no se puede llegar a un host, sus mensajes esperan, y los mensajes dirigidos a él se
   reintentan hasta que vuelva. Tras 24 horas, o al instante si la sesión receptora ha terminado o
-  ningún equipo lo permite, el remitente recibe una nota de switchboard de que el mensaje no se
+  ningún equipo lo permite, el remitente recibe una nota de Switchboard de que el mensaje no se
   entregó.
 - Si la conexión se corta tras una entrega, el relay puede volver a entregar un mensaje; el
   receptor descarta lo que ya tiene.
 - `see` entre hosts muestra el estado, el mensaje actual y el directorio de un agente. Su
   pantalla y su historial se quedan en su host.
 - Los archivos hacia otros hosts pueden sumar 8 MB en total por mensaje.
-- Cada host necesita un switchboard de la misma versión, con `hooks install` y `mcp install`
-  hechos allí. Los mensajes a un host cuyo switchboard es demasiado antiguo vuelven al remitente
+- Cada host necesita un Switchboard de la misma versión, con `hooks install` y `mcp install`
+  hechos allí. Los mensajes a un host cuyo Switchboard es demasiado antiguo vuelven al remitente
   con una nota, y el relay indica una vez que el host necesita una actualización.
   `switchboard talk pause` en la máquina del relay detiene todos los mensajes entre hosts.
 
@@ -1682,7 +1682,7 @@ agentes en cuyo trabajo conjunto confíes. Consulta [SECURITY.md](SECURITY.md).
 Los invitados son otras personas que pueden ver y usar las sesiones que elijas, por ejemplo un
 colega que revisa lo que hace un agente, responde a sus preguntas mientras no estás o toma el
 relevo durante un rato. Se conectan con cualquier cliente ssh a un pequeño servidor SSH que
-switchboard ejecuta en su propio puerto, y llegan directamente a la vista general, que no les
+Switchboard ejecuta en su propio puerto, y llegan directamente a la vista general, que no les
 muestra nada más que las sesiones que compartiste con ellos. No obtienen ninguna shell, y el sshd
 del sistema no interviene.
 
@@ -1855,7 +1855,7 @@ máquina; sus salas no se comparten con otros hosts.
 ## Limitaciones conocidas
 
 - Adelanto y retraso en la columna `GIT` se comparan con la rama upstream tal como estaba en el
-  último fetch; switchboard nunca hace fetch. Los archivos que cambió otro clon solo se detectan
+  último fetch; Switchboard nunca hace fetch. Los archivos que cambió otro clon solo se detectan
   mientras su agente está en ejecución, y se comparan como máximo 200 archivos modificados por árbol
   de trabajo.
 - En las sesiones de screen, `peek`, el estado a partir de la pantalla y el scrollback de la vista
@@ -1873,11 +1873,11 @@ máquina; sus salas no se comparten con otros hosts.
   Qwen Code y GitHub Copilot CLI informan mediante sus hooks, aider mediante su comando de
   notificación, y cualquier otro agente o script mediante `switchboard notify`. La pregunta de si
   Codex puede confiar en un directorio hay que responderla a mano.
-- Sin hooks, switchboard no sabe qué ventana de una sesión ejecuta el agente y lee la ventana 0.
+- Sin hooks, Switchboard no sabe qué ventana de una sesión ejecuta el agente y lee la ventana 0.
 - Las opciones de un diálogo dependen del diálogo: "No" es la opción 3 al crear un archivo, pero la
   opción 4 para un comando de shell. Por eso `answer` y la vista general se guían por la etiqueta.
 - El diálogo de confianza no tiene números y preselecciona "No, exit", así que un simple Enter
-  cierra el agente. No se puede responder desde switchboard; conéctate para responderlo. Lo mismo
+  cierra el agente. No se puede responder desde Switchboard; conéctate para responderlo. Lo mismo
   ocurre cuando una ventana muy estrecha parte las opciones de un diálogo de forma que no se pueden
   leer, y con las opciones más allá de 9.
 - En una ventana estrecha, una pregunta partida cuya continuación empieza por mayúscula, como un
@@ -1889,11 +1889,11 @@ máquina; sus salas no se comparten con otros hosts.
 - "Usada por última vez" muestra lo que el propietario adjuntó a mano, no un invitado; si un
   invitado se adjunta igualmente, eso cambia el estado adjunto de la sesión en `screen -ls`, que
   se nota igual que cualquier otro adjuntar y separar, sea quien sea quien lo cause.
-- Adjuntarse y separarse fuera de switchboard, como un simple `tmux attach` o `screen -x` o uno a
+- Adjuntarse y separarse fuera de Switchboard, como un simple `tmux attach` o `screen -x` o uno a
   través de otro programa, solo se nota mientras una vista general o `switchboard serve` está
-  consultando esa sesión en ese momento; switchboard no ejecuta ningún daemon que esté siempre
+  consultando esa sesión en ese momento; Switchboard no ejecuta ningún daemon que esté siempre
   observando.
-- Un host remoto necesita al menos la versión de switchboard que introdujo "usada por última vez"
+- Un host remoto necesita al menos la versión de Switchboard que introdujo "usada por última vez"
   (0.14.0); adjuntarse a través de uno más antiguo no se nota allí.
 - Cuando los invitados llegan a través de un host de salto o un túnel, el registro de invitados
   muestra la dirección del host de salto o del túnel, no la del invitado.
@@ -1905,12 +1905,12 @@ máquina; sus salas no se comparten con otros hosts.
   sesión de screen y no se le alcanza allí.
 - `host install` asigna `uname -sm` a una plataforma. NetBSD en ARM de 64 bits informa `evbarm` y
   FreeBSD en ARMv7 informa `arm`; para ellos indica que no conoce la arquitectura. Instala allí
-  switchboard desde el archivo de la versión.
+  Switchboard desde el archivo de la versión.
 - Un hardcopy se lee como UTF-8 solo si es UTF-8 válido en su totalidad. Un solo byte distinto en la
-  pantalla hace que switchboard lea toda la pantalla como Latin-1; entonces el agente no se
+  pantalla hace que Switchboard lea toda la pantalla como Latin-1; entonces el agente no se
   reconoce y su diálogo no se puede responder hasta que la línea desaparezca.
 - Con screen 4.09, un texto fuera de Latin-1 no se puede escribir como respuesta en un campo
-  "Type something.", porque el hardcopy no lo muestra tal como se escribió; switchboard se detiene
+  "Type something.", porque el hardcopy no lo muestra tal como se escribió; Switchboard se detiene
   entonces antes de enviarlo.
 - Cuando el propietario renombra una sesión a la que está conectado un invitado, la conexión sigue
   hasta que el invitado se desconecta, aunque el nuevo nombre no esté compartido. Los permisos no
@@ -1919,10 +1919,10 @@ máquina; sus salas no se comparten con otros hosts.
   la nombran como HOST:SESSION, cambia allí el nombre; los mensajes a la
   dirección antigua no llegan.
 - La restauración tras un reinicio solo vuelve a iniciar la ventana principal de una sesión, la de
-  su agente o la primera, y lo indica cuando había más. Una sesión solo se conoce cuando switchboard
+  su agente o la primera, y lo indica cuando había más. Una sesión solo se conoce cuando Switchboard
   ha listado su host después de que la sesión se iniciara; a partir de ahí, los hooks de su agente
   la mantienen al día. Las variables de entorno definidas delante de un comando que no inició
-  switchboard se pierden, consulta [Restauración tras un reinicio](#restauración-tras-un-reinicio).
+  Switchboard se pierden, consulta [Restauración tras un reinicio](#restauración-tras-un-reinicio).
   Retomar Qwen Code y GitHub Copilot CLI sigue su documentación y aún no se ha probado con ellos en
   ejecución.
 - Los agentes en hosts distintos necesitan un único relay para todos ellos. Si dos máquinas se
@@ -1933,10 +1933,10 @@ máquina; sus salas no se comparten con otros hosts.
   3.º de un grupo, el otro el 2.º y el 4.º) no pueden listarse ambos sin un hueco: el carril del
   que no cabe en una línea sigue marcando las filas correctas, solo que no una junto a la otra.
 - Subir un archivo soltado o pegado solo funciona cuando el host remoto se alcanza a través de la
-  propia conexión de switchboard con él. No funciona si en vez de eso te conectas tú mismo a ese
-  host y arrancas switchboard allí: ese switchboard no tiene entonces acceso a los archivos de la
+  propia conexión de Switchboard con él. No funciona si en vez de eso te conectas tú mismo a ese
+  host y arrancas Switchboard allí: ese Switchboard no tiene entonces acceso a los archivos de la
   máquina desde la que soltaste. Tampoco funciona durante un attach (en esta máquina o por ssh),
-  porque switchboard le entrega entonces la terminal por completo a tmux o screen y nunca ve lo que
+  porque Switchboard le entrega entonces la terminal por completo a tmux o screen y nunca ve lo que
   se escribe o se pega.
 
 ## Estructura del código
@@ -1947,7 +1947,7 @@ Tras un cambio que añada, elimine o mueva llamadas, ejecuta el script y haz com
 `docs/images/callgraph.svg`; el workflow `Callgraph and code index` falla cuando el archivo
 versionado está desactualizado. Abre el SVG por separado para ampliarlo.
 
-![Grafo de llamadas de switchboard](docs/images/callgraph.svg)
+![Grafo de llamadas de Switchboard](docs/images/callgraph.svg)
 
 [docs/code-index.json](docs/code-index.json) es un índice generado del código fuente para
 herramientas y agentes: cada archivo con su tamaño y SHA-256, una raíz de Merkle sobre ellos, los

@@ -19,7 +19,7 @@ func TestRestartFromTheOverview(t *testing.T) {
 		{Session: "1.api", Name: "api", Command: "claude --resume a"},
 		{Session: "2.web", Name: "web", Command: "claude --resume b", Skip: "it is working", Forcible: true},
 		{Session: "3.old", Name: "old", Command: "codex resume c"},
-		{Session: "4.me", Name: "me", Skip: "switchboard itself runs in it"},
+		{Session: "4.me", Name: "me", Skip: "Switchboard itself runs in it"},
 	}
 	f.restartPlan = func(string) ([]host.Restart, error) { return plans, nil }
 	var calls []string

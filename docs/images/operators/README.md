@@ -3,7 +3,7 @@
 These photographs show real telephone operators at work. They are in the public domain, and come from
 [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Telephone_switchboards); they were
 cropped and toned for this project. Neither the people nor the institutions shown have anything to do
-with switchboard.
+with Switchboard.
 
 | File | What it shows | Source |
 |---|---|---|

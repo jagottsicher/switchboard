@@ -21,7 +21,7 @@ import (
 )
 
 const instructionsLong = `Standing instructions that every member of a team gets from you, for example how the
-agents are to work together. switchboard keeps them in teams/TEAM.md in its configuration
+agents are to work together. Switchboard keeps them in teams/TEAM.md in its configuration
 directory, and the agent hooks put them into the context of each member:
 
   - in full whenever a session starts, is resumed, cleared or compacted;
