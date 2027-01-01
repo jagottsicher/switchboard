@@ -253,8 +253,8 @@
     },
     {
       "path": "cmd/switchboard/restart_integration_test.go",
-      "size": 9268,
-      "sha256": "96bfbc9f2c6168e769edfc7dc633a806336bbfe10605922b050f954227aef5fa"
+      "size": 9814,
+      "sha256": "8d3381b0487b4a2faf8b23294fc46493bdb3c95b3871a538e07d30b95b4fe606"
     },
     {
       "path": "cmd/switchboard/restore_cmd.go",
@@ -28570,5 +28570,5 @@
       "line": 355
     }
   ],
-  "merkle_root": "b5a4c92a01e6bc1fed9ff0587150582c3cfb8ea37453c8d9666527250d5dfb3f"
+  "merkle_root": "397947f63f0bd76d3a9590fa450d08fcd5bdc0359ffc72636ddb0eb4b8b7c840"
 }

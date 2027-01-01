@@ -196,7 +196,7 @@ func TestStartedAgainByHand(t *testing.T) {
 			if _, err := exec.LookPath(in); err != nil {
 				t.Skip(in + " is not installed")
 			}
-			inTmux(t)
+			tmux := inTmux(t)
 			sb, agent, log := restartable(t)
 			t.Setenv("FAKE_MODE", "auto")
 			t.Cleanup(func() { sbQuit("api") })
@@ -224,6 +224,17 @@ func TestStartedAgainByHand(t *testing.T) {
 			}
 			send("/exit")
 			waitUntil(t, "the end that nobody reported", status("exited"))
+			if in == "screen" {
+				return // the restart of a machine is played in TestScreenAndTmuxAreEqual
+			}
+
+			send(agent)
+			waitUntil(t, "the third agent", func() bool { return len(log()) == 3 && status("idle")() })
+			tmux("kill-server")
+			waitUntil(t, "the end of the server", func() bool { out, _ := sb("list"); return !strings.Contains(out, "api") })
+			if out, err := sb("restore", "-n"); err != nil || !strings.Contains(out, "api") || !strings.Contains(out, "claude") {
+				t.Errorf("restore leaves it out: %v %s", err, out)
+			}
 		})
 	}
 }
