@@ -37,7 +37,7 @@ forwarding or a jump host. They get no shell: they see the overview with the sha
 A share gives a guest access to sessions by name or pattern:
   view    see the session in the overview, its screen and its history
   send    also send text and answer dialogs
-  attach  also attach to it with screen -x
+  attach  also attach to it, with screen -x or to its pane in tmux
 
 Changes apply at once, also to guests who are connected. Everything guests do is recorded in
 an audit log (switchboard guest log).

@@ -84,7 +84,7 @@ func newNotificationsDeliverCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&session, "session", "", "session ID")
-	cmd.Flags().StringVar(&window, "window", "", "screen window")
+	cmd.Flags().StringVar(&window, "window", "", "window of screen")
 	cmd.Flags().StringVar(&kind, "kind", "", "waiting or done")
 	cmd.Flags().StringVar(&since, "since", "", "time of the status change")
 	return cmd

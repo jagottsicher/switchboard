@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob fb22766598eaeb1dead9270e64579e5104555268. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob f53d0769b6f0da4a4954040b3f41c06686d14c44. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,32 +11,36 @@
 
 ## *Here we go!*
 
-Eine Leitstelle für Coding-Agenten, die in GNU-screen-Sessions laufen.
+Eine Leitstelle für deine Coding-Agenten in tmux und GNU screen, auf allen deinen Rechnern.
 
-Wenn du mehrere Coding-Agenten betreibst, jeden in seiner eigenen `screen`-Session, musst du dich
-normalerweise von einer Session trennen und an die nächste anhängen, nur um herauszufinden, ob ein
-Agent noch arbeitet oder auf deine Eingabe wartet. switchboard gibt dir stattdessen eine einzige
-Übersicht. Es listet deine Sessions mit dem Status ihrer Agenten auf und zeigt, was auf ihren
-Bildschirmen steht, ohne dass du dich anhängen musst. Es tippt Eingaben in sie hinein, beantwortet
-ihre Dialoge und hängt sich mit `screen -x` an, wenn du volle Interaktion brauchst.
+Wenn du mehrere Coding-Agenten laufen lässt, jeden in einer eigenen tmux-Pane oder screen-Session,
+musst du normalerweise von einem zum nächsten wechseln, nur um herauszufinden, ob ein Agent noch
+arbeitet oder auf deine Eingabe wartet. switchboard gibt dir stattdessen eine Übersicht. Es listet
+deine Agenten mit ihrem Status auf und zeigt, was auf ihren Bildschirmen steht, ohne dass du dich
+anhängst. Es tippt Eingaben in sie hinein, beantwortet ihre Dialoge und hängt sich mit einer Taste
+an, wenn du volle Interaktion brauchst.
+
+Es bringt zusammen, was sonst getrennt ist: Agenten in tmux und in screen, Claude Code und Codex,
+deinen Laptop und deine Server. Sie stehen in einer Liste, können in einem Team sein und schreiben
+und wecken einander. Deine Agenten bleiben, wo sie sind; nichts muss in ein neues Terminal umziehen.
 
 ![Eine historische Kraftwerksleitwarte mit geschwungenen Schaltpulten](docs/images/bergadder-power-plant-344231_1920.jpg)
 
-switchboard baut auf GNU screen und tmux auf. Es ist kein eigener Terminal-Multiplexer, braucht keinen
-Daemon und arbeitet mit den screen-Sessions, die du schon hast. Wenn du willst, lässt es auch
-andere Leute herein: Gäste erreichen die Sessions, die du für sie freigibst, über einen kleinen
-eigenen SSH-Server.
+switchboard baut auf tmux und GNU screen auf. Es ist kein eigener Terminal-Multiplexer, braucht
+keinen Daemon und arbeitet mit den Sessions, die du schon hast. Wenn du willst, lässt es auch andere
+Leute herein: Gäste erreichen die Sessions, die du für sie freigibst, über einen kleinen eigenen
+SSH-Server.
 
 ![Die Übersicht von switchboard: Sessions mit dem Status ihrer Agenten und dem farbigen Bildschirm der ausgewählten](docs/images/overview.svg)
 
-Die Liste zeigt alle Sessions: zuerst die Agenten, die auf dich warten, dann die, die arbeiten
-oder untätig sind, und zuletzt einfache screen-Sessions. Sessions mit dem Präfix `agents:` laufen
-auf einem anderen Rechner, und `guests: anna (payment-gateway)` im Titel besagt, dass ein Gast
-verbunden ist und sich diese Session ansieht.
-Unter der Liste zeigt switchboard den Bildschirm der ausgewählten Session mit seinen Farben. Seine
-Titelzeile enthält die Nutzungslimits des Agentenkontos als Balken (`5h ████▏ 84%`: jeder Block
-steht für 20 %; orange ab 80 % und rot ab 90 %) und, wenn der Bildschirm mehr enthält, als
-hineinpasst, den Hinweis, dass `pgup` zurückblättert.
+Die Liste zeigt deine Agenten, ob sie in tmux oder in screen laufen: zuerst die, die auf dich
+warten, dann die, die arbeiten oder untätig sind, und zuletzt einfache screen-Sessions. Sessions mit
+dem Präfix `agents:` laufen auf einem anderen Rechner, und `guests: anna (payment-gateway)` im Titel
+besagt, dass ein Gast verbunden ist und sich diese Session ansieht. Unter der Liste zeigt
+switchboard den Bildschirm der ausgewählten Session mit seinen Farben. Seine Titelzeile enthält die
+Nutzungslimits des Agentenkontos als Balken (`5h ████▏ 84%`: jeder Block steht für 20 %; orange ab
+80 % und rot ab 90 %) und, wenn der Bildschirm mehr enthält, als hineinpasst, den Hinweis, dass
+`pgup` zurückblättert.
 
 ### In Aktion
 
@@ -61,7 +65,7 @@ Siehe [Chat](#chat).
 ## Inhalt
 
 - [Was du damit tun kannst](#was-du-damit-tun-kannst)
-- [Arbeiten mit screen](#arbeiten-mit-screen)
+- [Arbeiten mit tmux und screen](#arbeiten-mit-tmux-und-screen)
 - [switchboard und herdr](#switchboard-und-herdr)
 - [Voraussetzungen](#voraussetzungen)
 - [Installation](#installation)
@@ -83,9 +87,9 @@ Siehe [Chat](#chat).
 
 ## Was du damit tun kannst
 
-- **Jede Session auf einen Blick sehen.** Die Übersicht listet alle screen-Sessions auf und
-  markiert die, in denen ein Agent läuft, als `waiting`, `working` oder `idle`. Agenten, die auf
-  dich warten, stehen oben, und `tab` springt von einem zum nächsten.
+- **Jeden Agenten auf einen Blick sehen.** Die Übersicht listet die Agenten in deinen tmux-Panes und
+  alle deine screen-Sessions auf und markiert die Agenten als `waiting`, `working` oder `idle`. Die,
+  die auf dich warten, stehen oben, und `tab` springt von einem zum nächsten.
 - **Hinsehen, ohne dich anzuhängen.** Der Bildschirm der ausgewählten Session wird live unter der
   Liste angezeigt. `peek` macht dasselbe auf der Kommandozeile.
 - **Sehen, was passiert ist, während du weg warst.** `h` zeigt den Verlauf eines Agenten: wann er
@@ -108,8 +112,8 @@ Siehe [Chat](#chat).
   und sendet nichts, wenn sich der Dialog inzwischen geändert hat. Füge einen Text hinzu, um zu
   sagen, was der Agent stattdessen tun soll, oder um eine Frage in deinen eigenen Worten zu
   beantworten.
-- **Anhängen, wenn es nötig ist.** `enter` hängt sich mit `screen -x` an; `Ctrl-a d` bringt dich
-  zurück zur Übersicht.
+- **Anhängen, wenn es nötig ist.** `enter` hängt sich an die Pane oder Session an; `Ctrl-b d` in
+  tmux und `Ctrl-a d` in screen bringen dich zurück zur Übersicht.
 - **Agenten starten.** `n` in der Übersicht startet einen Agenten in einer neuen, abgehängten
   Session in dem Verzeichnis, das du eingibst, auf einem beliebigen Host, und `N` startet dort eine
   einfache Shell; `tab` vervollständigt das Verzeichnis;
@@ -117,11 +121,11 @@ Siehe [Chat](#chat).
   bearbeitest ihn. Neue Sessions werden nach dem Verzeichnis
   und dem, was in ihnen läuft, benannt und bekommen die Größe deines Terminals. `switchboard new`
   startet einen Agenten auf der Kommandozeile.
-- **Nach einem Neustart weitermachen.** screen-Sessions überleben keinen Neustart des Rechners.
-  switchboard merkt sich, was in ihnen lief, und startet sie mit einer Taste wieder: jede in ihrem
-  alten Verzeichnis und unter ihrem alten Namen, Agenten setzen ihre Unterhaltung fort, andere
-  Befehle werden in eine neue Shell getippt. Das funktioniert auch für Sessions, die ohne
-  switchboard gestartet wurden, und auf anderen Hosts.
+- **Nach einem Neustart weitermachen.** Sessions überleben keinen Neustart des Rechners. switchboard
+  merkt sich, was in deinen screen-Sessions lief und welche Agenten in tmux liefen, und startet sie
+  mit einer Taste wieder: jede in ihrem alten Verzeichnis und unter ihrem alten Namen, Agenten
+  setzen ihre Unterhaltung fort, andere Befehle werden in eine neue Shell getippt. Das funktioniert
+  auch für Sessions, die ohne switchboard gestartet wurden, und auf anderen Hosts.
 - **Mehrere Rechner beobachten.** Sessions auf anderen Hosts, die du per ssh erreichst, erscheinen
   in derselben Übersicht und lassen sich genauso bedienen. `switchboard host install` richtet
   einen Host in einem Schritt ein.
@@ -147,101 +151,111 @@ Siehe [Chat](#chat).
   Copilot CLI melden ihren Status über Hooks, aider über seinen Benachrichtigungsbefehl und jedes
   Skript oder jeder andere Agent mit `switchboard notify`.
 
-## Arbeiten mit screen
+## Arbeiten mit tmux und screen
 
-switchboard geht von einer bestimmten Arbeitsweise aus und passt am besten, wenn du ihr folgst:
+switchboard arbeitet mit tmux und mit GNU screen und mischt beide. Es braucht dafür keine
+Einstellung: Was installiert ist, wird benutzt, und eines von beiden genügt. Es geht von einer
+bestimmten Arbeitsweise aus und passt am besten, wenn du ihr folgst:
 
-1. **Ein Agent pro screen-Session.** Jeder Agent läuft in seiner eigenen Session, meist eine pro
-   Projekt oder Git-Clone. Benenne die Session nach dem Projekt, denn du sprichst Sessions über
-   ihren Namen an:
-
-   ```sh
-   cd ~/src/api
-   screen -S api            # start the session, then start the agent in it
-   ```
-
-   oder in einem Schritt, wobei die Session von Anfang an als Agent markiert ist:
+1. **Ein Agent pro Pane oder Session.** Gib jedem Agenten ein eigenes tmux-Fenster oder eine eigene
+   screen-Session, in der Regel eins pro Projekt oder Git-Klon. Benenne es nach dem Projekt, denn du
+   sprichst Agenten mit ihrem Namen an:
 
    ```sh
-   switchboard new api -C ~/src/api -- your-agent --resume
+   tmux new -s api -n api -c ~/src/api      # tmux: the name of the window counts
+   screen -S api                            # screen: the name of the session counts
    ```
 
-2. **Abhängen, nie beenden.** Verlasse eine Session mit `Ctrl-a d`. Der Agent läuft weiter, auch
-   wenn deine ssh-Verbindung abbricht, und du kannst jederzeit zu ihm zurückkehren.
-3. **Arbeite von dem Rechner aus, auf dem die Agenten laufen.** Melde dich mit `ssh -t host` an
-   und starte dort `switchboard` (oder `swb`). Damit die Übersicht selbst Verbindungsabbrüche
-   übersteht, starte sie in einer eigenen screen-Session.
-4. **Häng dich nur für echte Arbeit an.** Nutze die Übersicht, um zu sehen, wer dich braucht,
-   einfache Dialoge zu beantworten und kurze Antworten zu senden. Häng dich mit `enter` an, wenn
-   du dich ausführlich mit einem Agenten unterhalten willst, und kehre mit `Ctrl-a d` zur
-   Übersicht zurück.
+   Starte dann den Agenten darin. Oder mach es in einem Schritt, wobei die Session von Anfang an als
+   Agent markiert ist:
 
-### screen und tmux
+   ```sh
+   switchboard new api --in tmux -C ~/src/api -- your-agent --resume
+   switchboard new api --in screen -C ~/src/api -- your-agent --resume
+   ```
 
-switchboard arbeitet mit GNU screen und mit tmux und mischt beide: Agenten aus beiden stehen in
-einer Liste, können im selben Team sein, sich schreiben und wecken. Es braucht keine Einstellung;
-benutzt wird, was installiert ist.
+2. **Abhängen, nie beenden.** Verlasse tmux mit `Ctrl-b d` und screen mit `Ctrl-a d`. Der Agent
+   läuft weiter, auch wenn deine ssh-Verbindung abbricht, und du kannst jederzeit zu ihm
+   zurückkehren.
+3. **Arbeite von dem Rechner aus, auf dem die Agenten laufen.** Melde dich mit `ssh -t host` an und
+   starte dort `switchboard` (oder `swb`). Damit auch die Übersicht Verbindungsabbrüche übersteht,
+   starte sie in einem eigenen tmux-Fenster oder einer eigenen screen-Session.
+4. **Hänge dich nur für echte Arbeit an.** Sieh in der Übersicht nach, wer dich braucht, beantworte
+   einfache Dialoge und sende kurze Antworten. Hänge dich mit `enter` an, wenn du länger mit einem
+   Agenten sprechen willst, und hänge dich ab, um zur Übersicht zurückzukehren.
 
-Eine Session von screen und eine Pane von tmux nehmen denselben Platz ein:
+### Was anders ist
 
-- **Was aufgelistet wird.** Alle screen-Sessions und die tmux-Panes, in denen ein Agent läuft.
-  Shells und Editoren in anderen Panes bleiben draußen. Erkannt wird eine Pane an den Hooks ihres
-  Agenten oder an ihrem Bildschirm, auch wenn du den Agenten selbst gestartet hast. Endet der Agent,
-  bleibt die Pane als `exited` in der Liste, bis sie geschlossen wird.
-- **Namen.** Eine Pane heißt wie ihr Fenster, wenn du es benannt hast, sonst wie ihr Verzeichnis.
-  Benenne das Fenster um, um den Agenten umzubenennen; Teams ziehen mit, wie bei screen. Von
-  mehreren Agenten in einem Fenster heißt der zweite `NAME-2`.
-- **Anhängen.** `enter` zeigt die Pane, und `Ctrl-b d` bringt dich zurück. Andere, die ein anderes
-  Fenster derselben tmux-Session ansehen, behalten es samt Größe; im selben Fenster teilen sich alle
-  Größe und aktive Pane. Läuft die Übersicht selbst in diesem tmux, wechselt sie zur Pane, und
-  tmux zeigt die Taste für den Rückweg an.
-- **Tippen.** switchboard weigert sich, in eine Pane im Kopiermodus zu tippen, wo der Text verloren
-  ginge, und solange `synchronize-panes` eingeschaltet ist, wo er jede Pane des Fensters erreichen
-  würde.
-- **Neue Sessions** mit `n` und `N` starten in tmux und danach dort, wo auf diesem Host zuletzt eine
-  gestartet wurde, sofern du nicht mit `up` und `down` das andere wählst. `switchboard new` nimmt
-  das, worin es selbst läuft, sonst screen, oder tmux, wo screen nicht installiert oder so alt ist
-  wie das von macOS mitgelieferte. Mit `multiplexer` unter `[start]` legst du `"tmux"` oder
-  `"screen"` als feste Vorgabe fest, mit `switchboard new --in tmux` nur für einen Aufruf.
+| | tmux | GNU screen |
+|---|---|---|
+| Aufgelistet | jede Pane, in der ein Agent läuft; Shells und Editoren in anderen Panes bleiben draußen | jede Session, auch reine Shells |
+| Name | der des Fensters, wenn du ihm einen gegeben hast, sonst der seines Verzeichnisses; ein zweiter Agent im Fenster heißt `NAME-2`; eine Pane, die du neben andere verschiebst, behält ihren Namen | der der Session |
+| Umbenennen; Teams folgen | `tmux rename-window -t api gateway` | `screen -S api -X sessionname gateway` |
+| `enter` | zeigt die Pane in einer eigenen Ansicht | `screen -x` |
+| Zurück zur Übersicht | `Ctrl-b d`; läuft die Übersicht im selben tmux, die Taste, die tmux beim Anhängen anzeigt | `Ctrl-a d`; `Ctrl-a a d`, wenn die Übersicht in screen läuft |
+| Andere, die angehängt sind | behalten ihr Fenster und dessen Größe, außer sie sehen dasselbe Fenster an | bekommen die Größe deines Terminals |
+| Zeilen zum Zurückblättern | 2000, oder `history-limit` | 1000, wenn von switchboard gestartet, sonst 100, oder `defscrollback` |
+| Maus | tmux hat einen eigenen Schalter, `set -g mouse on` oder `off` | `M` in der Übersicht |
+| Agent beendet | eine von Hand gestartete Pane bleibt als `exited` aufgelistet, bis sie sich schließt | die Session bleibt, bis ihre Shell endet |
+| [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart) | die Agenten, jeder in seiner alten tmux-Session | jede Session, auch reine Shells |
+| [Für Gäste freigeben](#gäste) | nur die Pane des Agenten; Freigaben von vor 0.25.0 gelten nur für screen, bis du sie neu erteilst | die Session |
+| Benötigt | 3.2 oder neuer; 3.0 geht, gibt aber allen die Größe des kleinsten Terminals | 4.09 oder neuer |
 
-Was du für neue Agenten nimmst, bleibt dir überlassen. Bei screen ist jede Session ein eigener
-Prozess; stürzt eine ab, reißt sie keine andere mit. tmux hält alle in einem Server, ist
-verbreiteter und zeigt mehrere Panes nebeneinander.
+Alles andere ist bei beiden gleich: Status, Live-Bildschirm, Verlauf, Tippen, Dialoge beantworten,
+Nachrichten, Aufwecken, Teams, Nutzungslimits, Benachrichtigungen, andere Hosts und das Neustarten
+von Agenten an Ort und Stelle.
 
-Empfohlen ist tmux 3.2 oder neuer; 3.0 geht, gibt aber allen die Größe des kleinsten Terminals. Die
-Liste zeigt, wo in tmux ein Agent läuft, etwa `tmux work:2.1`, und folgt ihm, wenn du seine Pane
-verschiebst; Name und Teams behält er. Endet der tmux-Server, von selbst oder mit dem Rechner, lassen
-sich seine Agenten [wiederherstellen](#wiederherstellen-nach-einem-neustart) wie screen-Sessions, jeder in seiner alten
-tmux-Session. Ein Gast, der sich an einen Agenten in tmux anhängt, sieht nur dessen Pane, nie deine
-anderen Fenster; Freigaben von vor Version 0.25.0 gelten nur für screen, bis du sie erneut erteilst.
-Für die Maus hat tmux einen eigenen Schalter, `set -g mouse on` oder `off`, die Taste `M` ist daher nur
-für screen. In tmux gestartet, startet switchboard auch neue Agenten in tmux.
+Die Liste zeigt, wo in tmux ein Agent ist, etwa `tmux work:2.1`, und folgt ihm, wenn du seine Pane
+verschiebst. Endet der tmux-Server, von selbst oder mit dem Rechner, lassen sich seine Agenten
+wiederherstellen, jeder in seiner alten tmux-Session. Ein Gast, der sich an einen Agenten in tmux
+anhängt, sieht nur dessen Pane, nie deine anderen Fenster.
 
-Benutzt du einen anderen tmux-Server als den üblichen (`tmux -L`), werden seine Agenten über ihre Hooks
-gefunden. Wer `switchboard mcp install` vor Version 0.23.0 ausgeführt hat, wiederholt es einmal; es gibt
-jetzt auch `TMUX` und `TMUX_PANE` weiter.
+### Wo neue Agenten starten
+
+`n` und `N` in der Übersicht beginnen mit tmux und danach mit dem, was du auf diesem Host zuletzt
+benutzt hast; `up` und `down` wählen das andere. `switchboard new` nimmt das, worin es selbst läuft,
+sonst screen, oder tmux, wo screen nicht installiert oder so alt ist wie das von macOS
+mitgelieferte; `--in tmux` und `--in screen` wählen für einen Aufruf. Damit immer dasselbe zuerst
+kommt, lege es in `~/.config/switchboard/config.toml` fest:
+
+```toml
+[start]
+multiplexer = "tmux"
+```
+
+Welches du benutzt, ist dir überlassen. tmux ist verbreiteter und zeigt mehrere Panes nebeneinander.
+Bei screen ist jede Session ein eigener Prozess, sodass eine, die abstürzt, keine andere mitreißt;
+tmux hält alle in einem Server.
 
 ### Tipps
 
-- **Fenster.** Eine Session kann mehrere Fenster haben. Agenten, die über Hooks berichten, melden
-  auch ihr Fenster, und switchboard liest und tippt in genau dieses Fenster. Ohne Hooks nutzt es
-  Fenster 0; starte den Agenten also im ersten Fenster oder verwende `-w` mit `peek`, `type` und
-  `answer`.
-- **Verschachteltes screen.** Läuft switchboard innerhalb von screen, wird seine eigene Session
-  mit `(here)` markiert und kann nicht angehängt werden. Aus einer Session, an die du dich von dort
-  aus angehängt hast, kommst du mit `Ctrl-a a d` zurück, weil das erste `Ctrl-a` an das äußere
-  screen geht.
-- **Scrollback.** `PgUp` in der Übersicht und `peek -n 0` zeigen den Scrollback einer Session.
-  screen hält standardmäßig nur 100 Zeilen; `switchboard new` erhöht das für die Sessions, die es
-  startet, auf 1000. Für eine anders gestartete Session oder für mehr als 1000 Zeilen setze
-  `defscrollback` in `~/.screenrc`, zum Beispiel `defscrollback 10000`; das gilt für Fenster, die
-  nach der Änderung geöffnet werden.
-- **Mehrere Zuschauer.** Du kannst dich von mehreren Terminals gleichzeitig an dieselbe Session
-  anhängen, aus switchboard heraus oder direkt mit `screen -x`. Alle tippen in denselben Agenten.
-- **Die Breite deines Terminals.** Beim Anhängen über switchboard wird das Fenster an dein Terminal
-  angepasst, auch wenn anderswo noch ein breiteres oder schmaleres angehängt ist; ein einfaches
-  `screen -x` behält dann die alte Größe. Das andere Terminal bleibt angehängt und zeigt die neue
-  Größe; drücke dort `Ctrl-a F`, um das Fenster wieder daran anzupassen.
+- **Ein eigener tmux-Server.** Agenten auf einem anderen als dem Standardserver (`tmux -L` oder ein
+  eigenes `TMUX_TMPDIR`) werden über ihre Hooks gefunden.
+- **Agenten, die du neu startest.** `tmux respawn-pane` beginnt für switchboard eine neue Session:
+  Ungelesene Nachrichten der alten gehen verloren. `switchboard restart` behält sie.
+- **Kopiermodus und synchronisierte Panes.** switchboard weigert sich, in eine tmux-Pane im
+  Kopiermodus zu tippen, wo der Text verloren ginge, und solange `synchronize-panes` eingeschaltet
+  ist, wo er jede Pane des Fensters erreichen würde.
+- **Fenster von screen.** Eine screen-Session kann mehrere Fenster haben. Agenten, die über Hooks
+  berichten, melden auch ihr Fenster, und switchboard liest dieses Fenster und tippt dort hinein.
+  Ohne Hooks nimmt es Fenster 0; starte den Agenten also im ersten Fenster oder gib bei `peek`,
+  `type` und `answer` `-w` an. In tmux hat jeder Agent einen eigenen Eintrag, da gibt es nichts zu
+  wählen.
+- **Die Übersicht in tmux oder screen.** Ihre eigene Session ist in screen mit `(here)` markiert und
+  lässt sich nicht anhängen. In tmux wechselt `enter` zur Pane, statt ein tmux in ein anderes zu
+  schachteln.
+- **Scrollback.** `PgUp` in der Übersicht und `peek -n 0` zeigen ihn. Für mehr Zeilen setzt du `set
+  -g history-limit 10000` in `~/.tmux.conf` oder `defscrollback 10000` in `~/.screenrc`; beides gilt
+  für Fenster, die nach der Änderung geöffnet werden.
+- **Mehrere Zuschauer.** Du kannst dich von mehreren Terminals gleichzeitig an denselben Agenten
+  anhängen. Alle tippen in denselben Agenten.
+- **Die Breite deines Terminals.** In tmux teilen sich alle, die dasselbe Fenster ansehen, seine
+  Größe. In screen passt das Anhängen über switchboard das Fenster an dein Terminal an, auch wenn
+  irgendwo noch ein breiteres oder schmaleres angehängt ist; ein bloßes `screen -x` behält dann die
+  alte Größe. Das andere Terminal bleibt angehängt und zeigt die neue Größe; drücke dort `Ctrl-a F`,
+  um das Fenster wieder daran anzupassen.
+- **Nach einem Update von vor 0.23.0** führst du `switchboard mcp install` noch einmal aus: Es
+  reicht jetzt auch `TMUX` und `TMUX_PANE` durch, damit Agenten in tmux die Werkzeuge nutzen können.
 
 ## switchboard und herdr
 
@@ -253,41 +267,42 @@ unterschiedlichen Fundamenten:
 - **herdr ist ein eigener Terminal-Multiplexer**, neu um Agenten herum gebaut. Die Agenten laufen
   in seinen Panes, Tabs und Workspaces, ein Hintergrundserver hält sie am Laufen, wenn du dich
   abhängst, und du siehst mehrere Agenten live nebeneinander.
-- **switchboard ist eine Leitstelle auf GNU screen und tmux.** Die Agenten laufen in gewöhnlichen
-  screen-Sessions, auch in solchen, die du von Hand gestartet hast, und laufen ohne switchboard
-  weiter, das keinen Daemon betreibt. Du siehst dir jeweils einen Bildschirm an und hängst dich
-  für echte Arbeit mit `screen -x` an.
+- **switchboard ist eine Leitstelle auf tmux und GNU screen.** Die Agenten laufen in gewöhnlichen
+  Panes und Sessions, auch in solchen, die du von Hand gestartet hast, und laufen ohne switchboard
+  weiter, das keinen Daemon betreibt. Du siehst dir jeweils einen Bildschirm an und hängst dich für
+  echte Arbeit an.
 
 | | herdr (Terminal-App) | switchboard |
 |---|---|---|
-| Agenten laufen in | Panes von herdrs eigenem Server | GNU-screen-Sessions, auch bestehenden |
-| Wenn das Werkzeug weg ist | der herdr-Server hält sie; nach einem vollständigen Neustart des Servers kommt das Layout zurück, die Prozesse nicht | screen hält sie; switchboard hat keinen Server, der verloren gehen könnte |
+| Agenten laufen in | Panes von herdrs eigenem Server | deinen tmux-Panes und GNU-screen-Sessions, auch bestehenden, gemischt in einer Liste |
+| Wenn das Werkzeug weg ist | der herdr-Server hält sie; nach einem vollständigen Neustart des Servers kommt das Layout zurück, die Prozesse nicht | tmux oder screen hält sie; switchboard hat keinen Server, der verloren gehen könnte |
 | Mehrere Agenten gleichzeitig | gekachelte Panes, live nebeneinander | eine Liste mit Status und der Live-Bildschirm des ausgewählten Agenten |
-| Status | der Prozess des Agenten und der untere Rand seines Bildschirms, per Erkennungsregeln für mehr als 20 Agenten; manche Agenten melden ihren Zustand selbst | Hooks von Claude Code, Codex, Gemini CLI, Qwen Code und GitHub Copilot CLI, der Benachrichtigungsbefehl von aider und `switchboard notify` für alles andere; Auslesen des Bildschirms als Fallback für Claude Code |
+| Status | der Prozess des Agenten und der untere Rand seines Bildschirms, per Erkennungsregeln für mehr als 20 Agenten; manche Agenten melden ihren Zustand selbst | Hooks von Claude Code, Codex, Gemini CLI, Qwen Code und GitHub Copilot CLI, der Benachrichtigungsbefehl von aider und `switchboard notify` für alles andere; Auslesen des Bildschirms als Fallback für Claude Code und Codex |
 | Dialoge | in die Pane tippen oder Tasten über die Socket-API senden | vom Bildschirm gelesen und über die Beschriftung einer Auswahl beantwortet, aus der Übersicht oder auf der Kommandozeile, abgeglichen mit dem, was der Dialog angezeigt hat |
 | Andere Rechner | `herdr machine add`, über SSH, mit einem herdr-Server auf jedem Rechner | `[[host]]` in der Konfiguration, über dein System-ssh mit `~/.ssh/config`; zwischen den Nutzungen läuft nichts auf dem Host |
 | Zusammenarbeit von Agenten | eine Socket-API, über die Agenten Panes öffnen, andere Panes lesen, in sie tippen und aufeinander warten; ihre Dokumentation beschreibt keine Zugriffskontrolle zwischen Agenten | Nachrichten und Dateien über MCP-Tools; Teams legen fest, wer wen sehen und mit wem reden darf, untätige Agenten werden geweckt, mit Limits, einer Pause und einem Protokoll, auch über Hosts hinweg; Agenten tippen nie in die Terminals anderer |
 | Andere Leute | mehrere Clients können sich an einen Server hängen; Gastzugang ist nicht beschrieben | [Gäste](#gäste) über switchboards eigenen SSH-Server, mit Zusehen, Senden oder Anhängen pro Session und einem Audit-Log |
 | Benachrichtigungen | innerhalb von herdr, im Terminal oder als Systembenachrichtigungen, mit Tönen | Terminal-Glocke, Desktop, ntfy-Push oder ein beliebiger Befehl |
-| Plattformen | Linux, macOS, Windows | Linux, macOS und die BSDs, überall wo GNU screen oder tmux läuft |
+| Plattformen | Linux, macOS, Windows | Linux, macOS und die BSDs, überall wo tmux oder GNU screen läuft |
 | Lizenz | Apache-2.0 | Apache-2.0 |
 
-herdr passt zu dir, wenn du eine neue, um Agenten herum gebaute Terminal-Arbeitsumgebung willst,
-mit Panes nebeneinander und Erkennung für viele Agenten. switchboard passt zu dir, wenn deine
-Agenten in screen-Sessions leben, auf deinem Rechner oder auf Servern, und dort bleiben sollen,
-und wenn du ihre Dialoge beantworten willst, ohne dich anzuhängen, andere Leute mit begrenzten
-Rechten hereinlassen oder Agenten nach Regeln zusammenarbeiten lassen willst, die du festlegst.
-Das [Wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr) enthält die
-Details.
+herdr passt zu dir, wenn du eine neue, um Agenten herum gebaute Terminal-Arbeitsumgebung willst, mit
+Panes nebeneinander und Erkennung für viele Agenten. Es kümmert sich um die Agenten in seinen
+eigenen Panes; laut seiner Dokumentation schaut es nicht in tmux-Sessions hinein. switchboard passt
+zu dir, wenn deine Agenten in tmux oder screen leben, auf deinem Rechner oder auf Servern, und dort
+bleiben sollen, und wenn du ihre Dialoge beantworten willst, ohne dich anzuhängen, andere Leute mit
+begrenzten Rechten hereinlassen oder Agenten nach Regeln zusammenarbeiten lassen willst, die du
+festlegst. Das [Wiki](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr)
+enthält die Details.
 
-Die Angaben zu herdr stammen aus seiner Dokumentation auf herdr.dev vom November 2026 (Version
-0.9.5) und beschreiben seine Terminal-App; herdr bietet außerdem eine separate native und mobile
-App an. Sie können sich inzwischen geändert haben; Korrekturen sind als Issues willkommen.
+Die Angaben zu herdr stammen aus seiner Dokumentation auf herdr.dev vom Dezember 2026 (Version
+0.9.5) und beschreiben seine Terminal-App; herdr bietet außerdem eine separate native und mobile App
+an. Sie können sich inzwischen geändert haben; Korrekturen sind als Issues willkommen.
 
 ## Voraussetzungen
 
 - Linux oder ein anderes unixartiges System
-- GNU screen (getestet mit 4.09 und 5.0) oder tmux (getestet mit 3.7); eines von beiden genügt
+- tmux (3.2 oder neuer) oder GNU screen (getestet mit 4.09 und 5.0); eines von beiden genügt
 - Go 1.26 oder neuer, um aus dem Quellcode zu bauen
 - Für andere Hosts: ssh-Zugang ohne Passwortabfrage, zum Beispiel mit einem Schlüssel in deinem
   ssh-agent
@@ -500,19 +515,19 @@ switchboard                                              # open the overview
 ```
 
 Hooks gibt es für Claude Code, Codex, Gemini CLI, Qwen Code und GitHub Copilot CLI; siehe
-[Agentenstatus](#agentenstatus). Ohne Hooks erkennt switchboard Claude Code trotzdem an seinem Bildschirm, und andere Agenten können über
-`switchboard notify` berichten.
+[Agentenstatus](#agentenstatus). Ohne Hooks erkennt switchboard Claude Code und Codex trotzdem an
+ihren Bildschirmen, und andere Agenten können über `switchboard notify` berichten.
 
 ## Interaktive Übersicht
 
-Starte `switchboard` (oder `swb`) ohne Befehl, um die Übersicht zu öffnen. Der obere Teil listet
-alle screen-Sessions dieses Rechners und der [konfigurierten Hosts](#mehrere-hosts) auf,
-host-übergreifend gemischt, mit den Agenten, die auf Eingabe warten, ganz oben, dann arbeitenden
-und untätigen, reine screen-Sessions zuletzt. Innerhalb dieser Gruppen steht die zuletzt geänderte
-zuerst: bei einem Agenten, wann sich sein Status zuletzt geändert hat; bei einer reinen Session,
-wann sich ihr Bildschirm zuletzt sichtbar geändert hat. `overview.group_by_host` in der
-[Konfigurationsdatei](#konfigurationsdatei) sortiert stattdessen nach Host, wie switchboard es vor
-0.12.1 tat; `switchboard list` folgt derselben Einstellung.
+Starte `switchboard` (oder `swb`) ohne Befehl, um die Übersicht zu öffnen. Der obere Teil listet die
+Agenten in tmux und alle screen-Sessions dieses Rechners und der [konfigurierten
+Hosts](#mehrere-hosts) auf, host-übergreifend gemischt, mit den Agenten, die auf Eingabe warten,
+ganz oben, dann arbeitenden und untätigen, reine screen-Sessions zuletzt. Innerhalb dieser Gruppen
+steht die zuletzt geänderte zuerst: bei einem Agenten, wann sich sein Status zuletzt geändert hat;
+bei einer reinen Session, wann sich ihr Bildschirm zuletzt sichtbar geändert hat.
+`overview.group_by_host` in der [Konfigurationsdatei](#konfigurationsdatei) sortiert stattdessen
+nach Host, wie switchboard es vor 0.12.1 tat; `switchboard list` folgt derselben Einstellung.
 
 Hängt man sich von Hand an eine Session an, egal ob eine reine Shell oder ein Agent, an dem man
 pausiert etwas anderes erledigt, und hängt sich wieder aus, kommt sie über gewöhnliche arbeitende
@@ -537,9 +552,9 @@ gibt; der Rest bleibt für den Bildschirm frei. Die Übersicht aktualisiert sich
 |---|---|
 | `↑`/`↓`, `k`/`j`, `g`/`G` | Eine Session auswählen; `↑`/`↓` und `k`/`j` springen an den Enden auf die andere Seite |
 | `tab`/`shift+tab` | Zum nächsten oder vorherigen Agenten springen, der auf dich wartet, auf jedem Host |
-| `enter` | Mit `screen -x` anhängen; mit `Ctrl-a d` abhängen, um zur Übersicht zurückzukehren |
+| `enter` | An die Pane oder Session anhängen; `Ctrl-b d` in tmux und `Ctrl-a d` in screen führen zurück zur Übersicht |
 | `PgUp`/`PgDn` | Den Bildschirm der ausgewählten Session in ihren Scrollback zurück- und wieder vorblättern; `esc` kehrt zum Live-Bildschirm zurück |
-| `s` | Eine Zeile tippen und mit Enter an die ausgewählte Session senden; eine leere Zeile sendet nur Enter. Solange der Agent einen Dialog zeigt, den switchboard lesen kann (die von Claude Code), wird nichts gesendet, und das nächste `s` bietet die Zeile erneut an (`switchboard type` lehnt ebenfalls ab, außer mit `--force`) |
+| `s` | Eine Zeile tippen und mit Enter an die ausgewählte Session senden; eine leere Zeile sendet nur Enter. Solange der Agent einen Dialog zeigt, den switchboard lesen kann (die von Claude Code und Codex), wird nichts gesendet, und das nächste `s` bietet die Zeile erneut an (`switchboard type` lehnt ebenfalls ab, außer mit `--force`) |
 | `M` | Das Maus-Tracking der ausgewählten Session ausschalten oder wieder einschalten (siehe unten) |
 | `h` | Statt des Bildschirms den Verlauf des ausgewählten Agenten zeigen, und zurück |
 | `m` | Die Nachrichten zeigen, die die ausgewählte Session gesendet und empfangen hat, und zurück |
@@ -813,7 +828,7 @@ switchboard type SESSION "text" [--no-enter] [--no-upload]    # type text and pr
 switchboard tell SESSION "text" [--file F]      # send a message to the inbox of an agent
 switchboard tell --team TEAM "text" [--file F]  # the same to all running members of a team
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
-switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
+switchboard attach SESSION                      # detach again with Ctrl-b d in tmux, Ctrl-a d in screen
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
@@ -891,11 +906,12 @@ Session.
 
 ### Hooks
 
-Jeder Hook ruft `switchboard hook` auf, das das Ereignis für die screen-Session speichert, in der er
-läuft (ermittelt aus `$STY` und `$WINDOW`). Der Hook gibt nur die [Anweisungen der Teams dieser
-Session](#team-anweisungen) aus, endet immer mit Status 0 und ruft screen nicht auf, sodass er den
-Agenten weder blockieren noch bremsen kann. Probleme werden in `hook.log` im State-Verzeichnis
-protokolliert (`$XDG_STATE_HOME/switchboard`, standardmäßig `~/.local/state/switchboard`).
+Jeder Hook ruft `switchboard hook` auf, das das Ereignis für die tmux-Pane oder screen-Session
+speichert, in der er läuft (ermittelt aus `$TMUX` und `$TMUX_PANE` oder `$STY` und `$WINDOW`). Der
+Hook gibt nur die [Anweisungen der Teams dieser Session](#team-anweisungen) aus, endet immer mit
+Status 0 und wartet nicht auf tmux oder screen, sodass er den Agenten weder blockieren noch bremsen
+kann. Probleme werden in `hook.log` im State-Verzeichnis protokolliert
+(`$XDG_STATE_HOME/switchboard`, standardmäßig `~/.local/state/switchboard`).
 
 Hooks gibt es für Claude Code, Codex, Gemini CLI, Qwen Code und GitHub Copilot CLI, und aider
 berichtet über seinen Benachrichtigungsbefehl (siehe [Andere Agenten](#andere-agenten)). Für Claude Code führst du das
@@ -962,15 +978,14 @@ Eine solche Session zeigt keine Nutzungslimits, weil Claude Code sie nur für Ab
 ### Nutzungslimits
 
 `hooks install` macht außerdem `switchboard statusline` zum Statuszeilenbefehl des Agenten. Der
-Agent führt ihn aus, sobald seine Statuszeile neu gezeichnet wird, und übergibt ihm die
-Auslastung der Nutzungslimits des Kontos: das Fünf-Stunden-Fenster und das Wochenfenster, in
-Prozent, jeweils mit dem Zeitpunkt, zu dem es zurückgesetzt wird. switchboard speichert sie für
-die screen-Session, und die Übersicht zeigt sie in der Titelzeile der Session-Ansicht als fünf
-Zellen breiten Balken mit dem Prozentwert dahinter, zum Beispiel
-`· 5h ██▏   42% · 7d ████▏ 83%`. Jeder volle Block steht für 20 %, und ein Teilblock zeigt den Rest
-auf ein Achtel einer Zelle genau, abgerundet, sodass ein Balken nie mehr zeigt, als verbraucht
-ist. Ab 80 % wird ein Balken orange angezeigt, ab 90 % rot. Ein Fenster, das seit der Meldung des
-Agenten zurückgesetzt wurde, wird weggelassen.
+Agent führt ihn aus, sobald seine Statuszeile neu gezeichnet wird, und übergibt ihm die Auslastung
+der Nutzungslimits des Kontos: das Fünf-Stunden-Fenster und das Wochenfenster, in Prozent, jeweils
+mit dem Zeitpunkt, zu dem es zurückgesetzt wird. switchboard speichert sie für die Session, und die
+Übersicht zeigt sie in der Titelzeile der Session-Ansicht als fünf Zellen breiten Balken mit dem
+Prozentwert dahinter, zum Beispiel `· 5h ██▏ 42% · 7d ████▏ 83%`. Jeder volle Block steht für 20 %,
+und ein Teilblock zeigt den Rest auf ein Achtel einer Zelle genau, abgerundet, sodass ein Balken nie
+mehr zeigt, als verbraucht ist. Ab 80 % wird ein Balken orange angezeigt, ab 90 % rot. Ein Fenster,
+das seit der Meldung des Agenten zurückgesetzt wurde, wird weggelassen.
 
 Hast du bereits einen Statuszeilenbefehl, läuft er weiter: switchboard führt ihn mit derselben
 Eingabe aus und reicht seine Ausgabe durch, und `hooks uninstall` stellt ihn wieder her. Ohne
@@ -1003,7 +1018,7 @@ Unix-Zeit oder RFC 3339. Ohne `--account` gelten die Limits nur für die Session
 ### notify
 
 Andere Agenten und Skripte melden ihren Status mit `switchboard notify`, ausgeführt innerhalb ihrer
-screen-Session:
+Pane oder Session:
 
 ```sh
 switchboard notify --status waiting "Need a decision on the schema"
@@ -1013,9 +1028,9 @@ switchboard notify --status idle "Build finished"
 ### Status vom Bildschirm
 
 `list` und die Übersicht lesen außerdem den sichtbaren Bildschirm jeder Session und erkennen die
-Bildschirme von Claude Code: working (die Fußzeile bietet an, mit Esc abzubrechen), waiting (ein
-Berechtigungs-, Frage- oder Vertrauensdialog) und idle (die Eingabezeile). Bei einem wartenden
-Agenten wird die Frage des Dialogs zur Meldung.
+Bildschirme von Claude Code und Codex: working (die Fußzeile bietet an, mit Esc abzubrechen),
+waiting (ein Berechtigungs-, Frage- oder Vertrauensdialog) und idle (die Eingabezeile). Bei einem
+wartenden Agenten wird die Frage des Dialogs zur Meldung.
 
 Das deckt ab, was Hooks nicht melden können: Nach einem Abbruch mit Esc oder einer verweigerten
 Berechtigung sendet der Agent kein weiteres Ereignis, aber der Bildschirm zeigt wieder die
@@ -1027,25 +1042,26 @@ arbeitet.
 Ein Hook-Ereignis, das weniger als fünf Sekunden alt ist, hat Vorrang vor dem Bildschirm, weil der
 Bildschirm hinterherhinkt; danach gewinnt ein erkannter Bildschirm. Wird der Bildschirm nicht
 erkannt, bleibt der Status aus Hooks und `notify` bestehen. Die Erkennung nutzt nur reinen Text in
-den unteren Zeilen und wurde mit Claude Code 2.1 getestet; andere Versionen brauchen
+den unteren Zeilen und wurde mit Claude Code 2.1 und Codex 0.180 getestet; andere Versionen brauchen
 möglicherweise Anpassungen.
 
 ## Wiederherstellen nach einem Neustart
 
-screen-Sessions enden, wenn der Rechner neu startet. switchboard merkt sich die Sessions jedes
-Hosts, sobald es sie auflistet: in der Übersicht, mit `list` oder für eine Übersicht auf einem
-anderen Rechner. Auch die Hooks eines Agenten halten seinen Eintrag aktuell. Für jede Session
-speichert switchboard den Namen, das Verzeichnis und das, was in ihrem Hauptfenster läuft,
-ausgelesen aus den Prozessen der Session: ein Befehl, den screen direkt ausführt, oder der Job im
-Vordergrund der Shell im Fenster. Das funktioniert gleich für Sessions, die switchboard gestartet
-hat, und für solche, die von Hand gestartet wurden.
+Sessions in tmux und screen enden, wenn der Rechner neu startet, die in tmux auch, wenn dessen
+Server endet. switchboard merkt sich die Agenten in tmux und alle screen-Sessions jedes Hosts,
+sobald es sie auflistet: in der Übersicht, mit `list` oder für eine Übersicht auf einem anderen
+Rechner. Auch die Hooks eines Agenten halten seinen Eintrag aktuell. Für jede Session speichert
+switchboard den Namen, das Verzeichnis und das, was in ihrem Hauptfenster läuft, ausgelesen aus den
+Prozessen der Session: ein Befehl, der dort direkt läuft, oder der Job im Vordergrund der Shell im
+Fenster. Das funktioniert gleich für Sessions, die switchboard gestartet hat, und für solche, die
+von Hand gestartet wurden.
 
-Stellt switchboard fest, dass der Rechner seitdem neu gestartet wurde, werden die fehlenden
-Sessions wiederherstellbar. Eine Session, die endet, während der Rechner weiterläuft, wurde mit
-Absicht beendet und wird vergessen, und eine, deren Name wieder läuft, ist zurück; Namen, die
-screen standardmäßig vergibt, etwa `pts-0.host`, zählen nicht, weil der nächste screen auf diesem
-Terminal denselben Namen bekommt. Die Übersicht bietet dann in ihrer Tastenhilfe `R restore N`
-an; auf der Kommandozeile macht `switchboard restore` dasselbe:
+Stellt switchboard fest, dass der Rechner oder der tmux-Server seitdem neu gestartet wurde, werden
+die fehlenden Sessions wiederherstellbar. Eine Session, die endet, während der Rechner weiterläuft,
+wurde mit Absicht beendet und wird vergessen, und eine, deren Name wieder läuft, ist zurück; Namen,
+die screen standardmäßig vergibt, etwa `pts-0.host`, zählen nicht, weil der nächste screen auf
+diesem Terminal denselben Namen bekommt. Die Übersicht bietet dann in ihrer Tastenhilfe `R restore
+N` an; auf der Kommandozeile macht `switchboard restore` dasselbe:
 
 ```sh
 switchboard restore -n                 # show what would be started
@@ -1055,10 +1071,10 @@ switchboard restore --all              # on this machine and all configured host
 switchboard restore --forget           # forget them instead
 ```
 
-Jede Session bekommt ihren alten Namen und ihr altes Verzeichnis. Bei einem Namen, den screen für
-eine neue Session nicht annimmt, etwa `pts-0.host`, werden die Punkte ersetzt: `pts-0-host`.
-Sessions ohne Agent starten zuerst, damit ein Proxy oder Server, den die Agenten nutzen, vor ihnen
-läuft:
+Jede Session bekommt ihren alten Namen und ihr altes Verzeichnis, und ein Agent aus tmux seine alte
+tmux-Session. Bei einem Namen, den screen für eine neue Session nicht annimmt, etwa `pts-0.host`,
+werden die Punkte ersetzt: `pts-0-host`. Sessions ohne Agent starten zuerst, damit ein Proxy oder
+Server, den die Agenten nutzen, vor ihnen läuft:
 
 - Ein Agent setzt seine Unterhaltung fort. Claude Code startet mit `--resume` und der Session-ID,
   die seine Hooks gemeldet haben, oder mit `--continue`, wenn es keine gibt. Codex startet mit
@@ -1204,10 +1220,10 @@ switchboard ruft das System-`ssh` nur mit dem Host-Alias auf, sodass deine `~/.s
 Benutzer, Port, Schlüsseln und Jump-Hosts greift. Pro Host bleibt eine ssh-Verbindung offen, solange
 die Übersicht läuft; switchboard startet dort `switchboard serve --stdio` und tauscht darüber JSON
 aus. Es lauscht auf keinem Netzwerkport; das tut nur der [SSH-Server für Gäste](#gäste), wenn du ihn
-startest. Das Anhängen an eine entfernte Session führt dort über `ssh -t HOST` `screen -x SESSION`
-aus und nutzt diese Verbindung mit, die ssh nach der letzten Nutzung zehn Minuten lang offen hält.
-Ein Host, der nicht erreichbar ist, wird als offline markiert und nach 30 Sekunden erneut versucht;
-die anderen Hosts werden dadurch nicht aufgehalten.
+startest. Das Anhängen an eine entfernte Session führt dort über `ssh -t HOST` `tmux attach` oder
+`screen -x` aus und nutzt diese Verbindung mit, die ssh nach der letzten Nutzung zehn Minuten lang
+offen hält. Ein Host, der nicht erreichbar ist, wird als offline markiert und nach 30 Sekunden
+erneut versucht; die anderen Hosts werden dadurch nicht aufgehalten.
 
 ## Agenten, die miteinander reden
 
@@ -1438,12 +1454,12 @@ kannst.
 | Agent | `switchboard mcp install --agent …` | Wecken |
 |---|---|---|
 | Claude Code | `claude` (Standard): `claude mcp add --scope user` und auf Wunsch eine Erlaubnisregel | während er untätig ist |
-| Codex | `codex`: ein Abschnitt `[mcp_servers.switchboard]` in `~/.codex/config.toml`, der `STY` und `WINDOW` durchreicht | am Ende eines Durchlaufs |
+| Codex | `codex`: ein Abschnitt `[mcp_servers.switchboard]` in `~/.codex/config.toml`, der `STY`, `WINDOW`, `TMUX` und `TMUX_PANE` durchreicht | am Ende eines Durchlaufs |
 | Gemini CLI | `gemini`: ein Eintrag in `mcpServers` von `~/.gemini/settings.json` | am Ende eines Durchlaufs |
 | Qwen Code | `qwen`: ein Eintrag in `mcpServers` von `~/.qwen/settings.json` | am Ende eines Durchlaufs |
-| GitHub Copilot CLI | `copilot`: ein Eintrag in `mcpServers` von `~/.copilot/mcp-config.json`, der `STY` und `WINDOW` durchreicht | am Ende eines Durchlaufs |
+| GitHub Copilot CLI | `copilot`: ein Eintrag in `mcpServers` von `~/.copilot/mcp-config.json`, der `STY`, `WINDOW`, `TMUX` und `TMUX_PANE` durchreicht | am Ende eines Durchlaufs |
 
-`switchboard mcp uninstall` entfernt ihn wieder. Der Agent muss innerhalb einer screen-Session
+`switchboard mcp uninstall` entfernt ihn wieder. Der Agent muss innerhalb von tmux oder screen
 laufen, und ein laufender Agent übernimmt einen neuen MCP-Server erst nach einem Neustart.
 
 ### Agenten auf verschiedenen Hosts
@@ -1773,12 +1789,11 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
   geholt wurde; switchboard führt nie ein fetch aus. Dateien, die ein anderer Clone geändert hat,
   werden nur bemerkt, solange dessen Agent läuft, und pro Arbeitsverzeichnis werden höchstens 200
   geänderte Dateien verglichen.
-- `peek`, der Status vom Bildschirm und der Scrollback der Übersicht beruhen auf
-  `screen -X hardcopy`. screen 4.09 speichert in einer hardcopy nur das niederwertige Byte jedes
-  Zeichens; Umlaute und andere Latin-1-Zeichen kommen daher richtig heraus, aber
-  Rahmenzeichen und andere Symbole außerhalb von Latin-1 werden dort verstümmelt. Der
-  Live-Bildschirm in der Übersicht wird mit seinen Farben auf anderem Weg gelesen und zeigt sie
-  korrekt.
+- Bei Sessions in screen beruhen `peek`, der Status vom Bildschirm und der Scrollback der Übersicht
+  auf `screen -X hardcopy`. screen 4.09 speichert in einer hardcopy nur das niederwertige Byte jedes
+  Zeichens; Umlaute und andere Latin-1-Zeichen kommen daher richtig heraus, aber Rahmenzeichen und
+  andere Symbole außerhalb von Latin-1 werden dort verstümmelt. Der Live-Bildschirm in der Übersicht
+  wird mit seinen Farben auf anderem Weg gelesen und zeigt sie korrekt.
 - `type` maskiert die Zeichen, die screen interpretiert (`\`, `^`, `$`), und teilt langen Text in
   Stücke, weil screen `stuff`-Argumente, die länger als etwa 760 Bytes sind, stillschweigend
   verwirft.
@@ -1809,9 +1824,10 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
 - „Zuletzt benutzt" zeigt, was der Besitzer von Hand angehängt hat, nicht ein Gast; hängt sich
   ein Gast trotzdem an, ändert das dennoch den Attached-Status der Session in `screen -ls`, was
   genauso bemerkt wird wie jedes andere Anhängen und Aushängen, egal wer es ausgelöst hat.
-- Anhängen und Aushängen außerhalb von switchboard, etwa ein bloßes `screen -x` oder eines durch
-  ein anderes Programm, wird nur bemerkt, während gerade eine Übersicht oder
-  `switchboard serve` diese Session abfragt; switchboard betreibt keinen Daemon, der ständig mitliest.
+- Anhängen und Aushängen außerhalb von switchboard, etwa ein bloßes `tmux attach` oder `screen -x`
+  oder eines durch ein anderes Programm, wird nur bemerkt, während gerade eine Übersicht oder
+  `switchboard serve` diese Session abfragt; switchboard betreibt keinen Daemon, der ständig
+  mitliest.
 - Ein entfernter Host braucht mindestens die switchboard-Version, die „zuletzt benutzt" eingeführt
   hat (0.14.0); über einen älteren wird ein Anhängen dort nicht bemerkt.
 - Kommen Gäste über einen Jump-Host oder einen Tunnel, zeigt das Gastprotokoll die Adresse des
@@ -1839,13 +1855,12 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
   Rechners sie als HOST:SESSION nennen, ändere den Namen dort; Nachrichten an die alte
   Adresse kommen nicht an.
 - Das Wiederherstellen nach einem Neustart startet nur das Hauptfenster einer Session wieder, das
-  ihres Agenten oder das erste, und sagt es, wenn es mehr gab. Eine Session ist erst bekannt,
-  sobald switchboard ihren Host nach dem Start der Session aufgelistet hat; danach halten die Hooks
-  ihres Agenten sie aktuell. Umgebungsvariablen, die vor einen Befehl gesetzt wurden, den
-  switchboard nicht gestartet hat, gehen verloren, siehe
-  [Wiederherstellen nach einem Neustart](#wiederherstellen-nach-einem-neustart). Das Fortsetzen
-  von Codex, Qwen Code und GitHub Copilot CLI folgt deren Dokumentation und wurde noch nicht mit
-  ihnen im laufenden Betrieb ausprobiert.
+  ihres Agenten oder das erste, und sagt es, wenn es mehr gab. Eine Session ist erst bekannt, sobald
+  switchboard ihren Host nach dem Start der Session aufgelistet hat; danach halten die Hooks ihres
+  Agenten sie aktuell. Umgebungsvariablen, die vor einen Befehl gesetzt wurden, den switchboard
+  nicht gestartet hat, gehen verloren, siehe [Wiederherstellen nach einem
+  Neustart](#wiederherstellen-nach-einem-neustart). Das Fortsetzen von Qwen Code und GitHub Copilot
+  CLI folgt deren Dokumentation und wurde noch nicht mit ihnen im laufenden Betrieb ausprobiert.
 - Agenten auf verschiedenen Hosts brauchen ein gemeinsames Relay für alle. Führen zwei Rechner
   einander als Hosts und betreiben beide ein Relay, teilt jeder den Hosts seine eigene Sicht mit,
   und die Teams beider Rechner können über eine Nachricht entscheiden; setze `relay = false` in
@@ -1854,13 +1869,12 @@ Leuten eines Rechners statt; seine Räume werden nicht mit anderen Hosts geteilt
   das 1. und 3. einer Gruppe, das andere das 2. und 4.), lassen sich nicht beide lückenlos
   auflisten: Die Spur desjenigen, das nicht in eine Zeile passt, markiert trotzdem die richtigen
   Zeilen, nur eben nicht nebeneinander.
-- Das Hochladen eines abgelegten oder eingefügten Pfads funktioniert nur, wenn der entfernte
-  Host über switchboards eigene Verbindung zu ihm erreicht wird. Es funktioniert nicht, wenn du
-  dich statt dessen selbst auf diesem Host einloggst und dort switchboard startest: Dieses
-  switchboard hat dann keinen Zugriff auf die Dateien der Maschine, von der du abgelegt hast. Es
-  funktioniert auch nicht während eines Attach (`screen -x` bzw. `ssh -t host screen -x`), weil
-  switchboard das Terminal dann vollständig an screen übergibt und nie sieht, was getippt oder
-  eingefügt wird.
+- Das Hochladen eines abgelegten oder eingefügten Pfads funktioniert nur, wenn der entfernte Host
+  über switchboards eigene Verbindung zu ihm erreicht wird. Es funktioniert nicht, wenn du dich
+  statt dessen selbst auf diesem Host einloggst und dort switchboard startest: Dieses switchboard
+  hat dann keinen Zugriff auf die Dateien der Maschine, von der du abgelegt hast. Es funktioniert
+  auch nicht während eines Attach (auf diesem Rechner oder über ssh), weil switchboard das Terminal
+  dann vollständig an tmux oder screen übergibt und nie sieht, was getippt oder eingefügt wird.
 
 ## Codestruktur
 

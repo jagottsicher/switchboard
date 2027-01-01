@@ -254,7 +254,7 @@ func newPeekCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVarP(&lines, "lines", "n", 40, "number of lines (0 = all, including scrollback)")
-	cmd.Flags().IntVarP(&window, "window", "w", 0, "screen window")
+	cmd.Flags().IntVarP(&window, "window", "w", 0, "window of screen; agents in tmux have one entry each")
 	return cmd
 }
 
@@ -319,7 +319,7 @@ func newTypeCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&noEnter, "no-enter", false, "do not press Enter after the text")
 	cmd.Flags().BoolVar(&force, "force", false, "type even while the agent shows a dialog")
 	cmd.Flags().BoolVar(&noUpload, "no-upload", false, "type the text as given, without uploading any local path found in it")
-	cmd.Flags().IntVarP(&window, "window", "w", 0, "screen window")
+	cmd.Flags().IntVarP(&window, "window", "w", 0, "window of screen; agents in tmux have one entry each")
 	return cmd
 }
 
@@ -413,8 +413,8 @@ func newNewCmd() *cobra.Command {
 		Use:   "new NAME [-C DIR] [-e NAME=VALUE]... [--in screen|tmux] -- COMMAND [ARGS...]",
 		Short: "Start a command in a new, detached session of screen or tmux",
 		Long: "Start a command in a new, detached session and mark it as an agent. It runs in screen,\n" +
-			"or in tmux with --in tmux, with multiplexer = \"tmux\" under [start] in the configuration, or\n" +
-			"where only tmux is installed.\n" +
+			"or in tmux with --in tmux, with multiplexer = \"tmux\" under [start] in the configuration, if\n" +
+			"switchboard itself runs in tmux, or where only tmux is installed.\n" +
 			"Run from a terminal, the new window gets the size of that terminal.",
 		Example: "  switchboard new api -C ~/src/api -- agent --resume\n" +
 			"  switchboard new api -e ANTHROPIC_BASE_URL=http://127.0.0.1:8787 -- agent\n" +

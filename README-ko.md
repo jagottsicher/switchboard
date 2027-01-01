@@ -1,4 +1,4 @@
-<!-- Translated from README.md, git blob fb22766598eaeb1dead9270e64579e5104555268. Do not edit by hand; update README.md and run the update-readme skill. -->
+<!-- Translated from README.md, git blob f53d0769b6f0da4a4954040b3f41c06686d14c44. Do not edit by hand; update README.md and run the update-readme skill. -->
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-2db94d.svg)](LICENSE) [![CI (Linux)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux.yml)
 [![CI (Linux ARM64)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-linux-arm.yml)
 [![CI (macOS)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml/badge.svg)](https://github.com/jagottsicher/switchboard/actions/workflows/test-macos.yml)
@@ -11,23 +11,20 @@
 
 ## *Here we go!*
 
-GNU screen과 tmux에서 실행되는 코딩 에이전트를 위한 관제실입니다.
+모든 머신의 tmux와 GNU screen에서 실행되는 코딩 에이전트를 위한 하나의 관제실.
 
-여러 코딩 에이전트를 각각 별도의 `screen` 세션에서 실행하고 있다면, 어떤 에이전트가 아직 작업 중인지
-아니면 입력을 기다리고 있는지 알아보기 위해 한 세션에서 detach한 뒤 다음 세션에 attach하는 일을 반복해야
-합니다. switchboard는 그 대신 하나의 개요 화면을 제공합니다. 세션 목록을 에이전트의 상태와 함께 보여 주고,
-attach하지 않고도 각 화면에 무엇이 표시되어 있는지 보여 줍니다. 세션에 입력을 보내고, 에이전트의 대화 상자에
-응답하며, 완전한 상호 작용이 필요할 때는 `screen -x`로 attach합니다.
+여러 코딩 에이전트를 각각 별도의 tmux pane이나 screen 세션에서 실행하면, 에이전트가 아직 작업 중인지 입력을 기다리는지 알아보려고 하나씩 옮겨 다녀야 하는 것이 보통입니다. switchboard는 그 대신 하나의 개요 화면을 제공합니다. 에이전트를 상태와 함께 나열하고, attach하지 않고도 화면에 무엇이 있는지 보여 줍니다. 에이전트에 입력을 보내고, 대화 상자에 응답하며, 완전한 상호작용이 필요할 때는 키 하나로 attach합니다.
+
+보통 따로 떨어져 있는 것을 한데 모읍니다. tmux와 screen의 에이전트, Claude Code와 Codex, 노트북과 서버가 그렇습니다. 모두 한 목록에 있고, 한 팀에 속할 수 있으며, 서로에게 메시지를 쓰고 서로를 깨웁니다. 에이전트는 있던 자리에 그대로 있으며, 새 터미널로 옮길 필요가 없습니다.
 
 ![곡선형 배전반 책상이 있는 역사적인 발전소 제어실](docs/images/bergadder-power-plant-344231_1920.jpg)
 
-switchboard는 GNU screen과 tmux 위에서 동작합니다. 자체 터미널 멀티플렉서가 아니며, 데몬도 필요 없고, 이미 사용
-중인 screen 세션과 그대로 함께 동작합니다. 원한다면 다른 사람을 들일 수도 있습니다. 게스트는 switchboard에
+switchboard는 tmux와 GNU screen 위에서 동작합니다. 자체 터미널 멀티플렉서가 아니며, 데몬도 필요 없고, 이미 사용 중인 세션과 그대로 함께 동작합니다. 원한다면 다른 사람을 들일 수도 있습니다. 게스트는 switchboard에
 내장된 작은 SSH 서버를 통해 여러분이 공유한 세션에 접속합니다.
 
 ![switchboard 개요 화면: 에이전트 상태가 표시된 세션 목록과 선택한 세션의 컬러 화면](docs/images/overview.svg)
 
-목록에는 모든 세션이 표시되며, 여러분을 기다리는 에이전트가 맨 위에, 그다음 작업 중이거나 유휴 상태인
+목록에는 tmux에서 실행되든 screen에서 실행되든 여러분의 에이전트가 표시되며, 여러분을 기다리는 에이전트가 맨 위에, 그다음 작업 중이거나 유휴 상태인
 에이전트가, 마지막으로 일반 screen 세션이 나옵니다. `agents:` 접두사가 붙은 세션은 다른 머신에서 실행되며,
 제목의 `guests: anna (payment-gateway)`는 게스트가 접속해 해당 세션을 보고 있다는 뜻입니다.
 목록 아래에서 switchboard는 선택한 세션의 화면을 색상과 함께 보여 줍니다. 그 제목 줄에는 에이전트 계정의
@@ -53,7 +50,7 @@ switchboard는 GNU screen과 tmux 위에서 동작합니다. 자체 터미널 �
 ## 목차
 
 - [할 수 있는 일](#할-수-있는-일)
-- [screen으로 작업하기](#screen으로-작업하기)
+- [tmux와 screen으로 작업하기](#tmux와-screen으로-작업하기)
 - [switchboard와 herdr](#switchboard와-herdr)
 - [요구 사항](#요구-사항)
 - [설치](#설치)
@@ -75,9 +72,7 @@ switchboard는 GNU screen과 tmux 위에서 동작합니다. 자체 터미널 �
 
 ## 할 수 있는 일
 
-- **모든 세션을 한눈에 봅니다.** 개요 화면은 모든 screen 세션을 나열하고, 에이전트가 실행 중인 세션을
-  `waiting`, `working`, `idle`로 표시합니다. 여러분을 기다리는 에이전트가 먼저 나오며, `tab`으로 하나씩
-  차례로 이동할 수 있습니다.
+- **모든 에이전트를 한눈에 봅니다.** 개요 화면은 tmux pane의 에이전트와 모든 screen 세션을 나열하고, 에이전트를 `waiting`, `working`, `idle`로 표시합니다. 여러분을 기다리는 에이전트가 먼저 나오며, `tab`으로 하나씩 차례로 이동할 수 있습니다.
 - **attach하지 않고 봅니다.** 선택한 세션의 화면이 목록 아래에 실시간으로 표시됩니다. 명령줄에서는
   `peek`이 같은 일을 합니다.
 - **자리를 비운 사이에 무슨 일이 있었는지 확인합니다.** `h`는 에이전트의 이력을 보여 줍니다. 언제 작업하고,
@@ -95,13 +90,12 @@ switchboard는 GNU screen과 tmux 위에서 동작합니다. 자체 터미널 �
 - **대화 상자에 응답합니다.** 에이전트가 권한을 요청하거나 선택지를 제시하면 개요 화면에서 하나를 고릅니다.
   switchboard는 레이블을 확인하도록 요청하며, 그 사이에 대화 상자가 바뀌었다면 아무것도 보내지 않습니다.
   텍스트를 덧붙여 에이전트가 대신 무엇을 해야 하는지 알려 주거나, 질문에 직접 쓴 말로 답할 수 있습니다.
-- **필요할 때 attach합니다.** `enter`는 `screen -x`로 attach하고, `Ctrl-a d`로 개요 화면으로 돌아옵니다.
+- **필요할 때 attach합니다.** `enter`는 pane이나 세션에 attach하고, tmux에서는 `Ctrl-b d`, screen에서는 `Ctrl-a d`로 개요 화면으로 돌아옵니다.
 - **에이전트를 시작합니다.** 개요 화면에서 `n`을 누르면 입력한 디렉터리에서 새로운 detach 상태의 세션으로
   에이전트를 어느 호스트에서든 시작하고, `N`은 그곳에서 일반 셸을 시작합니다. `tab`은 디렉터리를 자동
   완성합니다. 이어서 플래그와 환경 변수를 포함한 에이전트 명령을 프로필에서 고르거나 편집합니다. 새 세션은 디렉터리와 그 안에서 실행되는 프로그램을 따라 이름이 붙고, 터미널 크기를 그대로
   받습니다. `switchboard new`는 명령줄에서 에이전트를 시작합니다.
-- **재시작 후에도 이어서 작업합니다.** screen 세션은 머신을 재시작하면 사라집니다. switchboard는 그 안에서
-  무엇이 실행되었는지 기억해 두었다가 키 하나로 다시 시작합니다. 각 세션은 예전 디렉터리에서 예전 이름으로
+- **재시작 후에도 이어서 작업합니다.** 세션은 머신을 재시작하면 사라집니다. switchboard는 screen 세션에서 무엇이 실행되었는지, tmux에서 어떤 에이전트가 실행되었는지 기억해 두었다가 키 하나로 다시 시작합니다. 각 세션은 예전 디렉터리에서 예전 이름으로
   시작되며, 에이전트는 대화를 이어 가고, 그 밖의 명령은 새 셸에 입력됩니다. switchboard 없이 시작한 세션과 다른
   호스트의 세션에서도 동작합니다.
 - **여러 머신을 지켜봅니다.** ssh로 접속할 수 있는 다른 호스트의 세션이 같은 개요 화면에 표시되며 같은 방식으로
@@ -122,83 +116,71 @@ switchboard는 GNU screen과 tmux 위에서 동작합니다. 자체 터미널 �
 - **여러 종류의 에이전트와 함께 씁니다.** Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI는 훅으로,
   aider는 알림 명령으로,  그 밖의 스크립트나 에이전트는 `switchboard notify`로 상태를 보고합니다.
 
-## screen으로 작업하기
+## tmux와 screen으로 작업하기
 
-switchboard는 한 가지 작업 방식을 전제로 하며, 이 방식을 따를 때 가장 잘 맞습니다.
+switchboard는 tmux와 GNU screen에서 모두 동작하며, 둘을 섞어 쓸 수 있습니다. 설정은 필요 없습니다. 설치된 것을 사용하며, 둘 중 하나면 충분합니다. 한 가지 작업 방식을 전제로 하므로, 이를 따를 때 가장 잘 맞습니다.
 
-1. **screen 세션 하나에 에이전트 하나.** 각 에이전트는 자기 세션에서 실행되며, 보통 프로젝트나 Git 클론마다
-   하나씩입니다. 세션은 이름으로 지정하므로 프로젝트 이름을 따서 세션 이름을 붙이세요.
-
-   ```sh
-   cd ~/src/api
-   screen -S api            # start the session, then start the agent in it
-   ```
-
-   또는 한 단계로, 처음부터 에이전트로 표시된 세션을 만들 수도 있습니다.
+1. **pane 또는 세션 하나에 에이전트 하나.** 에이전트마다 전용 tmux 창이나 screen 세션을 주세요. 보통 프로젝트나 Git 클론마다 하나씩입니다. 에이전트는 이름으로 지정하므로 프로젝트 이름을 붙이세요.
 
    ```sh
-   switchboard new api -C ~/src/api -- your-agent --resume
+   tmux new -s api -n api -c ~/src/api      # tmux: the name of the window counts
+   screen -S api                            # screen: the name of the session counts
    ```
 
-2. **종료하지 말고 detach하세요.** 세션은 `Ctrl-a d`로 빠져나옵니다. ssh 연결이 끊겨도 에이전트는 계속
-   실행되며, 언제든 다시 돌아올 수 있습니다.
-3. **에이전트가 실행되는 머신에서 작업하세요.** `ssh -t host`로 로그인한 뒤 그곳에서 `switchboard`(또는
-   `swb`)를 시작합니다. 연결이 끊겨도 개요 화면 자체를 계속 실행하려면 별도의 screen 세션 안에서
-   시작하세요.
-4. **실제 작업할 때만 attach하세요.** 개요 화면으로 누가 여러분을 필요로 하는지 확인하고, 간단한 대화 상자에
-   응답하고, 짧은 답장을 보냅니다. 에이전트와 길게 대화하려면 `enter`로 attach하고, `Ctrl-a d`로 detach해
-   개요 화면으로 돌아옵니다.
+   그런 다음 그 안에서 에이전트를 시작합니다. 또는 처음부터 에이전트로 표시된 세션으로 한 번에 시작할 수도 있습니다.
 
-### screen과 tmux
+   ```sh
+   switchboard new api --in tmux -C ~/src/api -- your-agent --resume
+   switchboard new api --in screen -C ~/src/api -- your-agent --resume
+   ```
 
-switchboard는 GNU screen과 tmux 모두에서 동작하며 둘을 섞을 수 있습니다. 양쪽의 에이전트가 한 목록에 나타나고, 같은 팀에 속하고, 서로 메시지를 보내고
-깨울 수 있습니다. 설정은 필요 없으며 설치된 것을 사용합니다.
+2. **종료하지 말고 detach하세요.** tmux에서는 `Ctrl-b d`, screen에서는 `Ctrl-a d`로 빠져나옵니다. ssh 연결이 끊어져도 에이전트는 계속 실행되며, 언제든 돌아올 수 있습니다.
+3. **에이전트가 실행되는 머신에서 작업하세요.** `ssh -t host`로 로그인해 그곳에서 `switchboard`(또는 `swb`)를 시작합니다. 연결이 끊어져도 개요 화면이 계속 실행되게 하려면 전용 tmux 창이나 screen 세션에서 시작하세요.
+4. **실제 작업에만 attach하세요.** 개요 화면에서 누가 여러분을 필요로 하는지 보고, 간단한 대화 상자에 응답하고, 짧은 답을 보냅니다. 에이전트와 길게 대화하려면 `enter`로 attach하고, detach하면 개요 화면으로 돌아옵니다.
 
-screen 세션과 tmux pane은 같은 역할을 합니다.
+### 무엇이 다른가
 
-- **목록에 나오는 것.** 모든 screen 세션과 에이전트가 실행 중인 tmux pane입니다. 다른 pane의 셸과 편집기는 나오지 않습니다. pane은 에이전트의 훅이나
-  화면으로 알아보며, 에이전트를 직접 시작한 경우에도 마찬가지입니다. 에이전트가 끝난 pane은 닫힐 때까지 `exited`로 목록에 남습니다.
-- **이름.** pane의 이름은 창에 붙인 이름이고, 없으면 디렉터리 이름입니다. 창 이름을 바꾸면 에이전트 이름이 바뀌고, screen처럼 팀도 따라갑니다. 한 창에
-  에이전트가 여럿이면 두 번째는 `NAME-2`라는 이름을 갖습니다.
-- **연결.** `enter`는 pane을 보여 주고 `Ctrl-b d`로 돌아옵니다. 같은 tmux 세션의 다른 창을 보는 사람에게는 영향이 없으며, 같은 창에서는 크기와 활성
-  pane을 모두가 공유합니다. 개요 자체가 그 tmux에서 실행 중이면 해당 pane으로 전환하며, 돌아가는 키는 tmux가 표시합니다.
-- **입력.** 복사 모드의 pane에서는 글이 사라지고, `synchronize-panes`가 켜져 있으면 창의 모든 pane에 전달되므로, switchboard는 이런 경우
-  입력을 거부합니다.
-- **새 세션**은 `n`과 `N`에서는 tmux에서 시작하고, 그다음부터는 해당 호스트에서 마지막으로 쓴 쪽에서 시작합니다. `up`과 `down`으로 다른 쪽을 고를 수 있습니다.
-  `switchboard new`는 자신이 실행 중인 쪽을 쓰고, 그 밖에는 screen을, screen이 없거나 macOS에 포함된 것처럼 오래된 곳에서는 tmux를 씁니다.
-  항상 한쪽으로 시작하려면 `[start]` 아래의 `multiplexer`를 `"tmux"`나 `"screen"`으로 설정하고, 한 번만 쓰려면 `switchboard new --in tmux`를 사용하세요.
+| | tmux | GNU screen |
+|---|---|---|
+| 목록에 표시되는 것 | 에이전트가 실행 중인 모든 pane. 다른 pane의 셸과 편집기는 표시되지 않음 | 일반 셸을 포함한 모든 세션 |
+| 이름 | 창에 이름을 붙였다면 그 이름, 아니면 디렉터리 이름. 같은 창의 두 번째 에이전트는 `NAME-2`. 다른 pane 옆으로 옮긴 pane은 이름을 유지 | 세션 이름 |
+| 이름 바꾸기(팀도 따라감) | `tmux rename-window -t api gateway` | `screen -S api -X sessionname gateway` |
+| `enter` | pane을 별도의 보기로 표시 | `screen -x` |
+| 개요 화면으로 돌아가기 | `Ctrl-b d`. 개요 화면이 같은 tmux에서 실행 중이면 attach할 때 tmux가 보여 주는 키 | `Ctrl-a d`. 개요 화면이 screen에서 실행 중이면 `Ctrl-a a d` |
+| 함께 attach한 다른 사람 | 같은 창을 보는 경우가 아니면 자신의 창과 크기를 유지 | 여러분의 터미널 크기를 받음 |
+| 스크롤백 줄 수 | 2000, 또는 `history-limit` | switchboard가 시작했으면 1000, 아니면 100, 또는 `defscrollback` |
+| 마우스 | tmux 자체 설정 `set -g mouse on` 또는 `off` | 개요 화면의 `M` |
+| 에이전트가 끝난 뒤 | 직접 시작한 pane은 닫힐 때까지 `exited`로 남음 | 셸이 끝날 때까지 세션이 남음 |
+| [재시작 후 복원](#재시작-후-복원) | 에이전트를 각각 예전 tmux 세션에 복원 | 일반 셸을 포함한 모든 세션 |
+| [게스트와 공유](#게스트) | 에이전트의 pane만. 0.25.0 이전의 공유는 다시 공유할 때까지 screen에만 적용 | 세션 |
+| 필요한 버전 | 3.2 이상. 3.0도 되지만 모두가 가장 작은 터미널의 크기를 받음 | 4.09 이상 |
 
-새 에이전트에 무엇을 쓸지는 여러분의 선택입니다. screen에서는 세션마다 별도의 프로세스라서 하나가 죽어도 다른 세션에 영향을 주지 않습니다. tmux는 모두를 한 서버에
-두며, 더 널리 쓰이고 여러 pane을 나란히 보여 줍니다.
+그 밖의 모든 것은 둘 다 같습니다. 상태, 실시간 화면, 기록, 입력, 대화 상자 응답, 메시지, 깨우기, 팀, 사용량 한도, 알림, 다른 호스트, 에이전트를 제자리에서 다시 시작하기가 그렇습니다.
 
-tmux 3.2 이상을 권장합니다. 3.0도 동작하지만 모두의 화면이 가장 작은 터미널의 크기가 됩니다. 목록에는
-`tmux work:2.1`처럼 에이전트가 tmux의 어디에 있는지 표시되며, pane을 옮겨도 따라갑니다. 이름과 팀은 그대로
-유지됩니다. tmux 서버가 혼자 또는 컴퓨터와 함께 종료되면 그 에이전트들을 screen 세션처럼 각자의 이전 tmux
-세션에 [복원](#재시작-후-복원)할 수 있습니다. tmux의 에이전트에 연결한 게스트는 그 pane만 볼 수 있고 다른 창은 볼
-수 없습니다. 0.25.0 이전 버전에서 만든 공유는 다시 공유할 때까지 screen에만 적용됩니다. 마우스는 tmux의 자체
-설정 `set -g mouse on` 또는 `off`로 다루므로 `M` 키는 screen 전용입니다. tmux 안에서 시작한 switchboard는 새
-에이전트도 tmux에서 시작합니다.
+목록은 `tmux work:2.1`처럼 에이전트가 tmux의 어디에 있는지 보여 주고, pane을 옮기면 따라갑니다. tmux 서버가 스스로 또는 머신과 함께 끝나면, 에이전트를 각각 예전 tmux 세션에 복원할 수 있습니다. tmux의 에이전트에 attach한 게스트는 그 pane만 보며, 여러분의 다른 창은 절대 보지 못합니다.
 
-기본이 아닌 tmux 서버(`tmux -L`)를 쓰면 그 에이전트는 훅을 통해 찾습니다. 0.23.0 이전 버전에서
-`switchboard mcp install`을 실행했다면 한 번 더 실행하세요. 이제 `TMUX`와 `TMUX_PANE`도 전달합니다.
+### 새 에이전트가 시작되는 곳
+
+개요 화면의 `n`과 `N`은 처음에는 tmux로, 그다음부터는 해당 호스트에서 마지막으로 쓴 쪽으로 시작하며, `up`과 `down`으로 다른 쪽을 고릅니다. `switchboard new`는 자신이 실행 중인 쪽을 쓰고, 그 밖에는 screen을, screen이 없거나 macOS에 포함된 것처럼 오래된 곳에서는 tmux를 씁니다. `--in tmux`와 `--in screen`은 한 번의 호출에만 적용됩니다. 항상 같은 쪽으로 시작하려면 `~/.config/switchboard/config.toml`에 설정하세요.
+
+```toml
+[start]
+multiplexer = "tmux"
+```
+
+어느 쪽을 쓸지는 여러분의 선택입니다. tmux는 더 널리 쓰이고 여러 pane을 나란히 보여 줍니다. screen에서는 세션마다 별도의 프로세스이므로 하나가 죽어도 다른 세션에 영향을 주지 않습니다. tmux는 모든 세션을 서버 하나에 둡니다.
 
 ### 팁
 
-- **창.** 세션 하나에 여러 창이 있을 수 있습니다. 훅으로 보고하는 에이전트는 자신의 창도 함께 보고하며,
-  switchboard는 그 창을 읽고 그 창에 입력합니다. 훅이 없으면 창 0을 사용하므로, 에이전트를 첫 번째 창에서
-  시작하거나 `peek`, `type`, `answer`에 `-w`를 사용하세요.
-- **중첩된 screen.** switchboard가 screen 안에서 실행되면 자신의 세션은 `(here)`로 표시되며 attach할 수
-  없습니다. 그 안에서 attach한 세션에서 돌아오려면 `Ctrl-a a d`를 누릅니다. 첫 번째 `Ctrl-a`는 바깥쪽
-  screen으로 가기 때문입니다.
-- **스크롤백.** 개요 화면의 `PgUp`과 `peek -n 0`은 세션의 스크롤백을 보여 줍니다. screen은 기본적으로 100줄만
-  보관합니다. `switchboard new`는 자신이 시작하는 세션에 대해 이를 1000줄로 늘립니다. 다른 방식으로 시작한
-  세션이거나 1000줄보다 많이 보관하려면 `~/.screenrc`에 `defscrollback`을 설정하세요. 예를 들어
-  `defscrollback 10000`처럼 설정하며, 변경 후에 열린 창에 적용됩니다.
-- **여러 명이 보기.** 같은 세션에 여러 터미널에서 동시에 attach할 수 있으며, switchboard에서 하든 `screen -x`로
-  직접 하든 상관없습니다. 모두가 같은 에이전트에 입력하게 됩니다.
-- **터미널의 너비.** switchboard를 통해 attach하면 더 넓거나 좁은 터미널이 다른 곳에 아직 attach되어 있더라도 창이 현재 터미널에 맞춰집니다. 단순한
-  `screen -x`는 이 경우 이전 크기를 유지합니다. 다른 터미널은 attach된 상태로 남아 새 크기로 표시됩니다. 그 터미널에 다시 맞추려면 거기서 `Ctrl-a F`를
-  누르세요.
+- **별도의 tmux 서버.** 기본 서버가 아닌 서버(`tmux -L` 또는 별도의 `TMUX_TMPDIR`)의 에이전트는 훅을 통해 찾습니다.
+- **다시 띄우는 에이전트.** `tmux respawn-pane`은 switchboard에게 새 세션이 되므로, 이전 세션의 읽지 않은 메시지는 사라집니다. `switchboard restart`는 메시지를 유지합니다.
+- **복사 모드와 동기화된 pane.** 복사 모드의 tmux pane에서는 글이 사라지고, `synchronize-panes`가 켜져 있으면 창의 모든 pane에 전달되므로, switchboard는 이런 경우 입력을 거부합니다.
+- **screen의 창.** screen 세션에는 창이 여러 개 있을 수 있습니다. 훅으로 보고하는 에이전트는 자신의 창도 보고하며, switchboard는 그 창을 읽고 그 창에 입력합니다. 훅이 없으면 창 0을 사용하므로, 에이전트를 첫 번째 창에서 시작하거나 `peek`, `type`, `answer`에 `-w`를 사용하세요. tmux에서는 에이전트마다 항목이 따로 있어 고를 것이 없습니다.
+- **tmux나 screen 안의 개요 화면.** screen에서는 자신의 세션이 `(here)`로 표시되며 attach할 수 없습니다. tmux 안에서는 `enter`가 tmux를 중첩하지 않고 해당 pane으로 전환합니다.
+- **스크롤백.** 개요 화면의 `PgUp`과 `peek -n 0`으로 볼 수 있습니다. 줄 수를 늘리려면 `~/.tmux.conf`에 `set -g history-limit 10000`을, 또는 `~/.screenrc`에 `defscrollback 10000`을 설정하세요. 둘 다 변경 이후에 연 창에 적용됩니다.
+- **여러 명이 보기.** 여러 터미널에서 같은 에이전트에 동시에 attach할 수 있습니다. 모두가 같은 에이전트에 입력합니다.
+- **터미널 너비.** tmux에서는 같은 창을 보는 사람들이 그 크기를 공유합니다. screen에서는 switchboard로 attach하면 더 넓거나 좁은 다른 터미널이 아직 attach되어 있어도 창이 여러분의 터미널에 맞춰집니다. 단순한 `screen -x`는 이때 예전 크기를 유지합니다. 다른 터미널은 attach된 채로 새 크기를 보여 주며, 그곳에서 `Ctrl-a F`를 누르면 창이 다시 그 터미널에 맞춰집니다.
+- **0.23.0 이전 버전에서 업데이트한 뒤에는** `switchboard mcp install`을 한 번 더 실행하세요. 이제 `TMUX`와 `TMUX_PANE`도 전달하므로 tmux의 에이전트도 도구를 쓸 수 있습니다.
 
 ## switchboard와 herdr
 
@@ -209,38 +191,38 @@ tmux 3.2 이상을 권장합니다. 3.0도 동작하지만 모두의 화면이 �
 - **herdr는 자체 터미널 멀티플렉서**로, 에이전트를 중심으로 새로 만들어졌습니다. 에이전트는 herdr의 pane,
   탭, 워크스페이스에서 실행되고, detach해도 백그라운드 서버가 에이전트를 계속 실행하며, 여러 에이전트를 나란히
   실시간으로 볼 수 있습니다.
-- **switchboard는 GNU screen과 tmux 위의 관제실입니다.** 에이전트는 직접 시작한 것을 포함한 일반 screen 세션에서
+- **switchboard는 tmux와 GNU screen 위의 관제실입니다.** 에이전트는 직접 시작한 것을 포함한 일반 pane과 세션에서
   실행되며, 데몬을 실행하지 않는 switchboard가 없어도 계속 실행됩니다. 한 번에 화면 하나를 보고, 실제 작업은
-  `screen -x`로 attach해서 합니다.
+  attach해서 합니다.
 
 | | herdr (터미널 앱) | switchboard |
 |---|---|---|
-| 에이전트 실행 위치 | herdr 자체 서버의 pane | GNU screen 세션과 tmux pane, 기존 것 포함 |
-| 도구가 종료되었을 때 | herdr 서버가 에이전트를 유지합니다. 서버를 완전히 재시작하면 레이아웃은 돌아오지만 프로세스는 돌아오지 않습니다 | screen이 에이전트를 유지합니다. switchboard에는 잃을 서버가 없습니다 |
+| 에이전트 실행 위치 | herdr 자체 서버의 pane | tmux pane과 GNU screen 세션, 기존 것 포함, 한 목록에 섞어서 |
+| 도구가 종료되었을 때 | herdr 서버가 에이전트를 유지합니다. 서버를 완전히 재시작하면 레이아웃은 돌아오지만 프로세스는 돌아오지 않습니다 | tmux나 screen이 에이전트를 유지합니다. switchboard에는 잃을 서버가 없습니다 |
 | 여러 에이전트를 동시에 | 타일 형태의 pane, 나란히 실시간 표시 | 상태가 담긴 목록과 선택한 에이전트의 실시간 화면 |
-| 상태 | 에이전트 프로세스와 화면 하단을 20개가 넘는 에이전트용 감지 규칙으로 판단합니다. 일부 에이전트는 상태를 직접 보고합니다 | Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI의 훅, aider의 알림 명령, 그 밖의 모든 것은 `switchboard notify`. Claude Code는 대체 수단으로 화면을 읽습니다 |
+| 상태 | 에이전트 프로세스와 화면 하단을 20개가 넘는 에이전트용 감지 규칙으로 판단합니다. 일부 에이전트는 상태를 직접 보고합니다 | Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI의 훅, aider의 알림 명령, 그 밖의 모든 것은 `switchboard notify`. Claude Code와 Codex는 대체 수단으로 화면을 읽습니다 |
 | 대화 상자 | pane에 입력하거나 소켓 API로 키를 보냅니다 | 화면에서 읽어 선택지의 레이블로 응답합니다. 개요 화면이나 명령줄에서 가능하며, 대화 상자가 보여 준 내용과 대조해 확인합니다 |
 | 다른 머신 | `herdr machine add`, SSH 경유, 머신마다 herdr 서버 필요 | 설정의 `[[host]]`, `~/.ssh/config`를 사용하는 시스템 ssh 경유. 사용하지 않는 동안 호스트에서 아무것도 실행되지 않습니다 |
 | 에이전트 간 협업 | 에이전트가 pane을 열고, 다른 pane을 읽고, 입력하고, 서로 기다리는 소켓 API. 문서에는 에이전트 간 접근 제어에 대한 설명이 없습니다 | MCP 도구를 통한 메시지와 파일. 팀이 누가 누구를 보고 누구와 대화할 수 있는지 정하며, 유휴 에이전트를 깨우고, 한도, 일시 중지, 로그가 있으며 호스트 간에도 동작합니다. 에이전트가 서로의 터미널에 입력하는 일은 없습니다 |
 | 다른 사람 | 여러 클라이언트가 한 서버에 attach할 수 있습니다. 게스트 접근은 설명되어 있지 않습니다 | switchboard 자체 SSH 서버를 통한 [게스트](#게스트). 세션마다 view, send, attach 권한과 감사 로그 |
 | 알림 | herdr 안에서, 터미널에서, 또는 시스템 알림으로, 소리와 함께 | 터미널 벨, 데스크톱, ntfy 푸시, 또는 임의의 명령 |
-| 플랫폼 | Linux, macOS, Windows | Linux, macOS, BSD 계열 등 GNU screen이나 tmux가 실행되는 모든 곳 |
+| 플랫폼 | Linux, macOS, Windows | Linux, macOS, BSD 계열 등 tmux나 GNU screen이 실행되는 모든 곳 |
 | 라이선스 | Apache-2.0 | Apache-2.0 |
 
 에이전트를 중심으로 만들어진 새로운 터미널 작업 공간에서 pane을 나란히 놓고 많은 에이전트를 감지하고 싶다면
-herdr가 맞습니다. 에이전트가 여러분의 머신이나 서버의 screen 세션에 있고 거기에 계속 머물러야 한다면, 그리고
+herdr가 맞습니다. herdr는 자체 pane의 에이전트를 돌보며, 문서에 따르면 tmux 세션 안은 들여다보지 않습니다. 에이전트가 여러분의 머신이나 서버의 tmux나 screen에 있고 거기에 계속 머물러야 한다면, 그리고
 attach하지 않고 대화 상자에 응답하거나, 제한된 권한으로 다른 사람을 들이거나, 여러분이 정한 규칙 아래 에이전트끼리
 협업하게 하고 싶다면 switchboard가 맞습니다. 자세한 내용은
 [위키](https://github.com/jagottsicher/switchboard/wiki/switchboard-and-herdr)에 있습니다.
 
-herdr에 관한 사실은 2026년 11월 herdr.dev의 문서(버전 0.9.5)에서 가져온 것이며 터미널 앱에 대한 설명입니다.
+herdr에 관한 사실은 2026년 12월 herdr.dev의 문서(버전 0.9.5)에서 가져온 것이며 터미널 앱에 대한 설명입니다.
 herdr는 별도의 네이티브 앱과 모바일 앱도 제공합니다. 그 이후 내용이 바뀌었을 수 있으며, 정정 사항은 이슈로
 알려 주시면 환영합니다.
 
 ## 요구 사항
 
 - Linux 또는 다른 Unix 계열 시스템
-- GNU screen(4.09와 5.0에서 테스트됨) 또는 tmux(3.7에서 테스트됨). 둘 중 하나면 충분합니다
+- tmux(3.2 이상) 또는 GNU screen(4.09와 5.0에서 테스트됨). 둘 중 하나면 충분합니다
 - 소스에서 빌드하려면 Go 1.26 이상
 - 다른 호스트를 사용하려면: 비밀번호 입력 없는 ssh 접속. 예를 들어 ssh 에이전트에 키를 등록해 둡니다
 
@@ -437,12 +419,12 @@ switchboard                                              # open the overview
 ```
 
 훅은 Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI용으로 제공됩니다.
-[에이전트 상태](#에이전트-상태)를 참고하세요. 훅이 없어도 switchboard는 화면을 보고 Claude Code를 인식하며, 다른 에이전트는 `switchboard notify`로 보고할 수 있습니다.
+[에이전트 상태](#에이전트-상태)를 참고하세요. 훅이 없어도 switchboard는 화면을 보고 Claude Code와 Codex를 인식하며, 다른 에이전트는 `switchboard notify`로 보고할 수 있습니다.
 
 ## 대화형 개요 화면
 
 명령 없이 `switchboard`(또는 `swb`)를 실행하면 개요 화면이 열립니다. 위쪽에는 이 머신과
-[설정된 호스트](#여러-호스트)의 모든 screen 세션이 호스트 구분 없이 섞여서 나열되며, 입력을 기다리는
+[설정된 호스트](#여러-호스트)의 tmux의 에이전트와 모든 screen 세션이 호스트 구분 없이 섞여서 나열되며, 입력을 기다리는
 에이전트가 맨 위에 오고, 그다음 작업 중인 것과 유휴 상태인 것, 에이전트가 없는 screen 세션이 맨 뒤에 옵니다.
 이들 각 그룹 안에서는 가장 최근에 바뀐 것이 먼저 옵니다: 에이전트는 상태가 마지막으로 바뀐 시점, 에이전트가
 없는 세션은 화면이 마지막으로 눈에 띄게 바뀐 시점 기준입니다. `overview.group_by_host`([설정 파일](#설정-파일)
@@ -466,9 +448,9 @@ switchboard 밖에서, 예를 들어 단순한 `screen -x`로 attach하면, 개�
 |---|---|
 | `↑`/`↓`, `k`/`j`, `g`/`G` | 세션 선택. `↑`/`↓`와 `k`/`j`는 목록 끝에서 반대쪽 끝으로 이어집니다 |
 | `tab`/`shift+tab` | 여러분을 기다리는 다음 또는 이전 에이전트로 이동(호스트 무관) |
-| `enter` | `screen -x`로 attach. `Ctrl-a d`로 detach하면 개요 화면으로 돌아옵니다 |
+| `enter` | pane이나 세션에 attach. tmux에서는 `Ctrl-b d`, screen에서는 `Ctrl-a d`로 개요 화면으로 돌아옵니다 |
 | `PgUp`/`PgDn` | 선택한 세션의 화면을 스크롤백으로 거슬러 올라가거나 다시 내려갑니다. `esc`는 실시간 화면으로 돌아갑니다 |
-| `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다. 에이전트가 switchboard가 읽을 수 있는 대화 상자(Claude Code의 대화 상자)를 표시하는 동안에는 아무것도 보내지 않으며, 다음 `s`가 그 줄을 다시 제시합니다(`switchboard type`도 `--force` 없이는 거부합니다) |
+| `s` | 한 줄을 입력해 선택한 세션에 Enter와 함께 보냅니다. 빈 줄은 Enter만 보냅니다. 에이전트가 switchboard가 읽을 수 있는 대화 상자(Claude Code와 Codex의 대화 상자)를 표시하는 동안에는 아무것도 보내지 않으며, 다음 `s`가 그 줄을 다시 제시합니다(`switchboard type`도 `--force` 없이는 거부합니다) |
 | `M` | 선택한 세션의 마우스 추적을 끄거나 다시 켭니다(아래 참고) |
 | `h` | 화면 대신 선택한 에이전트의 이력을 표시하고, 다시 누르면 돌아옵니다 |
 | `m` | 선택한 세션이 주고받은 메시지를 표시하고, 다시 누르면 돌아옵니다 |
@@ -687,7 +669,7 @@ switchboard type SESSION "text" [--no-enter] [--no-upload]    # type text and pr
 switchboard tell SESSION "text" [--file F]      # send a message to the inbox of an agent
 switchboard tell --team TEAM "text" [--file F]  # the same to all running members of a team
 switchboard answer SESSION [CHOICE] [-t TEXT]   # pick a dialog choice by its label, e.g. "No"
-switchboard attach SESSION                      # screen -x; detach again with Ctrl-a d
+switchboard attach SESSION                      # detach again with Ctrl-b d in tmux, Ctrl-a d in screen
 switchboard history SESSION [-n 20]             # when the agent worked, waited and was idle
 switchboard new NAME [-C DIR] [-e N=V] -- CMD   # start an agent in a new detached session
 switchboard restore [NAME...] [-n] [--forget]   # start the sessions again that ran before a restart
@@ -760,8 +742,8 @@ switchboard는 세 가지 출처를 결합합니다. 에이전트가 이벤트�
 
 ### 훅
 
-각 훅은 `switchboard hook`을 호출하며, 이 명령은 자신이 실행되는 screen 세션(`$STY`와 `$WINDOW`에서 얻음)에 대한 이벤트를 저장합니다. 훅은
-[해당 세션이 속한 팀의 지침](#팀-지침)만 출력하고, 항상 상태 0으로 종료하며, screen을 호출하지 않으므로 에이전트를 막거나 느리게 만들 수 없습니다. 문제는 상태
+각 훅은 `switchboard hook`을 호출하며, 이 명령은 자신이 실행되는 tmux pane이나 screen 세션(`$TMUX`와 `$TMUX_PANE`, 또는 `$STY`와 `$WINDOW`에서 얻음)에 대한 이벤트를 저장합니다. 훅은
+[해당 세션이 속한 팀의 지침](#팀-지침)만 출력하고, 항상 상태 0으로 종료하며, tmux나 screen을 기다리지 않으므로 에이전트를 막거나 느리게 만들 수 없습니다. 문제는 상태
 디렉터리(`$XDG_STATE_HOME/switchboard`, 기본값 `~/.local/state/switchboard`)의 `hook.log`에 기록됩니다.
 
 훅은 Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI용으로 제공되며, aider는 알림 명령으로
@@ -817,7 +799,7 @@ switchboard new ds -C ~/src/api -e ANTHROPIC_BASE_URL=https://api.deepseek.com/a
 
 `hooks install`은 `switchboard statusline`을 에이전트의 상태 줄 명령으로도 설정합니다. 에이전트는 상태 줄을
 다시 그릴 때마다 이 명령을 실행하고, 계정 사용량 한도의 사용률을 전달합니다. 5시간 창과 주간 창의 사용률(퍼센트)과
-각각이 초기화되는 시각입니다. switchboard는 이를 screen 세션에 대해 저장하고, 개요 화면은 세션 보기의 제목 줄에
+각각이 초기화되는 시각입니다. switchboard는 이를 세션에 대해 저장하고, 개요 화면은 세션 보기의 제목 줄에
 다섯 칸 너비의 막대와 그 뒤의 퍼센트로 표시합니다. 예:
 `· 5h ██▏   42% · 7d ████▏ 83%`. 꽉 찬 블록 하나는 20 %를 나타내며, 부분 블록은 나머지를 한 칸의 8분의 1 단위로
 내림하여 보여 주므로, 막대가 실제 사용량보다 많이 표시되는 일은 없습니다. 80 %부터 막대는 주황색, 90 %부터는
@@ -849,7 +831,7 @@ switchboard notify --account myagent --limit 5h=42 --limit 7d=83@1764500000
 
 ### notify
 
-다른 에이전트와 스크립트는 자신의 screen 세션 안에서 `switchboard notify`를 실행해 상태를 보고합니다.
+다른 에이전트와 스크립트는 자신의 pane이나 세션 안에서 `switchboard notify`를 실행해 상태를 보고합니다.
 
 ```sh
 switchboard notify --status waiting "Need a decision on the schema"
@@ -858,7 +840,7 @@ switchboard notify --status idle "Build finished"
 
 ### 화면에서 읽는 상태
 
-`list`와 개요 화면은 모든 세션의 보이는 화면도 읽어 Claude Code의 화면을 인식합니다. 작업 중(하단에 Esc로
+`list`와 개요 화면은 모든 세션의 보이는 화면도 읽어 Claude Code와 Codex의 화면을 인식합니다. 작업 중(하단에 Esc로
 중단할 수 있다는 안내가 표시됨), 대기 중(권한, 질문, 신뢰 대화 상자), 유휴(입력 줄)입니다. 대기 중인
 에이전트의 경우 대화 상자의 질문이 메시지가 됩니다.
 
@@ -869,17 +851,17 @@ unknown입니다. 이런 메뉴는 에이전트가 작업하는 도중에도 열
 
 5초가 지나지 않은 훅 이벤트는 화면보다 우선합니다. 화면은 실제보다 늦게 반영되기 때문입니다. 그 이후에는 인식된
 화면이 우선합니다. 화면을 인식하지 못하면 훅과 `notify`에서 온 상태가 유지됩니다. 인식에는 하단 줄의 일반
-텍스트만 사용하며, Claude Code 2.1에서 테스트되었습니다. 다른 버전에서는 조정이 필요할 수 있습니다.
+텍스트만 사용하며, Claude Code 2.1과 Codex 0.180에서 테스트되었습니다. 다른 버전에서는 조정이 필요할 수 있습니다.
 
 ## 재시작 후 복원
 
-screen 세션은 머신이 재시작되면 끝납니다. switchboard는 각 호스트의 세션을 나열할 때마다 기억해 둡니다. 개요
+tmux와 screen의 세션은 머신이 재시작되면 끝나며, tmux의 세션은 그 서버가 끝날 때도 끝납니다. switchboard는 각 호스트의 tmux 에이전트와 모든 screen 세션을 나열할 때마다 기억해 둡니다. 개요
 화면에서, `list`로, 또는 다른 머신의 개요 화면을 위해 나열할 때입니다. 에이전트의 훅도 그 항목을 최신 상태로
 유지합니다. switchboard는 세션마다 이름, 디렉터리, 그리고 메인 창에서 실행되는 것을 세션의 프로세스에서 읽어
-보관합니다. screen이 직접 실행하는 명령이거나, 창의 셸에서 포그라운드로 실행 중인 작업입니다. switchboard가
+보관합니다. 그곳에서 직접 실행되는 명령이거나, 창의 셸에서 포그라운드로 실행 중인 작업입니다. switchboard가
 시작한 세션이든 직접 시작한 세션이든 똑같이 동작합니다.
 
-switchboard가 그 이후 머신이 재시작되었음을 알아차리면, 사라진 세션은 복원할 수 있는 상태가 됩니다. 머신이 계속
+switchboard가 그 이후 머신이나 tmux 서버가 재시작되었음을 알아차리면, 사라진 세션은 복원할 수 있는 상태가 됩니다. 머신이 계속
 실행되는 동안 끝난 세션은 의도적으로 종료된 것으로 보고 잊으며, 같은 이름이 다시 실행 중인 세션은 돌아온 것으로
 봅니다. `pts-0.host`처럼 screen이 기본으로 붙이는 이름은 세지 않습니다. 그 터미널의 다음 screen이 같은 이름을
 받기 때문입니다. 그러면 개요 화면의 키 도움말에 `R restore N`이 나타나며, 명령줄에서는 `switchboard restore`가
@@ -893,7 +875,7 @@ switchboard restore --all              # on this machine and all configured host
 switchboard restore --forget           # forget them instead
 ```
 
-각 세션은 예전 이름과 디렉터리를 그대로 받습니다. `pts-0.host`처럼 screen이 새 세션에 받아들이지 않는 이름은
+각 세션은 예전 이름과 디렉터리를 그대로 받고, tmux의 에이전트는 예전 tmux 세션도 받습니다. `pts-0.host`처럼 screen이 새 세션에 받아들이지 않는 이름은
 점이 바뀝니다: `pts-0-host`. 에이전트가 없는 세션이 먼저 시작되므로, 에이전트가 사용하는 프록시나 서버가
 에이전트보다 먼저 실행됩니다.
 
@@ -1017,7 +999,7 @@ switchboard host install agents
 switchboard는 호스트 별칭만 넘겨 시스템 `ssh`를 실행하므로, `~/.ssh/config`의 사용자, 포트, 키, 점프 호스트 설정이 그대로 적용됩니다. 개요 화면이
 실행되는 동안 호스트마다 ssh 연결 하나가 열려 있습니다. switchboard는 그곳에서 `switchboard serve --stdio`를 시작하고 그 연결로 JSON을
 주고받습니다. 네트워크 포트에서 대기하지 않습니다. 그렇게 하는 것은 [게스트용 SSH 서버](#게스트)뿐이며, 그것도 직접 시작했을 때만입니다. 원격 세션에 attach하면
-`ssh -t HOST`를 통해 그곳에서 `screen -x SESSION`을 실행하며 그 연결을 함께 사용합니다. ssh는 마지막 사용 후 10분 동안 연결을 열어 둡니다.
+`ssh -t HOST`를 통해 그곳에서 `tmux attach`나 `screen -x`를 실행하며 그 연결을 함께 사용합니다. ssh는 마지막 사용 후 10분 동안 연결을 열어 둡니다.
 접속할 수 없는 호스트는 offline으로 표시되고 30초 후 다시 시도하며, 다른 호스트는 그로 인해 지연되지 않습니다.
 
 ## 서로 대화하는 에이전트
@@ -1218,12 +1200,12 @@ Code, GitHub Copilot CLI는 이런 방식으로 깨울 수 없으며, 다음 차
 | 에이전트 | `switchboard mcp install --agent …` | 깨우기 |
 |---|---|---|
 | Claude Code | `claude`(기본값): `claude mcp add --scope user`, 요청 시 허용 규칙 추가 | 유휴 상태일 때 |
-| Codex | `codex`: `~/.codex/config.toml`에 `STY`와 `WINDOW`를 전달하는 `[mcp_servers.switchboard]` 섹션 추가 | 차례가 끝날 때 |
+| Codex | `codex`: `~/.codex/config.toml`에 `STY`, `WINDOW`, `TMUX`, `TMUX_PANE`을 전달하는 `[mcp_servers.switchboard]` 섹션 추가 | 차례가 끝날 때 |
 | Gemini CLI | `gemini`: `~/.gemini/settings.json`의 `mcpServers`에 항목 추가 | 차례가 끝날 때 |
 | Qwen Code | `qwen`: `~/.qwen/settings.json`의 `mcpServers`에 항목 추가 | 차례가 끝날 때 |
-| GitHub Copilot CLI | `copilot`: `~/.copilot/mcp-config.json`의 `mcpServers`에 `STY`와 `WINDOW`를 전달하는 항목 추가 | 차례가 끝날 때 |
+| GitHub Copilot CLI | `copilot`: `~/.copilot/mcp-config.json`의 `mcpServers`에 `STY`, `WINDOW`, `TMUX`, `TMUX_PANE`을 전달하는 항목 추가 | 차례가 끝날 때 |
 
-`switchboard mcp uninstall`은 이를 다시 제거합니다. 에이전트는 screen 세션 안에서 실행되어야 하며, 실행 중인
+`switchboard mcp uninstall`은 이를 다시 제거합니다. 에이전트는 tmux나 screen 안에서 실행되어야 하며, 실행 중인
 에이전트는 다시 시작한 뒤에야 새 MCP 서버를 인식합니다.
 
 ### 서로 다른 호스트의 에이전트
@@ -1516,7 +1498,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - `GIT` 열의 앞섬과 뒤처짐은 마지막으로 fetch한 시점의 업스트림 브랜치와 비교한 값이며, switchboard는 절대
   fetch하지 않습니다. 다른 클론이 변경한 파일은 그 에이전트가 실행 중일 때만 감지되고, 작업 트리마다 변경된
   파일은 최대 200개까지만 비교합니다.
-- `peek`, 화면에서 읽는 상태, 개요 화면의 스크롤백은
+- screen 세션에서는 `peek`, 화면에서 읽는 상태, 개요 화면의 스크롤백은
   `screen -X hardcopy`에 의존합니다. screen 4.09는 hardcopy에 각 문자의 하위 바이트만 저장하므로, 움라우트와
   다른 Latin-1 문자는 올바르게 나오지만 박스 그리기 문자와 Latin-1 밖의 다른 기호는 깨집니다. 개요 화면의
   실시간 화면은 다른 방식으로 색상과 함께 읽으므로 올바르게 표시됩니다.
@@ -1545,7 +1527,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - "마지막 사용"은 게스트가 아니라 소유자가 손으로 attach한 것을 보여 줍니다. 게스트가 그래도 attach하면
   `screen -ls`에서 세션의 attach 상태는 똑같이 바뀌며, 누가 그렇게 했든 다른 모든 attach와 detach처럼
   똑같이 감지됩니다.
-- switchboard 밖에서 이루어지는 attach와 detach, 예를 들어 단순한 `screen -x`나 다른 프로그램을 통한
+- switchboard 밖에서 이루어지는 attach와 detach, 예를 들어 단순한 `tmux attach`나 `screen -x`, 다른 프로그램을 통한
   attach는 개요 화면이나 `switchboard serve`가 마침 그 순간 그 세션을 폴링하고 있을 때만 감지됩니다.
   switchboard는 항상 지켜보는 데몬을 실행하지 않습니다.
 - 원격 호스트는 최소한 "마지막 사용" 기능이 도입된 버전(0.14.0)의 switchboard가 필요합니다. 그보다 오래된
@@ -1571,8 +1553,7 @@ keep_days = 30     # days a room keeps messages; this is the default
 - 재시작 후 복원은 세션의 메인 창, 즉 에이전트가 있는 창이나 첫 번째 창만 다시 시작하며, 창이 더 있었다면
   그렇다고 알려 줍니다. 세션은 시작된 뒤 switchboard가 그 호스트를 한 번 나열해야 알려지며, 그 이후에는
   에이전트의 훅이 정보를 최신 상태로 유지합니다. switchboard가 시작하지 않은 명령 앞에 설정한 환경 변수는
-  사라집니다. [재시작 후 복원](#재시작-후-복원)을 참고하세요. Codex, Qwen Code,
-  GitHub Copilot CLI의 재개는 문서를 따랐을 뿐 실제로 실행 중인 상태에서 시험해 보지는 않았습니다.
+  사라집니다. [재시작 후 복원](#재시작-후-복원)을 참고하세요. Qwen Code, GitHub Copilot CLI의 재개는 문서를 따랐을 뿐 실제로 실행 중인 상태에서 시험해 보지는 않았습니다.
 - 서로 다른 호스트의 에이전트에는 그 모두를 위한 릴레이 하나가 필요합니다. 두 머신이 서로를 호스트로 등록하고
   둘 다 릴레이하면, 각자 자신의 관점을 호스트들에 알리게 되어 어느 쪽 머신의 팀이든 메시지에 대해 결정할 수
   있습니다. 하나를 제외한 모든 머신의 `[talk]`에 `relay = false`를 설정하세요.
@@ -1581,8 +1562,7 @@ keep_days = 30     # days a room keeps messages; this is the default
   그래도 올바른 행을 표시하지만, 서로 붙어 있지는 않습니다.
 - 드롭하거나 붙여넣은 경로를 업로드하는 기능은 원격 호스트가 switchboard 자신의 연결을 통해 도달될 때만
   작동합니다. 대신 그 호스트에 직접 로그인해서 거기서 switchboard를 시작하면 작동하지 않습니다. 그 경우
-  switchboard는 여러분이 드롭한 머신의 파일에 접근할 수 없기 때문입니다. attach 중(`screen -x` 또는
-  `ssh -t host screen -x`)에도 작동하지 않는데, switchboard가 그동안 터미널을 완전히 screen에 넘겨서
+  switchboard는 여러분이 드롭한 머신의 파일에 접근할 수 없기 때문입니다. attach 중(이 머신에서든 ssh로든)에도 작동하지 않는데, switchboard가 그동안 터미널을 완전히 tmux나 screen에 넘겨서
   입력되거나 붙여넣어지는 내용을 전혀 보지 못하기 때문입니다.
 
 ## 코드 구조
